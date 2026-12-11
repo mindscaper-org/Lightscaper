@@ -58,3 +58,4 @@ jobs:
       scope: lightscaper
       plan_artifact: ${{ needs.plan.outputs.artifact }}
       plan_run: ${{ github.run_id }}
+      repository_scope: true
