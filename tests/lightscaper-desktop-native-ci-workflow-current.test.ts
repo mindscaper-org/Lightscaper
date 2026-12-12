@@ -67,7 +67,7 @@ void test('existing preview and nightly flows invoke a separate Photo owner with
 	const preview = record(load(await text('.github/workflows/desktop-preview.yml'))), nightly = record(load(await text('.github/workflows/desktop-nightly-tests.yml')));
 	for (const value of [preview, nightly]) {
 		const call = record(record(value.jobs)['lightscaper-internal-desktop']);
-		assert.equal(call.uses, './' + workflowPath);
+		assert.match(String(call.uses), /^mindscaper-org\/Lightscaper\/\.github\/workflows\/lightscaper-desktop-native-internal\.yml@[a-f0-9]{40}$/u);
 		assert.ok(String(call.if).includes("github.ref_type != 'tag'"));
 	}
 	const metadata = record(JSON.parse(await text('config/product-release-lines.json')) as unknown);
@@ -99,11 +99,10 @@ void test('manual non-tag nightly feature dispatch admits only the separate inte
 	const on = record(value.on), jobs = record(value.jobs), photo = record(jobs['lightscaper-internal-desktop']);
 	// This exact GitHub condition admits main and manual branch runs, while
 	// excluding every tag and automatic non-main event. The other graph stays main-only.
-	assert.equal(photo.if, "(github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && github.ref_type != 'tag'");
-	assert.equal(photo.uses, './' + workflowPath);
+	assert.equal(photo.if, "github.ref_type != 'tag'");
+	assert.match(String(photo.uses), /^mindscaper-org\/Lightscaper\/\.github\/workflows\/lightscaper-desktop-native-internal\.yml@[a-f0-9]{40}$/u);
 	assert.deepEqual(Object.keys(photo).sort(), ['if', 'uses']);
-	assert.deepEqual(Object.keys(on).sort(), ['push', 'workflow_dispatch']);
-	assert.deepEqual(on.push, { branches: ['main'], 'paths-ignore': ['handbook/**', 'docs/**', 'tests/browser/handbook/**'] });
+	assert.deepEqual(Object.keys(on), ['workflow_dispatch']);
 	assert.deepEqual(value.permissions, { contents: 'read', packages: 'read' });
 	assert.deepEqual(Object.keys(jobs).sort(), ['browser-sites', 'lightscaper-internal-desktop', 'motionscaper-native-build', 'nightly-test-targets', 'package-with-tests', 'professional-native-build', 'professional-native-source']);
 	assert.equal(record(jobs['nightly-test-targets']).if, "github.ref == 'refs/heads/main'");
@@ -113,7 +112,7 @@ void test('manual non-tag nightly feature dispatch admits only the separate inte
 	assert.equal(record(jobs['professional-native-source']).needs, 'nightly-test-targets');
 	assert.equal(record(jobs['professional-native-build']).needs, 'professional-native-source');
 	assert.equal(record(jobs['motionscaper-native-build']).needs, 'nightly-test-targets');
-	assert.equal(record(jobs['motionscaper-native-build']).uses, './.github/workflows/motionscaper-media-host-native-build.yml');
+	assert.match(String(record(jobs['motionscaper-native-build']).uses), /^mindscaper-org\/Motionscaper\/\.github\/workflows\/motionscaper-media-host-native-build\.yml@[a-f0-9]{40}$/u);
 	assert.deepEqual(packaged.needs, ['nightly-test-targets', 'browser-sites', 'professional-native-source', 'professional-native-build', 'motionscaper-native-build']);
 	assert.equal(String(packaged.if).replace(/\s+/gu, ' ').trim(),
 		"!cancelled() && needs.nightly-test-targets.result == 'success' && needs.motionscaper-native-build.result == 'success' && needs.browser-sites.result == 'success' && needs.professional-native-source.result == 'success' && needs.professional-native-build.result == 'success'");
