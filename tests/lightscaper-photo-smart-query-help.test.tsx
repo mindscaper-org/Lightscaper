@@ -11,6 +11,7 @@ import { matchesNormalizedPhotoQuerySubjectV1, normalizePhotoSmartQueryV1 } from
 const identifiers = ['kind', 'all', 'any', 'terms', 'not', 'term', 'rating', 'minimum', 'maximum', 'flag', 'label',
 	'value', 'keyword', 'folder', 'id', 'file-name', 'contains', 'capture-time', 'from', 'to', 'null', 'from', 'to'];
 const kinds = ['all', 'any', 'not', 'rating', 'flag', 'label', 'keyword', 'folder', 'file-name', 'capture-time'];
+const htmlEntities: Readonly<Record<string, string>> = { '&quot;': '"', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&#x27;': "'" };
 
 function render(text: string): string { return renderToStaticMarkup(<PhotoSmartQueryGrammarHelp text={text} />); }
 function prose(html: string): string { return html.slice(0, html.indexOf('</p>') + 4); }
@@ -18,9 +19,13 @@ function examples(html: string): string[] {
 	return Array.from(html.matchAll(/<code data-photo-smart-query-example="[a-z-]+">(.*?)<\/code>/gu), match => {
 		const value = match[1];
 		assert.ok(value);
-		return value.replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&#x27;', "'");
+		return value.replace(/&(?:quot|amp|lt|gt|#x27);/gu, entity => htmlEntities[entity] ?? entity);
 	});
 }
+
+test('example extraction preserves text that spells an HTML entity', () => {
+	assert.deepEqual(examples('<code data-photo-smart-query-example="keyword">&amp;lt; &lt;</code>'), ['&lt; <']);
+});
 
 test('smart query help exposes every protected grammar identifier as literal code without visible markers', () => {
 	const text = `JSON: ${identifiers.map(value => `*${value}*`).join(', ')}.`;
