@@ -301,6 +301,7 @@ test('shared still admission, effect and mask contracts retain only imaging and 
 		]],
 		['timeline-image-browser-native-port.ts', [
 			['./browser-image-resource-admission.ts', 'editor-image-file-admission'],
+			['./browser-native-image-operation.ts', 'editor-image-file-admission'],
 			['../imaging/image-animation-topology.ts', 'editor-image-file-admission'],
 		]],
 		['browser-image-resource-admission.ts', [['../imaging/image-import-admission.ts', 'editor-imaging']]],
@@ -467,7 +468,8 @@ test('the actual photo session borrows shared media repositories without linked 
 	const root = fileURLToPath(new URL('../src/lightscaper/photo-library-session-runtime.ts', import.meta.url));
 	const pending = [root], seen = new Set<string>(), storage = new Set<string>();
 	const fileAdmission = new Set(['timeline-image-browser-native-port.ts', 'timeline-image-native-decode-v1.ts',
-		'browser-image-metadata-admission.ts', 'browser-image-resource-admission.ts', 'browser-image-precision-admission.ts', '../imaging/image-animation-topology.ts'].map(leaf => modulePath(leaf)));
+		'browser-image-metadata-admission.ts', 'browser-image-resource-admission.ts', 'browser-image-precision-admission.ts',
+		'browser-native-image-operation.ts', '../imaging/image-animation-topology.ts'].map(leaf => modulePath(leaf)));
 	const unexpectedOwners: string[] = [];
 	while (pending.length) {
 		const path = pending.pop()!;
@@ -495,8 +497,9 @@ test('the actual photo session borrows shared media repositories without linked 
 	assert.deepEqual(unexpectedOwners.sort(), [], 'complete shared Session closure has no foreign flat owners');
 	assert.deepEqual([...seen].filter(path => fileAdmission.has(path)).sort(), [...fileAdmission].sort());
 	assert.ok(seen.has(fileURLToPath(new URL('../config/lightscaper-libraw-runtime-manifest.json', import.meta.url))));
-	// The native schema registry and byte-stream writer are explicit shared custody leaves.
-	assert.equal(storage.size, 67);
+	// The native schema registry, byte-stream writer and settings transaction share custody.
+	assert.equal(storage.size, 68);
+	assert.ok(storage.has(modulePath('storage/preference-snapshot-write.ts')));
 	for (const leaf of ['content-digest.ts', 'indexeddb.ts']) {
 		const path = modulePath('../media/' + leaf); assert.ok(seen.has(path));
 		assert.equal(chunkGroupForModulePath(path), 'editor-media-custody-storage');

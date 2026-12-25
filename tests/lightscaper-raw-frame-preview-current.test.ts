@@ -43,7 +43,8 @@ test('native preview policy refuses aggregate output beyond 1 GiB and preserves 
 		const contexts = (source: Parameters<typeof bin>[0], count: number) =>
 			Array.from({ length: count }, () => ({ source, width: 4096, height: 4096 }));
 		assert.throws(() => filmstrip(contexts(f.source, 8)), /1 GiB/u);
-		assert.throws(() => filmstrip(contexts(legacy.source, 5)), /512 MiB/u);
+		assert.ok(filmstrip(contexts(legacy.source, 7)).totalBytes <= 512n * 1024n * 1024n);
+		assert.throws(() => filmstrip(contexts(legacy.source, 8)), /512 MiB/u);
 		const old = bin(legacy.source, 2, 2); assert.ok(old.totalBytes < 512n * 1024n * 1024n);
 	} finally { await f.close(); }
 });

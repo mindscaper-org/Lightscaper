@@ -19,7 +19,10 @@ test('the synchronous photo save owner has only scalar contracts in the existing
 		assert.ok(path.startsWith(root + 'src/common/'), path);
 		if (path === editor + 'import-file-extensions.ts') {
 			assert.equal(chunkGroupForModulePath(path), 'project-interchange-foundations');
-			assert.deepEqual(runtimeDependencies(path), [], 'Import suffix admission must remain an inert leaf.');
+			assert.deepEqual(runtimeDependencies(path), ['./timeline-interchange-file.ts']);
+		} else if (path === editor + 'timeline-interchange-file.ts') {
+			assert.equal(chunkGroupForModulePath(path), 'project-interchange-foundations');
+			assert.deepEqual(runtimeDependencies(path), [], 'Interchange suffix admission must remain an inert leaf.');
 		} else if (path.startsWith(editor)) assert.ok(['editor-photo-library-scalars', 'editor-neutral-foundations']
 			.some(owner => owner === chunkGroupForModulePath(path)), path);
 		for (const dependency of runtimeDependencies(path)) { const target = resolveRelativeModule(path, dependency); assert.ok(target); pending.push(target); }

@@ -201,7 +201,8 @@ test('shared scalar admission and archive JSON leaves keep exact owners and fini
 	const contracts = {
 		'project-validation-primitives.ts': ['editor-neutral-foundations', []],
 		'video-preview-capture-admission.ts': ['editor-neutral-foundations', []],
-		'scape-literal-json-keys.ts': ['editor-neutral-foundations', []],
+		'scape-literal-json-keys.ts': ['editor-neutral-foundations', ['./project-traversal-node-limit-error.ts']],
+		'project-traversal-node-limit-error.ts': ['editor-neutral-foundations', []],
 		'published-project-binary.ts': ['editor-neutral-foundations', []],
 		'scape-project-document-encode.ts': ['editor-scape-archive-bytes', ['./published-project-binary.ts', './scape-literal-json-keys.ts']],
 	} as const;
