@@ -36,7 +36,11 @@ export async function repairSettingsUiFixtureV1(page, locale) {
 	for (const [index, row] of initial.photos.entries()) expect(row.original.sha256).toBe(createHash('sha256').update(pngs[index]).digest('hex'));
 	return { app, words, settings, repairs, ids: [...ids], initial, errors, observe, photos, develop, openDevelop, closeDevelop, settingsMenu, settingsDialog, repair, geometry, brush, painted, save, immutable, png,
 		select: async index => { selected = index; await keyboard(page, cards[index]); },
-		showLibrary: async () => { await menu(copy.photoViewMenu); await keyboard(page, named(app, 'button', copy.photoShowLibrary)); },
+		showLibrary: async () => {
+			const panel = app.locator('[data-photo-library]');
+			if (!await panel.isVisible()) { await menu(copy.photoViewMenu); await keyboard(page, named(app, 'button', copy.photoShowLibrary)); }
+			await expect(panel).toHaveAttribute('aria-busy', 'false');
+		},
 		selectAll: async () => { await menu(copy.photoFileMenu); await menu(copy.photoPhotoMenu); await keyboard(page, named(app, 'button', copy.photoSelectAll)); } };
 	function develop() { return named(page, 'dialog', `${words.title}: ${NAMES[selected]}`); }
 	async function menu(label) { await keyboard(page, app.getByRole('navigation').getByText(label, { exact: true })); }

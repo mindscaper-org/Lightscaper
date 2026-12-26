@@ -35,7 +35,8 @@ async function open(page,{count=4,prep}={}){
 			const submenu=summary(copy.photoPhotoMenu);
 			if(!(await submenu.locator('..').evaluate(node=>node.open)))await submenu.press('Enter');
 		}
-		await button(app,name).press('Enter');
+		const command=button(app,name);
+		await expect(command).toBeEnabled();await command.press('Enter');
 	}
 	await action(copy.photoImportPhotos);
 	const importer=dialog(copy.photoImportPhotos);

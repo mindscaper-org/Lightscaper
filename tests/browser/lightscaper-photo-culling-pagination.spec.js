@@ -138,7 +138,7 @@ for (const locale of ['en', 'de']) {
 		await keyboard(page, card(library, 62)); await photo(page, app, copy, copy.photoStackEdit);
 		const restored = named(page, 'dialog', copy.photoStackTitle);
 		await expect(named(restored, 'button', copy.photoStackSave)).toBeEnabled();
-		await expect(restored.getByRole('listitem').locator('span')).toHaveText([fileName(62), fileName(63)]);
+		await expect(restored.getByRole('listitem').locator(':scope > span')).toHaveText([fileName(62), fileName(63)]);
 		await expect(stackMember(page, restored, 62).getByText(copy.photoStackCover, { exact: true })).toBeVisible();
 		await expect(stackMember(page, restored, 63).getByText(copy.photoStackCover, { exact: true })).toHaveCount(0);
 		await closeStack(page, restored, copy); await view(page, app, copy, copy.photoStackCollapseView);

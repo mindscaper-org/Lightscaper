@@ -15,6 +15,7 @@ async function builtDesktopMenu(page){
 	const menu=app.locator('[data-photo-backend-menu]');await expect(menu).toBeAttached();
 	const file=app.locator('nav>details>summary').filter({hasText:new RegExp(`^${copy.photoFileMenu}$`,'u')});
 	await file.press('Enter');await menu.locator('summary').press('Enter');await expect(menu).toHaveAttribute('open','');
+	await expect(menu.getByRole('radio',{checked:true})).toBeEnabled();
 	return {app,menu,file};
 }
 
