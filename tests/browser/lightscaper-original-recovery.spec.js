@@ -3,6 +3,7 @@
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { installOriginalRecoveryRetryRequestProbeV1 } from '../helpers/lightscaper-original-recovery-ui-fixture.ts';
 import { browserProductSiteForBuild } from '../../scripts/lib/browser-product-site-plan.mjs';
 import { expect, test } from './helpers/browser-coverage-fixture.js';
 import { assertLightscaperSharedCopyRequests } from './helpers/lightscaper-shared-copy-ownership.ts';
@@ -60,14 +61,7 @@ for (const locale of ['en', 'de']) {
 		expect(missing.authority.roots.filter(root => root.importId === fault.importId)).toHaveLength(1);
 		expect(missing.authority.intent).toEqual({ schemaVersion: 1, kind: 'photo-import', catalogId: before.root.id, importId: fault.importId });
 		// Startup binds the lock request while opening the default library.
-		await page.addInitScript(() => {
-			const request = LockManager.prototype.request;
-			const probe = { request, observe: null };
-			window.__originalRecoveryRetryProbe = probe;
-			LockManager.prototype.request = function (...args) {
-				return Reflect.apply(probe.observe ?? request, this, args);
-			};
-		});
+		await page.addInitScript(installOriginalRecoveryRetryRequestProbeV1);
 		await page.reload(); await expect(app).toBeVisible();
 		await observer(page, 'prepareOriginalRecoveryRetryV1');
 		await action(page, app, copy.photoViewMenu, copy.photoFirstPage);

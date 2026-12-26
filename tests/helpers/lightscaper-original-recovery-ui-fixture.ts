@@ -177,19 +177,32 @@ export function releaseOriginalRecoveryReadV1(): void {
 
 interface RetryHold { publicationCompleted: boolean; entered: boolean; released: boolean; wait: Promise<void>; release: () => void; restore: () => void }
 interface RetryPreparation { active: boolean; hold: RetryHold | null; restore: () => void }
+interface RetryProbe { request: LockManager['request']; observe: LockManager['request'] | null }
+type RetryScope = typeof globalThis & { __originalRecoveryRetryProbe?: RetryProbe };
 let retryHold: RetryHold | null = null;
 let retryPreparation: RetryPreparation | null = null;
 
-/** Use the request proxy installed before startup and arm it just before Restore. */
+/** Install before startup so a captured native request can be observed later. */
+export function installOriginalRecoveryRetryRequestProbeV1(): void {
+	const scope = globalThis as RetryScope;
+	if (scope.__originalRecoveryRetryProbe) return;
+	const request = LockManager.prototype.request;
+	const probe: RetryProbe = { request, observe: null };
+	scope.__originalRecoveryRetryProbe = probe;
+	LockManager.prototype.request = function (this: LockManager, ...args: Parameters<LockManager['request']>) {
+		return Reflect.apply(probe.observe ?? request, this, args) as Promise<unknown>;
+	} as typeof request;
+}
+
 export function prepareOriginalRecoveryRetryV1(): void {
 	if (retryPreparation?.active) throw new Error('A recovery retry observer is already prepared.');
-	const probe = (window as Window & { __originalRecoveryRetryProbe?: {
-		request: LockManager['request']; observe: LockManager['request'] | null;
-	} }).__originalRecoveryRetryProbe;
-	if (!probe) throw new Error('The recovery retry request probe must be installed before startup.');
+	installOriginalRecoveryRetryRequestProbeV1();
+	const scope = globalThis as RetryScope;
+	const probe = scope.__originalRecoveryRetryProbe!;
 	const nativeRequest = probe.request;
 	const prepared: RetryPreparation = { active: true, hold: null, restore: () => {
 		prepared.active = false; probe.observe = null;
+		LockManager.prototype.request = nativeRequest; delete scope.__originalRecoveryRetryProbe;
 		if (retryPreparation === prepared) retryPreparation = null;
 	} };
 	retryPreparation = prepared;
@@ -208,7 +221,7 @@ export function prepareOriginalRecoveryRetryV1(): void {
 export function holdOriginalRecoveryRetryV1(assetId: string): void {
 	if (retryHold && !retryHold.released) throw new Error('A recovery retry gate is already pending.');
 	const prepared = retryPreparation;
-	if (!prepared?.active) throw new Error('The recovery retry observer must be prepared before Restore.');
+	if (!prepared?.active) throw new Error('The recovery retry observer must be prepared before arming.');
 	const put = IDBObjectStore.prototype.put, transaction = IDBDatabase.prototype.transaction;
 	const written = new WeakSet<IDBTransaction>(); let release!: () => void;
 	const gate = new Promise<void>(resolve => { release = resolve; });

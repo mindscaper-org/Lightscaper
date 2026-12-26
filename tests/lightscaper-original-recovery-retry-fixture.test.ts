@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PHOTO_LIBRARY_DEFAULT_CATALOG_DATABASE_NAME_V2 } from '../src/lightscaper/storage/photo-library-location-v2.ts';
 import { PHOTO_MEDIA_NAMESPACES_V1 } from '../src/lightscaper/storage/photo-media-store.ts';
-import { holdOriginalRecoveryRetryV1, originalRecoveryRetryStateV1, prepareOriginalRecoveryRetryV1, releaseOriginalRecoveryRetryV1 } from './helpers/lightscaper-original-recovery-ui-fixture.ts';
+import { holdOriginalRecoveryRetryV1, installOriginalRecoveryRetryRequestProbeV1, originalRecoveryRetryStateV1, prepareOriginalRecoveryRetryV1, releaseOriginalRecoveryRetryV1 } from './helpers/lightscaper-original-recovery-ui-fixture.ts';
 import { remainsPending } from './helpers/async-test-control.ts';
 
 // Protocol qualification only: genuine IndexedDB completion and browser lease
@@ -45,12 +45,13 @@ const stores = ['mediaAssets', 'catalogOriginalRoots', 'mediaAssetStaging'];
 const catalogLease = `lightscaper-photo-library:namespace:${PHOTO_LIBRARY_DEFAULT_CATALOG_DATABASE_NAME_V2}`;
 const assetId = 'selected-original';
 
-test('the Session request captured before arming observes the actual post-publication lease', async () => {
+test('the Session request captured during startup observes the actual post-publication lease', async () => {
 	const f = protocol();
 	try {
-		prepareOriginalRecoveryRetryV1();
+		installOriginalRecoveryRetryRequestProbeV1();
 		const locks = new f.Locks(), captured = locks.request.bind(locks);
 		await captured(catalogLease);
+		prepareOriginalRecoveryRetryV1();
 		holdOriginalRecoveryRetryV1(assetId);
 		const transaction = new f.Database(PHOTO_MEDIA_NAMESPACES_V1.databaseName).transaction(stores, 'readwrite');
 		new f.Store(transaction).put({ sourceId: assetId }); transaction.dispatchEvent(new Event('complete'));
@@ -122,7 +123,7 @@ test('retired captured observers cannot gate a later preparation, and arming req
 	const f = protocol();
 	try {
 		const nativeRequest = f.Locks.prototype.request, locks = new f.Locks();
-		assert.throws(() => holdOriginalRecoveryRetryV1(assetId), /prepared before Session/u);
+		assert.throws(() => holdOriginalRecoveryRetryV1(assetId), /prepared before arming/u);
 		assert.equal(f.Locks.prototype.request, nativeRequest);
 		prepareOriginalRecoveryRetryV1();
 		const old = locks.request.bind(locks);
