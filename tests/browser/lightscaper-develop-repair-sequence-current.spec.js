@@ -64,7 +64,12 @@ for (const locale of ['en', 'de']) for (const scope of ['manual', 'saved-filter'
 			await rename.click(); await rename.fill(editedName); await rename.press('Enter');
 			await expect(named(editor, 'textbox', `${words.projectBinRename}: ${editedName}`)).toBeVisible();
 			try {
-				await chooseCommandAction(framePage, editor, words.fileMenu, words.saveProject);
+				const [saveDownload] = await Promise.all([
+					framePage.waitForEvent('download'),
+					chooseCommandAction(framePage, editor, words.fileMenu, words.saveProject),
+				]);
+				expect(saveDownload.suggestedFilename()).toMatch(/\.fscape$/u);
+				expect(await saveDownload.failure()).toBeNull();
 				await expect.poll(async () => (await f.frameScalar(framePage, projectId)).sources.find(value => value.id === source.id).name).toBe(editedName);
 				await expect.poll(async () => (await f.frameScalar(framePage, projectId)).revision).toBeGreaterThan(imported.project.revision);
 				const trace = await framePage.evaluate(() => globalThis.__repairSequenceWorkerTrace.read());
