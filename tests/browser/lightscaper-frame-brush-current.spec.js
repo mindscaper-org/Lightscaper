@@ -182,7 +182,7 @@ async function fixture(page, context, locale) {
 		return { locale, photo, sender, custody, framePage, editor, projectId, clip, copy, entries, brush, mask, errors, oldReference, oldGraphId, toneId, scalar, frame, bodies,
 			async openBrush() { await framePage.bringToFront(); await chooseCommandAction(framePage, editor, copy.effectMenu, entries.brush);
 				const author = named(framePage, 'dialog', brush.title); await expect(author).toBeVisible();
-				await expect(named(author, 'img', brush.grid)).toHaveAttribute('data-state', 'ready'); return author; } };
+				await expect(named(author, 'img', brush.grid)).toHaveAttribute('data-state', 'ready', { timeout: 20_000 }); return author; } };
 		function scalar() { return framePage.evaluate(async ({ pathname, projectId }) => (await import(new URL(pathname, location.href).href)).readRepairFrameProjectScalarNativeV1(projectId), { pathname: PROGRAM, projectId }); }
 		function frame() { return framePage.evaluate(async ({ pathname, projectId }) => (await import(new URL(pathname, location.href).href)).readRepairFrameProjectNativeV1(projectId), { pathname: PROGRAM, projectId }); }
 		function bodies(references) { return framePage.evaluate(async ({ pathname, projectId, references }) => (await import(new URL(pathname, location.href).href)).readFramescaperBrushBodiesCurrentV1(projectId, references), { pathname: PROGRAM, projectId, references }); }

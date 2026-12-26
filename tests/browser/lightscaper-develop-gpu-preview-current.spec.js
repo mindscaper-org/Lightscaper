@@ -58,7 +58,7 @@ for (const locale of ['en', 'de']) test(`${locale}: opt-in GPU Develop preview e
 	const card = app.locator('[data-photo-id]'); await expect(card).toHaveCount(1); const photoId = await card.getAttribute('data-photo-id'); expect(photoId).toBeTruthy();
 	const initial = await custody(); originalUnchanged(initial); expect(initial.native.rawFlip).toBe(6); expect(initial.native.words).toEqual(words16);
 	await observe('start');
-	try {
+	await test.step('Verify native preview generations and saved recipe custody', async () => {
 		await keyboard(card); await photoAction(photoDevelopMenuLabel(locale), true);
 		const dialog = named(page, 'dialog', `${words.title}: ${source.name}`), preview = dialog.locator('[data-photo-develop-preview]');
 		await painted(beforePixels); await openRenderer();
@@ -70,7 +70,7 @@ for (const locale of ['en', 'de']) test(`${locale}: opt-in GPU Develop preview e
 		await observe('reset'); await openRenderer(); choice = named(page, 'dialog', renderer.title);
 		await expect(named(choice, 'combobox', renderer.renderer)).toHaveValue('cpu'); await named(choice, 'combobox', renderer.renderer).selectOption('gpu-preferred');
 		await keyboard(named(choice, 'button', renderer.apply)); await expect(choice).toHaveCount(0); await painted(expectedPixels);
-		assertNativeAfter(await observation()); expect(await custody()).toEqual(initial);
+		await settledObservation(assertNativeAfter); expect(await custody()).toEqual(initial);
 		await keyboard(named(dialog, 'button', words.save)); await expect(dialog.locator('[data-photo-develop-ack]')).toBeVisible(); await expect(named(dialog, 'button', words.save)).toBeDisabled();
 		await painted(expectedPixels); const saved = await custody(); originalUnchanged(saved); expect(saved.photo.revision).toBe(initial.photo.revision + 1);
 		const savedRecipe = active(saved.photo).develop;
@@ -78,10 +78,10 @@ for (const locale of ['en', 'de']) test(`${locale}: opt-in GPU Develop preview e
 		expect(savedRecipe.effects[0].params.temperature).toBe(100); expect(savedRecipe.effects[1].params.exposure).toBe(-1);
 		expect({ ...savedRecipe, effects: active(initial.photo).develop.effects }).toEqual(active(initial.photo).develop);
 		expect(active(saved.photo).workspace.cursor).toBe(1); expect(active(saved.photo).workspace.entries).toHaveLength(2);
-		await resolution('full'); await painted(expectedPixels); await expect(named(dialog, 'region', words.imageViewport)).toBeVisible();
-		assertNativeAfter(await observation()); await observe('reset');
+		await observe('reset'); await resolution('full'); await painted(expectedPixels); await expect(named(dialog, 'region', words.imageViewport)).toBeVisible();
+		await settledObservation(assertNativeAfter); await observe('reset');
 		await resolution('proxy'); await painted(expectedPixels); await expect(named(dialog, 'region', words.imageViewport)).toHaveCount(0);
-		assertNativeAfter(await observation()); expect(await custody()).toEqual(saved);
+		await settledObservation(assertNativeAfter); expect(await custody()).toEqual(saved);
 		// The bound spatial candidate now executes on the GPU. Compare actual
 		// native After words with the unchanged CPU masked Texture reference;
 		// a Before copy cannot satisfy this positive.
@@ -96,7 +96,7 @@ for (const locale of ['en', 'de']) test(`${locale}: opt-in GPU Develop preview e
 		await binding.focus(); await expect(binding).toBeFocused(); await binding.press('Space'); await expect(binding).toBeChecked();
 		await keyboard(named(gradient, 'button', local.apply)); await expect(gradient).toHaveCount(0); await painted(texturePixels);
 		await observe('reset'); await resolution('full'); await painted(texturePixels);
-		const masked = await observation(); retired(masked);
+		const masked = await settledObservation(value => expect(value.attempts).toBeGreaterThan(0));
 		const corrected = masked.readbacks.filter(read => read.passes.some(pass => pass.kind === 1 || pass.kind === 2));
 		const differences = corrected.map(read => nativeWordDifferences(read.bits, textureBits));
 		if (browserName === 'chromium' || masked.normalFloatSupported) {
@@ -127,7 +127,7 @@ for (const locale of ['en', 'de']) test(`${locale}: opt-in GPU Develop preview e
 		await openRenderer(); choice = named(page, 'dialog', renderer.title); await expect(named(choice, 'combobox', renderer.renderer)).toHaveValue('cpu');
 		await keyboard(named(choice, 'button', renderer.close).last()); await expect(choice).toHaveCount(0); await painted(texturePixels);
 		const reopened = await observation(); expect(reopened.attempts).toBe(0); expect(reopened.readbacks).toEqual([]); expect(await custody()).toEqual(savedSpatial);
-		await close(); expect(errors).toEqual([]); expect(workerUrls.length).toBeGreaterThan(0);
+		await close(); await observe('stop'); expect(errors).toEqual([]); expect(workerUrls.length).toBeGreaterThan(0);
 		for (const url of workerUrls) { expect(new URL(url).origin).toBe(new URL(page.url()).origin); expect(new URL(url).pathname).toMatch(/\/assets\/libraw-worker-v1-[^/]+\.js$/u); }
 
 		async function add(type) { await named(dialog, 'combobox', words.choose).selectOption(type); await keyboard(named(dialog, 'button', words.add));
@@ -144,10 +144,10 @@ for (const locale of ['en', 'de']) test(`${locale}: opt-in GPU Develop preview e
 		async function resolution(value) { await settingsMenu(); await keyboard(named(dialog, 'button', value === 'full' ? words.fullResolution : words.fitResolution));
 			await expect(dialog.locator('[data-resolution]')).toHaveAttribute('data-resolution', value); }
 		async function close() { await keyboard(named(dialog.locator('.lightscaper-develop-actions'), 'button', words.close)); await expect(dialog).toHaveCount(0); }
-	} finally { await observe('stop'); }
+	});
 
 	function assertNativeAfter(value) {
-		retired(value); expect(value.attempts).toBeGreaterThan(0);
+		expect(value.attempts).toBeGreaterThan(0);
 		const developed = value.readbacks.filter(read => read.passes.some(pass => pass.kind === 1) && read.passes.some(pass => pass.kind === 2));
 		if (browserName === 'chromium' || value.normalFloatSupported) {
 			expect(developed.length).toBeGreaterThan(0); expect(value.floatUploads).toBeGreaterThan(0); expect(value.floatTargets).toBeGreaterThan(0);
@@ -168,7 +168,17 @@ for (const locale of ['en', 'de']) test(`${locale}: opt-in GPU Develop preview e
 	async function library() { const target = app.locator('[data-photo-library]'); if (!await target.isVisible()) { await photoMenu(copy.photoViewMenu); await keyboard(named(app, 'button', copy.photoShowLibrary)); }
 		await expect(target).toHaveAttribute('aria-busy', 'false'); }
 	function custody() { return helper('readGpuPreviewPhotoCustodyCurrentV1', photoId); }
-	function observe(action) { return helper(`${action}GpuPreviewObservationCurrentV1`); }
+	async function observe(action) {
+		const capture = () => helper(`${action}GpuPreviewObservationCurrentV1`);
+		if (action === 'start') await capture();
+		else await expect(capture).toPass({ timeout: 15_000 });
+	}
+	async function settledObservation(assertResult) {
+		// The previous paint can already match while the new generation owns GPU handles.
+		let value;
+		await expect(async () => { value = await observation(); retired(value); assertResult(value); }).toPass({ timeout: 15_000 });
+		return value;
+	}
 	function observation() { return helper('readGpuPreviewObservationCurrentV1'); }
 	function helper(method, value) { return page.evaluate(async ({ path, method, value }) => (await import(path))[method](value), { path: PROGRAM, method, value }); }
 });
