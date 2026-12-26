@@ -149,12 +149,14 @@ export async function seedNativePhotoCullingLibrary(page) {
 	const script = await mappedBundle('culling-query-fixture.js', resolve(repositoryRoot, 'tests/helpers/lightscaper-photo-query-native-fixture.ts'));
 	register(page, '/__culling_query_fixture.js', script);
 	await page.route('**/__culling_query_fixture.js', route => route.fulfill({ contentType: 'text/javascript', body: script.source }));
-	const facts = await page.evaluate(async () => (await import(new URL('/__culling_query_fixture.js', location.href).href)).seedPhotoLibraryQueryNativeV1());
+	const facts = await page.evaluate(async () => (await import(new URL('/__culling_query_fixture.js', location.href).href))
+		.seedPhotoLibraryQueryNativeV1(() => globalThis.__assertNativeOpfsWorkerExecution()));
 	await assertNativeOpfsWorkerExecution(page); return facts;
 }
 
 export async function observeNativePhotoCullingOriginals(page, ids) {
-	const facts = await page.evaluate(async ids => (await import(new URL('/__culling_query_fixture.js', location.href).href)).readPhotoLibraryQueryOriginalsNativeV1(ids), ids);
+	const facts = await page.evaluate(async ids => (await import(new URL('/__culling_query_fixture.js', location.href).href))
+		.readPhotoLibraryQueryOriginalsNativeV1(ids, () => globalThis.__assertNativeOpfsWorkerExecution()), ids);
 	await assertNativeOpfsWorkerExecution(page); return facts;
 }
 
