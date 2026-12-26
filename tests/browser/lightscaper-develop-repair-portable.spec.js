@@ -30,20 +30,20 @@ for (const locale of ['en', 'de']) for (const presetOnly of [false, true]) test(
 	expect(transported.luts).toEqual(before.luts);
 	for (const row of before.photos) expect(transported.originals.get(row.photo.id)).toEqual({ sha256: row.original.sha256, byteLength: row.original.byteLength });
 	expect(await f.custody()).toEqual(before);
-	await f.restore(source); await page.reload(); await expect(f.app).toBeVisible();
+	await f.restore(source); await page.reload(); await expect(f.app).toBeVisible(); await f.showLibrary();
 	const restoredLocation = await f.location();
 	expect(restoredLocation.location.namespaceToken).toMatch(/^[a-f0-9]{32}$/u);
 	expect(restoredLocation.location.namespaceToken).not.toBe(location.location.namespaceToken);
 	for (let cycle = 0; cycle < 2; cycle++) {
-		await f.showLibrary(); const restored = await f.custody();
+		const restored = await f.custody();
 		expect(restored.photos.map(row => row.photo)).toEqual(before.photos.map(row => row.photo));
 		expect(restored.row).toEqual(before.row); expect(restored.bodies).toEqual(before.bodies); expect(restored.luts).toEqual(before.luts);
 		for (const [index, row] of restored.photos.entries()) expect({ sha256: row.original.sha256, byteLength: row.original.byteLength })
 			.toEqual({ sha256: before.photos[index].original.sha256, byteLength: before.photos[index].original.byteLength });
 		expect(await f.location()).toEqual(restoredLocation);
-		await page.reload(); await expect(f.app).toBeVisible();
+		await page.reload(); await expect(f.app).toBeVisible(); await f.showLibrary();
 	}
-	await f.showLibrary(); await f.select(1); await f.openDevelop();
+	await f.select(1); await f.openDevelop();
 	const dialog = await f.settingsDialog('presets'), preset = before.row.presets[0];
 	await named(dialog, 'combobox', f.settings.choosePreset).selectOption(preset.identity.id);
 	await keyboard(page, named(dialog, 'button', f.settings.applyPreset));

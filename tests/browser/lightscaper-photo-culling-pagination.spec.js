@@ -4,6 +4,7 @@ import { browserProductSiteForBuild } from '../../scripts/lib/browser-product-si
 import { bundledLightscaperEditorCopyForLocale } from '../../src/common/i18n/lightscaper-editor-copy.ts';
 import { expect, test, installNativeImageHandoffRuntime, seedNativePhotoCullingLibrary,
 	observeNativePhotoCullingOriginals } from './helpers/lightscaper-image-handoff-native-fixture.js';
+import { openFreshLightscaperQualificationDocument } from './helpers/lightscaper-native-qualification-document.ts';
 
 for (const locale of ['en', 'de']) {
 	test(`${locale}: plain culling crosses a real 64-row boundary after an earlier manual rating`, async ({ page, browserName }) => {
@@ -152,10 +153,11 @@ for (const locale of ['en', 'de']) {
 async function open(page, locale) {
 	const errors = []; page.on('pageerror', error => { errors.push(error.message); });
 	await installNativeImageHandoffRuntime(page);
+	await openFreshLightscaperQualificationDocument(page);
+	const fixture = await seedNativePhotoCullingLibrary(page); expect(fixture.count).toBe(80);
 	const origin = process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS ? JSON.parse(process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS).lightscaper : browserProductSiteForBuild('lightscaper').origin;
 	await page.goto(`${origin}/${locale}/`); const app = page.locator('[data-lightscaper-bound="true"]'); await expect(app).toBeVisible();
 	await expect(app.locator('canvas')).toHaveCount(0);
-	const fixture = await seedNativePhotoCullingLibrary(page); expect(fixture.count).toBe(80);
 	return { app, copy: bundledLightscaperEditorCopyForLocale(locale), fixture, errors };
 }
 async function retained(page, before, fixture, ratings, otherRevisions = []) {
