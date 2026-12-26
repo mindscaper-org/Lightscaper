@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { browserProductSiteForBuild } from '../../scripts/lib/browser-product-site-plan.mjs';
 import { expect, installNativeImageHandoffRuntime, qualifyNativePhotoDefaultImportSessionClose, test } from './helpers/lightscaper-image-handoff-native-fixture.js';
+import { openFreshLightscaperQualificationDocument } from './helpers/lightscaper-native-qualification-document.ts';
 
 // The actual native workflows execute esbuild test programs, outside production coverage.
 test.use({ browserCoverage: false });
@@ -28,9 +28,7 @@ const ledger = values => Object.fromEntries(['body', 'photo', 'staged', 'retaine
 for (const cut of CUTS) test(`default import Session.close at ${cut} joins native OPFS and recovers actual publication`, async ({ page, browserName }) => {
 	test.skip(browserName === 'webkit', 'Default-library native qualification is maintained for Chromium and Firefox.');
 	await installNativeImageHandoffRuntime(page);
-	const origin = process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS ? JSON.parse(process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS).lightscaper : browserProductSiteForBuild('lightscaper').origin;
-	await page.goto(`${origin}/?lang=en`);
-	await expect(page.getByRole('region', { name: 'Lightscaper', exact: true })).toBeVisible();
+	await openFreshLightscaperQualificationDocument(page);
 	const result = await qualifyNativePhotoDefaultImportSessionClose(page, cut);
 	const writer = cut.startsWith('writer-'), phase = writer ? null : PHASES.find(value => cut.startsWith(`${value}-`));
 	const boundary = writer ? null : BOUNDARIES.find(value => cut.endsWith(value));

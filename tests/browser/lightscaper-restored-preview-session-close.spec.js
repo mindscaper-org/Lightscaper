@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { browserProductSiteForBuild } from '../../scripts/lib/browser-product-site-plan.mjs';
 import { expect, installNativeImageHandoffRuntime, qualifyNativePhotoRestoredPreviewSessionClose, test } from './helpers/lightscaper-image-handoff-native-fixture.js';
+import { openFreshLightscaperQualificationDocument } from './helpers/lightscaper-native-qualification-document.ts';
 
 const CUTS = ['payload-put', 'inventory-put', 'completed-ack'];
 // SHA-256 of four literal opaque [255, 32, 0, 255] pixels, independent of the cache.
@@ -10,9 +10,7 @@ const EXPECTED_BODY_SHA256 = 'b8f1638431ea8612d0d6bf74c10b554715f1b4e1edd01ff576
 for (const cut of CUTS) test(`restored preview Session.close at ${cut} preserves paired publication and original custody`, async ({ page, browserName }) => {
 	test.skip(browserName === 'webkit', 'Restored-library native qualification is maintained for Chromium and Firefox.');
 	await installNativeImageHandoffRuntime(page);
-	const origin = process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS ? JSON.parse(process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS).lightscaper : browserProductSiteForBuild('lightscaper').origin;
-	await page.goto(`${origin}/?lang=en`);
-	await expect(page.getByRole('region', { name: 'Lightscaper', exact: true })).toBeVisible();
+	await openFreshLightscaperQualificationDocument(page);
 	const result = await qualifyNativePhotoRestoredPreviewSessionClose(page, cut), committed = cut === 'completed-ack';
 	expect(result.schemaVersion).toBe(1); expect(result.cut).toBe(cut); expect(result.selectedRestoredProfile).toBe(true);
 	expect(result.allocation.committedPointer).toBe(true);

@@ -13,6 +13,7 @@ import { createPngFixture } from '../helpers/png-fixture.mjs';
 import { expect, test } from './helpers/browser-coverage-fixture.js';
 import { assertLightscaperSharedCopyRequests } from './helpers/lightscaper-shared-copy-ownership.ts';
 import { installNativeOpfsWorkerCompanion, assertNativeOpfsWorkerExecution } from './helpers/native-opfs-worker-companion.ts';
+import { openFreshLightscaperQualificationDocument } from './helpers/lightscaper-native-qualification-document.ts';
 
 test.use({ browserCoverage: false });
 const OBSERVER = '/__lightscaper_stack_observation.js';
@@ -102,7 +103,8 @@ for (const locale of ['en', 'de']) {
 
 test('native65-stack audit and130-member stack qualify continuations, cross-page cover and independent multiEntry corruption refusal', async ({ page, browserName }) => {
 	test.skip(browserName === 'webkit', 'Full WebKit original storage qualification remains deferred.'); test.setTimeout(180_000);
-	const { errors } = await setup(page, 'en');
+	const { errors } = await installStackObserver(page);
+	await openFreshLightscaperQualificationDocument(page);
 	const result = await page.evaluate(async path => (await import(new URL(path, location.href).href)).qualifyPhotoStackStorageNativeV1(), OBSERVER);
 	expect(result).toMatchObject({ photoCount: 130, maximumPublishedBatch: 16, duplicateRefused: true,
 		missingReverseRefused: true, missingStackRefused: true, crossConnectionRefused: true, sourceByteLength: 163, originalRootCount: 130,
@@ -120,13 +122,17 @@ test('native65-stack audit and130-member stack qualify continuations, cross-page
 	expect(result.crossPage.ids).toEqual(['native-stack-photo-129']); expect(errors).toEqual([]);
 });
 
-async function setup(page, locale) {
+async function installStackObserver(page) {
 	await installNativeOpfsWorkerCompanion(page);
 	const errors = [], requests = []; page.on('pageerror', error => { errors.push(error.message); }); page.on('request', request => { requests.push(request.url()); });
 	const bundle = await build({ stdin: { contents: `export { qualifyPhotoStackStorageNativeV1, stackCopyForLocaleV1 } from './tests/helpers/lightscaper-photo-stack-native-fixture.ts';
 		export { readCurrentCatalogCompanionsV1 as observe } from './tests/helpers/lightscaper-current-catalog-companions-fixture.ts';`,
 		resolveDir: fileURLToPath(new URL('../../', import.meta.url)) }, bundle: true, write: false, format: 'esm', platform: 'browser', external: ['module'] });
 	await page.route(`**${OBSERVER}`, route => route.fulfill({ contentType: 'text/javascript', body: bundle.outputFiles[0].text }));
+	return { errors, requests };
+}
+async function setup(page, locale) {
+	const { errors, requests } = await installStackObserver(page);
 	const origin = process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS ? JSON.parse(process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS).lightscaper : browserProductSiteForBuild('lightscaper').origin;
 	await page.goto(`${origin}/${locale}/`);
 	const app = page.locator('[data-lightscaper-bound="true"]'); await expect(app).toBeVisible();

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { browserProductSiteForBuild } from '../../scripts/lib/browser-product-site-plan.mjs';
 import { expect, installNativeImageHandoffRuntime, qualifyNativePhotoPreviewSessionClose, test } from './helpers/lightscaper-image-handoff-native-fixture.js';
+import { openFreshLightscaperQualificationDocument } from './helpers/lightscaper-native-qualification-document.ts';
 import { observeNativeOpfsSnapshotWorkerLifetimes } from './helpers/native-opfs-worker-companion.ts';
 
 const CUTS = ['after-write', 'after-close', 'payload-put', 'inventory-put', 'completed-ack', 'cleanup-ack'];
@@ -9,9 +9,7 @@ const CUTS = ['after-write', 'after-close', 'payload-put', 'inventory-put', 'com
 for (const cut of CUTS) test(`selected preview Session.close at ${cut} joins native work and preserves original custody`, async ({ page, browserName }) => {
 	test.skip(browserName === 'webkit', 'This native sync-worker qualification is maintained for Chromium and Firefox.');
 	await installNativeImageHandoffRuntime(page);
-	const origin = process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS ? JSON.parse(process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS).lightscaper : browserProductSiteForBuild('lightscaper').origin;
-	await page.goto(`${origin}/?lang=en`);
-	await expect(page.getByRole('region', { name: 'Lightscaper', exact: true })).toBeVisible();
+	await openFreshLightscaperQualificationDocument(page);
 	const result = await qualifyNativePhotoPreviewSessionClose(page, cut), committed = cut === 'completed-ack' || cut === 'cleanup-ack';
 	expect(result.schemaVersion).toBe(1); expect(result.cut).toBe(cut); expect(result.selectedDefaultProfile).toBe(true);
 	expect(result.close.samePromise).toBe(true); expect(result.close.newWorkRefused).toBe(true);
@@ -39,9 +37,7 @@ for (const cut of CUTS) test(`selected preview Session.close at ${cut} joins nat
 test('selected preview inventory-put joins every native snapshot observation before worker termination', async ({ page, browserName }) => {
 	test.skip(browserName === 'webkit', 'This native sync-worker qualification is maintained for Chromium and Firefox.');
 	await installNativeImageHandoffRuntime(page);
-	const origin = process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS ? JSON.parse(process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS).lightscaper : browserProductSiteForBuild('lightscaper').origin;
-	await page.goto(`${origin}/?lang=en`);
-	await expect(page.getByRole('region', { name: 'Lightscaper', exact: true })).toBeVisible();
+	await openFreshLightscaperQualificationDocument(page);
 	const observation = await observeNativeOpfsSnapshotWorkerLifetimes(page);
 	try {
 		const result = await qualifyNativePhotoPreviewSessionClose(page, 'inventory-put');

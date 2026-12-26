@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { expect, test } from './helpers/browser-coverage-fixture.js';
 import { installNativeOpfsWorkerCompanion } from './helpers/native-opfs-worker-companion.ts';
+import { openFreshLightscaperQualificationDocument } from './helpers/lightscaper-native-qualification-document.ts';
 
 const ROOT = '/__current_managed_import_boundaries_v2__';
 const PRIOR = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMQlNf/DwACAwFflwzAewAAAABJRU5ErkJggg==', 'base64');
@@ -104,14 +105,8 @@ async function scenario(page, phase, when) {
 	await installNativeOpfsWorkerCompanion(page);
 	const bundle = await build({ entryPoints: [fileURLToPath(new URL('../helpers/lightscaper-managed-import-boundaries-native-v2.ts', import.meta.url))],
 		bundle: true, write: false, format: 'esm', platform: 'browser', external: ['module'] });
-	for (const path of [`${ROOT}/index.html`, `${ROOT}/entry.js`]) await page.route(path, async route => {
-		const response = await route.fetch(), headers = response.headers();
-		delete headers['content-length']; delete headers['content-encoding']; headers['content-type'] = path.endsWith('.html') ? 'text/html' : 'text/javascript';
-		try { await route.fulfill({ status: 200, headers, body: path.endsWith('.html')
-			? '<!doctype html><title>Current native import boundaries</title>' : bundle.outputFiles[0].text }); }
-		finally { await response.dispose(); }
-	});
-	await page.goto(`${ROOT}/index.html`);
+	await page.route(`**${ROOT}/entry.js`, route => route.fulfill({ contentType: 'text/javascript', body: bundle.outputFiles[0].text }));
+	await openFreshLightscaperQualificationDocument(page);
 	return page.evaluate(async ({ root, phase, when }) =>
 		(await import(new URL(`${root}/entry.js`, location.href).href)).qualifyManagedPhotoImportNativeBoundaryV2(
 			phase, when, () => globalThis.__assertNativeOpfsWorkerExecution()), { root: ROOT, phase, when });

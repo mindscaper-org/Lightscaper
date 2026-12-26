@@ -2,8 +2,8 @@
 
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { browserProductSiteForBuild } from '../../scripts/lib/browser-product-site-plan.mjs';
 import { expect, test } from './helpers/browser-coverage-fixture.js';
+import { openFreshLightscaperQualificationDocument } from './helpers/lightscaper-native-qualification-document.ts';
 
 // This routed native qualification entry contains test-only executable code.
 test.use({ browserCoverage: false });
@@ -48,9 +48,7 @@ async function qualify(page, mode) {
 		bundle: true, write: false, format: 'esm', platform: 'browser', logLevel: 'silent' });
 	const headers = { 'Cross-Origin-Embedder-Policy': 'require-corp', 'Cross-Origin-Resource-Policy': 'same-origin' };
 	await page.context().route(`**${MODULE}`, route => route.fulfill({ contentType: 'text/javascript', headers, body: bundle.outputFiles[0].text }));
-	const origin = process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS
-		? JSON.parse(process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS).lightscaper : browserProductSiteForBuild('lightscaper').origin;
-	await page.goto(`${origin}/en/`); await expect(page.locator('[data-lightscaper-bound="true"]')).toBeVisible();
+	await openFreshLightscaperQualificationDocument(page);
 	try { return await page.evaluate(async ({ path, mode }) => (await import(new URL(path, location.href).href))
 		.qualifyNativeLibraryRestoreV1(mode), { path: MODULE, mode }); }
 	catch (error) { throw new Error(`Native library restore qualification failed: ${diagnostics.join('\n')}`, { cause: error }); }

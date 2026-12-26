@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { browserProductSiteForBuild } from '../../scripts/lib/browser-product-site-plan.mjs';
 import { expect, installNativeImageHandoffRuntime, qualifyNativePhotoRestoredImportSessionClose, test } from './helpers/lightscaper-image-handoff-native-fixture.js';
+import { openFreshLightscaperQualificationDocument } from './helpers/lightscaper-native-qualification-document.ts';
 
 const PHASES = ['intent', 'original', 'stage', 'publish', 'promote', 'retire'];
 const CUTS = ['mutation-success', 'completed-ack'];
@@ -26,9 +26,7 @@ for (const phase of PHASES) for (const boundary of CUTS) {
 	test(`restored import Session.close at ${cut} preserves actual publication and recovery`, async ({ page, browserName }) => {
 		test.skip(browserName === 'webkit', 'Restored-library native qualification is maintained for Chromium and Firefox.');
 		await installNativeImageHandoffRuntime(page);
-		const origin = process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS ? JSON.parse(process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS).lightscaper : browserProductSiteForBuild('lightscaper').origin;
-		await page.goto(`${origin}/?lang=en`);
-		await expect(page.getByRole('region', { name: 'Lightscaper', exact: true })).toBeVisible();
+		await openFreshLightscaperQualificationDocument(page);
 		const result = await qualifyNativePhotoRestoredImportSessionClose(page, cut);
 		const expected = ledger(LEDGERS[phase][CUTS.indexOf(boundary)]);
 		const aborted = boundary === 'mutation-success' && ['stage', 'publish', 'promote'].includes(phase);
