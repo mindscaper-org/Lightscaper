@@ -54,18 +54,22 @@ for (const locale of ['en', 'de']) test(`${locale}: Photo wheels author through 
 		// acquiring native capture; no second click or synthetic pointer event.
 		await shadows.scrollIntoViewIfNeeded(); const bounds = await integralWheelBounds(shadows);
 		const x = bounds.left + bounds.width / 2, y = bounds.top + bounds.height / 2;
-		await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + bounds.width, y);
+		await page.mouse.move(x, y); await page.mouse.down();
+		await expect(luminance).toHaveValue('0'); await expect(dialog.getByRole('alert')).toHaveCount(0);
+		// Removing the invalid-input message can move the wheel inside the scrollport.
+		const horizontal = await wheelBoundsAfterLayout(shadows);
+		await page.mouse.move(horizontal.x + horizontal.width, horizontal.y);
 		await requireAxis(shadows, 'horizontal');
 		await expect(shadows).toHaveAttribute('data-wheel-native-got', '1');
 		await expect(shadows).toHaveAttribute('data-wheel-native-trusted', 'true');
-		await expect(luminance).toHaveValue('0'); await expect(dialog.getByRole('alert')).toHaveCount(0);
 		await page.mouse.up(); await expect(shadows).toHaveAttribute('data-wheel-native-lost', '1');
 		await expect(parameter(dialog, messages, 'Shadows', 'Saturation')).toHaveValue('100');
 		await expect(parameter(dialog, messages, 'Shadows', 'Hue')).toHaveValue('0');
 		await expectPixels(dialog, messages.after, shadow.pixels); await expectHistogram(dialog, messages, shadow, locale);
 		// Loss of actual native capture cancels this second drag and retains
 		// the previously accepted red shadow recipe.
-		await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y - bounds.height);
+		const vertical = await wheelBoundsAfterLayout(shadows);
+		await page.mouse.move(vertical.x, vertical.y); await page.mouse.down(); await page.mouse.move(vertical.x, vertical.y - vertical.height);
 		await requireAxis(shadows, 'vertical');
 		await expect(shadows).toHaveAttribute('data-wheel-native-got', '2');
 		await expect(parameter(dialog, messages, 'Shadows', 'Hue')).toHaveValue('-90');
@@ -166,6 +170,14 @@ async function requireAxis(control, axis) {
 	const records = await control.evaluate(element => element.__wheelAxisRecords);
 	await test.info().attach(`native-wheel-${axis}-axis`, { body: JSON.stringify(records), contentType: 'application/json' });
 	requireNativeWheelAxis(records.down, 'center'); requireNativeWheelAxis(records.move, axis);
+}
+async function wheelBoundsAfterLayout(control) {
+	return control.evaluate(element => new Promise(resolve => {
+		requestAnimationFrame(() => {
+			const { left, top, width, height } = element.getBoundingClientRect();
+			resolve({ x: left + width / 2, y: top + height / 2, width, height });
+		});
+	}));
 }
 async function expectPixels(dialog, name, expected) {
 	await expect.poll(() => named(dialog, 'img', name).evaluate(canvas => canvas.width !== 2 || canvas.height !== 2 ? null
