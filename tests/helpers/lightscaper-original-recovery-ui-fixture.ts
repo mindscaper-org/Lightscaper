@@ -180,16 +180,20 @@ interface RetryPreparation { active: boolean; hold: RetryHold | null; restore: (
 let retryHold: RetryHold | null = null;
 let retryPreparation: RetryPreparation | null = null;
 
-/** Install transparently before Session captures its bound request; arming still occurs just before Restore. */
+/** Use the request proxy installed before startup and arm it just before Restore. */
 export function prepareOriginalRecoveryRetryV1(): void {
 	if (retryPreparation?.active) throw new Error('A recovery retry observer is already prepared.');
-	const nativeRequest = LockManager.prototype.request;
+	const probe = (window as Window & { __originalRecoveryRetryProbe?: {
+		request: LockManager['request']; observe: LockManager['request'] | null;
+	} }).__originalRecoveryRetryProbe;
+	if (!probe) throw new Error('The recovery retry request probe must be installed before startup.');
+	const nativeRequest = probe.request;
 	const prepared: RetryPreparation = { active: true, hold: null, restore: () => {
-		prepared.active = false; LockManager.prototype.request = nativeRequest;
+		prepared.active = false; probe.observe = null;
 		if (retryPreparation === prepared) retryPreparation = null;
 	} };
 	retryPreparation = prepared;
-	LockManager.prototype.request = function (this: LockManager, ...args: Parameters<LockManager['request']>) {
+	probe.observe = function (this: LockManager, ...args: Parameters<LockManager['request']>) {
 		const hold = prepared.hold;
 		if (prepared.active && hold && !hold.released && hold.publicationCompleted && !hold.entered
 			&& args[0] === `lightscaper-photo-library:namespace:${PHOTO_LIBRARY_DEFAULT_CATALOG_DATABASE_NAME_V2}`) {
@@ -204,7 +208,7 @@ export function prepareOriginalRecoveryRetryV1(): void {
 export function holdOriginalRecoveryRetryV1(assetId: string): void {
 	if (retryHold && !retryHold.released) throw new Error('A recovery retry gate is already pending.');
 	const prepared = retryPreparation;
-	if (!prepared?.active) throw new Error('The recovery retry observer must be prepared before Session creation.');
+	if (!prepared?.active) throw new Error('The recovery retry observer must be prepared before Restore.');
 	const put = IDBObjectStore.prototype.put, transaction = IDBDatabase.prototype.transaction;
 	const written = new WeakSet<IDBTransaction>(); let release!: () => void;
 	const gate = new Promise<void>(resolve => { release = resolve; });
