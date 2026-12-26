@@ -55,7 +55,9 @@ test('WebKit RAW menu import retains native IndexedDB Original custody and deep 
 		const low = initial.native.words[(8 * 32 + 8) * 4 + channel], high = initial.native.words[(8 * 32 + 24) * 4 + channel];
 		expect(high).toBeGreaterThan(low); expect(Math.floor(high / 257)).toBe(Math.floor(low / 257));
 	}
-	await page.reload(); await expect(app).toBeVisible(); expect(await observe()).toEqual(initial); expect(errors).toEqual([]);
+	await page.reload(); await expect(app).toBeVisible();
+	await expect(card).toHaveAttribute('data-photo-id', photoId); await expect(library).toHaveAttribute('aria-busy', 'false');
+	expect(await observe()).toEqual(initial); expect(errors).toEqual([]);
 	function observe() { return page.evaluate(async ({ pathname, photoId }) => (await import(new URL(pathname, location.href).href)).readRawImportCustodyCurrentV1(photoId), { pathname: PROGRAM, photoId }); }
 });
 
