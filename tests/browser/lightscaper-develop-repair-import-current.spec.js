@@ -38,7 +38,7 @@ for (const locale of ['en', 'de']) for (const scope of ['full', 'repair-only']) 
 		await named(presets, 'textbox', f.settings.presetName).fill('Repair only import'); await keyboard(page, named(presets, 'button', f.settings.savePreset));
 		await expect(named(presets, 'combobox', f.settings.choosePreset).getByRole('option', { name: `Repair only import (${f.settings.partial})`, exact: true })).toHaveCount(1); await expect(named(presets, 'button', f.settings.savePreset)).toBeEnabled();
 		await expect.poll(async () => (await custody(f.ids)).row.revision).toBe(2);
-		await keyboard(page, named(presets, 'button', f.settings.close).last()); await expect(presets).toHaveCount(0); await f.closeDevelop(); await showLibrary();
+		await keyboard(page, named(presets, 'button', f.settings.close).last()); await expect(presets).toHaveCount(0); await f.closeDevelop(); await f.showLibrary();
 		const before = await custody(f.ids), selectedName = scope === 'full' ? 'Full repair import' : 'Repair only import';
 		const preset = before.row.presets.find(value => value.identity.name === selectedName); expect(preset).toBeTruthy(); expect(preset.schemaVersion).toBe(4); expect(preset.settings.schemaVersion).toBe(4);
 		expect(before.row.schemaVersion).toBe(4); expect(preset.settings.develop.processVersion).toBe(3);
@@ -84,7 +84,9 @@ for (const locale of ['en', 'de']) for (const scope of ['full', 'repair-only']) 
 		const width = scope === 'full' ? 2 : 10, height = scope === 'full' ? 1 : 5;
 		await painted(develop, width, height, expected); await keyboard(page, named(develop, 'button', f.words.close).last()); await expect(develop).toHaveCount(0);
 		await png(width, height, expected); expect(await custody(allIds)).toEqual(after);
-		await page.reload(); await expect(f.app).toBeVisible(); await showLibrary(); expect(await custody(allIds)).toEqual(after);
+		await page.reload(); await expect(f.app).toBeVisible(); await f.showLibrary();
+		await expect(library.locator('[data-photo-id]')).toHaveCount(allIds.length);
+		expect(await custody(allIds)).toEqual(after);
 		await showImported(names[0]); await painted(develop, width, height, expected); await keyboard(page, named(develop, 'button', f.words.close).last()); await expect(develop).toHaveCount(0);
 		expect(await custody(allIds)).toEqual(after); expect(f.errors).toEqual([]);
 
@@ -92,10 +94,8 @@ for (const locale of ['en', 'de']) for (const scope of ['full', 'repair-only']) 
 			.readRepairImportCustodyNativeV1(photoIds, () => globalThis.__assertNativeOpfsWorkerExecution()), { pathname: PROGRAM, photoIds }); }
 		async function menu(label) { const summary = f.app.getByRole('navigation').getByText(label, { exact: true });
 			if (!await summary.locator('..').evaluate(details => details.open)) await summary.click(); await expect(summary.locator('..')).toHaveAttribute('open', ''); }
-		async function showLibrary() { const library = f.app.locator('[data-photo-library]');
-			if (!await library.isVisible()) { await menu(copy.photoViewMenu); await keyboard(page, named(f.app, 'button', copy.photoShowLibrary)); } await expect(library).toBeVisible(); }
 		async function showImported(name) {
-			await showLibrary();
+			await f.showLibrary();
 			await keyboard(page, f.app.locator('[data-photo-library]').getByRole('button', { name: new RegExp(`^${name.replace('.', '\\.')}`, 'u') }));
 			await menu(copy.photoFileMenu); await menu(copy.photoPhotoMenu); await keyboard(page, named(f.app, 'button', photoDevelopMenuLabel(locale)));
 			await expect(named(page, 'dialog', `${f.words.title}: ${name}`)).toBeVisible();
