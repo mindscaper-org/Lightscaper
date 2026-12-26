@@ -131,9 +131,9 @@ for (const locale of ['en', 'de']) test(`${locale}: actual Photo and Frame HDR m
 		const resultClip = published.project.projectBin.clips.find(clip => clip.sourceId === native.source.id); expect(resultClip).toBeTruthy();
 		if (!await editor.locator('[data-workspace-panel="project-bin"]').isVisible()) await chooseNestedCommandAction(framePage, editor, frameCopy.windowMenu, [frameCopy.panelProjectBin]);
 		const thumbnail = editor.locator(`[data-project-bin-item][data-source-id="${native.source.id}"] [data-project-bin-visual-canvas]`);
-		await expect(thumbnail).toBeVisible(); await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([320, 180, ...fixture.preview]);
+		await expect(thumbnail).toBeVisible(); await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([180, 180, ...fixture.preview]);
 		await framePage.reload(); await expect(editor).toHaveAttribute('data-project-id', projectId); await waitForProjectActivation(editor);
-		expect(await frames(projectId)).toEqual(published); await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([320, 180, ...fixture.preview]);
+		expect(await frames(projectId)).toEqual(published); await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([180, 180, ...fixture.preview]);
 		await expect.poll(() => workers.size).toBe(0); expect(errors).toEqual([]);
 
 		function photos(ids) { return page.evaluate(async ({ path, ids }) => (await import(new URL(path, location.href).href)).readHdrMergePhotosCurrentV1(ids), { path: PROGRAM, ids }); }

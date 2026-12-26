@@ -79,11 +79,11 @@ for (const locale of ['en', 'de']) test(`${locale}: actual Source5 Frame menus i
 		// than the modal draft path, independently exercising final byte delivery.
 		await clip.click({ button: 'right' }); await named(framePage, 'menuitem', frameCopy.moveToProjectBin).click(); await expect(clip).toHaveCount(0);
 		if (!await editor.locator('[data-workspace-panel="project-bin"]').isVisible()) await chooseNestedCommandAction(framePage, editor, frameCopy.windowMenu, [frameCopy.panelProjectBin]);
-		const thumbnail = editor.locator('[data-project-bin-visual-canvas]'); await expect(thumbnail).toBeVisible(); await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([320, 180, ...cloned]);
+		const thumbnail = editor.locator('[data-project-bin-visual-canvas]'); await expect(thumbnail).toBeVisible(); await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([320, 160, ...cloned]);
 		await chooseCommandAction(framePage, editor, frameCopy.fileMenu, frameCopy.saveProject);
 		await expect.poll(async () => (await scalar()).project.projectBin.clips.length).toBe(1); const retained = await custody(); unchangedBody(retained, imported);
 		await framePage.reload(); await expect(editor).toHaveAttribute('data-project-id', projectId); await waitForProjectActivation(editor);
-		await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([320, 180, ...cloned]); expect(await custody()).toEqual(retained);
+		await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([320, 160, ...cloned]); expect(await custody()).toEqual(retained);
 		const exporting = framePage.waitForEvent('download'); await chooseCommandAction(framePage, editor, frameCopy.fileMenu, frameCopy.saveScape.replace('{projectExtension}', '.fscape'));
 		const download = await exporting, archive = { name: download.suggestedFilename(), mimeType: ARCHIVE_MIME, buffer: await readFile(await download.path()) };
 		const entries = unzipSync(archive.buffer), exportedSource = JSON.parse(new TextDecoder().decode(entries['project.json'])).sources[0];

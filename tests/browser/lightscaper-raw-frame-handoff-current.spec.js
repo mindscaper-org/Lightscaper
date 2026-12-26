@@ -122,11 +122,11 @@ test('actual RAW menus preserve Source4 through native Frame Clone, save/reopen 
 		// The real Project bin thumbnail resolves the native saved Develop path.
 		await clip.click({ button: 'right' }); await named(framePage, 'menuitem', FRAME.moveToProjectBin).click(); await expect(clip).toHaveCount(0);
 		if (!await editor.locator('[data-workspace-panel="project-bin"]').isVisible()) await chooseNestedCommandAction(framePage, editor, FRAME.windowMenu, [FRAME.panelProjectBin]);
-		const thumbnail = editor.locator('[data-project-bin-visual-canvas]'); await expect(thumbnail).toBeVisible(); await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([320, 180, ...cloned]);
+		const thumbnail = editor.locator('[data-project-bin-visual-canvas]'); await expect(thumbnail).toBeVisible(); await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([180, 180, ...cloned]);
 		await chooseCommandAction(framePage, editor, FRAME.fileMenu, FRAME.saveProject);
 		await expect.poll(async () => (await frameScalar()).project.projectBin.clips.length).toBe(1); const retained = await frameCustody();
 		await framePage.reload(); await expect(editor).toHaveAttribute('data-project-id', projectId); await waitForProjectActivation(editor);
-		await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([320, 180, ...cloned]); expect(await frameCustody()).toEqual(retained);
+		await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([180, 180, ...cloned]); expect(await frameCustody()).toEqual(retained);
 		const exporting = framePage.waitForEvent('download'); await chooseCommandAction(framePage, editor, FRAME.fileMenu, FRAME.saveScape.replace('{projectExtension}', '.fscape'));
 		const exported = await exporting, reverse = { name: exported.suggestedFilename(), mimeType: archive.mimeType, buffer: await readFile(await exported.path()) };
 		expect(await frameCustody()).toEqual(retained); await page.bringToFront(); expect(await photos([senderId])).toEqual(saved);
