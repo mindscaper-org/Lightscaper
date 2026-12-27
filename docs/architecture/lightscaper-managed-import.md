@@ -114,12 +114,12 @@ media publication remains a separate recovery requirement.
 Once a writer has opened, its abort owns the actual worker reclamation through
 file removal. Once abort starts, subsequent calls share its promise, including
 after failure. A broker deadline cannot settle that promise while cleanup is still
-pending. The synchronous companion takes an origin-wide Web Lock for each
-mutating path when Web Locks are available. The lock name includes the full
-origin-private directory path, so equal directory names under different parents
-stay independent. Competing opens and removals on the same path are refused. The lock
-stays held from admission through physical cleanup or the close handoff. A
-successful close acknowledgement waits for the worker to release the lock.
+pending. The synchronous companion and asynchronous repository share one
+origin-wide Web Lock per mutating path when Web Locks are available. The lock
+name includes the full origin-private directory path, so equal directory names
+under different parents stay independent. The lock refuses competing opens and
+removals and remains held through physical cleanup or the close handoff. A
+successful close waits for the owning operation to release the lock.
 A cancelled close can still reclaim its own generation. A replacement admitted
 by the same worker invalidates the old cleanup identity before truncation.
 The worker retains local generation checks on runtimes without Web Locks.
@@ -140,7 +140,9 @@ Immutable media metadata is added and both staging records consumed in one nativ
 transaction. Lost acknowledgement is reconciled
 against the actual matching immutable record. A committed original remains
 retained even when no Photo or catalog root has yet been published. Failed writes
-release their lease only after exact file absence has been verified.
+release their lease after writer-owned reclamation or verified rollback. A write
+refused during ownership admission releases its lease without touching the
+competing path.
 
 Selected media readiness owns bounded startup recovery, and Close joins that
 work. Recovery requires an idle local writer owner and the global retention

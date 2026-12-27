@@ -134,6 +134,8 @@ test('native OPFS writers hold origin ownership through a cancelled close and ha
 			directories: await fixture.runLightscaperOpfsDistinctDirectoriesNative() };
 	}, script);
 	expect(packet.handoff).toEqual({ cancellation: 'AbortError', peerOpen: 'NoModificationAllowedError',
-		peerRemove: 'NoModificationAllowedError', retained: [1, 2, 3], removed: 'NotFoundError', bytes: [9, 8, 7], sibling: [42] });
+		peerRemove: 'NoModificationAllowedError', fallbackRemove: 'NoModificationAllowedError',
+		retained: [1, 2, 3], removed: 'NotFoundError', bytes: [9, 8, 7], sibling: [42],
+		fallbackBlocksOpen: 'NoModificationAllowedError', fallbackBlocksRemove: 'NoModificationAllowedError', fallbackBytes: [11, 12] });
 	expect(packet.directories).toEqual({ distinct: true, bytes: [[3], [5]] });
 });

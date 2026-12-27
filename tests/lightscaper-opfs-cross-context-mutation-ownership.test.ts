@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
+import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
 import type { OpfsSyncWorkerClient } from '../src/common/editor/storage/opfs-sync-worker-client.ts';
 import { syncBinaryWriter } from '../src/common/editor/storage/opfs-sync-writer-adapters.ts';
 import { deferred, remainsPending, settle, waitForEvent } from './helpers/async-test-control.ts';
@@ -203,3 +204,52 @@ test('an explicit unlink retains its origin lock through failed physical removal
 	const successor = await open(right.client); await successor.abort();
 	assert.equal(fixture.files.has(PATH), false);
 });
+
+function asyncStorage(t: TestContext, fixture: WriterAcquisitionFixture) {
+	const root = { ...fixture.root, resolve: async (directory: unknown) =>
+		directory === fixture.directory ? [fixture.directory.name] : null };
+	const saved = Object.getOwnPropertyDescriptor(globalThis, 'navigator')!;
+	Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {
+		locks: fixture.mutationLocks, storage: { getDirectory: async () => root },
+	} });
+	const repository = new OpfsRepository({
+		preferOpfs: true, syncWorkerClient: null,
+		opfsDirectoryName: fixture.directory.name,
+		opfsRoot: root as unknown as FileSystemDirectoryHandle,
+	});
+	t.after(() => { repository.close(); Object.defineProperty(globalThis, 'navigator', saved); });
+	return repository;
+}
+
+for (const route of ['exact deletion', 'permissive deletion', 'binary stream', 'PCM stream', 'Blob write'] as const) {
+	test(`async OPFS ${route} respects a worker close that has not been acknowledged`, OPTIONS, async t => {
+		const fixture = new WriterAcquisitionFixture(controlledLocks());
+		const { left } = await ready(t, fixture);
+		const repository = asyncStorage(t, fixture);
+		const binary = route === 'binary stream' ? await repository.planBinaryWriter('same') : null;
+		const blob = route === 'Blob write' ? await repository.planBlobWrite('same') : null;
+		const path = binary?.path ?? blob?.path ?? (route === 'PCM stream' ? 'same.scpcm' : PATH);
+		const writer = await open(left.client, path);
+		await writer.write(Uint8Array.of(6, 8, 10));
+		fixture.path = path; fixture.arm('close-result'); fixture.removalRelease.resolve();
+		const caller = new AbortController();
+		const closing = observed(writer.close(caller.signal));
+		try {
+			await fixture.entered.promise;
+			caller.abort();
+			assert.equal((await closing).ok, false);
+			const before = fixture.events.length;
+			switch (route) {
+				case 'exact deletion': await assert.rejects(repository.deletePathExact(path), BUSY); break;
+				case 'permissive deletion': await repository.deletePath(path); break;
+				case 'binary stream': assert.ok(binary); await assert.rejects(binary.open(), BUSY); break;
+				case 'PCM stream': assert.equal(await repository.createPcmWriter('same'), null); break;
+				case 'Blob write': assert.ok(blob); await assert.rejects(blob.write(new Blob(['other'])), BUSY); break;
+			}
+			assert.deepEqual(fixture.events.slice(before).filter(event => /^(file:|remove-enter:)/u.test(event)), []);
+			assert.deepEqual(fixture.files.get(path)?.bytes, Uint8Array.of(6, 8, 10));
+		} finally {
+			fixture.releaseAll(); await closing; await writer.abort();
+		}
+	});
+}

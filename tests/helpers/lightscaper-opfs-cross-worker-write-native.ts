@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { OpfsRepository } from '../../src/common/editor/storage/opfs-repository.ts';
 import { OpfsSyncWorkerClient, type OpfsWorkerLike } from '../../src/common/editor/storage/opfs-sync-worker-client.ts';
 
 const PATH = 'shared.bin';
@@ -57,6 +58,7 @@ export async function runLightscaperOpfsCrossWorkerWriteNative() {
 	const root = await navigator.storage.getDirectory();
 	const name = `lightscaper-write-ownership-${crypto.randomUUID()}`;
 	const directory = await root.getDirectoryHandle(name, { create: true });
+	const fallback = new OpfsRepository({ preferOpfs: true, opfsRoot: root, opfsDirectoryName: name, syncWorkerClient: null });
 	const delivery = heldTransport();
 	const first = new OpfsSyncWorkerClient({ workerFactory: () => delivery.port, timeoutMs: 5000 });
 	const second = new OpfsSyncWorkerClient({ timeoutMs: 5000 });
@@ -71,6 +73,8 @@ export async function runLightscaperOpfsCrossWorkerWriteNative() {
 		const cancellation = await closing;
 		const peerOpen = await errorName(second.openWriter('media-asset-chunk-write', PATH));
 		const peerRemove = await errorName(second.remove(PATH));
+		const fallbackRemove = await errorName(fallback.deletePathExact(PATH));
+		await fallback.deletePath(PATH);
 		const retained = await readBytes(directory, PATH);
 		const independent = await second.openWriter('media-asset-chunk-write', 'sibling.bin');
 		await independent.write(Uint8Array.of(42)); await independent.close();
@@ -84,10 +88,21 @@ export async function runLightscaperOpfsCrossWorkerWriteNative() {
 		const reclaimed = await first.openWriter('media-asset-chunk-write', PATH);
 		await reclaimed.write(Uint8Array.of(9, 8, 7)); await reclaimed.close();
 		await writer.abort();
-		return { cancellation, peerOpen, peerRemove, retained, removed,
-			bytes: await readBytes(directory, PATH), sibling: await readBytes(directory, 'sibling.bin') };
+		const plan = await fallback.planBinaryWriter('fallback');
+		const asyncWriter = await plan?.open();
+		if (!asyncWriter) throw new Error('The native writable-stream fallback is required.');
+		await asyncWriter.write(Uint8Array.of(11, 12));
+		const fallbackBlocksOpen = await errorName(second.openWriter('media-asset-chunk-write', asyncWriter.path));
+		const fallbackBlocksRemove = await errorName(second.remove(asyncWriter.path));
+		await asyncWriter.close();
+		const fallbackBytes = await readBytes(directory, asyncWriter.path);
+		const afterFallback = await second.openWriter('media-asset-chunk-write', asyncWriter.path);
+		await afterFallback.abort();
+		return { cancellation, peerOpen, peerRemove, fallbackRemove, retained, removed,
+			bytes: await readBytes(directory, PATH), sibling: await readBytes(directory, 'sibling.bin'),
+			fallbackBlocksOpen, fallbackBlocksRemove, fallbackBytes };
 	} finally {
-		delivery.release(); first.close(); second.close();
+		delivery.release(); first.close(); second.close(); fallback.close();
 		await root.removeEntry(name, { recursive: true });
 	}
 }
