@@ -147,6 +147,11 @@ describes the removed generation even when a later writer reuses the path
 before delivery. Without a verified reply, a caller can observe absence while
 leaving the pathname untouched.
 
+The orphan sweep sends an age cutoff with the removal request. The worker and
+stream fallback check the current file's timestamp while holding the mutation
+lock. A newer file can take the enumerated pathname before removal is admitted
+and still be retained. Reachability checks read only index keys from IndexedDB.
+
 Controlled Node ports exercise the actual client, worker runtime and Session
 lifetime. The checks hold cleanup beyond the broker deadline, retain actual
 removal failures, and prove that Session resource cleanup waits

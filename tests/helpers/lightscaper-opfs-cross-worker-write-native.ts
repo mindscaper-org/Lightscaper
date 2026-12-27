@@ -11,8 +11,8 @@ async function errorName(work: Promise<unknown>): Promise<string | null> {
 	catch (error) { return error instanceof Error ? error.name : String(error); }
 }
 
-/** Hold delivery of one completed native worker result. */
-function heldTransport(target: 'close-writer' | 'remove' = 'close-writer'): {
+/** Hold one native worker request or its completed result. */
+function heldTransport(target: 'close-writer' | 'remove' = 'close-writer', beforeDispatch = false): {
 	readonly port: OpfsWorkerLike;
 	readonly entered: Promise<void>;
 	release(): void;
@@ -28,12 +28,19 @@ function heldTransport(target: 'close-writer' | 'remove' = 'close-writer'): {
 		port: {
 			postMessage(value, transfer) {
 				const request = value as { readonly id?: unknown; readonly type?: unknown };
-				if (request.type === target && heldId === undefined) heldId = request.id;
+				if ((request.type === target || (target === 'remove' && request.type === 'remove-before')) && heldId === undefined) {
+					heldId = request.id;
+					if (beforeDispatch) {
+						held = () => worker.postMessage(value, transfer ? [...transfer] : []);
+						entered();
+						return;
+					}
+				}
 				worker.postMessage(value, transfer ? [...transfer] : []);
 			},
 			addEventListener(type, receive) {
 				worker.addEventListener(type, event => {
-					if (type === 'message') {
+					if (!beforeDispatch && type === 'message') {
 						const message = (event as MessageEvent<{ readonly id?: unknown; readonly type?: unknown }>).data;
 						if (heldId !== undefined && message.id === heldId && message.type === 'result') {
 							held = () => { receive(event as MessageEvent); };
@@ -214,6 +221,66 @@ export async function runLightscaperOpfsWriterReceiptsNative() {
 		return { wrongKind, receipts };
 	} finally {
 		peer.close();
+		for (const repo of repos) repo.close();
+		await root.removeEntry(name, { recursive: true });
+	}
+}
+
+export async function runLightscaperOpfsOrphanSweepNative() {
+	const root = await navigator.storage.getDirectory();
+	const name = `lightscaper-orphan-sweep-${crypto.randomUUID()}`;
+	const directory = await root.getDirectoryHandle(name, { create: true });
+	const delivery = heldTransport('remove', true);
+	const client = new OpfsSyncWorkerClient({ workerFactory: () => delivery.port, timeoutMs: 5000 });
+	const locks = navigator.locks;
+	const request = locks.request.bind(locks);
+	const ownRequest = Object.getOwnPropertyDescriptor(locks, 'request');
+	const repos = [client, null].map(syncWorkerClient =>
+		new OpfsRepository({ preferOpfs: true, opfsRoot: root, opfsDirectoryName: name, syncWorkerClient }));
+	const results = [];
+	let sweep: Promise<void> | undefined;
+	let releaseStream = () => {};
+	async function write(bytes: Uint8Array<ArrayBuffer>) {
+		const writer = await openAsyncOpfsWriter(directory, PATH, { exact: true });
+		if (!writer) throw new Error('The native stream writer is required.');
+		await writer.write(bytes); await writer.close();
+		return (await (await directory.getFileHandle(PATH)).getFile()).lastModified;
+	}
+	try {
+		for (const [index, repo] of repos.entries()) {
+			const cutoff = await write(Uint8Array.of(3, 5)) + 1;
+			let entered = delivery.entered;
+			if (index === 1) {
+				let admit!: () => void, intercepted = false;
+				entered = new Promise<void>(resolve => { admit = resolve; });
+				const ready = new Promise<void>(resolve => { releaseStream = resolve; });
+				locks.request = (async (key: string, options: LockOptions, run: LockGrantedCallback<unknown>) => {
+					if (!intercepted && key === `scape:opfs-write:${JSON.stringify([name, PATH])}`) {
+						intercepted = true;
+						admit();
+						await ready;
+					}
+					return request(key, options, run);
+				}) as LockManager['request'];
+			}
+			sweep = repo.cleanupOrphans(new Set(), cutoff);
+			await Promise.race([entered, sweep.then(() => { throw new Error('The native sweep did not reach its admission gate.'); })]);
+			const deadline = performance.now() + 3000;
+			let current = await write(Uint8Array.of(17, 19));
+			while (current < cutoff && performance.now() < deadline) current = await write(Uint8Array.of(17, 19));
+			if (current < cutoff) throw new Error('Native OPFS did not advance the replacement timestamp.');
+			delivery.release(); releaseStream();
+			await sweep;
+			const bytes = await readBytes(directory, PATH).catch(() => null);
+			await repo.cleanupOrphans(new Set(), current + 1);
+			results.push({ bytes, expired: await errorName(directory.getFileHandle(PATH)) });
+		}
+		return results;
+	} finally {
+		delivery.release(); releaseStream();
+		if (ownRequest) Object.defineProperty(locks, 'request', ownRequest);
+		else Reflect.deleteProperty(locks, 'request');
+		await sweep?.catch(() => undefined);
 		for (const repo of repos) repo.close();
 		await root.removeEntry(name, { recursive: true });
 	}

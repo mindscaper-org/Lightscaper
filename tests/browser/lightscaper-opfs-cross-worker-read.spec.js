@@ -133,7 +133,8 @@ test('native OPFS writers hold origin ownership through a cancelled close and ha
 		return { handoff: await fixture.runLightscaperOpfsCrossWorkerWriteNative(),
 			directories: await fixture.runLightscaperOpfsDistinctDirectoriesNative(),
 			removal: await fixture.runLightscaperOpfsExactRemovalNative(),
-			receipts: await fixture.runLightscaperOpfsWriterReceiptsNative() };
+			receipts: await fixture.runLightscaperOpfsWriterReceiptsNative(),
+			orphanSweep: await fixture.runLightscaperOpfsOrphanSweepNative() };
 	}, script);
 	expect(packet.handoff).toEqual({ cancellation: 'AbortError', peerOpen: 'NoModificationAllowedError',
 		peerRemove: 'NoModificationAllowedError', fallbackRemove: 'NoModificationAllowedError',
@@ -145,4 +146,5 @@ test('native OPFS writers hold origin ownership through a cancelled close and ha
 	expect(packet.receipts.receipts).toEqual(Array(4).fill({
 		currentRemoved: 'NotFoundError', stale: null, retained: [7, 11],
 	}));
+	expect(packet.orphanSweep).toEqual(Array(2).fill({ bytes: [17, 19], expired: 'NotFoundError' }));
 });

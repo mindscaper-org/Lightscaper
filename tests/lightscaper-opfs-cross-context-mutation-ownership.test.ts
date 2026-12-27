@@ -208,7 +208,7 @@ test('an explicit unlink retains its origin lock through failed physical removal
 	assert.equal(fixture.files.has(PATH), false);
 });
 
-function asyncStorage(t: TestContext, fixture: WriterAcquisitionFixture) {
+function asyncStorage(t: TestContext, fixture: WriterAcquisitionFixture, syncWorkerClient: OpfsSyncWorkerClient | null = null) {
 	const root = { ...fixture.root, resolve: async (directory: unknown) =>
 		directory === fixture.directory ? [fixture.directory.name] : null };
 	const saved = Object.getOwnPropertyDescriptor(globalThis, 'navigator')!;
@@ -216,12 +216,53 @@ function asyncStorage(t: TestContext, fixture: WriterAcquisitionFixture) {
 		locks: fixture.mutationLocks, storage: { getDirectory: async () => root },
 	} });
 	const repository = new OpfsRepository({
-		preferOpfs: true, syncWorkerClient: null,
+		preferOpfs: true, syncWorkerClient,
 		opfsDirectoryName: fixture.directory.name,
 		opfsRoot: root as unknown as FileSystemDirectoryHandle,
 	});
 	t.after(() => { repository.close(); Object.defineProperty(globalThis, 'navigator', saved); });
 	return repository;
+}
+
+for (const backend of ['worker', 'stream'] as const) {
+	test(`${backend} orphan sweep keeps a newer file committed before it acquires the path`, OPTIONS, async t => {
+		const locks = controlledLocks();
+		const fixture = new WriterAcquisitionFixture(locks);
+		const { left, right } = await ready(t, fixture);
+		const repo = asyncStorage(t, fixture, backend === 'worker' ? left.client : null);
+		fixture.seed(PATH, Uint8Array.of(13));
+		let modified = 1;
+		const lookup = fixture.directory.getFileHandle;
+		t.mock.method(fixture.directory, 'getFileHandle', async (path: string, options?: { create?: boolean }) => {
+			const handle = await lookup(path, options);
+			return {
+				...handle,
+				async getFile() { return new File([await handle.getFile()], path, { lastModified: modified }); },
+			};
+		});
+		Object.assign(fixture.directory, { async *entries() {
+			yield [PATH, { kind: 'file', ...await fixture.directory.getFileHandle(PATH) }];
+		} });
+		const request = locks.request.bind(locks);
+		let replaced = false;
+		locks.request = (async (key: string, options: LockOptions, run: LockGrantedCallback<unknown>) => {
+			if (!replaced && key === `scape:opfs-write:${JSON.stringify([fixture.directory.name, PATH])}`) {
+				replaced = true;
+				const writer = await open(right.client);
+				await writer.write(Uint8Array.of(17, 19)); await writer.close();
+				modified = 150;
+			}
+			return request(key, options, run);
+		}) as LockManager['request'];
+
+		await repo.cleanupOrphans(new Set(), 100);
+		assert.equal(replaced, true, 'A real peer writer closed before the sweep claimed its mutation.');
+		assert.deepEqual(fixture.files.get(PATH)?.bytes, Uint8Array.of(17, 19));
+		assert.equal(fixture.events.includes(`remove-enter:${PATH}`), false);
+		assert.equal(await left.client.removeBefore(PATH, 150), false, 'A file at the cutoff is still current.');
+		await repo.cleanupOrphans(new Set(), 151);
+		assert.equal(fixture.files.has(PATH), false, 'The same file can be swept after it crosses the cutoff.');
+	});
 }
 
 for (const route of ['exact deletion', 'permissive deletion', 'binary stream', 'PCM stream', 'Blob write'] as const) {
