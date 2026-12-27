@@ -8,7 +8,7 @@ import { PHOTO_MEDIA_NAMESPACES_V1 } from '../../src/lightscaper/storage/photo-m
 import { deferred } from './async-test-control.ts';
 import { InstrumentedKeyRange } from './instrumented-indexeddb-keys.ts';
 
-export type AcquisitionCut = 'file' | 'access' | 'open-result' | 'close-result' | 'abort-result';
+export type AcquisitionCut = 'file' | 'access' | 'open-result' | 'open-error' | 'close-result' | 'abort-result';
 export function observed<Value>(work: Promise<Value>) {
 	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 }
@@ -50,7 +50,7 @@ export class WriterAcquisitionFixture {
 			if (options.create && this.cut !== null && this.path === null) this.path = path;
 			this.events.push(`file:${path}`);
 			await this.pause('file', path);
-			if (this.acquisitionFailure && this.cut === 'file' && path === this.path) throw this.acquisitionFailure;
+			if (this.acquisitionFailure && (this.cut === 'file' || this.cut === 'open-error') && path === this.path) throw this.acquisitionFailure;
 			const owned = file;
 			return {
 				getFile: () => Promise.resolve(new Blob([new Uint8Array(owned.bytes)])),
@@ -145,6 +145,7 @@ export class ControlledOpfsWorker implements OpfsWorkerLike {
 			assert.equal(typeof result.value.writerId, 'string'); this.writerIds.add(result.value.writerId as string);
 			assert.equal(typeof request.path, 'string'); await this.fixture.pause('open-result', request.path as string);
 		}
+		if (!result.ok && request.type === 'open-writer' && typeof request.path === 'string') await this.fixture.pause('open-error', request.path);
 		if (result.ok && request.type === 'close-writer' && this.fixture.path !== null) await this.fixture.pause('close-result', this.fixture.path);
 		if (result.ok && request.type === 'abort-writer' && this.fixture.path !== null) await this.fixture.pause('abort-result', this.fixture.path);
 		if (this.terminated > 0) { this.fixture.events.push(`dropped:${String(request.type)}`); return; }

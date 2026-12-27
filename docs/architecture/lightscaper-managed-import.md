@@ -124,6 +124,12 @@ A cancelled close can still reclaim its own generation. A replacement admitted
 by the same worker invalidates the old cleanup identity before truncation.
 The worker retains local generation checks on runtimes without Web Locks.
 
+Failed openings report whether native admission was refused or reclamation
+finished. When a staging deadline expires, the owner joins the actual open
+receipt and any late writer abort. Transport loss or failed reclamation keeps the
+durable staging lease for recovery. A completed reclamation releases the lease
+without issuing a new removal by pathname.
+
 Controlled Node ports exercise the actual client, worker runtime and Session
 lifetime. The checks hold cleanup beyond the broker deadline, retain actual
 removal failures, and prove that Session resource cleanup waits

@@ -22,6 +22,30 @@ test('HDR pixel staging uses existing native binary storage and leases, bounded 
 	assert.ok(f.events.findIndex(event => event.startsWith('delete:')) < f.events.findIndex(event => event.startsWith('release:')));
 });
 
+for (const stage of ['open', 'write'] as const) test(`HDR cleanup preserves a successor after writer-owned ${stage} reclamation`, async () => {
+	const f = hdrOpfsStagingFixture(), path = 'hdr-canonical-test.blob', successor = new Blob(['successor']);
+	const backend = {
+		...f.backend,
+		async planBinaryWriter() {
+			return {
+				path, ownsFailedOpenCleanup: true as const,
+				async open() {
+					if (stage === 'open') { f.files.set(path, successor); return null; }
+					return { path,
+						async write() { throw new Error('OPFS write refused.'); },
+						async close() { assert.fail('Unexpected close.'); },
+						async abort() { f.files.set(path, successor); },
+					};
+				},
+			};
+		},
+	};
+	await assert.rejects(withImageHdrPixelStagingV1(store => store.write(1, writer => writer.write(Uint8Array.of(3))),
+		{ backend, acquireLease: f.acquireLease }), stage === 'open' ? /writer is unavailable/u : /OPFS write refused/u);
+	assert.equal(f.files.get(path), successor);
+	assert.equal(f.leases.size, 0);
+});
+
 test('HDR staging joins an accepted abandoned write before deletion and preserves the opaque consumer reason', async () => {
 	const f = hdrOpfsStagingFixture(), entered = deferred<void>(), release = deferred<void>(), reason = Object.freeze({ cancelled: 'consumer' });
 	f.hooks.write = async () => { entered.resolve(); await release.promise; }; let abandoned: Promise<unknown> | undefined;
