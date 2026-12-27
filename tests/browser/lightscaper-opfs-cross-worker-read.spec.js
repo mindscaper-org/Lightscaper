@@ -132,7 +132,8 @@ test('native OPFS writers hold origin ownership through a cancelled close and ha
 		const fixture = await import(new URL(program, location.href).href);
 		return { handoff: await fixture.runLightscaperOpfsCrossWorkerWriteNative(),
 			directories: await fixture.runLightscaperOpfsDistinctDirectoriesNative(),
-			removal: await fixture.runLightscaperOpfsExactRemovalNative() };
+			removal: await fixture.runLightscaperOpfsExactRemovalNative(),
+			receipts: await fixture.runLightscaperOpfsWriterReceiptsNative() };
 	}, script);
 	expect(packet.handoff).toEqual({ cancellation: 'AbortError', peerOpen: 'NoModificationAllowedError',
 		peerRemove: 'NoModificationAllowedError', fallbackRemove: 'NoModificationAllowedError',
@@ -140,4 +141,8 @@ test('native OPFS writers hold origin ownership through a cancelled close and ha
 		fallbackBlocksOpen: 'NoModificationAllowedError', fallbackBlocksRemove: 'NoModificationAllowedError', fallbackBytes: [11, 12], priorAfterAbort: [17, 19] });
 	expect(packet.directories).toEqual({ distinct: true, bytes: [[3], [5]] });
 	expect(packet.removal).toEqual({ absent: 'NotFoundError', removal: null, bytes: [11, 13, 17] });
+	expect(packet.receipts.wrongKind).toEqual(Array(2).fill({ exact: 'TypeMismatchError', stillDirectory: true }));
+	expect(packet.receipts.receipts).toEqual(Array(4).fill({
+		currentRemoved: 'NotFoundError', stale: null, retained: [7, 11],
+	}));
 });

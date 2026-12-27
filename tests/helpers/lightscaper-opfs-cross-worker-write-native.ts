@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { openAsyncOpfsWriter } from '../../src/common/editor/storage/opfs-async-repository.ts';
 import { OpfsRepository } from '../../src/common/editor/storage/opfs-repository.ts';
 import { OpfsSyncWorkerClient, type OpfsWorkerLike } from '../../src/common/editor/storage/opfs-sync-worker-client.ts';
 
@@ -165,6 +166,55 @@ export async function runLightscaperOpfsExactRemovalNative() {
 		return { absent, removal: await removal, bytes: await readBytes(directory, PATH) };
 	} finally {
 		delivery.release(); repository.close(); second.close();
+		await root.removeEntry(name, { recursive: true });
+	}
+}
+
+export async function runLightscaperOpfsWriterReceiptsNative() {
+	const root = await navigator.storage.getDirectory();
+	const name = `lightscaper-write-receipts-${crypto.randomUUID()}`;
+	const directory = await root.getDirectoryHandle(name, { create: true });
+	const client = new OpfsSyncWorkerClient({ timeoutMs: 5000 });
+	const peer = new OpfsSyncWorkerClient({ timeoutMs: 5000 });
+	const repos = [null, client].map(syncWorkerClient =>
+		new OpfsRepository({ preferOpfs: true, opfsRoot: root, opfsDirectoryName: name, syncWorkerClient }));
+	const bytes = Uint8Array.of(7, 11);
+	try {
+		if (!await peer.initialize(directory)) throw new Error('Native OPFS writing is required.');
+		const wrongKind = [], receipts = [];
+		for (const repo of repos) {
+			await directory.getDirectoryHandle(PATH, { create: true });
+			const exact = await errorName(repo.deletePathExact(PATH));
+			await repo.deletePath(PATH);
+			const stillDirectory = await errorName(directory.getDirectoryHandle(PATH)) === null;
+			wrongKind.push({ exact, stillDirectory });
+			if (stillDirectory) await directory.removeEntry(PATH);
+
+			const currentPlan = await repo.planBinaryWriter('current', { exactCleanup: true });
+			const current = await currentPlan?.open();
+			if (!current) throw new Error('The active writer is required.');
+			await current.write(bytes); await current.close(); await current.abort();
+			const currentRemoved = await errorName(directory.getFileHandle(current.path));
+
+			for (const syncSuccessor of [false, true]) {
+				const plan = await repo.planBinaryWriter('previous', { exactCleanup: true });
+				const writer = await plan?.open();
+				if (!writer) throw new Error('The previous writer is required.');
+				await writer.write(bytes); await writer.close();
+				const successor = syncSuccessor ? await peer.openWriter('media-asset-chunk-write', writer.path)
+					: await openAsyncOpfsWriter(directory, writer.path, { exact: true });
+				if (!successor) throw new Error('The successor writer is required.');
+				await successor.write(bytes); await successor.close();
+				const stale = await errorName(writer.abort());
+				const retained = await readBytes(directory, writer.path).catch((error: unknown) =>
+					error instanceof Error ? error.name : String(error));
+				receipts.push({ currentRemoved, stale, retained });
+			}
+		}
+		return { wrongKind, receipts };
+	} finally {
+		peer.close();
+		for (const repo of repos) repo.close();
 		await root.removeEntry(name, { recursive: true });
 	}
 }

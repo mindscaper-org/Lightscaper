@@ -163,3 +163,28 @@ test('missing exact receipt can be reconciled by observing native absence withou
 		assert.equal(fixture.events.filter(event => event === `remove-enter:${PATH}`).length, 1);
 	} finally { fixture.releaseAll(); await removal; }
 });
+
+for (const sync of [false, true]) for (const exact of [false, true]) {
+	test(`${sync ? 'worker' : 'stream'} ${exact ? 'exact' : 'best-effort'} file removal preserves a directory at the same path`, OPTIONS, async t => {
+		const fixture = new WriterAcquisitionFixture(controlledLocks());
+		const client = sync ? fixture.client().client : null;
+		const repository = new OpfsRepository({
+			preferOpfs: true, opfsRoot: fixture.root as unknown as FileSystemDirectoryHandle,
+			syncWorkerClient: client, opfsDirectoryName: PHOTO_MEDIA_NAMESPACES_V1.opfsDirectoryName,
+		});
+		t.after(async () => { repository.close(); await fixture.dispose(); });
+		let directoryPresent = true;
+		t.mock.method(fixture.directory, 'getFileHandle', async () => {
+			throw directoryPresent
+				? new DOMException('The retained pathname is a directory.', 'TypeMismatchError')
+				: new DOMException('Missing directory entry.', 'NotFoundError');
+		});
+		const remove = t.mock.method(fixture.directory, 'removeEntry', async () => {
+			directoryPresent = false;
+		});
+		if (exact) await assert.rejects(repository.deletePathExact(PATH), { name: 'TypeMismatchError' });
+		else await repository.deletePath(PATH);
+		assert.equal(directoryPresent, true);
+		assert.equal(remove.mock.callCount(), 0);
+	});
+}

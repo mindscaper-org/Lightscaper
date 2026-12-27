@@ -133,10 +133,19 @@ existing file while it owns the path. Only an opening that attempted to create
 a new file can reclaim it on failure. Aborting an asynchronous replacement
 before close preserves its prior committed file.
 
-Exact worker deletion verifies absence while it still owns the mutation lock.
-Its receipt describes the removed generation, so a later writer can reuse the
-pathname before the receipt arrives. Without a verified receipt, a caller can
-observe absence while leaving the pathname untouched.
+After acknowledged close, the pathname can be reused. The worker and stream
+adapters store a per-write receipt in the private `.scape-opfs-write-receipts`
+child directory. A staged rollback checks that receipt under the same mutation
+lock it uses for removal. A newer write changes the receipt even when it
+commits identical bytes, so a previous writer's rollback refuses it. Removal
+reclaims the receipt alongside the file. The stored media bytes and paths
+continue to use their existing formats.
+
+Pathname deletion checks that the target is a file while it owns the mutation
+lock. Exact worker deletion also verifies absence under that lock. Its reply
+describes the removed generation even when a later writer reuses the path
+before delivery. Without a verified reply, a caller can observe absence while
+leaving the pathname untouched.
 
 Controlled Node ports exercise the actual client, worker runtime and Session
 lifetime. The checks hold cleanup beyond the broker deadline, retain actual

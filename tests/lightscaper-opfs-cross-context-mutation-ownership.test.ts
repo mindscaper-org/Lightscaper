@@ -2,9 +2,12 @@
 
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
+import { openAsyncOpfsWriter } from '../src/common/editor/storage/opfs-async-repository.ts';
+import { commitOpfsFileWrite, removeOpfsFile } from '../src/common/editor/storage/opfs-file-mutation.ts';
 import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
 import type { OpfsSyncWorkerClient } from '../src/common/editor/storage/opfs-sync-worker-client.ts';
 import { syncBinaryWriter } from '../src/common/editor/storage/opfs-sync-writer-adapters.ts';
+import { PHOTO_MEDIA_NAMESPACES_V1 } from '../src/lightscaper/storage/photo-media-store.ts';
 import { deferred, remainsPending, settle, waitForEvent } from './helpers/async-test-control.ts';
 import { controlledLocks, observed, WriterAcquisitionFixture } from './helpers/lightscaper-opfs-writer-acquisition-fixture.ts';
 
@@ -253,3 +256,125 @@ for (const route of ['exact deletion', 'permissive deletion', 'binary stream', '
 		}
 	});
 }
+
+for (const firstSync of [false, true]) for (const secondSync of [false, true]) {
+	test(`closed ${firstSync ? 'worker' : 'stream'} rollback preserves an identical ${secondSync ? 'worker' : 'stream'} successor`, OPTIONS, async t => {
+		const fixture = new WriterAcquisitionFixture(controlledLocks());
+		const { left, right } = await ready(t, fixture);
+		const lookup = fixture.directory.getFileHandle;
+		t.mock.method(fixture.directory, 'getFileHandle', async (path: string, options?: { create?: boolean }) => {
+			const handle = await lookup(path, options);
+			return {
+				...handle,
+				async createWritable() {
+					let pending = new Uint8Array();
+					return {
+						async write(body: ArrayBuffer) { pending = new Uint8Array(body); },
+						async close() { fixture.seed(path, pending); },
+						async abort() {},
+					};
+				},
+			};
+		});
+		const directory = fixture.directory as unknown as FileSystemDirectoryHandle;
+		const repository = new OpfsRepository({
+			preferOpfs: true, opfsRoot: fixture.root as unknown as FileSystemDirectoryHandle,
+			opfsDirectoryName: PHOTO_MEDIA_NAMESPACES_V1.opfsDirectoryName,
+			syncWorkerClient: firstSync ? left.client : null,
+		});
+		t.after(() => repository.close());
+		const plan = await repository.planBinaryWriter('generation', { exactCleanup: true });
+		const original = await plan?.open();
+		assert.ok(original);
+		const bytes = Uint8Array.of(7, 11);
+		await original.write(bytes);
+		await original.close();
+		const successor = secondSync ? await open(right.client, original.path)
+			: await openAsyncOpfsWriter(directory, original.path, { exact: true });
+		assert.ok(successor);
+		await successor.write(bytes);
+		await successor.close();
+
+		await original.abort();
+		assert.deepEqual(fixture.files.get(original.path)?.bytes, bytes);
+		assert.equal(fixture.events.includes(`remove-enter:${original.path}`), false);
+	});
+}
+
+test('cancellation while installing a write receipt preserves the previous rollback authority', OPTIONS, async () => {
+	const controller = new AbortController();
+	const cancelled = new Error('Cancel before mutating the existing body.');
+	const original = crypto.randomUUID(), replacement = crypto.randomUUID();
+	let bodyPresent = true;
+	let receipt: string | undefined;
+	const receiptDirectory = {
+		async getFileHandle() {
+			return {
+				async getFile() { return new Blob([receipt ?? '']); },
+				async createWritable() {
+					let pending = '';
+					return {
+						async write(text: string) { pending = text; },
+						async close() {
+							receipt = pending;
+							if (pending === replacement) controller.abort(cancelled);
+						},
+					};
+				},
+			};
+		},
+		async removeEntry() { receipt = undefined; },
+	};
+	const directory = {
+		async getDirectoryHandle() { return receiptDirectory; },
+		async getFileHandle() {
+			if (!bodyPresent) throw new DOMException('Missing file.', 'NotFoundError');
+			return {};
+		},
+		async removeEntry() { bodyPresent = false; },
+	} as unknown as FileSystemDirectoryHandle;
+	await commitOpfsFileWrite(directory, PATH, original, true, () => undefined, () => undefined);
+	await assert.rejects(commitOpfsFileWrite(directory, PATH, replacement, false,
+		() => controller.signal.throwIfAborted(), () => assert.fail('The replacement physically committed.')), cancelled);
+	assert.equal(receipt, original);
+	assert.equal(bodyPresent, true);
+	assert.equal(await removeOpfsFile(directory, PATH, { exact: true, generation: original }), true);
+	assert.equal(receipt, undefined);
+	assert.equal(bodyPresent, false);
+});
+
+test('explicit PCM removal retires the stage before a later close can report success', OPTIONS, async t => {
+	const fixture = new WriterAcquisitionFixture(controlledLocks());
+	const { left } = await ready(t, fixture);
+	const repository = new OpfsRepository({
+		preferOpfs: true, opfsRoot: fixture.root as unknown as FileSystemDirectoryHandle,
+		opfsDirectoryName: PHOTO_MEDIA_NAMESPACES_V1.opfsDirectoryName, syncWorkerClient: left.client,
+	});
+	t.after(() => repository.close());
+	const pcm = await repository.createPcmWriter('removed-before-close');
+	assert.ok(pcm);
+	await pcm.remove();
+	assert.equal(fixture.files.has(pcm.path), false);
+	await assert.rejects(pcm.close(), /closed/u);
+});
+
+test('closed PCM rollback can retry an unlink refusal while it still owns the receipt', OPTIONS, async t => {
+	const fixture = new WriterAcquisitionFixture(controlledLocks());
+	const { left } = await ready(t, fixture);
+	const repository = new OpfsRepository({
+		preferOpfs: true, opfsRoot: fixture.root as unknown as FileSystemDirectoryHandle,
+		opfsDirectoryName: PHOTO_MEDIA_NAMESPACES_V1.opfsDirectoryName, syncWorkerClient: left.client,
+	});
+	t.after(() => repository.close());
+	const pcm = await repository.createPcmWriter('retry-after-close');
+	assert.ok(pcm);
+	await pcm.close();
+	fixture.path = pcm.path;
+	fixture.removalRelease.resolve();
+	fixture.removeFailure = new DOMException('The first unlink was refused.', 'NotAllowedError');
+	await assert.rejects(pcm.remove(), /first unlink was refused/u);
+	assert.ok(fixture.files.has(pcm.path));
+	fixture.removeFailure = undefined;
+	await pcm.remove();
+	assert.equal(fixture.files.has(pcm.path), false);
+});
