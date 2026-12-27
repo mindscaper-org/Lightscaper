@@ -31,6 +31,13 @@ source together without assigning the Lightscaper shell to the timeline shell.
 The editor App and optional metadata dialog select the hook at their own lazy
 entry points. Existing menu reachability and visible controls stay unchanged.
 
+The photo startup graph gives the pinned LibRaw descriptor a neutral owner and
+keeps shared storage writes and the PCM container contract with custody. The
+storage readers use the container and geometry modules directly. These edges
+leave timeline codecs and audio-effect catalogs outside Photo startup and
+original recovery. The recovery browser workflow checks the requested shared
+copy chunks against the build's authenticated source maps.
+
 Verification covers exact bundled values and flat inventory identities,
 automatic-writer discovery, accepted and retired translation tuples, locale
 replacement and unmount during held loads, and static graph/chunk ownership.
