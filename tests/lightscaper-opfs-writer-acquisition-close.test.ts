@@ -6,7 +6,7 @@ import test from 'node:test';
 import type { PhotoLibraryImportItemV1 } from '../src/common/editor/photo-library-session-port-v1.ts';
 import { PhotoCatalogRepositoryKernelV2 } from '../src/lightscaper/catalog/photo-catalog-repository-kernel-v2.ts';
 import { readStoredPhotoV1OrV2 } from '../src/lightscaper/catalog/photo-catalog-records-v2.ts';
-import { syncBinaryWriter } from '../src/common/editor/storage/opfs-sync-writer-adapters.ts';
+import { syncBinaryWriter, syncPcmWriter } from '../src/common/editor/storage/opfs-sync-writer-adapters.ts';
 import { PhotoLibrarySessionLifetime } from '../src/lightscaper/controller/photo-library-session-lifetime.ts';
 import { createPhotoLibrarySessionV3 } from '../src/lightscaper/photo-library-session-runtime-v3.ts';
 import { PHOTO_LIBRARY_DEFAULT_CATALOG_DATABASE_NAME_V2 as CATALOG } from '../src/lightscaper/storage/photo-library-location-v2.ts';
@@ -171,12 +171,16 @@ for (const adapted of [false, true]) test(`stale ${adapted ? 'binary' : 'worker'
 	} finally { fixture.releaseAll(); await closing; client.close(); await fixture.dispose(); }
 });
 
-test('a completed binary abort cannot delete a replacement after its acknowledgement arrives', OPTIONS, async () => {
+for (const kind of ['binary', 'PCM'] as const) test(`a completed ${kind} abort cannot delete a replacement after its acknowledgement arrives`, OPTIONS, async () => {
 	const fixture = new WriterAcquisitionFixture(), { client, worker } = fixture.client();
 	const path = 'reused.blob';
 	await client.initialize(fixture.directory as unknown as FileSystemDirectoryHandle);
-	const staged = syncBinaryWriter(path, await client.openWriter('media-asset-chunk-write', path), () => client.remove(path));
-	await staged.write(Uint8Array.of(1)); fixture.path = path; fixture.arm('abort-result');
+	const admitted = await client.openWriter('media-asset-chunk-write', path);
+	const remove = () => client.remove(path);
+	const staged = kind === 'binary'
+		? syncBinaryWriter(path, admitted, remove)
+		: syncPcmWriter(path, admitted, {}, () => undefined, remove);
+	await admitted.write(Uint8Array.of(1)); fixture.path = path; fixture.arm('abort-result');
 	fixture.removalRelease.resolve();
 	const aborting = observed(staged.abort());
 	try {
