@@ -18,6 +18,7 @@ import { compileNativeImageHandoffScript } from './helpers/lightscaper-image-han
 import { expect, test } from './helpers/browser-coverage-fixture.js';
 import { resolveBrowserProductTestUrl } from './helpers/browser-product-test-url.js';
 import { bootEditor, chooseCommandAction, chooseNestedCommandAction, waitForProjectActivation } from './audio-editor-test-helpers.js';
+import { saveFramescaperProjectDownload } from './helpers/lightscaper-frame-save-download.ts';
 
 // Preserve the native OPFS proof; managed/fallback WebKit runs in the ordinary suite.
 test.beforeEach(({ browserName }) => {
@@ -70,7 +71,7 @@ for (const locale of ['en', 'de']) test(`${locale}: actual Source5 Frame menus i
 		await keyboard(named(repairing, 'button', repair.add)); await keyboard(named(repairing, 'button', repair.apply)); await expect(repairing).toHaveCount(0); await resumed(editor);
 		await chooseCommandAction(framePage, editor, frameCopy.effectMenu, frameMenu.masks);
 		manager = named(framePage, 'dialog', mask.title); await managerReady(manager, cloned); await keyboard(named(manager, 'button', mask.apply)); await expect(manager).toHaveCount(0);
-		await chooseCommandAction(framePage, editor, frameCopy.fileMenu, frameCopy.saveProject);
+		await saveFramescaperProjectDownload(framePage, editor, frameCopy);
 		await expect.poll(async () => (await scalar()).source.develop.processVersion).toBe(3); const edited = await custody();
 		expect(edited.source.develop.repairs.spots).toHaveLength(1); expect(edited.source.develop.repairs.spots[0].mode).toBe('clone');
 		expect(edited.source.develop.effects).toEqual(imported.source.develop.effects); unchangedBody(edited, imported);
@@ -80,7 +81,7 @@ for (const locale of ['en', 'de']) test(`${locale}: actual Source5 Frame menus i
 		await clip.click({ button: 'right' }); await named(framePage, 'menuitem', frameCopy.moveToProjectBin).click(); await expect(clip).toHaveCount(0);
 		if (!await editor.locator('[data-workspace-panel="project-bin"]').isVisible()) await chooseNestedCommandAction(framePage, editor, frameCopy.windowMenu, [frameCopy.panelProjectBin]);
 		const thumbnail = editor.locator('[data-project-bin-visual-canvas]'); await expect(thumbnail).toBeVisible(); await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([320, 160, ...cloned]);
-		await chooseCommandAction(framePage, editor, frameCopy.fileMenu, frameCopy.saveProject);
+		await saveFramescaperProjectDownload(framePage, editor, frameCopy);
 		await expect.poll(async () => (await scalar()).project.projectBin.clips.length).toBe(1); const retained = await custody(); unchangedBody(retained, imported);
 		await framePage.reload(); await expect(editor).toHaveAttribute('data-project-id', projectId); await waitForProjectActivation(editor);
 		await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([320, 160, ...cloned]); expect(await custody()).toEqual(retained);

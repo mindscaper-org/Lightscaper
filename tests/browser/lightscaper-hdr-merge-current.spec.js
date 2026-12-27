@@ -15,6 +15,7 @@ import { hdrMergeBrowserFixtureCurrentV1 } from './helpers/lightscaper-hdr-merge
 import { compileNativeImageHandoffScript } from './helpers/lightscaper-image-handoff-native-fixture.js';
 import { resolveBrowserProductTestUrl } from './helpers/browser-product-test-url.js';
 import { bootEditor, chooseCommandAction, chooseNestedCommandAction, waitForProjectActivation } from './audio-editor-test-helpers.js';
+import { saveFramescaperProjectDownload } from './helpers/lightscaper-frame-save-download.ts';
 import { expect, test } from './helpers/browser-coverage-fixture.js';
 
 // Preserve the native OPFS proof; managed/fallback WebKit runs in the ordinary suite.
@@ -123,7 +124,7 @@ for (const locale of ['en', 'de']) test(`${locale}: actual Photo and Frame HDR m
 		const previewOnly = await frames(projectId); expect(previewOnly.images).toEqual(frameBefore.images); expect(previewOnly.project.sources).toHaveLength(2); expect(previewOnly.project.projectBin.clips).toHaveLength(frameBefore.project.projectBin.clips.length);
 		await keyboard(named(dialog, 'button', hdr.merge)); await expect(dialog.getByRole('status').filter({ hasText: hdr.created })).toBeVisible();
 		await expect(dialog.getByRole('alert')).toHaveCount(0); await keyboard(named(dialog, 'button', hdr.close).last()); await expect(dialog).toHaveCount(0);
-		await chooseCommandAction(framePage, editor, frameCopy.fileMenu, frameCopy.saveProject);
+		await saveFramescaperProjectDownload(framePage, editor, frameCopy);
 		await expect.poll(async () => (await frames(projectId)).images.filter(item => item.source.schemaVersion === 5).length).toBe(1);
 		const published = await frames(projectId), native = published.images.find(item => item.source.schemaVersion === 5); assertNative(native.native, 'framescaper');
 		expect(native.source.original.fileName).toBe(FRAME_RESULT); expect(native.source.develop.effects).toEqual([]); expect(native.source.hdr.pixelsSha256).toBe(fixture.pixelsSha256);

@@ -14,6 +14,7 @@ import { photoDevelopMenuLabel } from '../../src/common/i18n/lightscaper-develop
 import { photoPngExportCopy } from '../../src/common/i18n/lightscaper-photo-png-export-copy.ts';
 import { photoPngExportMenuLabel } from '../../src/common/i18n/lightscaper-photo-png-export-menu-copy.ts';
 import { bootEditor, chooseCommandAction, chooseNestedCommandAction, waitForProjectActivation } from './audio-editor-test-helpers.js';
+import { saveFramescaperProjectDownload } from './helpers/lightscaper-frame-save-download.ts';
 import { expect, test, compileNativeImageHandoffScript, installNativeImageHandoffRuntime } from './helpers/lightscaper-image-handoff-native-fixture.js';
 import { repairSettingsUiFixtureV1, active, named, keyboard, uncheck } from './helpers/lightscaper-repair-settings-ui-fixture.js';
 import { inflateSync } from 'node:zlib';
@@ -53,7 +54,7 @@ for (const locale of ['en', 'de']) test(`${locale}: repaired editable Photo3 cro
 		if (!await editor.locator('[data-workspace-panel="project-bin"]').isVisible()) await chooseNestedCommandAction(framePage, editor, frameCopy.windowMenu, [frameCopy.panelProjectBin]);
 		const rename = named(editor, 'textbox', `${frameCopy.projectBinRename}: ${source.name}`), editedName = 'Returned repaired photo';
 		await rename.fill(editedName); await rename.press('Enter');
-		await chooseCommandAction(framePage, editor, frameCopy.fileMenu, frameCopy.saveProject);
+		await saveFramescaperProjectDownload(framePage, editor, frameCopy);
 		await expect.poll(async () => (await f.frameScalar(framePage, projectId)).source.name).toBe(editedName);
 		const thumbnail = editor.locator('[data-project-bin-visual-canvas]'); await paintedFrameThumbnail(thumbnail);
 		const edited = await f.frame(framePage, projectId); expect(edited.project.revision).toBeGreaterThan(imported.project.revision);
