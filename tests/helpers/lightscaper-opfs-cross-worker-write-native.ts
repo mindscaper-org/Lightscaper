@@ -91,3 +91,28 @@ export async function runLightscaperOpfsCrossWorkerWriteNative() {
 		await root.removeEntry(name, { recursive: true });
 	}
 }
+
+export async function runLightscaperOpfsDistinctDirectoriesNative() {
+	const root = await navigator.storage.getDirectory();
+	const name = `lightscaper-directory-ownership-${crypto.randomUUID()}`;
+	const parent = await root.getDirectoryHandle(name, { create: true });
+	const clients = [new OpfsSyncWorkerClient({ timeoutMs: 5000 }), new OpfsSyncWorkerClient({ timeoutMs: 5000 })];
+	try {
+		const directories = await Promise.all(['left', 'right'].map(async name => {
+			const sibling = await parent.getDirectoryHandle(name, { create: true });
+			return sibling.getDirectoryHandle('same-name', { create: true });
+		}));
+		const distinct = !await directories[0]!.isSameEntry(directories[1]!);
+		const initialized = await Promise.all(clients.map((client, index) => client.initialize(directories[index]!)));
+		if (!initialized.every(Boolean)) throw new Error('Both native OPFS workers are required.');
+		const first = await clients[0]!.openWriter('media-asset-chunk-write', PATH);
+		await first.write(Uint8Array.of(3));
+		const second = await clients[1]!.openWriter('media-asset-chunk-write', PATH);
+		await second.write(Uint8Array.of(5));
+		await Promise.all([first.close(), second.close()]);
+		return { distinct, bytes: await Promise.all(directories.map(directory => readBytes(directory, PATH))) };
+	} finally {
+		for (const client of clients) client.close();
+		await root.removeEntry(name, { recursive: true });
+	}
+}

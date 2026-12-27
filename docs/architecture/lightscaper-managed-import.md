@@ -115,8 +115,9 @@ Once a writer has opened, its abort owns the actual worker reclamation through
 file removal. Once abort starts, subsequent calls share its promise, including
 after failure. A broker deadline cannot settle that promise while cleanup is still
 pending. The synchronous companion takes an origin-wide Web Lock for each
-mutating path when Web Locks are available. Other companions may write sibling
-paths while competing opens and removals are refused on that path. The lock
+mutating path when Web Locks are available. The lock name includes the full
+origin-private directory path, so equal directory names under different parents
+stay independent. Competing opens and removals on the same path are refused. The lock
 stays held from admission through physical cleanup or the close handoff. A
 successful close acknowledgement waits for the worker to release the lock.
 A cancelled close can still reclaim its own generation. A replacement admitted
