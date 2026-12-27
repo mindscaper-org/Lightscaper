@@ -131,11 +131,13 @@ test('native OPFS writers hold origin ownership through a cancelled close and ha
 		if (!isSecureContext || !crossOriginIsolated || !navigator.locks) throw new Error('The native Web Locks environment is required.');
 		const fixture = await import(new URL(program, location.href).href);
 		return { handoff: await fixture.runLightscaperOpfsCrossWorkerWriteNative(),
-			directories: await fixture.runLightscaperOpfsDistinctDirectoriesNative() };
+			directories: await fixture.runLightscaperOpfsDistinctDirectoriesNative(),
+			removal: await fixture.runLightscaperOpfsExactRemovalNative() };
 	}, script);
 	expect(packet.handoff).toEqual({ cancellation: 'AbortError', peerOpen: 'NoModificationAllowedError',
 		peerRemove: 'NoModificationAllowedError', fallbackRemove: 'NoModificationAllowedError',
 		retained: [1, 2, 3], removed: 'NotFoundError', bytes: [9, 8, 7], sibling: [42],
-		fallbackBlocksOpen: 'NoModificationAllowedError', fallbackBlocksRemove: 'NoModificationAllowedError', fallbackBytes: [11, 12] });
+		fallbackBlocksOpen: 'NoModificationAllowedError', fallbackBlocksRemove: 'NoModificationAllowedError', fallbackBytes: [11, 12], priorAfterAbort: [17, 19] });
 	expect(packet.directories).toEqual({ distinct: true, bytes: [[3], [5]] });
+	expect(packet.removal).toEqual({ absent: 'NotFoundError', removal: null, bytes: [11, 13, 17] });
 });

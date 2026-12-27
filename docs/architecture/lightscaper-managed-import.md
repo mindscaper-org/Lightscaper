@@ -121,14 +121,22 @@ under different parents stay independent. The lock refuses competing opens and
 removals and remains held through physical cleanup or the close handoff. A
 successful close waits for the owning operation to release the lock.
 A cancelled close can still reclaim its own generation. A replacement admitted
-by the same worker invalidates the old cleanup identity before truncation.
+by the same worker invalidates the old cleanup identity after successful truncation.
 The worker retains local generation checks on runtimes without Web Locks.
 
 Failed openings report whether native admission was refused or reclamation
 finished. When a staging deadline expires, the owner joins the actual open
 receipt and any late writer abort. Transport loss or failed reclamation keeps the
 durable staging lease for recovery. A completed reclamation releases the lease
-without issuing a new removal by pathname.
+without issuing a new removal by pathname. Opening a writer probes for an
+existing file while it owns the path. Only an opening that attempted to create
+a new file can reclaim it on failure. Aborting an asynchronous replacement
+before close preserves its prior committed file.
+
+Exact worker deletion verifies absence while it still owns the mutation lock.
+Its receipt describes the removed generation, so a later writer can reuse the
+pathname before the receipt arrives. Without a verified receipt, a caller can
+observe absence while leaving the pathname untouched.
 
 Controlled Node ports exercise the actual client, worker runtime and Session
 lifetime. The checks hold cleanup beyond the broker deadline, retain actual

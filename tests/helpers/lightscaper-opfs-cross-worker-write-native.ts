@@ -10,14 +10,14 @@ async function errorName(work: Promise<unknown>): Promise<string | null> {
 	catch (error) { return error instanceof Error ? error.name : String(error); }
 }
 
-/** Hold only delivery of a real, already completed native worker close. */
-function heldTransport(): {
+/** Hold delivery of one completed native worker result. */
+function heldTransport(target: 'close-writer' | 'remove' = 'close-writer'): {
 	readonly port: OpfsWorkerLike;
 	readonly entered: Promise<void>;
 	release(): void;
 } {
 	const worker = new Worker(new URL('../../src/common/editor/storage/opfs-sync-worker.ts', import.meta.url), { type: 'module' });
-	let closeId: unknown;
+	let heldId: unknown;
 	let entered!: () => void;
 	let held = (): void => {};
 	const ready = new Promise<void>(resolve => { entered = resolve; });
@@ -27,14 +27,14 @@ function heldTransport(): {
 		port: {
 			postMessage(value, transfer) {
 				const request = value as { readonly id?: unknown; readonly type?: unknown };
-				if (request.type === 'close-writer' && closeId === undefined) closeId = request.id;
+				if (request.type === target && heldId === undefined) heldId = request.id;
 				worker.postMessage(value, transfer ? [...transfer] : []);
 			},
 			addEventListener(type, receive) {
 				worker.addEventListener(type, event => {
 					if (type === 'message') {
 						const message = (event as MessageEvent<{ readonly id?: unknown; readonly type?: unknown }>).data;
-						if (closeId !== undefined && message.id === closeId && message.type === 'result') {
+						if (heldId !== undefined && message.id === heldId && message.type === 'result') {
 							held = () => { receive(event as MessageEvent); };
 							entered();
 							return;
@@ -98,9 +98,19 @@ export async function runLightscaperOpfsCrossWorkerWriteNative() {
 		const fallbackBytes = await readBytes(directory, asyncWriter.path);
 		const afterFallback = await second.openWriter('media-asset-chunk-write', asyncWriter.path);
 		await afterFallback.abort();
+
+		const existing = await fallback.planBinaryWriter('retained');
+		if (!existing) throw new Error('The fallback replacement plan is required.');
+		const prior = await second.openWriter('media-asset-chunk-write', existing.path);
+		await prior.write(Uint8Array.of(17, 19)); await prior.close();
+		const abortedReplacement = await existing.open();
+		if (!abortedReplacement) throw new Error('The fallback replacement writer is required.');
+		await abortedReplacement.write(Uint8Array.of(60));
+		await abortedReplacement.abort();
+		const priorAfterAbort = await readBytes(directory, existing.path);
 		return { cancellation, peerOpen, peerRemove, fallbackRemove, retained, removed,
 			bytes: await readBytes(directory, PATH), sibling: await readBytes(directory, 'sibling.bin'),
-			fallbackBlocksOpen, fallbackBlocksRemove, fallbackBytes };
+			fallbackBlocksOpen, fallbackBlocksRemove, fallbackBytes, priorAfterAbort };
 	} finally {
 		delivery.release(); first.close(); second.close(); fallback.close();
 		await root.removeEntry(name, { recursive: true });
@@ -128,6 +138,33 @@ export async function runLightscaperOpfsDistinctDirectoriesNative() {
 		return { distinct, bytes: await Promise.all(directories.map(directory => readBytes(directory, PATH))) };
 	} finally {
 		for (const client of clients) client.close();
+		await root.removeEntry(name, { recursive: true });
+	}
+}
+
+export async function runLightscaperOpfsExactRemovalNative() {
+	const root = await navigator.storage.getDirectory();
+	const name = `lightscaper-remove-ownership-${crypto.randomUUID()}`;
+	const directory = await root.getDirectoryHandle(name, { create: true });
+	const delivery = heldTransport('remove');
+	const first = new OpfsSyncWorkerClient({ workerFactory: () => delivery.port, timeoutMs: 5000 });
+	const second = new OpfsSyncWorkerClient({ timeoutMs: 5000 });
+	const repository = new OpfsRepository({
+		preferOpfs: true, opfsRoot: root, opfsDirectoryName: name, syncWorkerClient: first,
+	});
+	try {
+		if (!await second.initialize(directory)) throw new Error('Native OPFS writing is required.');
+		const previous = await second.openWriter('media-asset-chunk-write', PATH);
+		await previous.write(Uint8Array.of(3, 5, 7)); await previous.close();
+		const removal = errorName(repository.deletePathExact(PATH));
+		await Promise.race([delivery.entered, removal.then(error => { throw new Error(`Native removal settled before delivery gate: ${error}`); })]);
+		const absent = await errorName(directory.getFileHandle(PATH));
+		const replacement = await second.openWriter('media-asset-chunk-write', PATH);
+		await replacement.write(Uint8Array.of(11, 13, 17)); await replacement.close();
+		delivery.release();
+		return { absent, removal: await removal, bytes: await readBytes(directory, PATH) };
+	} finally {
+		delivery.release(); repository.close(); second.close();
 		await root.removeEntry(name, { recursive: true });
 	}
 }

@@ -5,8 +5,8 @@ import test from 'node:test';
 import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
 import { PhotoLibrarySessionLifetime } from '../src/lightscaper/controller/photo-library-session-lifetime.ts';
 import { PHOTO_MEDIA_NAMESPACES_V1 } from '../src/lightscaper/storage/photo-media-store.ts';
-import { remainsPending, settle } from './helpers/async-test-control.ts';
-import { observed, WriterAcquisitionFixture } from './helpers/lightscaper-opfs-writer-acquisition-fixture.ts';
+import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
+import { controlledLocks, observed, WriterAcquisitionFixture } from './helpers/lightscaper-opfs-writer-acquisition-fixture.ts';
 
 const OPTIONS = { concurrency: false, timeout: 5_000 };
 const PATH = 'recoverable-original.blob', PRIOR = 'retained-original.blob';
@@ -69,4 +69,97 @@ for (const terminal of ['worker-fault', 'client-close'] as const) test(`Light ex
 		assert.equal(client.isAvailable(), false); assert.equal(worker.terminated, 1);
 		assert.deepEqual(fixture.files.get(PATH)?.bytes, BYTES); assert.equal(fixture.events.includes(`remove-ack:${PATH}`), false);
 	} finally { fixture.releaseAll(); await work; client.close(); await fixture.dispose(); }
+});
+
+for (const { exact, delivered, description } of [
+	{ exact: true, delivered: true, description: 'exact removal acknowledges its own deleted generation' },
+	{ exact: true, delivered: false, description: 'exact removal retains a successor after losing its receipt' },
+	{ exact: false, delivered: false, description: 'best-effort removal retains a successor after losing its receipt' },
+]) test(description, OPTIONS, async t => {
+	const fixture = new WriterAcquisitionFixture(controlledLocks());
+	const first = fixture.client(30), peer = fixture.client();
+	const repository = new OpfsRepository({
+		preferOpfs: true, opfsRoot: fixture.root as unknown as FileSystemDirectoryHandle,
+		syncWorkerClient: first.client, opfsDirectoryName: PHOTO_MEDIA_NAMESPACES_V1.opfsDirectoryName,
+	});
+	t.after(async () => { fixture.releaseAll(); repository.close(); peer.client.close(); await fixture.dispose(); });
+	assert.equal(await peer.client.initialize(fixture.directory as unknown as FileSystemDirectoryHandle), true);
+	fixture.path = PATH; fixture.arm('remove-result'); fixture.seed(PATH, BYTES); fixture.removalRelease.resolve();
+	const removing = observed(exact ? repository.deletePathExact(PATH) : repository.deletePath(PATH));
+	try {
+		await Promise.race([fixture.entered.promise, removing.then(() => assert.fail('Deletion bypassed its native result gate.'))]);
+		assert.equal(fixture.files.has(PATH), false);
+		const successor = await peer.client.openWriter('media-asset-chunk-write', PATH);
+		const next = Uint8Array.of(4, 5, 6);
+		await successor.write(next); await successor.close();
+		if (delivered) fixture.release.resolve();
+		else first.worker.fail(new Error('Exact removal receipt was lost.'));
+		const result = await removing;
+		assert.deepEqual(fixture.files.get(PATH)?.bytes, next);
+		assert.equal(result.ok, delivered || !exact);
+		if (!result.ok) assert.match(String(result.error), /receipt was lost/u);
+		assert.equal(fixture.events.filter(event => event === `remove-enter:${PATH}`).length, 1);
+	} finally { fixture.releaseAll(); await removing; }
+});
+
+for (const refused of [true, false]) test(`exact native removal checks that a body is gone after ${refused ? 'a named failure' : 'a silent no-op'}`, OPTIONS, async t => {
+	const fixture = new WriterAcquisitionFixture(controlledLocks()), { client } = fixture.client();
+	const repository = new OpfsRepository({
+		preferOpfs: true, opfsRoot: fixture.root as unknown as FileSystemDirectoryHandle,
+		syncWorkerClient: client, opfsDirectoryName: PHOTO_MEDIA_NAMESPACES_V1.opfsDirectoryName,
+	});
+	t.after(async () => { repository.close(); await fixture.dispose(); });
+	fixture.seed(PATH, BYTES);
+	t.mock.method(fixture.directory, 'removeEntry', async () => {
+		if (refused) throw Object.assign(new Error('Modeled removal refusal.'), { name: 'NotFoundError' });
+	});
+	await assert.rejects(repository.deletePathExact(PATH), refused ? /Modeled removal refusal/u : /path present/u);
+	assert.deepEqual(fixture.files.get(PATH)?.bytes, BYTES);
+});
+
+test('worker exact removal keeps its path lock until native absence is verified', OPTIONS, async t => {
+	const fixture = new WriterAcquisitionFixture(controlledLocks());
+	const { client } = fixture.client(30), peer = fixture.client();
+	const repository = new OpfsRepository({
+		preferOpfs: true, opfsRoot: fixture.root as unknown as FileSystemDirectoryHandle,
+		syncWorkerClient: client, opfsDirectoryName: PHOTO_MEDIA_NAMESPACES_V1.opfsDirectoryName,
+	});
+	t.after(async () => { repository.close(); peer.client.close(); await fixture.dispose(); });
+	assert.equal(await peer.client.initialize(fixture.directory as unknown as FileSystemDirectoryHandle), true);
+	fixture.seed(PATH, BYTES);
+	const entered = deferred<void>(), verified = deferred<void>();
+	const lookup = fixture.directory.getFileHandle;
+	let held = false;
+	t.mock.method(fixture.directory, 'getFileHandle', async (...args: Parameters<typeof lookup>) => {
+		if (!held && args[0] === PATH && !args[1]?.create && !fixture.files.has(PATH)) {
+			held = true; entered.resolve(); await verified.promise;
+		}
+		return lookup(...args);
+	});
+	const removal = observed(repository.deletePathExact(PATH));
+	try {
+		await Promise.race([entered.promise, removal.then(() => assert.fail('Deletion skipped physical verification.'))]);
+		await assert.rejects(peer.client.openWriter('media-asset-chunk-write', PATH), { name: 'NoModificationAllowedError' });
+		assert.equal(await remainsPending(removal), true);
+		verified.resolve();
+		assert.equal((await removal).ok, true);
+	} finally { verified.resolve(); await removal; }
+});
+
+test('missing exact receipt can be reconciled by observing native absence without a second removal', OPTIONS, async t => {
+	const fixture = new WriterAcquisitionFixture(controlledLocks()), { client, worker } = fixture.client(30);
+	const repository = new OpfsRepository({
+		preferOpfs: true, opfsRoot: fixture.root as unknown as FileSystemDirectoryHandle,
+		syncWorkerClient: client, opfsDirectoryName: PHOTO_MEDIA_NAMESPACES_V1.opfsDirectoryName,
+	});
+	t.after(async () => { fixture.releaseAll(); repository.close(); await fixture.dispose(); });
+	fixture.path = PATH; fixture.arm('remove-result'); fixture.seed(PATH, BYTES); fixture.removalRelease.resolve();
+	const removal = observed(repository.deletePathExact(PATH));
+	try {
+		await Promise.race([fixture.entered.promise, removal.then(() => assert.fail('Deletion bypassed its native result gate.'))]);
+		worker.fail(new Error('Receipt lost.'));
+		assert.equal((await removal).ok, true);
+		assert.equal(fixture.files.has(PATH), false);
+		assert.equal(fixture.events.filter(event => event === `remove-enter:${PATH}`).length, 1);
+	} finally { fixture.releaseAll(); await removal; }
 });
