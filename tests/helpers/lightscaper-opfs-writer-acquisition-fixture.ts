@@ -42,7 +42,6 @@ export class WriterAcquisitionFixture {
 	constructor(readonly mutationLocks?: LockManager) {}
 
 	readonly directory = {
-		name: 'controlled-opfs-writers',
 		getFileHandle: async (path: string, options: Readonly<{ create?: boolean }> = {}) => {
 			let file = this.files.get(path);
 			if (!file && !options.create) throw new DOMException('Missing controlled file.', 'NotFoundError');

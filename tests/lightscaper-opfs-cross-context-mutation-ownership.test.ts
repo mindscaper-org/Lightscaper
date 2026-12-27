@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import type { OpfsSyncWorkerClient } from '../src/common/editor/storage/opfs-sync-worker-client.ts';
+import { syncBinaryWriter } from '../src/common/editor/storage/opfs-sync-writer-adapters.ts';
 import { deferred, remainsPending, settle, waitForEvent } from './helpers/async-test-control.ts';
 import { controlledLocks, observed, WriterAcquisitionFixture } from './helpers/lightscaper-opfs-writer-acquisition-fixture.ts';
 
@@ -119,6 +120,27 @@ test('close waits for the physical origin lock to release before acknowledging h
 		assert.equal((await duplicate).ok, true);
 		const successor = await open(right.client); await successor.abort();
 	} finally { gate.held.resolve(); await closing; }
+});
+
+test('binary rollback joins an accepted close and removes the staged body after handoff', OPTIONS, async t => {
+	const gate = holdUnlock();
+	const fixture = new WriterAcquisitionFixture(gate.locks);
+	const { left } = await ready(t, fixture);
+	const raw = await open(left.client);
+	const binary = syncBinaryWriter(PATH, raw, () => left.client.remove(PATH));
+	await binary.write(Uint8Array.of(9));
+	const closing = observed(binary.close());
+	let aborting: ReturnType<typeof observed<void>> | undefined;
+	try {
+		await Promise.race([gate.entered.promise, closing.then(() => assert.fail('Close bypassed origin lock release.'))]);
+		aborting = observed(binary.abort());
+		assert.equal(await remainsPending(aborting), true);
+		assert.deepEqual(fixture.files.get(PATH)?.bytes, Uint8Array.of(9));
+		gate.held.resolve();
+		assert.equal((await closing).ok, true);
+		assert.equal((await aborting).ok, true);
+		assert.equal(fixture.files.has(PATH), false);
+	} finally { gate.held.resolve(); await closing; if (aborting) await aborting; }
 });
 
 test('lock rejection during admission cannot touch an existing path and can be retried', OPTIONS, async t => {
