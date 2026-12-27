@@ -37,7 +37,7 @@ for (const kind of ['binary writer', 'Blob writer'] as const) test(`late failed 
 	filesystem.arm('open-error'); filesystem.path = path;
 	filesystem.acquisitionFailure = new DOMException(FAILED, 'QuotaExceededError');
 	filesystem.removalRelease.resolve();
-	const work = observed(binary ? binary.open() : blob!.write(new Blob(['candidate'])));
+	const work = binary ? observed(binary.open()) : observed(blob!.write(new Blob(['candidate'])));
 	try {
 		await filesystem.entered.promise;
 		assert.equal(filesystem.files.has(path), false);
