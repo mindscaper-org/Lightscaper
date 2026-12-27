@@ -419,6 +419,21 @@ test('digest continuations advance over unsupported long identifiers and never s
 	} finally { await store.close(); }
 });
 
+for (const position of ['before', 'after'] as const) test(`digest lookup survives a page of foreign keys ${position} valid originals`, async () => {
+	const { indexedDB, databaseName, create } = fixture();
+	const store = create();
+	try {
+		const reference = await original(store, 'photo', 'verified');
+		const row = indexedDB.records(databaseName, 'mediaAssets')[0];
+		for (let index = 0; index < 70; index++) {
+			indexedDB.seedRecord(databaseName, 'mediaAssets', { ...row, sourceId: position === 'before' ? index : [index] });
+		}
+		const page = await store.mediaRepository.catalogOriginals.findDigestPage(reference.sha256);
+		assert.deepEqual(page.matches.map(({ assetId }) => assetId), ['verified']);
+		assert.equal(page.afterAssetId, null);
+	} finally { await store.close(); }
+});
+
 test('media maintenance aborts and drains an admitted custody change before close', async () => {
 	const { create } = fixture();
 	const store = create();

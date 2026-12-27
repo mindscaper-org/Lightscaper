@@ -6,6 +6,7 @@ import test from 'node:test';
 import type { PhotoLibraryImportItemV1 } from '../src/common/editor/photo-library-session-port-v1.ts';
 import { PhotoCatalogRepositoryKernelV2 } from '../src/lightscaper/catalog/photo-catalog-repository-kernel-v2.ts';
 import { readStoredPhotoV1OrV2 } from '../src/lightscaper/catalog/photo-catalog-records-v2.ts';
+import { syncBinaryWriter } from '../src/common/editor/storage/opfs-sync-writer-adapters.ts';
 import { PhotoLibrarySessionLifetime } from '../src/lightscaper/controller/photo-library-session-lifetime.ts';
 import { createPhotoLibrarySessionV3 } from '../src/lightscaper/photo-library-session-runtime-v3.ts';
 import { PHOTO_LIBRARY_DEFAULT_CATALOG_DATABASE_NAME_V2 as CATALOG } from '../src/lightscaper/storage/photo-library-location-v2.ts';
@@ -35,7 +36,7 @@ async function pending(work: Promise<unknown>, closing: Promise<unknown>, cleanu
 }
 function unchanged(fixture: WriterAcquisitionFixture): void { assert.deepEqual(fixture.files.get('prior.blob')?.bytes, PRIOR); }
 
-async function cancelledAcquisition(cut: Exclude<AcquisitionCut, 'close-result'>, timeoutMs?: number, acquisitionFailure?: Error) {
+async function cancelledAcquisition(cut: Exclude<AcquisitionCut, 'close-result' | 'abort-result'>, timeoutMs?: number, acquisitionFailure?: Error) {
 	const fixture = new WriterAcquisitionFixture(), { client, worker } = fixture.client(timeoutMs);
 	fixture.seed('prior.blob', PRIOR); fixture.arm(cut); fixture.acquisitionFailure = acquisitionFailure;
 	const lifetime = new PhotoLibrarySessionLifetime(), caller = new AbortController(), reason = Symbol(`first-${cut}`);
@@ -131,7 +132,7 @@ test('late successful acquisition preserves local opaque cancellation alongside 
 	} finally { fixture.releaseAll(); await work; client.close(); await fixture.dispose(); }
 });
 
-test('a genuinely completed close races cancellation and abort joins the real removed:false fallback', OPTIONS, async () => {
+test('a genuinely completed close races cancellation and abort joins the real writer-scoped cleanup', OPTIONS, async () => {
 	const fixture = new WriterAcquisitionFixture(), { client, worker } = fixture.client(), caller = new AbortController();
 	assert.equal(await client.initialize(fixture.directory as unknown as FileSystemDirectoryHandle), true);
 	const writer = await client.openWriter('media-asset-chunk-write', 'new.blob'); fixture.arm('close-result'); fixture.path = 'new.blob';
@@ -139,11 +140,55 @@ test('a genuinely completed close races cancellation and abort joins the real re
 	try {
 		await entered(fixture.entered.promise, closing, 'real completed close delivery'); caller.abort(new Error('cancel close'));
 		assert.equal((await closing).ok, false); fixture.release.resolve(); await worker.drain();
-		aborting = observed(writer.abort()); await entered(fixture.removalEntered.promise, aborting, 'real removed:false fallback');
+		aborting = observed(writer.abort()); await entered(fixture.removalEntered.promise, aborting, 'real writer-scoped cleanup');
 		await settle(3); assert.equal(await remainsPending(aborting), true); fixture.removalRelease.resolve(); assert.equal((await aborting).ok, true);
-		await worker.drain(); assert.deepEqual(worker.requests.slice(-2).map(value => value.type), ['abort-writer', 'remove']);
+		await worker.drain(); assert.equal(worker.requests.at(-1)?.type, 'abort-writer');
+		assert.equal(worker.requests.some(({ type }) => type === 'remove'), false);
 		assert.equal(fixture.files.has('new.blob'), false); assert.equal(fixture.file().calls.filter(value => value === 'close').length, 1);
 	} finally { fixture.releaseAll(); await closing; if (aborting) await aborting; client.close(); await fixture.dispose(); }
+});
+
+for (const adapted of [false, true]) test(`stale ${adapted ? 'binary' : 'worker'} abort preserves the replacement committed after a cancelled close`, OPTIONS, async () => {
+	const fixture = new WriterAcquisitionFixture(), { client, worker } = fixture.client();
+	const caller = new AbortController(), path = 'reused.blob';
+	await client.initialize(fixture.directory as unknown as FileSystemDirectoryHandle);
+	const admitted = await client.openWriter('media-asset-chunk-write', path);
+	const writer = adapted ? syncBinaryWriter(path, admitted, () => client.remove(path)) : admitted;
+	await writer.write(Uint8Array.of(1)); fixture.path = path; fixture.arm('close-result');
+	const closing = observed(adapted ? (writer as ReturnType<typeof syncBinaryWriter>).close({ signal: caller.signal }) : admitted.close(caller.signal));
+	try {
+		await entered(fixture.entered.promise, closing, 'old close delivery');
+		caller.abort(new DOMException('Cancel old acknowledgement.', 'AbortError'));
+		assert.equal((await closing).ok, false);
+		fixture.releaseAll(); await worker.drain();
+		const replacement = await client.openWriter('media-asset-chunk-write', path);
+		const expected = Uint8Array.of(4, 6, 8);
+		await replacement.write(expected); await replacement.close();
+		const requestCount = worker.requests.length;
+		await assert.rejects(writer.abort(), { name: 'NoModificationAllowedError' });
+		assert.deepEqual(fixture.files.get(path)?.bytes, expected);
+		assert.equal(worker.requests.slice(requestCount).some(request => request.type === 'remove'), false);
+	} finally { fixture.releaseAll(); await closing; client.close(); await fixture.dispose(); }
+});
+
+test('a completed binary abort cannot delete a replacement after its acknowledgement arrives', OPTIONS, async () => {
+	const fixture = new WriterAcquisitionFixture(), { client, worker } = fixture.client();
+	const path = 'reused.blob';
+	await client.initialize(fixture.directory as unknown as FileSystemDirectoryHandle);
+	const staged = syncBinaryWriter(path, await client.openWriter('media-asset-chunk-write', path), () => client.remove(path));
+	await staged.write(Uint8Array.of(1)); fixture.path = path; fixture.arm('abort-result');
+	fixture.removalRelease.resolve();
+	const aborting = observed(staged.abort());
+	try {
+		await entered(fixture.entered.promise, aborting, 'actual completed abort delivery');
+		assert.equal(fixture.files.has(path), false);
+		const replacement = await client.openWriter('media-asset-chunk-write', path);
+		const expected = Uint8Array.of(2, 4, 8);
+		await replacement.write(expected); await replacement.close();
+		fixture.releaseAll(); assert.equal((await aborting).ok, true); await worker.drain();
+		assert.deepEqual(fixture.files.get(path)?.bytes, expected);
+		assert.equal(worker.requests.some(({ type }) => type === 'remove'), false);
+	} finally { fixture.releaseAll(); await aborting; client.close(); await fixture.dispose(); }
 });
 
 test('native pre-abort refuses acquisition without posting or reflecting the opaque reason', OPTIONS, async () => {

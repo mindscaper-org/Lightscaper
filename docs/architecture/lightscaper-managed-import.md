@@ -94,8 +94,8 @@ death before media publication. Both remain separate from this bounded packet.
 
 A cancelled synchronous writer open stays owned until the worker reports its
 actual result or error. Cancellation forwards immediately, and a late successful
-open joins writer abort and any required path removal before rejecting. An error
-response also joins path removal. A request deadline cannot end that cancelled
+open joins writer-scoped removal before rejecting. An error response confirms
+that the worker has finished acquisition and its cleanup. A request deadline cannot end that cancelled
 ownership while the worker remains alive; cleanup likewise waits for its actual
 acknowledgement. The first caller reason stays exact after successful cleanup.
 At the client boundary, failed cleanup retains that reason as the cause of a
@@ -114,9 +114,10 @@ media publication remains a separate recovery requirement.
 Once a writer has opened, its abort owns the actual worker reclamation through
 file removal. Once abort starts, subsequent calls share its promise, including
 after failure. A broker deadline cannot settle that promise while cleanup is still
-pending. If a cancelled close already removed the worker's writer identity, abort
-joins the separate path-removal acknowledgement. Aborting a successfully closed
-writer without an earlier abort remains a no-op and retains the original.
+pending. A completed close retains its cleanup identity until its caller
+acknowledges close. Abort can still remove that generation after cancellation.
+A replacement admitted by the same worker invalidates the old cleanup identity.
+Aborting a successfully acknowledged writer retains the original.
 
 Controlled Node ports exercise the actual client, worker runtime and Session
 lifetime. The checks hold cleanup beyond the broker deadline, retain actual

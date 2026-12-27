@@ -95,7 +95,7 @@ test('late actual abort cleanup failure survives the deadline and every cached a
 	await abortControl(error);
 });
 
-async function completedCloseFallback(failure?: Error): Promise<void> {
+async function completedCloseCleanup(failure?: Error): Promise<void> {
 	const fixture = new WriterAcquisitionFixture(), { client, worker } = fixture.client(10);
 	const lifetime = new PhotoLibrarySessionLifetime(), caller = new AbortController(), reason = new Error('First completed-close cancellation.');
 	let work: ReturnType<typeof observed<void>> | undefined, closing: Promise<void> | undefined;
@@ -110,9 +110,10 @@ async function completedCloseFallback(failure?: Error): Promise<void> {
 		assert.equal(fixture.file().calls.filter(call => call === 'flush').length, 1); retained(fixture);
 		caller.abort(reason); closing = lifetime.close(async () => { resources++; client.close(); });
 		assert.equal(lifetime.close(async () => assert.fail('Repeated cleanup.')), closing);
-		fixture.release.resolve(); await entered(fixture.removalEntered.promise, work, 'real removed:false fallback');
+		fixture.release.resolve(); await entered(fixture.removalEntered.promise, work, 'real writer-scoped cleanup');
 		assert.ok(aborting); const duplicate = writer.abort(), duplicateOutcome = observed(duplicate);
-		assert.deepEqual(worker.requests.slice(-2).map(request => request.type), ['abort-writer', 'remove']);
+		assert.equal(worker.requests.at(-1)?.type, 'abort-writer');
+		assert.equal(worker.requests.some(({ type }) => type === 'remove'), false);
 		await pastDeadline(work, closing, () => resources); retained(fixture); assert.equal(worker.terminated, 0);
 		assert.equal(duplicate, aborting);
 		fixture.removalRelease.resolve(); const result = await work, repeated = await duplicateOutcome; await closing; await worker.drain();
@@ -132,13 +133,13 @@ async function completedCloseFallback(failure?: Error): Promise<void> {
 	}
 }
 
-test('a genuinely completed cancelled close joins removed:false fallback and Session Close beyond its cleanup deadline', OPTIONS, async () => {
-	await completedCloseFallback();
+test('a genuinely completed cancelled close joins writer-scoped cleanup and Session Close beyond its cleanup deadline', OPTIONS, async () => {
+	await completedCloseCleanup();
 });
 
-test('completed-close fallback retains its real late removal error rather than timeout or absence', OPTIONS, async () => {
+test('completed-close cleanup retains its real late removal error', OPTIONS, async () => {
 	const error = new Error('Actual delayed fallback removal was refused.'); error.name = 'SecurityError';
-	await completedCloseFallback(error);
+	await completedCloseCleanup(error);
 });
 
 test('a close delivery that sets closed cannot bypass an already admitted cached abort', OPTIONS, async () => {
@@ -151,7 +152,7 @@ test('a close delivery that sets closed cannot bypass an already admitted cached
 			closeResult = observed(writer.close()); await entered(fixture.entered.promise, closeResult, 'real close-result hold');
 			aborting = writer.abort(); await aborting;
 		}));
-		await entered(fixture.removalEntered.promise, work, 'admitted fallback while close delivery remains held');
+		await entered(fixture.removalEntered.promise, work, 'admitted cleanup while close delivery remains held');
 		fixture.release.resolve(); assert.ok(closeResult); assert.equal((await closeResult).ok, true); assert.ok(aborting);
 		const duplicate = writer.abort(), duplicateOutcome = observed(duplicate); assert.equal(duplicate, aborting);
 		closing = lifetime.close(async () => { resources++; client.close(); });

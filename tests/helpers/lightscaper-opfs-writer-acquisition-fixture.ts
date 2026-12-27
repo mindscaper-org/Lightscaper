@@ -8,7 +8,7 @@ import { PHOTO_MEDIA_NAMESPACES_V1 } from '../../src/lightscaper/storage/photo-m
 import { deferred } from './async-test-control.ts';
 import { InstrumentedKeyRange } from './instrumented-indexeddb-keys.ts';
 
-export type AcquisitionCut = 'file' | 'access' | 'open-result' | 'close-result';
+export type AcquisitionCut = 'file' | 'access' | 'open-result' | 'close-result' | 'abort-result';
 export function observed<Value>(work: Promise<Value>) {
 	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 }
@@ -140,6 +140,7 @@ export class ControlledOpfsWorker implements OpfsWorkerLike {
 			assert.equal(typeof request.path, 'string'); await this.fixture.pause('open-result', request.path as string);
 		}
 		if (result.ok && request.type === 'close-writer' && this.fixture.path !== null) await this.fixture.pause('close-result', this.fixture.path);
+		if (result.ok && request.type === 'abort-writer' && this.fixture.path !== null) await this.fixture.pause('abort-result', this.fixture.path);
 		if (this.terminated > 0) { this.fixture.events.push(`dropped:${String(request.type)}`); return; }
 		const response = result.ok ? { id, type: 'result', result: result.value } : { id, type: 'error', error: serializeOpfsWorkerError(result.error) };
 		for (const listener of this.#listeners.get('message') ?? []) listener({ data: response } as MessageEvent);
