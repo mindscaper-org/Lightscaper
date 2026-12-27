@@ -8,7 +8,7 @@ import { transformSync } from 'esbuild';
 
 import { chunkGroupForModulePath, chunkGroups } from '../scripts/lib/build-chunk-groups.mjs';
 import { chunkGroupsForProduct } from '../scripts/lib/build-chunk-editor-ui.mjs';
-import { EAGER_CHUNK_GROUPS, resolveRelativeModule, staticRelativeDependencies } from './helpers/eager-chunk-group-crossings.ts';
+import { dynamicRelativeImports, EAGER_CHUNK_GROUPS, resolveRelativeModule, staticRelativeDependencies } from './helpers/eager-chunk-group-crossings.ts';
 
 const directory = fileURLToPath(new URL('../src/common/editor/', import.meta.url));
 const modulePath = (name: string) => fileURLToPath(new URL(name, new URL('../src/common/editor/', import.meta.url)));
@@ -466,6 +466,8 @@ test('shared file-storage failure classification uses neutral message metadata w
 
 test('the actual photo session borrows shared media repositories without linked readers or timeline storage passengers', () => {
 	const root = fileURLToPath(new URL('../src/lightscaper/photo-library-session-runtime.ts', import.meta.url));
+	const groups = chunkGroupsForProduct(chunkGroups, 'lightscaper');
+	const ownerFor = (path: string) => chunkGroupForModulePath(path, groups);
 	const pending = [root], seen = new Set<string>(), storage = new Set<string>();
 	const fileAdmission = new Set(['timeline-image-browser-native-port.ts', 'timeline-image-native-decode-v1.ts',
 		'browser-image-metadata-admission.ts', 'browser-image-resource-admission.ts', 'browser-image-precision-admission.ts',
@@ -477,12 +479,12 @@ test('the actual photo session borrows shared media repositories without linked 
 		seen.add(path);
 		if (path.startsWith(modulePath('storage/'))) {
 			storage.add(path);
-			assert.equal(chunkGroupForModulePath(path), 'editor-media-custody-storage', path);
-			assert.equal(chunkGroupForModulePath(path.replaceAll('/', '\\')), 'editor-media-custody-storage', path);
-			assert.notEqual(chunkGroupForModulePath(path + '.foreign'), 'editor-media-custody-storage', path);
+			assert.equal(ownerFor(path), 'editor-media-custody-storage', path);
+			assert.equal(ownerFor(path.replaceAll('/', '\\')), 'editor-media-custody-storage', path);
+			assert.notEqual(ownerFor(path + '.foreign'), 'editor-media-custody-storage', path);
 		}
 		if (path.startsWith(directory) && !path.slice(directory.length).includes('/')) {
-			const owner = chunkGroupForModulePath(path);
+			const owner = ownerFor(path);
 			if (fileAdmission.has(path)) assert.equal(owner, 'editor-image-file-admission', path);
 			else if (!['editor-neutral-foundations', 'editor-imaging',
 				'editor-media-storage-contracts', 'project-interchange-foundations'].some(expected => expected === owner)) {
@@ -497,12 +499,13 @@ test('the actual photo session borrows shared media repositories without linked 
 	assert.deepEqual(unexpectedOwners.sort(), [], 'complete shared Session closure has no foreign flat owners');
 	assert.deepEqual([...seen].filter(path => fileAdmission.has(path)).sort(), [...fileAdmission].sort());
 	assert.ok(seen.has(fileURLToPath(new URL('../config/lightscaper-libraw-runtime-manifest.json', import.meta.url))));
-	// The native schema registry, byte-stream writer and settings transaction share custody.
-	assert.equal(storage.size, 68);
+	// The shared source-write helpers are static. The Blob write plan is reached by mutation.
+	assert.equal(storage.size, 69);
+	assert.ok(storage.has(modulePath('storage/source-write-common.ts')));
 	assert.ok(storage.has(modulePath('storage/preference-snapshot-write.ts')));
 	for (const leaf of ['content-digest.ts', 'indexeddb.ts']) {
 		const path = modulePath('../media/' + leaf); assert.ok(seen.has(path));
-		assert.equal(chunkGroupForModulePath(path), 'editor-media-custody-storage');
+		assert.equal(ownerFor(path), 'editor-media-custody-storage');
 	}
 	assert.ok(storage.has(modulePath('storage/indexeddb-schema.ts')));
 	const payload = modulePath('storage/video-derivative-payload.ts');
@@ -513,7 +516,7 @@ test('the actual photo session borrows shared media repositories without linked 
 	assert.ok(storage.has(projection));
 	assert.deepEqual(staticRelativeDependencies(transformSync(readFileSync(projection, 'utf8'), { loader: 'ts', format: 'esm' }).code),
 		['./storage-clone.ts']);
-	for (const leaf of ['media-asset-blob-stream.ts', 'media-asset-path-staging.ts', 'media-asset-opfs-startup-namespace.ts', 'media-asset-opfs-startup-reconciliation.ts', 'opfs-blob-write-plan.ts']) {
+	for (const leaf of ['media-asset-blob-stream.ts', 'media-asset-path-staging.ts', 'media-asset-opfs-startup-namespace.ts', 'media-asset-opfs-startup-reconciliation.ts']) {
 		assert.ok(storage.has(modulePath('storage/') + leaf));
 	}
 	for (const module of ['media-repository.ts', 'media-catalog-original-repository.ts', 'opfs-repository.ts', 'opfs-binary-inspection.ts',
@@ -521,9 +524,14 @@ test('the actual photo session borrows shared media repositories without linked 
 		'media-catalog-original-repair-contract.ts', 'media-catalog-original-repair-publication.ts', 'media-catalog-original-repair-repository.ts']) {
 		assert.ok(storage.has(modulePath('storage/') + module));
 	}
+	const opfs = readFileSync(modulePath('storage/opfs-repository.ts'), 'utf8');
+	assert.ok(dynamicRelativeImports(opfs).includes('./opfs-blob-write-plan.ts'));
+	const blobWrite = modulePath('storage/opfs-blob-write-plan.ts');
+	assert.ok(!storage.has(blobWrite));
+	assert.equal(ownerFor(blobWrite), 'editor-opfs-mutations');
 	for (const module of ['linked-audio-original-source-reader.ts', 'linked-video-original-source-reader.ts', 'project-repository.ts']) {
 		assert.ok(!storage.has(modulePath('storage/') + module));
-		assert.equal(chunkGroupForModulePath(modulePath('storage/') + module), 'editor-storage-model');
+		assert.equal(ownerFor(modulePath('storage/') + module), 'editor-storage-model');
 	}
 	const group = chunkGroups.find(candidate => candidate.name === 'editor-media-custody-storage'); assert.ok(group);
 	assert.equal(group.minSize, 0); assert.equal(group.maxSize, 400_000); assert.equal(group.includeDependenciesRecursively, false);

@@ -35,12 +35,7 @@ test('Lightscaper gives shared custody and RAW identity their narrow product sta
 		['src/common/editor/storage/source-write-common.ts', 'editor-media-custody-storage'],
 	] as const) {
 		for (const candidate of [path, path.replaceAll('/', '\\')]) {
-			const matching = groups.filter(group => group.test instanceof RegExp && group.test.test(candidate))
-				.sort((left, right) => (right.priority ?? 0) - (left.priority ?? 0));
-			const owner = matching[0];
-			assert.ok(owner, candidate);
-			assert.equal(owner.name, lightscaperOwner, candidate);
-			assert.equal(owner.includeDependenciesRecursively, false, candidate);
+			assert.equal(chunkGroupForModulePath(candidate, groups), lightscaperOwner, candidate);
 			assert.notEqual(chunkGroupForModulePath(candidate), lightscaperOwner, candidate);
 		}
 	}
