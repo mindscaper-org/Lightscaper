@@ -27,9 +27,6 @@ test.beforeAll(async () => {
 test('WebKit RAW menu import retains native IndexedDB Original custody and deep words after reload', async ({ page, browserName }) => {
 	test.skip(browserName !== 'webkit', 'This case positively qualifies the native WebKit IndexedDB RAW fallback.');
 	test.setTimeout(90_000);
-	// Playwright blocks registration but leaves the API visible, so the optional
-	// offline font bootstrap can still overlap the native custody reload.
-	await page.addInitScript(() => Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: undefined }));
 	await withoutBrowserOpfs(page);
 	const copy = bundledLightscaperEditorCopyForLocale(locale), original = Buffer.from(rawDngFixtureV1().bytes), errors = [];
 	const sha256 = createHash('sha256').update(original).digest('hex');
