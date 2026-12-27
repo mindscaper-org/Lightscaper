@@ -107,3 +107,30 @@ test('two native workers concurrently read one immutable Lightscaper resource', 
 	expect(packet.cleanup.clientsClosed).toBe(2);
 	expect(packet.cleanup.privateDirectoryRemoved).toBe(true);
 });
+
+test('native OPFS writers hold origin ownership through a cancelled close and handoff', async ({ page }) => {
+	const origin = new URL(JSON.parse(process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS).framescaper);
+	const script = '/__lightscaper_opfs_cross_worker_write.js';
+	const companion = await compileNativeImageHandoffScript('opfs-sync-worker.js',
+		fileURLToPath(new URL('../../src/common/editor/storage/opfs-sync-worker.ts', import.meta.url)));
+	const fixture = await compileNativeImageHandoffScript('lightscaper-opfs-cross-worker-write.js',
+		fileURLToPath(new URL('../helpers/lightscaper-opfs-cross-worker-write-native.ts', import.meta.url)));
+	expect(companion.assets).toHaveLength(0);
+	expect(fixture.assets).toHaveLength(0);
+	await page.route('**/opfs-sync-worker.ts', route => route.fulfill({
+		contentType: 'text/javascript', body: companion.source,
+		headers: { 'Cross-Origin-Embedder-Policy': 'require-corp' },
+	}));
+	await page.route('**' + script, route => route.fulfill({ contentType: 'text/javascript', body: fixture.source }));
+	await page.route('**/__lightscaper_opfs_cross_worker_write.html', route => route.fulfill({
+		contentType: 'text/html', body: '<!doctype html><html lang="en"><title>Native OPFS write ownership</title></html>',
+		headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' },
+	}));
+	await page.goto(new URL('/__lightscaper_opfs_cross_worker_write.html', origin).href);
+	const packet = await page.evaluate(async program => {
+		if (!isSecureContext || !crossOriginIsolated || !navigator.locks) throw new Error('The native Web Locks environment is required.');
+		return (await import(new URL(program, location.href).href)).runLightscaperOpfsCrossWorkerWriteNative();
+	}, script);
+	expect(packet).toEqual({ cancellation: 'AbortError', peerOpen: 'NoModificationAllowedError',
+		peerRemove: 'NoModificationAllowedError', retained: [1, 2, 3], removed: 'NotFoundError', bytes: [9, 8, 7], sibling: [42] });
+});

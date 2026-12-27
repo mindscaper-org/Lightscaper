@@ -114,10 +114,14 @@ media publication remains a separate recovery requirement.
 Once a writer has opened, its abort owns the actual worker reclamation through
 file removal. Once abort starts, subsequent calls share its promise, including
 after failure. A broker deadline cannot settle that promise while cleanup is still
-pending. A completed close retains its cleanup identity until its caller
-acknowledges close. Abort can still remove that generation after cancellation.
-A replacement admitted by the same worker invalidates the old cleanup identity.
-Aborting a successfully acknowledged writer retains the original.
+pending. The synchronous companion takes an origin-wide Web Lock for each
+mutating path when Web Locks are available. Other companions may write sibling
+paths while competing opens and removals are refused on that path. The lock
+stays held from admission through physical cleanup or the close handoff. A
+successful close acknowledgement waits for the worker to release the lock.
+A cancelled close can still reclaim its own generation. A replacement admitted
+by the same worker invalidates the old cleanup identity before truncation.
+The worker retains local generation checks on runtimes without Web Locks.
 
 Controlled Node ports exercise the actual client, worker runtime and Session
 lifetime. The checks hold cleanup beyond the broker deadline, retain actual

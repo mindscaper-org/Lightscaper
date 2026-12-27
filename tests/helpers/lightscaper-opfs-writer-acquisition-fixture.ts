@@ -39,7 +39,10 @@ export class WriterAcquisitionFixture {
 	#held = false;
 	#removalHeld = false;
 
+	constructor(readonly mutationLocks?: LockManager) {}
+
 	readonly directory = {
+		name: 'controlled-opfs-writers',
 		getFileHandle: async (path: string, options: Readonly<{ create?: boolean }> = {}) => {
 			let file = this.files.get(path);
 			if (!file && !options.create) throw new DOMException('Missing controlled file.', 'NotFoundError');
@@ -112,14 +115,17 @@ export class WriterAcquisitionFixture {
 }
 
 export class ControlledOpfsWorker implements OpfsWorkerLike {
-	readonly runtime = new OpfsSyncWorkerRuntime({ supportsSyncAccessHandles: () => true });
+	readonly runtime: OpfsSyncWorkerRuntime;
 	readonly requests: Readonly<Record<string, unknown>>[] = [];
 	readonly writerIds = new Set<string>();
 	readonly deliveryErrors: unknown[] = [];
 	readonly #tasks = new Set<Promise<void>>();
 	readonly #listeners = new Map<string, Array<(event: MessageEvent) => void>>();
 	terminated = 0;
-	constructor(readonly fixture: WriterAcquisitionFixture) {}
+	constructor(readonly fixture: WriterAcquisitionFixture) {
+		const options = { supportsSyncAccessHandles: () => true, mutationLocks: fixture.mutationLocks };
+		this.runtime = new OpfsSyncWorkerRuntime(options);
+	}
 	addEventListener(type: string, listener: (event: MessageEvent) => void): void {
 		const listeners = this.#listeners.get(type) ?? []; listeners.push(listener); this.#listeners.set(type, listeners);
 	}
