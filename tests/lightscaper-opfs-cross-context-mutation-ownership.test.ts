@@ -90,7 +90,7 @@ function holdUnlock() {
 	const held = deferred<void>(), entered = deferred<void>();
 	const request = locks.request.bind(locks);
 	let first = true;
-	locks.request = ((name: string, options: LockOptions, run: LockGrantedCallback) => request(name, options, async lock => {
+	locks.request = ((name: string, options: LockOptions, run: LockGrantedCallback<unknown>) => request(name, options, async lock => {
 		const hold = first && Boolean(lock);
 		if (hold) first = false;
 		const result: unknown = await run(lock);
@@ -165,8 +165,8 @@ test('cancellation while waiting for the lock callback leaves the prior file int
 	const { left, right } = await ready(t, fixture);
 	const entered = deferred<void>(), release = deferred<void>();
 	fixture.seed(PATH, Uint8Array.of(2, 3));
-	locks.request = ((name: string, options: LockOptions, run: LockGrantedCallback) => request(name, options, async lock => {
-		entered.resolve(); await release.promise; return run(lock) as unknown;
+	locks.request = ((name: string, options: LockOptions, run: LockGrantedCallback<unknown>) => request(name, options, async lock => {
+		entered.resolve(); await release.promise; return run(lock);
 	})) as LockManager['request'];
 	const caller = new AbortController(), reason = Symbol('cancel before native admission');
 	const opening = observed(open(left.client, PATH, caller.signal));
