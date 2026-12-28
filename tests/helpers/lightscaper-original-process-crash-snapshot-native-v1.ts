@@ -1,11 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { EDITOR_STORAGE_DATABASE_VERSION } from '../../src/common/editor/storage/indexeddb-schema.ts';
 import { request, transact } from '../../src/common/media/indexeddb.ts';
 import { mediaAssetMetadata, type StorageRecord } from '../../src/common/editor/storage/media-records.ts';
+import { OPFS_WRITE_RECEIPT_DIRECTORY } from '../../src/common/editor/storage/opfs-sync-worker-protocol.ts';
 import { normalizeCatalogOriginalRoot } from '../../src/common/editor/storage/media-catalog-original-schema.ts';
 import { normalizePhotoDocumentV1OrV2 } from '../../src/lightscaper/catalog/photo-document-v2.ts';
 import { readStoredPhotoV1OrV2 } from '../../src/lightscaper/catalog/photo-catalog-records-v2.ts';
-import { PHOTO_CATALOG_STORES } from '../../src/lightscaper/catalog/repository-types.ts';
+import { PHOTO_CATALOG_DATABASE_VERSION, PHOTO_CATALOG_STORES } from '../../src/lightscaper/catalog/repository-types.ts';
 import { photoMemberships, photoSummary } from '../../src/lightscaper/catalog/repository-records.ts';
 import { projectPhotoQueryRowV1 } from '../../src/lightscaper/catalog/photo-query-index-v1.ts';
 import { projectPhotoQueryRowV2 } from '../../src/lightscaper/catalog/photo-query-index-v2.ts';
@@ -51,10 +53,10 @@ const exceptionName = Object.getOwnPropertyDescriptor(DOMException.prototype, 'n
 /** Only existing native connections and readonly transactions; no Session/media readiness or upgrade. */
 export async function readOriginalProcessCrashSnapshotNativeV1(identity: OriginalProcessCrashIdentityV1): Promise<Readonly<OriginalProcessCrashSnapshotV1>> {
 	const inventory = await indexedDB.databases();
-	check(inventory.length === 2 && inventory.some(row => row.name === CATALOG && row.version === 5)
-		&& inventory.some(row => row.name === MEDIA.databaseName && row.version === 3), 'Crash fixture requires exactly its two existing default databases.');
-	const catalog = await readRows(CATALOG, 5, PHOTO_CATALOG_STORES);
-	const raw = await readRows(MEDIA.databaseName, 3, MEDIA_STORES);
+	check(inventory.length === 2 && inventory.some(row => row.name === CATALOG && row.version === PHOTO_CATALOG_DATABASE_VERSION)
+		&& inventory.some(row => row.name === MEDIA.databaseName && row.version === EDITOR_STORAGE_DATABASE_VERSION), 'Crash fixture requires exactly its two existing default databases.');
+	const catalog = await readRows(CATALOG, PHOTO_CATALOG_DATABASE_VERSION, PHOTO_CATALOG_STORES);
+	const raw = await readRows(MEDIA.databaseName, EDITOR_STORAGE_DATABASE_VERSION, MEDIA_STORES);
 	const documents = catalog.photos!; check(documents.length === 1, 'Crash fixture must retain exactly its acknowledged donor Photo.');
 	const donor = normalizePhotoDocumentV1OrV2(readStoredPhotoV1OrV2(documents[0]));
 	check(donor.id === identity.donorPhotoId && donor.catalogId === identity.catalogId && donor.schemaVersion === 1
@@ -110,16 +112,34 @@ export async function readOriginalProcessCrashSnapshotNativeV1(identity: Origina
 		check(intent !== null && currentFile.present, 'An intact orphan prefix must retain its file and import intent.');
 	}
 	const paths: string[] = [];
-	for await (const path of (directory as FileSystemDirectoryHandle & { keys(): AsyncIterableIterator<string> }).keys()) {
-		paths.push(path); check(paths.length <= 3, 'Crash fixture has unexpected physical files.');
+	let receiptDirectory: FileSystemDirectoryHandle | undefined;
+	for await (const [path, handle] of nativeEntries(directory)) {
+		if (path === OPFS_WRITE_RECEIPT_DIRECTORY && handle.kind === 'directory') {
+			receiptDirectory = await directory.getDirectoryHandle(path);
+			continue;
+		}
+		check(paths.length < 3 && handle.kind === 'file', 'Crash fixture has unexpected physical entries.');
+		paths.push(path);
 	}
-	paths.sort(); check(same(paths, [retainedDonor.path, unrooted.path, ...(currentFile.present ? [identity.currentPath!] : [])].sort()),
+	paths.sort();
+	check(same(paths, [retainedDonor.path, unrooted.path, ...(currentFile.present ? [identity.currentPath!] : [])].sort()),
 		'Complete physical directory differs from the acknowledged originals and actual orphan.');
+	check(receiptDirectory !== undefined, 'Crash fixture lacks its native write receipts.');
+	const unpaired = new Set(paths), receipts: Record<string, string> = {};
+	for await (const [path, handle] of nativeEntries(receiptDirectory)) {
+		check(handle.kind === 'file' && unpaired.delete(path), 'An OPFS write receipt has no corresponding native file.');
+		const file = await (await receiptDirectory.getFileHandle(path)).getFile();
+		check(file.size === 36, 'The native write receipt has the wrong size.');
+		const value = await file.text();
+		check(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(value), 'The native write receipt is invalid.');
+		receipts[path] = value;
+	}
+	check(unpaired.size === 0, 'An actual recorded file is missing its native write receipt.');
 	const stableSettings = settings.filter(row => typeof row.key === 'string'
 		&& !row.key.startsWith('audio-editor-retention-session-v1:') && !row.key.startsWith(bindingPrefix));
 	const catalogJson = JSON.stringify(catalog), stagingJson = JSON.stringify(raw.mediaAssetStaging);
 	const stateJson = JSON.stringify({ catalog, media: { ...raw, settings: stableSettings }, bindingJson, paths,
-		donor: retainedDonor, unrooted, currentFile });
+		receipts: paths.map(path => [path, receipts[path]]), donor: retainedDonor, unrooted, currentFile });
 	check(new TextEncoder().encode(stateJson).byteLength <= 262_144, 'Crash scalar snapshot exceeds its fixed bound.');
 	return Object.freeze({ stateJson, catalogJson, pointerJson: JSON.stringify(pointerRow), donorPhotoJson: JSON.stringify(donor),
 		donor: retainedDonor, unrooted, paths: Object.freeze(paths), stagingJson, bindingJson, intentJson: intent === null ? null : JSON.stringify(intent),
@@ -150,6 +170,12 @@ export async function readOriginalProcessCrashSnapshotNativeV1(identity: Origina
 			return Object.freeze({ present: true, sha256: await digest(bytes), byteLength: bytes.length }); }
 		finally { literal.fill(0); bytes?.fill(0); }
 	}
+}
+
+function nativeEntries(directory: FileSystemDirectoryHandle): AsyncIterable<[string, FileSystemHandle]> {
+	return (directory as FileSystemDirectoryHandle & {
+		entries(): AsyncIterableIterator<[string, FileSystemHandle]>;
+	}).entries();
 }
 
 async function readRows(name: string, version: number, names: readonly string[]): Promise<Record<string, unknown[]>> {
