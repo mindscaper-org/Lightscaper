@@ -88,9 +88,12 @@ export class WriterAcquisitionFixture {
 			this.events.push(`remove-ack:${path}`);
 		},
 	};
-	readonly root = { getDirectoryHandle: (name: string) => {
-		assert.equal(name, PHOTO_MEDIA_NAMESPACES_V1.opfsDirectoryName); return Promise.resolve(this.directory);
-	} };
+	readonly root = {
+		getDirectoryHandle: (name: string) => {
+			assert.equal(name, PHOTO_MEDIA_NAMESPACES_V1.opfsDirectoryName); return Promise.resolve(this.directory);
+		},
+		resolve: (directory: unknown) => Promise.resolve(directory === this.directory ? [this.directory.name] : null),
+	};
 
 	arm(cut: AcquisitionCut): void { assert.equal(this.cut, null); this.cut = cut; }
 	seed(path: string, bytes: Uint8Array): void { const file = new ControlledFile(bytes); this.files.set(path, file); this.entries.set(path, file); }
@@ -138,7 +141,11 @@ export class ControlledOpfsWorker implements OpfsWorkerLike {
 		void task.then(() => { this.#tasks.delete(task); }, (error: unknown) => { this.deliveryErrors.push(error); this.#tasks.delete(task); });
 	}
 	async forward(request: Readonly<Record<string, unknown>>, id: string): Promise<void> {
-		const result = await observed(this.runtime.handle(request));
+		// Tests with injected mutation locks can run without installing a document Navigator.
+		const admitted = request.type === 'initialize' && request.mutationScope === undefined && this.fixture.mutationLocks
+			? { ...request, mutationScope: await this.fixture.root.resolve(request.directory) }
+			: request;
+		const result = await observed(this.runtime.handle(admitted));
 		if (request.type === 'cancel') { if (!result.ok) throw result.error; return; }
 		this.fixture.events.push(`terminal:${String(request.type)}`);
 		if (result.ok && request.type === 'open-writer') {

@@ -6,9 +6,10 @@ import test from 'node:test';
 import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
 import { transact } from '../src/common/media/indexeddb.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
-import { MediaAssetStagingRepository, revokeSourceStageInStore } from '../src/common/editor/storage/media-asset-staging-repository.ts';
+import { MediaAssetStagingRepository } from '../src/common/editor/storage/media-asset-staging-repository.ts';
 import { MEDIA_ASSET_STAGING_STORE_NAME as STORE } from '../src/common/editor/storage/media-asset-staging-schema.ts';
 import { createStorageRepositories } from '../src/common/editor/storage/repositories.ts';
+import { discardUnpublishedSourceStage } from '../src/common/editor/storage/source-deletion-repository.ts';
 import { PHOTO_MEDIA_NAMESPACES_V1 as MEDIA } from '../src/lightscaper/storage/photo-media-store.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { captureOriginalPrefix, replayOriginalPrefix } from './helpers/lightscaper-opfs-original-staging-fixture.ts';
@@ -38,14 +39,13 @@ for (const maintenance of ['generation', 'source-revocation'] as const) {
 		const port = { memory: getMemoryDatabase(name), database: () => Promise.resolve(database) };
 		const staging = new MediaAssetStagingRepository(port);
 		try {
-			const lease = await staging.acquirePath('original', 'owned-original.blob', database);
+			const lease = await staging.acquire('original', { path: 'owned-original.blob' }, database);
 			await staging.acquire('chunk-source', { mediaChunkToken: 'chunk-body' }, database);
 			const before = (backing.records(name, STORE) as Record<string, unknown>[]).find(row => row.path === 'owned-original.blob');
 			assert.ok(before);
-			await transact(database, STORE, 'readwrite', async stores => {
-				if (maintenance === 'generation') await staging.invalidateStore(stores[STORE]!);
-				else await revokeSourceStageInStore(stores[STORE]!, 'original');
-			});
+			if (maintenance === 'generation') {
+				await transact(database, STORE, 'readwrite', stores => staging.invalidateStore(stores[STORE]!));
+			} else assert.ok(await discardUnpublishedSourceStage(port, 'original'));
 			const rows = backing.records(name, STORE) as Record<string, unknown>[];
 			assert.deepEqual(rows.find(row => row.path === 'owned-original.blob'), before,
 				'Maintenance must retain its original durable path receipt until exact physical absence is proved.');
