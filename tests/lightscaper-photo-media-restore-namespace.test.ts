@@ -111,7 +111,7 @@ test('fresh schema and exact media marker commit in the same versionchange trans
 	assert.deepEqual(f.deletes, [name()]); assert.equal(await inspectPhotoMediaRestoreNamespaceV1({ indexedDB: f.factory, allocation: raw }), 'absent');
 });
 
-for (const version of [2, 3]) test(`inspection recognizes an existing catalog v${version} restore without migrating it`, async () => {
+for (const version of [2, 3, 4]) test(`inspection recognizes an existing catalog v${version} restore without migrating it`, async () => {
 	const f = fixture(), raw = allocation();
 	const current = await open(f.factory, version, opening => {
 		const transaction = opening.transaction!;
@@ -126,11 +126,11 @@ for (const version of [2, 3]) test(`inspection recognizes an existing catalog v$
 	assert.deepEqual(f.deletes, []);
 });
 
-test('inspection refuses a current media database missing its source-token index', async () => {
+test('inspection refuses a current media database missing its capture indexes', async () => {
 	const f = fixture(), raw = allocation();
 	const current = await open(f.factory, EDITOR_STORAGE_DATABASE_VERSION, opening => {
 		const transaction = opening.transaction!;
-		applyEditorStorageMigrations(opening.result, 0, 3, transaction, error => { throw error; });
+		applyEditorStorageMigrations(opening.result, 0, 4, transaction, error => { throw error; });
 		transaction.objectStore('settings').add({ key: PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1,
 			value: photoLibraryRestoreOwnerMarkerV1(raw, 'media') });
 	});

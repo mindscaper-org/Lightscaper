@@ -154,10 +154,16 @@ and still be retained. Reachability checks read only index keys from IndexedDB.
 
 IndexedDB PCM and media chunk cleanup rechecks staged and published owners in
 the same transaction as deletion. PCM cleanup also checks raw capture spool
-reservations in that transaction. The version 4 editor database migration
-adds the source-token index without rewriting stored PCM. Native namespace
-inspection also recognizes exact version 2 and 3 media layouts when checking
-older restore candidates and foreign retained paths.
+reservations in that transaction. Fallback media cleanup checks encoded capture
+spools by token before deleting their chunks. Encoded OPFS appends reserve the
+path in the analysis store before creating the file, allowing the sweep to
+recognize a capture that began after its initial inventory.
+
+The version 4 editor database migration indexes source tokens. Version 5
+indexes encoded capture spool tokens and paths in the analysis store. Both
+migrations keep the existing media bytes. Namespace inspection recognizes
+the exact version 2 through 5 layouts for restore candidates and foreign
+retained paths.
 
 Controlled Node ports exercise the actual client, worker runtime and Session
 lifetime. The checks hold cleanup beyond the broker deadline, retain actual

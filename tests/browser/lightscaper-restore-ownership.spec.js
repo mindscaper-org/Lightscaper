@@ -13,7 +13,7 @@ const ENTRY = new URL('../helpers/lightscaper-restore-ownership-native-fixture.t
 test('native allocation creates catalog and media owner markers inside their schema transactions', async ({ page }) => {
 	const result = await qualify(page, 'creation');
 	expect(result).toEqual({ status: ['owned', 'owned'], markersExact: true, creationModes: ['versionchange', 'versionchange'],
-		catalogStores: 16, catalogVersion: 5, mediaVersion: 4, readyRevision: Number.MAX_SAFE_INTEGER, originals: 0,
+		catalogStores: 16, catalogVersion: 5, mediaVersion: 5, readyRevision: Number.MAX_SAFE_INTEGER, originals: 0,
 		sourceTokenIndex: { keyPath: 'sourceToken', unique: false, multiEntry: false } });
 });
 
