@@ -13,12 +13,13 @@ const ENTRY = new URL('../helpers/lightscaper-restore-ownership-native-fixture.t
 test('native allocation creates catalog and media owner markers inside their schema transactions', async ({ page }) => {
 	const result = await qualify(page, 'creation');
 	expect(result).toEqual({ status: ['owned', 'owned'], markersExact: true, creationModes: ['versionchange', 'versionchange'],
-		catalogStores: 16, catalogVersion: 5, mediaVersion: 3, readyRevision: Number.MAX_SAFE_INTEGER, originals: 0 });
+		catalogStores: 16, catalogVersion: 5, mediaVersion: 4, readyRevision: Number.MAX_SAFE_INTEGER, originals: 0,
+		sourceTokenIndex: { keyPath: 'sourceToken', unique: false, multiEntry: false } });
 });
 
 test('native ownership probes leave absent namespaces absent and preserve earlier, current and future collisions', async ({ page }) => {
 	expect(await qualify(page, 'collision')).toEqual({ refusals: ['catalog:1', 'catalog:2', 'catalog:5', 'catalog:6',
-		'media:1', 'media:2', 'media:5', 'media:6'], existingUnchanged: true, absentProbeDidNotCreate: true });
+		'media:1', 'media:2', 'media:4', 'media:5', 'media:6'], existingUnchanged: true, absentProbeDidNotCreate: true });
 });
 
 test('native owner authentication refuses missing and counterfeit markers without repairing or publishing readiness', async ({ page }) => {
