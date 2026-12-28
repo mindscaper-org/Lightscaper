@@ -152,10 +152,13 @@ stream fallback check the current file's timestamp while holding the mutation
 lock. A newer file can take the enumerated pathname before removal is admitted
 and still be retained. Reachability checks read only index keys from IndexedDB.
 
-IndexedDB PCM and media chunk cleanup rechecks staged and published owners in
-the same transaction as deletion. PCM cleanup also checks raw capture spool
-reservations in that transaction. Fallback media cleanup checks encoded capture
-spools by token before deleting their chunks. Encoded OPFS appends reserve the
+The initial PCM inventory reads source generation tokens and paths through
+their indexes. IndexedDB PCM and media chunk sweeps read keys first and load
+a body when the age cutoff needs checking. Rows absent from the token index
+are covered by the object store scan. The sweep checks staged and published
+ownership in the transaction that can delete the chunk. PCM cleanup also checks
+raw capture spool reservations in that transaction. Fallback media cleanup
+checks encoded capture spools by token before deleting their chunks. Encoded OPFS appends reserve the
 path in the analysis store before creating the file, allowing the sweep to
 recognize a capture that began after its initial inventory.
 
