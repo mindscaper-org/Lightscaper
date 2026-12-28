@@ -161,10 +161,11 @@ recognize a capture that began after its initial inventory.
 
 The version 4 editor database migration indexes source tokens. Version 5
 indexes encoded capture spool tokens and paths in the analysis store.
-Version 6 indexes PCM chunk geometry so ordered copy-on-write reads and
-overlay flattening can select a body by its primary key. The scan verifies
-key coverage and reads values for a page with older rows absent from the
-geometry index. These migrations keep the existing media bytes. Namespace
+Version 6 indexes PCM chunk geometry. Memory mode uses it to select the
+bodies needed for ordered copy-on-write reads and overlay flattening.
+Speed mode uses paged value reads. Raw PCM tail cleanup uses geometry in
+either mode. Geometry scans read values for pages with older rows absent
+from the index. These migrations keep the existing media bytes. Namespace
 inspection recognizes the exact version 2 through 6 layouts for restore
 candidates and foreign retained paths.
 
