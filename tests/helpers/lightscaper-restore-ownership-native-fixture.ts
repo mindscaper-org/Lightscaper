@@ -102,9 +102,13 @@ export async function qualifyNativeRestoreOwnershipV1(mode: string, workerPath: 
 			const { keyPath, unique, multiEntry } = sources.index('sourceToken');
 			return { keyPath, unique, multiEntry };
 		});
+		const sourceChunkGeometry = await transact(mediaDatabase, 'sourceChunks', 'readonly', ({ sourceChunks }) => {
+			const { keyPath, unique, multiEntry } = sourceChunks.index('sourceChunkGeometry');
+			return { keyPath, unique, multiEntry };
+		});
 		return { status, markersExact, creationModes, catalogStores: catalogDatabase.objectStoreNames.length,
 			catalogVersion: catalogDatabase.version, mediaVersion: mediaDatabase.version, readyRevision: ready.catalogRevision,
-			sourceTokenIndex,
+			sourceTokenIndex, sourceChunkGeometry,
 			originals: await transact(mediaDatabase, 'mediaAssets', 'readonly', stores => request(stores.mediaAssets!.count())) };
 	}
 	async function collision() {
@@ -115,7 +119,7 @@ export async function qualifyNativeRestoreOwnershipV1(mode: string, workerPath: 
 			probe.onupgradeneeded = event => { wasAbsent = event.oldVersion === 0; probe.transaction!.abort(); };
 			try { (await request(probe)).close(); } catch { /* Deliberately aborted absent probe. */ }
 			if (!wasAbsent) throw new Error('Inspection persisted an absent namespace.');
-			for (const version of component === 'media' ? [1, 2, 4, 5, 6] : [1, 2, 5, 6]) {
+			for (const version of component === 'media' ? [1, 2, 4, 5, 6, 7] : [1, 2, 5, 6]) {
 				const value = allocation(), creating = indexedDB.open(databaseName(value, component), version);
 				creating.onupgradeneeded = () => { creating.result.createObjectStore('existing', { keyPath: 'key' }).add({ key: 'keep', bytes: [1, 4, 9] }); };
 				const database = await request(creating); connections.add(database); const before = await fingerprint(database);

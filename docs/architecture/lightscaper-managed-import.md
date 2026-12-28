@@ -160,10 +160,13 @@ path in the analysis store before creating the file, allowing the sweep to
 recognize a capture that began after its initial inventory.
 
 The version 4 editor database migration indexes source tokens. Version 5
-indexes encoded capture spool tokens and paths in the analysis store. Both
-migrations keep the existing media bytes. Namespace inspection recognizes
-the exact version 2 through 5 layouts for restore candidates and foreign
-retained paths.
+indexes encoded capture spool tokens and paths in the analysis store.
+Version 6 indexes PCM chunk geometry so ordered copy-on-write reads and
+overlay flattening can select a body by its primary key. The scan verifies
+key coverage and reads values for a page with older rows absent from the
+geometry index. These migrations keep the existing media bytes. Namespace
+inspection recognizes the exact version 2 through 6 layouts for restore
+candidates and foreign retained paths.
 
 Controlled Node ports exercise the actual client, worker runtime and Session
 lifetime. The checks hold cleanup beyond the broker deadline, retain actual
