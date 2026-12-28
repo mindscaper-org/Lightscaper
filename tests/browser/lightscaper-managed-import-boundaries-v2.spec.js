@@ -7,6 +7,9 @@ import { expect, test } from './helpers/browser-coverage-fixture.js';
 import { installNativeOpfsWorkerCompanion } from './helpers/native-opfs-worker-companion.ts';
 import { openFreshLightscaperQualificationDocument } from './helpers/lightscaper-native-qualification-document.ts';
 
+// The route serves a test-only interruption harness bundled outside the product build.
+test.use({ browserCoverage: false });
+
 const ROOT = '/__current_managed_import_boundaries_v2__';
 const PRIOR = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMQlNf/DwACAwFflwzAewAAAABJRU5ErkJggg==', 'base64');
 const CURRENT = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAHElEQVR4nGP4z8DwHwyB9P/qV7pAuuF//X+gCACcuAyINRgO7QAAAABJRU5ErkJggg==', 'base64');

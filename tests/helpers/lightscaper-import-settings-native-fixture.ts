@@ -26,17 +26,22 @@ const recipe: PhotoLibraryImportSettingsV1 = {
 };
 
 /** A backend witness: the production session owns every command and original publication. */
-export async function qualifyPhotoImportSettingsNativeV1(mode: 'settings' | 'cancel-recovery') {
+export async function qualifyPhotoImportSettingsNativeV1(
+	mode: 'settings' | 'cancel-recovery',
+	assertWorker: () => Promise<void>,
+) {
 	if (mode !== 'settings' && mode !== 'cancel-recovery') throw new TypeError('Unsupported import settings qualification.');
 	let session = createPhotoLibrarySessionV1({ name: 'Native import settings' });
 	try {
 		if ((await session.readPage()).totalCount !== 0) throw new RangeError('Native import settings require an isolated empty catalog.');
 		await session.applyDefinition(0, { type: 'create-node', nodeKind: 'keyword', id: keywordId, name: 'Native existing keyword', parentId: null });
 		const reopen = async () => {
+			await assertWorker();
 			await session.close(); session = createPhotoLibrarySessionV1({ name: 'Native import settings' });
 			return session;
 		};
 		const result = mode === 'settings' ? await qualifySettings() : await qualifyRecovery();
+		await assertWorker();
 		const report = { ...result, sourceName, sourceSha256: await hash(new Blob([sourceBytes])), sourceBytes: [...sourceBytes],
 			sourceFacts: readImageMetadataV1(sourceBytes), keywordId };
 		if (new TextEncoder().encode(JSON.stringify(report)).byteLength > 65_536) throw new RangeError('Native import settings report exceeds its scalar bound.');
@@ -51,7 +56,7 @@ export async function qualifyPhotoImportSettingsNativeV1(mode: 'settings' | 'can
 			const second = await session.importFiles([file()], { settings: secondRecipe });
 			const unmodified = await session.importFiles([file()]);
 			const ids = [...first, ...second, ...unmodified].filter(item => item.status === 'imported').map(item => requiredId(item));
-			const before = await observe(ids);
+			const before = await observe(ids, assertWorker);
 			const saved = await session.applyImportPreset({ type: 'save', expectedRevision: 0, id: 'native-recipe', name: 'Native recipe', settings: recipe });
 			await reopen();
 			const reopenedPresets = await session.readImportPresets();
@@ -65,7 +70,7 @@ export async function qualifyPhotoImportSettingsNativeV1(mode: 'settings' | 'can
 			catch (failure) { staleMessage = message(failure); }
 			finally { Blob.prototype.arrayBuffer = nativeRead; }
 			return { first, second, unmodified, acknowledged, selectedNames: selected.map(input => input.name),
-				before, after: await observe(ids), saved, reopenedPresets, deleted, emptyPresets, staleMessage, bodyReads };
+				before, after: await observe(ids, assertWorker), saved, reopenedPresets, deleted, emptyPresets, staleMessage, bodyReads };
 		}
 
 		async function qualifyRecovery() {
@@ -76,20 +81,20 @@ export async function qualifyPhotoImportSettingsNativeV1(mode: 'settings' | 'can
 					onAcknowledged: item => { acknowledged.push(item); stop.abort(); } });
 			} catch (failure) { interruption = failure instanceof Error ? failure.name : String(failure); }
 			const firstId = requiredId(acknowledged[0]);
-			const interrupted = await observe([firstId]);
+			const interrupted = await observe([firstId], assertWorker);
 			const recoveredPage = await session.readPage();
-			const recovered = await observe([firstId]);
+			const recovered = await observe([firstId], assertWorker);
 			const next = await session.importFiles([file()], { settings: { ...plain,
 				rename: { template: 'Recovered-{sequence}.{extension}', sequenceStart: 20, sequencePadding: 2 } } });
-			const ids = [firstId, requiredId(next[0])], sameSession = await observe(ids);
+			const ids = [firstId, requiredId(next[0])], sameSession = await observe(ids, assertWorker);
 			await reopen();
 			return { interruption, acknowledged, interrupted, recoveredPage, recovered, next, sameSession,
-				reopenedPage: await session.readPage(), reopened: await observe(ids) };
+				reopenedPage: await session.readPage(), reopened: await observe(ids, assertWorker) };
 		}
 	} finally { await session.close(); }
 }
 
-async function observe(photoIds: readonly string[]) {
+async function observe(photoIds: readonly string[], assertWorker: () => Promise<void>) {
 	if (photoIds.length > 6) throw new RangeError('Native import observation exceeds six photos.');
 	const media = new PhotoMediaStoreV1(), catalog = new PhotoCatalogRepositoryV1({ indexedDB, verifyOriginal: media.verifyOriginal });
 	try {
@@ -110,6 +115,7 @@ async function observe(photoIds: readonly string[]) {
 				versions: photo.versions, activeVersionId: photo.activeVersionId, keywordIds: photo.keywordIds,
 				actualBytes: Array.from(new Uint8Array(await body.arrayBuffer())), actualSha256: await hash(body) });
 		}
+		await assertWorker();
 		return { photoCount: root.photoCount, photos, intent: intent !== null, permanentIds: permanent.roots.map(row => row.photoId).sort(), stagedIds: staged?.roots.map(row => row.photoId).sort() ?? [] };
 	} finally { await Promise.all([catalog.close(), media.close()]); }
 }

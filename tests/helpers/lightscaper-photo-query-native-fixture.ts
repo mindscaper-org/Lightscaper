@@ -25,7 +25,7 @@ async function hash(body: Blob) {
 }
 
 /** Bounded setup through real shared decode, managed original custody and canonical CAS publication. */
-export async function seedPhotoLibraryQueryNativeV1() {
+export async function seedPhotoLibraryQueryNativeV1(beforeClose?: () => Promise<void>) {
 	const f = owners(), bytes = Uint8Array.from(atob(PNG), character => character.charCodeAt(0));
 	try {
 		const initial = await rootFor(f);
@@ -61,6 +61,7 @@ export async function seedPhotoLibraryQueryNativeV1() {
 			if (receipts.length !== count || receipts.some(receipt => receipt.status !== 'imported')) throw new Error('Native query fixture publication failed.');
 			root = (await f.catalog.loadCatalog(root.id))!;
 		}
+		await beforeClose?.();
 		return { catalogId: root.id, count: root.photoCount, originalSha256: await hash(new Blob([bytes])), sparsePhotoId: photoId(79),
 			filenameAscendingFirst: photoId(79), filenameAscendingLast: photoId(0), smartFirst: photoId(4), smartFirstPageCount: 10, smartCount: 13 };
 	} finally { await f.close(); }
@@ -105,7 +106,7 @@ async function invalidatePhotoLibraryQueryIndexNative(catalogId: string, profile
 	} finally { database.close(); }
 }
 
-export async function readPhotoLibraryQueryOriginalsNativeV1(photoIds: readonly string[]) {
+export async function readPhotoLibraryQueryOriginalsNativeV1(photoIds: readonly string[], beforeClose?: () => Promise<void>) {
 	if (photoIds.length > 64) throw new RangeError('Native query observation exceeds one scalar page.');
 	const f = owners();
 	try {
@@ -117,6 +118,7 @@ export async function readPhotoLibraryQueryOriginalsNativeV1(photoIds: readonly 
 			originals.push({ photoId: photo.id, expectedSha256: photo.original.contentSha256, actualSha256: await hash(body),
 				byteLength: body.size, revision: photo.revision, rating: photo.rating });
 		}
+		await beforeClose?.();
 		return originals;
 	} finally { await f.close(); }
 }

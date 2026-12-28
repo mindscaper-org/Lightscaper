@@ -12,6 +12,7 @@ import { photoDevelopMaskManagementCopy } from '../../src/common/i18n/lightscape
 import { photoFramescaperHandoffCopy } from '../../src/common/i18n/lightscaper-photo-framescaper-handoff-copy.ts';
 import { photoFramescaperHandoffMenuLabel } from '../../src/common/i18n/lightscaper-photo-framescaper-handoff-menu-copy.ts';
 import { bootEditor, chooseCommandAction, openNestedCommandMenu, getMenuItem, waitForProjectActivation } from './audio-editor-test-helpers.js';
+import { saveFramescaperProjectDownload } from './helpers/lightscaper-frame-save-download.ts';
 import { expect, test, compileNativeImageHandoffScript, installNativeImageHandoffRuntime } from './helpers/lightscaper-image-handoff-native-fixture.js';
 import { repairSettingsUiFixtureV1, active, named, keyboard, uncheck } from './helpers/lightscaper-repair-settings-ui-fixture.js';
 
@@ -262,7 +263,7 @@ async function historyAvailable(f, enabled) {
 	if (enabled) await expect(undo).toBeEnabled(); else await expect(undo).toBeDisabled(); await f.framePage.keyboard.press('Escape'); await expect(menu).toBeHidden();
 }
 async function save(f, predicate, revision) {
-	await chooseCommandAction(f.framePage, f.editor, f.copy.fileMenu, f.copy.saveProject);
+	await saveFramescaperProjectDownload(f.framePage, f.editor, f.copy);
 	await expect.poll(async () => { const value = await f.scalar(); return predicate(value) && value.revision > revision; }).toBe(true); await resumed(f.editor);
 }
 async function resumed(editor) {

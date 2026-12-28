@@ -15,7 +15,8 @@ async function scenario(page, mode) {
 		bundle: true, write: false, format: 'esm', platform: 'browser', external: ['module'] });
 	await page.route(`**${ROOT}/entry.js`, route => route.fulfill({ contentType: 'text/javascript', body: bundle.outputFiles[0].text }));
 	await openFreshLightscaperQualificationDocument(page);
-	const result = await page.evaluate(async ({ root, mode }) => (await import(new URL(`${root}/entry.js`, location.href).href)).qualifyPhotoImportSettingsNativeV1(mode), { root: ROOT, mode });
+	const result = await page.evaluate(async ({ root, mode }) => (await import(new URL(`${root}/entry.js`, location.href).href))
+		.qualifyPhotoImportSettingsNativeV1(mode, () => globalThis.__assertNativeOpfsWorkerExecution()), { root: ROOT, mode });
 	await assertNativeOpfsWorkerExecution(page); return result;
 }
 

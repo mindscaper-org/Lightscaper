@@ -21,6 +21,7 @@ import { expect, test } from './helpers/browser-coverage-fixture.js';
 import { compileNativeImageHandoffScript } from './helpers/lightscaper-image-handoff-native-fixture.js';
 import { resolveBrowserProductTestUrl } from './helpers/browser-product-test-url.js';
 import { bootEditor, chooseCommandAction, chooseNestedCommandAction, waitForProjectActivation } from './audio-editor-test-helpers.js';
+import { saveFramescaperProjectDownload } from './helpers/lightscaper-frame-save-download.ts';
 
 test.use({ browserCoverage: false });
 const PROGRAM = '/__raw_frame_handoff_current_reference.js', NAME = 'Oriented native sensor.dng', LOCALE = 'en';
@@ -112,7 +113,7 @@ test('actual RAW menus preserve Source4 through native Frame Clone, save/reopen 
 			await named(repairing, 'spinbutton', repair[field]).fill(String(value));
 		}
 		await keyboard(framePage, named(repairing, 'button', repair.add)); await keyboard(framePage, named(repairing, 'button', repair.apply));
-		await expect(repairing).toHaveCount(0); await resumed(editor); await chooseCommandAction(framePage, editor, FRAME.fileMenu, FRAME.saveProject);
+		await expect(repairing).toHaveCount(0); await resumed(editor); await saveFramescaperProjectDownload(framePage, editor, FRAME);
 		await expect.poll(async () => (await frameScalar()).source.develop.processVersion).toBe(3); const edited = await frameCustody();
 		expect(edited.source.schemaVersion).toBe(4); expect(edited.source.develop.repairs.spots).toHaveLength(1);
 		expect(edited.source.develop.effects).toEqual(savedRecipe.effects); expect(edited.source.develop.masks).toEqual(savedRecipe.masks);
@@ -123,7 +124,7 @@ test('actual RAW menus preserve Source4 through native Frame Clone, save/reopen 
 		await clip.click({ button: 'right' }); await named(framePage, 'menuitem', FRAME.moveToProjectBin).click(); await expect(clip).toHaveCount(0);
 		if (!await editor.locator('[data-workspace-panel="project-bin"]').isVisible()) await chooseNestedCommandAction(framePage, editor, FRAME.windowMenu, [FRAME.panelProjectBin]);
 		const thumbnail = editor.locator('[data-project-bin-visual-canvas]'); await expect(thumbnail).toBeVisible(); await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([180, 180, ...cloned]);
-		await chooseCommandAction(framePage, editor, FRAME.fileMenu, FRAME.saveProject);
+		await saveFramescaperProjectDownload(framePage, editor, FRAME);
 		await expect.poll(async () => (await frameScalar()).project.projectBin.clips.length).toBe(1); const retained = await frameCustody();
 		await framePage.reload(); await expect(editor).toHaveAttribute('data-project-id', projectId); await waitForProjectActivation(editor);
 		await expect.poll(() => thumbnailPlane(thumbnail)).toEqual([180, 180, ...cloned]); expect(await frameCustody()).toEqual(retained);
