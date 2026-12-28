@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { EDITOR_STORAGE_DATABASE_VERSION } from '../src/common/editor/storage/indexeddb-schema.ts';
 import { createPhotoLibrarySessionV2 } from '../src/lightscaper/photo-library-session-runtime-v2.ts';
 import { initializeDefaultPhotoLibraryPointerV2 } from '../src/lightscaper/storage/photo-library-default-initializer-v2.ts';
 import { createPhotoCatalogRestoreStageV1 } from '../src/lightscaper/catalog/photo-catalog-restore-stage-v1.ts';
@@ -102,7 +103,7 @@ test('restored pointer selects exact physical namespaces and ordinary repository
 	try {
 		const page = await session.readPage(); assert.equal(page.rows.length, 0);
 		assert.ok(f.opens.some(open => open.name === f.names.catalogDatabaseName && open.version === 5));
-		assert.ok(f.opens.some(open => open.name === f.names.mediaDatabaseName && open.version === 3));
+		assert.ok(f.opens.some(open => open.name === f.names.mediaDatabaseName && open.version === EDITOR_STORAGE_DATABASE_VERSION));
 		assert.equal(f.opens.some(open => open.name === 'lightscaper-photo-catalog-v1'), false);
 		assert.equal((f.raw(f.names.catalogDatabaseName).records(f.names.catalogDatabaseName, 'catalogs')[0] as { revision: number }).revision, 23);
 		const edit = await session.applyDefinition(23, { type: 'create-node', nodeKind: 'keyword', id: 'authored-keyword', name: 'Authored', parentId: null });

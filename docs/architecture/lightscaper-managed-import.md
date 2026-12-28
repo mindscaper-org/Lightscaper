@@ -152,6 +152,13 @@ stream fallback check the current file's timestamp while holding the mutation
 lock. A newer file can take the enumerated pathname before removal is admitted
 and still be retained. Reachability checks read only index keys from IndexedDB.
 
+IndexedDB PCM and media chunk cleanup rechecks staged and published owners in
+the same transaction as deletion. PCM cleanup also checks raw capture spool
+reservations in that transaction. The version 4 editor database migration
+adds the source-token index without rewriting stored PCM. Native namespace
+inspection also recognizes exact version 2 and 3 media layouts when checking
+older restore candidates and foreign retained paths.
+
 Controlled Node ports exercise the actual client, worker runtime and Session
 lifetime. The checks hold cleanup beyond the broker deadline, retain actual
 removal failures, and prove that Session resource cleanup waits

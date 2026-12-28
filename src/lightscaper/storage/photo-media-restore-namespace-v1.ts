@@ -4,6 +4,7 @@ import { readClosedDomainField, readClosedDomainRecord } from '../../common/foun
 import { aggregateScapeErrors } from '../../common/scape/abort.ts';
 import { request, transact } from '../../common/media/indexeddb.ts';
 import { applyEditorStorageMigrations, EDITOR_STORAGE_DATABASE_VERSION } from '../../common/editor/storage/indexeddb-schema.ts';
+import { EDITOR_MEDIA_STORE_NAMES, hasEditorMediaStoreInventory, matchesEditorMediaStoreLayout } from '../../common/editor/storage/editor-media-storage-profile.ts';
 import { normalizePhotoLibraryRestoreAllocationV1, photoLibraryRestoreNamespacesV1, photoLibraryRestoreOwnerMarkerV1,
 	assertPhotoLibraryRestoreOwnerMarkerV1, PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1,
 	type PhotoLibraryRestoreAllocationV1 } from './photo-library-restore-ownership-v1.ts';
@@ -231,31 +232,11 @@ async function openExisting(open: IDBFactory['open'], name: string, signal?: Abo
 	});
 }
 
-const PROFILE: Readonly<Record<string, readonly [string, Readonly<Record<string, readonly [boolean, string]>>]>> = {
-	projects: ['id', {}], revisions: ['key', { projectId: [false, 'projectId'] }], settings: ['key', {}], analysis: ['key', {}],
-	sources: ['id', { path: [false, 'path'] }], sourceChunks: ['key', { sourceToken: [false, 'sourceToken'] }],
-	mediaAssets: ['sourceId', { mediaChunkToken: [false, 'mediaChunkToken'], path: [false, 'path'], sha256: [false, 'sha256'] }],
-	mediaAssetChunks: ['key', { mediaChunkToken: [false, 'mediaChunkToken'] }],
-	mediaAssetStaging: ['key', { kind: [false, 'kind'], mediaChunkToken: [true, 'mediaChunkToken'], path: [true, 'path'], expiresAt: [false, 'expiresAt'] }],
-	linkedVideoOriginalBindings: ['key', { projectId: [false, 'projectId'] }], linkedOriginalProvisionalRoots: ['key', { projectId: [false, 'projectId'] }],
-	videoDerivatives: ['key', { sourceId: [false, 'sourceId'], path: [false, 'path'] }],
-	videoDerivativeCacheEntries: ['key', { sourceId: [false, 'sourceId'], path: [false, 'path'] }],
-	catalogOriginalRoots: ['key', { assetId: [false, 'assetId'], scope: [false, 'scope'] }],
-};
 async function inspectDatabase(database: IDBDatabase, allocation: PhotoLibraryRestoreAllocationV1, signal?: AbortSignal): Promise<'owned' | 'foreign'> {
-	check(signal); const names = Object.keys(PROFILE);
-	if ((database.version !== 2 && database.version !== EDITOR_STORAGE_DATABASE_VERSION) || database.name !== photoLibraryRestoreNamespacesV1(allocation).mediaDatabaseName
-		|| database.objectStoreNames.length !== names.length
-		|| names.some(name => !database.objectStoreNames.contains(name))) return 'foreign';
-	const result = await transact(database, names, 'readonly', async stores => {
-		for (const [name, [keyPath, indexes]] of Object.entries(PROFILE)) {
-			const store = stores[name];
-			if (!store || store.keyPath !== keyPath || store.autoIncrement !== false || store.indexNames.length !== Object.keys(indexes).length) return 'foreign';
-			for (const [key, [unique, expectedPath]] of Object.entries(indexes)) {
-				if (!store.indexNames.contains(key)) return 'foreign';
-				const index = store.index(key); if (index.keyPath !== expectedPath || index.unique !== unique || index.multiEntry) return 'foreign';
-			}
-		}
+	check(signal);
+	if (database.name !== photoLibraryRestoreNamespacesV1(allocation).mediaDatabaseName || !hasEditorMediaStoreInventory(database)) return 'foreign';
+	const result = await transact(database, EDITOR_MEDIA_STORE_NAMES, 'readonly', async stores => {
+		if (!matchesEditorMediaStoreLayout(database.version, stores)) return 'foreign';
 		const value: unknown = await request(stores.settings!.get(PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1)); check(signal);
 		try {
 			const wrapper = readClosedDomainRecord(value, 'media namespace owner row', ['key', 'value']);

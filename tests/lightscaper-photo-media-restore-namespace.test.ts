@@ -111,21 +111,33 @@ test('fresh schema and exact media marker commit in the same versionchange trans
 	assert.deepEqual(f.deletes, [name()]); assert.equal(await inspectPhotoMediaRestoreNamespaceV1({ indexedDB: f.factory, allocation: raw }), 'absent');
 });
 
-test('inspection recognizes an existing catalog v2 restore without migrating it', async () => {
+for (const version of [2, 3]) test(`inspection recognizes an existing catalog v${version} restore without migrating it`, async () => {
 	const f = fixture(), raw = allocation();
-	const current = await open(f.factory, 2, opening => {
+	const current = await open(f.factory, version, opening => {
 		const transaction = opening.transaction!;
-		applyEditorStorageMigrations(opening.result, 0, 2, transaction, error => { throw error; });
+		applyEditorStorageMigrations(opening.result, 0, version, transaction, error => { throw error; });
 		transaction.objectStore('settings').add({ key: PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1,
 			value: photoLibraryRestoreOwnerMarkerV1(raw, 'media') });
 	});
 	current.close();
 	assert.equal(await inspectPhotoMediaRestoreNamespaceV1({ indexedDB: f.factory, allocation: raw }), 'owned');
-	assert.equal(current.version, 2);
-	assert.deepEqual(f.opens.map(({ version }) => version), [2, undefined]);
+	assert.equal(current.version, version);
+	assert.deepEqual(f.opens.map(entry => entry.version), [version, undefined]);
 	assert.deepEqual(f.deletes, []);
 });
 
+test('inspection refuses a current media database missing its source-token index', async () => {
+	const f = fixture(), raw = allocation();
+	const current = await open(f.factory, EDITOR_STORAGE_DATABASE_VERSION, opening => {
+		const transaction = opening.transaction!;
+		applyEditorStorageMigrations(opening.result, 0, 3, transaction, error => { throw error; });
+		transaction.objectStore('settings').add({ key: PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1,
+			value: photoLibraryRestoreOwnerMarkerV1(raw, 'media') });
+	});
+	current.close();
+	assert.equal(await inspectPhotoMediaRestoreNamespaceV1({ indexedDB: f.factory, allocation: raw }), 'foreign');
+	assert.deepEqual(f.deletes, []);
+});
 test('inspection aborts absent creation, makes no schema or row writes and omits a version', async () => {
 	const f = fixture(); assert.equal(await inspectPhotoMediaRestoreNamespaceV1({ indexedDB: f.factory, allocation: allocation() }), 'absent');
 	assert.deepEqual(f.opens, [{ name: name(), version: undefined }]); assert.deepEqual(f.deletes, []);

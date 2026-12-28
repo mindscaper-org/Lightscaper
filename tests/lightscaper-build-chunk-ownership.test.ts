@@ -516,9 +516,10 @@ test('the actual photo session borrows shared media repositories without linked 
 	assert.ok(storage.has(projection));
 	assert.deepEqual(staticRelativeDependencies(transformSync(readFileSync(projection, 'utf8'), { loader: 'ts', format: 'esm' }).code),
 		['./storage-clone.ts']);
-	for (const leaf of ['media-asset-blob-stream.ts', 'media-asset-path-staging.ts', 'media-asset-opfs-startup-namespace.ts', 'media-asset-opfs-startup-reconciliation.ts']) {
+	for (const leaf of ['media-asset-blob-stream.ts', 'media-asset-path-staging.ts', 'media-asset-opfs-directory-binding.ts', 'media-asset-opfs-startup-reconciliation.ts']) {
 		assert.ok(storage.has(modulePath('storage/') + leaf));
 	}
+	assert.ok(!storage.has(modulePath('storage/media-asset-opfs-startup-namespace.ts')));
 	for (const module of ['media-repository.ts', 'media-catalog-original-repository.ts', 'opfs-repository.ts', 'opfs-binary-inspection.ts',
 		'media-asset-binary-inspection.ts', 'media-catalog-original-inspection-repository.ts',
 		'media-catalog-original-repair-contract.ts', 'media-catalog-original-repair-publication.ts', 'media-catalog-original-repair-repository.ts']) {
