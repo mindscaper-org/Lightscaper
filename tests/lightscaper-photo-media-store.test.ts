@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
 import { PhotoMediaStoreV1, PHOTO_MEDIA_NAMESPACES_V1 } from '../src/lightscaper/storage/photo-media-store.ts';
+import { EDITOR_STORAGE_DATABASE_VERSION } from '../src/common/editor/storage/indexeddb-schema.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { PhotoCatalogRepositoryV1 } from '../src/lightscaper/catalog/repository.ts';
 import type { OpfsSyncStoragePort } from '../src/common/editor/storage/opfs-sync-worker-client.ts';
@@ -86,7 +87,7 @@ test('Photo media storage opens lazily in independent Light namespaces with shar
 	try {
 		assert.equal(await store.ready(), store);
 		assert.deepEqual(setup.names, [PHOTO_MEDIA_NAMESPACES_V1.databaseName]);
-		assert.equal(setup.opened[0]?.version, 3);
+		assert.equal(setup.opened[0]?.version, EDITOR_STORAGE_DATABASE_VERSION);
 		assert.ok(setup.opened[0]?.objectStoreNames.contains('catalogOriginalRoots'));
 		for (const value of Object.values(PHOTO_MEDIA_NAMESPACES_V1)) assert.match(value, /^lightscaper-/u);
 	} finally { await store.close(); }

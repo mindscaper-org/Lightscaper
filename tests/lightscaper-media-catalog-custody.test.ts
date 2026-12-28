@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { createHash } from 'node:crypto';
-import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
+import { EDITOR_STORAGE_DATABASE_VERSION, openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { MediaCatalogOriginalRepositoryV1 } from '../src/common/editor/storage/media-catalog-original-repository.ts';
 import { CATALOG_ORIGINAL_ROOT_STORE_NAME } from '../src/common/editor/storage/media-catalog-original-schema.ts';
@@ -171,7 +171,7 @@ test('shared v1 migration preserves original rows and appends durable custody in
 	indexedDB.seedRecord(databaseName, 'projects', { id: 'project', project: { sourceId: 'legacy' } });
 	baseline.close();
 	const upgraded = await openDatabase(indexedDB as unknown as IDBFactory, databaseName);
-	assert.equal(upgraded.version, 3);
+	assert.equal(upgraded.version, EDITOR_STORAGE_DATABASE_VERSION);
 	assert.deepEqual(indexedDB.records(databaseName, 'mediaAssets'), [legacy]);
 	assert.equal(indexedDB.recordCount(databaseName, 'projects'), 1);
 	assert.equal(upgraded.transaction('mediaAssets').objectStore('mediaAssets').indexNames.contains('sha256'), true);
@@ -310,7 +310,7 @@ test('v2 migration failure preserves v1 rows and schema for a clean retry', asyn
 	assert.equal(previous.transaction('mediaAssets').objectStore('mediaAssets').indexNames.contains('sha256'), false);
 	previous.close();
 	const retried = await openDatabase(indexedDB as unknown as IDBFactory, databaseName);
-	assert.equal(retried.version, 3);
+	assert.equal(retried.version, EDITOR_STORAGE_DATABASE_VERSION);
 	assert.deepEqual(indexedDB.records(databaseName, 'mediaAssets'), [row]);
 	retried.close();
 });
