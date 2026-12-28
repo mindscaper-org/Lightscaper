@@ -50,7 +50,7 @@ for (const [name, owner, expectedDependencies] of LEAVES) {
 				? [name, '../foundation/abort-error.ts', 'storage/opfs-sync-worker-protocol.ts',
 					'storage/opfs-file-mutation.ts', 'storage/media-asset-cleanup-error.ts',
 					'storage/opfs-sync-writer-adapters.ts', 'storage/opfs-pcm-writer-lifecycle.ts',
-					'storage/source-write-common.ts', 'wavpack/container.js', 'wavpack/pcm.js'] : [name];
+					'storage/source-write-common.ts', 'wavpack/container.js', 'wavpack/container-format.ts', 'wavpack/pcm.js'] : [name];
 		assert.deepEqual([...visited].sort(), expected.map(modulePath).sort());
 	});
 }
