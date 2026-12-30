@@ -138,7 +138,7 @@ for (const boundary of ['journal', 'catalog'] as const) test(`native cancellatio
 		createImportId: () => { allocated++; return 'import-current'; } }, { signal: stop.signal });
 	const outcome = work.then(() => ({ error: undefined as unknown }), (error: unknown) => ({ error }));
 	try {
-		await entered.promise; stop.abort(reason); release.resolve(); assert.equal((await outcome).error === reason, true);
+		await entered.promise; stop.abort(reason); release.resolve(); assert.ok((await outcome).error === reason);
 		assert.equal(calls, boundary === 'journal' ? 0 : 1); assert.equal(allocated, 0); assert.equal(reflected, 0);
 	} finally { release.resolve(); await outcome; await f.close(); }
 });
@@ -155,5 +155,5 @@ test('native abort during final options detachment precedes every port capabilit
 	const ports = new Proxy({}, { get() { reads++; throw Error('Port capability after cancellation'); } }) as PhotoManagedImportPortsV2;
 	const outcome = await importManagedPhotosV2('catalog-1', [], ports, options)
 		.then(() => ({ error: undefined as unknown }), (error: unknown) => ({ error }));
-	assert.equal(outcome.error === reason, true); assert.equal(reads, 0); assert.equal(traps, 0);
+	assert.ok(outcome.error === reason); assert.equal(reads, 0); assert.equal(traps, 0);
 });

@@ -43,7 +43,7 @@ test('full/partial current presets preserve refs and selected revision, rename k
 		await f.owner.listPresets('catalog-1'); await f.owner.savePreset(f.source, ALL, 'Full');
 		await f.owner.savePreset(f.source, { effectTypes: ['cube-lut-profile-v1'], geometry: false, localAdjustments: false }, 'Partial');
 		const menu = f.owner.snapshot().presets!; assert.equal(menu.schemaVersion, 2); assert.deepEqual(menu.presets.map(item => item.scope), ['full', 'partial']);
-		assert.equal('settings' in menu.presets[0], false);
+		assert.ok(!('settings' in menu.presets[0]));
 		const applied = await f.owner.applyPreset(f.source, 'preset-2', menu.revision, 'Preset'); assert.equal(applied?.outcomes[0]?.status, 'applied');
 		const old = createImageDevelopPresetV1({ schemaVersion: 1, id: 'legacy', name: 'Old', settings: copyImageDevelopSettingsV1({ schemaVersion: 1, develop: defaultImageDevelopStateV1(), selection: ALL }) });
 		await f.develop.presets!.write({ schemaVersion: 2, catalogId: 'catalog-1', command: { type: 'save', expectedRevision: menu.revision, preset: old } });

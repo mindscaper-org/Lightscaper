@@ -9,8 +9,9 @@ import type { PreparedPhotoPreviewV1 } from '../src/lightscaper/preview/photo-pr
 import { planPhotoPreviewV1 } from '../src/lightscaper/preview/photo-preview-plan-v1.ts';
 import { preparePhotoPreviewV1 } from '../src/lightscaper/preview/photo-preview-preparation-v1.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
-function gate() { let open!: () => void; const promise = new Promise<void>(resolve => { open = resolve; }); return { promise, open }; }
+function gate() { const { promise, resolve: open } = deferredSignal(); return { promise, open }; }
 const frame = { descriptor: { schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' },
 	pixels: Uint8Array.from([12, 34, 56, 255]) } as const;
 

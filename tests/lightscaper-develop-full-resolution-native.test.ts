@@ -10,6 +10,7 @@ import {
 	inspectDevelopFullResolutionPngNativeV1,
 } from './helpers/lightscaper-develop-full-resolution-native.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const WIDTH = 4096, HEIGHT = 3072, BYTES = WIDTH * HEIGHT * 4;
 let png: Promise<Blob> | undefined;
@@ -21,9 +22,7 @@ function originalPng() {
 	})();
 }
 function deferred() {
-	let resolve!: () => void;
-	const promise = new Promise<void>(accept => { resolve = accept; });
-	return { promise, resolve };
+	return deferredSignal();
 }
 async function failureOf(work: Promise<unknown>) {
 	try { await work; } catch (error) { return error; }

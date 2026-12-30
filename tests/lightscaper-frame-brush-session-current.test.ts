@@ -21,6 +21,7 @@ import { videoPreviewAuthoringPausedV1 } from '../src/common/editor/controller/c
 import { LUT, LUT_BODY } from './helpers/framescaper-editable-image-current-fixture.ts';
 import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 interface BrushPort { readonly projectId: string; install(reference: unknown, bytes: unknown): Promise<{ reference: BrushMaskResourceReferenceV1; created: boolean; projectId: string }> }
 const priorKey = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
@@ -29,7 +30,7 @@ function child(session: FramescaperImageDevelopAuthoringSessionCurrentV1) {
 	const value = (session as typeof session & { brushMasks?: ImageBrushMaskResourcePortV1<FramescaperImageBrushMaskAcknowledgementCurrentV1> & { projectId: string } }).brushMasks;
 	assert.ok(value); return value;
 }
-function deferred<Value>() { let resolve!: (value: Value | PromiseLike<Value>) => void; const promise = new Promise<Value>(yes => { resolve = yes; }); return { promise, resolve }; }
+function deferred<Value>() { return deferredResolution<Value>(); }
 
 async function pending(promise: Promise<unknown>) { let settled = false; void promise.then(() => { settled = true; }, () => { settled = true; }); await new Promise<void>(resolve => setImmediate(resolve)); return !settled; }
 async function fixture(cube = false, wrap?: (writer: OwnedMediaAssetWriter) => OwnedMediaAssetWriter) {

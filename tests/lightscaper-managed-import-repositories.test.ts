@@ -44,7 +44,7 @@ for (const scenario of scenarios) {
 					publishPhotos: async (...args) => { const root = await owner.catalog.publishPhotos(...args); stop.abort(); return root; },
 				} };
 				await assert.rejects(importManagedPhotosV1('catalog-1', [photoArchiveFixture()], interrupted, { signal: stop.signal }), { name: 'AbortError' });
-				assert.equal(await owner.media.settingsRepository.get(photoImportIntentKeyV1('catalog-1')) !== undefined, true);
+				assert.ok(await owner.media.settingsRepository.get(photoImportIntentKeyV1('catalog-1')) !== undefined);
 			}
 			await owner.close(); owner = open();
 			assert.notEqual(mediaName, catalogName);

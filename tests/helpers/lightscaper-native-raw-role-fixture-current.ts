@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { copyNativeTestFixture } from '../../scripts/lib/node-native-test-fixtures.ts';
 import { LightscaperNativePhotoRawCurrentV1 as Raw } from '../../desktop/lightscaper-native-photo-raw-current-v1.ts';
 import { allocateTestTempDirectory } from './test-temp-directory.ts';
+import { deferredSignal } from './async-test-control.ts';
 
 export type NativeRawRoleCurrentV1 = ReturnType<typeof Raw.create>;
 export const rawRoleHashCurrentV1 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -86,7 +87,7 @@ export async function nativeRawRoleFixtureCurrentV1<Result>(context: TestContext
    }; return cap;
   };
   const gate = () => {
-   let accept!: () => void; const promise = new Promise<void>(resolve => { accept = resolve; });
+   const { promise, resolve: accept } = deferredSignal();
    const release = () => { releases.delete(release); accept(); }; releases.add(release);
    if (scope.signal.aborted) release(); return Object.freeze({ promise, release });
   };

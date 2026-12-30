@@ -376,9 +376,9 @@ test('the name receives initial focus after a held creation snapshot rather than
 		// shell RAF. Qualify the real delayed focus handoff from its enabled Close.
 		mounted.dom.one('[data-saved-close]').focus();
 		await act(async () => { held.resolve({ collectionId: null, context, definition: null }); await settle(); });
-		assert.equal(document.activeElement === mounted.control('savedFilterName') as unknown, true);
+		assert.ok(document.activeElement === mounted.control('savedFilterName') as unknown);
 		const text = mounted.control('queryText'); text.focus();
-		await mounted.change('queryText', 'Focus retained'); await mounted.render(); assert.equal(document.activeElement === text as unknown, true);
+		await mounted.change('queryText', 'Focus retained'); await mounted.render(); assert.ok(document.activeElement === text as unknown);
 	} finally { held.resolve(null); await mounted.dispose(); }
 });
 

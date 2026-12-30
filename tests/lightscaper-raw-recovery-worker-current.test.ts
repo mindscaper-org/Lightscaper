@@ -9,6 +9,7 @@ import { withDecodedRawRecoveryFrameV2, type RawRecoveryProfileV2 } from '../src
 import { rawRecoveryWorkerFixtureV2 } from './helpers/lightscaper-raw-recovery-worker-current-fixture.ts';
 import { rawRecoveryDngFixtureV1 } from './helpers/lightscaper-raw-recovery-dng-current-fixture.ts';
 import { observeTestOutcome as observe } from './helpers/test-promise-outcome.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 let module: WebAssembly.Module;
 test.before(async () => {
@@ -16,8 +17,7 @@ test.before(async () => {
 	try { module = await compilePinnedLibRawRecoveryModuleV2(bytes); } finally { bytes.fill(0); }
 });
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>(yes => { resolve = yes; }); return { promise, resolve };
+	return deferredResolution<Value>();
 }
 for (const profile of ['linear-headroom-v1', 'highlight-recovery-v1'] as const) test(`Actual production recovery worker transfers ${profile} oriented native words and exits before consumption`, async () => {
 	const bytes = rawRecoveryDngFixtureV1({ orientation: 6 }).bytes, before = bytes.slice(), workers = await rawRecoveryWorkerFixtureV2();

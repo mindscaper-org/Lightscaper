@@ -67,7 +67,7 @@ test('the lazy dialog prepares once, focuses Save and invokes the real PNG desti
 		const save = reactProps(m.dom.one('[data-photo-png-export-save]')).onClick;
 		await act(async () => { save?.({}); assert.deepEqual(f.events, ['picker']); save?.({}); await settle(); });
 		assert.equal(f.events.filter(event => event === 'picker').length, 1);
-		assert.equal(f.events.indexOf('write') > f.events.indexOf('original-settled'), true);
+		assert.ok(f.events.indexOf('write') > f.events.indexOf('original-settled'));
 		assert.deepEqual(rgba(f.outputs[0]), [9, 31, 57, 255]);
 		assert.equal(m.dom.one('[data-photo-png-export-receipt]').getAttribute('data-photo-png-export-status'), 'saved');
 		await m.event('[data-photo-png-export-save]', 'onClick'); await act(async () => { await settle(); });

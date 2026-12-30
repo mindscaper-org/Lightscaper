@@ -5,6 +5,7 @@ import test from 'node:test';
 import type { CubeLutSourcePortV1 } from '../src/common/editor/imaging/cube-lut-source-port-v1.ts';
 import { preparePixelFrameWebGl2LutCurrentV1, readPixelFrameWebGl2LutCurrentV1, isPixelFrameWebGl2LutCurrentV1,
 	planPixelFrameWebGl2LutsCurrentV1, withPixelFrameWebGl2LutsCurrentV1 } from '../src/common/editor/imaging/pixel-frame-webgl2-lut-current-v1.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const SWAP = 'LUT_3D_SIZE 2\n0 0 0\n0 0 1\n0 1 0\n0 1 1\n1 0 0\n1 0 1\n1 1 0\n1 1 1';
 const SIGNED = 'LUT_3D_SIZE 2\nDOMAIN_MIN -1 -1 -1\nDOMAIN_MAX 1 1 1\n-2 0 3\n2 0 3\n-2 1 3\n2 1 3\n-2 0 5\n2 0 5\n-2 1 5\n2 1 5';
@@ -20,8 +21,7 @@ function sourceFor(...items: ReturnType<typeof fixture>[]): CubeLutSourcePortV1 
 	} };
 }
 function gate() {
-	let resolve!: () => void;
-	const promise = new Promise<void>(done => { resolve = done; }); return { promise, resolve };
+	return deferredSignal();
 }
 function observe<Result>(promise: Promise<Result>) {
 	return promise.then(value => ({ value }), (error: unknown) => ({ error }));

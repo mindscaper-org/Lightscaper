@@ -8,7 +8,7 @@ import type { PhotoLibraryPreviewSchedulerPortV1, PhotoLibrarySessionPortsV1 } f
 import { normalizePhotoCatalogRootV1 } from '../src/lightscaper/catalog/catalog-root.ts';
 import { normalizePhotoDocumentV1 } from '../src/lightscaper/catalog/photo-document.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
-import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { deferredSignal, deferred, remainsPending } from './helpers/async-test-control.ts';
 
 
 function fixture() {
@@ -142,8 +142,7 @@ test('a rating that matches stale session history still updates a newer durable 
 
 test('close cancels and joins a pending import before releasing resources and is idempotent', async () => {
 	const f = fixture(); let observed = false;
-	let entered: (() => void) | undefined;
-	const importEntered = new Promise<void>(resolve => { entered = resolve; });
+	const { promise: importEntered, resolve: entered } = deferredSignal();
 	f.ports.prepare = async function* () { yield { outcome: 'prepared', index: 0, fileName: 'Photo.png', ...photoArchiveFixture(), keywordNames: [], notices: [] }; };
 	f.ports.importPhotos = async (_id, _photos, _ports, options) => {
 		assert.ok(options?.signal);

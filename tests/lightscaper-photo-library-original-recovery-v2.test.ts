@@ -83,7 +83,7 @@ test('current inspection joins held native body reads and preserves opaque intri
 	const work = readPhotoLibraryOriginalInspectionPageV2('catalog-1', ports, null, null, stop.signal), settled = work.then(() => ({ error: null }), error => ({ error: error as unknown }));
 	try {
 		await entered.promise; stop.abort(reason); assert.equal(await remainsPending(settled), true); release.resolve();
-		assert.equal((await settled).error === reason, true); assert.equal(traps, 0);
+		assert.ok((await settled).error === reason); assert.equal(traps, 0);
 	} finally { release.resolve(); await f.close(); }
 });
 
@@ -113,7 +113,7 @@ test('original root reflection cancellation prevents any later borrowed journal 
 		journal: { get: async () => { reads++; return undefined; } } };
 	try {
 		const result = await readPhotoLibraryOriginalInspectionPageV2('catalog-1', ports, null, null, stop.signal).then(() => ({ error: null }), error => ({ error: error as unknown }));
-		assert.equal(result.error === reason, true); assert.equal(reads, 0); assert.equal(traps, 0);
+		assert.ok(result.error === reason); assert.equal(reads, 0); assert.equal(traps, 0);
 	} finally { await f.close(); }
 });
 

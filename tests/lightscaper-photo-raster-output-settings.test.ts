@@ -35,7 +35,7 @@ test('nearest and bilinear output sizing follows the real Develop renderer and p
 				assert.deepEqual([...frame.pixels], expected); borrowed = frame.pixels; assert.notEqual(frame.pixels.buffer, f.source.buffer); return Uint8Array.of(1, 2, 3); } });
 		assert.equal(result.status, 'download-started'); assert.deepEqual([result.width, result.height], [1, 1]);
 		assert.ok(borrowed?.every(value => value === 0)); assert.deepEqual(f.source, original);
-		assert.equal(f.events.indexOf('download') > f.events.indexOf('original-settled'), true);
+		assert.ok(f.events.indexOf('download') > f.events.indexOf('original-settled'));
 	}
 });
 

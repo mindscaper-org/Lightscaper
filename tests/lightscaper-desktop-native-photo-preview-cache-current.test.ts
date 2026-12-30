@@ -9,7 +9,7 @@ for (const size of [0, 37, 1048593]) void test(`Lightscaper native preview cache
 	const rows = f.db.prepare('SELECT length(body) AS size FROM native_photo_preview_chunks').all();
 	assert.equal(rows.length, Math.ceil(size / 1048576)); assert.equal(rows.every(row => typeof row.size === 'number' && row.size <= 1048576), true);
 	await f.owner.close(); const reopened = await f.open(), loaded = await reopened.createBinaryDerivativeCache(profile()).load(identity);
-	assert.ok(loaded); assert.equal(loaded.body instanceof Blob, true); assert.equal(loaded.body.size, size);
+	assert.ok(loaded); assert.ok(loaded.body instanceof Blob); assert.equal(loaded.body.size, size);
 	assert.equal(digest(new Uint8Array(await loaded.body.arrayBuffer())), digest(bytes)); assert.equal(loaded.outputSha256, digest(bytes));
 }));
 

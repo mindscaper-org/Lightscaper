@@ -15,7 +15,7 @@ import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
-import { settle, waitFor } from './helpers/async-test-control.ts';
+import { deferredSignal, settle, waitFor } from './helpers/async-test-control.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
@@ -107,8 +107,7 @@ test('unrepaired Current App keeps genuine selected settings Copy delivery live 
 		const legacy = await preparation.legacyDevelop!.read({ schemaVersion: 2, photoId: seeded.photo.id });
 		assert.equal(legacy.develop.processVersion, 2);
 	} finally { await preparation.close(); }
-	let release!: () => void;
-	const held = new Promise<void>(resolve => { release = resolve; });
+	const { promise: held, resolve: release } = deferredSignal();
 	const observed: { signal?: AbortSignal; calls: number; nativeReads: Promise<unknown>[] } = { calls: 0, nativeReads: [] };
 	const rendering: CommitObservation = { commits: 0 };
 	const sessions: Awaited<ReturnType<typeof createPhotoLibrarySessionCurrentV1>>[] = [];

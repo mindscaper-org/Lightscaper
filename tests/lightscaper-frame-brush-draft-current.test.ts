@@ -15,6 +15,7 @@ import { PROFILE, LUT, LUT_BODY } from './helpers/framescaper-editable-image-cur
 import { replaceImageDevelopRepairSpotsV1 } from '../src/common/editor/imaging/image-develop-repair-commands-v1.ts';
 import { videoPreviewAuthoringPausedV1 } from '../src/common/editor/controller/clip-video/video-preview-authoring-suspension-v1.ts';
 import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 type Draft = <Result>(request: { develop: ImageDevelopStateCurrentV1; reference: unknown; bytes: Uint8Array; maskOverlay?: { maskId: string; effectId: string } }, consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>) => Promise<Result>;
 const SELECTION = Object.freeze({ maskId: 'paint', effectId: 'invert' });
 function invert() { return createVideoEffect('point-curves-v1', { id: 'invert', params: { master: [{ x: 0, y: 1 }, { x: 1, y: 0 }] } }); }
@@ -25,7 +26,7 @@ function develop(base: unknown, key: string) {
 function snapshot(view: Readonly<ImageDevelopFrameViewV1>) { return { width: view.frame.descriptor.width, height: view.frame.descriptor.height, pixels: [...view.frame.pixels], ...(view.maskOverlay ? { coverage: [...view.maskOverlay.coverage] } : {}) }; }
 function render(session: FramescaperImageDevelopAuthoringSessionCurrentV1) { const value = (session as typeof session & { withBrushDraftFrame?: WithImageBrushMaskDraftFrameV1 }).withBrushDraftFrame; assert.ok(value); return value; }
 
-function deferred<Value>() { let resolve!: (value: Value | PromiseLike<Value>) => void; const promise = new Promise<Value>(yes => { resolve = yes; }); return { promise, resolve }; }
+function deferred<Value>() { return deferredResolution<Value>(); }
 async function pending(promise: Promise<unknown>) { let settled = false; void promise.then(() => { settled = true; }, () => { settled = true; }); await new Promise<void>(resolve => setImmediate(resolve)); return !settled; }
 function fixture(cube = false) {
 	const f = editableImageFixture({ crop: false, ...(cube ? { cube: false } : {}) }), bodies = new Map([[f.source.storageKey, new Blob([new Uint8Array(f.pack.bytes)])], ...(cube ? [[LUT.storageKey, new Blob([LUT_BODY])] as const] : [])]);

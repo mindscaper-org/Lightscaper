@@ -128,8 +128,8 @@ test('product settings public reads expose restored values without private stora
 			assert.deepEqual(await store.settingsRepository.get(storedKey), value);
 			assert.deepEqual(await store.settingsRepository.readEntry(storedKey), { present: true, value });
 		}
-		assert.equal('captureGeneration' in store.settingsRepository, false);
-		assert.equal('getGeneration' in store.settingsRepository, false);
+		assert.ok(!('captureGeneration' in store.settingsRepository));
+		assert.ok(!('getGeneration' in store.settingsRepository));
 	} finally { await store.close(); }
 });
 

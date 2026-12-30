@@ -112,7 +112,7 @@ test('a pending current restore refuses reflected overlap and preserves opaque c
 		await held.entered.promise;
 		await assert.rejects(runtime.restoreArchive(new Blob(), new Proxy({}, { ownKeys() { assert.fail('Overlapping options reflected'); } })), /pending/u);
 		stop.abort(reason); assert.equal(await remainsPending(work), true); held.release.resolve();
-		assert.equal((await observed).failure === reason, true); assert.equal(reflections, 0);
+		assert.ok((await observed).failure === reason); assert.equal(reflections, 0);
 	} finally { held.release.resolve(); await observed; await runtime.close(); }
 });
 

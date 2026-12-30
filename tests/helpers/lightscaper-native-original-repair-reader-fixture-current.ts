@@ -65,7 +65,7 @@ export async function assertFreshReaderGenerationCurrentV1(f: Fixture, before: R
 	assert.equal(added.length, 1, 'Repair must publish one fresh actual body.');
 	assert.equal(after.get(added[0]), sha(f.entry.bytes));
 	const old = await stat(legacyReaderPathCurrentV1(f), { bigint: true }), next = await stat(added[0], { bigint: true });
-	assert.equal(old.dev === next.dev && old.ino === next.ino, false, 'Repair must preserve the old inode and publish a new one.');
+	assert.ok(!(old.dev === next.dev && old.ino === next.ino), 'Repair must preserve the old inode and publish a new one.');
 	for (const [path, digest] of before) assert.equal(after.get(path), digest, 'No existing locator may be replaced.');
 }
 export async function corruptLegacyReaderBodyCurrentV1(f: Fixture) {

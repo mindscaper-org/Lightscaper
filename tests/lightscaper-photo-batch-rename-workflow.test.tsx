@@ -7,6 +7,7 @@ import type { PhotoLibraryBatchRenameReceiptV1, PhotoLibraryBatchRenameSnapshotV
 	PhotoLibraryBatchRenameUndoV1 } from '../src/common/editor/photo-library-batch-rename-port-v1.ts';
 import { planPhotoBatchRenameV1 } from '../src/lightscaper/controller/photo-batch-rename-v1.ts';
 import { createImportTestPort, mountImportWorkflow } from './helpers/photo-import-workflow-fixture.tsx';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const snapshot: PhotoLibraryBatchRenameSnapshotV1 = Object.freeze({ schemaVersion: 1, catalogId: 'catalog-1', selection: Object.freeze([
 	Object.freeze({ photoId: 'a', expectedRevision: 1, fileName: '原本 e\u0301.PNG' }),
@@ -58,7 +59,7 @@ test('selection capture snapshots bounded page-order IDs before acquisition and 
 		assert.deepEqual(selected, ['a', 'b']); assert.equal(Object.isFrozen(selected), true);
 		assert.equal(mounted.current.batchRenameSnapshot, snapshot);
 		const admitted = mounted.current.planBatchRename({ ...snapshot, rename });
-		assert.equal(admitted instanceof Promise, false); assert.equal(plans, 1); assert.deepEqual(admitted, plan);
+		assert.ok(!(admitted instanceof Promise)); assert.equal(plans, 1); assert.deepEqual(admitted, plan);
 	} finally { await mounted.dispose(); }
 });
 
@@ -185,5 +186,5 @@ test('a retired generation returns late durable results without publishing them 
 	} finally { await mounted.dispose(); }
 });
 
-function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(yes => { resolve = yes; }); return { promise, resolve }; }
+function deferred<T>() { return deferredResolution<T>(); }
 async function settle() { await new Promise<void>(resolve => { setTimeout(resolve, 0); }); }

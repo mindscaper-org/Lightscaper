@@ -192,7 +192,7 @@ test('Frame HDR prepares a clean live selection through the real save service be
 		const generated = saved.sources.find(value => value.id === ack.sourceId); assert.ok(generated?.kind === 'image' && generated.schemaVersion === 5);
 		assert.equal(saved.projectBin.clips.find(value => value.id === ack.clipId)?.sourceId, ack.sourceId);
 		assert.deepEqual(saved.clips, live.clips); assert.deepEqual(saved.sources.filter(value => value.id !== ack.sourceId), live.sources);
-		assert.equal(events.filter(value => value === 'publish').length, 1); assert.equal(events.indexOf('publish') > events.indexOf('saved'), true);
+		assert.equal(events.filter(value => value === 'publish').length, 1); assert.ok(events.indexOf('publish') > events.indexOf('saved'));
 		for (const input of inputs) assert.deepEqual(new Uint8Array(await (await store.loadMediaAsset(input.source.storageKey))!.arrayBuffer()), new Uint8Array(await input.body.arrayBuffer()));
 		assert.ok(f.storage.every(value => value.files.size === 0 && value.leases.size === 0 && value.closed));
 	} finally { await session.closeAndJoin(); for (const value of f.publications) value.bytes.fill(0); }

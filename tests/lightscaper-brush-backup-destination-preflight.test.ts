@@ -137,7 +137,7 @@ test('actual Save preserves stream bytes and durable commit ACK after backend pr
 		const result = await target.controller.start(target.input);
 		assert.equal(result.status, 'saved'); assert.equal(target.events[0], 'picker'); assert.equal(target.events[1], 'open');
 		assert.equal(target.events.at(-1), 'commit'); assert.equal(target.events.includes('prepared-abort'), false);
-		assert.ok(target.parts.length > 0); assert.equal('blob' in result, false);
+		assert.ok(target.parts.length > 0); assert.ok(!('blob' in result));
 	} finally { await target.controller.cancelAndJoin(); await f.close(); }
 });
 

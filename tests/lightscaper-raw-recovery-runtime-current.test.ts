@@ -5,6 +5,7 @@ import test from 'node:test';
 import { withDecodedRawRecoveryFrameV2, type LibRawWorkerPortV2,
 	type LibRawRuntimeOptionsV2, type RawRecoveryProfileV2 } from '../src/common/editor/raw/libraw-runtime-v2.ts';
 import { observeTestOutcome } from './helpers/test-promise-outcome.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 // These explicit transport doubles qualify lifecycle and boundary admission.
 // Actual Float32 reconstruction is proved separately with the pinned native
@@ -14,8 +15,7 @@ const PROFILE: RawRecoveryProfileV2 = 'highlight-recovery-v1';
 type EventName = 'message' | 'error' | 'messageerror';
 type Listener = (event: Readonly<{ data?: unknown }>) => void;
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>(yes => { resolve = yes; }); return { promise, resolve };
+	return deferredResolution<Value>();
 }
 function observed<Result>(promise: Promise<Result>) {
 	return observeTestOutcome(promise);

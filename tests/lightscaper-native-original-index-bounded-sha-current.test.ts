@@ -41,7 +41,7 @@ void test('Lightscaper native Original index rejects oversized persisted SHA bef
 	  database.prepare('UPDATE native_photo_original_bindings SET content_sha256=? WHERE storage_key=?').run(text, BINDING.storageKey);
 	  assert.throws(() => index.get(BINDING.storageKey));
 	  assert.equal(receipts.length, 1, 'the real SELECT result must be witnessed');
-	  assert.equal(receipts[0] === null, true, 'corrupt text must become SQL NULL before JS admission, including embedded NUL');
+	  assert.ok(receipts[0] === null, 'corrupt text must become SQL NULL before JS admission, including embedded NUL');
 	 }
 	} finally { restore?.(); database?.close(); await rm(directory, { recursive: true, force: true }); }
 });

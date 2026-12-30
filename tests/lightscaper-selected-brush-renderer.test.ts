@@ -194,7 +194,7 @@ for (const format of ['png', 'jpeg'] as const) test(`actual ${format} export use
 			assert.deepEqual([...output.pixels], EXPECTED); events.push('encode'); return encoded;
 		} };
 	const work = owner.start(request); joining.work = outcome(work); assert.deepEqual(events, ['picker']);
-	await Promise.race([closeEntered.promise, work]); assert.equal(await remainsPending(work), true); assert.equal(encoded[0] !== 0, true);
+	await Promise.race([closeEntered.promise, work]); assert.equal(await remainsPending(work), true); assert.ok(encoded[0] !== 0);
 	assert.equal(factories, 1); assert.equal(await loadPhotoLibraryDevelopProxyV2(current), await loadPhotoLibraryDevelopProxyV2(current));
 	closeRelease.resolve(); const receipt = await work; assert.equal(receipt.status, 'saved');
 	assert.equal(receipt.width, 2); assert.equal(receipt.height, 1); assert.equal(receipt.method, 'file-system-access');

@@ -72,7 +72,7 @@ test('full-resolution delivery joins cancellation and wipes borrowed backing whi
 	});
 	const observed = work.then(() => ({ failed: false, reason: undefined as unknown }), error => ({ failed: true, reason: error as unknown }));
 	await Promise.race([entered.promise, work]); stop.abort(reason); assert.equal(await remainsPending(work), true);
-	release.resolve(); const outcome = await observed; assert.equal(outcome.failed, true); assert.equal(outcome.reason === reason, true);
+	release.resolve(); const outcome = await observed; assert.equal(outcome.failed, true); assert.ok(outcome.reason === reason);
 	assert.equal(inspected, 0); assert.ok(backing); assert.ok(new Uint8Array(backing).every(byte => byte === 0)); assert.deepEqual([...frame.pixels], expected);
 });
 
@@ -85,6 +85,6 @@ test('full-resolution source and settings detach before awaited stages and consu
 	});
 	frame.pixels.fill(0); assert.ok(Reflect.set(develop.effects[0].params, 'master', [{ x: 0, y: 0 }, { x: 1, y: 1 }]));
 	const result = await work.then(() => ({ failed: false, reason: undefined as unknown }), error => ({ failed: true, reason: error as unknown }));
-	assert.equal(result.failed, true); assert.equal(result.reason === failure, true); assert.equal(inspected, 0);
+	assert.equal(result.failed, true); assert.ok(result.reason === failure); assert.equal(inspected, 0);
 	assert.ok(backing); assert.ok(new Uint8Array(backing).every(byte => byte === 0));
 });

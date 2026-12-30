@@ -41,7 +41,7 @@ test('unavailable native WebGL2 is observed before the fixture allocates owned s
 	try{result=await qualifyTextureNativeV1({source:TEXTURE_SOURCE,height:2,params:TEXTURE_PARAMS,mode:'target'})
 		.then(()=>({failed:false,reason:undefined}),error=>({failed:true,reason:error as unknown}));}
 	finally{globalThis.Uint8Array=Native;restoreTestProperty(globalThis, 'WebGL2RenderingContext', previous);}
-	assert.equal(allocations,0);assert.equal(checks,1);assert.equal(result.failed,true);assert.equal(result.reason===reason,true);assert.equal(traps,0);
+	assert.equal(allocations,0);assert.equal(checks,1);assert.equal(result.failed,true);assert.ok(result.reason===reason);assert.equal(traps,0);
 });
 
 test('actual registered Photo proxy matches literal Texture pixels, every histogram bin and scoped output ownership',async()=>{

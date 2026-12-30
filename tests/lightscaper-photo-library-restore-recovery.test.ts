@@ -51,7 +51,7 @@ test('unpublished owned resources are reclaimed only under namespace and initial
 	assert.equal((await recoverPhotoLibraryRestoreV1(f.options)).outcome, 'discarded');
 	assert.deepEqual(f.calls.filter(value => value.startsWith('remove:')), [`remove:${f.names.catalogDatabaseName}`, `remove:${f.names.mediaDatabaseName}`]);
 	const admission = f.calls.indexOf('lock:lightscaper-photo-catalog:photo-library-default');
-	assert.equal(admission < f.calls.indexOf(`remove:${f.names.catalogDatabaseName}`), true);
+	assert.ok(admission < f.calls.indexOf(`remove:${f.names.catalogDatabaseName}`));
 	assert.equal(f.values.get(PHOTO_LIBRARY_CATALOG_POINTER_KEY_V1), previous);
 });
 

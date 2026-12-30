@@ -97,7 +97,7 @@ test('native Current lost returned CAS ACK preserves durable uncertainty without
 		const result = await observe(owner.started(member.jobId)); assert.deepEqual(nativeACKs, [true]);
 		const stored = await durable(access); assert.equal(stored.revision, before.revision + 1); assert.equal(stored.members[0].state, 'started');
 		assertNoPixelOwner(f); assert.equal(result.ok, false);
-		if (!result.ok) { assert.ok(result.error instanceof PhotoRasterExportJournalErrorV1); assert.equal(result.error.failure.cause === primary.proxy, true); }
+		if (!result.ok) { assert.ok(result.error instanceof PhotoRasterExportJournalErrorV1); assert.ok(result.error.failure.cause === primary.proxy); }
 		const reopened = new PhotoRasterExportJournalOwnerV1((await f.session.exportJournalCurrent.open()).settings, access.catalogId); owners.push(reopened);
 		assert.deepEqual(await reopened.load(), stored); await assert.rejects(reopened.started(member.jobId)); assertNoPixelOwner(f);
 	} finally { await Promise.all(owners.map(owner => owner.closeAndJoin())); await f.close(); }

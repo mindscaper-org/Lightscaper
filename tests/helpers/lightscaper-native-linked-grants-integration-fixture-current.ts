@@ -6,6 +6,7 @@ import type { TestContext } from 'node:test';
 import { LightscaperNativePhotoLinkedGrantsCurrentV1 as Grants } from '../../desktop/lightscaper-native-photo-linked-grants-current-v1.ts';
 import { nativeGrantedFilesystemFixtureCurrentV1, grantedFsPathCurrentV1, grantedFsHashCurrentV1,
 	GRANTED_FS_OP } from './lightscaper-native-granted-filesystem-fixture-current.ts';
+import { deferredSignal } from './async-test-control.ts';
 export { Grants, GRANTED_FS_OP, grantedFsPathCurrentV1, grantedFsHashCurrentV1 };
 export { remainsPending } from './async-test-control.ts';
 export const LINKED_GRANT_TEST_OPTIONS_CURRENT_V1 = Object.freeze({ concurrency: false, timeout: 15000 });
@@ -59,7 +60,7 @@ function createFixture(context: TestContext, native: NativeFixture) {
 			return Object.freeze({ entered: selected.entered, release: selected.release, restore() { /* Existing source-bound wire observer stays installed. */ } });
 		},
 		gate() {
-			let release!: () => void; const promise = new Promise<void>(resolve => { release = resolve; });
+			const { promise, resolve: release } = deferredSignal();
 			gates.add(release); return Object.freeze({ promise, release });
 		},
 		peer() { return new DatabaseSync(databasePath, { allowExtension: false, enableDoubleQuotedStringLiterals: false, timeout: 50 }); },

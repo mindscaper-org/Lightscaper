@@ -70,7 +70,7 @@ test('the original Save gesture prepares its destination and commits exact indep
 	assert.deepEqual(f.writes, [PNG]); assert.ok(f.events.indexOf('open') > f.events.indexOf('original-settled'));
 	assert.deepEqual(receipt, { status: 'saved', photoId: 'photo-1', versionId: 'master', revision: 3,
 		width: 2, height: 1, byteLength: PNG.length, fileName: 'Summer.png', method: 'file-system-access' });
-	assert.equal('frame' in receipt, false); assert.equal('bytes' in receipt, false); assert.equal(Object.isFrozen(receipt), true);
+	assert.ok(!('frame' in receipt)); assert.ok(!('bytes' in receipt)); assert.equal(Object.isFrozen(receipt), true);
 	assert.deepEqual(Array.from(f.encoded()!), PNG.map(() => 0)); assert.deepEqual(Array.from(f.source.pixels), [9, 31, 57, 255, 80, 100, 120, 255]);
 	assert.equal(f.owner.isPending(), false);
 });
@@ -152,7 +152,7 @@ test('cancellation joins held original read and late cleanup without opening a w
 	await assert.rejects(f.owner.start(f.input), /pending/iu); read.resolve();
 	// The borrowed original callback sees cancellation; its own cleanup must still settle.
 	await waitForEvent(f.events, 'read-cleanup'); assert.equal(await remainsPending(joining), true);
-	cleanup.resolve(); await joining; assert.equal((await outcome).failure === reason, true); assert.equal(f.events.includes('open'), false);
+	cleanup.resolve(); await joining; assert.ok((await outcome).failure === reason); assert.equal(f.events.includes('open'), false);
 	assert.equal(f.owner.isPending(), false);
 });
 
@@ -226,8 +226,8 @@ test('failed native commit joins held cleanup and preserves distinct opaque prim
 	const outcome = work.catch((value: unknown) => value); await waitForEvent(f.events, 'abort-held');
 	const joining = f.owner.cancelAndJoin(); assert.equal(await remainsPending(joining), true);
 	assert.deepEqual(Array.from(f.encoded()!), PNG); cleanup.resolve(); const error = await outcome;
-	assert.ok(error instanceof AggregateError); assert.equal(error.errors[0] === primary, true); assert.equal(error.errors[1] === secondary, true);
-	assert.equal(error.cause === primary, true); await joining; assert.equal(f.encoded()!.every(value => value === 0), true);
+	assert.ok(error instanceof AggregateError); assert.ok(error.errors[0] === primary); assert.ok(error.errors[1] === secondary);
+	assert.ok(error.cause === primary); await joining; assert.equal(f.encoded()!.every(value => value === 0), true);
 });
 
 test('workflow swallowing failure, including thrown undefined, cannot turn a failed frame into delivery', async () => {

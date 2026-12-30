@@ -137,7 +137,7 @@ test('current capabilities authenticate every reuse and preserve exact opaque ca
 		const reason = new Proxy({}, { get() { reflected++; throw new Error('opaque'); }, getPrototypeOf() { reflected++; throw new Error('opaque'); } });
 		controller.abort(reason);
 		await resources.importFile(new Blob([TEXT]), { signal: controller.signal }).then(() => assert.fail('aborted import delivered'), error => {
-			assert.equal(error === reason, true);
+			assert.ok(error === reason);
 		});
 		assert.equal(reflected, 0); assert.equal(f.raw.recordCount(f.databaseName, 'analysis'), 0);
 		await resources.put(input.reference, input.bytes);

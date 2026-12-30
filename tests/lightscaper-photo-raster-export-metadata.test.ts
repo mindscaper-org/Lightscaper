@@ -68,7 +68,7 @@ test('default Strip preserves exact codec bytes without a metadata read or compo
 test('Capture reconstructs only stored camera facts at final output dimensions after both frame owners settle', async () => {
 	const f = fixture(), receipt = await f.owner.start(f.request), output = f.saved[0];
 	assert.equal(receipt.status, 'download-started'); assert.equal(f.metadataCalls, 1);
-	assert.equal(f.events.indexOf('download') > f.events.indexOf('original-settled'), true);
+	assert.ok(f.events.indexOf('download') > f.events.indexOf('original-settled'));
 	const facts = readImageMetadataV1(output); assert.equal(facts.exif?.cameraMake, 'Saved camera'); assert.equal(facts.exif?.orientation, 1);
 	assert.equal(facts.exif?.artist, null); assert.equal(facts.exif?.description, null); assert.deepEqual(facts.issues, []);
 	const rows = chunks(output); assert.deepEqual(dimensions(rows.find(row => row.kind === 'eXIf')!.bytes), [1, 2]);

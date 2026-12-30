@@ -45,7 +45,7 @@ test('prepared bodies contain exactly golden RGBA and an independent output dige
 	const output = new Uint8Array(await prepared.body.arrayBuffer());
 	assert.deepEqual(output, before); assert.equal(output.length, 24); assert.equal(prepared.body.size, prepared.byteLength);
 	assert.equal(prepared.outputSha256, createHash('sha256').update(output).digest('hex'));
-	assert.equal(prepared.binding.byteLength, 123); assert.equal(prepared.body.size < prepared.binding.byteLength, true);
+	assert.equal(prepared.binding.byteLength, 123); assert.ok(prepared.body.size < prepared.binding.byteLength);
 	assert.deepEqual(source.pixels, before); source.pixels.fill(0);
 	assert.deepEqual(new Uint8Array(await prepared.body.arrayBuffer()), before, 'published immutable body is independent of caller pixels');
 	assert.deepEqual(prepared.descriptor, descriptor()); assert.equal(Object.hasOwn(prepared, 'original'), false);

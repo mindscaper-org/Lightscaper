@@ -6,6 +6,7 @@ import { PhotoSmartCollectionPackSequence } from '../src/lightscaper/archive/sma
 import { encodePhotoSmartCollectionPackV1, readPhotoSmartCollectionPackV1, preparePhotoSmartCollectionPackRecordV1,
 	PHOTO_SMART_COLLECTION_PACK_LIMITS_V1 as LIMITS } from '../src/lightscaper/archive/smart-collection-pack-v1.ts';
 import { normalizePhotoSmartCollectionV1, type PhotoSmartCollectionV1 } from '../src/lightscaper/catalog/photo-smart-collection-v1.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 function recipe(id = 'saved-0', large = false): PhotoSmartCollectionV1 {
 	return normalizePhotoSmartCollectionV1({ schemaVersion: 1, kind: 'photo-smart-collection', catalogId: 'catalog', id,
@@ -14,7 +15,7 @@ function recipe(id = 'saved-0', large = false): PhotoSmartCollectionV1 {
 				terms: Array.from({ length: 255 }, () => ({ kind: 'text', column: 'caption', operator: 'equals', value: '\ud800'.repeat(256) })) } : null } });
 }
 function deferred<T>() {
-	let resolve!: (value: T) => void; const promise = new Promise<T>(accept => { resolve = accept; }); return { promise, resolve };
+	return deferredResolution<T>();
 }
 async function bytes(source: AsyncIterable<Uint8Array>) {
 	const parts: Uint8Array<ArrayBuffer>[] = []; for await (const part of source) parts.push(new Uint8Array(part));

@@ -8,6 +8,7 @@ import test from 'node:test';
 import { retireLightscaperDesktopNativeWorkCurrentV1 } from
 	'../scripts/lightscaper-desktop-native-qualification-current-v1.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const NATIVE_REMOVE_OPTIONS = { recursive: true, force: false, maxRetries: 10, retryDelay: 100 } as const;
 
@@ -22,10 +23,8 @@ test('qualification work retirement removes an actual fresh private directory be
 });
 
 test('qualification retirement joins the held native removal acknowledgement with finite retry options', async () => {
-	let admit!: () => void;
-	const admitted = new Promise<void>((resolve) => { admit = resolve; });
-	let acknowledge!: () => void;
-	const held = new Promise<void>((resolve) => { acknowledge = resolve; });
+	const { promise: admitted, resolve: admit } = deferredSignal();
+	const { promise: held, resolve: acknowledge } = deferredSignal();
 	let settled = false;
 	let calls = 0;
 	let observed: unknown;

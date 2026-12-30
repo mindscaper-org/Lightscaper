@@ -63,6 +63,6 @@ test('native Grain fixture joins an opaque model creation refusal and wipes its 
 		.then(()=>({failed:false,reason:undefined}),error=>({failed:true,reason:error as unknown}));}
 	finally{globalThis.Uint8Array=Native;globalThis.structuredClone=clone;
 		restoreTestProperty(globalThis, 'WebGL2RenderingContext', previous);}
-	assert.equal(result.failed,true);assert.equal(result.reason===reason,true);assert.equal(clones,1);assert.equal(traps,0);
+	assert.equal(result.failed,true);assert.ok(result.reason===reason);assert.equal(clones,1);assert.equal(traps,0);
 	assert.ok(owned);assert.ok(owned.every(byte=>byte===0));
 });

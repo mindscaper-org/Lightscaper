@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { PixelFrameDescriptorV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 // Observe real native allocations at module capture, then restore the global.
 // Both production owners retain their real constructors, physical backings and
@@ -55,7 +56,7 @@ function retired(planes: readonly Uint8Array<ArrayBuffer>[]) {
 	assert.ok(planes.every(plane => plane.every(byte => byte === 0)), 'every owned backing is physically wiped');
 }
 function held() {
-	let release!: () => void; const promise = new Promise<void>(resolve => { release = resolve; });
+	const { promise, resolve: release } = deferredSignal();
 	return { promise, release };
 }
 

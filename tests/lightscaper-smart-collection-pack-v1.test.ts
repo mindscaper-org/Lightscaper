@@ -5,6 +5,7 @@ import test from 'node:test';
 import { encodePhotoSmartCollectionPackV1, measurePhotoSmartCollectionPackRecordV1,
 	PHOTO_SMART_COLLECTION_PACK_LIMITS_V1, readPhotoSmartCollectionPackV1 } from '../src/lightscaper/archive/smart-collection-pack-v1.ts';
 import { normalizePhotoSmartCollectionV1, type PhotoSmartCollectionV1 } from '../src/lightscaper/catalog/photo-smart-collection-v1.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const encoder = new TextEncoder();
 function definition(id = 'saved-1', predicate: unknown = null): PhotoSmartCollectionV1 {
@@ -26,8 +27,7 @@ async function* split(value: Uint8Array, span = 3) {
 	for (let offset = 0; offset < value.byteLength; offset += span) yield value.subarray(offset, offset + span);
 }
 function deferred<T>() {
-	let resolve!: (value: T) => void;
-	const promise = new Promise<T>(accept => { resolve = accept; }); return { promise, resolve };
+	return deferredResolution<T>();
 }
 const ignore = async () => {};
 
@@ -47,7 +47,7 @@ test('canonical LSSMART1 roundtrip preserves all six FullQuery2 fields and neste
 	assert.deepEqual(restored, [recipe]); assert.notEqual(restored[0], recipe);
 	assert.deepEqual(Object.keys(restored[0].query), ['schemaVersion', 'kind', 'text', 'filter', 'sort', 'predicate']);
 	assert.ok(Object.isFrozen(restored[0].query.predicate));
-	assert.equal('referenceKeys' in restored[0], false); assert.equal('document' in restored[0], false);
+	assert.ok(!('referenceKeys' in restored[0])); assert.ok(!('document' in restored[0]));
 });
 
 test('explicit null fields and the fully specified default query remain lossless', async () => {

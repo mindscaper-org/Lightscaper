@@ -47,6 +47,6 @@ test('held preset body verification joins Close and cancellation without publish
 	const work = f.develop.presets!.write({ schemaVersion: 2, catalogId: 'catalog-1', command: { type: 'save', expectedRevision: 0, preset } }, { signal: stop.signal });
 	const refused = work.then(() => ({ error: undefined }), error => ({ error: error as unknown })); await entered.promise; stop.abort(reason);
 	const closing = f.close(); assert.equal(await remainsPending(closing), true); release.resolve();
-	assert.equal((await refused).error === reason, true); await closing; assert.equal(traps, 0);
+	assert.ok((await refused).error === reason); await closing; assert.equal(traps, 0);
 	assert.equal((await f.settings.readEntry('photo-library:develop-presets:v1:catalog-1')).present, false);
 });

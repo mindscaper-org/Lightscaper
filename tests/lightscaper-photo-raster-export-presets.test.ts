@@ -48,7 +48,7 @@ test('lost CAS ACK reconciles only the exact complete next row and retains opaqu
 	const refused = { ...committed, async putIfAbsent() { throw primary; } };
 	let observed: unknown;
 	try { await writePhotoExportPresetV1(refused, 'other', { type: 'save', expectedRevision: 0, preset: RECIPE }); } catch (cause) { observed = cause; }
-	assert.equal(observed === primary, true);
+	assert.ok(observed === primary);
 });
 test('distinct opaque publication and readback failures stay in an owned immutable-error relationship', async () => {
 	const r = repository(), primary = Symbol('publication'), cleanup = undefined; let reads = 0;

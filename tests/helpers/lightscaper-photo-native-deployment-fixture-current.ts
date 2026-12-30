@@ -15,6 +15,7 @@ import { verifyLightscaperPhotoNativeBuildResultCurrentV1 as verify } from '../.
 import { stageLightscaperPhotoNativeCurrentV1 as stage, verifyLightscaperPhotoNativeStageCurrentV1 as verifyStage } from '../../scripts/lib/lightscaper-photo-native-stage-current-v1.ts';
 import { stageDesktopLightscaperRawRuntimeCurrentV1 as stageWasm } from '../../scripts/lib/desktop-lightscaper-raw-runtime-current-v1.ts';
 import { allocateTestTempDirectory } from './test-temp-directory.ts';
+import { deferredSignal } from './async-test-control.ts';
 export { Payloads, Filesystem, Raw, verify, verifyStage };
 export const PHOTO_NATIVE_TEST_CURRENT_V1 = Object.freeze({ concurrency: false, timeout: 15000 });
 export const PHOTO_NATIVE_MANIFEST_CURRENT_V1 = 'config/lightscaper-native-photo-payload-current-v1.json';
@@ -92,7 +93,7 @@ function fixtureFor(input: Readonly<{ context: TestContext; directory: string; r
 		stage: () => stage(options), verify: () => verifyStage(options),
 		own<Value extends Closeable>(value: Value): Value { input.owners.add(value); return value; },
 		track<Value>(work: Promise<Value>): Promise<Value> { input.tasks.add(work); void work.then(() => { input.tasks.delete(work); }, () => { input.tasks.delete(work); }); return work; },
-		gate(): Gate { let release!: () => void; const promise = new Promise<void>(resolve => { release = resolve; }); input.gates.add(release); return Object.freeze({ promise, release }); },
+		gate(): Gate { const { promise, resolve: release } = deferredSignal(); input.gates.add(release); return Object.freeze({ promise, release }); },
 		async openPayload() { const value = await Payloads.open({ applicationRoot: input.applicationRoot, resourcesPath: join(input.directory, 'resources'), packaged: false, signal: input.scope.signal }); input.payloads.add(value); return value; },
 		async reached(barrier: Promise<void>, accepted: Promise<unknown>) {
 			await Promise.race([barrier, accepted.then(() => { throw new Error('Real operation ended before its owned barrier.'); }, error => { throw error; })]); input.context.signal.throwIfAborted();

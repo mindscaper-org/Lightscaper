@@ -7,6 +7,7 @@ import { createImageDevelopPresetV1 } from '../src/common/editor/imaging/image-d
 import { copyImageDevelopSettingsV1 } from '../src/common/editor/imaging/image-develop-settings-v1.ts';
 import { defaultImageDevelopStateV1 } from '../src/common/editor/imaging/image-develop-state-v1.ts';
 import { normalizePhotoDevelopPresetRowV1 } from '../src/lightscaper/storage/photo-develop-presets-v1.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const encoder = new TextEncoder();
 function row(partial = false) {
@@ -74,8 +75,8 @@ test('Pack and emission ceilings refuse before JSON admission and join the borro
 });
 
 test('Native opaque cancellation joins held input and refuses publication without inspecting the reason', async () => {
-	let release!: () => void; const held = new Promise<void>(resolve => { release = resolve; });
-	let enter!: () => void; const entered = new Promise<void>(resolve => { enter = resolve; });
+	const { promise: held, resolve: release } = deferredSignal();
+	const { promise: entered, resolve: enter } = deferredSignal();
 	let returned = 0, reflected = 0;
 	const reason = new Proxy({}, { get() { reflected++; throw new Error('Opaque reason inspected'); } });
 	const stop = new AbortController();

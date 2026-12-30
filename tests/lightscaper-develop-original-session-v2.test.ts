@@ -92,7 +92,7 @@ test('held original reads and consumers join intrinsic cancellation while scoped
 		});
 		const outcome = work.then(() => ({ ok: true, reason: undefined as unknown }), (value: unknown) => ({ ok: false, reason: value }));
 		await entered.promise; f.lifetime.abort(reason); assert.equal(await remainsPending(work), true); release.resolve();
-		const result = await outcome; assert.equal(result.ok, false); assert.equal(result.reason === reason, true);
+		const result = await outcome; assert.equal(result.ok, false); assert.ok(result.reason === reason);
 		if (holdConsumer) assert.equal(borrowed[0]!.pixels.every(byte => byte === 0), true);
 		else assert.equal(f.calls.opens, 0);
 	}

@@ -49,7 +49,7 @@ test('held read cancellation/Close joins the owning host and preserves exact opa
 	const work = f.develop.read({ schemaVersion: 2, photoId: 'photo-1' }, { signal: stop.signal });
 	const refused = work.then(() => ({ error: undefined }), error => ({ error: error as unknown })); await entered.promise; stop.abort(reason);
 	const closing = f.close(); assert.equal(await remainsPending(closing), true); release.resolve();
-	assert.equal((await refused).error === reason, true); await closing; assert.equal(traps, 0);
+	assert.ok((await refused).error === reason); await closing; assert.equal(traps, 0);
 });
 
 test('current host pins exact callable receivers before initialization and rejects legacy/future/accessor requests without acquisition', async () => {
@@ -98,10 +98,10 @@ test('intrinsic preabort wins shadowed native properties and request reflection 
 	try {
 		const work = f.develop.read({ schemaVersion: 2, photoId: 'photo-1' }, { signal: stop.signal });
 		const result = await work.then(() => ({ error: undefined }), error => ({ error: error as unknown }));
-		assert.equal(result.error === reason, true); assert.equal(traps, 0); assert.equal(f.calls.ready, 0);
+		assert.ok(result.error === reason); assert.equal(traps, 0); assert.equal(f.calls.ready, 0);
 		const fresh = new AbortController(), request = new Proxy({ schemaVersion: 2 as const, photoId: 'photo-1' }, { ownKeys(target) { fresh.abort(reason); return Reflect.ownKeys(target); } });
 		const second = await f.develop.read(request, { signal: fresh.signal }).then(() => ({ error: undefined }), error => ({ error: error as unknown }));
-		assert.equal(second.error === reason, true); assert.equal(f.calls.ready, 0);
+		assert.ok(second.error === reason); assert.equal(f.calls.ready, 0);
 	} finally { await f.close(); }
 });
 

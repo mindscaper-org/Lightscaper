@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 async function owner() {
 	assert.ok(existsSync(new URL('../src/common/editor/imaging/image-hdr-alignment-v1.ts', import.meta.url)), 'HDR needs actual bounded Ward MTB registration.');
@@ -16,7 +17,7 @@ function texture(x: number, y: number) {
 	// rather than recovered by an oracle importing the registration algorithm.
 	return 20 + ((Math.imul(Math.floor(x / 3) + 31, 73856093) ^ Math.imul(Math.floor(y / 3) + 17, 19349663)) >>> 0) % 190;
 }
-function gate() { let release!: () => void; const promise = new Promise<void>(resolve => { release = resolve; }); return { promise, release }; }
+function gate() { const { promise, resolve: release } = deferredSignal(); return { promise, release }; }
 
 test('real Ward pyramid estimates a known two-axis integer translation despite monotonic exposure and moving foreground', async () => {
 	const api = await owner(), width = 161, height = 127, reference = bytes(width, height, texture);

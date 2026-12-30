@@ -64,7 +64,7 @@ export async function scopedPreviewFixtureCurrentV1(context: TestContext, option
 	}, { loadModule: moduleBytes, createWorker: native.createWorker });
 	async function assertBody(value: unknown) {
 		const canonical = canonicalMediaContentBlob(Reflect.get(value as object, 'body'));
-		assert.equal(body instanceof File, true); assert.equal(canonical.size, bytes.byteLength);
+		assert.ok(body instanceof File); assert.equal(canonical.size, bytes.byteLength);
 		assert.equal(scopedPreviewShaCurrentV1(new Uint8Array(await Reflect.apply(BODY_BYTES, canonical, []))), scopedPreviewShaCurrentV1(bytes));
 	}
 	const regenerate: NonNullable<PhotoPreviewSchedulerOptionsCurrentV1['regenerate']> = async (value, consume) => {

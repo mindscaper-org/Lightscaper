@@ -153,7 +153,7 @@ test('Current selection pins all child methods and their receiver before its act
 		await act(async () => { release.resolve(); await work; });
 		const snapshot = mounted.current().batchRenameSnapshot; assert.ok(snapshot);
 		assert.equal(snapshot.selection[0].photoId, f.photos[0].id);
-		const admitted = mounted.current().planBatchRename({ ...snapshot, rename }); assert.equal(admitted instanceof Promise, false);
+		const admitted = mounted.current().planBatchRename({ ...snapshot, rename }); assert.ok(!(admitted instanceof Promise));
 		assert.equal(admitted.items[0].sourceFileName, f.photos[0].metadata.fileName); assert.equal(plans, 1);
 	} finally { release.resolve(); await work?.catch(() => undefined); await mounted.dispose(); await f.close(); }
 });

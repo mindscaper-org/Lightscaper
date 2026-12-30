@@ -63,7 +63,7 @@ test('Close joins a held real resource verifier; opaque cancellation leaves hist
 	const outcome = pending.then(() => undefined, error => error as unknown); await entered.promise; stop.abort(reason);
 	const closing = owner.close(); assert.equal(owner.close(), closing); assert.equal(await remainsPending(closing), true);
 	await assert.rejects(owner.undo(), { code: 'PHOTO_COMMAND_CLOSED' });
-	release.resolve(); assert.equal((await outcome) === reason, true); await closing;
+	release.resolve(); assert.ok((await outcome) === reason); await closing;
 	assert.equal(owner.history, before); assert.deepEqual(await repository.loadPhoto('catalog-1', 'photo-1'), before.present); assert.equal(traps, 0);
 	await repository.close();
 });
@@ -119,7 +119,7 @@ test('preabort and synchronous abort during options/command admission preserve e
 		if (preabort) stop.abort(reason);
 		const command = new Proxy({}, { ownKeys() { if (preabort) assert.fail('Already canceled command read'); stop.abort(reason); throw Error('Admission refusal'); } });
 		const outcome = await f.owner.execute(command, { signal: stop.signal }).then(() => undefined, error => error as unknown);
-		assert.equal(outcome === reason, true); assert.equal(traps, 0); assert.equal(f.owner.history, before);
+		assert.ok(outcome === reason); assert.equal(traps, 0); assert.equal(f.owner.history, before);
 	}
 	await f.owner.close(); await f.repository.close();
 });

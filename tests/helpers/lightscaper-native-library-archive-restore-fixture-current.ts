@@ -12,6 +12,7 @@ import { photoDevelopPresetsKeyV1 } from '../../src/lightscaper/storage/photo-de
 import { normalizePhotoStackV1 } from '../../src/lightscaper/catalog/photo-stack-v1.ts';
 import { scopedCollectionNativeFixtureCurrentV1 } from './lightscaper-scoped-collection-originals-integration-fixture-current.ts';
 import { allocateTestTempDirectory } from './test-temp-directory.ts';
+import { deferredSignal } from './async-test-control.ts';
 
 export const nativeRestoreJsonShaCurrentV1 = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
@@ -67,7 +68,7 @@ async function createTarget(context: TestContext) {
 	try { scopes = await Scopes.open({ appDataPath: directory }); }
 	catch (primary) { context.signal.removeEventListener('abort', cancel); throw primary; }
 	return { directory, signal: controller.signal, get scopes(): Scopes { return scopes!; },
-		gate() { let done!: () => void; const promise = new Promise<void>(resolve => { done = resolve; }); gates.add(done); return { promise, release: done }; },
+		gate(): { promise: Promise<void>; release: () => void } { const { promise, resolve: done } = deferredSignal(); gates.add(done); return { promise, release: done }; },
 		track<Result>(job: Promise<Result>): Promise<Result> { jobs.add(job); void job.then(() => { jobs.delete(job); }, () => { jobs.delete(job); }); return job; },
 		async reached(barrier: Promise<void>, job: Promise<unknown>) {
 			controller.signal.throwIfAborted(); await Promise.race([barrier, job.then(() => { throw new Error('Restore ended before the actual barrier.'); })]); controller.signal.throwIfAborted();

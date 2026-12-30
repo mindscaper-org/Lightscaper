@@ -50,7 +50,7 @@ void test('Lightscaper exact relink preserves old held native locator and gives 
 		let fresh: ReturnType<typeof ticket>|undefined;
 		try {
 			const next=await f.prepare('replacement.dng',first.bytes), a=await stat(first.file,{bigint:true}),b=await stat(next.file,{bigint:true});
-			assert.equal(a.dev===b.dev&&a.ino===b.ino,false);
+			assert.ok(!(a.dev===b.dev&&a.ino===b.ino));
 			const receipt=await f.linked.relink(f.binding(first),next.input,0); assert.equal(receipt.revision,1); assert.equal(receipt.assetId,first.photo.original.storageKey);
 			assert.equal(hash(bytes(await f.tickets.transport.read(old,0,first.bytes.byteLength))),hash(first.bytes));
 			fresh=ticket(await f.tickets.transport.open(request),request);

@@ -11,7 +11,7 @@ import type { OpfsSyncStoragePort } from '../src/common/editor/storage/opfs-sync
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { installDirectoryModel } from './helpers/lightscaper-opfs-original-staging-fixture.ts';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferredSignal, deferred } from './helpers/async-test-control.ts';
 import { writeMediaAssetBlobChunks } from '../src/common/editor/storage/media-asset-blob-stream.ts';
 
 test('Original byte streaming joins a failed abort and preserves both opaque failures', { timeout: 5_000 }, async context => {
@@ -53,8 +53,7 @@ function fixture({ holdSuccess = false } = {}) {
 	const names: string[] = [];
 	let closed = 0;
 	let resume!: () => void;
-	let began!: () => void;
-	const started = new Promise<void>((resolve) => { began = resolve; });
+	const { promise: started, resolve: began } = deferredSignal();
 	const factory = {
 		open(name: string, version: number) {
 			names.push(name);
@@ -448,8 +447,7 @@ test('the public media port exposes only originals and custody', async () => {
 test('close joins original deletion after it has captured the database and started OPFS cleanup', async () => {
 	const setup = fixture();
 	let resume!: () => void;
-	let began!: () => void;
-	const started = new Promise<void>((resolve) => { began = resolve; });
+	const { promise: started, resolve: began } = deferredSignal();
 	const gate = new Promise<void>((resolve) => { resume = resolve; });
 	const directory = {
 		async getFileHandle() { return { async createWritable() { return { async write() {}, async close() {}, async abort() {} }; } }; },

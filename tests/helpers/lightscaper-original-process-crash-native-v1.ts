@@ -14,6 +14,7 @@ import { nativeCheckV1 as check, nativeDigestV1 as digest, nativeOutcomeV1 as ou
 import { originalProcessCrashLiteralV1, readOriginalProcessCrashSnapshotNativeV1,
 	ORIGINAL_PROCESS_CRASH_CURRENT_SHA256_V1, type OriginalProcessCrashIdentityV1,
 	type OriginalProcessCrashSnapshotV1 } from './lightscaper-original-process-crash-snapshot-native-v1.ts';
+import { deferredSignal } from './async-test-control.ts';
 
 type Session = Awaited<ReturnType<typeof createPhotoLibrarySessionV3>>;
 export interface OriginalProcessCrashPreparedV1 {
@@ -219,7 +220,7 @@ function workerCompanion() {
 	const current = (globalThis as typeof globalThis & { __assertNativeOpfsWorkerExecution?: () => Promise<void> }).__assertNativeOpfsWorkerExecution;
 	check(typeof current === 'function', 'Ordinary native worker execution companion is missing.'); return current;
 }
-function deferred() { let resolve!: () => void; const promise = new Promise<void>(accept => { resolve = accept; }); return { promise, resolve }; }
+function deferred() { return deferredSignal(); }
 function nativeNotFound(value: unknown): boolean {
 	try { return Reflect.apply(Object.getOwnPropertyDescriptor(DOMException.prototype, 'name')!.get!, value, []) === 'NotFoundError'; } catch { return false; }
 }

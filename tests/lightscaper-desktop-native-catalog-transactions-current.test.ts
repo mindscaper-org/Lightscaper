@@ -53,7 +53,7 @@ test('Lightscaper native catalog persists exact declared Photo1/2/3 documents an
 		assert.equal(count(db, 'native_photo_memberships'), 9);
 		for (const value of values) {
 			assert.equal(serializePhotoDocumentCurrentV1(loadPhoto(db, root().id, value.id)), serializePhotoDocumentCurrentV1(value));
-			assert.equal(db.prepare('SELECT summary FROM native_photos WHERE photo_id = ?').get(value.id)?.summary !== undefined, true);
+			assert.ok(db.prepare('SELECT summary FROM native_photos WHERE photo_id = ?').get(value.id)?.summary !== undefined);
 		}
 		db.close(); db = new DatabaseSync(join(directory, 'catalog.sqlite3')); initializeLightscaperNativeCatalogDatabaseCurrentV1(db);
 		for (const value of values) assert.deepEqual(loadPhoto(db, root().id, value.id), value);

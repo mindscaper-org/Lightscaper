@@ -144,7 +144,7 @@ test('aborted held intent and native cancellation never claim a download ACK', a
 	const cancelled = fixture(); await cancelled.owner.create(cancelled.value); const native = ports(cancelled.plan);
 	native.saveFile = member => ({ cancelled: true, fileName: member.fileName, size: 0 });
 	const adapter = await createPhotoRasterJournalDestinationsV1(cancelled.plan, cancelled.owner, () => native);
-	assert.equal('cancelled' in await adapter.saveFile(cancelled.plan.members[0], {}), true); assert.equal(adapter.getReceipt().deliveries.length, 0); await adapter.retireAndJoin();
+	assert.ok('cancelled' in await adapter.saveFile(cancelled.plan.members[0], {})); assert.equal(adapter.getReceipt().deliveries.length, 0); await adapter.retireAndJoin();
 });
 test('synchronous initial authority pins native method receivers before its first await', async () => {
 	const f = fixture(); await f.owner.create(f.value); let calls = 0;

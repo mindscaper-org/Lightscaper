@@ -13,6 +13,7 @@ import { planPhotoPreviewV1 } from '../../src/lightscaper/preview/photo-preview-
 import { PHOTO_LIBRARY_CATALOG_POINTER_KEY_V1 } from '../../src/lightscaper/storage/photo-library-catalog-pointer.ts';
 import { readPhotoLibraryLocationPointerV2, PHOTO_LIBRARY_DEFAULT_CATALOG_DATABASE_NAME_V2 as CATALOG } from '../../src/lightscaper/storage/photo-library-location-v2.ts';
 import { PhotoMediaStoreV1, PHOTO_MEDIA_NAMESPACES_V1 as NAMES } from '../../src/lightscaper/storage/photo-media-store.ts';
+import { deferredSignal } from './async-test-control.ts';
 
 export type PhotoPreviewSessionCloseCutV1 = 'after-write' | 'after-close' | 'payload-put' | 'inventory-put' | 'completed-ack' | 'cleanup-ack';
 type Session = Awaited<ReturnType<typeof createPhotoLibrarySessionV3>>;
@@ -328,7 +329,7 @@ function forward<Value extends object>(value: Value, replacement: (key: Property
 		const original: unknown = Reflect.get(target, key, target); return typeof original === 'function' ? original.bind(target) as unknown : original; },
 		set(target, key, next: unknown) { return Reflect.set(target, key, next, target); } });
 }
-function deferred() { let resolve!: () => void; const promise = new Promise<void>(done => { resolve = done; }); return { promise, resolve }; }
+function deferred() { return deferredSignal(); }
 function settle<Value>(operation: Promise<Value>): Promise<Outcome<Value>> {
 	return operation.then(value => ({ ok: true, value }), (error: unknown) => ({ ok: false, error }));
 }

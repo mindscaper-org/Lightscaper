@@ -14,6 +14,7 @@ import { normalizePhotoSmartCollectionsStateV1, type PhotoSmartCollectionsStateV
 import type { PhotoCatalogRootV1 } from '../../src/lightscaper/catalog/types.ts';
 import { photoArchiveFixture } from './lightscaper-photo-fixture.ts';
 import { editStackArchiveDocument, rewriteStackArchive, stackArchiveDestination, stackArchiveRecord, stackArchiveRoot } from './lightscaper-stack-archive-fixture.ts';
+import { deferredSignal } from './async-test-control.ts';
 
 export function savedArchiveRootV3(photoCount = 2): PhotoCatalogRootV1 {
 	return normalizePhotoCatalogRootV1({ ...stackArchiveRoot(photoCount), revision: 23,
@@ -81,6 +82,6 @@ export function savedArchiveReaderV3(close: () => Promise<void>, afterExtract?: 
 		} return true; }, async close() { await reader.close(); await close(); } };
 	};
 }
-export function savedArchiveDeferredV3() {
-	let resolve!: () => void; const promise = new Promise<void>(accept => { resolve = accept; }); return { promise, resolve };
+export function savedArchiveDeferredV3(): { promise: Promise<void>; resolve: () => void } {
+	return deferredSignal();
 }

@@ -41,7 +41,7 @@ test('current memberships normalize the complete photo before scalar reads and r
 	const stop = new AbortController(); stop.abort(reason);
 	try {
 		const result = await applyPhotoLibraryMembershipsV2(owner, 'photo-1', 0, {}, { signal: stop.signal }).then(() => ({ error: null }), error => ({ error: error as unknown }));
-		assert.equal(result.error === reason, true); assert.equal(traps, 0); assert.equal(owner.history.present.revision, 0);
+		assert.ok(result.error === reason); assert.equal(traps, 0); assert.equal(owner.history.present.revision, 0);
 		assert.throws(() => readPhotoLibraryMembershipsV2({ history: { present: { ...owner.history.present, versions: [{ ...owner.history.present.versions[0], develop: { processVersion: 99 } }] } } } as never, 'photo-1'));
 		assert.throws(() => readPhotoLibraryMembershipsV2(owner, 'foreign'));
 	} finally { await owner.close(); await f.close(); }

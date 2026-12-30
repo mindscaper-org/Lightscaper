@@ -157,7 +157,7 @@ test('visualize-spots starts off, paints true edge bytes and changed threshold, 
 test('Close seals a held real full-validation demand, blocks retained Apply/Remove callbacks and joins before onClose without publication', async () => {
 	const f = await dialog();
 	try { await f.ready(); await f.add('heal'); const oldApply = reactProps(f.button(f.text.apply)).onClick, oldRemove = reactProps(f.button(f.text.remove)).onClick;
-		f.hold(); await f.click(f.text.apply); assert.equal(f.calls() > 1, true); await f.marker.promise; await f.click(f.text.close);
+		f.hold(); await f.click(f.text.apply); assert.ok(f.calls() > 1); await f.marker.promise; await f.click(f.text.close);
 		assert.equal(f.closes(), 0); oldApply({}); oldRemove({}); assert.equal(f.applied.length, 0); f.release.resolve(); await act(async () => { await settle(); });
 		assert.equal(f.closes(), 1); assert.equal(f.applied.length, 0); assert.ok(f.backings.every(bytes => bytes.every(value => value === 0)));
 	} finally { await f.dispose(); }

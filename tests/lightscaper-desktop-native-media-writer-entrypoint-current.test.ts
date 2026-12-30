@@ -15,7 +15,7 @@ test('Lightscaper genuine native media owner exposes the exact five-member strea
 			assert.deepEqual(Reflect.ownKeys(writer).sort(), ['abort', 'bytesWritten', 'commit', 'maximumChunkBytes', 'write']);
 			assert.equal(writer.maximumChunkBytes, 4 * 1024 * 1024); assert.equal(writer.bytesWritten, 0);
 			assert.equal(typeof writer.write, 'function'); assert.equal(typeof writer.commit, 'function'); assert.equal(typeof writer.abort, 'function');
-			assert.equal('commitOwned' in writer, false); assert.equal('commitVideoProxyClaim' in writer, false);
+			assert.ok(!('commitOwned' in writer)); assert.ok(!('commitVideoProxyClaim' in writer));
 		} finally { await writer.abort(); }
 		assert.equal(await f.media.getAssetMetadata(value.original.storageKey), null);
 	})

@@ -96,7 +96,7 @@ for (const row of CASES) test(`Current saved RAW ${row.id} mask has independent 
 		inspectRasterPng(f.deliveries[0].bytes, WIDTH, HEIGHT, TARGET, false, target);
 		assert.deepEqual(await f.inspectCurrentCustody(), custody); assert.deepEqual(await f.session.readMetadata(saved.photoId), metadata);
 		assert.deepEqual(await f.session.develop.read({ schemaVersion: 3, photoId: saved.photoId }), saved);
-		assert.deepEqual(await readInstalled(), installed.bytes); assert.equal(row.brush ? graphReads >= 2 : graphReads === 0, true);
+		assert.deepEqual(await readInstalled(), installed.bytes); assert.ok(row.brush ? graphReads >= 2 : graphReads === 0);
 		assert.ok(borrowedBrush.every(bytes => bytes.every(value => value === 0)));
 		assert.ok([...borrowedNative, ...f.borrowed].every(buffer => new Uint8Array(buffer).every(value => value === 0)));
 		assert.ok(f.encoded.every(bytes => bytes.every(value => value === 0))); assert.equal(f.events.includes('canonical'), false);

@@ -5,6 +5,7 @@ import {DesktopPhotoSessionClientCallsCurrentV1 as Calls} from '../src/lightscap
 import {createDesktopPhotoLinkedLibraryPortCurrentV1 as client} from '../src/lightscaper/desktop-photo-library-session-linked-client-current-v1.ts';
 import {DESKTOP_PHOTO_LIBRARY_SESSION_CHANNELS_CURRENT_V1 as channels} from '../src/lightscaper/desktop-photo-library-session-protocol-current-v1.ts';
 import {linkedSessionFixtureCurrentV1 as native,options,CATALOG,photo,hash} from './helpers/lightscaper-native-linked-session-integration-fixture-current.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 type Native=Parameters<Parameters<typeof native>[1]>[0];
 type Hook=(operation:string,result:unknown)=>Promise<void>|void;
 async function fixture(context:TestContext,run:(f:Native,c:Calls,port:ReturnType<typeof client>,hooks:{reply?:Hook})=>Promise<void>):Promise<void>{
@@ -36,7 +37,7 @@ void test('Linked client refuses actual false revoke delivered after stop withou
  assert.equal(await port.revoke(f.grant.grantId),true);hooks.reply=operation=>{if(operation==='revoke')c.stop();};await assert.rejects(port.revoke(f.grant.grantId));assert.equal((await f.grants.readPage()).grants.find(value=>value.grantId===f.grant.grantId)?.revoked,true);
 }));
 void test('Linked client joins an actual held native read reply before close, refuses late delivery, and keeps input retirement',options,async context=>fixture(context,async(f,c,port,hooks)=>{
- await f.write();const scan=await port.openScan(f.grant.grantId),page=await port.nextScan(scan),entry=page.entries.find(value=>value.displayName==='Selected native.DNG');assert.ok(entry);const input=await port.openInput(scan,entry.entryId),gate=f.gate();let arrived!:()=>void;const reached=new Promise<void>(resolve=>{arrived=resolve;});
+ await f.write();const scan=await port.openScan(f.grant.grantId),page=await port.nextScan(scan),entry=page.entries.find(value=>value.displayName==='Selected native.DNG');assert.ok(entry);const input=await port.openInput(scan,entry.entryId),gate=f.gate();const { promise: reached, resolve: arrived } = deferredSignal();
  hooks.reply=async operation=>{if(operation==='input-read'){arrived();await gate.promise;}};const reading=f.track(port.readInput(input.handle,0,input.facts.byteLength));try{await reached;c.stop();let drained=false;const draining=c.drain().then(()=>{drained=true;});await Promise.resolve();assert.equal(drained,false);gate.release();await assert.rejects(reading);await draining;await port.closeInput(input.handle);await port.closeScan(scan);assert.equal(f.handles.count,0);}
  finally{gate.release();await Promise.allSettled([reading]);}
 }));

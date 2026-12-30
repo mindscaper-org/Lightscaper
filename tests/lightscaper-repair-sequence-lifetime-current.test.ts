@@ -17,7 +17,7 @@ test('forgotten held brush child joins consumer failure and Close before physica
 		assert.equal(await remainsPending(work), true); assert.ok(retained.bytes?.some(byte => byte !== 0));
 		stop.abort(reason.proxy); closing.work = f.session.close(); assert.equal(await remainsPending(closing.work), true); assert.equal(f.closed.resources, 0);
 		release.resolve(); const result = await outcome; assert.equal(result.ok, false); if (result.ok) assert.fail('Opaque primary must reject.');
-		assert.equal(result.error === reason.proxy, true); await closing.work;
+		assert.ok(result.error === reason.proxy); await closing.work;
 		assert.ok(retained.bytes?.every(byte => byte === 0)); assert.equal(f.closed.resources, 1);
 		assert.ok(retained.read); await assert.rejects(retained.read(f.resources.brushes[0], () => undefined), /closed/iu);
 	} finally { release.resolve(); await outcome; await closing.work; await f.close(); }
@@ -46,7 +46,7 @@ test('native cancellation during held Original joins the actual operation and pr
 	try { assert.equal(await Promise.race([entered.promise.then(() => 'entered'), outcome.then(() => 'settled')]), 'entered'); stop.abort(reason.proxy);
 		closing.work = f.session.close(); assert.equal(await remainsPending(work), true); assert.equal(await remainsPending(closing.work), true);
 		assert.equal(f.closed.resources, 0); release.resolve(); const result = await outcome;
-		assert.equal(result.ok, false); if (result.ok) assert.fail('Native cancellation must reject.'); assert.equal(result.error === reason.proxy, true);
+		assert.equal(result.ok, false); if (result.ok) assert.fail('Native cancellation must reject.'); assert.ok(result.error === reason.proxy);
 		await closing.work; assert.equal(f.closed.resources, 1);
 	} finally { release.resolve(); await outcome; await closing.work; await f.close(); }
 });

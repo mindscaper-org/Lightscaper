@@ -16,6 +16,7 @@ import { readPhotoLibrarySessionLocationV2, type PhotoLibrarySessionLocationV2 }
 import { PHOTO_LIBRARY_DEFAULT_CATALOG_DATABASE_NAME_V2 as CATALOG } from '../../src/lightscaper/storage/photo-library-location-v2.ts';
 import { withPhotoLibraryInitializationLockV1 } from '../../src/lightscaper/storage/photo-library-namespace-lock-v1.ts';
 import { PhotoMediaStoreV1, PHOTO_MEDIA_NAMESPACES_V1 as NAMES } from '../../src/lightscaper/storage/photo-media-store.ts';
+import { deferredSignal } from './async-test-control.ts';
 
 export type PhotoRestoredPreviewSessionCloseCutV1 = 'payload-put' | 'inventory-put' | 'completed-ack';
 type Session = Awaited<ReturnType<typeof createPhotoLibrarySessionV3>>;
@@ -327,7 +328,7 @@ function forward<Value extends object>(value: Value, replacement: (key: Property
 		const actual: unknown = Reflect.get(target, key, target); return typeof actual === 'function' ? actual.bind(target) as unknown : actual; },
 		set(target, key, next: unknown) { return Reflect.set(target, key, next, target); } });
 }
-function deferred() { let resolve!: () => void; const promise = new Promise<void>(done => { resolve = done; }); return { promise, resolve }; }
+function deferred() { return deferredSignal(); }
 function settle<Value>(work: Promise<Value>): Promise<Outcome<Value>> { return work.then(value => ({ ok: true, value }), (error: unknown) => ({ ok: false, error })); }
 function check(condition: unknown, message: string): asserts condition { if (!condition) throw new Error(message); }
 function same(first: unknown, second: unknown) { return JSON.stringify(first) === JSON.stringify(second); }

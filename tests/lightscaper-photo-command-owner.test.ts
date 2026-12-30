@@ -11,6 +11,7 @@ import { PhotoCatalogRepositoryV1 } from '../src/lightscaper/catalog/repository.
 import { createPhotoHistoryV1, commitPhotoHistoryV1 } from '../src/lightscaper/catalog/photo-history.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 async function fixture() {
 	const indexedDB = createInstrumentedIndexedDB();
@@ -137,8 +138,7 @@ test('close arriving after durable commit still installs the acknowledged histor
 test('one pending operation rejects overlap, and idempotent close waits for cancellation without closing the repository', async () => {
 	const { repository, owner } = await fixture();
 	await owner.close();
-	let release!: () => void;
-	const blocked = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: blocked, resolve: release } = deferredSignal();
 	const port: PhotoCommandRepositoryPortV1 = { loadPhoto: repository.loadPhoto.bind(repository),
 		savePhoto: async (...args) => { await blocked; return repository.savePhoto(...args); } };
 	const next = await PhotoCommandOwnerV1.open(port, 'catalog-1', 'photo-1');

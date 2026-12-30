@@ -21,6 +21,7 @@ import { nativeCheckV1 as check, nativeDigestV1 as digest, nativeOutcomeV1 as se
 	DEFAULT_IMPORT_PRIOR_PNG_V1 as PRIOR_PNG, DEFAULT_IMPORT_CURRENT_PNG_V1 as CURRENT_PNG,
 	DEFAULT_IMPORT_CURRENT_SHA256_V1 as CURRENT_SHA256, DEFAULT_IMPORT_SETTINGS_V1 as SETTINGS,
 	type NativeOutcomeV1, type DefaultImportLedgerV1, type DefaultImportSnapshotV1 } from './lightscaper-default-import-snapshot-native-v1.ts';
+import { deferredSignal } from './async-test-control.ts';
 
 type Phase = 'intent' | 'original' | 'stage' | 'publish' | 'promote' | 'retire';
 export type PhotoDefaultImportSessionCloseCutV1 = 'writer-open-ack' | 'writer-write-ack' | 'writer-close-ack' | `${Phase}-${'mutation-success' | 'completed-ack'}`;
@@ -325,6 +326,6 @@ function forward<Value extends object>(value: Value, replacement: (key: Property
 		const actual: unknown = Reflect.get(target, key, target); return typeof actual === 'function' ? actual.bind(target) as unknown : actual; },
 		set(target, key, next: unknown) { return Reflect.set(target, key, next, target); } });
 }
-function deferred() { let resolve!: () => void; const promise = new Promise<void>(accept => { resolve = accept; }); return { promise, resolve }; }
+function deferred() { return deferredSignal(); }
 function decode(base64: string): Uint8Array<ArrayBuffer> { return Uint8Array.from(atob(base64), value => value.charCodeAt(0)); }
 function notFound(error: unknown): boolean { try { return Reflect.apply(Object.getOwnPropertyDescriptor(DOMException.prototype, 'name')!.get!, error, []) === 'NotFoundError'; } catch { return false; } }

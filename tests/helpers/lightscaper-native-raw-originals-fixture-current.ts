@@ -19,6 +19,7 @@ import { rawRecoveryDngFixtureV1 } from './lightscaper-raw-recovery-dng-current-
 import { scopePhotoCurrentV1, scopeOriginalReferenceCurrentV1 as reference } from './lightscaper-native-library-scope-integration-fixture-current.ts';
 import { originalGroupFixtureCurrentV1 } from './lightscaper-desktop-original-group-fixture-current.ts';
 import { allocateTestTempDirectory } from './test-temp-directory.ts';
+import { deferredSignal } from './async-test-control.ts';
 
 export const nativeRawOriginalsHashCurrentV1 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 type NativeOwner = ReturnType<typeof Native.create>;
@@ -131,7 +132,7 @@ async function create(context: TestContext, directory: string, scopes: Scopes) {
     original: photo.original, expectedRevision: null, tier }),
    activeChildren: () => [...children].filter(value => !value.closed).length,
    gate() {
-    let resolve!: () => void; const promise = new Promise<void>(accept => { resolve = accept; });
+    const { promise, resolve } = deferredSignal();
     const done = () => { releases.delete(done); resolve(); }; releases.add(done); if (stop.signal.aborted) done();
     return Object.freeze({ promise, release: done });
    },

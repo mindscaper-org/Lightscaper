@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 async function owner() {
 	assert.ok(existsSync(new URL('../src/common/editor/imaging/image-hdr-radiance-v1.ts', import.meta.url)), 'HDR requires tiled native radiance reconstruction.');
@@ -17,7 +18,7 @@ async function plan(width: number, height: number, exposures: readonly number[],
 	const api = await contract(), scalar = api.prepareImageHdrMergeV1({ schemaVersion: 1, referenceIndex: 1, alignment: 'none', deghost: { mode: deghost, threshold }, inputs: exposures.map(exposureMultiplier => ({ descriptor: descriptor(width, height), exposureMultiplier })) });
 	return api.finalizeImageHdrMergeV1(scalar, exposures.map(() => ({ x: 0, y: 0, error: 0, support: width * height })));
 }
-function gate() { let release!: () => void; const promise = new Promise<void>(resolve => { release = resolve; }); return { promise, release }; }
+function gate() { const { promise, resolve: release } = deferredSignal(); return { promise, release }; }
 function close(actual: number, expected: number, tolerance = .0001) { assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} differs from ${expected}`); }
 
 test('independent unit-profile radiance literal reconstructs three and deterministic all-clipped fallback', async () => {

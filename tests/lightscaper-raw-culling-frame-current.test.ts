@@ -14,6 +14,7 @@ import type { OpenFramescaperBrowserNativeImageV1 } from '../src/common/editor/t
 import { rawDngFixtureV1 } from './helpers/lightscaper-raw-dng-current-fixture.ts';
 import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fixture.ts';
 import { observeTestOutcome as observe } from './helpers/test-promise-outcome.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 let compiled: Promise<WebAssembly.Module> | undefined;
 function moduleBytes() {
@@ -63,8 +64,7 @@ function request(bytes: Uint8Array<ArrayBuffer>, width = 32, height = 32) {
 	return { binding, body: new Blob([bytes]), source: 'camera-embedded' as const };
 }
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>(done => { resolve = done; }); return { promise, resolve };
+	return deferredResolution<Value>();
 }
 
 const ORDERS = [[], [1, 2, 3, 4, 5, 6], [2, 1, 4, 3, 6, 5], [6, 5, 4, 3, 2, 1], [5, 6, 3, 4, 1, 2],

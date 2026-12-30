@@ -122,7 +122,7 @@ void test('Lightscaper native ticket cleanup failure quarantines immediately and
 		try {
 			for (let index = 0; index < 2; index++) issued.push(readTicket(await server.transport.open(f.request), f.request));
 			close = server.close(); void close.catch(() => undefined); await held.promise; await waitFor(() => captured > 0, 'actual ticket terminal cleanup refusal reaches captured quarantine');
-			assert.equal(captured >= 1, true); assert.equal(replacement, 0); assert.equal(receiverMatches, true); assert.equal(await remainsPending(close), true);
+			assert.ok(captured >= 1); assert.equal(replacement, 0); assert.equal(receiverMatches, true); assert.equal(await remainsPending(close), true);
 			await assert.rejects(server.transport.open(f.request)); release.resolve(); await assert.rejects(close);
 		} finally { release.resolve(); await Promise.allSettled([...(close ? [close] : []), ...issued.map(ticket => server.transport.close({ id: ticket.id })), server.close()]); }
 	});

@@ -5,11 +5,10 @@ import test from 'node:test';
 import { PhotoCatalogRepositoryV1 } from '../src/lightscaper/catalog/repository.ts';
 import { capturePhotoSmartCollectionArchiveV1 } from '../src/lightscaper/catalog/photo-smart-collection-archive-capture-v1.ts';
 import { AUDIT_DATABASE, smartCollectionAuditFixtureV1 as fixture } from './helpers/lightscaper-smart-collection-audit-fixture.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 function deferred() {
-	let resolve!: () => void;
-	const promise = new Promise<void>(complete => { resolve = complete; });
-	return { promise, resolve };
+	return deferredSignal();
 }
 /** Hold the actual transport completion ACK, after every request has settled.
  * The native-style transaction and its request semantics remain unchanged. */

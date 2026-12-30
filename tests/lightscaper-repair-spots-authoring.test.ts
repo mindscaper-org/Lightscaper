@@ -217,7 +217,7 @@ test('Native pre-abort wins other required-field accessor descriptors before any
 				get() { getters++; throw new Error('A pre-aborted authoring capability was read.'); } });
 			let failure: unknown;
 			try { new PhotoLibraryRepairSpotsAuthoringV1(options); } catch (error) { failure = error; }
-			assert.equal(failure === reason.proxy, true);
+			assert.ok(failure === reason.proxy);
 		}
 		assert.equal(getters, 0); assert.equal(f.calls.bodies, 0); assert.equal(f.calls.opens, 0);
 	} finally { await f.close(); }

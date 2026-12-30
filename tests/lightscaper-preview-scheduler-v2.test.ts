@@ -121,8 +121,8 @@ for (const Owner of [PhotoPreviewSchedulerV1, PhotoPreviewSchedulerV2]) {
 		const outcome = scheduler.request(request()).then(() => true, () => false); await entered.promise;
 		const closing = scheduler.close();
 		try {
-			assert.equal(nested.length, 1); assert.equal(nested[0] === closing, true);
-			assert.equal(scheduler.close() === closing, true); assert.equal(await remainsPending(closing), true);
+			assert.equal(nested.length, 1); assert.ok(nested[0] === closing);
+			assert.ok(scheduler.close() === closing); assert.equal(await remainsPending(closing), true);
 		} finally { release.resolve(); await Promise.all([closing, ...nested]); await outcome; }
 		assert.equal(f.stats.decodes, 0); assert.equal(f.stats.stores, 0);
 	});
@@ -142,7 +142,7 @@ for (const Owner of [PhotoPreviewSchedulerV1, PhotoPreviewSchedulerV2]) {
 		await entered.promise; stop.abort(reason); const closing = scheduler.close();
 		const closed = closing.then(() => true, () => false);
 		assert.equal(await remainsPending(closing), true); release.resolve();
-		const result = await outcome; assert.equal(result.ok, false); assert.equal(result.reason === reason, true);
+		const result = await outcome; assert.equal(result.ok, false); assert.ok(result.reason === reason);
 		assert.equal(await closed, true); assert.equal(traps, 0);
 		assert.equal(f.stats.decodes, 0); assert.equal(f.stats.stores, 0);
 	});

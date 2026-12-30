@@ -54,7 +54,7 @@ test('archive3 emits full saved criteria alongside unchanged photo and stack for
 test('65 small complete recipes split at 64 without placing predicates in the project document', async () => {
 	const result = await exportPhotoCatalogArchiveV3(root(), [], [], state(65), Array.from({ length: 65 }, (_, index) => definition(index)));
 	assert.deepEqual(result.document.savedCollectionPacks.map(pack => pack.collectionCount), [64, 1]);
-	assert.equal('query' in result.document, false);
+	assert.ok(!('query' in result.document));
 	assert.ok(result.blob); assert.ok(new TextEncoder().encode(JSON.stringify(result.document)).byteLength < 4_096);
 });
 

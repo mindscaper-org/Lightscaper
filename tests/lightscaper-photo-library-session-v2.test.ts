@@ -131,6 +131,6 @@ test('native pre-abort wins LUT reference reflection without initializing the ac
 		let observed: unknown;
 		try { await session.cubeLuts.source.withBytes(reference, () => undefined, { signal: caller.signal }); }
 		catch (error) { observed = error; }
-		assert.equal(observed === reason, true); assert.equal(reflections, 0); assert.equal(initialized, 0);
+		assert.ok(observed === reason); assert.equal(reflections, 0); assert.equal(initialized, 0);
 	} finally { await session.close(); }
 });

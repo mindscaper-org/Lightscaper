@@ -166,7 +166,7 @@ test('an already-aborted Photo request preserves its native reason before option
 	for (const render of [withPhotoDevelopProxyFrameV2, withPhotoDevelopFullResolutionFrameV2]) {
 		const work = render({ frame, develop: defaultImageDevelopStateV2(), signal: stop.signal }, () => assert.fail('Canceled output exposed'), options);
 		const outcome = await work.then(() => ({ failed: false, value: undefined as unknown }), error => ({ failed: true, value: error as unknown }));
-		assert.equal(outcome.failed, true); assert.equal(outcome.value === reason, true);
+		assert.equal(outcome.failed, true); assert.ok(outcome.value === reason);
 	}
 	assert.equal(optionsTraps, 0); assert.equal(pixelTraps, 0); assert.equal(reasonTraps, 0);
 });
@@ -180,7 +180,7 @@ test('cancellation during resource-options admission wins before further Develop
 		const options = new Proxy({}, { ownKeys() { stop.abort(reason); if (throwFromOptions) throw failure; return []; } });
 		const work = withPhotoDevelopProxyFrameV2({ frame: unread, develop: unread, signal: stop.signal }, () => assert.fail('Canceled output exposed'), options);
 		const outcome = await work.then(() => ({ failed: false, value: undefined as unknown }), error => ({ failed: true, value: error as unknown }));
-		assert.equal(outcome.failed, true); assert.equal(outcome.value === reason, true);
+		assert.equal(outcome.failed, true); assert.ok(outcome.value === reason);
 		assert.equal(reflected, 0); assert.equal(reasonTraps, 0);
 	}
 });

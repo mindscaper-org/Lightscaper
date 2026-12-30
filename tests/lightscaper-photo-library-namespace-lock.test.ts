@@ -5,11 +5,10 @@ import test from 'node:test';
 import { withPhotoLibraryNamespaceLocksV1, withPhotoLibraryRestoreLockV1, withPhotoLibraryLegacyCatalogLockV1,
 	withPhotoLibraryInitializationLockV1,
 	type PhotoLibraryWriteAuthorityV1 } from '../src/lightscaper/storage/photo-library-namespace-lock-v1.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 function deferred<T>() {
-	let resolve!: (value: T) => void;
-	const promise = new Promise<T>(done => { resolve = done; });
-	return { promise, resolve };
+	return deferredResolution<T>();
 }
 function fixture(refuse?: string) {
 	const calls: string[] = [], releases: string[] = [];

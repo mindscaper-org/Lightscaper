@@ -31,7 +31,7 @@ test('both entrypoints join held opaque cancellation and wipe the delivered back
 		const work=run({frame,develop:defaultPhotoDevelopV1(),signal:stop.signal},async view=>{pixels=view.frame.pixels;entered.resolve();await release.promise;});
 		const observed=work.then(()=>({failed:false,reason:undefined as unknown}),error=>({failed:true,reason:error as unknown}));
 		await entered.promise;stop.abort(reason);assert.equal(await remainsPending(work),true);release.resolve();const result=await observed;
-		assert.equal(result.failed,true);assert.equal(result.reason===reason,true);assert.equal(reads,0);assert.ok(pixels?.every(n=>n===0));
+		assert.equal(result.failed,true);assert.ok(result.reason===reason);assert.equal(reads,0);assert.ok(pixels?.every(n=>n===0));
 		assert.deepEqual([...frame.pixels],[40,40,40,255,100,100,100,255,160,160,160,255]);
 	}
 });

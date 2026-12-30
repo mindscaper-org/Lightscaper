@@ -13,7 +13,7 @@ for (const kind of ['manual', 'smart', 'saved'] as const) test(`actual Current $
 	const f = await repairSequenceCurrentFixture();
 	try { const before = await f.inspect(), expected = f.selectedPhotos.map(photo => photo.id); if (kind === 'saved') expected.reverse();
 		await f.capture(async view => {
-			assert.deepEqual(view.photos.map(photo => photo.binding.photoId), expected); assert.equal(view.collection.indexRevision >= 0, true);
+			assert.deepEqual(view.photos.map(photo => photo.binding.photoId), expected); assert.ok(view.collection.indexRevision >= 0);
 			assert.equal(view.collection.scope, kind === 'saved' ? 'saved-query' : 'catalog');
 			for (const photo of view.photos) await view.withOriginal(photo.binding.photoId, async body => assert.deepEqual(new Uint8Array(await body.arrayBuffer()), f.encoded));
 		}, {}, f.binding(kind));

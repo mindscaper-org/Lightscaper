@@ -86,7 +86,7 @@ const POLICY = `fs.writeSync(1,${JSON.stringify(`PHOTO_ISOLATION_CANARY_V4 SID_R
 
 void test('Windows policy receipt requires actual separate TCP positive control and labels policy rather than a restricted TCP syscall', OPTIONS, async context => fixture(context, POLICY, async f => {
  await f.start(); const receipt = record(await f.receipt()), evidence = record(receipt.networkEvidence), positive = record(evidence.positiveControl);
- assert.equal('networkDenied' in receipt, false); assert.equal(evidence.kind, 'windows-zero-capability-host-loopback-policy-v1'); assert.equal('classificationTarget' in evidence, false); assert.equal('policyType' in evidence, false);
+ assert.ok(!('networkDenied' in receipt)); assert.equal(evidence.kind, 'windows-zero-capability-host-loopback-policy-v1'); assert.ok(!('classificationTarget' in evidence)); assert.ok(!('policyType' in evidence));
  assert.deepEqual(evidence.actualCurrentToken, { appContainer: true, capabilities: 0, appContainerSid: SID });
  assert.deepEqual(evidence.actualLpacAccessCheck, { kind: 'actual-current-token-aap-exclusion-access-check-v1', allApplicationPackages: { requestedAccess: 1, apiSucceeded: true, accessStatus: false, grantedAccess: 0 }, allRestrictedApplicationPackages: { requestedAccess: 2, apiSucceeded: true, accessStatus: true, grantedAccess: 2 } });
  const config = record(evidence.hostConfiguration); assert.equal(config.kind, 'same-binary-host-global-loopback-config-v1'); assert.equal(config.appContainerSid, SID); assert.equal(config.actualApiStatus, 0); assert.equal(config.actualChildJoined, true); assert.equal(config.actualLoopbackExemptionAbsent, true); assert.equal(config.canarySha256, receipt.actualCanarySha256);

@@ -139,7 +139,7 @@ test('Current sidecar admits closed identity before readiness and native preabor
 	try { const read = current(f.session).readExportSidecarCurrent.bind(f.session);
 		const requestValue = new Proxy({ ...f.binding }, { ownKeys() { reflected++; throw Error('Late caller reflection'); } });
 		const result = await observe(read(requestValue, { signal: signal.signal })); assert.equal(result.ok, false);
-		if (!result.ok) assert.equal(result.error === reason.proxy, true); assert.equal(reflected, 0); assert.equal(f.calls.initialized, 0);
+		if (!result.ok) assert.ok(result.error === reason.proxy); assert.equal(reflected, 0); assert.equal(f.calls.initialized, 0);
 		for (const value of [{ ...f.binding, extra: true }, { ...f.binding, expectedRevision: -1 }, Object.defineProperty({ ...f.binding }, 'photoId', { get() { reflected++; return f.photo.id; } })]) {
 			await assert.rejects(read(value, { signal: new AbortController().signal }));
 		} assert.equal(reflected, 0); assert.equal(f.calls.initialized, 0);
@@ -243,7 +243,7 @@ test('Current journal held verifier joins native cancellation and Close without 
 		const work = observe(access.verifyResources(f.binding, { signal: stop.signal })); cell.work = work;
 		assert.equal(await Promise.race([entered.promise.then(() => true), work.then(() => false)]), true); stop.abort(reason.proxy);
 		const close = f.session.close(); assert.equal(await remainsPending(close), true); assert.equal(f.calls.closed, false);
-		release.resolve(); const result = await work; assert.equal(result.ok, false); if (!result.ok) assert.equal(result.error === reason.proxy, true); await close;
+		release.resolve(); const result = await work; assert.equal(result.ok, false); if (!result.ok) assert.ok(result.error === reason.proxy); await close;
 	} finally { release.resolve(); await cell.work; await f.session.close(); }
 });
 

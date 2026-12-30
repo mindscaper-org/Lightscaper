@@ -38,7 +38,7 @@ void test('internal Photo qualification consumes its own exact five-target produ
 	assert.equal(record(checkout?.with).ref, '${{ github.sha }}');
 	const setup = all.find(step => String(step.uses).startsWith('actions/setup-node@'));
 	assert.equal(record(setup?.with).architecture, '${{ matrix.node_arch }}');
-	assert.equal(all.findIndex(step => step.uses === './.github/actions/setup-native-tooling') < all.findIndex(step => step.run === 'npm ci'), true);
+	assert.ok(all.findIndex(step => step.uses === './.github/actions/setup-native-tooling') < all.findIndex(step => step.run === 'npm ci'));
 	assert.ok(all.some(step => step.run === 'npm install --global npm@12.0.1'));
 	for (const step of all) if (typeof step.uses === 'string' && step.uses.startsWith('actions/')) assert.match(step.uses, /@[a-f0-9]{40}$/u);
 });

@@ -10,6 +10,7 @@ import type { LibRawRuntimeOptionsV1 } from '../src/common/editor/raw/libraw-run
 import { rawDngFixtureV1, rawDngSensorSample } from './helpers/lightscaper-raw-dng-current-fixture.ts';
 import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fixture.ts';
 import { observeTestOutcome as observe } from './helpers/test-promise-outcome.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 type Call = (...args: number[]) => number;
 type RawApi = WebAssembly.Exports & Readonly<{ memory: WebAssembly.Memory; _initialize: Call;
@@ -63,8 +64,7 @@ function assertNativePrecision(words: Uint16Array, channels: 3 | 4) {
 	assert.ok(red[0] > red[2], 'The red Bayer patch must remain red-dominant.');
 }
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>(done => { resolve = done; }); return { promise, resolve };
+	return deferredResolution<Value>();
 }
 
 async function cameraBytes() {

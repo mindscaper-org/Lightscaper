@@ -5,6 +5,7 @@ import { LightscaperNativePhotoLibraryScopesCurrentV1 as Scopes } from '../../de
 import type { LightscaperNativePhotoSessionLeaseCurrentV1 as Lease } from '../../desktop/lightscaper-native-photo-session-lease-current-v1.ts';
 import { normalizePhotoDocumentCurrentV1 } from '../../src/lightscaper/catalog/photo-document-current-v1.ts';
 import { scopePhotoCurrentV1, scopeOriginalReferenceCurrentV1 as reference } from './lightscaper-native-library-scope-integration-fixture-current.ts';
+import { deferredSignal } from './async-test-control.ts';
 
 export interface NativeSessionLeaseQuarantineTerminalCurrentV1 { readonly phase: 'terminal'; readonly managerCloseFailed: boolean }
 export interface NativeSessionLeaseQuarantineReadyCurrentV1 {
@@ -38,7 +39,7 @@ try {
 	} };
 	const method: unknown = Reflect.get(manager, 'openSessionLease'); if (typeof method !== 'function') throw new Error('Real selected lease entrypoint absent.');
 	const lease = await Reflect.apply(method, manager, [selected.scope, local]) as Readonly<Lease>;
-	let entered!: () => void; const ready = new Promise<void>(resolve => { entered = resolve; });
+	const { promise: ready, resolve: entered } = deferredSignal();
 	held = lease.components.originals.withOriginal({ catalogId: photo.catalogId, photoId: photo.id, original: photo.original }, async view => {
 		const bytes = await view.read(0, Math.min(1024 * 1024, entry.bytes.byteLength));
 		try { bodyMatched = createHash('sha256').update(bytes).digest('hex') === createHash('sha256').update(entry.bytes).digest('hex'); entered(); await gate; }

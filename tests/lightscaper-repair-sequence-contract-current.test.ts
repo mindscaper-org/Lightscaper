@@ -61,7 +61,7 @@ test('native preaborted opaque reason wins hostile collection request reflection
 	const request = new Proxy({}, { ownKeys() { reflected++; throw Symbol('late metadata'); }, getOwnPropertyDescriptor() { reflected++; throw Symbol('late descriptor'); } });
 	try { const outcome = await sequenceOutcome(Reflect.apply(f.capture, undefined, [() => undefined, { signal: stop.signal }, request]) as Promise<unknown>);
 		assert.equal(outcome.ok, false); if (outcome.ok) assert.fail('Preabort must reject.');
-		assert.equal(outcome.error === reason.proxy, true); assert.equal(reflected, 0); assert.deepEqual(f.events, []);
+		assert.ok(outcome.error === reason.proxy); assert.equal(reflected, 0); assert.deepEqual(f.events, []);
 	} finally { await f.close(); }
 });
 

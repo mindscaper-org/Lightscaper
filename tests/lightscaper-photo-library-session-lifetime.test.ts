@@ -40,7 +40,7 @@ test('opaque native cancellation is preserved without reason reflection or signa
 		Object.defineProperty(caller.signal, key, { get() { reflections++; throw new Error('shadow signal'); } });
 	}
 	const result = lifetime.operation(async signal => { entered.resolve(); await release.promise; Reflect.apply(CHECK, signal, []); }, caller.signal);
-	const observed = result.then(() => assert.fail('cancelled operation delivered'), error => { assert.equal(error === reason, true); });
+	const observed = result.then(() => assert.fail('cancelled operation delivered'), error => { assert.ok(error === reason); });
 	await entered.promise; caller.abort(reason); const closing = lifetime.close(async () => undefined);
 	release.resolve(); await observed; await closing; assert.equal(reflections, 0);
 });
@@ -85,7 +85,7 @@ test('closed and invalid signal admission cannot invoke work or inspect hostile 
 test('cleanup failures retain exact identity on every subsequent Close', async () => {
 	const lifetime = new PhotoLibrarySessionLifetime(), failure = Object.freeze({ cleanup: false });
 	const closing = lifetime.close(() => Promise.reject(failure));
-	await closing.then(() => assert.fail('cleanup unexpectedly passed'), error => { assert.equal(error === failure, true); });
+	await closing.then(() => assert.fail('cleanup unexpectedly passed'), error => { assert.ok(error === failure); });
 	assert.equal(lifetime.close(async () => undefined), closing);
 });
 
@@ -104,7 +104,7 @@ test('trusted admission cannot reflect inputs or acquire resources after native 
 	const reason = new Proxy({}, { get() { assert.fail('opaque reason reflected'); } });
 	let calls = 0; caller.abort(reason);
 	const work = lifetime.operation(async () => { calls++; }, caller.signal, () => { calls++; });
-	await work.then(() => assert.fail('pre-aborted operation delivered'), error => { assert.equal(error === reason, true); });
+	await work.then(() => assert.fail('pre-aborted operation delivered'), error => { assert.ok(error === reason); });
 	await lifetime.close(async () => undefined); assert.equal(calls, 0);
 });
 
@@ -129,13 +129,13 @@ test('a native abort during throwing admission wins the later validation error w
 	const work = lifetime.operation(async () => { ran = true; }, caller.signal, () => {
 		caller.abort(reason); throw new TypeError('Later validation failure');
 	});
-	await work.then(() => assert.fail('cancelled admission delivered'), error => { assert.equal(error === reason, true); });
+	await work.then(() => assert.fail('cancelled admission delivered'), error => { assert.ok(error === reason); });
 	await lifetime.close(async () => undefined); assert.equal(ran, false);
 });
 
 test('failed synchronous admission retains its exact failure and never starts deferred resource work', async () => {
 	const lifetime = new PhotoLibrarySessionLifetime(), failure = Object.freeze({ admission: false }); let ran = false;
 	const work = lifetime.operation(async () => { ran = true; }, undefined, () => { throw failure; });
-	await work.then(() => assert.fail('failed admission delivered'), error => { assert.equal(error === failure, true); });
+	await work.then(() => assert.fail('failed admission delivered'), error => { assert.ok(error === failure); });
 	await lifetime.close(async () => undefined); assert.equal(ran, false);
 });

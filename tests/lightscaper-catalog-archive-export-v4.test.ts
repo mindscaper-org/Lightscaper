@@ -44,7 +44,7 @@ for (const partial of [false, true]) test(`archive4 emits authenticated ${partia
 	assert.deepEqual(JSON.parse(new TextDecoder().decode(bytes)), row);
 	assert.equal(result.manifest.assets.at(-1)?.sha256, digestScapeBytes(bytes)); assert.equal(result.manifest.assets.at(-1)?.size, bytes.byteLength);
 	assert.deepEqual(JSON.parse(new TextDecoder().decode(bodies.get('project.json'))), result.document);
-	assert.equal('presets' in result.document, false); assert.deepEqual(result.document.catalog, savedArchiveRootV3());
+	assert.ok(!('presets' in result.document)); assert.deepEqual(result.document.catalog, savedArchiveRootV3());
 });
 
 test('archive4 preserves physical absence versus a positive retained empty row', async () => {

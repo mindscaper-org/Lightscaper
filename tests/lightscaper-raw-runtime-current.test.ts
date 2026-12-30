@@ -5,6 +5,7 @@ import test from 'node:test';
 import { withDecodedRawFrameV1, withRawEmbeddedPreviewV1,
 	type LibRawWorkerPortV1, type LibRawRuntimeOptionsV1 } from '../src/common/editor/raw/libraw-runtime-v1.ts';
 import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 // These explicit transport doubles qualify ownership/lifetime only. Decoder
 // pixels and native ABI are independently exercised by the actual-Wasm tests.
@@ -12,8 +13,7 @@ const MODULE = new WebAssembly.Module(Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0)
 type EventName = 'message' | 'error' | 'messageerror';
 type Listener = (event: Readonly<{ data?: unknown }>) => void;
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>(yes => { resolve = yes; }); return { promise, resolve };
+	return deferredResolution<Value>();
 }
 
 class TransportWorker implements LibRawWorkerPortV1 {

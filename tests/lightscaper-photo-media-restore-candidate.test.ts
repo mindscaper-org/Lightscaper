@@ -126,7 +126,7 @@ test('rollback refuses changed owner and leaves the foreign namespace intact', a
 	const raw = f.raw(f.names.mediaDatabaseName), wrapper = raw.records(f.names.mediaDatabaseName, 'settings').find(row => row.key === PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1)!;
 	raw.seedRecord(f.names.mediaDatabaseName, 'settings', { ...wrapper, value: { ...(wrapper.value as Record<string, unknown>), ownerToken: 'c'.repeat(32) } });
 	await assert.rejects(candidate.rollback(), /ownership changed/u); assert.deepEqual(f.deleted, []);
-	assert.equal(raw.recordCount(f.names.mediaDatabaseName, 'settings') > 0, true);
+	assert.ok(raw.recordCount(f.names.mediaDatabaseName, 'settings') > 0);
 });
 
 test('65 stored bindings retain one shared asset and cross bounded binding/root pages', async () => {

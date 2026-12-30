@@ -6,7 +6,7 @@ import { capturePhotoLibraryOriginalSourceCurrentV1 as capture,
 	type PhotoLibraryOriginalSourceCurrentV1 as Source, type PhotoLibraryOriginalRequestCurrentV1 as Request,
 	type PhotoLibraryOriginalGroupLeaseCurrentV1 as Group } from '../src/lightscaper/controller/photo-library-original-source-current-v1.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
-import { remainsPending } from './helpers/async-test-control.ts';
+import { deferredSignal, remainsPending } from './helpers/async-test-control.ts';
 
 const groupModule = () => import('../src/lightscaper/controller/photo-library-original-group-current-v1.ts');
 const planModule = () => import('../src/lightscaper/controller/photo-library-original-group-contract-current-v1.ts');
@@ -17,7 +17,7 @@ function fixture(context: TestContext) {
 	const release = () => { for (const finish of releases) finish(); stop.abort(context.signal.reason); };
 	context.signal.addEventListener('abort', release, { once: true }); if (context.signal.aborted) release();
 	return { stop,
-		gate() { let finish!: () => void; const promise = new Promise<void>(resolve => { finish = resolve; });
+		gate() { const { promise, resolve: finish } = deferredSignal();
 			const open = () => { finish(); releases.delete(open); }; releases.add(open); if (stop.signal.aborted) open(); return { promise, open }; },
 		track<Value>(task: Promise<Value>) { work.add(task); void task.then(() => { work.delete(task); }, () => { work.delete(task); }); return task; },
 		async close() { release(); await Promise.allSettled([...work]); context.signal.removeEventListener('abort', release); },

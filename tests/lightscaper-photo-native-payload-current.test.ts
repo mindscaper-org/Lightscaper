@@ -9,6 +9,7 @@ import { nativeRawNeutralOracleCurrentV1 as oracle } from './helpers/lightscaper
 import { grantedFsPathCurrentV1 as path } from './helpers/lightscaper-native-granted-filesystem-fixture-current.ts';
 import { photoNativeDeploymentFixtureCurrentV1 as fixture, PHOTO_NATIVE_TEST_CURRENT_V1 as options,
 	PHOTO_NATIVE_MANIFEST_CURRENT_V1 as manifest, photoNativeHashCurrentV1 as hash, Payloads, Filesystem, Raw } from './helpers/lightscaper-photo-native-deployment-fixture-current.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 void test('genuine staged FS prepared start is one-use and feeds the actual retained handle reader', options, async context => fixture(context, async f => {
 	await f.stage(); const owner = await f.openPayload(), prepared = f.own(await owner.prepare('granted-filesystem'));
@@ -68,7 +69,7 @@ void test('changed protected manifest refuses before any native spawn and does n
 
 void test('actual held FS INIT receipt cannot leave opening self-wait during producer close', options, async context => fixture(context, async f => {
 	await f.stage(); const owner = await f.openPayload(), prepared = f.own(await owner.prepare('granted-filesystem'));
-	const release = f.gate(); let entered!: () => void; const ready = new Promise<void>(resolve => { entered = resolve; });
+	const release = f.gate(); const { promise: ready, resolve: entered } = deferredSignal();
 	let restore: (() => void) | undefined;
 	const opening = f.track(Filesystem.open({ mediaDatabasePath: f.mediaDatabasePath, start: () => {
 		const child = prepared.start(), actualEmit = child.stdout.emit; let held = true; const chunks: Buffer[] = []; let bytes = 0;

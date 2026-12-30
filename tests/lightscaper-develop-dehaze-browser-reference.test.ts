@@ -66,7 +66,7 @@ test('native Dehaze capability refusal occurs before owning any fixture source a
 	try{result=await qualifyDehazeNativeV1({source:DEHAZE_SOURCE,height:2,params:DEHAZE_PARAMS,mode:'target'})
 		.then(()=>({failed:false,reason:undefined}),error=>({failed:true,reason:error as unknown}));}
 	finally{globalThis.Uint8Array=Native;restoreTestProperty(globalThis, 'WebGL2RenderingContext', previous);}
-	assert.equal(allocations,0);assert.equal(checks,1);assert.equal(result.failed,true);assert.equal(result.reason===reason,true);assert.equal(traps,0);
+	assert.equal(allocations,0);assert.equal(checks,1);assert.equal(result.failed,true);assert.ok(result.reason===reason);assert.equal(traps,0);
 });
 
 test('native Dehaze model creation refusal retires its already-owned source without reflecting the opaque reason',async()=>{
@@ -81,7 +81,7 @@ test('native Dehaze model creation refusal retires its already-owned source with
 		.then(()=>({failed:false,reason:undefined}),error=>({failed:true,reason:error as unknown}));}
 	finally{globalThis.Uint8Array=Native;globalThis.structuredClone=clone;
 		restoreTestProperty(globalThis, 'WebGL2RenderingContext', previous);}
-	assert.equal(result.failed,true);assert.equal(result.reason===reason,true);assert.equal(clones,1);assert.equal(traps,0);assert.equal(nativeCalls,0);
+	assert.equal(result.failed,true);assert.ok(result.reason===reason);assert.equal(clones,1);assert.equal(traps,0);assert.equal(nativeCalls,0);
 	assert.ok(owned);assert.ok(owned.every(byte=>byte===0));
 });
 
