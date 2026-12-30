@@ -149,6 +149,7 @@ test('the actual photo scalar controller closure has no timeline, storage, effec
 		[modulePath('controller/shared/photo-library-cull-advance-v1.ts'), 'editor-photo-library-scalars'],
 		[modulePath('photo-library-saved-collection-port-v1.ts'), 'editor-neutral-foundations'],
 		[modulePath('../foundation/closed-domain-value.ts'), 'editor-neutral-foundations'],
+		[modulePath('../foundation/safe-integer-range.ts'), 'editor-neutral-foundations'],
 	]);
 	const seen = new Set<string>(), pending = scalarModules.map(path => modulePath(path));
 	while (pending.length) {
@@ -241,14 +242,14 @@ test('photo backup option admission imports the shared scalar budget without eag
 test('shared cancellation, ordering, IDs and worker lifetimes have an exact neutral owner without timeline passengers', () => {
 	const owner = 'editor-neutral-foundations';
 	for (const module of ['../foundation/abort-error.ts', '../foundation/abort-race.ts', 'code-unit-order.ts', 'error-diagnostic-message.ts', 'stable-id.js',
-		'worker-error-transport.ts', 'worker-protocol.ts', 'worker-request-broker.ts']) {
+		'worker-error-transport.ts', 'worker-protocol.ts', 'worker-request-broker.ts', '../foundation/non-array-object.ts', '../foundation/safe-integer-range.ts']) {
 		const path = modulePath(module);
 		const expected = module === '../foundation/abort-race.ts' ? 'project-interchange-foundations' : owner;
 		assert.equal(chunkGroupForModulePath(path), expected);
 		assert.equal(chunkGroupForModulePath(path.replaceAll('/', '\\')), expected);
 		assert.notEqual(chunkGroupForModulePath(path + '.foreign'), expected);
 		assert.deepEqual(staticRelativeDependencies(readFileSync(path, 'utf8')),
-			module === 'worker-request-broker.ts' ? ['./worker-protocol.ts'] : []);
+			module === 'worker-request-broker.ts' ? ['./worker-protocol.ts', '../foundation/safe-integer-range.ts'] : []);
 	}
 	const group = chunkGroups.find(candidate => candidate.name === owner); assert.ok(group);
 	assert.equal(group.minSize, 0); assert.equal(group.maxSize, 400_000); assert.equal(group.includeDependenciesRecursively, false);
@@ -275,7 +276,7 @@ test('original recovery composes only scalar, neutral and original-contract owne
 		}
 	}
 	assert.deepEqual([...seen].sort(), [
-		'../foundation/closed-domain-value.ts', 'controller/shared/photo-library-original-recovery-v1.ts', 'error-diagnostic-message.ts',
+		'../foundation/closed-domain-value.ts', '../foundation/safe-integer-range.ts', 'controller/shared/photo-library-original-recovery-v1.ts', 'error-diagnostic-message.ts',
 		'safe-visual-text.ts', 'storage/media-catalog-original-repair-contract.ts', 'storage/media-catalog-original-schema.ts',
 	].map(modulePath).sort());
 });
@@ -303,6 +304,7 @@ test('shared still admission, effect and mask contracts retain only imaging and 
 			['./browser-image-resource-admission.ts', 'editor-image-file-admission'],
 			['./browser-native-image-operation.ts', 'editor-image-file-admission'],
 			['../imaging/image-animation-topology.ts', 'editor-image-file-admission'],
+			['../foundation/safe-integer-range.ts', 'editor-neutral-foundations'],
 		]],
 		['browser-image-resource-admission.ts', [['../imaging/image-import-admission.ts', 'editor-imaging']]],
 		['browser-image-precision-admission.ts', []], ['../imaging/image-animation-topology.ts', []],
@@ -369,6 +371,7 @@ test('shared media storage pins exact source-reference and custody dependencies 
 		]],
 		['project-schema-version.ts', [
 			['./project-schema-identity.ts', 'project-interchange-foundations'],
+			['../foundation/non-array-object.ts', 'editor-neutral-foundations'],
 			['./project-schema-identity.ts', 'project-interchange-foundations'],
 		]],
 		['take-group-source-references.ts', []],
@@ -396,9 +399,13 @@ test('shared byte publication budgets and writer leases keep their codec and cus
 	for (const module of ['publication-byte-estimates.ts', 'waveform-peak-contract.ts', 'project-lock.js']) {
 		const path = modulePath(module);
 		assert.equal(chunkGroupForModulePath(path), 'editor-media-storage-contracts');
-		for (const dependency of staticRelativeDependencies(readFileSync(path, 'utf8'))) {
+		const dependencies = staticRelativeDependencies(readFileSync(path, 'utf8'));
+		const integerRange = '../foundation/safe-integer-range.ts';
+		assert.equal(dependencies.includes(integerRange), module === 'publication-byte-estimates.ts');
+		for (const dependency of dependencies) {
 			const target = resolveRelativeModule(path, dependency); assert.ok(target, dependency);
-			assert.ok(['editor-media-storage-contracts', 'editor-media-custody-storage', 'editor-codec-foundations']
+			if (dependency === integerRange) assert.equal(chunkGroupForModulePath(target), 'editor-neutral-foundations', target);
+			else assert.ok(['editor-media-storage-contracts', 'editor-media-custody-storage', 'editor-codec-foundations']
 				.some(owner => owner === chunkGroupForModulePath(target)), target);
 		}
 	}
@@ -440,6 +447,7 @@ void test('project-resource collectors pin their fixed-profile kernel and exact 
 		['../timeline-image-model-v2.ts', 'editor-imaging'], ['../timeline-image-model-current-v1.ts', 'editor-imaging'],
 		['../imaging/image-develop-resource-reachability-current-v1.ts', 'editor-imaging'],
 		['../imaging/image-develop-state-v2.ts', 'editor-imaging'],
+		['../../foundation/non-array-object.ts', 'editor-neutral-foundations'],
 	] as const;
 	const path = modulePath(kernel);
 	assert.equal(chunkGroupForModulePath(path), 'editor-media-storage-contracts', path);
