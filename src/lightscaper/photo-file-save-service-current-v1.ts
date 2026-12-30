@@ -6,7 +6,7 @@ import { capturePhotoBrowserDownloadOpportunityCurrentV1, type PhotoBrowserDownl
 
 type BrowserSaveScope = NonNullable<BrowserFileSaveServiceOptions['scope']>;
 export interface LightscaperFileSaveScopeCurrentV1 extends BrowserSaveScope, PhotoBrowserDownloadOpportunityScopeCurrentV1 {
-	readonly lightscaperDesktop?: Readonly<{ readonly v1?: Readonly<{ readonly getEnvironment?: unknown }> }>;
+	readonly lightscaperDesktop?: { readonly v1?: { readonly getEnvironment?: unknown } };
 }
 export interface LightscaperFileSaveServiceOptionsCurrentV1 extends Omit<BrowserFileSaveServiceOptions, 'scope'> {
 	readonly scope?: LightscaperFileSaveScopeCurrentV1;
