@@ -110,7 +110,7 @@ function parse(bytes: Uint8Array<ArrayBuffer>, profile: NativeRawModeCurrentV1):
  const value: unknown = JSON.parse(new TextDecoder().decode(bytes.subarray(6, end)));
  assert.ok(value && typeof value === 'object' && !Array.isArray(value));
  const keys = ['engine', 'engineVersion', 'upstream', 'profile', 'recipe', 'format', 'width', 'height', 'channels', 'bits', 'rawFlip', 'exposureScale', 'byteLength'];
- assert.deepEqual(Object.keys(value).sort(), [...keys].sort());
+ assert.deepEqual(Object.keys(value).sort(), keys.sort());
  const get = (key: string): unknown => Reflect.get(value, key);
  assert.equal(get('engine'), 'lightscaper-libraw-native'); assert.equal(get('engineVersion'), 1); assert.equal(get('upstream'), '0.22.2'); assert.equal(get('profile'), profile);
  const recipe = get('recipe'); assert.equal(recipe, profile.startsWith('preview-') ? 'lightscaper.native-original-preview.rgba8-nearest/v1' : null);
