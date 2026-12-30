@@ -20,6 +20,7 @@ import { capturePhotoLibrarySessionPorts, capturePhotoLibrarySessionPortsCurrent
 import type { PhotoLibrarySessionPortsV2 } from '../photo-library-session-ports-v2.ts';
 import { resolvePhotoImportKeywordsV1 } from '../photo-library-import-keywords-v1.ts';
 import { PHOTO_HDR_HANDOFF_LIMITS_CURRENT_V1 } from './photo-hdr-handoff-limits.ts';
+import { ownDataDescriptor } from '../../../common/foundation/data-property-descriptor.ts';
 
 type Profile = 'legacy2' | 'current3';
 type Photo = ReturnType<typeof normalizePhotoDocumentCurrentV1>;
@@ -67,8 +68,8 @@ export function createPhotoLibraryImageReceiveSessionForProfileV1(profile: Profi
 		let firstSignal: AbortSignal | undefined;
 		try {
 			if (profile === 'current3') {
-				const descriptor = Object.getOwnPropertyDescriptor(options, 'signal');
-				if (descriptor && Object.hasOwn(descriptor, 'value')) { firstSignal = descriptor.value as AbortSignal | undefined; if (firstSignal) check(firstSignal); }
+				const descriptor = ownDataDescriptor(options, 'signal');
+				if (descriptor) { firstSignal = descriptor.value as AbortSignal | undefined; if (firstSignal) check(firstSignal); }
 			}
 			const request = record(value, 'image receive request', ['archive', 'sourceId', 'imageClipId'], ['archive', 'sourceId']);
 			const sourceId = id(field(request, 'sourceId', 'image receive request'), 'selected image source ID');

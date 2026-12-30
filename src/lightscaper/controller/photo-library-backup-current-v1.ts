@@ -16,6 +16,7 @@ import { normalizePhotoDevelopPresetRowV1OrV2 } from '../storage/photo-develop-p
 import { admitPhotoLibraryBackupRequestV1 } from './photo-library-backup-request.ts';
 import { borrowPhotoLibraryBackupInventoryPortsCurrentV1, capturePhotoLibraryBackupInventoryCurrentV1,
 	type PhotoLibraryBackupInventoryPortsCurrentV1 } from './photo-library-backup-inventory-current-v1.ts';
+import { ownDataDescriptor } from '../../common/foundation/data-property-descriptor.ts';
 
 export interface PhotoLibraryBackupPortsCurrentV1 extends PhotoLibraryBackupInventoryPortsCurrentV1 {
 	readonly developPresetSettings: PhotoDevelopPresetArchiveSettingsPortV1;
@@ -32,8 +33,8 @@ function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(C
 export async function exportPhotoLibraryBackupCurrentV1(catalogValue: unknown, ports: PhotoLibraryBackupPortsCurrentV1,
 	optionsValue: unknown = {}): Promise<PhotoLibraryBackupResultCurrentV1> {
 	let firstSignal: AbortSignal | undefined;
-	if (optionsValue !== null && typeof optionsValue === 'object') { const native = Object.getOwnPropertyDescriptor(optionsValue, 'signal');
-		if (native && Object.hasOwn(native, 'value')) { firstSignal = native.value as AbortSignal | undefined; check(firstSignal); } }
+	if (optionsValue !== null && typeof optionsValue === 'object') { const native = ownDataDescriptor(optionsValue, 'signal');
+		if (native) { firstSignal = native.value as AbortSignal | undefined; check(firstSignal); } }
 	let options: ReturnType<typeof admitPhotoLibraryBackupRequestV1>, catalogId: string;
 	try { options = admitPhotoLibraryBackupRequestV1(optionsValue); check(options.signal); catalogId = id(catalogValue, 'backup catalog ID'); }
 	catch (error) { check(firstSignal); throw error; }

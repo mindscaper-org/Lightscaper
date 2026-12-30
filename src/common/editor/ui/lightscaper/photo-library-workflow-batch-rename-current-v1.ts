@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { PhotoLibraryBatchRenamePortV1 } from '../../photo-library-batch-rename-port-v1.ts';
+import { ownDataDescriptor } from '../../../foundation/data-property-descriptor.ts';
 
 const CHECK = AbortSignal.prototype.throwIfAborted;
 
@@ -11,8 +12,7 @@ export function capturePhotoLibraryBatchRenameCurrentV1(session: object,
 	const check = () => { if (signal !== undefined) Reflect.apply(CHECK, signal, []); };
 	check();
 	try {
-		const descriptor = Object.getOwnPropertyDescriptor(session, 'batchRenameCurrent');
-		const child: unknown = descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
+		const child: unknown = ownDataDescriptor(session, 'batchRenameCurrent')?.value;
 		if (typeof child !== 'object' || child === null) throw new Error('Current photo batch rename is unavailable.');
 		const read = captureMethod(child, 'readBatchRenameSelection'), plan = captureMethod(child, 'planBatchRename');
 		const rename = captureMethod(child, 'renamePhotos'), undo = captureMethod(child, 'undoBatchRename');
@@ -27,8 +27,7 @@ export function capturePhotoLibraryBatchRenameCurrentV1(session: object,
 }
 
 function captureMethod<Key extends keyof PhotoLibraryBatchRenamePortV1>(child: object, key: Key) {
-	const descriptor = Object.getOwnPropertyDescriptor(child, key);
-	const method: unknown = descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
+	const method: unknown = ownDataDescriptor(child, key)?.value;
 	if (typeof method !== 'function') throw new TypeError('Current photo batch rename requires its complete native capability.');
 	return method as PhotoLibraryBatchRenamePortV1[Key];
 }

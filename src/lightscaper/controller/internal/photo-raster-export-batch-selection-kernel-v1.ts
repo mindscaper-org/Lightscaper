@@ -5,6 +5,7 @@ import type { ExecutePhotoDevelopCurrentV1, PhotoDevelopExecutionContextCurrentV
 import type { PhotoRasterExportProfileV1 } from '../photo-raster-export-contract-v1.ts';
 import type { PhotoRasterBatchSelection, PreparedPhotoRasterBatchSelection } from '../photo-raster-export-batch-selection.ts';
 import { readClosedDomainArray as array, readClosedDomainRecord as record, readClosedDomainField as field } from '../../../common/foundation/closed-domain-value.ts';
+import { ownDataDescriptor } from '../../../common/foundation/data-property-descriptor.ts';
 
 /** One visible page, detached synchronously in the menu gesture. */
 export function capturePhotoRasterBatchSelection(value: unknown): readonly Readonly<PhotoRasterBatchSelection>[] {
@@ -38,8 +39,8 @@ export async function preparePhotoRasterBatchSelectionForProfileV1(profile: Phot
 			if (!context.isCurrent()) throw new DOMException('Photo export catalog changed.', 'AbortError');
 			// Read only admitted own scalar fields; accessors cannot stand in for publication.
 			const own = (key: string): unknown => {
-				const descriptor = Object.getOwnPropertyDescriptor(snapshot, key);
-				if (!descriptor || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Photo export snapshot requires own scalar fields.');
+				const descriptor = ownDataDescriptor(snapshot, key);
+				if (!descriptor) throw new TypeError('Photo export snapshot requires own scalar fields.');
 				return descriptor.value;
 			};
 			const catalog = identity(own('catalogId')), versionId = identity(own('versionId')), revision = own('revision');

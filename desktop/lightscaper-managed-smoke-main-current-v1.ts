@@ -9,6 +9,7 @@ import { isAbsolute, dirname, join, resolve } from 'node:path';
 import type { BrowserWindow, DownloadItem } from 'electron';
 import type { LightscaperMainHooksCurrentV1 } from './lightscaper-main-host-current-v1.ts';
 import type { LightscaperManagedSmokePlanCurrentV1, LightscaperSmokeFileCurrentV1 } from './lightscaper-managed-smoke-contract-current-v1.ts';
+import { ownEnumerableDataDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 const PLAN_FLAG = '--lightscaper-managed-smoke-plan=';
 const NONCE_FLAG = '--lightscaper-managed-smoke-nonce=';
@@ -208,8 +209,8 @@ function record(value: unknown, keys: readonly string[], optional: readonly stri
 		|| Reflect.ownKeys(value).some(key => typeof key !== 'string' || !keys.includes(key) && !optional.includes(key)) || Reflect.ownKeys(value).length < keys.length) throw new TypeError('Managed smoke requires a closed record.');
 	const output: Record<string, unknown> = {};
 	for (const key of [...keys, ...optional.filter(key => Object.hasOwn(value, key))]) {
-		const field = Object.getOwnPropertyDescriptor(value, key);
-		if (!field || !field.enumerable || !Object.hasOwn(field, 'value')) throw new TypeError('Managed smoke requires own data fields.');
+		const field = ownEnumerableDataDescriptor(value, key);
+		if (!field) throw new TypeError('Managed smoke requires own data fields.');
 		output[key] = field.value;
 	}
 	return output;

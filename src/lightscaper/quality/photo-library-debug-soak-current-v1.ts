@@ -9,6 +9,7 @@ import { bindDebugMethodCurrentV1 as bind, captureDebugFilesCurrentV1 as capture
 	debugMemoryCurrentV1, type DebugSoakOptionsCurrentV1, type DebugSoakReportCurrentV1,
 	type DebugPhaseCurrentV1, type DebugPhaseReceiptCurrentV1, type DebugOutputCurrentV1, type DebugOwnersCurrentV1 } from './photo-library-debug-soak-contract-current-v1.ts';
 import { hashDebugBlobCurrentV1 as hashBody } from './photo-library-debug-bytes-current-v1.ts';
+import { ownDataDescriptor } from '../../common/foundation/data-property-descriptor.ts';
 export type { DebugSoakOptionsCurrentV1, DebugSoakReportCurrentV1 } from './photo-library-debug-soak-contract-current-v1.ts';
 const ADD = EventTarget.prototype.addEventListener, REMOVE = EventTarget.prototype.removeEventListener;
 const NAME = Object.getOwnPropertyDescriptor(File.prototype, 'name')!.get!, TYPE = Object.getOwnPropertyDescriptor(Blob.prototype, 'type')!.get!;
@@ -18,8 +19,8 @@ interface OwnedSession { readonly session: Session; readonly close: () => Promis
  * real-library mutation: diagnostic imports and reversible history remain. */
 export async function runPhotoLibraryDebugSoakCurrentV1(value: DebugSoakOptionsCurrentV1): Promise<Readonly<DebugSoakReportCurrentV1>> {
 	if (!value || typeof value !== 'object') throw new TypeError('Diagnostic options are required.');
-	const earlyRounds = Object.getOwnPropertyDescriptor(value, 'iterations');
-	if (earlyRounds && Object.hasOwn(earlyRounds, 'value') && (typeof earlyRounds.value !== 'number' || !Number.isSafeInteger(earlyRounds.value) || earlyRounds.value < 1 || earlyRounds.value > 100)) throw new RangeError('Diagnostic rounds must be between 1 and 100.');
+	const earlyRounds = ownDataDescriptor(value, 'iterations');
+	if (earlyRounds && (typeof earlyRounds.value !== 'number' || !Number.isSafeInteger(earlyRounds.value) || earlyRounds.value < 1 || earlyRounds.value > 100)) throw new RangeError('Diagnostic rounds must be between 1 and 100.');
 	const input = record(value, 'Library debug soak', ['files', 'iterations', 'createSession', 'signal', 'storage', 'onPhase'], ['files', 'createSession']);
 	const rounds: unknown = Object.hasOwn(input, 'iterations') ? field(input, 'iterations', 'Diagnostic rounds') : 3;
 	if (typeof rounds !== 'number') throw new RangeError('Diagnostic rounds require a bounded integer.');

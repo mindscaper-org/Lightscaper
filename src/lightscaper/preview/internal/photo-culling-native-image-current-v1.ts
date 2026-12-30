@@ -6,6 +6,7 @@ import { planPixelFrameV1, readPixelFrameV1, type PixelFrameV1 } from '../../../
 import { admitStaticImageSourceV1 } from '../../../common/editor/imaging/static-image-source-admission-v1.ts';
 import { rawFlipExifOrientationV1 } from '../../../common/editor/raw/raw-source-v1.ts';
 import type { OpenFramescaperBrowserNativeImageV1 } from '../../../common/editor/timeline-image-native-decode-v1.ts';
+import { ownDataDescriptor } from '../../../common/foundation/data-property-descriptor.ts';
 
 export const PHOTO_CULLING_FRAME_LIMITS_CURRENT_V1 = Object.freeze({ maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumBytes: 67_108_864 });
 const TYPED = Object.getPrototypeOf(Uint8Array.prototype) as object;
@@ -125,8 +126,8 @@ function integer(value: unknown, low: number, high: number) {
 }
 function ownMethod(value: unknown, key: string) {
 	if (typeof value !== 'object' || value === null) throw new TypeError('Camera JPEG session requires own data capabilities.');
-	const method = Object.getOwnPropertyDescriptor(value, key);
-	if (!method || !Object.hasOwn(method, 'value') || typeof method.value !== 'function') throw new TypeError('Camera JPEG session requires own callable capabilities.');
+	const method = ownDataDescriptor(value, key);
+	if (!method || typeof method.value !== 'function') throw new TypeError('Camera JPEG session requires own callable capabilities.');
 	return method.value as (...args: unknown[]) => unknown;
 }
 function mappedOffset(orientation: number, x: number, y: number, width: number, height: number) {

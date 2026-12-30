@@ -21,6 +21,7 @@ import { normalizePhotoDevelopPresetRowCurrentForProfileV1 } from './photo-devel
 import { createPhotoResourceReachabilityCurrentV1 } from '../../catalog/photo-resource-reachability-current-v1.ts';
 import { verifyPhotoResourceReferencesCurrentV1, type PhotoResourceVerificationHostCurrentV1 } from '../photo-media-resource-verification-current-v1.ts';
 import { assertPhotoDevelopSelectedMaskInputsCurrentV1 } from '../../controller/internal/photo-develop-selected-mask-inputs-current-v1.ts';
+import { ownDataDescriptor } from '../../../common/foundation/data-property-descriptor.ts';
 export interface PhotoDevelopPresetOptionsV2 {
 	readonly signal?: AbortSignal;
 	readonly verifyResources?: (preset: PhotoLibraryDevelopPresetV2, signal?: AbortSignal) => Promise<void>;
@@ -211,8 +212,8 @@ async function verifyRow(row: Row, resources: PhotoResourceVerificationHostCurre
 }
 function nativePreabort(profile: Profile, value: unknown) {
 	if (profile === 'legacy2' || value === null || typeof value !== 'object') return;
-	const descriptor = Object.getOwnPropertyDescriptor(value, 'signal');
-	if (descriptor && Object.hasOwn(descriptor, 'value')) { const signal = descriptor.value as AbortSignal | undefined; check(signal); return signal; }
+	const descriptor = ownDataDescriptor(value, 'signal');
+	if (descriptor) { const signal = descriptor.value as AbortSignal | undefined; check(signal); return signal; }
 }
 function signalOptions(profile: Profile, value: unknown) { const signal = nativePreabort(profile, value); return admit(profile, signal, () => readPhotoDevelopSignalOptionsV2(value)); }
 function assertProfile(profile: unknown): asserts profile is Profile {

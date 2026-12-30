@@ -11,6 +11,7 @@ import { photoDevelopPresetEntryValue } from '../photo-develop-preset-read.ts';
 import { normalizePhotoDevelopPresetRowCurrentV1, type PhotoDevelopPresetRowCurrentV1 } from '../photo-develop-preset-row-current-v1.ts';
 import type { PhotoDevelopPresetRowThroughV3 } from '../photo-develop-preset-row-current-v1.ts';
 import { normalizePhotoDevelopPresetRowCurrentForProfileV1 } from './photo-develop-preset-row-kernel-v1.ts';
+import { ownDataDescriptor } from '../../../common/foundation/data-property-descriptor.ts';
 
 export type PhotoDevelopPresetArchiveSettingsPortV1 = Readonly<Pick<KeyValueRepository, 'readEntry'>>;
 
@@ -27,8 +28,8 @@ const nativeAbort = AbortSignal.prototype.throwIfAborted;
 export async function capturePhotoDevelopPresetsArchiveForProfileV1<Mode extends Profile>(profile: Mode, repository: PhotoDevelopPresetArchiveSettingsPortV1,
 	catalogId: string, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<PhotoDevelopPresetArchiveCaptureForProfileV1<Mode>> {
 	if (profile !== 'legacy2' && profile !== 'current3' && profile !== 'current4') throw new RangeError('Unsupported fixed preset archive profile.');
-	if (profile !== 'legacy2') { const native = Object.getOwnPropertyDescriptor(options, 'signal');
-		if (native && Object.hasOwn(native, 'value') && native.value !== undefined) Reflect.apply(nativeAbort, native.value, []); }
+	if (profile !== 'legacy2') { const native = ownDataDescriptor(options, 'signal');
+		if (native && native.value !== undefined) Reflect.apply(nativeAbort, native.value, []); }
 	const key = photoDevelopPresetsKeyV1(catalogId), { signal } = readPhotoStackSignalOptionsV1(options);
 	const readEntry = repository.readEntry;
 	if (typeof readEntry !== 'function') throw new TypeError('Develop preset backup requires its selected point-entry capability.');

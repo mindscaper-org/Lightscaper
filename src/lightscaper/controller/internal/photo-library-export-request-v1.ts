@@ -3,6 +3,7 @@
 import type { PhotoLibraryExportSidecarRequest } from '../../../common/editor/photo-library-session-port-v2.ts';
 import { readPhotoDevelopSignalOptionsV2 } from '../../storage/photo-develop-preset-read-v2.ts';
 import { field, id, integer, record } from '../../catalog/value-validation.ts';
+import { ownDataDescriptor } from '../../../common/foundation/data-property-descriptor.ts';
 
 const CHECK = AbortSignal.prototype.throwIfAborted;
 
@@ -14,8 +15,8 @@ export function admitPhotoLibraryExportSidecarBindingV1(value: unknown): Readonl
 }
 export function readPhotoLibraryExportSignalOptionsV1(value: unknown): Readonly<{ signal?: AbortSignal }> {
 	if (value !== null && typeof value === 'object') {
-		const signal = Object.getOwnPropertyDescriptor(value, 'signal');
-		if (signal && Object.hasOwn(signal, 'value') && signal.value !== undefined) Reflect.apply(CHECK, signal.value, []);
+		const signal = ownDataDescriptor(value, 'signal');
+		if (signal && signal.value !== undefined) Reflect.apply(CHECK, signal.value, []);
 	}
 	return readPhotoDevelopSignalOptionsV2(value);
 }

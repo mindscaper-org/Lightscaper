@@ -10,6 +10,7 @@ import type { PhotoLibrarySessionPortsCurrentV1 } from './photo-library-session-
 import { borrowPhotoDevelopPresetEntryReaderV2 } from '../storage/photo-develop-preset-read-v2.ts';
 import { capturePhotoCubeLutSource } from './photo-cube-lut-source-binding.ts';
 import { capturePhotoLibraryOriginalSourceCurrentV1 } from './photo-library-original-source-current-v1.ts';
+import { ownDataDescriptor } from '../../common/foundation/data-property-descriptor.ts';
 
 interface Host {
 	readonly ports: PhotoLibrarySessionPortsCurrentV1;
@@ -69,8 +70,8 @@ export async function backupPhotoLibrarySessionCurrentV1(host: Host, options: Ph
 		if (typeof maskResources !== 'function') throw new Error('Photo brush backup requires its selected mask body source.');
 		const resources = await Reflect.apply(maskResources, ports, []) as unknown;
 		if (typeof resources !== 'object' || resources === null) throw new TypeError('Photo brush backup requires selected resources.');
-		const descriptor = Object.getOwnPropertyDescriptor(resources, 'source');
-		if (!descriptor || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Photo brush backup requires an own body source.');
+		const descriptor = ownDataDescriptor(resources, 'source');
+		if (!descriptor) throw new TypeError('Photo brush backup requires an own body source.');
 		return captureMaskRasterSourceV1(descriptor.value);
 	}
 }

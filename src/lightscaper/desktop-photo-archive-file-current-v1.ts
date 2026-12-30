@@ -2,6 +2,7 @@
 
 import { readDesktopLightscaperArchiveOpenDescriptorCurrentV1,
 	type DesktopLightscaperArchiveOpenDescriptorCurrentV1 } from '../common/editor/desktop-lightscaper-archive-open-contract-current-v1.ts';
+import { ownDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const DESKTOP_PHOTO_ARCHIVE_RANGE_BYTES_CURRENT_V1 = 4 * 1024 * 1024;
 const STAGING_DIRECTORY = 'lightscaper-desktop-archive-staging-v1';
@@ -170,8 +171,8 @@ async function transferRange(descriptor: Readonly<DesktopLightscaperArchiveOpenD
 
 function releaseId(value: unknown) {
 	if (!value || typeof value !== 'object') throw new TypeError('Photo archive opening requires its native capability descriptor.');
-	const field = Object.getOwnPropertyDescriptor(value, 'id');
-	if (!field || !Object.hasOwn(field, 'value') || typeof field.value !== 'string' || !/^[a-f0-9]{64}$/u.test(field.value)) {
+	const field = ownDataDescriptor(value, 'id');
+	if (!field || typeof field.value !== 'string' || !/^[a-f0-9]{64}$/u.test(field.value)) {
 		throw new TypeError('Photo archive opening requires an inert native capability ID.');
 	}
 	return field.value;

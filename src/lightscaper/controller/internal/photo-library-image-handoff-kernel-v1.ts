@@ -27,6 +27,7 @@ import type { PhotoLibrarySessionPortsCurrentV1 } from '../photo-library-session
 import { assertPhotoDevelopHandoffMasksForProfileV1 } from './photo-image-handoff-model-kernel-v1.ts';
 import { preparePhotoLibraryHandoffRetainedResourcesCurrentV1 } from './photo-library-handoff-retained-resources-current-v1.ts';
 import { admitPhotoHdrHandoffWorkCurrentV1, isPhotoHdrHandoffOriginalCurrentV1, PHOTO_HDR_HANDOFF_LIMITS_CURRENT_V1 as HDR_LIMITS } from './photo-hdr-handoff-policy-current-v1.ts';
+import { ownDataDescriptor } from '../../../common/foundation/data-property-descriptor.ts';
 
 type Profile = 'legacy2' | 'current3';
 type Ports = PhotoLibrarySessionPortsV2 | PhotoLibrarySessionPortsCurrentV1;
@@ -223,8 +224,8 @@ async function withOwnedBody<Result>(source: Uint8Array<ArrayBuffer>, consume: (
 }
 function captureSource(value: unknown): Readonly<{ withBytes: (...args: never[]) => unknown }> {
 	if (value === null || typeof value !== 'object') throw new TypeError('Image handoff requires a body source.');
-	const descriptor = Object.getOwnPropertyDescriptor(value, 'withBytes');
-	if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'function') throw new TypeError('Image handoff requires an own callable body source.');
+	const descriptor = ownDataDescriptor(value, 'withBytes');
+	if (!descriptor || typeof descriptor.value !== 'function') throw new TypeError('Image handoff requires an own callable body source.');
 	const method = descriptor.value as (...args: never[]) => unknown;
 	return Object.freeze({ withBytes: (...args: never[]) => Reflect.apply(method, value, args) });
 }

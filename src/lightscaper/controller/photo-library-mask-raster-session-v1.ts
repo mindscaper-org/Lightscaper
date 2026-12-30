@@ -7,6 +7,7 @@ import { captureMaskRasterSourceV1 } from '../../common/editor/imaging/mask-rast
 import { readPhotoDevelopSignalOptionsV2 } from '../storage/photo-develop-preset-read-v2.ts';
 import type { PhotoMediaMaskRasterResourcesV1 } from '../storage/photo-media-mask-raster-resources-v1.ts';
 import type { PhotoLibrarySessionLifetime } from './photo-library-session-lifetime.ts';
+import { ownDataDescriptor } from '../../common/foundation/data-property-descriptor.ts';
 
 interface Host {
 	readonly ready: () => Promise<string>;
@@ -49,8 +50,8 @@ export function createPhotoLibraryMaskRasterSourceV1(host: Host): Readonly<MaskR
 
 function captureSelectedSource(value: unknown) {
 	if (value === null || typeof value !== 'object') throw new TypeError('Selected brush resources require their own source.');
-	const descriptor = Object.getOwnPropertyDescriptor(value, 'source');
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Selected brush resources require an own data source.');
+	const descriptor = ownDataDescriptor(value, 'source');
+	if (!descriptor) throw new TypeError('Selected brush resources require an own data source.');
 	return captureMaskRasterSourceV1(descriptor.value);
 }
 function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }

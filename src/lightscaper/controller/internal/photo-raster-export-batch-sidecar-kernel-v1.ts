@@ -13,6 +13,7 @@ import type { ExecutePhotoDevelopCurrentV1, PhotoDevelopExecutionContextCurrentV
 import type { PhotoDevelopExecutionContextV2 } from '../../../common/editor/controller/shared/photo-library-develop-workflow-v2.ts';
 import { detachPhotoLibraryDevelopSettingsCurrentV1, capturePhotoDevelopExecutionContextCurrentV1, capturePhotoLibraryDevelopPortCurrentV1 } from '../../../common/editor/controller/shared/photo-library-develop-command-current-v1.ts';
 import { detachPhotoLibraryDevelopSettingsV2, capturePhotoDevelopExecutionContextV2, capturePhotoLibraryDevelopPortV2 } from '../../../common/editor/controller/shared/photo-library-develop-command-v2.ts';
+import { ownDataDescriptor } from '../../../common/foundation/data-property-descriptor.ts';
 
 interface Runtime { readonly execute: ExecutePhotoDevelopV2 | ExecutePhotoDevelopCurrentV1; readonly read: ReadPhotoExportSidecar;
 	readonly save: (request: BrowserFileSaveRequest) => BrowserSavedFile | PromiseLike<BrowserSavedFile>; }
@@ -79,7 +80,7 @@ export class PhotoRasterBatchSidecarRecoveryKernelV1 {
 					: capturePhotoLibraryDevelopPortV2(acquired as Parameters<typeof capturePhotoLibraryDevelopPortV2>[0]); current();
 				if (port.schemaVersion !== schemaVersion) throw new TypeError('Photo companion requires current saved Develop.');
 				const snapshot: unknown = await Reflect.apply(port.read, port, [{ schemaVersion, photoId: binding.photoId }, { signal }]); current();
-				const own = (key: string): unknown => { const data = Object.getOwnPropertyDescriptor(snapshot, key); if (!data || !Object.hasOwn(data, 'value')) throw new TypeError('Photo companion snapshot requires own data.'); return data.value; };
+				const own = (key: string): unknown => { const data = ownDataDescriptor(snapshot, key); if (!data) throw new TypeError('Photo companion snapshot requires own data.'); return data.value; };
 				if (own('schemaVersion') !== schemaVersion || own('catalogId') !== binding.catalogId || own('photoId') !== binding.photoId
 					|| own('revision') !== binding.expectedRevision || own('versionId') !== binding.versionId || own('activeVersionId') !== binding.versionId) throw new Error('Photo companion saved version changed.');
 				await sidecar.capture(binding, this.#profile === 'current3' ? detachPhotoLibraryDevelopSettingsCurrentV1(own('develop')) : detachPhotoLibraryDevelopSettingsV2(own('develop')), signal); current();

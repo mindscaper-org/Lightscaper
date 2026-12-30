@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { CreatePhotoLibrarySessionCurrentV1 } from '../../common/editor/photo-library-session-port-current-v1.ts';
 import type { DesktopPhotoOriginalStorageCurrentV1 } from '../desktop-photo-original-contract-current-v1.ts';
+import { ownDataDescriptor } from '../../common/foundation/data-property-descriptor.ts';
 export type DebugPhaseCurrentV1 = 'import' | 'browse' | 'search' | 'save' | 'export' | 'restore' | 'close' | 'reopen';
 export interface DebugPhaseReceiptCurrentV1 { readonly iteration: number; readonly phase: DebugPhaseCurrentV1; readonly elapsedMilliseconds: number; readonly count: number; readonly memory: DebugMemoryCurrentV1; readonly owners: Readonly<{ activeSessions: number; activeExports: number }> }
 export interface DebugOutputCurrentV1 { readonly iteration: number; readonly photoId: string; readonly width: number; readonly height: number; readonly byteLength: number; readonly sha256: string; readonly pixelsSha256: string }
@@ -29,7 +30,7 @@ export function captureDebugFilesCurrentV1(files: readonly File[], iterations = 
 	if (!Array.isArray(files) || files.length < 1 || files.length > 32) throw new RangeError('Choose 1–32 tiny diagnostic files.');
 	let total = 0; const result: File[] = [];
 	for (let at = 0; at < files.length; at++) {
-		const descriptor = Object.getOwnPropertyDescriptor(files, at); if (!descriptor || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Diagnostic files must be a dense File vector.');
+		const descriptor = ownDataDescriptor(files, at); if (!descriptor) throw new TypeError('Diagnostic files must be a dense File vector.');
 		const file: unknown = descriptor.value, size = Number(Reflect.apply(SIZE, file, [])); Reflect.apply(NAME, file, []);
 		if (!Number.isSafeInteger(size) || size <= 0 || size > 64 * 1024 * 1024 - total) throw new RangeError('Diagnostic source corpus exceeds 64 MiB.');
 		total += size; result.push(file as File);

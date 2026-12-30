@@ -9,6 +9,7 @@ import { assertMediaRestoreSignalV1 as signal,checkMediaRestoreSignalV1 as check
 import { DESKTOP_PHOTO_LIBRARY_RESTORE_CHANNELS_CURRENT_V1 as CHANNELS,DESKTOP_PHOTO_LIBRARY_RESTORE_CHUNK_BYTES_CURRENT_V1 as CHUNK,
 	readDesktopPhotoLibraryRestoreIdCurrentV1 as readId,readDesktopPhotoLibraryRestoreBeginReceiptCurrentV1 as beginReceipt,
 	readDesktopPhotoLibraryRestoreWriteReceiptCurrentV1 as writeReceipt,readDesktopPhotoLibraryRestoreReceiptCurrentV1 as receipt } from './desktop-photo-library-restore-contract-current-v1.ts';
+import { ownDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 export interface DesktopPhotoLibraryRestoreRuntimeOptionsCurrentV1{readonly name:string;readonly transport:Readonly<{invoke(channel:string,payload:unknown):Promise<unknown>}>}
 interface Deferred<T>{readonly promise:Promise<T>;resolve(value:T):void;reject(error:unknown):void}
 function deferred<T>():Deferred<T>{let resolve!:(value:T)=>void,reject!:(error:unknown)=>void;const promise=new Promise<T>((yes,no)=>{resolve=yes;reject=no;});return{promise,resolve,reject};}
@@ -56,7 +57,7 @@ export function createDesktopPhotoLibraryRestoreRuntimeCurrentV1(value:DesktopPh
 	    const issued=await call(CHANNELS.begin,{name:catalogName,byteLength:Reflect.apply(SIZE,body,[]) as number});
 	    // Capture a genuine scalar cleanup ID before validating the remaining
 	    // reply shape, so malformed metadata cannot strand an issued stream.
-	    try{if(issued&&typeof issued==='object'){const own=Object.getOwnPropertyDescriptor(issued,'id');if(own&&Object.hasOwn(own,'value'))demand.id=readId(own.value);}}catch{/* Full receipt admission below still rejects. */}
+	    try{if(issued&&typeof issued==='object'){const own=ownDataDescriptor(issued,'id');if(own)demand.id=readId(own.value);}}catch{/* Full receipt admission below still rejects. */}
 	    demand.id=beginReceipt(issued).id;check(demand.stop.signal);
 	    const length=Reflect.apply(SIZE,body,[]) as number,hash=sha256.create();
 	    for(let offset=0;offset<length;offset+=CHUNK){

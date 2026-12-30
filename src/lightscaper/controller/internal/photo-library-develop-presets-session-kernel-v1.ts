@@ -19,6 +19,7 @@ import { parseImageDevelopPresetCurrentV1, serializeImageDevelopPresetCurrentV1 
 import { normalizeImageDevelopPresetCurrentForProfileV1, readImageDevelopPresetJsonV1 } from '../../../common/editor/imaging/internal/image-develop-preset-kernel-v1.ts';
 import type { PhotoLibraryDevelopPresetsPortCurrentV1, PhotoLibraryDevelopPresetBodyCurrentV1 } from '../../../common/editor/photo-library-develop-presets-port-current-v1.ts';
 import type { PhotoResourceVerificationHostCurrentV1 } from '../../storage/photo-media-resource-verification-current-v1.ts';
+import { ownDataDescriptor } from '../../../common/foundation/data-property-descriptor.ts';
 
 export interface PhotoLibraryDevelopPresetStorageV2 {
 	readonly settings: PhotoDevelopPresetSettingsPortV1;
@@ -132,8 +133,8 @@ function checkCatalog(requested: string, current: string) { if (requested !== cu
 function signalOptions(profile: Profile, value: unknown) {
 	let signal: AbortSignal | undefined;
 	if (profile !== 'legacy2' && value !== null && typeof value === 'object') {
-		const native = Object.getOwnPropertyDescriptor(value, 'signal');
-		if (native && Object.hasOwn(native, 'value')) { signal = native.value as AbortSignal | undefined; if (signal !== undefined) Reflect.apply(nativeAbort, signal, []); }
+		const native = ownDataDescriptor(value, 'signal');
+		if (native) { signal = native.value as AbortSignal | undefined; if (signal !== undefined) Reflect.apply(nativeAbort, signal, []); }
 	}
 	return admit(profile, signal, () => readPhotoDevelopSignalOptionsV2(value));
 }

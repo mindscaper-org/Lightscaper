@@ -19,6 +19,7 @@ import { id, integer } from '../catalog/value-validation.ts';
 import { PhotoCatalogRevisionConflictError } from '../catalog/repository-types.ts';
 import { readPhotoDevelopSignalOptionsV2 } from '../storage/photo-develop-preset-read-v2.ts';
 import { createPhotoResourceReachabilityCurrentV1 } from '../catalog/photo-resource-reachability-current-v1.ts';
+import { ownDataDescriptor } from '../../common/foundation/data-property-descriptor.ts';
 
 export interface PhotoDevelopSelectedSettingsHostCurrentV1 {
 	readonly repository: { loadPhoto(catalogId: string, photoId: string): Promise<PhotoDocumentCurrentV1 | null> };
@@ -77,8 +78,8 @@ export function createPhotoDevelopSelectedSettingsForProfileV1(profile: 'current
 			: selected ? mergeImageDevelopSelectedSettingsV4(request) : mergeImageDevelopSettingsV4(request);
 	}
 	async function copySelected(value: unknown, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<ImageDevelopSettingsPacketV3 | ImageDevelopSettingsPacketV4> {
-		const native = Object.getOwnPropertyDescriptor(options, 'signal');
-		if (native && Object.hasOwn(native, 'value')) check(native.value as AbortSignal | undefined);
+		const native = ownDataDescriptor(options, 'signal');
+		if (native) check(native.value as AbortSignal | undefined);
 		const { signal } = readPhotoDevelopSignalOptionsV2(options); check(signal);
 		const source = (() => { try {
 			const name = 'Selected settings source', input = record(value, name, ['schemaVersion', 'catalogId', 'photoId', 'versionId', 'revision', 'develop', 'selection']);

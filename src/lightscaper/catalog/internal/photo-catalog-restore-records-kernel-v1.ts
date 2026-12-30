@@ -15,6 +15,7 @@ import { normalizePhotoSmartCollectionV1, serializePhotoSmartCollectionV1, type 
 import { PHOTO_CATALOG_RESTORE_DELIVERY_MAXIMUM_BYTES_V1 as MAXIMUM_BYTES } from '../photo-catalog-restore-delivery-v1.ts';
 import { projectPhotoQueryRowV1, type PhotoQueryRowV1 } from '../photo-query-contract-v1.ts';
 import { projectPhotoQueryRowV2, type PhotoQueryRowV2 } from '../photo-query-index-v2.ts';
+import { ownDataDescriptor } from '../../../common/foundation/data-property-descriptor.ts';
 
 export { photoCatalogRestoreRootRecordsV1, photoCatalogRestoreStackRecordsV1, photoCatalogRestoreSavedCollectionRecordsV1,
 	type PhotoCatalogRestoreRootRecordsV1 } from '../photo-catalog-restore-records-v1.ts';
@@ -79,8 +80,8 @@ export class PhotoCatalogRestoreDeliveryForProfileV1<Profile extends PhotoCatalo
 	}
 	clear() { this.#entries.clear(); this.#bytes = 4 + this.#catalogId.length; }
 	#packet(value: PhotoCatalogRestoreDeliveredDocumentForProfileV1<Profile>) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, 'kind');
-		if (!descriptor || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Delivery kind requires inert own data.');
+		const descriptor = ownDataDescriptor(value, 'kind');
+		if (!descriptor) throw new TypeError('Delivery kind requires inert own data.');
 		const kind: unknown = descriptor.value;
 		const document = kind === 'photo' ? normalizePhotoCatalogRestoreDocumentForProfileV1(this.profile, value)
 			: kind === 'photo-stack' ? normalizePhotoStackV1(value)

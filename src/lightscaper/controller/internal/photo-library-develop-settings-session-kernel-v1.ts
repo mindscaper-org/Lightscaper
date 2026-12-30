@@ -21,6 +21,7 @@ import { normalizePhotoDocumentV3 } from '../../catalog/photo-document-v3.ts';
 import { normalizePhotoDocumentV1OrV2 } from '../../catalog/photo-document-v2.ts';
 import { adjustImageDevelopSettingsV2, copyImageDevelopSettingsV2, mergeImageDevelopSettingsV2, normalizeImageDevelopSettingsPacketV1OrV2 } from '../../../common/editor/imaging/image-develop-settings-v2.ts';
 import { normalizeImageDevelopRelativeActionV1, checkImageDevelopSettingsBytesV1 } from '../../../common/editor/imaging/image-develop-settings-v1.ts';
+import { ownDataDescriptor } from '../../../common/foundation/data-property-descriptor.ts';
 
 export interface PhotoLibraryDevelopSettingsSessionHostV2 {
 	readonly mutate: <Result>(run: (catalogId: string, signal: AbortSignal) => Promise<Result>, signal?: AbortSignal) => Promise<Result>;
@@ -62,8 +63,8 @@ export function createPhotoLibraryDevelopSettingsSessionForProfileV1(profile: Pr
 		...(selected ? { copySelected: selected.copySelected } : {}),
 		async applyBatch(value: unknown, options: Readonly<{ signal?: AbortSignal }> = {}) {
 			if (profile !== 'legacy2') {
-				const native = Object.getOwnPropertyDescriptor(options, 'signal');
-				if (native && Object.hasOwn(native, 'value')) check(native.value as AbortSignal | undefined);
+				const native = ownDataDescriptor(options, 'signal');
+				if (native) check(native.value as AbortSignal | undefined);
 			}
 			const { signal } = readPhotoDevelopSignalOptionsV2(options);
 			if (profile !== 'legacy2') check(signal);

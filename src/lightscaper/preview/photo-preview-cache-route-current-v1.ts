@@ -7,6 +7,7 @@ import type { PhotoCullingPreviewCachePortCurrentV1 } from './photo-culling-prev
 import type { PhotoHdrPreviewCachePortCurrentV1 } from './photo-hdr-preview-cache-current-v1.ts';
 import type { PhotoPreviewCachePortCore } from './photo-preview-scheduler-core.ts';
 import type { PreparedPhotoPreviewCurrentV1 } from './photo-preview-protocol-current-v1.ts';
+import { ownDataDescriptor } from '../../common/foundation/data-property-descriptor.ts';
 
 type Cache = PhotoPreviewCachePortCore<PreparedPhotoPreviewCurrentV1>;
 function capture(value: unknown): Readonly<Cache> {
@@ -51,7 +52,7 @@ export function createPhotoPreviewCacheRouteCurrentV1(legacyValue: PhotoPreviewC
 }
 function data(value: unknown, key: string): unknown {
 	if (typeof value !== 'object' || value === null) throw new TypeError('Current preview route requires inert metadata.');
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Current preview route requires own-data metadata.');
+	const descriptor = ownDataDescriptor(value, key);
+	if (!descriptor) throw new TypeError('Current preview route requires own-data metadata.');
 	return descriptor.value;
 }

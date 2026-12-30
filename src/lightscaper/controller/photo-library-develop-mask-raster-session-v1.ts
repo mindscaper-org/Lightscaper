@@ -7,6 +7,7 @@ import type { MaskRasterSourcePortV1 } from '../../common/editor/imaging/mask-ra
 import type { PhotoLibraryDevelopMaskRasterPortV1, PhotoLibraryDevelopMaskRasterAcknowledgementV1 } from '../../common/editor/photo-library-develop-mask-raster-port-v1.ts';
 import type { PhotoMediaMaskRasterResourcesV1 } from '../storage/photo-media-mask-raster-resources-v1.ts';
 import { readPhotoDevelopSignalOptionsV2 } from '../storage/photo-develop-preset-read-v2.ts';
+import { ownDataDescriptor } from '../../common/foundation/data-property-descriptor.ts';
 
 interface Host {
 	readonly source: Readonly<MaskRasterSourcePortV1>;
@@ -44,8 +45,8 @@ export function createPhotoLibraryDevelopMaskRasterSessionV1(host: Host): Readon
 				work = Reflect.apply(mutate, host, [async (catalogId, admitted) => {
 					const selected: unknown = await Reflect.apply(resources, host, []); check(admitted);
 					if (selected === null || typeof selected !== 'object') throw new TypeError('Selected brush resources are unavailable.');
-					const descriptor = Object.getOwnPropertyDescriptor(selected, 'put');
-					if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'function') {
+					const descriptor = ownDataDescriptor(selected, 'put');
+					if (!descriptor || typeof descriptor.value !== 'function') {
 						throw new TypeError('Selected brush storage requires an own callable installation method.');
 					}
 					check(admitted);

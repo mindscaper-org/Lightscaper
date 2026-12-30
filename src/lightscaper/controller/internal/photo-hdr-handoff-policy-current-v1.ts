@@ -5,11 +5,12 @@ import { prepareImageDevelopAuthoringCurrentV1 } from '../../../common/editor/im
 import { PHOTO_DEVELOP_LINEAR_LIMITS_V1 } from '../../../common/editor/photo-library-develop-linear-port-v1.ts';
 import { normalizeImageDevelopStateThroughV4 } from '../../../common/editor/imaging/image-develop-state-v4.ts';
 import { PHOTO_HDR_HANDOFF_LIMITS_CURRENT_V1 } from './photo-hdr-handoff-limits.ts';
+import { ownDataDescriptor } from '../../../common/foundation/data-property-descriptor.ts';
 
 export { PHOTO_HDR_HANDOFF_LIMITS_CURRENT_V1 } from './photo-hdr-handoff-limits.ts';
 export function isPhotoHdrHandoffOriginalCurrentV1(original: Readonly<{ mimeType: unknown }>) {
-	const mime = Object.getOwnPropertyDescriptor(original, 'mimeType');
-	if (!mime || !Object.hasOwn(mime, 'value')) throw new TypeError('HDR handoff MIME must be own data.');
+	const mime = ownDataDescriptor(original, 'mimeType');
+	if (!mime) throw new TypeError('HDR handoff MIME must be own data.');
 	return mime.value === IMAGE_HDR_ORIGINAL_MIME_TYPE_V1;
 }
 const METADATA_ONLY = Object.freeze({ async withBytes<Result>(): Promise<Result> { throw new TypeError('HDR handoff metadata cannot read resource bodies.'); } });

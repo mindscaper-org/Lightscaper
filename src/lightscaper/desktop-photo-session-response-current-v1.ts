@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../common/foundation/closed-domain-value.ts';
+import { ownDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export interface DesktopPhotoSessionFailureCurrentV1 {
 	readonly name: string;
@@ -25,8 +26,7 @@ export function captureDesktopPhotoSessionFailureCurrentV1(value: unknown): Read
 		if (!(value instanceof Error) && !(value instanceof DOMException)) return Object.freeze({ name: 'Error', message: 'Native Photo operation failed.' });
 		const name = typeof value.name === 'string' ? value.name.slice(0, 128) : 'Error';
 		const message = typeof value.message === 'string' ? value.message.slice(0, 2048) : 'Native Photo operation failed.';
-		const descriptor = Object.getOwnPropertyDescriptor(value, 'code');
-		const code: unknown = descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
+		const code: unknown = ownDataDescriptor(value, 'code')?.value;
 		return Object.freeze({ name, message, ...(typeof code === 'string' ? { code: code.slice(0, 128) } : {}) });
 	} catch { return Object.freeze({ name: 'Error', message: 'Native Photo operation failed.' }); }
 }

@@ -6,6 +6,7 @@ import { id } from './catalog/value-validation.ts';
 import { IMAGE_HDR_ORIGINAL_LIMITS_V1 } from '../common/editor/imaging/image-hdr-original-profile-v1.ts';
 import type { PhotoOriginalV1 } from './catalog/types.ts';
 import type { PhotoLibraryOriginalRequestCurrentV1 } from './controller/photo-library-original-source-current-v1.ts';
+import { ownDataDescriptor } from '../common/foundation/data-property-descriptor.ts';
 
 export const DESKTOP_PHOTO_ORIGINAL_LIMITS_CURRENT_V1 = Object.freeze({ rangeBytes: 1024 * 1024,
 	maximumAcquisitions: 4, maximumStages: 4094, maximumEncodedBytes: 384 * 1024 * 1024 });
@@ -48,8 +49,8 @@ export function readDesktopPhotoOriginalRequestCurrentV1(value: unknown): Readon
 }
 export function readDesktopPhotoOriginalTicketIdCurrentV1(value: unknown) {
 	if (value === null || typeof value !== 'object') throw new TypeError('An issued native Original ticket is required.');
-	const descriptor = Object.getOwnPropertyDescriptor(value, 'id');
-	if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'string' || !/^[a-f0-9]{64}$/u.test(descriptor.value)) {
+	const descriptor = ownDataDescriptor(value, 'id');
+	if (!descriptor || typeof descriptor.value !== 'string' || !/^[a-f0-9]{64}$/u.test(descriptor.value)) {
 		throw new TypeError('An inert issued native Original ticket ID is required.');
 	}
 	return descriptor.value;
