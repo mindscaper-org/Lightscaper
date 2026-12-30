@@ -18,8 +18,8 @@ const descriptor = (storageKey = 'original-retry') => readLightscaperNativeOrigi
 	contentSha256: createHash('sha256').update(BYTES).digest('hex'), width: 1, height: 1, hasAlpha: false,
 	byteLength: BYTES.length, retention: 'managed' });
 async function* source(): AsyncGenerator<Uint8Array> { yield new Uint8Array(BYTES); }
-async function privateRoot(): Promise<string> { return realpath(await mkdtemp(join(tmpdir(), 'lightscaper publication ü '))); }
-async function retire(root: string, owners: readonly LightscaperNativeOriginalStoreCurrentV1[], database?: DatabaseSync): Promise<void> {
+async function privateRoot() { return realpath(await mkdtemp(join(tmpdir(), 'lightscaper publication ü '))); }
+async function retire(root: string, owners: readonly LightscaperNativeOriginalStoreCurrentV1[], database?: DatabaseSync) {
 	const results = await Promise.allSettled(owners.map(owner => owner.close()));
 	const failures = results.flatMap(result => result.status === 'rejected' ? [result.reason as unknown] : []);
 	try { database?.close(); } catch (error) { failures.push(error); }

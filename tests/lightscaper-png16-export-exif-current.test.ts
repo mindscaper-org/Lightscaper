@@ -23,7 +23,7 @@ function crc(bytes: Uint8Array): number {
 	for (const byte of bytes) { value ^= byte; for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ ((value & 1) ? 0xedb88320 : 0); }
 	return (value ^ 0xffffffff) >>> 0;
 }
-function chunk(kind: string, payload: Uint8Array): Uint8Array<ArrayBuffer> {
+function chunk(kind: string, payload: Uint8Array) {
 	const bytes = new Uint8Array(payload.length + 12), view = new DataView(bytes.buffer);
 	view.setUint32(0, payload.length); bytes.set(Buffer.from(kind), 4); bytes.set(payload, 8);
 	view.setUint32(bytes.length - 4, crc(bytes.subarray(4, bytes.length - 4))); return bytes;
@@ -38,7 +38,7 @@ function chunks(bytes: Uint8Array) {
 	}
 	return result;
 }
-function geometry(tiff: Uint8Array): number[] {
+function geometry(tiff: Uint8Array) {
 	const view = new DataView(tiff.buffer, tiff.byteOffset, tiff.byteLength); assert.equal(view.getUint16(0, true), 0x4949);
 	let exif = 0;
 	for (let index = 0; index < view.getUint16(8, true); index++) {

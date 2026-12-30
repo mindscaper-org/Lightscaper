@@ -25,7 +25,7 @@ function contains(error: unknown, expected: unknown): boolean {
 function carries(...expected: unknown[]): (error: unknown) => boolean {
 	return error => { for (const value of expected) assert.equal(contains(error, value), true, 'The exact opaque failure must survive.'); return true; };
 }
-async function fixture(run: (value: Fixture) => Promise<void>): Promise<void> {
+async function fixture(run: (value: Fixture) => Promise<void>) {
 	const root = await mkdtemp(join(tmpdir(), 'lightscaper native file faults ü '));
 	const closes: (() => Promise<void>)[] = [];
 	let primary: unknown, failed = false;
@@ -44,7 +44,7 @@ async function fixture(run: (value: Fixture) => Promise<void>): Promise<void> {
 	await rm(root, { recursive: true, force: true });
 	if (failed) throw primary;
 }
-async function seed(paths: Paths): Promise<void> {
+async function seed(paths: Paths) {
 	const owner = new LightscaperNativeOriginalFilesCurrentV1(paths); await owner.put(BINDING, chunks()); await owner.retire();
 }
 
@@ -106,7 +106,7 @@ test('Lightscaper native Original refuses unlink and clean retirement after its 
 		}));
 		await assert.rejects(owner.put(BINDING, chunks()), carries(closeFailure)); assert.ok(attempts >= 1);
 		const stages = await readdir(paths.stagingRoot); assert.equal(stages.length, 1);
-		assert.deepEqual(await readFile(join(paths.stagingRoot, stages[0]!)), PAYLOAD);
+		assert.deepEqual(await readFile(join(paths.stagingRoot, stages[0])), PAYLOAD);
 		await assert.rejects(readFile(lightscaperNativePhotoOriginalBodyPathCurrentV1(paths, BINDING.contentSha256)), { code: 'ENOENT' });
 		await assert.rejects(owner.retire(), carries(closeFailure));
 		const before = opens; await assert.rejects(owner.put(BINDING, chunks())); await assert.rejects(owner.verify(BINDING)); assert.equal(opens, before);

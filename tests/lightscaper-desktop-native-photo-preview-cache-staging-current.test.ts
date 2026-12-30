@@ -28,7 +28,7 @@ void test('Lightscaper native preview sibling open cannot discard a genuinely ac
 		sibling = await f.open(); assert.equal(f.db.prepare('SELECT body_token FROM native_photo_preview_staging').get()?.body_token, token);
 	} finally { leave.resolve(); }
 	assert.equal((await work).outcome, 'stored'); f.onBlobRead(null);
-	assert.ok(await sibling!.createBinaryDerivativeCache(profile()).load(identity));
+	assert.ok(await sibling.createBinaryDerivativeCache(profile()).load(identity));
 }));
 
 void test('Lightscaper native preview stage INSERT ignore rolls back its unadvertised body', { timeout: 15000 }, async context => fixture(context, async f => {

@@ -8,7 +8,7 @@ import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture
 import { reactProps } from './helpers/react-test-dom.ts';
 
 type Owner = ReturnType<typeof usePhotoRasterExportEntry>;
-async function withEntry(run: (f: Awaited<ReturnType<typeof entryFixture>>) => Promise<void>): Promise<void> {
+async function withEntry(run: (f: Awaited<ReturnType<typeof entryFixture>>) => Promise<void>) {
 	const f = await entryFixture(), errors: unknown[] = [];
 	try { await run(f); } catch (error) { errors.push(error); }
 	try { await f.m.dispose(); } catch (error) { errors.push(error); }

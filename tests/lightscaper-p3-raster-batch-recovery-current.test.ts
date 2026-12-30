@@ -31,7 +31,7 @@ for (const metadataScope of ['strip', 'capture'] as const) {
 			const expected = targetRasterReference(native, TARGET), borrowed: Uint8Array[] = [], encoded: Uint8Array[] = [];
 			const output = { schemaVersion: 3, ...TARGET, sizing: { kind: 'percentage', percentage: 50 }, quality: 'bilinear', metadataScope, textWatermark: TEXT } as const;
 			const members = f.savedRows.map((row, index) => ({ photoId: row.photoId, versionId: row.versionId, expectedRevision: row.revision,
-				sourceFileName: f.metadataRows[index]!.metadata.fileName }));
+				sourceFileName: f.metadataRows[index].metadata.fileName }));
 			const rawPlan = { schemaVersion: 1, batchId: 'native-p3-recovery', format: 'png', filenameTemplate: '{index:2}-{name}',
 				members, output, sidecarEnabled: true, graphicWatermark: preparedGraphic.intent };
 			let recovering = false, glyphs = 0, graphics = 0;
@@ -82,31 +82,31 @@ for (const metadataScope of ['strip', 'capture'] as const) {
 			await Promise.race([entered.promise, work.then(() => assert.fail('The actual second image save did not enter its held destination.'))]);
 			assert.deepEqual(first.journal!.output, output); assert.deepEqual(first.journal!.members.map(member => member.state), ['committed', 'started']);
 			assert.equal(first.journal!.members[0]!.sidecar!.state, 'started'); assert.equal(f.deliveries.length, 1);
-			const firstAck = first.journal!.members[0]!.delivery, firstBytes = f.deliveries[0]!.bytes.slice(); assert.ok(firstAck);
+			const firstAck = first.journal!.members[0].delivery, firstBytes = f.deliveries[0].bytes.slice(); assert.ok(firstAck);
 			assert.equal(firstAck.size, firstBytes.length); inspectRasterPng(firstBytes, 64, 48, TARGET, metadataScope === 'capture', expected);
 			const closing = initial.cancelAndJoin(); assert.equal(await remainsPending(closing), true);
 			held.resolve(); await closing; const interrupted = await outcome; assert.ok('error' in interrupted);
 			assert.equal(f.deliveries.length, 1); assert.equal(encoded.length, 2); await first.closeAndJoin();
 			reopened = await prepare(true); assert.deepEqual(reopened.recovery.map(entry => entry.disposition), ['needs-review', 'needs-review']);
-			assert.deepEqual(reopened.journal!.output, output); assert.deepEqual(reopened.journal!.members[0]!.delivery, firstAck);
+			assert.deepEqual(reopened.journal!.output, output); assert.deepEqual(reopened.journal!.members[0].delivery, firstAck);
 			const graphic = await reselectPhotoRasterBatchGraphicV1(reopened.journal!.graphicWatermark, new File([graphicBytes], 'Reselected under another name.png'));
 			recovering = true; retry = new PhotoRasterExportBatchQueueCurrentV1(runtime(reopened, graphic, true));
 			const resumed = await retry.startRecovery(reopened.journal, ['native-p3-recovery:1', 'native-p3-recovery:2']);
 			assert.deepEqual(resumed.members.map(member => [member.index, member.state]), [[1, 'completed'], [2, 'completed']]);
 			assert.deepEqual(f.deliveries.map(delivery => delivery.mimeType), ['image/png', 'application/json', 'image/png', 'application/json']);
-			assert.deepEqual(f.deliveries[0]!.bytes, firstBytes); assert.equal(encoded.length, 3); assert.equal(graphics, 3); assert.equal(glyphs, 3);
+			assert.deepEqual(f.deliveries[0].bytes, firstBytes); assert.equal(encoded.length, 3); assert.equal(graphics, 3); assert.equal(glyphs, 3);
 			assert.equal(f.events.filter(event => event === 'derived').length, 3); assert.equal(f.events.includes('canonical'), false);
 			assert.equal(f.events.filter(event => event === 'picker').length, 3);
 			assert.ok(expected.some((value, index) => index % 4 !== 3 && value % 257 !== 0));
-			const second = f.deliveries[2]!; inspectRasterPng(second.bytes, 64, 48, TARGET, metadataScope === 'capture', expected);
-			assert.equal(f.deliveries.filter(delivery => delivery.name === f.deliveries[0]!.name).length, 1);
+			const second = f.deliveries[2]; inspectRasterPng(second.bytes, 64, 48, TARGET, metadataScope === 'capture', expected);
+			assert.equal(f.deliveries.filter(delivery => delivery.name === f.deliveries[0].name).length, 1);
 			for (const [index, row] of f.savedRows.entries()) {
-				const delivery = f.deliveries[index * 2 + 1]!;
+				const delivery = f.deliveries[index * 2 + 1];
 				const savedSidecar = await f.readSidecar({ catalogId: row.catalogId, photoId: row.photoId, versionId: row.versionId, expectedRevision: row.revision }, { signal: new AbortController().signal });
-				assert.equal(new TextDecoder().decode(delivery.bytes), savedSidecar); assert.equal(delivery.name, f.deliveries[index * 2]!.name + '.lightscaper.json');
+				assert.equal(new TextDecoder().decode(delivery.bytes), savedSidecar); assert.equal(delivery.name, f.deliveries[index * 2].name + '.lightscaper.json');
 			}
 			assert.deepEqual(reopened.journal!.members.map(member => [member.state, member.sidecar!.state]), [['committed', 'committed'], ['committed', 'committed']]);
-			assert.deepEqual(reopened.journal!.members[0]!.delivery, firstAck); assert.equal(reopened.journal!.members[1]!.delivery!.size, second.bytes.length);
+			assert.deepEqual(reopened.journal!.members[0].delivery, firstAck); assert.equal(reopened.journal!.members[1].delivery!.size, second.bytes.length);
 			assert.ok(borrowed.every(bytes => bytes.every(value => value === 0))); assert.ok(encoded.every(bytes => bytes.every(value => value === 0)));
 			assert.deepEqual(await f.inspect(), seedBefore); await f.assertCustody();
 		} catch (error) { primaryFailed = true; primary = error; }

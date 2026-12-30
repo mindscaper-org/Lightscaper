@@ -96,8 +96,8 @@ test('each batch member uses the existing resize, sharpen and graphic compositor
 test('member cancellation joins a held graphic borrower and forbids its later native delivery', async () => {
 	const f = await fixture(); f.hold(); const owner = new PhotoRasterExportBatchQueue(f.withRuntime), work = owner.start(f.plan);
 	await f.entered.promise; const closing = owner.cancelAndJoin(); assert.equal(await remainsPending(closing), true);
-	assert.equal(f.graphics[0]![0], 255); assert.equal(f.events.some(event => event.startsWith('save:')), false);
-	f.held.resolve(); await closing; assert.equal((await work).members[0]!.state, 'cancelled'); assert.ok(f.graphics[0]!.every(value => value === 0));
+	assert.equal(f.graphics[0][0], 255); assert.equal(f.events.some(event => event.startsWith('save:')), false);
+	f.held.resolve(); await closing; assert.equal((await work).members[0].state, 'cancelled'); assert.ok(f.graphics[0].every(value => value === 0));
 	assert.equal(f.events.some(event => event.startsWith('save:')), false);
 });
 

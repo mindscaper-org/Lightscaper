@@ -7,7 +7,7 @@ import type { ImageHdrMergeAuthoringPortCurrentV1, ImageHdrMergeAuthoringOptions
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 const DIAGNOSTICS = Object.freeze({ motionPixels: 0, inconsistentPixels: 0, referenceClippedPixels: 1, unresolvedPixels: 0, fallbackChannels: 0 });
-const SELECTION = Object.freeze({ schemaVersion: 1 as const, sources: Object.freeze([
+const SELECTION = Object.freeze({ schemaVersion: 1, sources: Object.freeze([
 	Object.freeze({ key: 'photo-a@3', label: 'Bracket A.dng', width: 2, height: 1, exposureSeconds: .01, aperture: 4, iso: 100 }),
 	Object.freeze({ key: 'photo-b@7', label: 'Bracket B.dng', width: 2, height: 1, exposureSeconds: .04, aperture: 4, iso: 100 }),
 ]), suggestedExposureMultipliers: Object.freeze([1, 4]) });
@@ -26,9 +26,9 @@ function model() {
 			assert.equal(this, port); calls.push({ kind: 'preview', options, signal: runtime?.signal });
 			const pixels = new Uint8Array([255, 128, 0, 255, 16, 32, 64, 255]); active = true;
 			try {
-				const result = await consume(Object.freeze({ frame: Object.freeze({ descriptor: Object.freeze({ schemaVersion: 1 as const, width: 2, height: 1,
-					sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const }), pixels }),
-					descriptor: Object.freeze({ schemaVersion: 1 as const, width: 2, height: 1, sampleFormat: 'float32' as const, primaries: 'srgb' as const, transfer: 'linear' as const }), diagnostics: DIAGNOSTICS }));
+				const result = await consume(Object.freeze({ frame: Object.freeze({ descriptor: Object.freeze({ schemaVersion: 1, width: 2, height: 1,
+					sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }), pixels }),
+					descriptor: Object.freeze({ schemaVersion: 1, width: 2, height: 1, sampleFormat: 'float32', primaries: 'srgb', transfer: 'linear' }), diagnostics: DIAGNOSTICS }));
 				await hooks.afterPreview(); return result;
 			} finally { active = false; pixels.fill(0); }
 		},

@@ -16,7 +16,7 @@ export async function nativeSessionClientFixtureCurrentV1(context: TestContext,
 	run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>): Promise<void> {
 	await nativeSessionRuntimeFixtureCurrentV1(context, async native => {
 	 const fixture = createFixture(native); let failed = false, primary: unknown;
-	 const cancel = (): void => { native.release(); void fixture.close().catch(() => undefined); };
+	 const cancel = () => { native.release(); void fixture.close().catch(() => undefined); };
 	 context.signal.addEventListener('abort', cancel, { once: true }); if (context.signal.aborted) cancel();
 	 try { await run(fixture); } catch (error) { failed = true; primary = error; }
 	 try { await fixture.close(); } catch (cleanup) { throw new AggregateError([...(failed ? [primary] : []), cleanup], 'Native protocol fixture did not retire.', { cause: cleanup }); }
@@ -44,20 +44,20 @@ function createFixture(native: Parameters<Parameters<typeof nativeSessionRuntime
 	});
 	let client = install();
 	const service: Service = Object.freeze<Service>({ async open(options, localOwner) { current = await client.open(options, localOwner); return current; } });
-	const track = <Value>(work: Promise<Value>): Promise<Value> => { pending.add(work); void work.then(() => pending.delete(work), () => pending.delete(work)); return work; };
+	const track = <Value>(work: Promise<Value>) => { pending.add(work); void work.then(() => pending.delete(work), () => pending.delete(work)); return work; };
 	return { directory: native.directory, selected: native.selected, photos: native.photos, resource: native.resource, raw: native.raw, hdr: native.hdr,
 		storage: native.storage, gate: native.gate, reached: native.reached, track, corruptLegacy: native.corruptLegacy, release: native.release, service, sent, controls, hooks,
 		get scopes() { return native.scopes; },
 	 get components() { assert.ok(current); return current.components; },
-		exclusive: <Result>(catalogId: string, operation: (signal?: AbortSignal) => Promise<Result>, signal?: AbortSignal): Promise<Result> => { assert.ok(current); return current.exclusive(catalogId, operation, signal); },
+		exclusive: <Result>(catalogId: string, operation: (signal?: AbortSignal) => Promise<Result>, signal?: AbortSignal) => { assert.ok(current); return current.exclusive(catalogId, operation, signal); },
 	 open(signal?: AbortSignal): Promise<Session> {
 	  assert.equal(closed, false); return track(createDesktopPhotoLibrarySessionCurrentV1({ name: 'Native complete Session', service,
 	   ...(signal ? { signal } : {}), originalSourceOptions: { storage: native.storage.storage } }).then(session => { sessions.add(session); return session; }));
 	 },
-	 async reopen(): Promise<void> {
+	 async reopen() {
 	  await Promise.all([...sessions].map(session => session.close())); await main.closeAll(); await native.reopen(); main = new Main(native.scopes); client = install();
 	 },
-	 close(): Promise<void> {
+	 close() {
 	  if (closing) return closing; closed = true;
 	  closing = Promise.resolve().then(async () => { native.release(); await Promise.allSettled([...pending]); const errors: unknown[] = [];
 	   for (const session of sessions) { try { await session.close(); } catch (error) { errors.push(error); } }

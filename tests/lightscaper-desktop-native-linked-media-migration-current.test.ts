@@ -79,12 +79,12 @@ void test('Lightscaper LSCP4 copies a genuine large opaque metadata BLOB only in
 			}
 		};
 		db.prepare = function (...args: Parameters<typeof prepare>) {
-			const statement = Reflect.apply(prepare, db, args) as ReturnType<typeof prepare>, get = statement.get, all = statement.all, iterate = statement.iterate;
+			const statement = Reflect.apply(prepare, db, args), get = statement.get, all = statement.all, iterate = statement.iterate;
 			statement.get = function (...values: unknown[]) { const value = Reflect.apply(get, statement, values) as ReturnType<typeof get>; observe(value); return value; };
 			statement.all = function (...values: unknown[]) { const value = Reflect.apply(all, statement, values) as ReturnType<typeof all>; value.forEach(observe); return value; };
 			statement.iterate = function (...values: unknown[]) {
 				const iterator = Reflect.apply(iterate, statement, values) as ReturnType<typeof iterate>, next = iterator.next;
-				iterator.next = function () { const value = Reflect.apply(next, iterator, []) as ReturnType<typeof next>; if (!value.done) observe(value.value); return value; };
+				iterator.next = function () { const value = Reflect.apply(next, iterator, []); if (!value.done) observe(value.value); return value; };
 				return iterator;
 			};
 			return statement;
@@ -97,7 +97,7 @@ void test('Lightscaper LSCP4 copies a genuine large opaque metadata BLOB only in
 void test('Lightscaper LSCP4 keeps actual FK enforcement and one BEGIN IMMEDIATE through all migration DDL and copies', options, async context => {
 	await fixture(context, db => {
 		seed(db, 3); const execute = db.exec, events: string[] = []; let foreignKeysOff = 0;
-		db.exec = function (sql: string): void {
+		db.exec = function (sql) {
 			execute.call(db, sql);
 			if (/^(?:BEGIN|COMMIT|ROLLBACK)/iu.test(sql.trim())) events.push(sql.trim().toUpperCase());
 			if (db.prepare('PRAGMA foreign_keys').get()?.foreign_keys !== 1) foreignKeysOff++;

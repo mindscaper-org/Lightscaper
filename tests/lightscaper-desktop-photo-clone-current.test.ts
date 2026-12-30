@@ -6,9 +6,9 @@ import test from 'node:test';
 import { captureDesktopPhotoCloneCurrentV1 as capture, readDesktopPhotoCloneCurrentV1 as read, retireDesktopPhotoCloneCurrentV1 as retire } from '../src/lightscaper/desktop-photo-clone-current-v1.ts';
 import { captureLightscaperNativePhotoSettingCurrentV1 as encodeNative, decodeLightscaperNativePhotoSettingCurrentV1 as decodeNative } from '../desktop/lightscaper-native-photo-settings-codec-current-v1.ts';
 
-const options = { timeout: 15_000 }, sha = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
-const object = (value: unknown): Record<string, unknown> => { assert.ok(value && typeof value === 'object'); return value as Record<string, unknown>; };
-const exchange = async (value: unknown): Promise<unknown> => {
+const options = { timeout: 15_000 }, sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+const object = (value: unknown) => { assert.ok(value && typeof value === 'object'); return value as Record<string, unknown>; };
+const exchange = async (value: unknown) => {
 	const wire = await capture(value);
 	try { return await read(structuredClone(wire)); } finally { retire(wire); }
 };

@@ -29,7 +29,7 @@ test('native luminance masks distinguish samples below one display byte', async 
 	const develop = recipe({ id: 'range', kind: 'luminance-range', lower: .18005, upper: .1802, falloff: 0 });
 	const result = await withImageDevelopLinearCurrentV1({ frame: source, develop }, output => [...output.pixels], PHOTO_DEVELOP_LINEAR_LIMITS_V1);
 	assert.deepEqual(result, [source.pixels[0], source.pixels[1], source.pixels[2], 1,
-		Math.fround(source.pixels[4]! * 2), Math.fround(source.pixels[5]! * 2), Math.fround(source.pixels[6]! * 2), 1]);
+		Math.fround(source.pixels[4] * 2), Math.fround(source.pixels[5] * 2), Math.fround(source.pixels[6] * 2), 1]);
 });
 
 test('native color range uses continuous linear distance and ignores hidden RGB', async () => {

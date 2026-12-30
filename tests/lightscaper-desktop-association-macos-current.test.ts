@@ -67,7 +67,7 @@ void test('target-native Mac helper joins exact refusal cases before any registr
 		const metadata = join(bundle, 'Contents/Info.plist');
 		await writeFile(metadata, info(), { mode: 0o644 });
 		let ordinal = 0;
-		async function refused(request: Readonly<Record<string, unknown>>, expected: RegExp): Promise<void> {
+		async function refused(request: Readonly<Record<string, unknown>>, expected: RegExp) {
 			const input = join(root, `request-${++ordinal}.json`), output = join(root, `result-${ordinal}.json`);
 			await writeFile(input, JSON.stringify(request), { mode: 0o600, flag: 'wx' });
 			const child = await joined(helper, ['--request', input, '--result', output], 10_000);
@@ -106,6 +106,6 @@ void test('target-native Mac helper joins exact refusal cases before any registr
 	}
 });
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Record<string, unknown>;
 }

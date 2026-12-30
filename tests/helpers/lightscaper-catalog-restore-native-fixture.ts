@@ -56,14 +56,14 @@ export async function qualifyNativeCatalogRestoreV1(mode: string) {
 		const database = await request(indexedDB.open(name)); connections.add(database); return database;
 	}
 	async function value(database: IDBDatabase, store: string, key: string): Promise<unknown> {
-		return catalogTransaction(database, [store], 'readonly', stores => request(stores[store]!.get(key)));
+		return catalogTransaction(database, [store], 'readonly', stores => request(stores[store].get(key)));
 	}
 	async function fingerprint(database: IDBDatabase) {
 		const hash = sha256.create();
 		for (const store of PHOTO_CATALOG_STORES) {
 			hash.update(encoder.encode(store)); let after: IDBValidKey | undefined;
 			for (;;) {
-				const page = await catalogTransaction(database, [store], 'readonly', stores => readCursorPage(stores[store]!, {
+				const page = await catalogTransaction(database, [store], 'readonly', stores => readCursorPage(stores[store], {
 					query: after === undefined ? undefined : IDBKeyRange.lowerBound(after, true), limit: 64,
 					project: (record: unknown, key) => ({ key, record }),
 				}));
@@ -128,19 +128,19 @@ export async function qualifyNativeCatalogRestoreV1(mode: string) {
 			await stage.writeSavedCollection(definition()); const database = await connection(stage.databaseName), key = `catalog|${photo(65).id}`;
 			await catalogTransaction(database, PHOTO_CATALOG_STORES, 'readwrite', async stores => {
 				if (kind === 'projection') {
-					const summary = await request(stores.summaries!.get(key)) as Record<string, unknown>;
-					await request(stores.summaries!.put({ ...summary, fileName: 'Valid but counterfeit.png' }));
+					const summary = await request(stores.summaries.get(key)) as Record<string, unknown>;
+					await request(stores.summaries.put({ ...summary, fileName: 'Valid but counterfeit.png' }));
 				} else if (kind === 'coherent-photo') {
 					const source = photo(65), records = photoCatalogRestorePhotoRecordsV1(root(), { ...source,
 						metadata: { ...source.metadata, title: 'Valid same-revision replacement' } });
-					await request(stores.photos!.put(records.photo)); await request(stores.summaries!.put(records.summary));
-					await request(stores.photoQueryRows!.put(records.queryV1)); await request(stores.photoQueryRowsV2!.put(records.queryV2));
+					await request(stores.photos.put(records.photo)); await request(stores.summaries.put(records.summary));
+					await request(stores.photoQueryRows.put(records.queryV1)); await request(stores.photoQueryRowsV2.put(records.queryV2));
 				} else if (kind === 'saved-query') {
-					const source = definition(); await request(stores.photoSmartCollections!.put(photoSmartCollectionRecordV1({ ...source,
+					const source = definition(); await request(stores.photoSmartCollections.put(photoSmartCollectionRecordV1({ ...source,
 						query: { ...source.query, text: 'Valid same-revision replacement' } })));
 				} else {
 					const document = normalizePhotoDocumentV1({ ...photo(), catalogId: 'foreign' });
-					await request(stores.photos!.put({ key: `foreign|${document.id}`, document }));
+					await request(stores.photos.put({ key: `foreign|${document.id}`, document }));
 				}
 			});
 			const before = await fingerprint(database); if (await refused(() => stage.finish())) refusals.push(kind);

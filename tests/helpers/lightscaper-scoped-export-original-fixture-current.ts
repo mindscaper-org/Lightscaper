@@ -19,9 +19,9 @@ export { ticketShaCurrentV1 as exportOriginalShaCurrentV1 } from './lightscaper-
  * Native FS, SQLite, stored Photo, Original custody and ticket retirement stay
  * actual; source-only behavior has no bare-loader or positive verifier stub. */
 export async function scopedExportOriginalFixtureCurrentV1(context: TestContext,
-	run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>): Promise<void> {
+	run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>) {
 	await nativeOriginalTicketFixtureCurrentV1(async native => {
-		const f = createFixture(native), abort = (): void => { void f.close().catch(() => undefined); };
+		const f = createFixture(native), abort = () => { void f.close().catch(() => undefined); };
 		context.signal.addEventListener('abort', abort, { once: true }); if (context.signal.aborted) abort();
 		let failed = false, primary: unknown;
 		try { await run(f); } catch (error) { failed = true; primary = error; }
@@ -95,23 +95,23 @@ function createFixture(native: Native) {
 		openJournal: () => createPhotoLibrarySessionExportJournalPortV1('current3', host).open(),
 		image<Result>(consume: (view: Readonly<PhotoLibraryImageHandoffViewV2>) => Result | Promise<Result>, signal?: AbortSignal) {
 			return lifetime.operation(admitted => withPhotoLibraryImageHandoffForProfileV1('current3', ports, photo.catalogId, request,
-				view => { assert.equal(view.schemaVersion, 2); return consume(view as Readonly<PhotoLibraryImageHandoffViewV2>); }, admitted), signal);
+				view => { assert.equal(view.schemaVersion, 2); return consume(view); }, admitted), signal);
 		},
 		async provePinned() {
 			await native.media.catalogOriginals.release(photo.catalogId, [photo.id]);
 			try { await assert.rejects(native.media.deleteAsset(photo.original.storageKey), /reader|retained|active|pin/iu); }
 			finally { await native.media.catalogOriginals.retain(photo.catalogId, [{ photoId: photo.id, sourceId: photo.original.id,
-				assetId: photo.original.storageKey, sha256: photo.original.contentSha256!, size: photo.original.byteLength }]); }
+				assetId: photo.original.storageKey, sha256: photo.original.contentSha256, size: photo.original.byteLength }]); }
 		},
 		close: () => lifetime.close(async () => undefined),
 	};
 }
 
-export async function exportReachedCurrentV1(barrier: Promise<void>, work: Promise<unknown>): Promise<void> {
+export async function exportReachedCurrentV1(barrier: Promise<void>, work: Promise<unknown>) {
 	checkTicketTestSignalCurrentV1();
 	await Promise.race([barrier, work.then(() => { throw new Error('Export ended before its required ownership barrier.'); })]);
 	checkTicketTestSignalCurrentV1();
 }
-export async function exportExactFailureCurrentV1(work: Promise<unknown>, expected: unknown): Promise<void> {
+export async function exportExactFailureCurrentV1(work: Promise<unknown>, expected: unknown) {
 	let refused = false; await work.then(() => undefined, (error: unknown) => { refused = true; assert.equal(error, expected); }); assert.equal(refused, true);
 }

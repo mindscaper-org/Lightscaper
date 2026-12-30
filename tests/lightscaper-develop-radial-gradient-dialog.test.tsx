@@ -69,9 +69,9 @@ for (const locale of ['en', 'de']) test(`${locale}: radial fields are accessible
 		}
 		assert.equal(f.button(f.text.apply).tagName, 'BUTTON'); assert.equal(f.button(f.text.apply).type, 'button');
 		for (const field of f.binds()) await f.change(field.getAttribute('aria-label')!, true);
-		await f.change(f.enabled()[0]!.getAttribute('aria-label')!, false); await f.change(f.enabled()[1]!.getAttribute('aria-label')!, true);
+		await f.change(f.enabled()[0].getAttribute('aria-label')!, false); await f.change(f.enabled()[1].getAttribute('aria-label')!, true);
 		await f.change(f.text.innerFraction, '0.5'); await f.click(f.text.apply);
-		assert.equal(f.applied.length, 1); const { value, overlay } = f.applied[0]!, mask = value.masks[0]!;
+		assert.equal(f.applied.length, 1); const { value, overlay } = f.applied[0], mask = value.masks[0];
 		assert.equal(overlay, null); assert.deepEqual(value.maskBindings, [{ effectId: 'detail', maskId: mask.id }, { effectId: 'warm', maskId: mask.id }]);
 		assert.deepEqual([...evaluateVideoMaskMatteRgbaV13(mask, 5, 1)], [102, 255, 255, 255, 102]);
 		assert.deepEqual(value.effects.map(effect => [effect.id, effect.enabled]), [['warm', false], ['detail', true], ['geometry', true]]);
@@ -88,25 +88,25 @@ test('retained radial matte editing preserves kind, graph/node identity and unre
 		await f.change(f.text.gradient, 'mask');
 		assert.equal(f.control(f.text.radiusY).value, '0.25'); assert.equal(f.control(f.text.innerFraction).value, '0.25');
 		await f.change(f.text.radiusX, '0.4'); await f.change(f.text.innerFraction, '0'); await f.click(f.text.apply);
-		assert.equal(f.applied.length, 1); const edited = f.applied[0]!.value, mask = edited.masks.find(value => value.id === 'mask')!;
+		assert.equal(f.applied.length, 1); const edited = f.applied[0].value, mask = edited.masks.find(value => value.id === 'mask')!;
 		assert.equal(mask.kind, 'matte'); assert.equal(mask.outputNodeId, 'radial');
 		assert.deepEqual([...evaluateVideoMaskMatteRgbaV13(mask, 5, 1)], [0, 128, 255, 128, 0]);
 		for (const id of ['linear', 'rectangle']) assert.deepEqual(edited.masks.find(value => value.id === id), initial.masks.find(value => value.id === id));
 		assert.equal(JSON.stringify(initial), wire);
 		await f.click(f.text.remove); assert.equal(f.applied.length, 2);
-		assert.deepEqual(f.applied[1]!.value.masks.map(value => value.id), ['linear', 'rectangle']);
-		assert.deepEqual(f.applied[1]!.value.maskBindings, [{ effectId: 'detail', maskId: 'linear' }]);
+		assert.deepEqual(f.applied[1].value.masks.map(value => value.id), ['linear', 'rectangle']);
+		assert.deepEqual(f.applied[1].value.maskBindings, [{ effectId: 'detail', maskId: 'linear' }]);
 	} finally { await f.dispose(); }
 });
 
 test('radial overlay starts off and requires an explicit bound effect even for a single selection', async () => {
 	const f = await fixture();
 	try {
-		await f.change(f.binds()[0]!.getAttribute('aria-label')!, true); await f.change(f.text.showOverlay, true);
+		await f.change(f.binds()[0].getAttribute('aria-label')!, true); await f.change(f.text.showOverlay, true);
 		assert.equal(f.control(f.text.overlayEffect).value, ''); await f.click(f.text.apply);
 		assert.equal(f.applied.length, 0); assert.equal(f.dom.one('[role="alert"]').textContent, f.text.invalid);
 		await f.change(f.text.overlayEffect, 'warm'); await f.click(f.text.apply);
-		assert.deepEqual(f.applied[0]!.overlay, { maskId: f.applied[0]!.value.masks[0]!.id, effectId: 'warm' });
+		assert.deepEqual(f.applied[0].overlay, { maskId: f.applied[0].value.masks[0].id, effectId: 'warm' });
 	} finally { await f.dispose(); }
 });
 
@@ -114,7 +114,7 @@ test('unbound, nonfinite/out-of-bounds center, nonpositive radii and invalid fal
 	const f = await fixture();
 	try {
 		await f.click(f.text.apply); assert.equal(f.applied.length, 0);
-		await f.change(f.binds()[0]!.getAttribute('aria-label')!, true);
+		await f.change(f.binds()[0].getAttribute('aria-label')!, true);
 		for (const [label, bad, good] of [[f.text.centerX, '1000001', '0.5'], [f.text.centerY, 'Infinity', '0.5'], [f.text.radiusX, '0', '0.5'],
 			[f.text.radiusY, '-1', '0.5'], [f.text.radiusX, 'NaN', '0.5'], [f.text.innerFraction, '1', '0'], [f.text.innerFraction, '-0.1', '0'], [f.text.innerFraction, '', '0']] as const) {
 			await f.change(label, bad); await f.click(f.text.apply); assert.equal(f.applied.length, 0);
@@ -128,7 +128,7 @@ test('radial callbacks captured before replacement, disability, retirement or un
 	const f = await fixture();
 	let staleApply: ((...args: unknown[]) => unknown) | undefined, staleClose: ((...args: unknown[]) => unknown) | undefined;
 	try {
-		await f.change(f.binds()[0]!.getAttribute('aria-label')!, true);
+		await f.change(f.binds()[0].getAttribute('aria-label')!, true);
 		staleApply = reactProps(f.button(f.text.apply)).onClick; staleClose = reactProps(f.button(f.text.close)).onClick;
 		await f.replace(recipe()); await act(async () => { staleApply?.({}); staleClose?.({}); });
 		assert.equal(f.applied.length, 0); assert.equal(f.closed(), 0);

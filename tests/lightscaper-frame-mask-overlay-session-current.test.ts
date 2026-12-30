@@ -35,7 +35,7 @@ function fixture(options: Readonly<{ cube?: boolean; processVersion?: 1 | 2 }> =
 	const hooks = { beforeLoad: async (_key: string): Promise<void> => undefined }, native = f.store.loadMediaAsset;
 	const store = { async loadMediaAsset(key: string) {
 		assert.equal(this, store); calls.push(key); await hooks.beforeLoad(key);
-		const body = bodies.get(key); return body ?? Reflect.apply(native, f.store, [key]) as ReturnType<typeof native>;
+		const body = bodies.get(key); return body ?? Reflect.apply(native, f.store, [key]);
 	} };
 	const controller = { project: f.project(), getSnapshot: () => selected,
 		actions: { edit: { commit(command: FramescaperImageSourceSetCommandTimelineImage) {
@@ -69,7 +69,7 @@ test('accepted draft captures mutable recipe and exact selection synchronously b
 		const before = structuredClone(f.controller.project), mutable = structuredClone(range(session.develop));
 		const request: { develop: ImageDevelopStateCurrentV1; maskOverlay: { maskId: string; effectId: string } } = { develop: mutable, maskOverlay: { ...SELECTION } };
 		const work = observed(draft(session)(request, snapshot));
-		Object.assign(mutable.masks[0]!.nodes[0]!, { lower: 0, upper: .1 });
+		Object.assign(mutable.masks[0].nodes[0], { lower: 0, upper: .1 });
 		request.maskOverlay.maskId = 'changed-nested-mask'; request.maskOverlay.effectId = 'changed-nested-effect';
 		request.develop = normalizeImageDevelopStateCurrentV1({ ...session.develop, effects: [], masks: [], maskBindings: [] });
 		request.maskOverlay = { maskId: 'replaced-mask', effectId: 'replaced-effect' };
@@ -101,7 +101,7 @@ test('every dirty draft authenticates retained disabled LUT and unused brush bod
 		await assert.rejects(draft(session)({ develop: session.develop }, () => assert.fail('Corrupt disabled LUT cannot reach a borrower.')), /LUT/iu);
 		assert.deepEqual(f.calls, [LUT.storageKey]); assert.equal(f.commands.length, 0);
 		f.bodies.set(LUT.storageKey, new Blob([LUT_BODY])); f.calls.splice(0);
-		const unused = await f.brush([17, 31]), bytes = unused.bytes.slice(); bytes[16] = bytes[16]! ^ 1;
+		const unused = await f.brush([17, 31]), bytes = unused.bytes.slice(); bytes[16] = bytes[16] ^ 1;
 		f.bodies.set(unused.reference.storageKey, new Blob([bytes]));
 		const develop = normalizeImageDevelopStateCurrentV1({ ...session.develop, masks: [{ schemaVersion: 2, id: 'unused', name: 'Unused native brush', kind: 'matte',
 			inputs: [{ name: 'paint', sourceRef: unused.reference.storageKey, kind: 'alpha' }], nodes: [{ id: 'paint', kind: 'alpha', inputName: 'paint' }], outputNodeId: 'paint' }] });

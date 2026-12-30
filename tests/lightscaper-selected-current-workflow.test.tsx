@@ -76,7 +76,7 @@ test('Current slot captures the selected real source and caches the actual repai
 		const runtime = await loadPhotoLibraryDevelopProxyCurrentV1(current);
 		assert.equal(await acquirePhotoLibraryWorkflowSlotCurrentV1(current), owner); assert.equal(await loadPhotoLibraryDevelopProxyCurrentV1(current), runtime);
 		assert.equal(opens, 1); assert.equal(renderers, 1);
-		const recipe = replaceImageDevelopRepairSpotsV1(f.photo.versions[0]!.develop, { schemaVersion: 1, spots: [{ id: 'clone', mode: 'clone', enabled: true,
+		const recipe = replaceImageDevelopRepairSpotsV1(f.photo.versions[0].develop, { schemaVersion: 1, spots: [{ id: 'clone', mode: 'clone', enabled: true,
 			target: { x: 0.75, y: 0.5 }, source: { x: 0.25, y: 0.5 }, radius: 0.5, feather: 0, opacity: 1 }] });
 		await runtime.withFullResolution({ frame: { descriptor: { schemaVersion: 1, width: 2, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' },
 			pixels: Uint8Array.of(64, 64, 64, 255, 255, 255, 255, 255) }, develop: recipe, signal: new AbortController().signal }, view => {

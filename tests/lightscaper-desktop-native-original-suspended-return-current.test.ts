@@ -10,7 +10,7 @@ import { LightscaperNativeOriginalStoreCurrentV1 } from '../desktop/lightscaper-
 import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 } from '../desktop/lightscaper-native-original-index-current-v1.ts';
 import { readLightscaperNativeOriginalCurrentV1 } from '../desktop/lightscaper-native-original-contract-current-v1.ts';
 
-async function caught(operation: Promise<unknown>): Promise<unknown> {
+async function caught(operation: Promise<unknown>) {
 	try { await operation; return undefined; } catch (error) { return error; }
 }
 function leaves(error: unknown): unknown[] {

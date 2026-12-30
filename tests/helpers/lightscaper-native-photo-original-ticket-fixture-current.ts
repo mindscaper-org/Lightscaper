@@ -17,10 +17,10 @@ interface TestOwnership { readonly signal: AbortSignal; readonly releases: Set<(
 const testOwnership = new AsyncLocalStorage<TestOwnership>();
 /** Node's deadline signal owns real gate release and native close, rather than
 	* merely reporting a timeout while a fixture still waits for its own barrier. */
-export function nativeTicketTestCurrentV1(name: string, options: TestOptions, run: (context: TestContext) => void | Promise<void>): Promise<void> {
+export function nativeTicketTestCurrentV1(name: string, options: TestOptions, run: (context: TestContext) => void | Promise<void>) {
 	return nativeTest(name, options, async context => {
 		const ownership: TestOwnership = { signal: context.signal, releases: new Set(), servers: new Set() };
-		const release = (): void => {
+		const release = () => {
 			for (const retire of ownership.releases) retire();
 			for (const server of ownership.servers) void server.close().catch(() => undefined);
 		};
@@ -34,36 +34,36 @@ export function nativeTicketTestCurrentV1(name: string, options: TestOptions, ru
 }
 export function deferred<Value extends void = void>() {
 	const value = nativeDeferred<Value>(), ownership = testOwnership.getStore();
-	const release = (): void => { value.resolve(undefined as Value); };
+	const release = () => { value.resolve(undefined as Value); };
 	ownership?.releases.add(release);
 	void value.promise.then(() => { ownership?.releases.delete(release); }, () => { ownership?.releases.delete(release); });
 	if (ownership?.signal.aborted) release(); return value;
 }
 export async function holdTicketFileReadCurrentV1<Result>(directory: string,
-	run: (gate: Readonly<{ entered: Promise<void>; release(): void }>) => Promise<Result>): Promise<Result> {
+	run: (gate: Readonly<{ entered: Promise<void>; release(): void }>) => Promise<Result>) {
 	return await holdNativeRead(directory, async gate => {
 		const ownership = testOwnership.getStore(), entered = nativeDeferred<void>();
 		void gate.entered.then(entered.resolve, entered.reject);
 		// This is a control barrier, not a substitute completion for native IO.
 		// Deadline cancellation wakes a test whose read never reached the gate;
 		// its existing finally must still join that actual read and native close.
-		const release = (): void => { gate.release(); entered.resolve(); };
+		const release = () => { gate.release(); entered.resolve(); };
 		ownership?.releases.add(release); if (ownership?.signal.aborted) release();
 		try { return await run({ entered: entered.promise, release }); } finally { ownership?.releases.delete(release); }
 	});
 }
-export function checkTicketTestSignalCurrentV1(): void { testOwnership.getStore()?.signal.throwIfAborted(); }
+export function checkTicketTestSignalCurrentV1() { testOwnership.getStore()?.signal.throwIfAborted(); }
 export interface TicketFixtureCurrentV1 extends ReaderFixtureCurrentV1 {
 	readonly server: Tickets; readonly alerts: unknown[];
 	makeServer(originals?: Originals): Tickets;
 }
 export async function nativeOriginalTicketFixtureCurrentV1(run: (fixture: TicketFixtureCurrentV1) => Promise<void>,
-	options: Readonly<{ length?: number; staged?: string }> = {}): Promise<void> {
+	options: Readonly<{ length?: number; staged?: string }> = {}) {
 	await nativeOriginalReaderFixtureCurrentV1(async f => {
 		const servers: Tickets[] = [], alerts: unknown[] = [], ownership = testOwnership.getStore();
-		const abort = (): void => { if (ownership?.signal.aborted) f.scope.abort(ownership.signal.reason); };
+		const abort = () => { if (ownership?.signal.aborted) f.scope.abort(ownership.signal.reason); };
 		ownership?.releases.add(abort);
-		const makeServer = (originals = f.reader): Tickets => {
+		const makeServer = (originals = f.reader) => {
 			const server = Tickets.create({ originals, scope: { signal: f.scope.signal, assertCurrent: () => { f.scope.signal.throwIfAborted(); } },
 				unretired: () => { alerts.push('unretired'); } }); servers.push(server); ownership?.servers.add(server);
 			if (ownership?.signal.aborted) { abort(); void server.close().catch(() => undefined); } return server;
@@ -83,8 +83,8 @@ export function observeTicketReaderCurrentV1(reader: Originals,
 	observe: <Result>(request: unknown, consume: (view: Readonly<View>) => Result | PromiseLike<Result>,
 		options: Readonly<{ signal?: AbortSignal }>, run: () => Promise<Result>) => Promise<Result>): () => void {
 	const descriptor = Object.getOwnPropertyDescriptor(reader, 'withOriginal'), actual = reader.withOriginal;
-	function captured<Result>(request: unknown, consume: (view: Readonly<View>) => Result | PromiseLike<Result>, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<Result> {
-		return observe(request, consume, options, () => Reflect.apply(actual, reader, [request, consume, options]) as Promise<Result>);
+	function captured<Result>(request: unknown, consume: (view: Readonly<View>) => Result | PromiseLike<Result>, options: Readonly<{ signal?: AbortSignal }> = {}) {
+		return observe(request, consume, options, () => Reflect.apply(actual, reader, [request, consume, options]));
 	}
 	Object.defineProperty(reader, 'withOriginal', { configurable: true, writable: true, value: captured });
 	return () => { if (descriptor) Object.defineProperty(reader, 'withOriginal', descriptor); else Reflect.deleteProperty(reader, 'withOriginal'); };

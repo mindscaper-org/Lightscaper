@@ -11,9 +11,9 @@ test('Lightscaper close waits for every actual native download terminal event be
 	owner.track(download); owner.track({ ...download }); let closes = 0;
 	assert.equal(owner.deferClose(() => { closes++; }), true);
 	assert.equal(owner.deferClose(() => { closes++; }), true);
-	callbacks[0]!(); assert.equal(closes, 0);
-	callbacks[1]!(); assert.equal(closes, 1);
-	callbacks[1]!(); assert.equal(closes, 1);
+	callbacks[0](); assert.equal(closes, 0);
+	callbacks[1](); assert.equal(closes, 1);
+	callbacks[1](); assert.equal(closes, 1);
 	assert.equal(owner.deferClose(() => { closes++; }), false); assert.equal(closes, 1);
 });
 

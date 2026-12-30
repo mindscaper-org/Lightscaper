@@ -20,7 +20,7 @@ function nativeBoundary(painted: number[][]) {
 	class Context { getContextAttributes() { return { alpha: true, colorSpace: 'srgb' }; } putImageData(value: { data: Uint8ClampedArray }) { painted.push([...value.data]); } }
 	class Canvas { get width() { return 0; } set width(_value: number) {} get height() { return 0; } set height(_value: number) {} getContext() { return new Context(); } }
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
-	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index]!, { configurable: true, value });
+	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } };
 }
 function nativeFrame() {
@@ -75,10 +75,10 @@ test('Current native Apply emits scalar repairs and replacement with Reset state
 	const f = await dialog();
 	try {
 		await f.ready(); await f.add(); await f.click('Apply repairs');
-		assert.equal(f.applied.length, 1); assert.equal(f.applied[0]!.repairs.spots.length, 1);
-		await f.replace(f.applied[0]!); await f.ready();
+		assert.equal(f.applied.length, 1); assert.equal(f.applied[0].repairs.spots.length, 1);
+		await f.replace(f.applied[0]); await f.ready();
 		assert.equal(f.control('Spot').options.length, 2); assert.equal(f.dom.container.querySelectorAll('circle').length, 2);
-		const staleApply = reactProps(f.button('Apply repairs')).onClick!;
+		const staleApply = reactProps(f.button('Apply repairs')).onClick;
 		await f.replace(defaultImageDevelopStateV2()); await f.ready();
 		assert.equal(f.control('Spot').options.length, 1); assert.equal(f.dom.container.querySelectorAll('circle').length, 0);
 		await act(async () => { staleApply({}); await settle(); });

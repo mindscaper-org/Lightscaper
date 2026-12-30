@@ -21,7 +21,7 @@ for (const accepted of [0, 50]) test(`actual Photo numeric-to-pointer cancellati
 	const catalog = new PhotoCatalogRepositoryV1({ indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory,
 		databaseName: 'native-wheel-first-drag', verifyOriginal: async () => undefined });
 	await catalog.createCatalog(queryCatalogRootV1()); await catalog.publishPhotos('catalog', 0, [queryPhotoV1()]);
-	const unexpected = async (): Promise<never> => { throw Error('No original mutation is authorized.'); };
+	const unexpected = async () => { throw Error('No original mutation is authorized.'); };
 	const session = new PhotoLibrarySessionV1({ catalog, initialize: async () => (await catalog.loadCatalog('catalog'))!,
 		closeResources: async () => undefined, exclusive: async (_id, operation, signal) => operation(signal),
 		journal: { get: async () => undefined, putIfAbsent: unexpected, deleteIfCurrent: unexpected },
@@ -39,12 +39,12 @@ for (const accepted of [0, 50]) test(`actual Photo numeric-to-pointer cancellati
 		let captures = 0;
 		const target = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 160, height: 160 }), setPointerCapture() { captures++; },
 			releasePointerCapture() {}, focus() { reactProps(input).onBlur?.({}); } };
-		await act(async () => { reactProps(mounted.dom.container.querySelectorAll('[data-video-color-wheel]')[0]!).onPointerDown?.({ currentTarget: target,
+		await act(async () => { reactProps(mounted.dom.container.querySelectorAll('[data-video-color-wheel]')[0]).onPointerDown?.({ currentTarget: target,
 			pointerId: 1, button: 0, clientX: 160, clientY: 80, preventDefault() {} }); });
 		assert.equal(captures, 1, 'The first native pointer gesture must be admitted after canceling its numeric preview.');
-		assert.equal(owner.snapshot().draft!.effects[0]!.params.shadowsLuminance, 0);
-		assert.equal(owner.snapshot().draft!.effects[0]!.params.shadowsSaturation, 100);
-		assert.equal(owner.snapshot().draft!.effects[0]!.params.highlightsLuminance, accepted);
+		assert.equal(owner.snapshot().draft!.effects[0].params.shadowsLuminance, 0);
+		assert.equal(owner.snapshot().draft!.effects[0].params.shadowsSaturation, 100);
+		assert.equal(owner.snapshot().draft!.effects[0].params.highlightsLuminance, accepted);
 	} finally { await mounted.dispose(); await owner.close(); await session.close(); await catalog.close(); }
 });
 

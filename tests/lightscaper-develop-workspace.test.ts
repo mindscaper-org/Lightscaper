@@ -15,22 +15,22 @@ const step = (label: string) => ({ label, createdAt: CREATED });
 const develop = (exposure: number) => ({ ...defaultPhotoDevelopV1(), effects: [createVideoEffect('tone-ladder-v1', {
 	id: 'tone', params: { exposure },
 })] });
-const present = (state: PhotoDevelopWorkspaceV1) => state.entries[state.cursor]!.develop;
+const present = (state: PhotoDevelopWorkspaceV1) => state.entries[state.cursor].develop;
 
 test('named snapshots retain detached settings independently of history and never overwrite captured content', () => {
 	const donor = develop(1);
 	let workspace = createPhotoDevelopWorkspaceV1(donor, step('Initial settings'));
 	workspace = savePhotoDevelopSnapshotV1(workspace, { id: 'snapshot-1', name: 'Bright', createdAt: CREATED });
-	assert.equal(Reflect.set(donor.effects[0]!.params, 'exposure', -2), true);
+	assert.equal(Reflect.set(donor.effects[0].params, 'exposure', -2), true);
 	workspace = commitPhotoDevelopWorkspaceV1(workspace, develop(2), step('Exposure +2'));
-	assert.equal(workspace.snapshots[0]!.develop.effects[0]!.params.exposure, 1);
-	assert.equal(present(workspace).effects[0]!.params.exposure, 2);
+	assert.equal(workspace.snapshots[0].develop.effects[0].params.exposure, 1);
+	assert.equal(present(workspace).effects[0].params.exposure, 2);
 	assert.throws(() => savePhotoDevelopSnapshotV1(workspace, { id: 'snapshot-1', name: 'Replace', createdAt: CREATED }), /duplicate/iu);
 	const restored = restorePhotoDevelopSnapshotV1(workspace, { snapshotId: 'snapshot-1', ...step('Restore Bright') });
-	assert.equal(present(restored).effects[0]!.params.exposure, 1);
+	assert.equal(present(restored).effects[0].params.exposure, 1);
 	assert.equal(restored.entries.length, 3);
 	assert.deepEqual(restored.snapshots, workspace.snapshots);
-	assert.equal(Object.isFrozen(restored.snapshots[0]!.develop.effects[0]!.params), true);
+	assert.equal(Object.isFrozen(restored.snapshots[0].develop.effects[0].params), true);
 	const deleted = deletePhotoDevelopSnapshotV1(restored, 'snapshot-1');
 	assert.equal(deleted.snapshots.length, 0);
 	assert.deepEqual(present(deleted), present(restored));
@@ -42,7 +42,7 @@ test('selecting per-version history retains redo entries and an edit replaces on
 	workspace = commitPhotoDevelopWorkspaceV1(workspace, develop(2), step('Two'));
 	const undo = selectPhotoDevelopHistoryV1(workspace, 1);
 	assert.equal(undo.entries.length, 3);
-	assert.equal(present(undo).effects[0]!.params.exposure, 1);
+	assert.equal(present(undo).effects[0].params.exposure, 1);
 	assert.deepEqual(present(selectPhotoDevelopHistoryV1(undo, 2)), present(workspace));
 	const branched = commitPhotoDevelopWorkspaceV1(undo, develop(-1), step('New branch'));
 	assert.deepEqual(branched.entries.map(entry => entry.label), ['Initial settings', 'One', 'New branch']);
@@ -66,7 +66,7 @@ test('generated ordered stacks survive persistence and history branching without
 		assert.equal(restored.cursor, restored.entries.length - 1);
 	}
 	assert.equal(workspace.entries.length, 100);
-	assert.equal(workspace.entries[0]!.label, 'Edit 40');
+	assert.equal(workspace.entries[0].label, 'Edit 40');
 	assert.throws(() => selectPhotoDevelopHistoryV1(workspace, 100), /history/iu);
 });
 
@@ -94,7 +94,7 @@ test('byte pressure evicts the oldest history while preserving present state and
 	assert.ok(workspace.entries.length < 70);
 	assert.equal(workspace.cursor, workspace.entries.length - 1);
 	assert.deepEqual(present(workspace), large(69));
-	assert.deepEqual(workspace.snapshots[0]!.develop, large(0));
+	assert.deepEqual(workspace.snapshots[0].develop, large(0));
 	assert.ok(new TextEncoder().encode(serializePhotoDevelopWorkspaceV1(workspace)).byteLength <= 2_097_152);
 });
 
@@ -112,7 +112,7 @@ test('seeded stack properties preserve snapshots through edits, history selectio
 		workspace = selectPhotoDevelopHistoryV1(workspace, 0);
 		workspace = commitPhotoDevelopWorkspaceV1(workspace, develop(4), step('Branch'));
 		workspace = parsePhotoDevelopWorkspaceV1(serializePhotoDevelopWorkspaceV1(workspace));
-		assert.deepEqual(workspace.snapshots[0]!.develop, captured);
+		assert.deepEqual(workspace.snapshots[0].develop, captured);
 		assert.deepEqual(present(restorePhotoDevelopSnapshotV1(workspace, { snapshotId: 'property', ...step('Restore') })), captured);
 	}), { seed: 20261009, numRuns: 40 });
 });
@@ -126,5 +126,5 @@ test('snapshot capacity refuses additions until explicit deletion without changi
 	workspace = deletePhotoDevelopSnapshotV1(workspace, 'snapshot-0');
 	workspace = savePhotoDevelopSnapshotV1(workspace, { id: 'new', name: 'New', createdAt: CREATED });
 	assert.equal(workspace.snapshots.length, 100);
-	assert.equal(workspace.snapshots[0]!.id, 'snapshot-1');
+	assert.equal(workspace.snapshots[0].id, 'snapshot-1');
 });

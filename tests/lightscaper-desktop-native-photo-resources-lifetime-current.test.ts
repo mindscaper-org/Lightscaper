@@ -13,11 +13,11 @@ async function familyPorts(owner: LightscaperNativePhotoResourcesCurrentV1, fami
 	if (family === 'lut') {
 		const resources = await owner.cubeLutResources(), input = nativeCubeResourceCurrentV1(), verify = resources.verifyReferencesV1;
 		assert.equal(typeof verify, 'function'); assert.ok(verify);
-		return { resources, input, verify: () => Reflect.apply(verify, resources, [[input.reference]]) as Promise<void> };
+		return { resources, input, verify: () => Reflect.apply(verify, resources, [[input.reference]]) };
 	}
 	const resources = await owner.maskRasterResources(), input = nativeBrushResourceCurrentV1(), verify = resources.verifyReferencesV1;
 	assert.equal(typeof verify, 'function'); assert.ok(verify);
-	return { resources, input, verify: () => Reflect.apply(verify, resources, [[input.reference]]) as Promise<void> };
+	return { resources, input, verify: () => Reflect.apply(verify, resources, [[input.reference]]) };
 }
 
 test('native resource factories are own captured capabilities and remain fenced after joined Close', async () => {

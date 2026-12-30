@@ -51,7 +51,7 @@ void test('Native restored selection remains reopenable after genuine post-resto
 	await target(context, async f => {
 		await f.track(restore(f.scopes, source.blob, { name: 'Native default', signal: f.signal }));
 		const selected = await f.scopes.openSelected({ name: 'Selected', signal: f.signal }), c = await f.scopes.openComponents(selected.scope);
-		const photo = await c.catalog.loadPhoto(source.root.id, source.photos[0]!.id); assert.ok(photo);
+		const photo = await c.catalog.loadPhoto(source.root.id, source.photos[0].id); assert.ok(photo);
 		const changed = await c.catalog.savePhoto(normalizePhotoDocumentCurrentV1({ ...photo, metadata: { ...photo.metadata, caption: 'A later native edit' } }), photo.revision);
 		await c.close(); await f.reopen();
 		const reopened = await f.scopes.openSelected({ name: 'Selected', signal: f.signal }), current = await f.scopes.openComponents(reopened.scope);

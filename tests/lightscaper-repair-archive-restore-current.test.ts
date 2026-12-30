@@ -41,12 +41,12 @@ const SELECTION = { effectTypes: 'all' as const, geometry: true, localAdjustment
 const REPAIRS = { schemaVersion: 1, spots: [{ id: 'clone', mode: 'clone', enabled: true, target: { x: .75, y: .5 },
 	source: { x: .25, y: .5 }, radius: .1, feather: 0, opacity: 1 }] };
 function document() {
-	const source = mediaRestorePhoto(), version = source.versions[0]!;
+	const source = mediaRestorePhoto(), version = source.versions[0];
 	return normalizePhotoDocumentV3({ ...source, schemaVersion: 3, versions: [{ ...version,
 		develop: replaceImageDevelopRepairSpotsV1(version.develop, REPAIRS) }] });
 }
 function presetRow(count = 1, sourceRef: string = BRUSH.storageKey) {
-	const legacy = mediaRestorePhoto().versions[0]!.develop;
+	const legacy = mediaRestorePhoto().versions[0].develop;
 	const develop = replaceImageDevelopRepairSpotsV1({ ...legacy, processVersion: 2,
 		effects: [{ id: 'lut', type: 'cube-lut-profile-v1', enabled: false, params: { lut: LUT_REFERENCE } }],
 		masks: [{ schemaVersion: 2, name: 'Retained unused brush', id: 'unused', kind: 'matte',
@@ -81,7 +81,7 @@ test('allocated Current media candidate authenticates preset-only LUT and unused
 		// This Current frontdoor shares the positively allocated native owner with legacy restoration.
 		owner = await Reflect.apply(createPhotoMediaRestoreCandidateCurrentV1, undefined, [{ indexedDB: f.factory,
 			allocation: mediaRestoreAllocation(), root: mediaRestoreRoot(1),
-			developPresets: { rowSchemaVersion: 3, revision: 29, presetCount: 1 }, lutResources: LUTS, maskRasters: MASKS }]) as PhotoMediaRestoreCandidateV2;
+			developPresets: { rowSchemaVersion: 3, revision: 29, presetCount: 1 }, lutResources: LUTS, maskRasters: MASKS }]);
 		await owner.writeOriginal(photo, mediaRestoreChunks(ORIGINAL)); await owner.writeDevelopPresets(row);
 		await owner.writeLut(LUT_REFERENCE, LUT_BODY); await owner.writeMaskRaster(BRUSH, BODY);
 		const receipt = await owner.finish(); assert.equal(receipt.photoCount, 1); assert.equal(receipt.originalByteLength, ORIGINAL.length);
@@ -104,7 +104,7 @@ test('positive empty sticky Row3 preserves its exact revision and physical prese
 	try {
 		await stage.finish();
 		owner = await Reflect.apply(createPhotoMediaRestoreCandidateCurrentV1, undefined, [{ indexedDB: f.factory,
-			allocation: mediaRestoreAllocation(), root: mediaRestoreRoot(0), developPresets: { rowSchemaVersion: 3, revision: 29, presetCount: 0 } }]) as PhotoMediaRestoreCandidateV2;
+			allocation: mediaRestoreAllocation(), root: mediaRestoreRoot(0), developPresets: { rowSchemaVersion: 3, revision: 29, presetCount: 0 } }]);
 		await owner.writeDevelopPresets(row); const receipt = await owner.finish(); assert.equal(receipt.originalCount, 0); assert.equal(receipt.lutCount, 0);
 		assert.deepEqual(f.raw(f.names.mediaDatabaseName).records(f.names.mediaDatabaseName, 'settings').filter(value => value.key === photoDevelopPresetsKeyV1('catalog-1')), [{ key: photoDevelopPresetsKeyV1('catalog-1'), value: row }]);
 	} finally { await owner?.rollback(); await stage.rollback(); }
@@ -121,12 +121,12 @@ test('permanent legacy restore frontdoors still refuse Photo3 and Row3 before Or
 	assert.deepEqual(other.opens, []); assert.deepEqual(other.deleted, []);
 });
 
-async function retire(...owners: readonly ({ rollback(): Promise<void> } | undefined)[]): Promise<void> {
+async function retire(...owners: readonly ({ rollback(): Promise<void> } | undefined)[]) {
 	const outcomes = await Promise.allSettled(owners.map(owner => owner?.rollback()));
 	const errors = outcomes.flatMap(outcome => outcome.status === 'rejected' ? [outcome.reason as unknown] : []);
 	if (errors.length === 1) throw errors[0]; if (errors.length) throw new AggregateError(errors, 'Native restore fixture retirement failed.');
 }
-async function joined(run: () => Promise<void>, cleanup: () => Promise<void>): Promise<void> {
+async function joined(run: () => Promise<void>, cleanup: () => Promise<void>) {
 	let failed = false, primary: unknown; const errors: unknown[] = [];
 	try { await run(); } catch (error) { failed = true; primary = error; }
 	try { await cleanup(); } catch (error) { errors.push(error); }
@@ -315,7 +315,7 @@ test('Current pointer publication retains its genuine positive native CAS ACK ac
 	const reason = new Proxy({}, { get() { traps++; throw Error('Native publication reason inspected.'); }, getPrototypeOf() { traps++; throw Error('Native publication reason classified.'); } });
 	const publish = f.settings.replaceIfCurrentAndPutIfAbsent;
 	f.settings.replaceIfCurrentAndPutIfAbsent = async function (this: typeof f.settings, ...args: Parameters<typeof publish>) {
-		assert.equal(this, f.settings); const acknowledged = await Reflect.apply(publish, this, args) as boolean;
+		assert.equal(this, f.settings); const acknowledged = await Reflect.apply(publish, this, args);
 		assert.equal(acknowledged, true); publications++; stop.abort(reason); return acknowledged;
 	};
 	await joined(async () => {
@@ -329,7 +329,7 @@ test('Current pointer publication retains its genuine positive native CAS ACK ac
 test('Current restore runtime pins actual native factory receiver and returns one cached Close after real publication', async () => {
 	const f = await restoration(), open = f.factory.open;
 	f.factory.open = new Proxy(function (this: unknown, ...args: Parameters<IDBFactory['open']>) {
-		assert.equal(this, f.factory); return Reflect.apply(open, f.factory, args) as IDBOpenDBRequest;
+		assert.equal(this, f.factory); return Reflect.apply(open, f.factory, args);
 	}, { get() { throw new Error('Native factory function metadata was inspected.'); } });
 	const runtime = createPhotoLibraryRestoreRuntimeCurrentV1({ name: 'Pinned repair restore', indexedDB: f.factory, locks: f.locks });
 	f.factory.open = () => { throw new Error('Retired host factory method was reread.'); };

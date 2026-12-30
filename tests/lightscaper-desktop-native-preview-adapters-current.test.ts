@@ -20,7 +20,7 @@ import { verifyNativeMediaCacheCloseCurrentV1 } from './helpers/lightscaper-nati
 
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 type Media = Parameters<Parameters<typeof fixture>[0]>[0]['media'];
-function core(media: Media): BinaryDerivativeCachePortV1 {
+function core(media: Media) {
 	const create: unknown = Reflect.get(media, 'createBinaryDerivativeCache');
 	assert.equal(typeof create, 'function', 'Native Media must own the real shared preview cache.');
 	return Reflect.apply(create as (...args: unknown[]) => BinaryDerivativeCachePortV1, media, [PHOTO_PREVIEW_CACHE_PROFILE_V1]);
@@ -52,14 +52,14 @@ void test('Native canonical, camera and HDR cache adapters persist exact prepare
 			await preparePhotoCullingPreviewCurrentV1({ plan: cameraPlan, binding, frame }),
 			await preparePhotoHdrPreviewCurrentV1({ plan: hdrPlan, binding: hdrBinding, frame: { descriptor: hdrDescriptor, pixels: samples } })];
 		const ports = [new PhotoPreviewCacheV1(core(f.media)), new PhotoCullingPreviewCacheCurrentV1(core(f.media)), new PhotoHdrPreviewCacheCurrentV1(core(f.media))];
-		for (let index = 0; index < ports.length; index++) assert.equal((await ports[index]!.store(prepared[index], context.signal)).outcome, 'stored');
+		for (let index = 0; index < ports.length; index++) assert.equal((await ports[index].store(prepared[index], context.signal)).outcome, 'stored');
 		await f.close();
 		for (const port of ports) await assert.rejects(port.trim());
 		const reopened = await f.reopen(), next = [new PhotoPreviewCacheV1(core(reopened.media)),
 			new PhotoCullingPreviewCacheCurrentV1(core(reopened.media)), new PhotoHdrPreviewCacheCurrentV1(core(reopened.media))];
 		const plans = [canonicalPlan, cameraPlan, hdrPlan];
 		for (let index = 0; index < next.length; index++) {
-			const actual = await next[index]!.load(plans[index], context.signal), expected = prepared[index]!; assert.ok(actual);
+			const actual = await next[index].load(plans[index], context.signal), expected = prepared[index]; assert.ok(actual);
 			assert.equal(actual.key, expected.key); assert.equal(actual.body.size, expected.byteLength);
 			assert.equal(sha(new Uint8Array(await actual.body.arrayBuffer())), expected.outputSha256);
 		}

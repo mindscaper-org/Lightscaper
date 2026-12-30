@@ -36,7 +36,7 @@ void test('Lightscaper complete renderer storage contract accepts an actual sele
 	{ timeout: 15_000, concurrency: false }, async context => {
 		let directory: string | undefined, scopes: Scopes | undefined, actual: Readonly<NativeLease> | undefined;
 		let deadlineClose: Promise<void> | undefined, localCloses = 0, failed = false, primary: unknown;
-		const cancel = (): void => {
+		const cancel = () => {
 			actual?.stop();
 			if (scopes && !deadlineClose) { deadlineClose = scopes.close(); void deadlineClose.catch(() => undefined); }
 		};
@@ -59,7 +59,7 @@ void test('Lightscaper complete renderer storage contract accepts an actual sele
 					return storage;
 				},
 			});
-			const localOwner = Object.freeze({ close(): Promise<void> {
+			const localOwner = Object.freeze({ close() {
 				assert.equal(this, localOwner); localCloses++; return Promise.resolve();
 			} });
 			const storage = await service.open({ name: 'Native storage contract', signal: context.signal }, localOwner);

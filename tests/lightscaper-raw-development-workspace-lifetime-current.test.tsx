@@ -21,7 +21,7 @@ for (const action of ['Save', 'Discard'] as const) test(`held actual RAW verific
 	const original = f.original, port = f.session.develop;
 	const entered = deferred<void>();
 	let resumed: ReturnType<typeof deferred<void>> | null = null;
-	const nativeJoin = async <Value,>(operation: Promise<Value>): Promise<Value> => {
+	const nativeJoin = async <Value,>(operation: Promise<Value>) => {
 		const stopped = deferred<never>(), onAbort = () => { stopped.reject(context.signal.reason); };
 		context.signal.addEventListener('abort', onAbort, { once: true });
 		try { context.signal.throwIfAborted(); return await Promise.race([operation, stopped.promise]); }

@@ -26,16 +26,16 @@ function oracle(samples: ArrayLike<number>, native: boolean, depth: 8 | 16, p3 =
 	const pixels = new Uint8Array(samples.length), maximum = depth === 8 ? 255 : 65535;
 	for (let index = 0; index < samples.length; index += 4) {
 		const rgb = Array.from({ length: 3 }, (_, channel) => {
-			const value = samples[index + channel]! / (native ? 1 : 255);
+			const value = samples[index + channel] / (native ? 1 : 255);
 			return native ? value : value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
 		});
-		const xyz = XYZ.map(row => row.reduce((sum, coefficient, channel) => sum + coefficient * rgb[channel]!, 0));
-		const target = p3 ? P3.map(row => row.reduce((sum, coefficient, channel) => sum + coefficient * xyz[channel]!, 0)) : rgb;
+		const xyz = XYZ.map(row => row.reduce((sum, coefficient, channel) => sum + coefficient * rgb[channel], 0));
+		const target = p3 ? P3.map(row => row.reduce((sum, coefficient, channel) => sum + coefficient * xyz[channel], 0)) : rgb;
 		for (let channel = 0; channel < 3; channel++) {
-			const value = Math.max(0, Math.min(1, target[channel]!)), encoded = value <= .0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - .055;
+			const value = Math.max(0, Math.min(1, target[channel])), encoded = value <= .0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - .055;
 			pixels[index + channel] = Math.round(Math.round(encoded * maximum) * 255 / maximum);
 		}
-		pixels[index + 3] = Math.round(Math.round(samples[index + 3]! / (native ? 1 : 255) * maximum) * 255 / maximum);
+		pixels[index + 3] = Math.round(Math.round(samples[index + 3] / (native ? 1 : 255) * maximum) * 255 / maximum);
 	}
 	return pixels;
 }

@@ -24,7 +24,7 @@ export async function qualifyPhotoOriginalRegenerationNativeV1() {
 				baseline = new Uint8Array(frame.pixels); const grid = photoOrientationGridV1();
 				for (let y = 4; y < 24; y += 8) for (let x = 4; x < 32; x += 8) for (let channel = 0; channel < 3; channel++) {
 					const index = (y * 32 + x) * 4 + channel;
-					maximumSeedSampleDifference = Math.max(maximumSeedSampleDifference, Math.abs(baseline[index]! - grid.rgba[index]!));
+					maximumSeedSampleDifference = Math.max(maximumSeedSampleDifference, Math.abs(baseline[index] - grid.rgba[index]));
 				}
 			}
 			const plan = planPhotoPreviewV1({ binding: source, source: frame.descriptor, tier: 'thumbnail' });
@@ -70,8 +70,8 @@ function binding(input: Uint8Array, orientation: number, contentSha256: string) 
 	return { catalogId: 'regeneration-catalog', photoId: `photo-${orientation}`, originalId: `original-${orientation}`, storageKey: `retained-${orientation}`,
 		contentSha256, byteLength: input.length, width: orientation > 4 ? 24 : 32, height: orientation > 4 ? 32 : 24 };
 }
-async function digest(bytes: Uint8Array): Promise<string> {
+async function digest(bytes: Uint8Array) {
 	const output = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes.slice()));
 	return [...output].map(value => value.toString(16).padStart(2, '0')).join('');
 }
-function equal(left: Uint8Array, right: Uint8Array): boolean { return left.length === right.length && left.every((value, index) => value === right[index]); }
+function equal(left: Uint8Array, right: Uint8Array) { return left.length === right.length && left.every((value, index) => value === right[index]); }

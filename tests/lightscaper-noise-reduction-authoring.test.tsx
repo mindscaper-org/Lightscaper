@@ -41,7 +41,7 @@ for (const locale of ['en','de'] as const) {
 			databaseName: `noise-author-${locale}`, verifyOriginal: async () => undefined });
 		await catalog.createCatalog(queryCatalogRootV1()); await catalog.publishPhotos('catalog',0,[queryPhotoV1()]);
 		const before = (await catalog.loadPhoto('catalog',queryPhotoV1().id))!;
-		const unexpected = async (): Promise<never> => { throw Error('No original write is authorized by Develop.'); };
+		const unexpected = async () => { throw Error('No original write is authorized by Develop.'); };
 		const session = new PhotoLibrarySessionV1({ catalog, initialize: async () => (await catalog.loadCatalog('catalog'))!, closeResources: async () => undefined,
 			exclusive: async (_id,operation,signal) => operation(signal), journal: { get: async () => undefined, putIfAbsent: unexpected, deleteIfCurrent: unexpected },
 			media: { writeAsset: unexpected, custody: { findDigestPage: unexpected, stage: unexpected, promote: unexpected, releaseStaged: unexpected, readPage: unexpected } } });
@@ -98,7 +98,7 @@ for (const locale of ['en','de'] as const) {
 			for(const [copyKey,value] of controls) { const row=mounted.dom.container.querySelectorAll('input').find(candidate=>candidate.getAttribute('aria-label')===`${copy.videoEffectExactValue}: ${copy[copyKey]}`); assert.ok(row,copyKey); await key(row,value); await mounted.render(); }
 			assert.equal(error,''); const clip=view(cloneFramescaperProjectFinishing(PROFILE,project)).clips.find(row=>row.id==='video-clip')!;
 			assert.deepEqual(clip.videoEffects?.[0]?.params,params); assert.equal(clip.videoEffects?.[0]?.type,'noise-reduction-v1');
-			const capture=new Uint8Array(source); assert.deepEqual([...(await applyVideoExactBrowserEffectsFinishing({width:3,height:1,pixels:capture},clip.videoEffects!,new AbortController().signal)).pixels],expected); assert.deepEqual([...capture],source);
+			const capture=new Uint8Array(source); assert.deepEqual([...(await applyVideoExactBrowserEffectsFinishing({width:3,height:1,pixels:capture},clip.videoEffects,new AbortController().signal)).pixels],expected); assert.deepEqual([...capture],source);
 		} finally { await mounted.dispose(); }
 	});
 }

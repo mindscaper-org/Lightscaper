@@ -84,8 +84,8 @@ test('Lightscaper native Windows timeout snapshot records only held same-Job ide
 		assert.notEqual(child.processId, receipt.processId);
 		const prefix = 'LIGHTSCAPER_MANAGED_JOB_SNAPSHOT_V1 ';
 		const lines = receipt.stderr.split(/\r?\n/u).filter(line => line.startsWith(prefix)); assert.equal(lines.length, 1);
-		assert.ok(Buffer.byteLength(lines[0]!) <= 16 * 1024);
-		const snapshot = metadataObject(JSON.parse(lines[0]!.slice(prefix.length)) as unknown);
+		assert.ok(Buffer.byteLength(lines[0]) <= 16 * 1024);
+		const snapshot = metadataObject(JSON.parse(lines[0].slice(prefix.length)) as unknown);
 		assert.equal(snapshot.primaryPid, receipt.processId); assert.equal(snapshot.queryError, 0);
 		assert.equal(snapshot.enumerationTruncated, false); assert.ok(Array.isArray(snapshot.members));
 		const members: readonly unknown[] = snapshot.members; assert.ok(members.length >= 2 && members.length <= 32);
@@ -184,21 +184,21 @@ for (const caseName of names) {
 			}
 		});
 }
-function setting(name: typeof environmentNames[number]): string {
+function setting(name: typeof environmentNames[number]) {
 	const value = process.env[name]; assert.ok(value, `Missing ${name}`); return value;
 }
-async function binary(path: string): Promise<string> {
+async function binary(path: string) {
 	assert.equal(isAbsolute(path), true); const metadata = await lstat(path);
 	assert.equal(metadata.isFile(), true); assert.equal(metadata.isSymbolicLink(), false);
 	return realpath(path);
 }
-async function digest(path: string): Promise<string> { return createHash('sha256').update(await readFile(path)).digest('hex'); }
-async function jsonFile(path: string): Promise<unknown> {
+async function digest(path: string) { return createHash('sha256').update(await readFile(path)).digest('hex'); }
+async function jsonFile(path: string) {
 	const metadata = await lstat(path); assert.equal(metadata.isFile(), true); assert.equal(metadata.isSymbolicLink(), false);
 	assert.ok(metadata.size > 0 && metadata.size <= 16 * 1024);
 	return JSON.parse(await readFile(path, 'utf8')) as unknown;
 }
-async function readCanary(path: string, caseName: CaseName, nonce: string): Promise<Canary> {
+async function readCanary(path: string, caseName: CaseName, nonce: string) {
 	const value = await jsonFile(path);
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value));
 	assert.deepEqual(Object.keys(value).sort(), [...canaryKeys].sort());
@@ -221,7 +221,7 @@ async function readCanary(path: string, caseName: CaseName, nonce: string): Prom
 	return value as Canary;
 }
 function uint32(value: unknown): value is number { return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 0xffff_ffff; }
-async function retainEvidence(root: string, caseName: CaseName, nonce: string, metadata: unknown): Promise<void> {
+async function retainEvidence(root: string, caseName: CaseName, nonce: string, metadata: unknown) {
 	const evidence = process.env.LIGHTSCAPER_WINDOWS_JOB_CANARY_EVIDENCE;
 	if (!evidence) return;
 	assert.equal(isAbsolute(evidence), true); await mkdir(evidence, { recursive: true });
@@ -231,13 +231,13 @@ async function retainEvidence(root: string, caseName: CaseName, nonce: string, m
 	catch (error) { if (!error || typeof error !== 'object' || !('code' in error) || error.code !== 'ENOENT') throw error; }
 	await writeFile(join(output, 'identity.json'), `${JSON.stringify({ nonce, ...metadataObject(metadata) }, null, '\t')}\n`, { flag: 'wx' });
 }
-function metadataObject(value: unknown): Record<string, unknown> {
+function metadataObject(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Record<string, unknown>;
 }
 
 /** Receipt reservation precedes app launch; supervisor death may retain an
  * empty/truncated file. Its existence grants no terminal retirement authority. */
-async function assertNoTerminalReceipt(path: string, nonce: string): Promise<void> {
+async function assertNoTerminalReceipt(path: string, nonce: string) {
 	let value: unknown;
 	try {
 		const metadata = await lstat(path); assert.equal(metadata.isFile(), true); assert.equal(metadata.isSymbolicLink(), false);

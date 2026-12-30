@@ -17,7 +17,7 @@ for (const [description, member] of [
 ] as const) void test(`Photo native verifier refuses self-consistently repinned ${description}`, options, async context => fixture(context, async f => {
 	const expected = f.result.files.find(file => file.path === member); assert.ok(expected);
 	const bytes = await readFile(join(f.buildResultRoot, member)); assert.equal(bytes.byteLength, expected.byteLength);
-	bytes[0] = bytes[0]! ^ 1;
+	bytes[0] = bytes[0] ^ 1;
 	try {
 		await writeFile(join(f.buildResultRoot, member), bytes);
 		const replacement = { ...f.result, files: f.result.files.map(file => file.path === member

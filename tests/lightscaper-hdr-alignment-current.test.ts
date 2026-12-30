@@ -11,7 +11,7 @@ function bytes(width: number, height: number, value: (x: number, y: number) => n
 	return { descriptor: { schemaVersion: 1 as const, width, height, sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const },
 		pixels: Uint8Array.from(Array.from({ length: width * height }, (_, i) => { const n = value(i % width, Math.floor(i / width)); return [n, n, n, 255]; }).flat()) };
 }
-function texture(x: number, y: number): number {
+function texture(x: number, y: number) {
 	// Asymmetric multi-scale structures; the known translation is imposed below,
 	// rather than recovered by an oracle importing the registration algorithm.
 	return 20 + ((Math.imul(Math.floor(x / 3) + 31, 73856093) ^ Math.imul(Math.floor(y / 3) + 17, 19349663)) >>> 0) % 190;
@@ -42,7 +42,7 @@ test('guide conversion is alignment-only, refuses alpha and uses callback-scoped
 	const translucent = bytes(16, 16, () => 80); translucent.pixels[3] = 254;
 	await assert.rejects(api.withImageHdrAlignmentGuideV1(translucent, () => assert.fail('opaque canonical input required')));
 	const words = { descriptor: { ...source.descriptor, sampleFormat: 'unorm16' as const, transfer: 'linear' as const }, pixels: Uint16Array.from(Array.from({ length: 256 }, () => [16384, 32768, 49152, 65535]).flat()) };
-	await api.withImageHdrAlignmentGuideV1(words, guide => { assert.equal(guide.pixels.length, 256); assert.ok(guide.pixels[0]! > 0); });
+	await api.withImageHdrAlignmentGuideV1(words, guide => { assert.equal(guide.pixels.length, 256); assert.ok(guide.pixels[0] > 0); });
 });
 
 test('held guide consumption joins before exact opaque cancellation and physical wipe', async () => {
@@ -86,7 +86,7 @@ test('registration refuses a coincidental edge strip below half the full guide o
 	// Only the rightmost16 reference columns match the leftmost16 candidate
 	// columns at placement(+48,0); the remaining75% is a different image.
 	const candidate = { width, height, pixels: Uint8Array.from({ length: width * height }, (_, i) => {
-		const x = i % width, y = Math.floor(i / width); return x < 16 ? reference.pixels[y * width + x + 48]! : noise(x, y, 101);
+		const x = i % width, y = Math.floor(i / width); return x < 16 ? reference.pixels[y * width + x + 48] : noise(x, y, 101);
 	}) };
 	await assert.rejects(api.alignImageHdrGuidesV1(reference, candidate, { maximumShiftPixels: 63 }), /overlap|support|confiden|texture|ambig/iu);
 });

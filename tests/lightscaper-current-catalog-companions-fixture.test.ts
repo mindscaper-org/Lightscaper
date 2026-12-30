@@ -70,11 +70,11 @@ test('current companions authenticate actual default full documents, ordered sta
 		assert.deepEqual(observed.savedState, receipt.state); assert.deepEqual(observed.saved, [saved]);
 		assert.deepEqual(observed.previews, []);
 		for (const [index, item] of observed.photos.entries()) {
-			const expected = x.records[index]!; assert.deepEqual(item.photo, expected.photo);
+			const expected = x.records[index]; assert.deepEqual(item.photo, expected.photo);
 			assert.deepEqual(item.bytes, [...new Uint8Array(await expected.original.arrayBuffer())]);
 			assert.equal(item.actualSha256, expected.photo.original.contentSha256); assert.equal(item.authority.catalogRootCount, 1);
-			assert.equal(item.authority.roots[0]!.photoId, expected.photo.id); assert.equal(item.authority.roots[0]!.importId, null);
-			assert.equal(item.authority.roots[0]!.mediaContentToken, item.authority.mediaContentToken);
+			assert.equal(item.authority.roots[0].photoId, expected.photo.id); assert.equal(item.authority.roots[0].importId, null);
+			assert.equal(item.authority.roots[0].mediaContentToken, item.authority.mediaContentToken);
 		}
 		assert.deepEqual(x.native.raw(PHOTO_MEDIA_NAMESPACES_V1.databaseName).records(PHOTO_MEDIA_NAMESPACES_V1.databaseName, 'mediaAssets'), before);
 	} finally { await x.close(); }
@@ -102,8 +102,8 @@ test('current companions follow real same-ID Restore2 private allocation with mi
 		assert.deepEqual(observed.savedState, state); assert.deepEqual(observed.saved, [saved]); assert.deepEqual(observed.previews, []);
 		for (const item of observed.photos) {
 			assert.equal(item.actualSha256, createHash('sha256').update(new Uint8Array(item.bytes)).digest('hex'));
-			assert.equal(item.authority.catalogRootCount, 1); assert.equal(item.authority.roots[0]!.importId, null);
-			assert.equal(item.authority.roots[0]!.photoId, item.photo.id); assert.equal(item.authority.roots[0]!.mediaContentToken, item.authority.mediaContentToken);
+			assert.equal(item.authority.catalogRootCount, 1); assert.equal(item.authority.roots[0].importId, null);
+			assert.equal(item.authority.roots[0].photoId, item.photo.id); assert.equal(item.authority.roots[0].mediaContentToken, item.authority.mediaContentToken);
 		}
 		assert.deepEqual(await Promise.all(IDS.map(id => x.catalog.loadPhoto(root.id, id))), defaultPhotos);
 		assert.deepEqual(x.native.raw(PHOTO_MEDIA_NAMESPACES_V1.databaseName).records(PHOTO_MEDIA_NAMESPACES_V1.databaseName, 'mediaAssets'), defaultRows);

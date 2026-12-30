@@ -41,7 +41,7 @@ function canvasPort() {
 	return { paints, size, restore() { for (const [index, key] of keys.entries()) { const saved = prior[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } } };
 }
 const SOURCE = new Uint8Array(Array.from({ length: 16 }, () => 255));
-const DESCRIPTOR = Object.freeze({ schemaVersion: 1 as const, width: 4, height: 1, sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const });
+const DESCRIPTOR = Object.freeze({ schemaVersion: 1, width: 4, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' });
 const AFTER = [233, 233, 233, 255, 248, 248, 248, 255];
 const GRAY = [96, 96, 96, 255, 32, 32, 32, 255], COLOR = [255, 48, 48, 96, 255, 48, 48, 32];
 function recipe() {

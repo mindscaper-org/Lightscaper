@@ -6,7 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { nativeRepairSourceFixtureCurrentV1 as fixture, repairSourceOptionsCurrentV1 as options,
 	assert, remainsPending } from './helpers/lightscaper-native-original-repair-source-fixture-current.ts';
-const sha = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
 void test('Lightscaper repair source uses actual completed upload bytes and the full exact publication kernel', options, async t => {
 	await fixture(t, async f => {

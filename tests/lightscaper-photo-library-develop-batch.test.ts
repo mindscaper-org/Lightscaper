@@ -27,7 +27,7 @@ test('Develop batch shares one writer, publishes only scalar ACKs and keeps orig
 			assert.deepEqual(Object.keys(outcome).sort(), ['code', 'historyCursor', 'index', 'photoId', 'revision', 'status', 'versionId']);
 			assert.equal(outcome.revision, 1); assert.equal(outcome.historyCursor, 1); assert.equal(outcome.index, index);
 			const photo = await f.repository.loadPhoto('catalog', outcome.photoId); assert.ok(photo);
-			assert.deepEqual(photo.original, f.photos[index]!.original); assert.deepEqual(photo.metadata, f.photos[index]!.metadata);
+			assert.deepEqual(photo.original, f.photos[index].original); assert.deepEqual(photo.metadata, f.photos[index].metadata);
 			assert.equal(photo.versions[0]?.workspace?.entries[1]?.label, 'Sync settings'); assert.deepEqual(photo.versions[0]?.develop, edited());
 		}
 		const repeated = await f.settings.applyBatch({ ...request(f), targets: f.targets.map(target => ({ ...target, expectedRevision: 1 })) });
@@ -39,15 +39,15 @@ test('Develop batch shares one writer, publishes only scalar ACKs and keeps orig
 test('Stale revisions and missing explicit versions have separate outcomes while other selected photos still receive their own ACK', async () => {
 	const f = await developBatchFixture();
 	try {
-		await f.repository.savePhoto({ ...f.photos[0]!, rating: 5 }, 0);
+		await f.repository.savePhoto({ ...f.photos[0], rating: 5 }, 0);
 		const targets = f.targets.map((target, index) => index === 1 ? { ...target, versionId: 'missing' } : target);
 		const result = await f.settings.applyBatch({ ...request(f), targets });
 		assert.equal(result.completion, 'finished');
 		assert.deepEqual(result.outcomes.map(outcome => outcome.status), ['conflict', 'failed', 'applied']);
 		assert.deepEqual(result.outcomes.map(outcome => outcome.code), ['revision-conflict', 'version-missing', null]);
-		assert.equal((await f.repository.loadPhoto('catalog', f.targets[0]!.photoId))?.rating, 5);
-		assert.equal((await f.repository.loadPhoto('catalog', f.targets[0]!.photoId))?.versions[0]?.develop.effects.length, 0);
-		assert.equal((await f.repository.loadPhoto('catalog', f.targets[1]!.photoId))?.revision, 0);
+		assert.equal((await f.repository.loadPhoto('catalog', f.targets[0].photoId))?.rating, 5);
+		assert.equal((await f.repository.loadPhoto('catalog', f.targets[0].photoId))?.versions[0]?.develop.effects.length, 0);
+		assert.equal((await f.repository.loadPhoto('catalog', f.targets[1].photoId))?.revision, 0);
 	} finally { await f.close(); }
 });
 
@@ -75,8 +75,8 @@ test('The whole batch and copied settings detach before lazy initialization, and
 	const value = { ...request(f), targets, action: { kind: 'relative' as const, effectType: 'tone-ladder-v1' as const, changes: { exposure: 0.5 } } };
 	const work = f.settings.applyBatch(value); await entered.promise;
 	try {
-		value.action.changes.exposure = 4; targets[1]!.versionId = 'missing';
-		await assert.rejects(f.owner.setRating(f.targets[0]!.photoId, 5), /already pending/iu);
+		value.action.changes.exposure = 4; targets[1].versionId = 'missing';
+		await assert.rejects(f.owner.setRating(f.targets[0].photoId, 5), /already pending/iu);
 		release.resolve(); const result = await work;
 		assert.deepEqual(result.outcomes.map(outcome => outcome.status), ['applied', 'applied', 'applied']);
 		for (const target of f.targets) assert.equal((await f.repository.loadPhoto('catalog', target.photoId))?.versions[0]?.develop.effects[0]?.params.exposure, 0.5);
@@ -96,8 +96,8 @@ test('Cancellation and Close join a held durable save, preserve the acknowledged
 			release.resolve(); const result = await work; await closing;
 			assert.equal(result.completion, 'cancelled'); assert.deepEqual(result.outcomes.map(outcome => outcome.status), ['applied', 'not-attempted', 'not-attempted']);
 			assert.equal(result.outcomes[0]?.revision, 1); assert.equal(result.outcomes[1]?.revision, null);
-			assert.equal((await f.repository.loadPhoto('catalog', f.targets[0]!.photoId))?.revision, 1);
-			assert.equal((await f.repository.loadPhoto('catalog', f.targets[1]!.photoId))?.revision, 0);
+			assert.equal((await f.repository.loadPhoto('catalog', f.targets[0].photoId))?.revision, 1);
+			assert.equal((await f.repository.loadPhoto('catalog', f.targets[1].photoId))?.revision, 0);
 		} finally { release.resolve(); await Promise.allSettled([work]); await f.close(); }
 	}
 });
@@ -105,7 +105,7 @@ test('Cancellation and Close join a held durable save, preserve the acknowledged
 test('Lease cleanup failure retains every durable ACK and reports interruption without converting saves into failures', async () => {
 	const f = await developBatchFixture();
 	try {
-		await f.owner.develop.read({ schemaVersion: 1, photoId: f.targets[0]!.photoId });
+		await f.owner.develop.read({ schemaVersion: 1, photoId: f.targets[0].photoId });
 		f.ports.exclusive = async (_catalog, run, signal) => { await run(signal); throw new Error('Cleanup failed'); };
 		const result = await f.settings.applyBatch(request(f));
 		assert.equal(result.completion, 'interrupted'); assert.deepEqual(result.notices, ['cleanup-failed']);
@@ -119,22 +119,22 @@ test('Relative batch changes preserve differing per-photo values, explicit inact
 	const f = await developBatchFixture();
 	try {
 		for (let index = 0; index < f.photos.length; index++) {
-			await f.owner.develop.apply({ schemaVersion: 1, photoId: f.targets[index]!.photoId, expectedRevision: 0,
+			await f.owner.develop.apply({ schemaVersion: 1, photoId: f.targets[index].photoId, expectedRevision: 0,
 				command: { type: 'record-develop', versionId: 'master', label: 'Initial exposure', createdAt: developBatchTime,
 					develop: normalizePhotoDevelopV1({ ...defaultPhotoDevelopV1(), effects: [createVideoEffect('tone-ladder-v1', { id: 'tone', params: { exposure: index + 1 } })] }) } });
 		}
-		await f.owner.develop.apply({ schemaVersion: 1, photoId: f.targets[0]!.photoId, expectedRevision: 1,
+		await f.owner.develop.apply({ schemaVersion: 1, photoId: f.targets[0].photoId, expectedRevision: 1,
 			command: { type: 'create-virtual-copy', id: 'copy', name: 'Copy', sourceVersionId: 'master', createdAt: developBatchTime } });
 		const targets = f.targets.map((target, index) => ({ ...target, expectedRevision: index === 0 ? 2 : 1 }));
 		const result = await f.settings.applyBatch({ ...request(f), targets,
 			action: { kind: 'relative', effectType: 'tone-ladder-v1', changes: { exposure: 0.5 } } });
 		assert.deepEqual(result.outcomes.map(outcome => outcome.status), ['applied', 'applied', 'applied']);
 		for (let index = 0; index < f.photos.length; index++) {
-			const photo = await f.repository.loadPhoto('catalog', f.targets[index]!.photoId);
+			const photo = await f.repository.loadPhoto('catalog', f.targets[index].photoId);
 			assert.equal(photo?.versions[0]?.develop.effects[0]?.params.exposure, index + 1.5);
 			if (index === 0) { assert.equal(photo?.activeVersionId, 'copy'); assert.equal(photo?.versions[1]?.develop.effects[0]?.params.exposure, 1); }
 		}
-		const noOp = await f.settings.applyBatch({ ...request(f), targets: targets.map((target, index) => ({ ...target, expectedRevision: result.outcomes[index]!.revision! })),
+		const noOp = await f.settings.applyBatch({ ...request(f), targets: targets.map((target, index) => ({ ...target, expectedRevision: result.outcomes[index].revision! })),
 			action: { kind: 'relative', effectType: 'tone-ladder-v1', changes: { exposure: 0 } } });
 		assert.deepEqual(noOp.outcomes.map(outcome => outcome.status), ['unchanged', 'unchanged', 'unchanged']);
 	} finally { await f.close(); }
@@ -146,7 +146,7 @@ test('Native compare-and-swap conflicts and pre-ACK write failures remain separa
 	f.repository.savePhoto = async (...args) => {
 		position++;
 		if (position === 1) {
-			const photo = normalizePhotoDocumentV1(args[0]); await save({ ...photo, versions: f.photos[0]!.versions, rating: 5 }, 0);
+			const photo = normalizePhotoDocumentV1(args[0]); await save({ ...photo, versions: f.photos[0].versions, rating: 5 }, 0);
 			return save(...args); // Same expected revision now loses the real native CAS.
 		}
 		if (position === 2) throw Object.freeze({ failed: 'before publication' });
@@ -156,9 +156,9 @@ test('Native compare-and-swap conflicts and pre-ACK write failures remain separa
 		const result = await f.settings.applyBatch(request(f));
 		assert.deepEqual(result.outcomes.map(outcome => outcome.status), ['conflict', 'failed', 'applied']);
 		assert.deepEqual(result.outcomes.map(outcome => outcome.code), ['revision-conflict', 'operation-failed', null]);
-		assert.equal((await f.repository.loadPhoto('catalog', f.targets[0]!.photoId))?.versions[0]?.develop.effects.length, 0);
-		assert.equal((await f.repository.loadPhoto('catalog', f.targets[1]!.photoId))?.revision, 0);
-		assert.equal((await f.repository.loadPhoto('catalog', f.targets[2]!.photoId))?.revision, 1);
+		assert.equal((await f.repository.loadPhoto('catalog', f.targets[0].photoId))?.versions[0]?.develop.effects.length, 0);
+		assert.equal((await f.repository.loadPhoto('catalog', f.targets[1].photoId))?.revision, 0);
+		assert.equal((await f.repository.loadPhoto('catalog', f.targets[2].photoId))?.revision, 1);
 	} finally { await f.close(); }
 });
 
@@ -197,7 +197,7 @@ test('A separate lease cleanup failure after an acknowledged save and cancellati
 	const f = await developBatchFixture(), stop = new AbortController(), reason = Object.freeze({ cancelled: true });
 	const save = f.repository.savePhoto.bind(f.repository), cleanup = new Error('Independent lease cleanup failure');
 	try {
-		await f.owner.develop.read({ schemaVersion: 1, photoId: f.targets[0]!.photoId });
+		await f.owner.develop.read({ schemaVersion: 1, photoId: f.targets[0].photoId });
 		f.repository.savePhoto = async (...args) => { const result = await save(...args); stop.abort(reason); return result; };
 		f.ports.exclusive = async (_catalog, run, signal) => { await Promise.allSettled([run(signal)]); throw cleanup; };
 		const result = await f.settings.applyBatch(request(f), { signal: stop.signal });

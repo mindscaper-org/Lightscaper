@@ -26,7 +26,7 @@ async function render(source: LinearWorkingPixelFrameV1, value: unknown = geomet
 	await writeLinearGeometryV1(plan, source, pixels);
 	return { descriptor: plan.descriptor, pixels };
 }
-function near(actual: number, expected: number, tolerance = 0.00001): void {
+function near(actual: number, expected: number, tolerance = 0.00001) {
 	assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} differs from ${expected}`);
 }
 
@@ -71,9 +71,9 @@ test('native perspective rectification has literal rational bilinear values and 
 	const output = await render(source, { ...geometry(), perspective });
 	// At unit centers the homography maps ((u+v/2)/(1+v), 2v/(1+v)).
 	for (const [index, red] of [25, 105, 500 / 7, 900 / 7].entries()) {
-		near(output.pixels[index * 4]!, Math.fround(red));
-		near(output.pixels[index * 4 + 1]!, Math.fround(red + 0.125));
-		near(output.pixels[index * 4 + 2]!, Math.fround(-red));
+		near(output.pixels[index * 4], Math.fround(red));
+		near(output.pixels[index * 4 + 1], Math.fround(red + 0.125));
+		near(output.pixels[index * 4 + 2], Math.fround(-red));
 		assert.equal(output.pixels[index * 4 + 3], 1);
 	}
 	assert.deepEqual(source.pixels, before);

@@ -47,7 +47,7 @@ test('Closed preset header refuses accessors/ranges before native resources, and
 	} assert.equal(inspected, 0);
 	const f = mediaRestoreFixture(), catalog = await f.catalog([]), owner = await createPhotoMediaRestoreCandidateV1(options(f, { revision: 91, presetCount: 2 }));
 	try {
-		const value = structuredClone(row()), work = owner.writeDevelopPresets(value); Object.assign(value.presets[0]!.identity, { name: 'Changed synchronously' });
+		const value = structuredClone(row()), work = owner.writeDevelopPresets(value); Object.assign(value.presets[0].identity, { name: 'Changed synchronously' });
 		await work; await owner.finish(); assert.deepEqual(f.raw(f.names.mediaDatabaseName).records(f.names.mediaDatabaseName, 'settings').find(record => record.key === key)?.value, row());
 	} finally { await owner.rollback(); await catalog.rollback(); }
 });

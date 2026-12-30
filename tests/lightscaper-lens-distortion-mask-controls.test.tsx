@@ -43,7 +43,7 @@ for (const locale of ['en', 'de']) for (const kind of ['manager', 'luminance-ran
 				const bind = kind === 'brush' ? photoDevelopBrushMaskCopy(locale).bind : photoDevelopLocalAdjustmentsCopy(locale, kind).bind;
 				const labels = mounted.dom.container.querySelectorAll('input').map(node => node.getAttribute('aria-label'))
 					.filter((label): label is string => label !== null && label.startsWith(`${bind}: `));
-				assert.equal(labels.length, 1); assert.match(labels[0]!, locale === 'de' ? /Weißabgleich/u : /White balance/u);
+				assert.equal(labels.length, 1); assert.match(labels[0], locale === 'de' ? /Weißabgleich/u : /White balance/u);
 			}
 			assert.equal(calls, 0); assert.equal(JSON.stringify(develop), before);
 		} finally {
@@ -53,7 +53,7 @@ for (const locale of ['en', 'de']) for (const kind of ['manager', 'luminance-ran
 	});
 }
 
-async function joinRetirements(work: readonly Promise<unknown>[]): Promise<void> {
+async function joinRetirements(work: readonly Promise<unknown>[]) {
 	const results = await Promise.allSettled(work);
 	const failures = results.flatMap(result => result.status === 'rejected' ? [result.reason as unknown] : []);
 	if (failures.length === 1) throw failures[0]; if (failures.length) throw new AggregateError(failures, 'Mask picker retirement failed.');

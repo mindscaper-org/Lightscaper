@@ -36,7 +36,7 @@ export async function repairPresetsFixture(count = 2) {
 	const putDescriptor = Object.getOwnPropertyDescriptor(KeyValueRepository.prototype, 'putIfAbsent');
 	const replaceDescriptor = Object.getOwnPropertyDescriptor(KeyValueRepository.prototype, 'replaceIfCurrent');
 	const put = KeyValueRepository.prototype.putIfAbsent, replace = KeyValueRepository.prototype.replaceIfCurrent;
-	const key = photoDevelopPresetsKeyV1(f.photos[0]!.catalogId), writes: { kind: 'put' | 'replace'; acknowledged: boolean }[] = [];
+	const key = photoDevelopPresetsKeyV1(f.photos[0].catalogId), writes: { kind: 'put' | 'replace'; acknowledged: boolean }[] = [];
 	const hooks = { afterWrite: async (_acknowledged: boolean): Promise<void> => undefined };
 	const restore = () => {
 		for (const [method, descriptor] of [['putIfAbsent', putDescriptor], ['replaceIfCurrent', replaceDescriptor]] as const) {
@@ -45,11 +45,11 @@ export async function repairPresetsFixture(count = 2) {
 		}
 	};
 	Object.defineProperty(KeyValueRepository.prototype, 'putIfAbsent', { configurable: true, value: async function (this: KeyValueRepository, ...args: Parameters<typeof put>) {
-		const acknowledged = await Reflect.apply(put, this, args) as boolean;
+		const acknowledged = await Reflect.apply(put, this, args);
 		if (args[0] === key) { writes.push({ kind: 'put', acknowledged }); await hooks.afterWrite(acknowledged); } return acknowledged;
 	} });
 	Object.defineProperty(KeyValueRepository.prototype, 'replaceIfCurrent', { configurable: true, value: async function (this: KeyValueRepository, ...args: Parameters<typeof replace>) {
-		const acknowledged = await Reflect.apply(replace, this, args) as boolean;
+		const acknowledged = await Reflect.apply(replace, this, args);
 		if (args[0] === key) { writes.push({ kind: 'replace', acknowledged }); await hooks.afterWrite(acknowledged); } return acknowledged;
 	} });
 	try {
@@ -58,7 +58,7 @@ export async function repairPresetsFixture(count = 2) {
 		await anchor.close();
 		media = new PhotoMediaStoreV1({ indexedDB: f.native.factory, locks: f.options.locks, databaseName: selected.location.mediaDatabaseName, preferOpfs: false });
 		catalog = new PhotoCatalogRepositoryCurrentV1({ indexedDB: f.native.factory, databaseName: selected.location.catalogDatabaseName, verifyOriginal: media.verifyOriginal });
-		await media.ready(); const owner = media, root = await catalog.loadCatalog(f.photos[0]!.catalogId);
+		await media.ready(); const owner = media, root = await catalog.loadCatalog(f.photos[0].catalogId);
 		if (!root) throw new Error('The actual preset fixture catalog is missing.');
 		const resources = { cubeLutResources: () => owner.getCubeLutResources(), maskRasterResources: () => owner.getMaskRasterResources() };
 		const others = new Set<PhotoMediaStoreV1>();
@@ -69,9 +69,9 @@ export async function repairPresetsFixture(count = 2) {
 				const opening = f.native.factory.open(selected.location.mediaDatabaseName), database = await new Promise<IDBDatabase>((resolve, reject) => {
 					opening.onsuccess = () => { resolve(opening.result); }; opening.onerror = () => { reject(opening.error); }; });
 				try { await transact(database, 'analysis', 'readwrite', async stores => {
-					const row = await request(stores.analysis!.get(storageKey)) as { value: { bytes: Uint8Array } };
+					const row = await request(stores.analysis.get(storageKey)) as { value: { bytes: Uint8Array } };
 					if (!row?.value.bytes.length) throw new Error('An actual native preset resource body is required.');
-					row.value.bytes[0] = row.value.bytes[0]! ^ 1; await request(stores.analysis!.put(row));
+					row.value.bytes[0] = row.value.bytes[0] ^ 1; await request(stores.analysis.put(row));
 				}); } finally { database.close(); }
 			},
 			packet(develop: ImageDevelopStateThroughV4 = f.source().develop, selection: ImageDevelopSelectionV3 | ImageDevelopSelectionV4 = CURRENT_SETTINGS_SELECTION) {
@@ -97,6 +97,6 @@ export async function repairPresetsFixture(count = 2) {
 		if (errors.length) throw new AggregateError([error, ...errors], 'Preset fixture setup and cleanup failed.', { cause: error }); throw error;
 	}
 }
-function currentSelection(value: ImageDevelopSelectionV3 | ImageDevelopSelectionV4): ImageDevelopSelectionV4 {
+function currentSelection(value: ImageDevelopSelectionV3 | ImageDevelopSelectionV4) {
 	return 'rawDevelopment' in value ? value : { ...value, rawDevelopment: false };
 }

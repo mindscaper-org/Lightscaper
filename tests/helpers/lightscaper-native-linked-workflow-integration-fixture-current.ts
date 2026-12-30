@@ -30,7 +30,7 @@ async function create(context:TestContext,base:Native){
  const release=():void=>{base.release();storage.stop.abort(context.signal.reason);};
  const cancel=():void=>{release();main?.stop(owner);for(const session of sessions)void session.close().catch(()=>undefined);};
  const kill=():void=>{cancel();for(const child of children.keys())if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');};
- const track=<Value>(accepted:Promise<Value>):Promise<Value>=>{work.add(accepted);void accepted.then(()=>{work.delete(accepted);},()=>{work.delete(accepted);});return base.track(accepted);};
+ const track=<Value>(accepted:Promise<Value>)=>{work.add(accepted);void accepted.then(()=>{work.delete(accepted);},()=>{work.delete(accepted);});return base.track(accepted);};
  const close=():Promise<void>=>{if(closing)return closing;closing=Promise.resolve().then(async()=>{cancel();
   const results=await Promise.allSettled([...sessions].map(session=>session.close()));failures.push(...results.flatMap(value=>value.status==='rejected'?[value.reason as unknown]:[]));await Promise.allSettled([...work]);
   try{await main?.closeAll();}catch(error){failures.push(error);}for(const actual of[scopes,storage,workers])try{await actual?.close();}catch(error){failures.push(error);}

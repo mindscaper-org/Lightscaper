@@ -31,7 +31,7 @@ void test('actual isolated staged RAW role produces real neutral pixels and exit
 			assert.equal(value.engine, 'lightscaper-libraw-native'); assert.equal(value.engineVersion, 1); assert.equal(value.format, 'rgba16le');
 			assert.equal(value.width, expected.frame.descriptor.width); assert.equal(value.height, expected.frame.descriptor.height);
 			const bytes = new Uint8Array(expected.frame.pixels.length * 2), view = new DataView(bytes.buffer);
-			try { for (let index = 0; index < expected.frame.pixels.length; index++) view.setUint16(index * 2, expected.frame.pixels[index]!, true); assert.equal(hash(value.bytes), hash(bytes)); }
+			try { for (let index = 0; index < expected.frame.pixels.length; index++) view.setUint16(index * 2, expected.frame.pixels[index], true); assert.equal(hash(value.bytes), hash(bytes)); }
 			finally { bytes.fill(0); }
 		});
 	} finally { input.bytes.fill(0); input.sensor.fill(0); expected.frame.pixels.fill(0); }

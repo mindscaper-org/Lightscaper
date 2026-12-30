@@ -6,7 +6,7 @@ import { OpfsSyncWorkerClient, type OpfsWorkerLike } from '../../src/common/edit
 
 const PATH = 'shared.bin';
 
-async function errorName(work: Promise<unknown>): Promise<string | null> {
+async function errorName(work: Promise<unknown>) {
 	try { await work; return null; }
 	catch (error) { return error instanceof Error ? error.name : String(error); }
 }
@@ -20,7 +20,7 @@ function heldTransport(target: 'close-writer' | 'remove' = 'close-writer', befor
 	const worker = new Worker(new URL('../../src/common/editor/storage/opfs-sync-worker.ts', import.meta.url), { type: 'module' });
 	let heldId: unknown;
 	let entered!: () => void;
-	let held = (): void => {};
+	let held = () => {};
 	const ready = new Promise<void>(resolve => { entered = resolve; });
 	return {
 		entered: ready,
@@ -56,7 +56,7 @@ function heldTransport(target: 'close-writer' | 'remove' = 'close-writer', befor
 	};
 }
 
-async function readBytes(directory: FileSystemDirectoryHandle, path: string): Promise<number[]> {
+async function readBytes(directory: FileSystemDirectoryHandle, path: string) {
 	const handle = await directory.getFileHandle(path);
 	const file = await handle.getFile();
 	return [...new Uint8Array(await file.arrayBuffer())];
@@ -135,12 +135,12 @@ export async function runLightscaperOpfsDistinctDirectoriesNative() {
 			const sibling = await parent.getDirectoryHandle(name, { create: true });
 			return sibling.getDirectoryHandle('same-name', { create: true });
 		}));
-		const distinct = !await directories[0]!.isSameEntry(directories[1]!);
-		const initialized = await Promise.all(clients.map((client, index) => client.initialize(directories[index]!)));
+		const distinct = !await directories[0].isSameEntry(directories[1]);
+		const initialized = await Promise.all(clients.map((client, index) => client.initialize(directories[index])));
 		if (!initialized.every(Boolean)) throw new Error('Both native OPFS workers are required.');
-		const first = await clients[0]!.openWriter('media-asset-chunk-write', PATH);
+		const first = await clients[0].openWriter('media-asset-chunk-write', PATH);
 		await first.write(Uint8Array.of(3));
-		const second = await clients[1]!.openWriter('media-asset-chunk-write', PATH);
+		const second = await clients[1].openWriter('media-asset-chunk-write', PATH);
 		await second.write(Uint8Array.of(5));
 		await Promise.all([first.close(), second.close()]);
 		return { distinct, bytes: await Promise.all(directories.map(directory => readBytes(directory, PATH))) };
@@ -252,7 +252,7 @@ export async function runLightscaperOpfsOrphanSweepNative() {
 			let entered = delivery.entered;
 			if (index === 1) {
 				let admit!: () => void, intercepted = false;
-				entered = new Promise<void>(resolve => { admit = resolve; });
+				entered = new Promise(resolve => { admit = resolve; });
 				const ready = new Promise<void>(resolve => { releaseStream = resolve; });
 				locks.request = (async (key: string, options: LockOptions, run: LockGrantedCallback<unknown>) => {
 					if (!intercepted && key === `scape:opfs-write:${JSON.stringify([name, PATH])}`) {

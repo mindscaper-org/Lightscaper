@@ -7,7 +7,7 @@ import { nativeRawOriginalsHashCurrentV1 as hash } from './helpers/lightscaper-n
 import { captureLightscaperNativePhotoRawPartsCurrentV1 as capture } from '../desktop/lightscaper-native-photo-raw-parts-current-v1.ts';
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
 const bytes=(frame:Readonly<PixelFrameV1>)=>new Uint8Array(frame.pixels.buffer,frame.pixels.byteOffset,frame.pixels.byteLength);
-async function pending(work:Promise<unknown>):Promise<boolean>{let done=false;void work.then(()=>{done=true;},()=>{done=true;});await setImmediate();return !done;}
+async function pending(work:Promise<unknown>){let done=false;void work.then(()=>{done=true;},()=>{done=true;});await setImmediate();return !done;}
 
 void test('Actual native RAW Parts private capture ignores replaced public transport and refuses forged authority', {timeout:15000},async context=>{
  await fixture(context,async f=>{const issued=capture(f.parts);let reflected=0;assert.throws(()=>capture(new Proxy({}, {get(){reflected++;throw new Error('Borrowed.');}})));assert.equal(reflected,0);

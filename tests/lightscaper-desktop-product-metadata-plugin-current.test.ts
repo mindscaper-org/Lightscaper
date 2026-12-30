@@ -49,7 +49,7 @@ test('Lightscaper metadata plugin does not externalize unrelated product JSON im
 	const built = await build({ entryPoints: [join(root, 'other/module.mjs')], bundle: true, platform: 'node',
 		format: 'esm', target: 'node26', write: false, metafile: true,
 		plugins: [lightscaperDesktopProductMetadataPluginCurrentV1(root)] });
-	assert.match(built.outputFiles[0]!.text, /foreign-must-bundle/u);
+	assert.match(built.outputFiles[0].text, /foreign-must-bundle/u);
 	assert.deepEqual(Object.values(built.metafile.outputs).flatMap(item => item.imports).filter(item => item.external), []);
 	assert.throws(() => lightscaperDesktopProductMetadataPluginCurrentV1('relative/source'), TypeError);
 });

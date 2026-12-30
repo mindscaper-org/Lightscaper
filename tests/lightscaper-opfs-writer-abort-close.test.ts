@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { OpfsSyncWorkerClient, OpfsSyncWriter } from '../src/common/editor/storage/opfs-sync-worker-client.ts';
+import type { OpfsSyncWorkerClient } from '../src/common/editor/storage/opfs-sync-worker-client.ts';
 import { PhotoLibrarySessionLifetime } from '../src/lightscaper/controller/photo-library-session-lifetime.ts';
 import { remainsPending, settle } from './helpers/async-test-control.ts';
 import { observed, WriterAcquisitionFixture } from './helpers/lightscaper-opfs-writer-acquisition-fixture.ts';
@@ -13,7 +13,7 @@ const BYTES = Uint8Array.of(9, 41, 103, 227), PRIOR = Uint8Array.of(2, 7, 1, 8);
 
 // Explicit Node Worker/FileSystem ports forward the real client/runtime requests
 // and results. These controls prove owner joining, not native browser OPFS.
-async function open(fixture: WriterAcquisitionFixture, client: OpfsSyncWorkerClient): Promise<OpfsSyncWriter> {
+async function open(fixture: WriterAcquisitionFixture, client: OpfsSyncWorkerClient) {
 	fixture.seed(PRIOR_PATH, PRIOR); fixture.path = PATH;
 	assert.equal(await client.initialize(fixture.directory as unknown as FileSystemDirectoryHandle), true);
 	const writer = await client.openWriter('media-asset-chunk-write', PATH);
@@ -22,21 +22,21 @@ async function open(fixture: WriterAcquisitionFixture, client: OpfsSyncWorkerCli
 	return writer;
 }
 
-async function entered<Value>(gate: Promise<void>, work: ReturnType<typeof observed<Value>>, description: string): Promise<void> {
+async function entered<Value>(gate: Promise<void>, work: ReturnType<typeof observed<Value>>, description: string) {
 	await Promise.race([gate, work.then(result => {
 		if (!result.ok) throw result.error;
 		throw new Error(`Actual operation settled without ${description}.`);
 	})]);
 }
 
-function retained(fixture: WriterAcquisitionFixture): void {
+function retained(fixture: WriterAcquisitionFixture) {
 	assert.equal(fixture.files.has(PATH), true, 'A held or failed removal cannot prove physical absence.');
 	assert.deepEqual(fixture.file().bytes, BYTES); assert.deepEqual(fixture.files.get(PRIOR_PATH)?.bytes, PRIOR);
 	assert.equal(fixture.file().calls.filter(call => call === 'close').length, 1);
 	assert.equal(fixture.file().calls.filter(call => call === 'write').length, 1);
 }
 
-async function pastDeadline(work: Promise<unknown>, closing: Promise<unknown>, resources: () => number): Promise<void> {
+async function pastDeadline(work: Promise<unknown>, closing: Promise<unknown>, resources: () => number) {
 	for (let turn = 0; turn < 3; turn++) {
 		await settle(1, { delayMs: 20 });
 		assert.equal(await remainsPending(work), true, 'Admitted cleanup settled at the broker deadline before actual removal.');
@@ -95,7 +95,7 @@ test('late actual abort cleanup failure survives the deadline and every cached a
 	await abortControl(error);
 });
 
-async function completedCloseCleanup(failure?: Error): Promise<void> {
+async function completedCloseCleanup(failure?: Error) {
 	const fixture = new WriterAcquisitionFixture(), { client, worker } = fixture.client(10);
 	const lifetime = new PhotoLibrarySessionLifetime(), caller = new AbortController(), reason = new Error('First completed-close cancellation.');
 	let work: ReturnType<typeof observed<void>> | undefined, closing: Promise<void> | undefined;

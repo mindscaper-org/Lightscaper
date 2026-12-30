@@ -9,7 +9,7 @@ import test from 'node:test';
 import { deriveLightscaperNativePhotoResourcePathsCurrentV1 as paths } from '../desktop/lightscaper-native-photo-resources-database-current-v1.ts';
 import { openLightscaperNativePhotoResourceDatabaseCurrentV1 as openDatabase } from '../desktop/lightscaper-native-photo-resources-files-current-v1.ts';
 
-async function fixture(run: (directory: string) => Promise<void>): Promise<void> {
+async function fixture(run: (directory: string) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native resources files ü ')));
 	await run(directory); await rm(directory, { recursive: true, force: false });
 }

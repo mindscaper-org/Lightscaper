@@ -59,10 +59,10 @@ for (const locale of ['en', 'de']) for (const kind of ['linear-gradient', 'radia
 			await f.change(text.gradient, 'selected');
 			const [field, value] = kind === 'linear-gradient' ? [text.endY, '0.25'] : kind === 'radial-gradient' ? [text.radiusY, '0.4']
 				: kind === 'luminance-range' ? [text.upper, '0.8'] : [text.blue, '0.3'];
-			await f.change(field!, value!); await f.click(text.apply); assert.equal(applied.length, 1);
-			const result = applied[0]!, selected = result.masks.find(mask => mask.id === 'selected')!;
+			await f.change(field, value); await f.click(text.apply); assert.equal(applied.length, 1);
+			const result = applied[0], selected = result.masks.find(mask => mask.id === 'selected')!;
 			assert.equal(selected.schemaVersion, 2); assert.equal(name(selected), 'Named skyline'); assert.equal(selected.kind, 'matte'); assert.equal(selected.outputNodeId, graph.outputNodeId);
-			assert.equal(selected.nodes[0]!.id, graph.nodes[0]!.id); assert.notDeepEqual(selected.nodes, graph.nodes);
+			assert.equal(selected.nodes[0].id, graph.nodes[0].id); assert.notDeepEqual(selected.nodes, graph.nodes);
 			assert.deepEqual(result.masks.find(mask => mask.id === 'unrelated'), initial.masks.find(mask => mask.id === 'unrelated'));
 			assert.deepEqual(result.maskBindings, initial.maskBindings); assert.deepEqual(result.effects, initial.effects); assert.equal(JSON.stringify(initial), wire);
 		} finally { await mounted.dispose(); }
@@ -103,9 +103,9 @@ for (const locale of ['en', 'de']) test(`${locale}: named brush re-edit authenti
 			const ready = async () => { for (let turn = 0; turn < 100; turn++) { await act(async () => { await settle(); }); if (active.dom.one('canvas').getAttribute('data-state') === 'ready') return; } assert.fail('Actual brush owner did not become ready.'); };
 			await ready(); assert.equal(f.control(text.mask).options.find(option => option.value === 'selected')!.textContent, 'Painted matte (selected)');
 			await f.change(text.mask, 'selected'); await ready(); await f.click(text.apply); assert.equal(applied.length, 1);
-			const selected = applied[0]!.masks.find(mask => mask.id === 'selected')!;
-			assert.deepEqual(selected, graph); assert.deepEqual(applied[0]!.masks.find(mask => mask.id === 'unrelated'), initial.masks.find(mask => mask.id === 'unrelated'));
-			assert.deepEqual(applied[0]!.maskBindings, initial.maskBindings); assert.equal(JSON.stringify(initial), wire);
+			const selected = applied[0].masks.find(mask => mask.id === 'selected')!;
+			assert.deepEqual(selected, graph); assert.deepEqual(applied[0].masks.find(mask => mask.id === 'unrelated'), initial.masks.find(mask => mask.id === 'unrelated'));
+			assert.deepEqual(applied[0].maskBindings, initial.maskBindings); assert.equal(JSON.stringify(initial), wire);
 			await storage.resources.source.withBytes(body.reference, bytes => withBrushMaskResourceV1({ reference: body.reference, bytes }, view => { assert.deepEqual([...view.alpha], [0, 255, 128, 64]); }));
 		} catch (error) { failure = { error }; }
 		const tasks = [...retirements].map(retire => retire()); if (mounted) tasks.push(mounted.dispose());

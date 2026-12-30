@@ -15,7 +15,7 @@ function observeBindingReceipts(database: DatabaseSync, receipts: unknown[]): ()
 	const descriptor = Object.getOwnPropertyDescriptor(database, 'prepare');
 	const nativePrepare = database.prepare;
 	Object.defineProperty(database, 'prepare', { configurable: true, value: function (this: DatabaseSync, sql: string): StatementSync {
-	 const statement = Reflect.apply(nativePrepare, this, [sql]) as StatementSync;
+	 const statement = Reflect.apply(nativePrepare, this, [sql]);
 	 if (/^SELECT/u.test(sql) && /FROM native_photo_original_bindings WHERE storage_key/u.test(sql)) {
 	  const nativeGet = statement.get;
 	  Object.defineProperty(statement, 'get', { configurable: true, value: function (this: StatementSync, ...args: unknown[]): ReturnType<StatementSync['get']> {
@@ -26,7 +26,7 @@ function observeBindingReceipts(database: DatabaseSync, receipts: unknown[]): ()
 	 }
 	 return statement;
 	} });
-	return (): void => { if (descriptor) Object.defineProperty(database, 'prepare', descriptor); else Reflect.deleteProperty(database, 'prepare'); };
+	return () => { if (descriptor) Object.defineProperty(database, 'prepare', descriptor); else Reflect.deleteProperty(database, 'prepare'); };
 }
 
 void test('Lightscaper native Original index rejects oversized persisted SHA before the actual SQL receipt escapes', OPTIONS, async context => {

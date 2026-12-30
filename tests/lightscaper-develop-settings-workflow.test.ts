@@ -78,7 +78,7 @@ test('complete settings and selected identities detach before held acquisition; 
 	const owner = new PhotoLibraryDevelopSettingsWorkflowV1({ execute: async (run, signal) => {
 		await run({ signal: signal!, acquire: () => { acquire++; return held.promise; }, isCurrent: () => true, refresh: async () => undefined });
 	} });
-	const value = source(), work = owner.copy(value, all); Reflect.set(value.develop.effects[0]!.params, 'temperature', 0.9);
+	const value = source(), work = owner.copy(value, all); Reflect.set(value.develop.effects[0].params, 'temperature', 0.9);
 	await owner.copy(source(), all); assert.equal(acquire, 1); held.resolve(h.port); await work;
 	assert.equal(owner.snapshot().clipboard?.develop.effects[0]?.params.temperature, 0.25);
 	let traps = 0; await owner.copy(Object.defineProperty(source(), 'photoId', { get() { traps++; return 'photo'; } }), all);
@@ -99,7 +99,7 @@ test('Cancel joins held reads and blocks writer admission; Close joins returned 
 
 test('preset menus retain scalar bodies only; selected reads bind exact menu revision for apply, rename and delete', async () => {
 	const h = host(); await h.owner.listPresets('catalog'); await h.owner.savePreset(source(), all, 'Evening');
-	assert.equal(h.owner.snapshot().presets?.presets[0]?.scope, 'full'); assert.equal('settings' in h.owner.snapshot().presets!.presets[0]!, false);
+	assert.equal(h.owner.snapshot().presets?.presets[0]?.scope, 'full'); assert.equal('settings' in h.owner.snapshot().presets!.presets[0], false);
 	await h.owner.applyPreset(source(), 'look', 1, 'Preset'); assert.equal(h.bodyReads, 1); assert.equal(h.batches.length, 1);
 	await h.owner.renamePreset('catalog', 'look', 1, 'Morning'); assert.equal(h.bodyReads, 2); assert.equal(h.bodies.get('look')?.identity.name, 'Morning');
 	await h.owner.deletePreset('catalog', 'look', 2); assert.equal(h.owner.snapshot().presets?.presets.length, 0); await h.owner.close();

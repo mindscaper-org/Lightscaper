@@ -18,7 +18,7 @@ const post = (value: NativeSessionLeaseQuarantineReadyCurrentV1 | NativeSessionL
 let manager: Scopes | undefined, initialized = false, bodyMatched = false, consumerJoined = false, closeFailed = false, cached = false, localCalls = 0, traps = 0;
 let held: Promise<unknown> | undefined, release!: () => void;
 const gate = new Promise<void>(resolve => { release = resolve; }), refused: boolean[] = [];
-async function rejects(run: () => unknown): Promise<boolean> { try { await run(); return false; } catch { return true; } }
+async function rejects(run: () => unknown) { try { await run(); return false; } catch { return true; } }
 try {
 	manager = await Scopes.open({ appDataPath: directory }); const selected = await manager.openSelected({ name: 'Quarantined real selected lease' });
 	const seed = await manager.openComponents(selected.scope), entry = scopePhotoCurrentV1();

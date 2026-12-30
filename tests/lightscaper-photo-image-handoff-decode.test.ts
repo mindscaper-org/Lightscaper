@@ -69,7 +69,7 @@ test('Light decoder rejects saved original identity drift before opening native 
 });
 
 test('Light decoder authenticates the retained Blob before the native decode', async () => {
-	const f = fixture(), wrong = PNG.slice(); wrong[wrong.length - 1] = wrong[wrong.length - 1]! ^ 1;
+	const f = fixture(), wrong = PNG.slice(); wrong[wrong.length - 1] = wrong[wrong.length - 1] ^ 1;
 	await assert.rejects(decodePhotoImageHandoffSourceV1({ ...f.capture, originalBlob: new Blob([wrong]) }, 'new-source', { openImage: f.openImage }), /digest|SHA/iu);
 	assert.deepEqual(f.events, []);
 });

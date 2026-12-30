@@ -54,7 +54,7 @@ void test('Lightscaper exact relink preserves old held native locator and gives 
 			const receipt=await f.linked.relink(f.binding(first),next.input,0); assert.equal(receipt.revision,1); assert.equal(receipt.assetId,first.photo.original.storageKey);
 			assert.equal(hash(bytes(await f.tickets.transport.read(old,0,first.bytes.byteLength))),hash(first.bytes));
 			fresh=ticket(await f.tickets.transport.open(request),request);
-			const wrong=first.bytes.slice(); wrong[wrong.length-1]=wrong[wrong.length-1]!^1; await writeFile(first.file,wrong); wrong.fill(0);
+			const wrong=first.bytes.slice(); wrong[wrong.length-1]=wrong[wrong.length-1]^1; await writeFile(first.file,wrong); wrong.fill(0);
 			await assert.rejects(f.tickets.transport.read(old,0,1));
 			assert.equal(hash(bytes(await f.tickets.transport.read(fresh,0,first.bytes.byteLength))),hash(first.bytes));
 		} finally { await Promise.allSettled([f.tickets.transport.close({id:old.id}),...(fresh?[f.tickets.transport.close({id:fresh.id})]:[])]); }
@@ -66,7 +66,7 @@ void test('Lightscaper linked relink rejects wrong actual bytes and stale locato
 		const entry=await f.prepare(); await f.publish(entry); const next=await f.prepare('next.dng',entry.bytes);
 		await f.linked.relink(f.binding(entry),next.input,0);
 		const stale=await f.prepare('stale.dng',entry.bytes); await assert.rejects(f.linked.relink(f.binding(entry),stale.input,0));
-		const wrong=entry.bytes.slice(); wrong[wrong.length-1]=wrong[wrong.length-1]!^1; const invalid=await f.prepare('wrong.dng',wrong); wrong.fill(0);
+		const wrong=entry.bytes.slice(); wrong[wrong.length-1]=wrong[wrong.length-1]^1; const invalid=await f.prepare('wrong.dng',wrong); wrong.fill(0);
 		await assert.rejects(f.linked.relink(f.binding(entry),invalid.input,1));
 		const peer=f.peer(); try { assert.equal(peer.prepare('SELECT revision FROM native_photo_linked_original_bindings WHERE storage_key=?').get(entry.photo.original.storageKey)?.revision,1); } finally { peer.close(); }
 		assert.deepEqual((await f.catalog.loadPhoto(CATALOG,entry.photo.id))?.original,entry.photo.original);

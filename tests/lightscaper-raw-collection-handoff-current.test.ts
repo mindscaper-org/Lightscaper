@@ -42,7 +42,7 @@ test('Light Current collection archive decodes real RAW and raster Originals in 
 			name: 'RAW and raster order', catalogRevision: 7, indexRevision: 7, definitionRevision: null, definitionJson: '{}' },
 			photos, lutReferences: [], maskRasterReferences: [],
 			async withOriginal(photoId, borrow) { const index = photos.findIndex(photo => photo.binding.photoId === photoId); assert.ok(index >= 0); events.push(photoId);
-				return borrow(new Blob([bodies[index]!], { type: photos[index]!.original.mimeType })); },
+				return borrow(new Blob([bodies[index]], { type: photos[index].original.mimeType })); },
 			withLutBytes: async () => assert.fail('No resource body is declared.'), withMaskRasterBytes: async () => assert.fail('No brush body is declared.') });
 	} };
 	const store = createFramescaperProjectStore(PROFILE, { indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false });
@@ -61,13 +61,13 @@ test('Light Current collection archive decodes real RAW and raster Originals in 
 		assert.deepEqual(sources.map(source => source.original.fileName), photos.map(photo => photo.original.exactName));
 		assert.deepEqual(project.clips.map(clip => { assert.equal(clip.kind, 'image'); if (clip.kind !== 'image') assert.fail('Image placement required.');
 			return [clip.sequenceStartFrame, clip.sequenceFrameCount]; }), [[0, 150], [150, 150], [300, 150]]);
-		assert.equal(new Set(sources.map(source => source.storageKey)).size, 3); assert.equal(sources[0]!.original.sha256, sources[2]!.original.sha256);
+		assert.equal(new Set(sources.map(source => source.storageKey)).size, 3); assert.equal(sources[0].original.sha256, sources[2].original.sha256);
 		for (const [index, source] of sources.entries()) {
 			const bytes = new Uint8Array(await (await store.loadMediaAsset(source.storageKey))!.arrayBuffer());
 			const reader = await openFramescaperImageFramePackV1({ source: framescaperImagePackSourceCurrentV1(source), read: (offset, length) => bytes.slice(offset, offset + length) });
 			assert.deepEqual(await reader.readOriginal(), bodies[index]);
 		}
-		assert.deepEqual(events, [photos[0]!.binding.photoId, photos[1]!.binding.photoId, 'raster-open', 'raster-close', photos[2]!.binding.photoId]);
+		assert.deepEqual(events, [photos[0].binding.photoId, photos[1].binding.photoId, 'raster-open', 'raster-close', photos[2].binding.photoId]);
 		assert.equal(f.workers.active(), 0);
 	}); } finally { await store.close(); await f.close(); }
 });

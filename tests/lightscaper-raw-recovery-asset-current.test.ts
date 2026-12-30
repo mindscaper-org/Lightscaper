@@ -22,7 +22,7 @@ test('Recovery asset admission rejects ABI1, truncation and changed bytes instea
 	try {
 		await assert.rejects(compilePinnedLibRawRecoveryModuleV2(legacy), /length|pin/u);
 		await assert.rejects(compilePinnedLibRawRecoveryModuleV2(bytes.subarray(1)), /length/u);
-		bytes[bytes.length - 1] = bytes[bytes.length - 1]! ^ 1;
+		bytes[bytes.length - 1] = bytes[bytes.length - 1] ^ 1;
 		await assert.rejects(compilePinnedLibRawRecoveryModuleV2(bytes), /SHA256/u);
 	} finally { bytes.fill(0); legacy.fill(0); }
 });

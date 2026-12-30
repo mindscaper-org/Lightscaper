@@ -32,7 +32,7 @@ export function singleExportQueueFixture(format: SingleExportFormat) {
 	const gates = new Map<Stage, { entered: Gate; release: Gate }>(), runtime = createPhotoDevelopRenderRuntimeV2();
 	const source = photoArchiveFixture().photo;
 	const photo = normalizePhotoDocumentV2({ ...source, schemaVersion: 2,
-		versions: [{ ...source.versions[0]!, develop: defaultImageDevelopStateV2() }] });
+		versions: [{ ...source.versions[0], develop: defaultImageDevelopStateV2() }] });
 	let pickers = 0, renders = 0, reads = 0, captures = 0, jsonAttempts = 0, closed = 0, hidden = 0;
 	let jsonFailure: unknown, failJson = false, restored = false;
 	const codecPixels: number[][] = [], codecOptions: ImageEncodeOptions[] = [], originals = new Map<string, PropertyDescriptor | undefined>();
@@ -134,7 +134,7 @@ export async function mountSingleExportQueue(f: SingleExportQueueFixture, surfac
 }
 
 /** Run every cleanup even when an assertion or a native join fails, keeping exact opaque reasons. */
-export async function withSingleExportQueue(format: SingleExportFormat, run: (f: SingleExportQueueFixture) => Promise<void>): Promise<void> {
+export async function withSingleExportQueue(format: SingleExportFormat, run: (f: SingleExportQueueFixture) => Promise<void>) {
 	const f = singleExportQueueFixture(format), failures: unknown[] = [];
 	try { await run(f); } catch (error) { failures.push(error); }
 	f.releaseAll();
@@ -145,7 +145,7 @@ export async function withSingleExportQueue(format: SingleExportFormat, run: (f:
 	if (unique.length) throw new AggregateError(unique, 'Single export test and cleanup failed.', { cause: unique[0] });
 }
 
-export async function withMountedSingleExportQueue(f: SingleExportQueueFixture, run: (m: Awaited<ReturnType<typeof mountSingleExportQueue>>) => Promise<void>, surface = true): Promise<void> {
+export async function withMountedSingleExportQueue(f: SingleExportQueueFixture, run: (m: Awaited<ReturnType<typeof mountSingleExportQueue>>) => Promise<void>, surface = true) {
 	const m = await mountSingleExportQueue(f, surface), failures: unknown[] = [];
 	try { await run(m); } catch (error) { failures.push(error); }
 	f.releaseAll();
@@ -155,8 +155,8 @@ export async function withMountedSingleExportQueue(f: SingleExportQueueFixture, 
 	if (failures.length) throw new AggregateError(failures, 'Mounted single export cleanup failed.', { cause: failures[0] });
 }
 
-export function assertSingleExportPixels(f: SingleExportQueueFixture): void {
-	assert.equal(f.outputs.length, 1); const bytes = f.outputs[0]!;
+export function assertSingleExportPixels(f: SingleExportQueueFixture) {
+	assert.equal(f.outputs.length, 1); const bytes = f.outputs[0];
 	if (f.format === 'jpeg') {
 		assert.deepEqual(bytes, JPEG); assert.deepEqual(f.codecPixels, [[...SINGLE_EXPORT_RGBA]]);
 		assert.deepEqual(f.codecOptions, [{ type: 'image/jpeg', quality: 0.9 }]); return;

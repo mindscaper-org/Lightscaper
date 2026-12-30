@@ -25,7 +25,7 @@ async function fixture() {
 		}
 		const database = await openDatabase(indexedDB as unknown as IDBFactory, name);
 		const assets = () => indexedDB.records(name, 'mediaAssets') as StorageRecord[];
-		return { indexedDB, name, store, database, a: references[0]!, b: references[1]!, assets,
+		return { indexedDB, name, store, database, a: references[0], b: references[1], assets,
 			custody: store.mediaRepository.catalogOriginals,
 			rows: () => ({ assets: assets(), roots: indexedDB.records(name, ROOTS) as unknown[] }),
 			asset: (id: string) => { const value = assets().find(row => row.sourceId === id); assert.ok(value); return value; },
@@ -40,7 +40,7 @@ function immutable(record: StorageRecord): StorageRecord {
 	const result = { ...record }; delete result.catalogRootCount; return result;
 }
 
-async function rejectsWithExactReason(work: Promise<unknown>, reason: unknown): Promise<void> {
+async function rejectsWithExactReason(work: Promise<unknown>, reason: unknown) {
 	// assert.rejects returns the caught reason through an async helper, which
 	// probes its `then` property. An opaque revoked reason must never be probed.
 	await work.then(() => { assert.fail('Expected the custody operation to reject.'); }, (observed: unknown) => {
@@ -94,7 +94,7 @@ test('a media count write failure retains its original reason and rolls back the
 	} finally { await f.close(); }
 });
 
-function interceptPuts(f: Fixture, intercept: (name: string, value: unknown, put: () => IDBRequest<IDBValidKey>) => IDBRequest<IDBValidKey>): () => void {
+function interceptPuts(f: Fixture, intercept: (name: string, value: unknown, put: () => IDBRequest<IDBValidKey>) => IDBRequest<IDBValidKey>) {
 	const native = f.database.transaction.bind(f.database);
 	f.database.transaction = ((...args: Parameters<IDBDatabase['transaction']>) => {
 		const transaction = native(...args), objectStore = transaction.objectStore.bind(transaction);
@@ -107,14 +107,14 @@ function interceptPuts(f: Fixture, intercept: (name: string, value: unknown, put
 	}) as IDBDatabase['transaction'];
 	return () => { f.database.transaction = native; };
 }
-function afterSettlement(request: IDBRequest, kind: 'onsuccess' | 'onerror', observe: () => void): void {
+function afterSettlement(request: IDBRequest, kind: 'onsuccess' | 'onerror', observe: () => void) {
 	let callback: IDBRequest['onsuccess'] = null;
 	Object.defineProperty(request, kind, { configurable: true,
 		get: () => callback === null ? null : function (this: IDBRequest, event: Event) {
 			try { return callback?.call(this, event); } finally { observe(); }
 		}, set: (value: IDBRequest['onsuccess']) => { callback = value; } });
 }
-function isAsset(value: unknown, assetId: string): boolean {
+function isAsset(value: unknown, assetId: string) {
 	return typeof value === 'object' && value !== null && 'sourceId' in value && value.sourceId === assetId;
 }
 

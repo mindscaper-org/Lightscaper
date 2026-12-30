@@ -23,7 +23,7 @@ function evaluate(graph: unknown, pixels: readonly number[] = PIXELS, transfer: 
 test('luminance-range admission detaches frozen canonical interval and falloff without adding graph inputs', () => {
 	const input = range(), saved = normalizeVideoMaskMatteGraphV1(input);
 	assert.deepEqual(saved, input); assertDeepFrozen(saved); assert.deepEqual(saved.inputs, []);
-	input.nodes[0]!.lower = 0; input.nodes[0]!.upper = 1; input.nodes[0]!.falloff = 0;
+	input.nodes[0].lower = 0; input.nodes[0].upper = 1; input.nodes[0].falloff = 0;
 	assert.deepEqual(saved.nodes, [{ id: 'range', kind: 'luminance-range', lower: 0.1, upper: 0.2, falloff: 0.1 }]);
 	assert.deepEqual(normalizeVideoMaskMatteGraphV1(saved), saved);
 });
@@ -38,7 +38,7 @@ test('straight decoded Rec709 luminance yields independent ramps and does not sc
 });
 
 test('luminance coverage composes with existing inversion and boolean byte operations', () => {
-	const node = range().nodes[0]!, inverse = { id: 'inverse', kind: 'invert', inputNodeId: 'range' };
+	const node = range().nodes[0], inverse = { id: 'inverse', kind: 'invert', inputNodeId: 'range' };
 	const graph = (nodes: readonly unknown[], outputNodeId: string) => ({ ...range(), nodes, outputNodeId });
 	assert.deepEqual([...evaluate(graph([node, inverse], 'inverse'))], [255, 32, 255, 71, 255, 40, 32, 255]);
 	assert.deepEqual([...evaluate(graph([node, inverse, { id: 'both', kind: 'boolean', operation: 'intersect', inputNodeIds: ['range', 'inverse'] }], 'both'))],
@@ -48,14 +48,14 @@ test('luminance coverage composes with existing inversion and boolean byte opera
 test('closed range fields require canonical finite ordered bounds and mandatory falloff without getter reads', () => {
 	let getters = 0;
 	for (const key of ['lower', 'upper', 'falloff']) for (const value of [-0, -0.1, 1.1, NaN, Infinity, '0.1', null, undefined]) {
-		const input = range(); Object.assign(input.nodes[0]!, { [key]: value }); assert.throws(() => normalizeVideoMaskMatteGraphV1(input));
+		const input = range(); Object.assign(input.nodes[0], { [key]: value }); assert.throws(() => normalizeVideoMaskMatteGraphV1(input));
 	}
 	assert.throws(() => normalizeVideoMaskMatteGraphV1(range(0.7, 0.2)));
 	for (const mutate of [
-		(input: ReturnType<typeof range>) => Object.assign(input.nodes[0]!, { future: true }),
-		(input: ReturnType<typeof range>) => Reflect.deleteProperty(input.nodes[0]!, 'falloff'),
-		(input: ReturnType<typeof range>) => Object.defineProperty(input.nodes[0]!, 'upper', { enumerable: true, get() { getters++; return 0.2; } }),
-		(input: ReturnType<typeof range>) => { input.nodes = [Object.create(input.nodes[0]!) as typeof input.nodes[number]]; },
+		(input: ReturnType<typeof range>) => Object.assign(input.nodes[0], { future: true }),
+		(input: ReturnType<typeof range>) => Reflect.deleteProperty(input.nodes[0], 'falloff'),
+		(input: ReturnType<typeof range>) => Object.defineProperty(input.nodes[0], 'upper', { enumerable: true, get() { getters++; return 0.2; } }),
+		(input: ReturnType<typeof range>) => { input.nodes = [Object.create(input.nodes[0]) as typeof input.nodes[number]]; },
 	]) { const input = range(); mutate(input); assert.throws(() => normalizeVideoMaskMatteGraphV1(input)); }
 	assert.equal(getters, 0); assert.deepEqual(normalizeVideoMaskMatteGraphV1(range(0, 1, 1)), range(0, 1, 1));
 });
@@ -68,7 +68,7 @@ test('reachable range requires exact current pixels and supported descriptor whi
 	}
 	let reflections = 0;
 	const unread = new Proxy({}, { ownKeys() { reflections++; throw Error('Unreachable range inspected a current frame'); } });
-	const rectangle = rectangleGraph(), graph = { ...rectangle, nodes: [...rectangle.nodes, range().nodes[0]!] };
+	const rectangle = rectangleGraph(), graph = { ...rectangle, nodes: [...rectangle.nodes, range().nodes[0]] };
 	const actual = await withVideoMaskMatteRgbaV1({ graph, width: 4, height: 1, currentFrame: unread }, coverage => [...coverage]);
 	assert.deepEqual(actual, [0, 0, 255, 255]); assert.equal(reflections, 0);
 });
@@ -93,7 +93,7 @@ test('source and range scalars are captured before a yielding evaluation, then b
 		borrowed = coverage; assert.equal(coverage.every(value => value === 223), true); entered.resolve(); await release.promise;
 	});
 	const outcome = work.then(() => ({ failed: false, error: undefined as unknown }), error => ({ failed: true, error: error as unknown }));
-	graph.nodes[0]!.lower = 0; graph.nodes[0]!.upper = 1; pixels.fill(0);
+	graph.nodes[0].lower = 0; graph.nodes[0].upper = 1; pixels.fill(0);
 	try { await Promise.race([entered.promise, work]); stop.abort(reason); assert.equal(await remainsPending(work), true); assert.equal(borrowed?.every(value => value === 223), true); }
 	finally { release.resolve(); await outcome; }
 	const result = await outcome; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true);

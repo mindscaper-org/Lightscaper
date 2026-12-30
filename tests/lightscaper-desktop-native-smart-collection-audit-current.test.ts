@@ -16,7 +16,7 @@ import { seedNativeSmartCollectionFixtureCurrentV1 as seed, insertNativeSmartCol
 
 type GetArguments = SQLInputValue[] | [Record<string, SQLInputValue>, ...SQLInputValue[]];
 
-function transaction<T>(db:DatabaseSync,run:()=>T):T{db.exec('BEGIN IMMEDIATE');try{const result=run();db.exec('COMMIT');return result;}catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}}
+function transaction<T>(db:DatabaseSync,run:()=>T){db.exec('BEGIN IMMEDIATE');try{const result=run();db.exec('COMMIT');return result;}catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}}
 
 test('Lightscaper native saved root proofs bind actual connection complete candidate context and single-use authority',async()=>{
 	await fixture(async(db,path)=>{
@@ -31,9 +31,9 @@ test('Lightscaper native saved root proofs bind actual connection complete candi
 
 test('Lightscaper native saved root audit authenticates later definition collisions and references in negative branches',async()=>{
 	await fixture(async db=>{
-		const f=seed(db,35), candidate=normalizePhotoCatalogRootV1({...f.root,collections:[...f.root.collections,{id:f.definitions[34]!.id,name:'Collision',kind:'manual'}]});
+		const f=seed(db,35), candidate=normalizePhotoCatalogRootV1({...f.root,collections:[...f.root.collections,{id:f.definitions[34].id,name:'Collision',kind:'manual'}]});
 		await assert.rejects(prepare(db,candidate,3),/disjoint|collision|saved/iu);
-		const chosen=f.definitions[34]!, changed=normalizePhotoSmartCollectionV1({...chosen,query:{...chosen.query,predicate:{kind:'any',terms:[
+		const chosen=f.definitions[34], changed=normalizePhotoSmartCollectionV1({...chosen,query:{...chosen.query,predicate:{kind:'any',terms:[
 			{kind:'presence',column:'iso',value:'known'},{kind:'not',term:{kind:'keyword',id:'keyword'}}]}}}),record=photoSmartCollectionRecordV1(changed);
 		db.prepare('UPDATE native_photo_smart_collections SET document=?,reference_keys=? WHERE collection_key=?').run(JSON.stringify(changed),JSON.stringify(record.referenceKeys),record.key);
 		await assert.rejects(prepare(db,normalizePhotoCatalogRootV1({...f.root,keywords:[]}),3),ReferenceError);assert.equal(db.isTransaction,false);
@@ -87,8 +87,8 @@ test('Lightscaper native saved inventory audit cannot skip a later extra row whe
 test('Lightscaper native saved audit bounds ten full definitions and64 audit keys per transaction without COUNT',async()=>{
 	await fixture(async db=>{
 		const f=seed(db,145),nativePrepare=db.prepare,nativeExec=db.exec,pages:{definitions:number;keys:number}[]=[];let page={definitions:0,keys:0};
-		db.exec=function(sql:string){const result=Reflect.apply(nativeExec,db,[sql]);if(/^BEGIN/u.test(sql))page={definitions:0,keys:0};if(/^(COMMIT|ROLLBACK)/u.test(sql))pages.push(page);return result;};
-		db.prepare=function(sql:string){const statement=Reflect.apply(nativePrepare,db,[sql]),get=statement.get;
+		db.exec=function(sql){const result=Reflect.apply(nativeExec,db,[sql]);if(/^BEGIN/u.test(sql))page={definitions:0,keys:0};if(/^(COMMIT|ROLLBACK)/u.test(sql))pages.push(page);return result;};
+		db.prepare=function(sql){const statement=Reflect.apply(nativePrepare,db,[sql]),get=statement.get;
 			statement.get=function(...args:GetArguments){const row=Reflect.apply(get,statement,args) as ReturnType<typeof get>;if(row!==undefined){if(/FROM native_photo_smart_collections/u.test(sql)&&/\bdocument\b/u.test(sql))page.definitions++;
 				if(/collection_key[ >]/u.test(sql)&&/ORDER BY collection_key/u.test(sql)&&!/^SELECT 1/u.test(sql))page.keys++;}return row;} as typeof get;return statement;};
 		db.setAuthorizer((action,_table,column)=>action===constants.SQLITE_FUNCTION&&column?.toLowerCase()==='count'?constants.SQLITE_DENY:constants.SQLITE_OK);
@@ -102,7 +102,7 @@ test('Lightscaper native saved archive audit grants only scalar inventory proof 
 	await fixture(async db=>{
 		const f=seed(db,1),first=await archiveAudit(db,'catalog');assert.equal(first.context.persistedState?.revision,7);
 		assert.match(first.inventoryDigest,/^[a-f0-9]{64}$/u);transaction(db,()=>assert.throws(()=>assertGuard(first,db,capture(db,'catalog',null),f.root)));
-		const changed=normalizePhotoSmartCollectionV1({...f.definitions[0]!,query:{...f.definitions[0]!.query,text:'changed'}}),record=photoSmartCollectionRecordV1(changed);
+		const changed=normalizePhotoSmartCollectionV1({...f.definitions[0],query:{...f.definitions[0].query,text:'changed'}}),record=photoSmartCollectionRecordV1(changed);
 		db.prepare('UPDATE native_photo_smart_collections SET document=?,reference_keys=? WHERE collection_key=?').run(JSON.stringify(changed),JSON.stringify(record.referenceKeys),record.key);
 		const second=await archiveAudit(db,'catalog');assert.equal(second.contextDigest,first.contextDigest);assert.notEqual(second.inventoryDigest,first.inventoryDigest);
 	});
@@ -117,8 +117,8 @@ test('Lightscaper native saved audit charges both retained rich roots before its
 		for(const old of f.definitions){const chosen=normalizePhotoSmartCollectionV1({...old,query:{...old.query,predicate:{kind:'all',terms}}}),record=photoSmartCollectionRecordV1(chosen);
 			db.prepare('UPDATE native_photo_smart_collections SET document=?,reference_keys=? WHERE collection_key=?').run(JSON.stringify(chosen),JSON.stringify(record.referenceKeys),record.key);}
 		const nativePrepare=db.prepare,nativeExec=db.exec;let current=0,maximum=0;
-		db.exec=function(sql:string){const result=Reflect.apply(nativeExec,db,[sql]);if(/^BEGIN/u.test(sql))current=0;if(/^(COMMIT|ROLLBACK)/u.test(sql))maximum=Math.max(maximum,current);return result;};
-		db.prepare=function(sql:string){const statement=Reflect.apply(nativePrepare,db,[sql]),get=statement.get;statement.get=function(...args:GetArguments){const row=Reflect.apply(get,statement,args) as ReturnType<typeof get>;if(row!==undefined&&/FROM native_photo_smart_collections/u.test(sql)&&/\bdocument\b/u.test(sql))current++;return row;} as typeof get;return statement;};
+		db.exec=function(sql){const result=Reflect.apply(nativeExec,db,[sql]);if(/^BEGIN/u.test(sql))current=0;if(/^(COMMIT|ROLLBACK)/u.test(sql))maximum=Math.max(maximum,current);return result;};
+		db.prepare=function(sql){const statement=Reflect.apply(nativePrepare,db,[sql]),get=statement.get;statement.get=function(...args:GetArguments){const row=Reflect.apply(get,statement,args) as ReturnType<typeof get>;if(row!==undefined&&/FROM native_photo_smart_collections/u.test(sql)&&/\bdocument\b/u.test(sql))current++;return row;} as typeof get;return statement;};
 		try{await prepare(db,root,3);assert.ok(maximum>0&&maximum<10,'Root+context+record+scalar reserves must reduce a rich page below the10definition ceiling');}
 		finally{db.prepare=nativePrepare;db.exec=nativeExec;}
 	});

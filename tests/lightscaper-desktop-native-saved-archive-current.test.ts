@@ -55,7 +55,7 @@ test('Lightscaper native saved archive demand read refuses changed complete quer
 	await fixture(async db => {
 		const f = seed(db, 2); const owner = create(db, 'catalog');
 		try {
-			const capture = await owner.capture, value = { ...f.definitions[0]!, query: { ...f.definitions[0]!.query, text: 'changed' } };
+			const capture = await owner.capture, value = { ...f.definitions[0], query: { ...f.definitions[0].query, text: 'changed' } };
 			db.prepare('UPDATE native_photo_smart_collections SET document=? WHERE collection_key=?').run(JSON.stringify(value), f.key(0));
 			const iterator = capture.definitions[Symbol.asyncIterator](); await iterator.next(); await iterator.next(); await assert.rejects(iterator.next(), /digest|snapshot|changed/iu);
 		} finally { await owner.retire(); }
@@ -81,7 +81,7 @@ test('Lightscaper native saved archive retire joins active next and fences furth
 
 test('Lightscaper native saved archive initialization catches orphan summary and incomplete raw Query2 instead of default repair', async () => {
 	await fixture(async db => {
-		const f = seed(db, 1), raw = { ...f.definitions[0]!, query: { schemaVersion: 2, kind: 'photo-catalog-query' } };
+		const f = seed(db, 1), raw = { ...f.definitions[0], query: { schemaVersion: 2, kind: 'photo-catalog-query' } };
 		db.prepare('UPDATE native_photo_smart_collections SET document=? WHERE collection_key=?').run(JSON.stringify(raw), f.key(0));
 		const owner = create(db, 'catalog'); await assert.rejects(owner.capture); await owner.retire(); assert.equal(db.isTransaction, false);
 	});

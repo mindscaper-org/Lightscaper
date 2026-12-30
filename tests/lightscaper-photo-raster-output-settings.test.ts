@@ -30,7 +30,7 @@ function fixture(develop = defaultImageDevelopStateV2()) {
 test('nearest and bilinear output sizing follows the real Develop renderer and preserves independent literal pixels', async () => {
 	for (const [quality, expected] of [['nearest', [0, 0, 0, 255]], ['bilinear', [100, 100, 0, 255]]] as const) {
 		const f = fixture(), original = f.source.slice(); let borrowed: PixelFrameV1['pixels'] | undefined;
-		const result = await f.owner.start({ ...f.input, output: { sizing: { kind: 'fit' as const, width: 1, height: 1, allowUpscale: false }, quality },
+		const result = await f.owner.start({ ...f.input, output: { sizing: { kind: 'fit', width: 1, height: 1, allowUpscale: false }, quality },
 			encode: async frame => { assert.equal(frame.descriptor.width, 1); assert.equal(frame.descriptor.height, 1);
 				assert.deepEqual([...frame.pixels], expected); borrowed = frame.pixels; assert.notEqual(frame.pixels.buffer, f.source.buffer); return Uint8Array.of(1, 2, 3); } });
 		assert.equal(result.status, 'download-started'); assert.deepEqual([result.width, result.height], [1, 1]);
@@ -61,7 +61,7 @@ test('output sizing is captured before the held picker settles, rather than read
 test('retirement joins a held encoder before wiping resized pixels and never publishes its cancelled output', async () => {
 	const f = fixture(), entered = deferred<void>(), encode = deferred<void>(), reason = Symbol('retired output');
 	let borrowed: PixelFrameV1['pixels'] | undefined;
-	const outcome = f.owner.start({ ...f.input, output: { sizing: { kind: 'percentage' as const, percentage: 50 }, quality: 'bilinear' as const },
+	const outcome = f.owner.start({ ...f.input, output: { sizing: { kind: 'percentage', percentage: 50 }, quality: 'bilinear' },
 		encode: async frame => { borrowed = frame.pixels; entered.resolve(); await encode.promise; return Uint8Array.of(1, 2); } }).catch((error: unknown) => error);
 	await Promise.race([entered.promise, outcome.then(() => assert.fail('The resize must enter its held encoder'))]); const joined = f.owner.cancelAndJoin(reason);
 	assert.equal(await remainsPending(joined), true); assert.deepEqual([...borrowed!], [100, 100, 0, 255]);
@@ -72,7 +72,7 @@ test('retirement joins a held encoder before wiping resized pixels and never pub
 test('an encoder cannot return the developed buffer when an independent resized frame was supplied', async () => {
 	const f = fixture(); let developed: Uint8Array | undefined;
 	const runtime = createPhotoDevelopRenderRuntimeV2();
-	await assert.rejects(f.owner.start({ ...f.input, output: { sizing: { kind: 'percentage' as const, percentage: 50 }, quality: 'nearest' as const },
+	await assert.rejects(f.owner.start({ ...f.input, output: { sizing: { kind: 'percentage', percentage: 50 }, quality: 'nearest' },
 		loadRenderer: async () => ({ withFullResolution: (request, consume) => runtime.withFullResolution(request, output => {
 			developed = new Uint8Array(output.frame.pixels.buffer); return consume(output);
 		}) }), encode: async () => { assert.ok(developed); return developed as Uint8Array<ArrayBuffer>; } }), /independent buffer/u);

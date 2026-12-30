@@ -46,7 +46,7 @@ for (const owner of ['catalogs.js', 'runtime.js', 'editor-copy-inventory.ts', 'f
 
 for (const member of ['bodyPath', 'mapPath'] as const) void test(`shared copy rejects changed ${member} bytes`, async context => {
 	const f = await fixture(context);
-	const bytes = await readFile(f[member]); bytes[0] = bytes[0]! ^ 1;
+	const bytes = await readFile(f[member]); bytes[0] = bytes[0] ^ 1;
 	await writeFile(f[member], bytes);
 	await assert.rejects(assertLightscaperSharedCopyRequests([f.request], f.root), /build evidence/u);
 });

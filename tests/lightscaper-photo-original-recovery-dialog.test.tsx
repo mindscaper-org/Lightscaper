@@ -248,7 +248,7 @@ test('a held explicit inspection prevents overlapping reads or restore attempts 
 
 test('Close registered inside a synchronous Restore callback releases the local File without cancelling or republishing late failures', async () => {
 	const held = deferred<PhotoLibraryOriginalRestorationReceiptV1 | null>(); let closes = 0, cancels = 0;
-	const mounted: Awaited<ReturnType<typeof mount>> = await mount(props({ onClose: () => { closes++; }, onCancel: () => { cancels++; },
+	const mounted = await mount(props({ onClose: () => { closes++; }, onCancel: () => { cancels++; },
 		onRestore: () => { reactProps(mounted.dom.one('[data-original-close]')).onClick?.({}); return held.promise; } }));
 	try {
 		await mounted.select(0); await mounted.choose(new File(['abc'], 'released.png')); await mounted.click('[data-original-restore]');

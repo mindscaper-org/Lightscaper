@@ -24,12 +24,12 @@ type ByteFrame = Readonly<{ descriptor: Readonly<PixelFrameDescriptorV1>; pixels
 interface TimerWitness { scheduled: number; fired: number; delays: unknown[] }
 const witness = (): TimerWitness => ({ scheduled: 0, fired: 0, delays: [] });
 
-async function observeTimers<Result>(observed: TimerWitness, work: () => Promise<Result>, first?: () => void): Promise<Result> {
+async function observeTimers<Result>(observed: TimerWitness, work: () => Promise<Result>, first?: () => void) {
 	const nativeTimer = globalThis.setTimeout;
 	globalThis.setTimeout = new Proxy(nativeTimer, { apply(target, receiver, args) {
 		const sequence = ++observed.scheduled, callback: unknown = args[0]; observed.delays.push(args[1]);
 		assert.equal(typeof callback, 'function');
-		const wrapped = function (this: unknown, ...values: unknown[]): void {
+		const wrapped = function (this: unknown, ...values: unknown[]) {
 			observed.fired++; if (sequence === 1) first?.();
 			void Reflect.apply(callback as (...args: unknown[]) => unknown, this, values);
 		};
@@ -43,14 +43,14 @@ function fixture(width = 512, height = 512, primaries: 'srgb' | 'display-p3' = '
 	for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
 		const index = y * width + x, at = index * 4;
 		pixels[at] = (x * 37 + y * 11 + 3) % 256; pixels[at + 1] = (x * 17 + y * 71 + 13) % 256;
-		pixels[at + 2] = (x * 97 + y * 29 + 23) % 256; pixels[at + 3] = [0, 1, 127, 254, 255][index % 5]!;
+		pixels[at + 2] = (x * 97 + y * 29 + 23) % 256; pixels[at + 3] = [0, 1, 127, 254, 255][index % 5];
 		coverage[index] = (x * 13 + y * 61 + 7) % 256;
 	}
 	const frame: ByteFrame = { descriptor: { schemaVersion: 1, width, height, sampleFormat: 'unorm8', primaries, transfer: 'srgb' }, pixels };
 	return { frame, observed: { maskId: 'mask', effectId: 'effect', width, height, coverage } };
 }
-function ownedSince(start: number): Uint8Array<ArrayBuffer>[] { return allocations.splice(start); }
-function retired(planes: readonly Uint8Array<ArrayBuffer>[]): void {
+function ownedSince(start: number) { return allocations.splice(start); }
+function retired(planes: readonly Uint8Array<ArrayBuffer>[]) {
 	assert.ok(planes.length >= 2, 'the image copy and overlay both have real owned backings');
 	assert.ok(planes.every(plane => plane.every(byte => byte === 0)), 'every owned backing is physically wiped');
 }
@@ -119,9 +119,9 @@ const P3 = [[446124 / 178915, -333277 / 357830, -72051 / 178915], [-14852 / 1790
 function overlayRgb(primaries: 'srgb' | 'display-p3'): readonly number[] {
 	if (primaries === 'srgb') return [255, 48, 48];
 	const rgb = [255, 48, 48].map(code => { const value = code / 255; return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4; });
-	const xyz = XYZ.map(row => row.reduce((sum, coefficient, channel) => sum + coefficient * rgb[channel]!, 0));
+	const xyz = XYZ.map(row => row.reduce((sum, coefficient, channel) => sum + coefficient * rgb[channel], 0));
 	return P3.map(row => {
-		const value = Math.max(0, Math.min(1, row.reduce((sum, coefficient, channel) => sum + coefficient * xyz[channel]!, 0)));
+		const value = Math.max(0, Math.min(1, row.reduce((sum, coefficient, channel) => sum + coefficient * xyz[channel], 0)));
 		return Math.round(255 * (value <= .0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - .055));
 	});
 }
@@ -134,9 +134,9 @@ test('Before and After display grids retain exact nearest pixels, overlay modes 
 			const expected = new NativeBytes(width * height * 4), overlay = new NativeBytes(width * height * 4), rgb = overlayRgb(primaries);
 			for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
 				const sample = Math.floor(y * 7 / height) * 4100 + Math.floor(x * 4100 / width), offset = (y * width + x) * 4;
-				for (let channel = 0; channel < 4; channel++) expected[offset + channel] = source[sample * 4 + channel]!;
-				const c = coverage[sample]!;
-				for (let channel = 0; channel < 3; channel++) overlay[offset + channel] = mode === 'grayscale' ? c : rgb[channel]!;
+				for (let channel = 0; channel < 4; channel++) expected[offset + channel] = source[sample * 4 + channel];
+				const c = coverage[sample];
+				for (let channel = 0; channel < 3; channel++) overlay[offset + channel] = mode === 'grayscale' ? c : rgb[channel];
 				overlay[offset + 3] = mode === 'grayscale' ? 255 : c;
 			}
 			await display({ frame, maskOverlay: observed, maskOverlayMode: mode }, view => {

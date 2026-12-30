@@ -42,9 +42,9 @@ test('An empty positive revision remains a real pack and does not become an abse
 });
 
 test('Encoder admission detaches before a caller can mutate input across the first asynchronous yield', async () => {
-	const input = { ...row(), presets: [structuredClone(row().presets[0]!)] }, expected = structuredClone(input);
+	const input = { ...row(), presets: [structuredClone(row().presets[0])] }, expected = structuredClone(input);
 	const encoded = encodePhotoDevelopPresetPackV1(input, 'catalog');
-	Object.assign(input.presets[0]!.identity, { name: 'Later' }); input.revision = 99;
+	Object.assign(input.presets[0].identity, { name: 'Later' }); input.revision = 99;
 	assert.deepEqual(await readPhotoDevelopPresetPackV1(encoded, 'catalog'), expected);
 	let inspected = 0;
 	assert.throws(() => encodePhotoDevelopPresetPackV1(Object.defineProperty(row(), 'presets', {
@@ -54,8 +54,8 @@ test('Encoder admission detaches before a caller can mutate input across the fir
 
 test('Malformed UTF8, trailing JSON, foreign rows, future processes and digest substitution refuse', async () => {
 	const foreign = { ...row(), catalogId: 'foreign' }, future = structuredClone(row()), digest = structuredClone(row());
-	Object.assign(future.presets[0]!.settings.develop, { processVersion: 2 });
-	Object.assign(digest.presets[0]!.identity, { authoredStateSha256: '0'.repeat(64) });
+	Object.assign(future.presets[0].settings.develop, { processVersion: 2 });
+	Object.assign(digest.presets[0].identity, { authoredStateSha256: '0'.repeat(64) });
 	for (const bytes of [new Uint8Array([0xff]), encoder.encode(`${JSON.stringify(row())} null`),
 		encoder.encode(JSON.stringify(foreign)), encoder.encode(JSON.stringify(future)), encoder.encode(JSON.stringify(digest))]) {
 		await assert.rejects(readPhotoDevelopPresetPackV1(chunks(bytes), 'catalog'));

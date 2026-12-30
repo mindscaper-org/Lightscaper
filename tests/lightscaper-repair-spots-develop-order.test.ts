@@ -97,7 +97,7 @@ test('complete repair work admission precedes reflection of the frame owner pixe
 			return Reflect.getOwnPropertyDescriptor(target, key);
 		},
 	});
-	const full = { ...repairs().spots[0]!, target: { x: 0.5, y: 0.5 }, radius: 1 };
+	const full = { ...repairs().spots[0], target: { x: 0.5, y: 0.5 }, radius: 1 };
 	await assert.rejects(withRepairSpotsPixelFrameV1({ frame, repairs: { schemaVersion: 1,
 		spots: [full, { ...full, id: 'second' }] } }, () => { delivered++; }, { limits: LIMITS }), /visit|budget/iu);
 	assert.equal(pixelDescriptors, 0); assert.equal(delivered, 0);

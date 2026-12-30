@@ -11,7 +11,7 @@ import {
 } from '../desktop/lightscaper-native-photo-settings-codec-current-v1.ts';
 import { canonicalKeyValueComparison } from '../src/common/editor/storage/key-value-canonical-comparison.ts';
 
-async function roundTrip<Value>(value: Value): Promise<Value> {
+async function roundTrip<Value>(value: Value) {
 	return decode(await capture(value)) as Value;
 }
 
@@ -26,11 +26,11 @@ function frame(value: unknown, trailing = false): Uint8Array {
 	return result;
 }
 
-function patchDigest(bytes: Uint8Array): void {
+function patchDigest(bytes: Uint8Array) {
 	bytes.set(createHash('sha256').update(bytes.subarray(48)).digest(), 16);
 }
 
-async function failed(work: Promise<unknown>): Promise<unknown> {
+async function failed(work: Promise<unknown>) {
 	try { await work; } catch (error) { return error; }
 	assert.fail('Expected refusal.');
 }

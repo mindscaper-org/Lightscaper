@@ -13,7 +13,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 const PAGE: PhotoLibraryPageV1 = Object.freeze({ catalogName: 'Library', totalCount: 3, cursor: null,
 	rows: Object.freeze(['a', 'b', 'c'].map(id => Object.freeze({ id, fileName: `${id}.png`, width: 1, height: 1,
-		rating: 0, flag: 'unflagged' as const, colorLabel: 'none' as const }))) });
+		rating: 0, flag: 'unflagged', colorLabel: 'none' }))) });
 const OPTIONS: PhotoLibrarySelectionOptionsV1 = { photoIds: ['a', 'b', 'c'], generation: 'library', pageIdentity: PAGE, autoAdvance: true };
 
 test('StrictMode selection stays inert and native focus preserves a multi-selection while navigation delivers focus', async () => {
@@ -107,7 +107,7 @@ async function mount() {
 	await render();
 	return { dom, render, unmount,
 		get current() { if (!state) throw new Error('Selection hook did not mount.'); return state; },
-		async click(id: string) { await act(() => { reactProps(dom.one(`[data-photo-id="${id}"]`)).onClick!(); }); },
+		async click(id: string) { await act(() => { reactProps(dom.one(`[data-photo-id="${id}"]`)).onClick(); }); },
 		async dispose() { try { await unmount(); } finally { dom.restore(); global.IS_REACT_ACT_ENVIRONMENT = prior; } },
 	};
 }

@@ -196,7 +196,7 @@ test('an old admitted membership acknowledgement cannot publish into a replaceme
 
 function owner(catalogName = 'Library') {
 	let opens = 0, closes = 0;
-	const unexpected = async (): Promise<never> => { throw new Error('Unexpected non-organization operation.'); };
+	const unexpected = async () => { throw new Error('Unexpected non-organization operation.'); };
 	const port: PhotoLibrarySessionPortV1 & PhotoLibraryOrganizationPortV1 = {
 		readStackQueryStep: unexpected,
 		readQueryStepV2: options => port.readQueryStep(options),

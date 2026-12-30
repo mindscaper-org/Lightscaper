@@ -17,7 +17,7 @@ function allocation(index = 1) {
 	return normalizePhotoLibraryRestoreAllocationV1({ schemaVersion: 1, kind: 'photo-library-restore-allocation', operationId: namespaceToken,
 		namespaceToken, ownerToken: (index + 1000).toString(16).padStart(32, '0'), catalogId: `catalog-${index}` });
 }
-async function fixture(run: (f: { root: string; registry: Registry; db: DatabaseSync; library: string; generation(index?: number): string }) => Promise<void>): Promise<void> {
+async function fixture(run: (f: { root: string; registry: Registry; db: DatabaseSync; library: string; generation(index?: number): string }) => Promise<void>) {
 	const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native library scope ü '))), library = join(root, 'Lightscaper', 'project-library', 'v1');
 	const registry = await Registry.open(root), db = new DatabaseSync(join(library, 'native-photo-library-scopes.sqlite3'));
 	let failed = false, primary: unknown;
@@ -151,7 +151,7 @@ for (const kind of ['hardlinked-manifest', 'linked-app-data', 'linked-generation
 test('Lightscaper native registry preserves a created COMMIT ACK through cancellation and fences closed admissions before reflection', async () => {
 	await fixture(async f => {
 		const exec = DatabaseSync.prototype.exec, stop = new AbortController(), reason = Proxy.revocable({}, {}); reason.revoke();
-		DatabaseSync.prototype.exec = function (sql: string): void {
+		DatabaseSync.prototype.exec = function (sql) {
 			exec.call(this, sql);
 			if (sql === 'COMMIT' && this.prepare("SELECT 1 FROM sqlite_schema WHERE name='native_photo_library_scopes'").get()
 				&& this.prepare("SELECT 1 FROM native_photo_library_scopes WHERE state='created'").get()) stop.abort(reason.proxy);

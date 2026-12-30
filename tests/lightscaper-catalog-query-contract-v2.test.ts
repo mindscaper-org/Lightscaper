@@ -8,7 +8,7 @@ import { PHOTO_QUERY_LIMITS_V1 } from '../src/lightscaper/catalog/photo-query-ty
 import { projectPhotoQueryRowV1, readPhotoQueryRowV1 } from '../src/lightscaper/catalog/photo-query-index-v1.ts';
 import { PHOTO_QUERY_INDEXES_V2, PHOTO_QUERY_ROW_LIMITS_V2, photoQueryRowKeyV2, photoQuerySummaryV2,
 	projectPhotoQueryRowV2, readPhotoQueryRowV2 } from '../src/lightscaper/catalog/photo-query-index-v2.ts';
-import type { PhotoDocumentV1, PhotoMetadataV1 } from '../src/lightscaper/catalog/types.ts';
+import type { PhotoMetadataV1 } from '../src/lightscaper/catalog/types.ts';
 import { queryPhotoV1 } from './helpers/lightscaper-catalog-query-fixture.ts';
 
 const encoder = new TextEncoder();
@@ -23,7 +23,7 @@ function maximalPhoto(character: string) {
 	const memberships = (prefix: string) => Array.from({ length: 1_024 }, (_, index) => `${prefix}${String(index).padStart(4, '0')}${'x'.repeat(123)}`);
 	return normalizePhotoDocumentV1({ ...base, catalogId: 'c'.repeat(128), id: 'p'.repeat(128), revision: Number.MAX_SAFE_INTEGER,
 		folderId: 'f'.repeat(128), activeVersionId: 'v'.repeat(128),
-		versions: [{ ...base.versions[0]!, id: 'v'.repeat(128) }],
+		versions: [{ ...base.versions[0], id: 'v'.repeat(128) }],
 		original: { ...base.original, id: 's'.repeat(128), storageKey: 'o'.repeat(128), width: 65_536, height: 65_536 },
 		keywordIds: memberships('k'), collectionIds: memberships('c'), rating: 5, flag: 'unflagged', colorLabel: 'purple',
 		metadata: { ...base.metadata, fileName: repeated(256),
@@ -160,7 +160,7 @@ test('four global sort keys preserve folded filename expansion and known versus 
 
 test('V2 projection leaves the canonical photo and V1 projection bytes unchanged', () => {
 	for (const index of [0, 1, 997, 99_999]) {
-		const photo: PhotoDocumentV1 = queryPhotoV1(index), before = JSON.stringify(photo), old = JSON.stringify(projectPhotoQueryRowV1(photo));
+		const photo = queryPhotoV1(index), before = JSON.stringify(photo), old = JSON.stringify(projectPhotoQueryRowV1(photo));
 		const row = projectPhotoQueryRowV2(photo);
 		assert.equal(JSON.stringify(photo), before); assert.equal(JSON.stringify(projectPhotoQueryRowV1(photo)), old);
 		assert.deepEqual(photoQuerySummaryV2(row), photoSummary(photo)); assert.equal(PHOTO_QUERY_LIMITS_V1.maximumRowBytes, 524_288);

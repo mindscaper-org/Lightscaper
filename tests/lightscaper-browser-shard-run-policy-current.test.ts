@@ -38,7 +38,7 @@ test('ordinary shards retain their existing worker count and CI one-retry policy
 
 test('any collected Lightscaper filename selects the entire shard at one worker and zero retries', () => {
 	const report = collection('lightscaper-future-workflow.spec.ts');
-	report.suites[0]!.specs.push({ id: 'ordinary-peer', file: 'audio-editor-peer.spec.js', tests: [{ projectName: 'chromium', results: [] }] });
+	report.suites[0].specs.push({ id: 'ordinary-peer', file: 'audio-editor-peer.spec.js', tests: [{ projectName: 'chromium', results: [] }] });
 	assert.deepEqual(browserShardRunPolicy(report, options), { workers: 1, retries: 0, collectedTests: 2, lightscaperTests: 1 });
 });
 
@@ -47,7 +47,7 @@ test('collection errors, an empty shard and already-executed reports refuse a ru
 	assert.throws(() => browserShardRunPolicy(bad, options), /load errors/u);
 	const empty = collection(); empty.suites = [];
 	assert.throws(() => browserShardRunPolicy(empty, options), /no tests/u);
-	const ran = collection(); ran.suites[0]!.specs[0]!.tests[0]!.results.push({ status: 'passed' });
+	const ran = collection(); ran.suites[0].specs[0].tests[0].results.push({ status: 'passed' });
 	assert.throws(() => browserShardRunPolicy(ran, options), /unexecuted/u);
 });
 
@@ -60,19 +60,19 @@ test('an explicitly admitted focused module shard may be empty while malformed r
 });
 
 test('a wrong project, shard, ordinary worker count or CI retry policy cannot select a different workload', () => {
-	const project = collection(); project.suites[0]!.specs[0]!.tests[0]!.projectName = 'firefox';
+	const project = collection(); project.suites[0].specs[0].tests[0].projectName = 'firefox';
 	assert.throws(() => browserShardRunPolicy(project, options), /selected project/u);
 	const shard = collection(); shard.config.shard.current = 2;
 	assert.throws(() => browserShardRunPolicy(shard, options), /shard differs/u);
 	const workers = collection(); workers.config.workers = 1;
 	assert.throws(() => browserShardRunPolicy(workers, options), /workers or shard/u);
-	const retries = collection(); retries.config.projects[0]!.retries = 0;
+	const retries = collection(); retries.config.projects[0].retries = 0;
 	assert.throws(() => browserShardRunPolicy(retries, options), /one retry/u);
 });
 
 test('escaped source files, duplicate identities and invalid shard bounds are refused', () => {
 	assert.throws(() => browserShardRunPolicy(collection('../lightscaper-foreign.spec.js'), options), /escaped/u);
-	const duplicate = collection(); duplicate.suites[0]!.specs.push(duplicate.suites[0]!.specs[0]!);
+	const duplicate = collection(); duplicate.suites[0].specs.push(duplicate.suites[0].specs[0]);
 	assert.throws(() => browserShardRunPolicy(duplicate, options), /Duplicate/u);
 	assert.throws(() => browserShardRunPolicy(collection(), { ...options, shard: '5/4' }), /bounds/u);
 });

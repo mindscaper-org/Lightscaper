@@ -81,7 +81,7 @@ test('selected audio preparation refuses photo identity before project capture o
 test('guided and Advanced workflows refuse photos before capture, selection, capacity or staging', async () => {
 	const { project, reads } = photoTripwire();
 	let calls = 0;
-	const forbidden = async (): Promise<never> => { calls++; throw new Error('Timeline custody port invoked.'); };
+	const forbidden = async () => { calls++; throw new Error('Timeline custody port invoked.'); };
 	const custody = { stageInput: forbidden, reserveOutput: forbidden, bindProducer: forbidden, release: forbidden };
 	const dependencies = {
 		getProject: () => project, getSelectedClipId: () => { calls++; return 'clip'; },
@@ -132,7 +132,7 @@ test('Advanced inventory stays empty without a current timeline header', async (
 test('publishing a timeline workflow refuses current photo identity before capture or selection', async () => {
 	const { project, reads } = photoTripwire();
 	let calls = 0;
-	const forbidden = async (): Promise<never> => { calls++; throw new Error('Timeline publication port invoked.'); };
+	const forbidden = async () => { calls++; throw new Error('Timeline publication port invoked.'); };
 	const resolver = createLocalAssistanceGuidedPublicationFenceResolver({
 		getProject: () => project, captureProject: () => { calls++; return project; },
 		assertProject: () => { calls++; }, currentSelectionFence: () => { calls++; return project; },

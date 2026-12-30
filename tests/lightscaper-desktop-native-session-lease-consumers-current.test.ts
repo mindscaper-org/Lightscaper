@@ -28,13 +28,13 @@ for (const family of ['lut', 'brush'] as const) void test(`Native selected ${fam
 	await fixture(context, async f => {
 		const entered = f.gate(), release = f.gate(); let borrowed: Uint8Array | undefined, closing: Promise<void> | undefined;
 		const lut = await f.components.resources.cubeLutResources(), brush = await f.components.resources.maskRasterResources();
-		const consume = async (bytes: Uint8Array): Promise<void> => {
-			borrowed = bytes; const expected = family === 'lut' ? f.resource.lut.bytes : f.resource.brushes[0]!.bytes;
+		const consume = async (bytes: Uint8Array) => {
+			borrowed = bytes; const expected = family === 'lut' ? f.resource.lut.bytes : f.resource.brushes[0].bytes;
 			assert.equal(sha(bytes), sha(expected)); entered.release(); await release.promise; assert.equal(sha(bytes), sha(expected));
 		};
 		const work = f.operation(signal => family === 'lut'
 			? lut.source.withBytes(f.resource.lut.reference, consume, { signal })
-			: brush.source.withBytes(f.resource.brushes[0]!.reference, consume, { signal })); void work.catch(() => undefined);
+			: brush.source.withBytes(f.resource.brushes[0].reference, consume, { signal })); void work.catch(() => undefined);
 		try {
 			await f.reached(entered.promise, work); closing = f.scopes.close(); assert.equal(await remainsPending(closing), true);
 			assert.equal(f.events.includes('local-retired'), false); assert.ok(borrowed); assert.equal(borrowed.some(value => value !== 0), true);
@@ -76,7 +76,7 @@ void test('Native selected stop quiesces its idle escaped writer before joining 
 		const writer = await f.components.media.beginAssetWrite('lease-idle-producer', {}, { expectedBytes: 1, expectedSha256: sha(Uint8Array.of(9)) });
 		const work = f.operation(signal => f.components.media.writeAsset('lease-queued-asset', new Blob([Uint8Array.of(7)]), {}, { signal }));
 		void work.catch(() => undefined); let closing: Promise<void> | undefined;
-		const cancel = (): void => { void writer.abort().catch(() => undefined); };
+		const cancel = () => { void writer.abort().catch(() => undefined); };
 		context.signal.addEventListener('abort', cancel, { once: true }); if (context.signal.aborted) cancel();
 		try {
 			assert.equal(await remainsPending(work), true); closing = f.scopes.close(); await closing; context.signal.throwIfAborted();

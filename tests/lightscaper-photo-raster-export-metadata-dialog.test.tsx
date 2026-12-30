@@ -43,11 +43,11 @@ test('the opted-in dialog defaults to Strip and exposes bounded Capture inclusio
 		await act(async () => { await settle(); }); assert.equal(reactProps(mounted.dom.one('[data-photo-raster-export-metadata]')).value, 'strip');
 		assert.match(mounted.dom.one('[data-photo-raster-export-metadata-help]').textContent, /capture|GPS|ASCII/u);
 		await mounted.event('[data-photo-png-export-save]', 'onClick'); await act(async () => { await waitFor(() => f.outputs.length === 1, 'Strip PNG'); });
-		assert.equal(f.metadataCalls, 0); assert.equal(readImageMetadataV1(f.outputs[0]!).exif, null);
+		assert.equal(f.metadataCalls, 0); assert.equal(readImageMetadataV1(f.outputs[0]).exif, null);
 		await mounted.event('[data-photo-raster-export-metadata]', 'onChange', { target: { value: 'capture' } });
 		await act(async () => { reactProps(mounted.dom.one('[data-photo-png-export-save]')).onClick?.({}); assert.deepEqual(f.names, ['original.png', 'original.png']);
 			await waitFor(() => f.outputs.length === 2, 'Capture PNG'); });
-		assert.equal(f.metadataCalls, 1); assert.equal(readImageMetadataV1(f.outputs[1]!).exif?.cameraMake, 'Stored camera');
+		assert.equal(f.metadataCalls, 1); assert.equal(readImageMetadataV1(f.outputs[1]).exif?.cameraMake, 'Stored camera');
 		assert.deepEqual(f.source, before);
 	} finally { await mounted.dispose(); await f.destinations.retireAndJoin(); }
 });
@@ -61,7 +61,7 @@ test('Capture scope is frozen in the native Save gesture and controls disable th
 		await mounted.event('[data-photo-png-export-save]', 'onClick'); await entered.promise;
 		assert.deepEqual(f.names, ['original.png']); assert.equal(reactProps(mounted.dom.one('[data-photo-raster-export-metadata]')).disabled, true);
 		release.resolve(); await act(async () => { await waitFor(() => f.outputs.length === 1, 'held Capture delivery'); });
-		assert.equal(readImageMetadataV1(f.outputs[0]!).exif?.cameraMake, 'Stored camera');
+		assert.equal(readImageMetadataV1(f.outputs[0]).exif?.cameraMake, 'Stored camera');
 	} finally { release.resolve(); await mounted.dispose(); await f.destinations.retireAndJoin(); }
 });
 

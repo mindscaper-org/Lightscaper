@@ -14,11 +14,11 @@ import { initializeHistoricalLightscaperOriginalV1Current as historical,
 const APP = 0x4c534350, SHA = 'a'.repeat(64), TOKEN = 'media-content-0123456789abcdef';
 const objects = (db: DatabaseSync) => db.prepare("SELECT type,name,sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY type,name").all();
 const pragma = (db: DatabaseSync, name: string) => db.prepare(`PRAGMA ${name}`).get()?.[name];
-async function fixture(run: (path: string, directory: string) => Promise<void>): Promise<void> {
+async function fixture(run: (path: string, directory: string) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper managed media schema ü ')));
 	await run(join(directory, 'originals.sqlite3'), directory); await rm(directory, { recursive: true, force: false });
 }
-function physicalAsset(db: DatabaseSync, id = 'original-a'): void {
+function physicalAsset(db: DatabaseSync, id = 'original-a') {
 	db.prepare('INSERT INTO native_photo_original_bindings VALUES(?,?,?)').run(id, SHA, 3);
 	db.prepare("INSERT INTO native_photo_media_identities VALUES(?,'managed',?,?,?,NULL)").run(id, SHA, 3, id);
 	db.prepare('INSERT INTO native_photo_media_assets(source_id,sha256,size,media_content_token,metadata,root_count,committed_at,pending_until) VALUES(?,?,?,?,?,?,?,?)')
@@ -63,7 +63,7 @@ test('Lightscaper LSCP1 real-file migration preserves immutable binding and body
 			// SQL-only index/backfill work may read old columns inside SQLite;
 			// prepared SELECTs must never return their scalar values to JS.
 			const execute = db.exec; let executingMigrationSql = false;
-			db.exec = function (sql: string): void {
+			db.exec = function (sql) {
 				executingMigrationSql = true;
 				try { execute.call(this, sql); } finally { executingMigrationSql = false; }
 			};
@@ -111,7 +111,7 @@ test('Lightscaper managed media migration atomically rolls back denied index cre
 	try {
 		historical(db); db.prepare('INSERT INTO native_photo_original_bindings VALUES(?,?,?)').run('old-original', SHA, 3);
 		db.setAuthorizer(action => action === constants.SQLITE_CREATE_INDEX ? constants.SQLITE_DENY : constants.SQLITE_OK);
-		db.exec = function (sql: string): void { original.call(db, sql); if (sql === 'ROLLBACK') throw cleanup; };
+		db.exec = function (sql) { original.call(db, sql); if (sql === 'ROLLBACK') throw cleanup; };
 		let failure: unknown; try { initialize(db); } catch (error) { failure = error; }
 		assert.ok(failure instanceof AggregateError); assert.equal(failure.errors.length, 2); assert.equal(failure.errors[1], cleanup);
 		assert.notEqual(failure.errors[0], cleanup); assert.equal(db.isTransaction, false); db.setAuthorizer(null);

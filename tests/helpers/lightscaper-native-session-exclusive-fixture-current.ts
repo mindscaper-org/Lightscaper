@@ -16,14 +16,14 @@ export async function nativeSessionExclusiveFixtureCurrentV1(context: TestContex
 }>) => Promise<void>): Promise<void> {
 	const controller = new AbortController(), releases = new Set<() => void>(), active = new Set<Promise<unknown>>();
 	const leases = new Set<Readonly<Lease>>(), managers = new Set<Scopes>(); let directory: string | undefined, failed = false, primary: unknown;
-	const cancel = (): void => { controller.abort(context.signal.reason); for (const release of releases) release(); for (const lease of leases) lease.stop(); };
+	const cancel = () => { controller.abort(context.signal.reason); for (const release of releases) release(); for (const lease of leases) lease.stop(); };
 	context.signal.addEventListener('abort', cancel, { once: true });
-	const track = <T>(work: Promise<T>): Promise<T> => { active.add(work); void work.then(() => { active.delete(work); }, () => { active.delete(work); }); return work; };
-	const open = async (): Promise<Readonly<Lease>> => {
+	const track = <T>(work: Promise<T>) => { active.add(work); void work.then(() => { active.delete(work); }, () => { active.delete(work); }); return work; };
+	const open = async () => {
 	 assert.ok(directory); const manager = await Scopes.open({ appDataPath: directory }); managers.add(manager);
 	 const selected = await manager.openSelected({ name: 'Exclusive fixture', signal: controller.signal });
 	 const method: unknown = Reflect.get(manager, 'openSessionLease'); assert.equal(typeof method, 'function', 'actual selected native Session lease must exist');
-	 const local = Object.freeze({ close: (): Promise<void> => Promise.resolve() });
+	 const local = Object.freeze({ close: () => Promise.resolve() });
 	 const lease = await Reflect.apply(method as (...args: unknown[]) => Promise<Readonly<Lease>>, manager, [selected.scope, local, { signal: controller.signal }]);
 	 leases.add(lease); return lease;
 	};
@@ -33,9 +33,9 @@ export async function nativeSessionExclusiveFixtureCurrentV1(context: TestContex
 	 await run({ lease, appDataPath: directory, signal: controller.signal, track,
 	  gate: () => {
 	   const entered = deferred<void>(), released = deferred<void>();
-	   const release = (): void => { entered.resolve(); released.resolve(); }; releases.add(release);
+	   const release = () => { entered.resolve(); released.resolve(); }; releases.add(release);
 	   if (context.signal.aborted) release();
-	   return Object.freeze({ entered: entered.promise, enter: (): void => { entered.resolve(); }, wait: released.promise, release });
+	   return Object.freeze({ entered: entered.promise, enter: () => { entered.resolve(); }, wait: released.promise, release });
 	  },
 	  reopen: async () => { for (const owner of leases) await owner.close(); for (const owner of managers) await owner.close(); return open(); },
 	 });

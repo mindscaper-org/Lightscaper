@@ -16,23 +16,23 @@ import { repairRasterFixture, decodePng } from './helpers/lightscaper-repair-ras
 
 type Fixture = Awaited<ReturnType<typeof repairRasterFixture>>;
 async function delivered(f: Fixture) {
-	const photo = f.photos[0]!, binding = { catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision };
+	const photo = f.photos[0], binding = { catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision };
 	const text = await f.readSidecar(binding, { signal: new AbortController().signal }), sidecar: unknown = JSON.parse(text);
-	const facts = { originalSha256: photo.original.contentSha256, recipeSha256: canonicalJsonSha256(photo.versions[0]!.develop), lutSha256: [], sidecarSha256: canonicalJsonSha256(sidecar) };
+	const facts = { originalSha256: photo.original.contentSha256, recipeSha256: canonicalJsonSha256(photo.versions[0].develop), lutSha256: [], sidecarSha256: canonicalJsonSha256(sidecar) };
 	const plan = capturePhotoRasterExportBatchV1({ schemaVersion: 1, batchId: 'pair', format: 'png', filenameTemplate: '{name}', sidecarEnabled: true,
 		members: [{ photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision, sourceFileName: photo.metadata.fileName }] });
 	const access = await f.openJournal(), journal = new PhotoRasterExportJournalOwnerV1(access.settings, photo.catalogId), input = f.request();
 	try {
 		await journal.create(createPhotoRasterExportJournalV1(plan, { catalogId: photo.catalogId, filenameTemplate: '{name}', bindings: [facts] }));
-		await journal.started(plan.members[0]!.jobId);
+		await journal.started(plan.members[0].jobId);
 		const bytes = await input.withOriginalFrame({ schemaVersion: 1, photoId: photo.id, expectedRevision: photo.revision }, view =>
-			f.runtime.withFullResolution({ frame: view.frame, develop: normalizeImageDevelopStateThroughV3(photo.versions[0]!.develop), signal: new AbortController().signal }, output =>
+			f.runtime.withFullResolution({ frame: view.frame, develop: normalizeImageDevelopStateThroughV3(photo.versions[0].develop), signal: new AbortController().signal }, output =>
 				input.encode(output.frame, { signal: new AbortController().signal, limits: { maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumBytes: 67_108_864 }, maximumOutputBytes: 268_435_456 })));
-		try { const saved = await input.saveFile({ purpose: 'media', mimeType: 'image/png', suggestedName: plan.members[0]!.fileName, blob: new Blob([bytes]), target: { browserDownload: true } });
+		try { const saved = await input.saveFile({ purpose: 'media', mimeType: 'image/png', suggestedName: plan.members[0].fileName, blob: new Blob([bytes]), target: { browserDownload: true } });
 			assert.ok(!('cancelled' in saved)); assert.equal(saved.method, 'download');
-			await journal.committed(plan.members[0]!.jobId, { status: 'download-started', method: 'download', fileName: saved.fileName, size: saved.size });
+			await journal.committed(plan.members[0].jobId, { status: 'download-started', method: 'download', fileName: saved.fileName, size: saved.size });
 		} finally { bytes.fill(0); }
-		const member = journal.current!.members[0]!;
+		const member = journal.current!.members[0];
 		const runtime = { execute: f.execute, read: f.readSidecar, async save(request: BrowserFileSaveRequest) {
 			await access.verifyResources(binding, { signal: request.signal }); return input.saveFile(request);
 		} };
@@ -40,14 +40,14 @@ async function delivered(f: Fixture) {
 	} catch (error) { await journal.closeAndJoin(); throw error; }
 }
 function recover(runtime: Awaited<ReturnType<typeof delivered>>['runtime']) {
-	return Reflect.construct(PhotoRasterBatchSidecarRecovery, [runtime]) as PhotoRasterBatchSidecarRecovery;
+	return Reflect.construct(PhotoRasterBatchSidecarRecovery, [runtime]);
 }
 
 test('Current saved-fact binding hashes the actual full repair recipe and Sidecar2 without Original decoding', async () => {
-	const f = await repairRasterFixture(), photo = f.photos[0]!, request = { catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision };
+	const f = await repairRasterFixture(), photo = f.photos[0], request = { catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision };
 	try { const text = await f.readSidecar(request, { signal: new AbortController().signal });
 		const binding = await readPhotoRasterExportBinding(request, f.readSidecar, new AbortController().signal, true);
-		assert.deepEqual(binding, { originalSha256: photo.original.contentSha256, recipeSha256: canonicalJsonSha256(photo.versions[0]!.develop), lutSha256: [], sidecarSha256: canonicalJsonSha256(JSON.parse(text)) });
+		assert.deepEqual(binding, { originalSha256: photo.original.contentSha256, recipeSha256: canonicalJsonSha256(photo.versions[0].develop), lutSha256: [], sidecarSha256: canonicalJsonSha256(JSON.parse(text)) });
 		assert.equal(f.codecs.calls.opens, 0); assert.equal(f.events.includes('original'), false);
 	} finally { await f.close(); }
 });
@@ -55,12 +55,12 @@ test('Current saved-fact binding hashes the actual full repair recipe and Sideca
 test('Current JSON-only recovery retains real PNG/native CAS ACK and emits exact Sidecar2 without another Original, raster or picker', async () => {
 	const f = await repairRasterFixture(); let paired: Awaited<ReturnType<typeof delivered>> | undefined;
 	try { paired = await delivered(f); const before = [...f.events], opens = f.codecs.calls.opens;
-		assert.deepEqual([...decodePng(f.outputs[0]!.bytes).pixels], [255, 0, 0, 255, 255, 0, 0, 255, 0, 0, 0, 255]);
+		assert.deepEqual([...decodePng(f.outputs[0].bytes).pixels], [255, 0, 0, 255, 255, 0, 0, 255, 0, 0, 0, 255]);
 		const result = await recover(paired.runtime).start(paired.binding.catalogId, paired.member, new AbortController().signal);
 		assert.equal(result.sidecar.status, 'download-started'); assert.equal(result.byteLength, paired.member.delivery!.size);
 		assert.equal(f.codecs.calls.opens, opens); assert.deepEqual(f.events.filter(value => value !== 'download'), before.filter(value => value !== 'download'));
-		assert.equal(new TextDecoder().decode(f.outputs[1]!.bytes), paired.text); assert.equal(f.outputs[1]!.name, paired.member.fileName + '.lightscaper.json');
-		assert.deepEqual((await f.inspect())[0]!.bytes, f.bytes);
+		assert.equal(new TextDecoder().decode(f.outputs[1].bytes), paired.text); assert.equal(f.outputs[1].name, paired.member.fileName + '.lightscaper.json');
+		assert.deepEqual((await f.inspect())[0].bytes, f.bytes);
 	} finally { await paired?.close(); await f.close(); }
 });
 
@@ -78,7 +78,7 @@ test('Current JSON recovery joins a held genuine download ACK and preserves it t
 
 test('Current top-level Photo3 with a restored legacy active recipe still requires Sidecar2 and real saved-fact admission', async () => {
 	const f = await repairRasterFixture(); let paired: Awaited<ReturnType<typeof delivered>> | undefined;
-	try { await f.changeRecipe(defaultImageDevelopStateV2()); assert.equal(f.photos[0]!.schemaVersion, 3); assert.equal(f.photos[0]!.versions[0]!.develop.processVersion, 2);
+	try { await f.changeRecipe(defaultImageDevelopStateV2()); assert.equal(f.photos[0].schemaVersion, 3); assert.equal(f.photos[0].versions[0].develop.processVersion, 2);
 		paired = await delivered(f); const document = JSON.parse(paired.text) as { schemaVersion: number; photoSchemaVersion: number; version: { develop: { processVersion: number } } };
 		assert.deepEqual([document.schemaVersion, document.photoSchemaVersion, document.version.develop.processVersion], [2, 3, 2]);
 		const result = await recover(paired.runtime).start(paired.binding.catalogId, paired.member, new AbortController().signal); assert.equal(result.sidecar.status, 'download-started');
@@ -102,6 +102,6 @@ test('Current JSON recovery preserves a sole revoked opaque read failure and the
 	try { paired = await delivered(f); const result = await recover({ ...paired.runtime, read: async () => { throw primary.proxy; } }).start(paired.binding.catalogId, paired.member, new AbortController().signal);
 		assert.equal(result.status, 'download-started'); assert.equal(result.byteLength, paired.member.delivery!.size); assert.equal(result.sidecar.status, 'failed');
 		assert.equal(result.sidecar.cause, primary.proxy);
-		assert.equal(f.outputs.length, 1); assert.deepEqual((await f.inspect())[0]!.bytes, f.bytes);
+		assert.equal(f.outputs.length, 1); assert.deepEqual((await f.inspect())[0].bytes, f.bytes);
 	} finally { await paired?.close(); await f.close(); }
 });

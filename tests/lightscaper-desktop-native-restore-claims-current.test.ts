@@ -45,7 +45,7 @@ void test('Native candidate captures actual child retirement before caller repla
 	await fixture(async f => {
 		const candidate = await begin(f.scopes), media = await openComponent(candidate.mediaClaim, 'media', binding => Media.open({ appDataPath: binding.appDataPath }));
 		const actual = media.close, previous = Object.getOwnPropertyDescriptor(media, 'close'); let replacements = 0;
-		Object.defineProperty(media, 'close', { configurable: true, value: async (): Promise<void> => { replacements++; } });
+		Object.defineProperty(media, 'close', { configurable: true, value: async () => { replacements++; } });
 		try { await candidate.close(); assert.equal(replacements, 0); await assert.rejects(media.getAssetMetadata('closed-probe')); }
 		finally { if (previous) Object.defineProperty(media, 'close', previous); else Reflect.deleteProperty(media, 'close'); await Reflect.apply(actual, media, []); }
 	});

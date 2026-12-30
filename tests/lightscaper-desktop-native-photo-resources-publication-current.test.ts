@@ -17,7 +17,7 @@ async function put(resources: Resources, family: Family, body: Body, signal?: Ab
 for (const family of ['lut', 'brush'] as const) {
 	test(`Lightscaper actual native ${family} INSERT trigger refusal rolls back immutable resource publication and later real retry succeeds`, async () => {
 		await fixture(async f => {
-			const body = family === 'lut' ? f.bundles[0]!.lut : f.bundles[0]!.brushes[0]!;
+			const body = family === 'lut' ? f.bundles[0].lut : f.bundles[0].brushes[0];
 			f.bodies.exec("CREATE TRIGGER native_resource_test_refusal BEFORE INSERT ON native_photo_resources BEGIN SELECT RAISE(ABORT, 'Native resource INSERT refused.'); END");
 			try {
 				await assert.rejects(put(f.resources, family, body), /Native resource INSERT refused/u);
@@ -28,7 +28,7 @@ for (const family of ['lut', 'brush'] as const) {
 	});
 	test(`Lightscaper actual native ${family} deferred SQLite COMMIT refusal rolls back both authenticated body and genuine trigger write`, async () => {
 		await fixture(async f => {
-			const body = family === 'lut' ? f.bundles[0]!.lut : f.bundles[0]!.brushes[0]!;
+			const body = family === 'lut' ? f.bundles[0].lut : f.bundles[0].brushes[0];
 			f.bodies.exec(`CREATE TABLE native_resource_test_parent(id INTEGER PRIMARY KEY);
 				CREATE TABLE native_resource_test_child(id INTEGER REFERENCES native_resource_test_parent(id) DEFERRABLE INITIALLY DEFERRED);
 				CREATE TRIGGER native_resource_test_commit AFTER INSERT ON native_photo_resources BEGIN INSERT INTO native_resource_test_child(id) VALUES(1); END`);
@@ -42,12 +42,12 @@ for (const family of ['lut', 'brush'] as const) {
 	});
 	test(`Lightscaper actual native ${family} COMMIT acknowledgement survives opaque cancellation and reentrant joined close`, async () => {
 		await fixture(async f => {
-			const body = family === 'lut' ? f.bundles[0]!.lut : f.bundles[0]!.brushes[0]!, cancel = new AbortController();
+			const body = family === 'lut' ? f.bundles[0].lut : f.bundles[0].brushes[0], cancel = new AbortController();
 			let traps = 0, close: Promise<void> | undefined, committed = false;
 			const opaque = new Proxy(Object.create(null) as object, { get() { traps++; throw Error('Opaque abort read.'); },
 				getPrototypeOf() { traps++; throw Error('Opaque abort prototype.'); }, ownKeys() { traps++; throw Error('Opaque abort keys.'); } });
 			const nativeExec = DatabaseSync.prototype.exec, nativePrepare = DatabaseSync.prototype.prepare, active = new WeakSet<DatabaseSync>();
-			DatabaseSync.prototype.exec = function (sql: string): void {
+			DatabaseSync.prototype.exec = function (sql) {
 				if (sql === 'BEGIN IMMEDIATE') {
 					const row = nativePrepare.call(this, 'PRAGMA database_list').get();
 					if (typeof row?.file === 'string' && resolve(row.file) === resolve(f.resourcePath)) active.add(this);

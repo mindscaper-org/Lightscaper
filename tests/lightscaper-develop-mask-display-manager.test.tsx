@@ -52,10 +52,10 @@ for (const locale of ['en', 'de']) test(`${locale}: mask display is opt-in, defa
 		await f.change(f.display.mode, 'grayscale'); assert.equal(f.applied.length, 0); await f.click(f.text.apply);
 		assert.equal(f.applied.length, 0); assert.ok(f.dom.find('[role="alert"]')); assert.equal(f.value(f.text.overlayEffect), '');
 		await f.change(f.text.overlayEffect, 'tone'); await f.click(f.text.apply);
-		assert.deepEqual(f.applied[0]!.selection, { maskId: 'first', effectId: 'tone', displayMode: 'grayscale' });
-		assert.ok(Object.isFrozen(f.applied[0]!.selection)); assert.deepEqual(f.applied[0]!.value, initial); assert.equal(JSON.stringify(f.applied[0]!.value).includes('displayMode'), false);
-		await f.change(f.display.mode, 'color'); assert.equal(f.applied[0]!.selection && Object.getOwnPropertyDescriptor(f.applied[0]!.selection, 'displayMode')?.value, 'grayscale');
-		await f.click(f.text.apply); assert.deepEqual(f.applied[1]!.selection, { maskId: 'first', effectId: 'tone' }); assert.deepEqual(f.applied[1]!.value, initial);
+		assert.deepEqual(f.applied[0].selection, { maskId: 'first', effectId: 'tone', displayMode: 'grayscale' });
+		assert.ok(Object.isFrozen(f.applied[0].selection)); assert.deepEqual(f.applied[0].value, initial); assert.equal(JSON.stringify(f.applied[0].value).includes('displayMode'), false);
+		await f.change(f.display.mode, 'color'); assert.equal(f.applied[0].selection && Object.getOwnPropertyDescriptor(f.applied[0].selection, 'displayMode')?.value, 'grayscale');
+		await f.click(f.text.apply); assert.deepEqual(f.applied[1].selection, { maskId: 'first', effectId: 'tone' }); assert.deepEqual(f.applied[1].value, initial);
 	} finally { await f.dispose(); }
 });
 
@@ -86,8 +86,8 @@ test('unknown display choices refuse without coercion, while existing name and c
 		await f.change(f.text.name, 'Pending raw name'); await f.change(f.text.operand, 'second'); await f.click(f.text.add);
 		assert.equal(f.value(f.display.mode), 'grayscale'); assert.equal(f.value(f.text.name), 'Pending raw name'); assert.equal(f.value(f.text.overlayEffect), 'tone');
 		await f.click(f.text.rename); assert.equal(f.value(f.display.mode), 'grayscale'); await f.click(f.text.apply);
-		assert.deepEqual(f.applied[0]!.selection, { maskId: 'first', effectId: 'tone', displayMode: 'grayscale' });
-		assert.equal(f.applied[0]!.value.masks.find(mask => mask.id === 'first')!.nodes.length, 3);
+		assert.deepEqual(f.applied[0].selection, { maskId: 'first', effectId: 'tone', displayMode: 'grayscale' });
+		assert.equal(f.applied[0].value.masks.find(mask => mask.id === 'first')!.nodes.length, 3);
 	} finally { await f.dispose(); }
 });
 
@@ -112,7 +112,7 @@ test('StrictMode setup replay admits a current grayscale display and external re
 	const f = await fixture('en', true);
 	try {
 		await f.change(f.text.showOverlay, true); await f.change(f.display.mode, 'grayscale'); await f.change(f.text.overlayEffect, 'tone'); await f.click(f.text.apply);
-		assert.deepEqual(f.applied[0]!.selection, { maskId: 'first', effectId: 'tone', displayMode: 'grayscale' });
+		assert.deepEqual(f.applied[0].selection, { maskId: 'first', effectId: 'tone', displayMode: 'grayscale' });
 		f.retire(); await f.change(f.display.mode, 'color'); await f.click(f.text.apply); assert.equal(f.applied.length, 1);
 	} finally { await f.dispose(); }
 });

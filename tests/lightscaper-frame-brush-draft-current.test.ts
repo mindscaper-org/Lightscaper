@@ -59,7 +59,7 @@ test('temporary brush captures mutable body, reference, recipe graph and exact s
 			const mutableDevelop = structuredClone(develop(session.develop, body.reference.storageKey)), reference = { ...body.reference }, bytes = body.bytes.slice(), selection: { maskId: string; effectId: string } = { ...SELECTION };
 			const request: { develop: ImageDevelopStateCurrentV1; reference: typeof reference; bytes: Uint8Array<ArrayBuffer>; maskOverlay: typeof selection } = { develop: mutableDevelop, reference, bytes, maskOverlay: selection };
 			const work = render(session)(request, snapshot);
-			bytes.fill(0); reference.sha256 = '0'.repeat(64); Object.assign(mutableDevelop.masks[0]!.inputs[0]!, { sourceRef: 'changed' });
+			bytes.fill(0); reference.sha256 = '0'.repeat(64); Object.assign(mutableDevelop.masks[0].inputs[0], { sourceRef: 'changed' });
 			selection.maskId = 'changed'; selection.effectId = 'changed'; request.develop = normalizeImageDevelopStateCurrentV1({ ...session.develop, effects: [], masks: [], maskBindings: [] }); request.maskOverlay = { maskId: 'replacement', effectId: 'replacement' };
 			assert.deepEqual(await work, { width: 2, height: 2, pixels: [255, 0, 0, 255, 255, 0, 255, 255, 0, 0, 255, 255, 0, 0, 0, 255], coverage: [0, 255, 0, 255] });
 		}); assert.equal(f.commands.length, 0); assert.deepEqual(f.calls, [f.source.storageKey]);

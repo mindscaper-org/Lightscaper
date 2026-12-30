@@ -17,7 +17,7 @@ type Settings = Fixture['settings'];
 interface Snapshot { readonly schemaVersion: number; readonly revision: number; readonly presets: readonly { readonly id: string; readonly name: string }[] }
 // Current subjects replace the strict baseline after Root recorded its refusal;
 // the permanent legacy case still invokes the original named owner.
-function save(f: Fixture, preset: unknown, expectedRevision = 0, settings: Settings = f.settings, signal?: AbortSignal, resources = f.resources): Promise<Snapshot> {
+function save(f: Fixture, preset: unknown, expectedRevision = 0, settings: Settings = f.settings, signal?: AbortSignal, resources = f.resources) {
 	return Reflect.apply(apply, undefined, [settings, f.root, { type: 'save', expectedRevision, preset }, { resources, ...(signal ? { signal } : {}) }]) as Promise<Snapshot>;
 }
 
@@ -40,11 +40,11 @@ test('two actual native settings owners produce one positive CAS and one conflic
 		const preset = currentPreset(f.packet()), other = await f.openSettings(), entered = deferred<void>(); let reads = 0;
 		// The instrumented database does not queue overlapping readwrite transactions.
 		// Keep both absent point reads, then serialize only the actual native writes.
-		let writeTail: Promise<void> = Promise.resolve();
+		let writeTail = Promise.resolve();
 		const capture = (settings: Settings): Settings => {
 			const put = settings.putIfAbsent;
 			return { ...settings, readEntry: async key => {
-				const value = await settings.readEntry!(key); assert.equal(value.present, false);
+				const value = await settings.readEntry(key); assert.equal(value.present, false);
 				if (++reads === 2) { assert.equal(f.writes.length, 0); entered.resolve(); } await entered.promise; return value;
 			}, putIfAbsent: (...args) => {
 				const work = writeTail.then(() => Reflect.apply(put, settings, args) as Promise<boolean>);
@@ -66,7 +66,7 @@ test('Current native row verification joins genuine held brush bytes before CAS 
 		joining.work = save(f, preset); void joining.work.catch(() => undefined);
 		const outcome = await Promise.race([entered.promise.then(() => true), joining.work.then(() => false, () => false)]);
 		assert.equal(outcome, true, 'The actual selected borrower must authenticate before native CAS.'); assert.equal(f.writes.length, 0);
-		assert.equal(await remainsPending(joining.work), true); assert.ok(f.borrowed[0]!.some(byte => byte !== 0)); release.resolve();
+		assert.equal(await remainsPending(joining.work), true); assert.ok(f.borrowed[0].some(byte => byte !== 0)); release.resolve();
 		assert.equal((await joining.work).revision, 1); assert.ok(f.borrowed.every(bytes => bytes.every(byte => byte === 0)));
 	} finally { release.resolve(); await joining.work?.catch(() => undefined); await f.close(); }
 });
@@ -85,7 +85,7 @@ test('native Current writes authenticate other retained preset bodies before pub
 for (const sourceRef of ['foreign-source', `brush-mask-v2:1:1:${'a'.repeat(64)}`]) test(`native Current preset admission refuses unused ${sourceRef} before any body or CAS`, async () => {
 	const f = await repairPresetsFixture();
 	try {
-		const body = await f.installBrush(), base = brushSettingsRecipe(body.reference), graph = base.masks[0]!;
+		const body = await f.installBrush(), base = brushSettingsRecipe(body.reference), graph = base.masks[0];
 		const develop = normalizeImageDevelopStateCurrentV1({ ...base, masks: [{ ...graph, inputs: [...graph.inputs, { name: 'unused', sourceRef, kind: 'alpha' }] }] });
 		const packet = { schemaVersion: 3 as const, kind: 'photo-develop-settings' as const, selection: { effectTypes: 'all' as const, geometry: true, localAdjustments: true, repairs: true }, develop };
 		await assert.rejects(save(f, currentPreset(packet))); assert.equal(f.borrowed.length, 0); assert.equal(f.writes.length, 0); assert.equal(await f.row(), undefined);
@@ -112,14 +112,14 @@ test('native Current storage detaches its complete preset and pins selected fact
 		let calls = 0;
 		const resources = { cubeLutResources() { assert.equal(this, resources); return f.resources.cubeLutResources(); },
 			maskRasterResources() { assert.equal(this, resources); calls++; return f.resources.maskRasterResources(); } };
-		const settings: Settings = { ...f.settings, readEntry: async key => { const row = await f.settings.readEntry!(key); entered.resolve(); await release.promise; return row; } };
+		const settings: Settings = { ...f.settings, readEntry: async key => { const row = await f.settings.readEntry(key); entered.resolve(); await release.promise; return row; } };
 		joining.work = save(f, preset, 0, settings, undefined, resources); void joining.work.catch(() => undefined);
 		assert.equal(await Promise.race([entered.promise.then(() => true), joining.work.then(() => false, () => false)]), true);
-		preset.identity.name = 'Late'; preset.settings.develop.masks[0]!.inputs[0]!.sourceRef = 'foreign-source';
+		preset.identity.name = 'Late'; preset.settings.develop.masks[0].inputs[0].sourceRef = 'foreign-source';
 		resources.maskRasterResources = () => { throw new Error('Late selected factory'); }; release.resolve();
 		assert.equal((await joining.work).revision, 1); assert.equal(calls, 1);
 		const row = await f.row() as { presets: { identity: { name: string }; settings: { develop: { masks: { inputs: { sourceRef: string }[] }[] } } }[] };
-		assert.equal(row.presets[0]!.identity.name, 'Repair preset'); assert.equal(row.presets[0]!.settings.develop.masks[0]!.inputs[0]!.sourceRef, body.reference.storageKey);
+		assert.equal(row.presets[0].identity.name, 'Repair preset'); assert.equal(row.presets[0].settings.develop.masks[0].inputs[0].sourceRef, body.reference.storageKey);
 	} finally { release.resolve(); await joining.work?.catch(() => undefined); await f.close(); }
 });
 

@@ -49,7 +49,7 @@ interface Installer {
 	readonly schemaVersion: 1; readonly source: Readonly<MaskRasterSourcePortV1>;
 	install(reference: unknown, bytes: unknown, options?: Readonly<{ signal?: AbortSignal }>): Promise<Readonly<InstallAck>>;
 }
-function installer(port: Readonly<PhotoLibraryDevelopPortV2>): Readonly<Installer> {
+function installer(port: Readonly<PhotoLibraryDevelopPortV2>) {
 	const value: unknown = Reflect.get(port, 'maskRasters');
 	assert.ok(value && typeof value === 'object', 'Actual selected Develop must supply its immutable brush installer.');
 	const method = Object.getOwnPropertyDescriptor(value, 'install'), source = Object.getOwnPropertyDescriptor(value, 'source');

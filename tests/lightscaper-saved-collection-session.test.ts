@@ -72,7 +72,7 @@ test('saved Session creates and executes full Query2 through scalar snapshots an
 			assert.deepEqual(page.rows.map(row => row.id), [queryPhotoV1(1).id]); assert.equal(page.cursor, null);
 			assert.equal(page.collectionName, 'Ordinary manual photos'); assert.equal(page.mode, mode);
 			assert.equal(Object.hasOwn(page.context, 'collectionCount'), false);
-			assert.deepEqual(Object.keys(page.rows[0]!).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
+			assert.deepEqual(Object.keys(page.rows[0]).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
 		}
 		// Readiness takes one recovery lease; the saved command takes one writer lease.
 		assert.equal(f.calls.initialize, 1); assert.equal(f.calls.locks, 2);

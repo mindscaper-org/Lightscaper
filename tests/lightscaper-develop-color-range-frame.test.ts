@@ -109,7 +109,7 @@ test('source bytes and encoded target detach before an earlier resource await, w
 	const actual = createPhotoDevelopRenderRuntimeV2({ source });
 	const work = actual.withProxy({ frame, develop: recipe([profile(), invert()], graph, ['invert']), signal: new AbortController().signal }, output => [...output.frame.pixels]);
 	const settled = work.then(() => {}, () => {});
-	try { await Promise.race([entered.promise, work]); graph.nodes[0]!.color.r = 0; graph.nodes[0]!.radius = 1; frame.pixels.fill(0); }
+	try { await Promise.race([entered.promise, work]); graph.nodes[0].color.r = 0; graph.nodes[0].radius = 1; frame.pixels.fill(0); }
 	finally { release.resolve(); await settled; }
 	assert.deepEqual(await work, [127, 199, 199, 255]);
 	let acquisitions = 0, borrowed: Uint8Array | undefined;

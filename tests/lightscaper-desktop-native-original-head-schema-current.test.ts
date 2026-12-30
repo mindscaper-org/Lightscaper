@@ -25,7 +25,7 @@ const assetsSql = 'SELECT source_id,sha256,size,media_content_token,hex(metadata
 const rootsSql = 'SELECT hex(root_key) AS root_key,hex(scope_key) AS scope_key,asset_id,root FROM native_photo_media_roots';
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const objects = (db: DatabaseSync) => db.prepare("SELECT type,name,sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY type,name").all();
-function seedHistoricalV2(db: DatabaseSync): void {
+function seedHistoricalV2(db: DatabaseSync) {
 	db.prepare('INSERT INTO native_photo_original_bindings VALUES(?,?,?)').run('original', SHA, 3);
 	db.prepare('INSERT INTO native_photo_media_assets VALUES(?,?,?,?,?,?,?,?)').run('original', SHA, 3, 'media-content-0123456789abcdef',
 		Uint8Array.of(0, 255, 2, 3), 1, '2026-10-18T12:00:00.000Z', '2026-10-19T12:00:00.000Z');
@@ -67,7 +67,7 @@ for (const version of [1, 2, 3] as const) void test(`Lightscaper exact historica
 		const locators = version < 3 ? [] : db.prepare('SELECT * FROM native_photo_original_body_locators ORDER BY locator_id').all();
 		const bodyPath = join(directory, 'independent.body'); await writeFile(bodyPath, Uint8Array.of(1, 2, 3));
 		const execute = db.exec; let executingSql: string | null = null, deniedPreparedReads = 0, metadataCopyReads = 0, rootCopyReads = 0;
-		db.exec = function (sql: string): void {
+		db.exec = function (sql) {
 			executingSql = sql;
 			try { execute.call(this, sql); } finally { executingSql = null; }
 		};
@@ -87,7 +87,7 @@ for (const version of [1, 2, 3] as const) void test(`Lightscaper exact historica
 			assert.throws(() => db.prepare('SELECT root FROM native_photo_media_roots').get());
 			assert.equal(deniedPreparedReads, 2);
 		} finally { db.setAuthorizer(null); db.exec = execute; }
-		const assertRows = (connection: DatabaseSync): void => {
+		const assertRows = (connection: DatabaseSync) => {
 			assert.equal(inspect(connection), 'owned'); assert.equal(connection.prepare('PRAGMA user_version').get()?.user_version, 4);
 			assert.deepEqual(connection.prepare('SELECT * FROM native_photo_original_bindings').all(), binding);
 			assert.deepEqual(connection.prepare(assetsSql).all(), asset); assert.deepEqual(connection.prepare(rootsSql).all(), roots);

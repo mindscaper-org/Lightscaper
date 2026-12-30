@@ -51,7 +51,7 @@ test('Current native RAW export completes all thirty deep/profile sizing and met
 								const bytes = await encodePhotoPngCurrentV1(frame, options); f.encoded.push(bytes); return bytes;
 							} });
 						assert.ok(receipt.status !== 'cancelled'); assert.equal(receipt.status, 'download-started'); assert.deepEqual([receipt.width, receipt.height], [size.width, size.height]);
-						assert.equal(f.deliveries.length, count + 1); const delivered = f.deliveries[count]!;
+						assert.equal(f.deliveries.length, count + 1); const delivered = f.deliveries[count];
 						assert.equal(delivered.mimeType, 'image/png'); assert.equal(receipt.fileName, delivered.name); assert.equal(receipt.byteLength, delivered.bytes.length);
 						const inspected = inspectRasterPng(delivered.bytes, size.width, size.height, target, metadataScope === 'capture', expected);
 						const sourceExif = f.metadata.extracted?.exif; assert.ok(sourceExif);

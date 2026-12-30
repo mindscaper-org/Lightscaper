@@ -8,14 +8,14 @@ import test from 'node:test';
 import { assert, dirname, nativeOriginalInspectionFixtureCurrentV1 as fixture,
 	INSPECTION_OPTIONS_CURRENT_V1 as options, type InspectionFixtureCurrentV1 as Fixture } from './helpers/lightscaper-native-original-inspection-fixture-current.ts';
 
-function repair(f: Fixture, body = new Blob([Uint8Array.from(f.bytes)]), binding: unknown = f.binding, signal = f.signal): Promise<unknown> {
+function repair(f: Fixture, body = new Blob([Uint8Array.from(f.bytes)]), binding: unknown = f.binding, signal = f.signal) {
 	const method: unknown = Reflect.get(f.media, 'restoreCatalogOriginalBody');
 	assert.equal(typeof method, 'function', 'genuine native Media must implement exact Original repair');
 	return f.track(Promise.resolve(Reflect.apply(method as (...args: unknown[]) => unknown, f.media, [binding, body, { signal }])));
 }
 function receipt(f: Fixture) { return { assetId: f.binding.assetId, sha256: f.binding.sha256, size: f.binding.size }; }
-function digest(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
-function generation(f: Fixture): string {
+function digest(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
+function generation(f: Fixture) {
 	const row = f.db.prepare('SELECT locator_id FROM native_photo_original_body_heads WHERE content_sha256=?').get(f.binding.sha256);
 	assert.ok(row && typeof row.locator_id === 'string' && /^[a-f0-9]{64}$/u.test(row.locator_id));
 	return join(dirname(f.path), `${f.binding.sha256}.${row.locator_id}.body`);

@@ -24,7 +24,7 @@ export function inspectNativeOriginalChunksCurrentV1(backing: NativeRecords, dat
 		const chunks = backing.records(databaseName, 'mediaAssetChunks');
 		for (const chunk of chunks) if (chunk.payloadBytes instanceof ArrayBuffer) copied.push(new Uint8Array(chunk.payloadBytes));
 		const assets = backing.records(databaseName, 'mediaAssets').filter(row => row.sourceId === binding.sourceId);
-		assert.equal(assets.length, 1); const asset = assets[0]!;
+		assert.equal(assets.length, 1); const asset = assets[0];
 		assert.ok(Number.isSafeInteger(binding.size) && binding.size > 0);
 		assert.match(binding.sha256, /^[a-f0-9]{64}$/u);
 		assert.equal(asset.storage, MEDIA_ASSET_CHUNK_STORAGE_TYPE); assert.equal(Object.hasOwn(asset, 'blob'), false);

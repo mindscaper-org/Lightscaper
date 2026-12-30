@@ -21,12 +21,12 @@ export function expectedNativeLegacyStackQueryCurrentV1(f: ReturnType<typeof see
 	}
 	return rows.filter(row => matches(row) && (!owners.has(row.photoId) || representatives.get(owners.get(row.photoId)!.id) === row.photoId)).map(row => row.photoId);
 }
-function compare(left: PhotoQueryRowV1, right: PhotoQueryRowV1, query: PhotoCatalogQueryV1): number {
+function compare(left: PhotoQueryRowV1, right: PhotoQueryRowV1, query: PhotoCatalogQueryV1) {
 	const a = photoQueryRowKeyV1(left, query.sort.field), b = photoQueryRowKeyV1(right, query.sort.field);
 	if (query.sort.field === 'capture-time' && left.captureBucket !== right.captureBucket) return left.captureBucket - right.captureBucket;
 	for (let index = 0; index < a.length; index++) {
 		if (a[index] === b[index]) continue;
-		return (a[index]! < b[index]! ? -1 : 1) * (query.sort.direction === 'ascending' ? 1 : -1);
+		return (a[index] < b[index] ? -1 : 1) * (query.sort.direction === 'ascending' ? 1 : -1);
 	}
 	return 0;
 }
@@ -47,7 +47,7 @@ export function observeNativeLegacyStackQueryReadsCurrentV1(database: DatabaseSy
 		const [sql] = parameters, statement = original.apply(database, parameters);
 		const queryRows = /\bFROM\s+native_photo_query_rows_v1\b/iu.test(sql), stackKeys = /\bFROM\s+native_photo_stacks\b/iu.test(sql) && !/\bdocument\b/iu.test(sql);
 		if (!queryRows && !stackKeys) return statement;
-		const record = (row: Record<string, SQLOutputValue> | undefined): void => {
+		const record = (row: Record<string, SQLOutputValue> | undefined) => {
 			if (row === undefined) return;
 			if (queryRows && typeof row.photo_id === 'string') delivered.push(row.photo_id);
 			else if (stackKeys && typeof row.stack_key === 'string') audited++;

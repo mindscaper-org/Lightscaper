@@ -36,11 +36,11 @@ function process2() {
 function retained() {
 	const photo = photoArchiveFixture().photo, develop = repair(false);
 	const workspace = { schemaVersion: 3, kind: 'photo-develop-workspace',
-		entries: [{ ...step('Original'), develop: photo.versions[0]!.develop }, { ...step('Repair redo'), develop }], cursor: 0,
+		entries: [{ ...step('Original'), develop: photo.versions[0].develop }, { ...step('Repair redo'), develop }], cursor: 0,
 		snapshots: [{ id: 'saved', name: 'Repair snapshot', createdAt: CREATED, develop }] };
 	const versions: { id: string; kind: string; name: string; createdAt: string;
 		develop: typeof develop | typeof photo.versions[number]['develop']; workspace?: typeof workspace }[] = [
-		{ ...photo.versions[0]!, workspace }, { id: 'copy', kind: 'virtual-copy', name: 'Inactive repair', createdAt: CREATED, develop }];
+		{ ...photo.versions[0], workspace }, { id: 'copy', kind: 'virtual-copy', name: 'Inactive repair', createdAt: CREATED, develop }];
 	return { ...photo, schemaVersion: 3, versions };
 }
 
@@ -50,9 +50,9 @@ test('strict Photo3 retains inactive repaired versions, redo and snapshots as de
 	assert.equal(result.versions[0]?.workspace?.schemaVersion, 3);
 	assert.equal(result.versions[0]?.workspace?.entries[1]?.develop.processVersion, 3);
 	assert.equal(result.versions[0]?.workspace?.snapshots[0]?.develop.processVersion, 3);
-	assert.deepEqual(result.versions[1]?.develop, normalizeImageDevelopStateV3(before.versions[1]!.develop));
+	assert.deepEqual(result.versions[1]?.develop, normalizeImageDevelopStateV3(before.versions[1].develop));
 	assert.deepEqual(result.original, before.original); assert.deepEqual(result.extractedMetadata, before.extractedMetadata);
-	const selected = result.versions[1]!.develop;
+	const selected = result.versions[1].develop;
 	assert.equal(selected.processVersion, 3);
 	if (selected.processVersion !== 3) throw new Error('Expected repair recipe.');
 	assert.equal(selected.repairs.spots[0]?.enabled, false); assert.equal(selected.masks[0]?.schemaVersion, 2);
@@ -60,9 +60,9 @@ test('strict Photo3 retains inactive repaired versions, redo and snapshots as de
 	assert.equal(selected.masks[0]?.inputs.find(input => input.name === 'Unused')?.sourceRef, 'external-unused');
 	assert.equal(selected.effects[0]?.enabled, false); assert.equal(Object.isFrozen(selected.repairs.spots[0]?.source), true);
 	assert.equal(Object.isFrozen(result.versions[0]?.workspace?.snapshots), true); assert.equal(Object.isFrozen(result.original), true);
-	const mutable = raw.versions[1]!.develop;
+	const mutable = raw.versions[1].develop;
 	if (!('repairs' in mutable)) throw new Error('Expected mutable repair fixture.');
-	mutable.repairs.spots[0]!.source.x = 0.9;
+	mutable.repairs.spots[0].source.x = 0.9;
 	assert.deepEqual(result, normalizePhotoDocumentV3(before));
 	assert.deepEqual(parsePhotoDocumentCurrentV1(serializePhotoDocumentCurrentV1(result)), result);
 });
@@ -81,7 +81,7 @@ test('current Photo dispatch preserves exact legacy bytes and explicit promotion
 });
 
 test('strict old Photo and workspace frontdoors refuse schema3 and never adopt repairs into schema1 or2', () => {
-	const raw = retained(), workspace = raw.versions[0]!.workspace!;
+	const raw = retained(), workspace = raw.versions[0].workspace!;
 	for (const owner of [normalizePhotoDocumentV1, normalizePhotoDocumentV2, normalizePhotoDocumentV1OrV2]) assert.throws(() => owner(raw));
 	for (const schemaVersion of [1, 2]) assert.throws(() => normalizePhotoDocumentV1OrV2({ ...raw, schemaVersion }));
 	assert.throws(() => normalizePhotoDevelopWorkspaceV1(workspace));
@@ -110,7 +110,7 @@ test('current Photo version admission refuses future, accessor and coercion with
 });
 
 test('Photo3 and workspace3 reject capabilities, inherited values and accessors without invoking getters', () => {
-	const raw = retained(), workspace = raw.versions[0]!.workspace!; let invoked = 0;
+	const raw = retained(), workspace = raw.versions[0].workspace!; let invoked = 0;
 	for (const key of ['schemaVersion', 'versions', 'original', 'metadata']) {
 		const value = { ...raw }; Object.defineProperty(value, key, { enumerable: true, get() { invoked++; return raw; } });
 		assert.throws(() => normalizePhotoDocumentV3(value));
@@ -195,7 +195,7 @@ test('Photo3 applies the unchanged complete document two-MiB gate and current pa
 });
 
 test('current workspace dispatch refuses future versions and raw old envelopes containing repairs', () => {
-	const raw = retained().versions[0]!.workspace!; let invoked = 0;
+	const raw = retained().versions[0].workspace!; let invoked = 0;
 	assert.throws(() => normalizePhotoDevelopWorkspaceV3({ ...raw, schemaVersion: 4 }));
 	for (const schemaVersion of [0, 5, '3', { valueOf() { invoked++; return 3; } }]) assert.throws(() => normalizePhotoDevelopWorkspaceCurrentV1({ ...raw, schemaVersion }));
 	for (const schemaVersion of [1, 2]) assert.throws(() => normalizePhotoDevelopWorkspaceCurrentV1({ ...raw, schemaVersion }));

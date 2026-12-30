@@ -7,7 +7,6 @@ import { createImageDevelopPresetV2 } from '../src/common/editor/imaging/image-d
 import { PhotoMediaStoreV1 } from '../src/lightscaper/storage/photo-media-store.ts';
 import { PhotoCatalogRepositoryV2 } from '../src/lightscaper/catalog/photo-catalog-repository-v2.ts';
 import { MediaRepository } from '../src/common/editor/storage/media-repository.ts';
-import type { MediaAssetMaintenance } from '../src/common/editor/storage/media-asset-lifecycle-coordinator.ts';
 import { normalizePhotoDocumentV2 } from '../src/lightscaper/catalog/photo-document-v2.ts';
 import { createPhotoDevelopWorkspaceV2, commitPhotoDevelopWorkspaceV2, selectPhotoDevelopHistoryV2 } from '../src/lightscaper/catalog/photo-develop-workspace-v2.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
@@ -23,9 +22,9 @@ function resource() {
 }
 function currentPhoto() {
 	const photo = photoArchiveFixture().photo;
-	const develop = { ...photo.versions[0]!.develop, processVersion: 2, effects: [{ id: 'profile', type: 'cube-lut-profile-v1', enabled: false,
+	const develop = { ...photo.versions[0].develop, processVersion: 2, effects: [{ id: 'profile', type: 'cube-lut-profile-v1', enabled: false,
 		params: { lut: resource().reference } }] };
-	let workspace = createPhotoDevelopWorkspaceV2(photo.versions[0]!.develop, { label: 'Original', createdAt: CREATED });
+	let workspace = createPhotoDevelopWorkspaceV2(photo.versions[0].develop, { label: 'Original', createdAt: CREATED });
 	workspace = commitPhotoDevelopWorkspaceV2(workspace, develop, { label: 'LUT', createdAt: CREATED });
 	workspace = { ...workspace, snapshots: [{ id: 'saved', name: 'Saved', createdAt: CREATED, develop: workspace.entries[1]!.develop }] };
 	workspace = selectPhotoDevelopHistoryV2(workspace, 0);
@@ -173,13 +172,13 @@ test('the real current catalog writer requires selected-media bodies before publ
 });
 
 test('conflicting complete references across retained history and snapshots refuse before native body reads', async () => {
-	const f = fixture(), photo = currentPhoto(), version = photo.versions[0]!, workspace = version.workspace!;
+	const f = fixture(), photo = currentPhoto(), version = photo.versions[0], workspace = version.workspace!;
 	try {
 		const resources = await f.media.getCubeLutResources();
 		await resources.importFile(new Blob([TEXT]));
 		let reads = 0;
 		f.raw.onNextGetForStore('analysis', () => { reads++; });
-		const snapshot = workspace.snapshots[0]!, effect = snapshot.develop.effects[0]!;
+		const snapshot = workspace.snapshots[0], effect = snapshot.develop.effects[0]!;
 		await assert.rejects(resources.verifyPhoto({ ...photo, versions: [{ ...version, workspace: { ...workspace,
 			snapshots: [{ ...snapshot, develop: { ...snapshot.develop, effects: [{ ...effect,
 				params: { lut: { ...resource().reference, domainMin: [-1, 0, 0] } } }] } }] } }] }), /Conflicting/u);
@@ -193,7 +192,7 @@ test('media Close caches its held-consumer join before a cleanup capability can 
 	let nested: Promise<void> | null = null, reentered = false;
 	const begin = MediaRepository.prototype.beginAssetMaintenance;
 	context.mock.method(MediaRepository.prototype, 'beginAssetMaintenance', function(this: MediaRepository, options: Readonly<{ permanent?: boolean }>) {
-		const maintenance = Reflect.apply(begin, this, [options]) as MediaAssetMaintenance;
+		const maintenance = Reflect.apply(begin, this, [options]);
 		return { ...maintenance, abortActive() {
 			if (!reentered) { reentered = true; nested = f.media.close(); }
 			return maintenance.abortActive();

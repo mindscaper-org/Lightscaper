@@ -15,14 +15,14 @@ async function collect(source: AsyncIterable<Uint8Array>): Promise<Uint8Array> {
 }
 async function* split(bytes: Uint8Array, span = 7) { for (let offset = 0; offset < bytes.byteLength; offset += span) yield bytes.subarray(offset, offset + span); }
 function current() {
-	const original = photoArchiveFixture(2), first = original.photo.versions[0]!;
+	const original = photoArchiveFixture(2), first = original.photo.versions[0];
 	const photo = normalizePhotoDocumentV2({ ...original.photo, schemaVersion: 2, versions: [{ ...first,
 		develop: { ...first.develop, processVersion: 2, effects: [{ id: 'lut', type: 'cube-lut-profile-v1', enabled: false,
 			params: { lut: { storageKey: `lut-sha256:${'4'.repeat(64)}`, sha256: '4'.repeat(64), byteLength: 88, size: 2,
 				domainMin: [0, 0, 0], domainMax: [1, 1, 1] } } }] } }] });
 	return { photo, original: original.original };
 }
-function malformed(encode: unknown, records: unknown): AsyncIterable<Uint8Array> {
+function malformed(encode: unknown, records: unknown) {
 	return Reflect.apply(encode as (...args: unknown[]) => unknown, undefined, [records]) as AsyncIterable<Uint8Array>;
 }
 
@@ -35,7 +35,7 @@ test('LSCPACK2 roundtrips admitted Photo1/2 and exact originals without changing
 		}), 2);
 		assert.deepEqual(delivered, await Promise.all(records.map(async record => ({ photo: record.photo, original: new Uint8Array(await record.original.arrayBuffer()) }))));
 	}
-	assert.equal(measurePhotoCatalogPackRecordV2(records[1]!.photo), 12 + new TextEncoder().encode(serializePhotoDocumentV1OrV2(records[1]!.photo)).byteLength + 3);
+	assert.equal(measurePhotoCatalogPackRecordV2(records[1].photo), 12 + new TextEncoder().encode(serializePhotoDocumentV1OrV2(records[1].photo)).byteLength + 3);
 	const old = await collect(encodePhotoCatalogPackV1([photoArchiveFixture()]));
 	assert.equal(new TextDecoder().decode(old.subarray(0, 8)), 'LSCPACK1');
 	await assert.rejects(readPhotoCatalogPackV1(split(bytes), async () => undefined));
@@ -45,7 +45,7 @@ test('LSCPACK2 roundtrips admitted Photo1/2 and exact originals without changing
 
 test('pack2 retains original digest/framing/drain requirements and refuses future records and raised caps', async () => {
 	const record = current(), bytes = await collect(encodePhotoCatalogPackV2([record]));
-	const corrupt = new Uint8Array(bytes); corrupt[corrupt.length - 1]! ^= 1;
+	const corrupt = new Uint8Array(bytes); corrupt[corrupt.length - 1] ^= 1;
 	await assert.rejects(readPhotoCatalogPackV2(split(corrupt), async (_photo, body) => { await collect(body); }), /digest/iu);
 	await assert.rejects(readPhotoCatalogPackV2(split(bytes), async () => undefined), /consume/iu);
 	await assert.rejects(collect(malformed(encodePhotoCatalogPackV2, [{ ...record, photo: { ...record.photo, schemaVersion: 3 } }])));

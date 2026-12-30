@@ -27,7 +27,7 @@ export const MATRIX_ORIGINAL_RGBA = [255, 0, 0, 255, 0, 0, 255, 255, 0, 0, 0, 25
 	0, 255, 0, 255, 255, 255, 255, 255, 255, 255, 0, 255];
 export type MatrixFormat = 'png' | 'jpeg';
 
-function originalPng(): Uint8Array<ArrayBuffer> {
+function originalPng() {
 	const png = pngBytes(MATRIX_ORIGINAL_RGBA, 2), tiff = tiffFixture([
 		numberEntry(0x0112, 1), textEntry(0x010f, 'Matrix camera'), textEntry(0x0110, 'Native facts'),
 		textEntry(0x013b, 'Private original artist'), textEntry(0x010e, 'Private original description'),
@@ -70,7 +70,7 @@ function browserCodecBoundary() {
 		calls.opens++; decoded.push(value.pixels); bitmaps.set(image, value.pixels); return image;
 	};
 	for (const [index, value] of [InstrumentedKeyRange, undefined, bitmap, Canvas, Image].entries()) {
-		Object.defineProperty(globalThis, keys[index]!, { configurable: true, value });
+		Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	}
 	return { calls, decoded, jpegInputs, restore() { for (const [index, key] of keys.entries()) {
 		const descriptor = previous[index]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
@@ -97,7 +97,7 @@ export async function rasterExportMatrixFixture() {
 			metadata: { ...seed.photo.metadata, title: 'Matrix title', caption: 'Sidecar description', creator: 'Sidecar creator', copyright: 'Sidecar rights', location: 'Private sidecar location' } });
 		const repairs = repairRecipe(), photo = applyPhotoCommandCurrentV1(base, { type: 'set-develop', develop: {
 			...repairs, effects: [createVideoEffect('develop-geometry-v1', { id: 'matrix-flip', params: { flipHorizontal: 1 } })],
-			repairs: { schemaVersion: 1, spots: [{ ...repairs.repairs.spots[0]!, target: { x: .5, y: .25 }, source: { x: 1 / 6, y: .25 } }] },
+			repairs: { schemaVersion: 1, spots: [{ ...repairs.repairs.spots[0], target: { x: .5, y: .25 }, source: { x: 1 / 6, y: .25 } }] },
 		} });
 		assert.equal(photo.schemaVersion, 3); assert.equal(photo.versions[0]!.develop.processVersion, 3);
 		assert.equal(photo.extractedMetadata?.exif?.cameraMake, 'Matrix camera');
@@ -116,7 +116,7 @@ export async function rasterExportMatrixFixture() {
 		const withFrame = originalPort.withFrame;
 		const withOriginalFrame: PhotoLibraryDevelopOriginalPortV1['withFrame'] = async <Result>(bound: Readonly<PhotoLibraryDevelopOriginalReadV1>,
 			consume: (view: Readonly<PhotoLibraryDevelopOriginalFrameV1>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) => {
-			events.push('original'); const result = await (Reflect.apply(withFrame, originalPort, [bound, async (view: Readonly<PhotoLibraryDevelopOriginalFrameV1>) => {
+			events.push('original'); const result = await (Reflect.apply(withFrame, originalPort, [bound, async (view) => {
 				borrowed.push(view.frame.pixels); return consume(view);
 			}, options]) as Promise<Result>);
 			events.push('original-settled'); return result;
@@ -130,7 +130,7 @@ export async function rasterExportMatrixFixture() {
 			encode: async (frame, options) => { events.push('encode'); const bytes = format === 'png' ? await encodePixelFramePngV1(frame, options)
 				: await encodePixelFrameJpegV1(frame, { ...options, quality: .9 }); encoded.push(bytes); fresh.push(bytes.slice()); return bytes; },
 			readMetadata: async (id, expectedRevision, options) => {
-				events.push('metadata'); const snapshot = await Reflect.apply(read, actual, [id, options]) as Awaited<ReturnType<typeof read>>;
+				events.push('metadata'); const snapshot = await Reflect.apply(read, actual, [id, options]);
 				assert.equal(snapshot.revision, expectedRevision); return { catalogId: photo.catalogId, snapshot };
 			},
 			prepareSave: value => { events.push('picker'); assert.equal(value.mimeType, format === 'png' ? 'image/png' : 'image/jpeg');

@@ -18,7 +18,7 @@ type RawApi = WebAssembly.Exports & Readonly<{ memory: WebAssembly.Memory; _init
 	raw_preview_width: Call; raw_preview_height: Call; raw_preview_channels: Call; raw_preview_bits: Call; raw_flip: Call; raw_destroy: Call }>;
 const WASM = new URL('../runtime-assets/libraw/0.22.2/libraw.wasm', import.meta.url);
 let compiled: Promise<WebAssembly.Module> | undefined;
-function moduleBytes(): Promise<WebAssembly.Module> {
+function moduleBytes() {
 	compiled ??= readFile(WASM).then(bytes => compilePinnedLibRawModuleV1(new Uint8Array(bytes))); return compiled;
 }
 
@@ -37,29 +37,29 @@ async function native() {
 	assert.equal(api.raw_abi_version(), 1);
 	return { api, memory: api.memory, close() { try { api.raw_destroy(); } finally { new Uint8Array(api.memory.buffer).fill(0); } } };
 }
-function open(api: RawApi, bytes: Uint8Array): number {
+function open(api: RawApi, bytes: Uint8Array) {
 	const pointer = api.raw_input_alloc(bytes.byteLength); assert.ok(pointer > 0);
 	new Uint8Array(api.memory.buffer, pointer, bytes.byteLength).set(bytes); assert.equal(api.raw_open(), 0); return pointer;
 }
-function rgb(api: RawApi): Uint16Array<ArrayBuffer> {
+function rgb(api: RawApi) {
 	assert.deepEqual([api.raw_output_width(), api.raw_output_height(), api.raw_output_channels(), api.raw_output_bits()], [32, 32, 3, 16]);
 	const pointer = api.raw_output_ptr(), length = api.raw_output_bytes(); assert.equal(length, 32 * 32 * 6); assert.ok(pointer > 0 && pointer % 2 === 0);
 	return new Uint16Array(api.memory.buffer, pointer, length / 2);
 }
-function pixel(words: Uint16Array, channels: 3 | 4, x: number, y: number): number[] {
+function pixel(words: Uint16Array, channels: 3 | 4, x: number, y: number) {
 	return [...words.subarray((y * 32 + x) * channels, (y * 32 + x) * channels + 3)];
 }
-function assertNativePrecision(words: Uint16Array, channels: 3 | 4): void {
+function assertNativePrecision(words: Uint16Array, channels: 3 | 4) {
 	const low = pixel(words, channels, 8, 8), high = pixel(words, channels, 24, 8);
 	// Raw flat fields differ by exactly one 12-bit code. Distinct linear words
 	// within a single 8-bit bin cannot have come from an expanded byte preview.
 	for (const channel of [0, 1, 2] as const) {
-		assert.ok(low[channel]! > 0 && high[channel]! > low[channel]!);
-		assert.ok(high[channel]! - low[channel]! <= 64); assert.equal(Math.floor(low[channel]! / 257), Math.floor(high[channel]! / 257));
+		assert.ok(low[channel] > 0 && high[channel] > low[channel]);
+		assert.ok(high[channel] - low[channel] <= 64); assert.equal(Math.floor(low[channel] / 257), Math.floor(high[channel] / 257));
 	}
 	const blue = pixel(words, channels, 8, 24), red = pixel(words, channels, 24, 24);
-	assert.ok(blue[2]! > blue[0]!, 'The blue Bayer patch must remain blue-dominant.');
-	assert.ok(red[0]! > red[2]!, 'The red Bayer patch must remain red-dominant.');
+	assert.ok(blue[2] > blue[0], 'The blue Bayer patch must remain blue-dominant.');
+	assert.ok(red[0] > red[2], 'The red Bayer patch must remain red-dominant.');
 }
 function deferred<Value>() {
 	let resolve!: (value: Value | PromiseLike<Value>) => void;
@@ -68,7 +68,7 @@ function deferred<Value>() {
 function observe<Value>(work: Promise<Value>) {
 	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 }
-async function cameraBytes(): Promise<Uint8Array<ArrayBuffer>> {
+async function cameraBytes() {
 	const bytes = new Uint8Array(await readFile(new URL('../vendor/lightscaper-raw-fixtures/D60.CRW', import.meta.url)));
 	assert.equal(bytes.length, 4_363_206);
 	assert.equal(createHash('sha256').update(bytes).digest('hex'), '168d5d5cad67364a0ee01fa2e0d1847f3ef9c94e5593a4699bb5eb7743fa4be2');
@@ -82,12 +82,12 @@ function jpegGeometry(bytes: Uint8Array) {
 		assert.equal(bytes[at++], 255); while (bytes[at] === 255) at++;
 		const marker = bytes[at++]; assert.notEqual(marker, undefined);
 		if (marker === 218 || marker === 217) break;
-		if (marker === 1 || (marker! >= 208 && marker! <= 215)) continue;
-		assert.ok(at + 2 <= bytes.length); const length = bytes[at]! * 256 + bytes[at + 1]!;
+		if (marker === 1 || (marker >= 208 && marker <= 215)) continue;
+		assert.ok(at + 2 <= bytes.length); const length = bytes[at] * 256 + bytes[at + 1];
 		assert.ok(length >= 2 && at + length <= bytes.length);
-		if ([192, 193, 194, 195, 197, 198, 199, 201, 202, 203, 205, 206, 207].includes(marker!)) {
-			assert.ok(length >= 8); return { bits: bytes[at + 2]!, height: bytes[at + 3]! * 256 + bytes[at + 4]!,
-				width: bytes[at + 5]! * 256 + bytes[at + 6]!, channels: bytes[at + 7]! };
+		if ([192, 193, 194, 195, 197, 198, 199, 201, 202, 203, 205, 206, 207].includes(marker)) {
+			assert.ok(length >= 8); return { bits: bytes[at + 2], height: bytes[at + 3] * 256 + bytes[at + 4],
+				width: bytes[at + 5] * 256 + bytes[at + 6], channels: bytes[at + 7] };
 		}
 		at += length;
 	}
@@ -99,7 +99,7 @@ test('Owned DNG is a real little-endian RGGB container with independent greater-
 	assert.deepEqual([...fixture.bytes.subarray(0, 8)], [73, 73, 42, 0, 8, 0, 0, 0]);
 	assert.ok(fixture.bytes.length < 4096); assert.equal(fixture.sensor.length, 1024);
 	for (const [x, y, expected] of [[8, 8, 1024], [24, 8, 1025], [8, 24, 768], [9, 24, 1536], [9, 25, 3072], [24, 24, 3072]]) {
-		assert.equal(rawDngSensorSample(x!, y!), expected); assert.equal(view.getUint16(fixture.rawOffset + (y! * 32 + x!) * 2, true), expected);
+		assert.equal(rawDngSensorSample(x, y), expected); assert.equal(view.getUint16(fixture.rawOffset + (y * 32 + x) * 2, true), expected);
 	}
 });
 
@@ -132,8 +132,8 @@ test('Actual LibRaw applies DNG orientation to decoded pixels while retaining th
 	try {
 		open(n.api, rawDngFixtureV1(6).bytes); assert.equal(n.api.raw_flip(), 6); assert.equal(n.api.raw_decode(), 0);
 		const words = rgb(n.api), topLeft = pixel(words, 3, 8, 8), topRight = pixel(words, 3, 24, 8);
-		assert.ok(topLeft[2]! > topLeft[0]!, 'Clockwise orientation moves the lower-left blue patch to the upper-left.');
-		assert.ok(Math.abs(topRight[0]! - topRight[2]!) < 64, 'Clockwise orientation moves a gray patch to the upper-right.');
+		assert.ok(topLeft[2] > topLeft[0], 'Clockwise orientation moves the lower-left blue patch to the upper-left.');
+		assert.ok(Math.abs(topRight[0] - topRight[2]) < 64, 'Clockwise orientation moves a gray patch to the upper-right.');
 	} finally { n.close(); }
 });
 

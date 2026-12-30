@@ -24,7 +24,7 @@ function canvasBoundary(painted: number[][]) {
 	class Context { getContextAttributes() { return { alpha: true, colorSpace: 'srgb' }; } putImageData(image: { data: Uint8ClampedArray }) { painted.push([...image.data]); } }
 	class Canvas { get width() { return 0; } set width(_value: number) {} get height() { return 0; } set height(_value: number) {} getContext() { return new Context(); } }
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
-	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index]!, { configurable: true, value });
+	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } };
 }
 
@@ -88,7 +88,7 @@ test('Current suspended preview performs no Original read, joins held cancellati
 		registerRetirement={retire => { retirees.add(retire); return () => { retirees.delete(retire); }; }} messages={photoDevelopCopy('en')} locale="en" />);
 	try { await act(async () => { await settle(); }); assert.equal(reads, 0); suspended = false; await mounted.render();
 		await act(async () => { await settle(); }); assert.equal(reads, 1); await marker.promise;
-		suspended = true; await mounted.render(); assert.equal(signals[0]!.aborted, true);
+		suspended = true; await mounted.render(); assert.equal(signals[0].aborted, true);
 		const joined = Promise.all([...retirees].map(retire => retire())); assert.equal(await remainsPending(joined), true); assert.deepEqual(painted, []);
 		release.resolve(); await joined; suspended = false; await mounted.render(); await act(async () => { await settle(); });
 		assert.deepEqual(painted, [INPUT, AFTER]); assert.equal(reads, 2); assert.ok(scopes.every(bytes => bytes.every(value => value === 0)));
@@ -106,7 +106,7 @@ test('Current StrictMode replay and source replacement preserve actual receiver 
 	const mounted = await mountPhotoImportUi(() => <StrictMode><PhotoDevelopPreviewCurrentV1 photoId="photo" revision={7} develop={develop} withOriginalFrame={port}
 		readPreview={async () => { assert.fail('Preview cache read'); }} loadProxy={loadProxy} beforePresent={gate.promise}
 		registerRetirement={retire => { retirees.add(retire); return () => { retirees.delete(retire); }; }} messages={photoDevelopCopy('en')} locale="en" /></StrictMode>);
-	try { const old = reactProps(mounted.dom.one('select')).onChange!; Reflect.set(source, 'withFrame', () => { assert.fail('Replacement method'); });
+	try { const old = reactProps(mounted.dom.one('select')).onChange; Reflect.set(source, 'withFrame', () => { assert.fail('Replacement method'); });
 		gate.resolve(); await act(async () => { await settle(); }); assert.deepEqual(painted, [INPUT, AFTER]); assert.equal(calls, 1); assert.equal(metadata, 0);
 		const retiring = [...retirees]; await mounted.dispose(); await Promise.all(retiring.map(retire => retire())); old({ currentTarget: { value: 'split' } }); assert.equal(calls, 1);
 	} finally { gate.resolve(); if (retirees.size) { const retiring = [...retirees]; await mounted.dispose(); await Promise.all(retiring.map(retire => retire())); } restore(); }

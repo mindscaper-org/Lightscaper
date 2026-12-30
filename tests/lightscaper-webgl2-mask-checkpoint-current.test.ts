@@ -55,7 +55,7 @@ test('one changed coverage or selected-overlay byte refuses even if final RGB co
 
 test('forged, reordered, duplicate, omitted and wrong-extent receipts are fatal protocol errors', async () => {
 	for (const fault of ['clone', 'order', 'duplicate', 'missing', 'extent']) {
-		const p = plan(3, 1, true), bytes = Uint8Array.of(43, 128, 213), first = p.executedCheckpoints[0]!;
+		const p = plan(3, 1, true), bytes = Uint8Array.of(43, 128, 213), first = p.executedCheckpoints[0];
 		await assert.rejects(withReceipts(p, async scope => {
 			if (fault === 'clone') await capture(scope, { ...first }, extent(first), reader(bytes, 3));
 			else if (fault === 'order') await capture(scope, p.executedCheckpoints[1], extent(first), reader(bytes, 3));
@@ -70,7 +70,7 @@ test('bounded row stripes exclude padding and physically retire every lent scrat
 	const p = plan(257, 300), bytes = Uint8Array.from({ length: 257 * 300 }, (_, index) => (Math.floor(index / 257) * 13 + index % 257) % 256);
 	const lent: Uint8Array<ArrayBuffer>[] = [], rows: number[] = [];
 	assert.equal(await withReceipts(p, async scope => {
-		const c = p.executedCheckpoints[0]!;
+		const c = p.executedCheckpoints[0];
 		await capture(scope, c, extent(c), (top, count, target) => { assert.ok(target.length <= 65536); lent.push(target); rows.push(top); reader(bytes, 257)(top, count, target); });
 		seal(scope); await verify(scope, c, bytes); return finish(scope);
 	}), true);
@@ -107,7 +107,7 @@ test('abort during a held owner consumer joins that consumer before stripe retir
 	let enter!: () => void, release!: () => void, retained: Uint8Array<ArrayBuffer> | undefined, settled = false;
 	const entered = new Promise<void>(resolve => { enter = resolve; }), held = new Promise<void>(resolve => { release = resolve; });
 	const work = observe(withReceipts(p, async scope => {
-		const c = p.executedCheckpoints[0]!;
+		const c = p.executedCheckpoints[0];
 		await capture(scope, c, extent(c), (top, rows, target) => { retained = target; reader(bytes, 3)(top, rows, target); });
 		seal(scope); await verify(scope, c, bytes.slice()); assert.equal(finish(scope), true); enter(); await held;
 	}, controller.signal)).then(result => { settled = true; return result; });
@@ -122,7 +122,7 @@ test('abort during a held owner consumer joins that consumer before stripe retir
 test('a detached stripe adds distinct physical retirement failure without hiding an opaque primary', async () => {
 	const p = plan(), reason = Proxy.revocable({}, {}); reason.revoke();
 	const result = await observe(withReceipts(p, async scope => {
-		const c = p.executedCheckpoints[0]!;
+		const c = p.executedCheckpoints[0];
 		await capture(scope, c, extent(c), (_top, _rows, target) => {
 			structuredClone(target.buffer, { transfer: [target.buffer] }); throw reason.proxy;
 		});

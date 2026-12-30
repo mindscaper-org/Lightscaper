@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { deflateSync, inflateSync } from 'node:zlib';
-import { exportPhotoFramescaperCollectionHandoffArchiveV1, type PhotoFramescaperCollectionHandoffArchiveV1, type PhotoFramescaperCollectionHandoffArchiveDependenciesV1 } from '../src/lightscaper/controller/photo-framescaper-collection-handoff-archive-v1.ts';
+import { exportPhotoFramescaperCollectionHandoffArchiveV1, type PhotoFramescaperCollectionHandoffArchiveDependenciesV1 } from '../src/lightscaper/controller/photo-framescaper-collection-handoff-archive-v1.ts';
 import { exportPhotoFramescaperCollectionHandoffArchiveCurrentV1, type PhotoFramescaperCollectionHandoffArchiveRequestCurrentV1 } from '../src/lightscaper/controller/photo-framescaper-collection-handoff-archive-current-v1.ts';
 import type { PhotoLibraryCollectionHandoffRequestV1 } from '../src/common/editor/photo-library-collection-handoff-port-v1.ts';
 import { normalizeFramescaperImageSourceCurrentV1 } from '../src/common/editor/timeline-image-model-current-v1.ts';
@@ -23,13 +23,13 @@ interface Capture {
 	withCapture<Value>(binding: Readonly<PhotoLibraryCollectionHandoffRequestV1>, consume: (view: Readonly<RepairSequenceCaptureView>) => Value | Promise<Value>,
 		options?: Readonly<{ signal?: AbortSignal }>): Promise<Value>;
 }
-function capture(f: Fixture, delivered?: (view: Readonly<RepairSequenceCaptureView>) => Readonly<RepairSequenceCaptureView>): Capture {
+function capture(f: Fixture, delivered?: (view: Readonly<RepairSequenceCaptureView>) => Readonly<RepairSequenceCaptureView>) {
 	const port: Capture = { withCapture(binding, consume, options) {
 		assert.equal(this, port); return f.capture(view => consume(delivered ? delivered(view) : view), options, binding);
 	} }; return port;
 }
 async function currentArchive(request: Readonly<PhotoFramescaperCollectionHandoffArchiveRequestCurrentV1>,
-	dependencies: Readonly<PhotoFramescaperCollectionHandoffArchiveDependenciesV1>): Promise<Readonly<PhotoFramescaperCollectionHandoffArchiveV1>> {
+	dependencies: Readonly<PhotoFramescaperCollectionHandoffArchiveDependenciesV1>) {
 	return await exportPhotoFramescaperCollectionHandoffArchiveCurrentV1(request, dependencies);
 }
 async function closeAll(owners: readonly Readonly<{ close(): Promise<void> }>[]) {
@@ -53,7 +53,7 @@ for (const kind of ['manual', 'saved'] as const) test(`Light Current ${kind} seq
 	assert.deepEqual(project.clips.map(clip => clip.kind === 'image' ? [clip.sequenceStartFrame, clip.sequenceFrameCount] : null), [[0, 150], [150, 150], [300, 150], [450, 150]]);
 	assert.equal(new Set(project.sources.map(source => source.id)).size, 4);
 	assert.equal(new Set(project.sources.map(source => { if (source.kind !== 'image') assert.fail('An actual image source is required.'); return source.storageKey; })).size, 4);
-	assert.deepEqual(project.tracks[0]!.clipIds, project.clips.map(clip => clip.id));
+	assert.deepEqual(project.tracks[0].clipIds, project.clips.map(clip => clip.id));
 	assert.deepEqual(project.sources.map(source => source.kind === 'image' && source.schemaVersion !== 1 && source.provenance.origin.schemaFamily === 'lightscaper'
 		? source.provenance.origin.photoId : null), ordered);
 	for (const value of project.sources) {
@@ -78,9 +78,9 @@ for (const kind of ['manual', 'saved'] as const) test(`Light Current ${kind} seq
 		const body = await store.loadMediaAsset(reference.storageKey); assert.ok(body); assert.deepEqual(new Uint8Array(await body.arrayBuffer()), f.bodies.get(reference.storageKey));
 	}
 	const header = [83, 67, 77, 65, 83, 75, 48, 49, 3, 0, 0, 0, 1, 0, 0, 0];
-	assert.deepEqual(f.bodies.get(f.resources.brushes[0]!.storageKey), Uint8Array.from([...header, 255, 0, 128]));
-	assert.deepEqual(f.bodies.get(f.resources.brushes[1]!.storageKey), Uint8Array.from([...header, 64, 192, 31]));
-	const source = project.sources[0]!; if (source.kind !== 'image') assert.fail('A real image edit is required.');
+	assert.deepEqual(f.bodies.get(f.resources.brushes[0].storageKey), Uint8Array.from([...header, 255, 0, 128]));
+	assert.deepEqual(f.bodies.get(f.resources.brushes[1].storageKey), Uint8Array.from([...header, 64, 192, 31]));
+	const source = project.sources[0]; if (source.kind !== 'image') assert.fail('A real image edit is required.');
 	const edited = applyFramescaperProjectCommand(PROFILE, project, { type: 'image-source/set', sourceId: source.id,
 		expectedSource: source, source: { ...source, name: 'Edited sequence placement' } });
 	assert.deepEqual(await store.saveProjectIfCurrent(project, edited), edited); assert.equal(await store.saveProjectIfCurrent(project, edited), null);
@@ -169,10 +169,10 @@ test('Light permanent collection archive still refuses repaired saved Photos wit
 	assert.equal(f.events.filter(event => event === 'original' || event.startsWith('native-')).length, 0); assert.deepEqual(await f.inspect(), before);
 });
 
-function paddedPng(padding: number): Uint8Array<ArrayBuffer> {
+function paddedPng(padding: number) {
 	const header = Buffer.alloc(13); header.writeUInt32BE(3); header.writeUInt32BE(1, 4); header.set([8, 6], 8);
 	const scanline = Buffer.from([0, ...ORIGINAL]), stored = deflateSync(scanline, { level: 0 }), empty = Buffer.alloc(Math.ceil(padding / 5) * 5);
-	stored[2] = stored[2]! & ~1;
+	stored[2] = stored[2] & ~1;
 	for (let offset = 0; offset < empty.length; offset += 5) { empty[offset + 3] = 255; empty[offset + 4] = 255; }
 	empty[empty.length - 5] = 1;
 	const compressed = Buffer.concat([stored.subarray(0, -4), empty, stored.subarray(-4)]);

@@ -12,8 +12,8 @@ test('actual Current Session backs up complete repaired Photos using archive7 wi
 	let primary: unknown, failed = false;
 	try {
 		const before = await f.inspect();
-		assert.equal(before[0]!.photo.schemaVersion, 3);
-		assert.ok(before[0]!.photo.versions.some(version => version.develop.processVersion === 3));
+		assert.equal(before[0].photo.schemaVersion, 3);
+		assert.ok(before[0].photo.versions.some(version => version.develop.processVersion === 3));
 		const result = await f.session.backupCatalog();
 		assert.ok(result.blob instanceof Blob);
 		assert.equal(result.photoCount, before.length);

@@ -9,12 +9,12 @@ const effect = (type: string, params: Readonly<Record<string, unknown>> = {}, id
 const linear = (value: number) => Math.sign(value) * (Math.abs(value) <= .04045 ? Math.abs(value) / 12.92 : ((Math.abs(value) + .055) / 1.055) ** 2.4);
 function sample(value: unknown, rgb: readonly number[]) {
 	const output = { red: 0, green: 0, blue: 0 };
-	writePixelFrameWebGl2ColorChannelsCurrentV1(value, rgb[0]!, rgb[1]!, rgb[2]!, output);
+	writePixelFrameWebGl2ColorChannelsCurrentV1(value, rgb[0], rgb[1], rgb[2], output);
 	return [output.red, output.green, output.blue];
 }
 function close(actual: readonly number[], expected: readonly number[]) {
 	assert.equal(actual.length, expected.length);
-	for (let at = 0; at < actual.length; at++) assert.ok(Math.abs(actual[at]! - expected[at]!) <= 1e-12 * Math.max(1, Math.abs(expected[at]!)), `${String(at)}: ${String(actual[at])} vs ${String(expected[at])}`);
+	for (let at = 0; at < actual.length; at++) assert.ok(Math.abs(actual[at] - expected[at]) <= 1e-12 * Math.max(1, Math.abs(expected[at])), `${String(at)}: ${String(actual[at])} vs ${String(expected[at])}`);
 }
 
 test('native GPU color preparation owns all eight continuous color families and bounded detached uniforms', () => {
@@ -34,14 +34,14 @@ test('native GPU color preparation owns all eight continuous color families and 
 		for (const band of pass.bands) { assert.equal(band.length, 4); assert.ok(Object.isFrozen(band)); }
 		assert.equal(pass.curvePoints.length, 256); assert.ok(Object.isFrozen(pass.curvePoints));
 	}
-	assert.deepEqual(passes[0]!.params0, [2, 1, .5, 0]); assert.deepEqual(passes[2]!.params0, [100, -25, 0, 0]);
-	assert.deepEqual(passes[4]!.bands[0], [60, 0, 0, 0]); assert.deepEqual(passes[4]!.bands[1], [0, 33.333, 0, 0]);
-	assert.deepEqual(passes[4]!.bands[7], [0, 0, -20, 0]);
-	assert.deepEqual(passes[5]!.params0, [0, 1, 1, 1]); assert.deepEqual(passes[5]!.curveCounts, [2, 2, 2, 2]);
-	assert.deepEqual(passes[5]!.curvePoints.slice(0, 6), [0, 0, 1, .5, 0, 0]);
-	assert.deepEqual(passes[5]!.curvePoints.slice(64, 70), [0, 0, 1, 1, 0, 0]);
-	assert.deepEqual(passes[7]!.params0, [0, 0, 0, 0]); assert.deepEqual(passes[7]!.params1, [2, 2, 2, 0]);
-	assert.deepEqual(passes[7]!.params2, [1, 1, 1, 0]);
+	assert.deepEqual(passes[0].params0, [2, 1, .5, 0]); assert.deepEqual(passes[2].params0, [100, -25, 0, 0]);
+	assert.deepEqual(passes[4].bands[0], [60, 0, 0, 0]); assert.deepEqual(passes[4].bands[1], [0, 33.333, 0, 0]);
+	assert.deepEqual(passes[4].bands[7], [0, 0, -20, 0]);
+	assert.deepEqual(passes[5].params0, [0, 1, 1, 1]); assert.deepEqual(passes[5].curveCounts, [2, 2, 2, 2]);
+	assert.deepEqual(passes[5].curvePoints.slice(0, 6), [0, 0, 1, .5, 0, 0]);
+	assert.deepEqual(passes[5].curvePoints.slice(64, 70), [0, 0, 1, 1, 0, 0]);
+	assert.deepEqual(passes[7].params0, [0, 0, 0, 0]); assert.deepEqual(passes[7].params1, [2, 2, 2, 0]);
+	assert.deepEqual(passes[7].params2, [1, 1, 1, 0]);
 });
 
 test('GPU prepared identities retain the native Double oracle instead of video byte lookup math', () => {
@@ -93,15 +93,15 @@ test('native color activity preserves black-and-white at zero controls and autho
 	const tiny = preparePixelFrameWebGl2ColorsCurrentV1([effect('chroma-v1', { saturation: Number.MIN_VALUE }),
 		effect('hsl-mixer-v1', { redHue: Number.MIN_VALUE }), effect('color-wheels-v1', { midtonesLuminance: Number.MIN_VALUE })]);
 	assert.deepEqual(tiny.map(pass => pass.kind), [3, 5, 7]);
-	assert.equal(tiny[0]!.params0[0], Number.MIN_VALUE); assert.equal(Math.fround(tiny[0]!.params0[0]), 0);
-	assert.equal(tiny[1]!.bands[0][0], Number.MIN_VALUE);
+	assert.equal(tiny[0].params0[0], Number.MIN_VALUE); assert.equal(Math.fround(tiny[0].params0[0]), 0);
+	assert.equal(tiny[1].bands[0][0], Number.MIN_VALUE);
 });
 
 test('prepared bands, knots and normative channels remain detached after caller metadata is replaced', () => {
 	const hsl = { redHue: 60 }, points = [{ x: 0, y: 0 }, { x: 1, y: .5 }], wheels = { highlightsLuminance: 100 };
 	const passes = preparePixelFrameWebGl2ColorsCurrentV1([effect('hsl-mixer-v1', hsl), effect('point-curves-v1', { master: points }), effect('color-wheels-v1', wheels)]);
 	const before = JSON.stringify(passes);
-	hsl.redHue = -180; points[1]!.y = 1; wheels.highlightsLuminance = -100;
+	hsl.redHue = -180; points[1].y = 1; wheels.highlightsLuminance = -100;
 	Object.defineProperty(hsl, 'redHue', { get() { assert.fail('Prepared execution must not reacquire caller controls.'); } });
 	assert.equal(JSON.stringify(passes), before);
 	close(sample(passes[0], [.75, .25, .25].map(linear)), [.75, .75, .25].map(linear));
@@ -114,12 +114,12 @@ test('valid curve metadata falls back when distinct Double knots collapse or a s
 		{ x: 0, y: 0 }, { x: .5, y: .25 }, { x: .5 + Number.EPSILON, y: .75 }, { x: 1, y: 1 },
 	] })])[0]; assert.ok(collapsed); assert.equal(collapsed.supported, false); assert.equal(collapsed.curveCounts[0], 4);
 	assert.notEqual(collapsed.curvePoints[2], collapsed.curvePoints[4]);
-	assert.equal(Math.fround(collapsed.curvePoints[2]!), Math.fround(collapsed.curvePoints[4]!));
+	assert.equal(Math.fround(collapsed.curvePoints[2]), Math.fround(collapsed.curvePoints[4]));
 	close(sample(collapsed, [-1, 0, 1]), [-.5, 0, 1].map(linear));
 	const steep = preparePixelFrameWebGl2ColorsCurrentV1([effect('point-curves-v1', { master: [
 		{ x: 0, y: 0 }, { x: 1e-40, y: 1 }, { x: 1, y: 1 },
 	] })])[0]; assert.ok(steep); assert.equal(steep.supported, false);
-	assert.notEqual(Math.fround(steep.curvePoints[0]!), Math.fround(steep.curvePoints[2]!));
+	assert.notEqual(Math.fround(steep.curvePoints[0]), Math.fround(steep.curvePoints[2]));
 });
 
 test('uniform-shaped forgeries and nonfinite native samples cannot write the caller result target', () => {
@@ -128,7 +128,7 @@ test('uniform-shaped forgeries and nonfinite native samples cannot write the cal
 	const target = new Proxy({ red: 17, green: 19, blue: 23 }, { set() { writes++; assert.fail('Invalid identity or RGB must refuse before output writes.'); } });
 	assert.throws(() => writePixelFrameWebGl2ColorChannelsCurrentV1({ ...pass, supported: true }, 1, 2, 3, target), TypeError);
 	for (const rgb of [[NaN, 1, 2], [1, Infinity, 2], [1, 2, -Infinity]]) {
-		assert.throws(() => writePixelFrameWebGl2ColorChannelsCurrentV1(pass, rgb[0]!, rgb[1]!, rgb[2]!, target), TypeError);
+		assert.throws(() => writePixelFrameWebGl2ColorChannelsCurrentV1(pass, rgb[0], rgb[1], rgb[2], target), TypeError);
 	}
 	assert.equal(writes, 0);
 });

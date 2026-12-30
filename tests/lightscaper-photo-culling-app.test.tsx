@@ -14,11 +14,11 @@ import { installReactTestDom, reactProps, type ReactTestElement } from './helper
 const ROWS: readonly PhotoLibraryRowV1[] = Object.freeze(['a', 'b', 'c', 'd'].map(id => Object.freeze({
 	id, fileName: `${id}.png`, width: 1, height: 1, rating: 0, flag: 'unflagged', colorLabel: 'none',
 })));
-const page = (rows: readonly PhotoLibraryRowV1[] = ROWS, catalogName = 'Library'): PhotoLibraryPageV1 =>
+const page = (rows = ROWS, catalogName = 'Library'): PhotoLibraryPageV1 =>
 	Object.freeze({ catalogName, totalCount: rows.length, rows: Object.freeze([...rows]), cursor: null });
 const updated = (id: string, rating: number): PhotoLibraryRowV1 => Object.freeze({ ...row(id), rating });
 const loadMetadataQueryRuntime = async () => PHOTO_METADATA_QUERY_RUNTIME_V2;
-function row(id: string): PhotoLibraryRowV1 { const value = ROWS.find(candidate => candidate.id === id); assert.ok(value); return value; }
+function row(id: string) { const value = ROWS.find(candidate => candidate.id === id); assert.ok(value); return value; }
 
 test('actual App keeps filmstrip and auto advance off until their View and File Photo menu actions', async () => {
 	const session = owner(), mounted = await mount(session.factory, true);
@@ -70,15 +70,15 @@ test('actual cards support Ctrl/Cmd toggles and Shift ranges while native focus 
 });
 
 test('switching a fully selected library page to filmstrip does not scan the selection for every card', async () => {
-	const rows = Array.from({ length: 64 }, (_, index) => ({ ...ROWS[0]!, id: `panel-photo-${String(index)}` }));
+	const rows = Array.from({ length: 64 }, (_, index) => ({ ...ROWS[0], id: `panel-photo-${String(index)}` }));
 	const ids = rows.map(row => row.id), session = owner(page(rows)), mounted = await mount(session.factory);
 	try {
 		await mounted.menu('Show photo library');
-		await mounted.key(ids[0]!, 'a', { ctrlKey: true });
+		await mounted.key(ids[0], 'a', { ctrlKey: true });
 		assert.deepEqual(mounted.selected(), ids);
 		const includes = Array.prototype.includes;
 		let scans = 0;
-		Array.prototype.includes = function (this: unknown[], key: unknown, fromIndex?: number): boolean {
+		Array.prototype.includes = function (this: unknown[], key: unknown, fromIndex?: number) {
 			if (this.length === 64 && this[0] === ids[0] && typeof key === 'string' && key.startsWith('panel-photo-')) scans++;
 			return includes.call(this, key, fromIndex);
 		};
@@ -183,10 +183,10 @@ function owner(initial = page()) {
 	const fixture = {
 		writes, saveRating: async (id: string, rating: number): Promise<PhotoLibraryRowV1> => updated(id, rating),
 		opens: () => opens, closes: () => closes, previewReads: () => previewReads,
-		factory: async (): Promise<PhotoLibrarySessionPortV1> => { opens++; return port; },
+		factory: async () => { opens++; return port; },
 		get port() { return port; },
 	};
-	const unused = async (): Promise<never> => { throw new Error('This scalar culling fixture must not admit another feature.'); };
+	const unused = async () => { throw new Error('This scalar culling fixture must not admit another feature.'); };
 	const port: PhotoLibrarySessionPortV1 = {
 		readStackQueryStep: unused,
 		readQueryStepV2: options => port.readQueryStep(options),
@@ -202,10 +202,10 @@ function owner(initial = page()) {
 		readPage: async () => initial,
 		readQueryStep: async () => ({ ...initial, scanned: initial.rows.length }),
 		rebuildQueryStep: unused, readDefinitionPage: unused,
-		readDefinition: async (): Promise<never> => { throw new Error('Unexpected organization read in culling App fixture.'); },
-		applyDefinition: async (): Promise<never> => { throw new Error('Unexpected organization write in culling App fixture.'); },
-		readMemberships: async (): Promise<never> => { throw new Error('Unexpected membership read in culling App fixture.'); },
-		applyMemberships: async (): Promise<never> => { throw new Error('Unexpected membership write in culling App fixture.'); },
+		readDefinition: async () => { throw new Error('Unexpected organization read in culling App fixture.'); },
+		applyDefinition: async () => { throw new Error('Unexpected organization write in culling App fixture.'); },
+		readMemberships: async () => { throw new Error('Unexpected membership read in culling App fixture.'); },
+		applyMemberships: async () => { throw new Error('Unexpected membership write in culling App fixture.'); },
 		readPreview: async () => { previewReads++; throw new Error('Culling must not request pixels.'); },
 		importFiles: unused,
 		setRating: async (id, rating, options) => {
@@ -233,7 +233,7 @@ async function mount(factory: CreatePhotoLibrarySessionV1, strict = false) {
 		await flush(() => { root.render(strict ? <StrictMode><App locale="en" createSession={next} loadMetadataQueryRuntime={loadMetadataQueryRuntime} /></StrictMode>
 			: <App locale="en" createSession={next} loadMetadataQueryRuntime={loadMetadataQueryRuntime} />); });
 	};
-	const button = (text: string): ReactTestElement => {
+	const button = (text: string) => {
 		const result = dom.container.querySelectorAll('button').find(node => node.textContent === text);
 		assert.ok(result, `Missing actual App action ${text}`); return result;
 	};

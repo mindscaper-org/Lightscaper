@@ -36,7 +36,7 @@ async function fixture(count = 3, selectAll = false) {
 	await catalog.createCatalog(root); await media.mediaRepository.writeAsset(seed.record.photo.original.storageKey, seed.record.original);
 	await resources.put(LUT_REFERENCE, LUT_BODY);
 	const photos = Array.from({ length: count }, (_, index) => {
-		const base = seed.record.photo, version = base.versions[0]!;
+		const base = seed.record.photo, version = base.versions[0];
 		return normalizePhotoDocumentV2({ ...base, id: `photo-${String(index).padStart(4, '0')}`, collectionIds: selectAll || index >= count - 2 ? ['manual'] : [],
 			metadata: { ...base.metadata, fileName: `Photo ${String(count - index).padStart(4, '0')}.png`, title: index >= count - 2 ? 'Selected' : 'Other' },
 			rating: index >= count - 2 ? 4 : 0, versions: [{ ...version, name: `Recipe ${String(index)}`,
@@ -71,7 +71,7 @@ async function fixture(count = 3, selectAll = false) {
 	const current = (await catalog.loadCatalog(root.id))!, session = new PhotoLibrarySessionV2(ports);
 	const request = { catalogId: root.id, collectionId: 'manual', scope: 'catalog' as const, expectedCatalogRevision: current.revision };
 	return { native, name, catalog, media, photos, definition, ports, session, backup, bodySource, calls, request,
-		change(photo: unknown, photoId = photos[photos.length - 1]!.id) { native.raw(`${name}-catalog`).seedRecord(`${name}-catalog`, 'photos', { key: `${root.id}|${photoId}`, document: photo }); } };
+		change(photo: unknown, photoId = photos[photos.length - 1].id) { native.raw(`${name}-catalog`).seedRecord(`${name}-catalog`, 'photos', { key: `${root.id}|${photoId}`, document: photo }); } };
 }
 function capture(session: PhotoLibrarySessionV2) {
 	assert.ok(session.collectionHandoff, 'Selected Session must expose the whole collection handoff borrower.'); return session.collectionHandoff;
@@ -131,7 +131,7 @@ test('Light collection fences complete same-revision Photo changes before delive
 		try {
 			const work = capture(session).withCapture(f.request, async () => { consumed++; entered.resolve(); if (phase === 'consume') await release.promise; });
 			const refused = assert.rejects(work, /changed/iu); await entered.promise;
-			const photo = f.photos[f.photos.length - 1]!; f.change(normalizePhotoDocumentV2({ ...photo, metadata: { ...photo.metadata, caption: 'same revision changed' } }));
+			const photo = f.photos[f.photos.length - 1]; f.change(normalizePhotoDocumentV2({ ...photo, metadata: { ...photo.metadata, caption: 'same revision changed' } }));
 			release.resolve(); await refused; assert.equal(consumed, phase === 'body' ? 0 : 1);
 		} finally { release.resolve(); await session.close(); if (session !== f.session) await f.session.close(); }
 	}
@@ -181,7 +181,7 @@ test('Light collection caps all retained full facts and declared unique bodies b
 		assert.equal(consumers, 0); assert.equal(f.calls.originals, 0); assert.equal(f.calls.luts, 0);
 	} finally { await f.session.close(); }
 	const small = await fixture();
-	try { const photo = small.photos[small.photos.length - 1]!;
+	try { const photo = small.photos[small.photos.length - 1];
 		small.change(normalizePhotoDocumentV2({ ...photo, original: { ...photo.original, byteLength: 67_108_865 } }));
 		await assert.rejects(capture(small.session).withCapture(small.request, () => { consumers++; }), /capacity/iu);
 		assert.equal(consumers, 0); assert.equal(small.calls.originals, 0);
@@ -189,14 +189,14 @@ test('Light collection caps all retained full facts and declared unique bodies b
 });
 
 test('Light collection captures active versions independently even when original body identity is shared', async () => {
-	const f = await fixture(), photo = f.photos[1]!, master = photo.versions[0]!;
+	const f = await fixture(), photo = f.photos[1], master = photo.versions[0];
 	f.change(normalizePhotoDocumentV2({ ...photo, activeVersionId: 'selected-copy', versions: [master,
 		{ ...master, id: 'selected-copy', kind: 'virtual-copy', name: 'Saved copy', develop: { ...master.develop, effects: [] } }] }), photo.id);
 	f.native.raw(`${f.name}-catalog`).seedRecord(`${f.name}-catalog`, 'photoQueryRowsV2', projectPhotoQueryRowV2((await f.catalog.loadPhoto(f.request.catalogId, photo.id))!));
 	try { await capture(f.session).withCapture(f.request, view => {
-		assert.equal(view.photos.length, 2); assert.equal(view.photos[0]!.binding.versionId, 'selected-copy');
-		assert.equal(parsePhotoExportSidecarV1(view.photos[0]!.factsJson).version.name, 'Saved copy');
-		assert.notEqual(view.photos[0]!.factsJson, view.photos[1]!.factsJson);
+		assert.equal(view.photos.length, 2); assert.equal(view.photos[0].binding.versionId, 'selected-copy');
+		assert.equal(parsePhotoExportSidecarV1(view.photos[0].factsJson).version.name, 'Saved copy');
+		assert.notEqual(view.photos[0].factsJson, view.photos[1].factsJson);
 	}); assert.equal(f.calls.originals, 1); }
 	finally { await f.session.close(); }
 });
@@ -208,7 +208,7 @@ test('Light collection refuses root definitions, index or actual membership chan
 			const refused = assert.rejects(work, /changed/iu); await entered.promise;
 			if (kind === 'definition') { const root = (await f.catalog.loadCatalog(f.request.catalogId))!;
 				await f.catalog.saveCatalog({ ...root, collections: root.collections.map(item => ({ ...item, name: 'Changed definition' })) }, root.revision);
-			} else { const photo = f.photos[f.photos.length - 1]!; await f.catalog.savePhoto({ ...photo, collectionIds: [] }, photo.revision); }
+			} else { const photo = f.photos[f.photos.length - 1]; await f.catalog.savePhoto({ ...photo, collectionIds: [] }, photo.revision); }
 			release.resolve(); await refused;
 		} finally { release.resolve(); await f.session.close(); }
 	}
@@ -247,7 +247,7 @@ test('Light collection seals both capabilities when the consumer settles while f
 	const f = await fixture(), entered = deferred<void>(), release = deferred<void>();
 	let retained: CubeLutSourcePortV1['withBytes'] | undefined;
 	try { const work = capture(f.session).withCapture(f.request, view => {
-		retained = view.withLutBytes; void view.withOriginal(view.photos[0]!.binding.photoId, async () => { entered.resolve(); await release.promise; });
+		retained = view.withLutBytes; void view.withOriginal(view.photos[0].binding.photoId, async () => { entered.resolve(); await release.promise; });
 	}); await entered.promise; await Promise.resolve(); await Promise.resolve(); assert.equal(await remainsPending(work), true);
 		await assert.rejects(retained!(LUT_REFERENCE, () => undefined), /closed/iu);
 		release.resolve(); await work;
@@ -269,7 +269,7 @@ test('Light collection refuses a whole unique body closure over 128 MiB before a
 });
 
 test('Light collection authenticates a second retained original locator even when its digest matches an owned body', async () => {
-	const f = await fixture(), photo = f.photos[2]!; let consumers = 0;
+	const f = await fixture(), photo = f.photos[2]; let consumers = 0;
 	f.change(normalizePhotoDocumentV2({ ...photo, original: { ...photo.original, storageKey: 'missing-original-locator' } }), photo.id);
 	try {
 		await assert.rejects(capture(f.session).withCapture(f.request, () => { consumers++; }));
@@ -309,7 +309,7 @@ test('Light saved capture-time collection exhausts the empty known-clock bucket 
 });
 
 test('Light collection refuses same-revision derived summary fields that disagree with the admitted complete Photo', async () => {
-	const f = await fixture(), photo = f.photos[2]!; let consumers = 0;
+	const f = await fixture(), photo = f.photos[2]; let consumers = 0;
 	f.native.raw(`${f.name}-catalog`).seedRecord(`${f.name}-catalog`, 'photoQueryRowsV2', projectPhotoQueryRowV2({ ...photo,
 		metadata: { ...photo.metadata, fileName: 'Different sort projection.png' } }));
 	try {
@@ -320,7 +320,7 @@ test('Light collection refuses same-revision derived summary fields that disagre
 
 test('Light collection refuses stale derived membership and saved predicates against complete admitted Photo facts', async () => {
 	for (const scope of ['catalog', 'saved-query'] as const) {
-		const f = await fixture(), photo = f.photos[2]!; let consumers = 0;
+		const f = await fixture(), photo = f.photos[2]; let consumers = 0;
 		f.change(normalizePhotoDocumentV2(scope === 'catalog' ? { ...photo, collectionIds: [] }
 			: { ...photo, metadata: { ...photo.metadata, title: 'No longer selected' } }), photo.id);
 		try {

@@ -28,7 +28,7 @@ async function fixture() {
 	await media.ready(); const masks = await media.getMaskRasterResources();
 	const brush = await withPreparedBrushMaskResourceV1({ width: 1, height: 1, alpha: Uint8Array.of(255) }, value => ({ reference: value.reference, bytes: value.bytes.slice() }));
 	await masks.put(brush.reference, brush.bytes);
-	const input = photoArchiveFixture(), initial = input.photo.versions[0]!.develop;
+	const input = photoArchiveFixture(), initial = input.photo.versions[0].develop;
 	const recipe = replaceImageDevelopRepairSpotsV1({ ...initial, processVersion: 2, effects: [], masks: [{ schemaVersion: 2, id: 'brush', name: 'Retained body', kind: 'mask',
 		inputs: [{ name: 'Brush', sourceRef: brush.reference.storageKey, kind: 'raster' }], nodes: [{ id: 'out', kind: 'raster', inputName: 'Brush', channel: 'alpha' }], outputNodeId: 'out' }],
 		maskBindings: [] }, { schemaVersion: 1, spots: [] });

@@ -28,12 +28,12 @@ function canvasBoundary(painted?: number[][]) {
 	class Context { getContextAttributes() { return { alpha: true, colorSpace: 'srgb' }; } putImageData(image: { data: Uint8ClampedArray }) { painted?.push([...image.data]); } }
 	class Canvas { get width() { return 0; } set width(_value: number) {} get height() { return 0; } set height(_value: number) {} getContext() { return new Context(); } }
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
-	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index]!, { configurable: true, value });
+	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } };
 }
 
 for (const locale of ['en', 'de']) test(`${locale}: opted-in current workspace promotes a null profile, saves mixed history/snapshots/copies and preserves originals`, async () => {
-	const fixture = await currentDevelopFixture(1), before = (await fixture.repository.loadPhoto('catalog-1', fixture.photos[0]!.id))!, messages = photoDevelopCopy(locale);
+	const fixture = await currentDevelopFixture(1), before = (await fixture.repository.loadPhoto('catalog-1', fixture.photos[0].id))!, messages = photoDevelopCopy(locale);
 	const execute: import('../src/common/editor/controller/shared/photo-library-develop-workflow-v2.ts').ExecutePhotoDevelopV2 = async (run, signal) => {
 		await run({ signal: signal!, isCurrent: () => true, acquire: async () => fixture.develop, refresh: async () => undefined });
 	};
@@ -50,14 +50,14 @@ for (const locale of ['en', 'de']) test(`${locale}: opted-in current workspace p
 		let photo = (await fixture.repository.loadPhoto('catalog-1', before.id))!; assert.equal(photo.schemaVersion, 2); assert.equal(photo.versions[0]!.develop.processVersion, 1);
 		const restore = mounted.dom.container.querySelectorAll('button').find(value => value.getAttribute('aria-label') === `${messages.restoreSnapshot}: Neutral profile`); assert.ok(restore); await click(restore);
 		await change(input(messages.copyName), 'Alternative'); await click(button(messages.createCopy));
-		const read = await fixture.develop.read({ schemaVersion: 2, photoId: before.id }); assert.equal(read.develop.processVersion, 2); assert.equal(read.develop.effects[0]!.params.lut, null);
+		const read = await fixture.develop.read({ schemaVersion: 2, photoId: before.id }); assert.equal(read.develop.processVersion, 2); assert.equal(read.develop.effects[0].params.lut, null);
 		assert.notEqual(read.versionId, before.activeVersionId); photo = (await fixture.repository.loadPhoto('catalog-1', before.id))!;
 		assert.deepEqual(photo.original, before.original); assert.deepEqual(photo.extractedMetadata, before.extractedMetadata); assert.deepEqual(photo.metadata, before.metadata);
 	} finally { await mounted.dispose(); await fixture.close(); }
 });
 
 test('current workspace imports through actual immutable custody, paints authenticated LUT pixels/histogram, and saves the ref without rewriting originals', async () => {
-	const painted: number[][] = [], restoreCanvas = canvasBoundary(painted), fixture = await currentDevelopFixture(1), before = (await fixture.repository.loadPhoto('catalog-1', fixture.photos[0]!.id))!;
+	const painted: number[][] = [], restoreCanvas = canvasBoundary(painted), fixture = await currentDevelopFixture(1), before = (await fixture.repository.loadPhoto('catalog-1', fixture.photos[0].id))!;
 	const resources = createPhotoMediaCubeLutResourcesV1({ memory: getMemoryDatabase(`workspace-lut-${crypto.randomUUID()}`), database: async () => null }, run => run(), () => undefined);
 	const runtime = createPhotoDevelopRenderRuntimeV2({ source: resources.resources.source }), pixels = new Uint8Array([64, 128, 192, 127]);
 	const body = new TextEncoder().encode(`LUT_3D_SIZE 2\n${Array.from({ length: 8 }, () => '0.25 0 0\n').join('')}`), sha = createHash('sha256').update(body).digest('hex');
@@ -78,10 +78,10 @@ test('current workspace imports through actual immutable custody, paints authent
 		const file = mounted.dom.container.querySelectorAll('input').find(value => value.getAttribute('aria-label') === messages.shared.videoEffectCubeLutImport); assert.ok(file);
 		await act(async () => { reactProps(file).onChange?.({ currentTarget: { files: [new File([body], 'profile.cube')], value: '' } }); await settle(); });
 		assert.deepEqual(painted.slice(-2), [[64, 128, 192, 127], [137, 0, 0, 127]]); assert.equal(mounted.dom.one('[data-photo-develop-preview]').getAttribute('data-state'), 'ready');
-		const lines = mounted.dom.container.querySelectorAll('polyline'); assert.equal(lines.length, 6); assert.equal(lines[3]!.getAttribute('points')!.split(' ')[137], '137,0');
+		const lines = mounted.dom.container.querySelectorAll('polyline'); assert.equal(lines.length, 6); assert.equal(lines[3].getAttribute('points')!.split(' ')[137], '137,0');
 		await act(async () => { reactProps(button(messages.save)).onClick?.({}); await settle(); });
 		const after = (await fixture.repository.loadPhoto('catalog-1', before.id))!; assert.equal(after.schemaVersion, 2); assert.equal(after.versions[0]!.develop.processVersion, 2);
-		const lut = normalizeCubeLutProfileParamsV1(after.versions[0]!.develop.effects[0]!.params).lut!; assert.equal(lut.sha256, sha);
+		const lut = normalizeCubeLutProfileParamsV1(after.versions[0].develop.effects[0].params).lut!; assert.equal(lut.sha256, sha);
 		await resources.resources.verifyPhoto(after); await resources.resources.source.withBytes(lut, bytes => { assert.deepEqual([...bytes], [...body]); });
 		assert.deepEqual(after.original, before.original); assert.deepEqual(after.extractedMetadata, before.extractedMetadata); assert.deepEqual(after.metadata, before.metadata); assert.deepEqual([...pixels], [64, 128, 192, 127]);
 	} finally { await mounted.dispose(); await Promise.all(demands.map(retire => retire())); await fixture.close(); await resources.close(); restoreCanvas(); }
@@ -89,7 +89,7 @@ test('current workspace imports through actual immutable custody, paints authent
 
 test('current Workspace Close joins a held cube importer and preview, fences old controls, and keeps originals untouched', async () => {
 	const restoreCanvas = canvasBoundary();
-	const fixture = await currentDevelopFixture(1), before = (await fixture.repository.loadPhoto('catalog-1', fixture.photos[0]!.id))!;
+	const fixture = await currentDevelopFixture(1), before = (await fixture.repository.loadPhoto('catalog-1', fixture.photos[0].id))!;
 	const held = deferred<Awaited<ReturnType<PhotoLibraryCubeLutPortV1['importFile']>>>(), preview = deferred<Awaited<ReturnType<import('../src/common/editor/controller/shared/pixel-preview-presentation-v1.ts').PixelPreviewPresentationReaderV1>>>();
 	const demands: (() => Promise<void>)[] = []; let calls = 0, closeCalls = 0, aborted = false, expected: unknown;
 	const execute: import('../src/common/editor/controller/shared/photo-library-develop-workflow-v2.ts').ExecutePhotoDevelopV2 = async (run, signal) => {
@@ -107,14 +107,14 @@ test('current Workspace Close joins a held cube importer and preview, fences old
 		await act(async () => { reactProps(choose).onChange?.({ currentTarget: { value: 'cube-lut-profile-v1' } }); });
 		await act(async () => { reactProps(button(messages.add)).onClick?.({}); });
 		const file = mounted.dom.container.querySelectorAll('input').find(value => value.getAttribute('aria-label') === messages.shared.videoEffectCubeLutImport); assert.ok(file);
-		const oldSave = reactProps(button(messages.save)).onClick!, oldClose = reactProps(button(messages.close)).onClick!;
+		const oldSave = reactProps(button(messages.save)).onClick, oldClose = reactProps(button(messages.close)).onClick;
 		await act(async () => { reactProps(file).onChange?.({ currentTarget: { files: [new File(['x'], 'profile.cube')], value: '' } }); await settle(); });
 		assert.equal(calls, 1); assert.equal(reactProps(button(messages.save)).disabled, true);
 		await act(async () => { oldClose({}); oldSave({}); }); assert.equal(closeCalls, 1); assert.equal(aborted, true);
-		const retiring = demands[0]!(); assert.equal(await remainsPending(retiring), true);
-		held.resolve({ reference: normalizeCubeLutProfileParamsV1({ lut: currentRecipe().effects[0]!.params.lut }).lut!, created: true }); await act(async () => { await settle(); }); assert.equal(await remainsPending(retiring), true);
+		const retiring = demands[0](); assert.equal(await remainsPending(retiring), true);
+		held.resolve({ reference: normalizeCubeLutProfileParamsV1({ lut: currentRecipe().effects[0].params.lut }).lut!, created: true }); await act(async () => { await settle(); }); assert.equal(await remainsPending(retiring), true);
 		await act(async () => { preview.resolve({ outcome: 'missing' }); await retiring; }); assert.deepEqual(await fixture.repository.loadPhoto('catalog-1', before.id), before);
-	} finally { held.resolve({ reference: normalizeCubeLutProfileParamsV1({ lut: currentRecipe().effects[0]!.params.lut }).lut!, created: false }); preview.resolve({ outcome: 'missing' }); await mounted.dispose(); await fixture.close(); restoreCanvas(); }
+	} finally { held.resolve({ reference: normalizeCubeLutProfileParamsV1({ lut: currentRecipe().effects[0].params.lut }).lut!, created: false }); preview.resolve({ outcome: 'missing' }); await mounted.dispose(); await fixture.close(); restoreCanvas(); }
 });
 
 test('a replacement current Workspace joins its predecessor import before acquiring the next authoring capability', async () => {
@@ -126,7 +126,7 @@ test('a replacement current Workspace joins its predecessor import before acquir
 	const readPreview: import('../src/common/editor/controller/shared/pixel-preview-presentation-v1.ts').PixelPreviewPresentationReaderV1 = async () => ({ outcome: 'missing' });
 	const loadProxy = async () => { throw Error('No pixels'); }, registerRetirement = () => () => undefined;
 	const importCubeLut: PhotoLibraryCubeLutPortV1['importFile'] = async () => held.promise;
-	const mounted = await mountPhotoImportUi(() => <PhotoDevelopWorkspaceV2 locale="en" photoId={fixture.photos[0]!.id} label="Photo" generation={generation} execute={execute}
+	const mounted = await mountPhotoImportUi(() => <PhotoDevelopWorkspaceV2 locale="en" photoId={fixture.photos[0].id} label="Photo" generation={generation} execute={execute}
 		readPreview={readPreview} loadProxy={loadProxy} beforePresent={beforePresent} registerRetirement={registerRetirement} onClose={() => undefined} importCubeLut={importCubeLut} />);
 	const button = (text: string) => { const value = mounted.dom.container.querySelectorAll('button').find(element => element.textContent === text); assert.ok(value); return value; };
 	try {
@@ -134,16 +134,16 @@ test('a replacement current Workspace joins its predecessor import before acquir
 		await act(async () => { reactProps(combo).onChange?.({ currentTarget: { value: 'cube-lut-profile-v1' } }); }); await act(async () => { reactProps(button(messages.add)).onClick?.({}); });
 		const file = mounted.dom.container.querySelectorAll('input').find(value => value.getAttribute('aria-label') === messages.shared.videoEffectCubeLutImport); assert.ok(file);
 		await act(async () => { reactProps(file).onChange?.({ currentTarget: { files: [new File(['x'], 'profile.cube')], value: '' } }); await settle(); }); assert.equal(reads, 1);
-		const oldClose = reactProps(button(messages.close)).onClick!; generation = 2; await mounted.render(); await act(async () => { oldClose({}); await settle(); }); assert.equal(reads, 1);
-		await act(async () => { held.resolve({ reference: normalizeCubeLutProfileParamsV1({ lut: currentRecipe().effects[0]!.params.lut }).lut!, created: true }); await settle(); }); assert.equal(reads, 2);
+		const oldClose = reactProps(button(messages.close)).onClick; generation = 2; await mounted.render(); await act(async () => { oldClose({}); await settle(); }); assert.equal(reads, 1);
+		await act(async () => { held.resolve({ reference: normalizeCubeLutProfileParamsV1({ lut: currentRecipe().effects[0].params.lut }).lut!, created: true }); await settle(); }); assert.equal(reads, 2);
 		assert.ok(mounted.dom.container.querySelectorAll('button').some(value => value.textContent === messages.add));
-	} finally { held.resolve({ reference: normalizeCubeLutProfileParamsV1({ lut: currentRecipe().effects[0]!.params.lut }).lut!, created: false }); await mounted.dispose(); await fixture.close(); restoreCanvas(); }
+	} finally { held.resolve({ reference: normalizeCubeLutProfileParamsV1({ lut: currentRecipe().effects[0].params.lut }).lut!, created: false }); await mounted.dispose(); await fixture.close(); restoreCanvas(); }
 });
 
 test('Close during a held post-native Save keeps the actual durable mixed recipe and revision', async () => {
 	const restoreCanvas = canvasBoundary();
 	const fixture = await currentDevelopFixture(1), messages = photoDevelopCopy('en'), entered = deferred<void>(), release = deferred<void>(), demands: (() => Promise<void>)[] = [];
-	const before = (await fixture.repository.loadPhoto('catalog-1', fixture.photos[0]!.id))!;
+	const before = (await fixture.repository.loadPhoto('catalog-1', fixture.photos[0].id))!;
 	const execute: import('../src/common/editor/controller/shared/photo-library-develop-workflow-v2.ts').ExecutePhotoDevelopV2 = async (run, signal) => {
 		await run({ signal: signal!, isCurrent: () => true, acquire: async () => fixture.develop, refresh: async () => undefined });
 	};
@@ -156,9 +156,9 @@ test('Close during a held post-native Save keeps the actual durable mixed recipe
 		await act(async () => { reactProps(combo).onChange?.({ currentTarget: { value: 'cube-lut-profile-v1' } }); }); await act(async () => { reactProps(button(messages.add)).onClick?.({}); });
 		fixture.hooks.afterWriter = async () => { entered.resolve(); await release.promise; };
 		await act(async () => { reactProps(button(messages.save)).onClick?.({}); await entered.promise; }); await act(async () => { reactProps(button(messages.close)).onClick?.({}); });
-		const retiring = demands[0]!(); assert.equal(await remainsPending(retiring), true); await act(async () => { release.resolve(); await retiring; await settle(); });
+		const retiring = demands[0](); assert.equal(await remainsPending(retiring), true); await act(async () => { release.resolve(); await retiring; await settle(); });
 		const after = (await fixture.repository.loadPhoto('catalog-1', before.id))!; assert.equal(after.revision, before.revision + 1); assert.equal(after.schemaVersion, 2);
-		assert.equal(after.versions[0]!.develop.effects[0]!.params.lut, null); assert.deepEqual(after.original, before.original);
+		assert.equal(after.versions[0]!.develop.effects[0].params.lut, null); assert.deepEqual(after.original, before.original);
 	} finally { release.resolve(); await mounted.dispose(); await fixture.close(); restoreCanvas(); }
 });
 
@@ -167,9 +167,9 @@ test('same-gesture Close before the queued import refuses borrowed host acquisit
 	const execute: import('../src/common/editor/controller/shared/photo-library-develop-workflow-v2.ts').ExecutePhotoDevelopV2 = async (run, signal) => {
 		await run({ signal: signal!, isCurrent: () => true, acquire: async () => fixture.develop, refresh: async () => undefined });
 	};
-	const mounted = await mountPhotoImportUi(() => <PhotoDevelopWorkspaceV2 locale="en" photoId={fixture.photos[0]!.id} label="Photo" generation={fixture} execute={execute}
+	const mounted = await mountPhotoImportUi(() => <PhotoDevelopWorkspaceV2 locale="en" photoId={fixture.photos[0].id} label="Photo" generation={fixture} execute={execute}
 		readPreview={async () => ({ outcome: 'missing' })} loadProxy={async () => { throw Error('No pixels'); }} beforePresent={Promise.resolve()}
-		registerRetirement={() => () => undefined} onClose={() => undefined} importCubeLut={async () => { calls++; return { reference: normalizeCubeLutProfileParamsV1({ lut: currentRecipe().effects[0]!.params.lut }).lut!, created: true }; }} />);
+		registerRetirement={() => () => undefined} onClose={() => undefined} importCubeLut={async () => { calls++; return { reference: normalizeCubeLutProfileParamsV1({ lut: currentRecipe().effects[0].params.lut }).lut!, created: true }; }} />);
 	const button = (text: string) => { const value = mounted.dom.container.querySelectorAll('button').find(element => element.textContent === text); assert.ok(value); return value; };
 	try {
 		await act(async () => { await settle(); }); const combo = mounted.dom.container.querySelectorAll('select').find(value => value.parentNode?.textContent.startsWith(messages.choose)); assert.ok(combo);
@@ -181,7 +181,7 @@ test('same-gesture Close before the queued import refuses borrowed host acquisit
 });
 
 test('retained Close and name handlers from a previous photo cannot retire or edit the current presentation', async () => {
-	const fixture = await currentDevelopFixture(2), messages = photoDevelopCopy('en'); let photoId = fixture.photos[0]!.id, closed = 0;
+	const fixture = await currentDevelopFixture(2), messages = photoDevelopCopy('en'); let photoId = fixture.photos[0].id, closed = 0;
 	const execute: import('../src/common/editor/controller/shared/photo-library-develop-workflow-v2.ts').ExecutePhotoDevelopV2 = async (run, signal) => {
 		await run({ signal: signal!, isCurrent: () => true, acquire: async () => fixture.develop, refresh: async () => undefined });
 	};
@@ -192,8 +192,8 @@ test('retained Close and name handlers from a previous photo cannot retire or ed
 	try {
 		await act(async () => { await settle(); }); const close = mounted.dom.container.querySelectorAll('button').find(value => value.textContent === messages.close); assert.ok(close);
 		const name = () => { const value = mounted.dom.container.querySelectorAll('input').find(value => value.parentNode?.textContent.startsWith(messages.snapshotName)); assert.ok(value); return value; };
-		const oldClose = reactProps(close).onClick!, oldName = reactProps(name()).onChange!;
-		photoId = fixture.photos[1]!.id; await mounted.render(); await act(async () => { await settle(); oldName({ currentTarget: { value: 'Retired name' } }); oldClose({}); });
+		const oldClose = reactProps(close).onClick, oldName = reactProps(name()).onChange;
+		photoId = fixture.photos[1].id; await mounted.render(); await act(async () => { await settle(); oldName({ currentTarget: { value: 'Retired name' } }); oldClose({}); });
 		assert.equal(closed, 0); assert.equal(reactProps(name()).value, '');
 		await act(async () => { reactProps(name()).onChange?.({ currentTarget: { value: 'Current name' } }); }); assert.equal(reactProps(name()).value, 'Current name');
 	} finally { await mounted.dispose(); await fixture.close(); }
@@ -217,7 +217,7 @@ for (const outcome of ['ready', 'held', 'failed'] as const) test(`actual Entry2 
 	let entry!: ReturnType<typeof usePhotoDevelopEntryV2>;
 	function Surface() {
 		entry = usePhotoDevelopEntryV2(fixture);
-		return entry.entry && <PhotoDevelopWorkspaceV2 locale="en" photoId={fixture.photos[0]!.id} label="Photo" generation={fixture} execute={execute}
+		return entry.entry && <PhotoDevelopWorkspaceV2 locale="en" photoId={fixture.photos[0].id} label="Photo" generation={fixture} execute={execute}
 			readPreview={async () => ({ outcome: 'missing' })} loadProxy={async () => { throw Error('Missing source'); }}
 			beforePresent={entry.entry.beforePresent} beforeOpen={entry.entry.beforeOpen} registerRetirement={() => () => undefined}
 			registerDemandRetirement={entry.register} settings={settings} onClose={() => { entry.close(Promise.resolve()); }} />;
@@ -225,7 +225,7 @@ for (const outcome of ['ready', 'held', 'failed'] as const) test(`actual Entry2 
 	const mounted = await mountPhotoImportUi(() => <StrictMode><Surface /></StrictMode>);
 	const flush = async () => { await act(async () => { await settle(); }); };
 	try {
-		await act(async () => { entry.begin(fixture.photos[0]!.id, 'Photo', () => Promise.resolve()); });
+		await act(async () => { entry.begin(fixture.photos[0].id, 'Photo', () => Promise.resolve()); });
 		for (let turn = 0; turn < 32 && dismissals === 0; turn++) await flush(); assert.equal(dismissals, 1);
 		if (outcome !== 'ready') {
 			await flush(); assert.equal(acquisitions, 0); assert.equal(mounted.dom.find('[data-photo-develop-effects]'), null);
@@ -234,7 +234,7 @@ for (const outcome of ['ready', 'held', 'failed'] as const) test(`actual Entry2 
 		for (let turn = 0; turn < 64 && !mounted.dom.find(outcome === 'failed' ? '[role="alert"]' : '[data-photo-develop-effects]'); turn++) await flush();
 		if (outcome === 'failed') {
 			assert.equal(acquisitions, 0); assert.ok(mounted.dom.find('[role="alert"]'));
-			const contains = (value: unknown): boolean => Object.is(value, failure) || (value instanceof AggregateError && (value.errors as unknown[]).some(contains));
+			const contains = (value: unknown) => Object.is(value, failure) || (value instanceof AggregateError && (value.errors as unknown[]).some(contains));
 			let closing!: Promise<void>; await act(async () => { closing = entry.retireAndJoin(); const outcome = await observeRejection(closing); assert.ok(!outcome.fulfilled && contains(outcome.error)); });
 			assert.equal(entry.closing, true); assert.equal(entry.retireAndJoin(), closing);
 			const outcome = await observeRejection(closing); assert.ok(!outcome.fulfilled && contains(outcome.error)); assert.equal(traps, 0);
@@ -248,7 +248,7 @@ for (const outcome of ['ready', 'held', 'failed'] as const) test(`actual Entry2 
 			await act(async () => { await entry.retireAndJoin(); await settle(); }); assert.equal(mounted.dom.find('[data-photo-develop-workspace]'), null);
 			assert.equal(acquisitions, 1); assert.equal(dismissals, 2);
 		}
-		assert.deepEqual(await fixture.repository.loadPhoto('catalog-1', fixture.photos[0]!.id), fixture.photos[0]);
+		assert.deepEqual(await fixture.repository.loadPhoto('catalog-1', fixture.photos[0].id), fixture.photos[0]);
 	} finally { released.resolve(); await mounted.dispose(); await settingsOwner.close(); await fixture.close(); restoreCanvas(); }
 });
 
@@ -272,23 +272,23 @@ for (const failed of [false, true]) test(`actual Entry2 capability-only replacem
 	let entry!: ReturnType<typeof usePhotoDevelopEntryV2>;
 	function Surface() {
 		entry = usePhotoDevelopEntryV2(fixture);
-		return entry.entry && <PhotoDevelopWorkspaceV2 locale="en" photoId={fixture.photos[0]!.id} label="Photo" generation={fixture} execute={execute}
+		return entry.entry && <PhotoDevelopWorkspaceV2 locale="en" photoId={fixture.photos[0].id} label="Photo" generation={fixture} execute={execute}
 			readPreview={readPreview} loadProxy={loadProxy} beforePresent={entry.entry.beforePresent} beforeOpen={entry.entry.beforeOpen}
 			registerRetirement={registerRetirement} registerDemandRetirement={entry.register} settings={settings} onClose={() => { entry.close(Promise.resolve()); }} />;
 	}
 	const mounted = await mountPhotoImportUi(() => <Surface />), flush = async () => { await act(async () => { await settle(); }); };
 	const button = (text: string) => { const value = mounted.dom.container.querySelectorAll('button').find(element => element.textContent === text); assert.ok(value, text); return value; };
 	try {
-		await act(async () => { entry.begin(fixture.photos[0]!.id, 'Photo', () => Promise.resolve()); });
+		await act(async () => { entry.begin(fixture.photos[0].id, 'Photo', () => Promise.resolve()); });
 		for (let turn = 0; turn < 64 && !mounted.dom.find('[data-photo-develop-effects]'); turn++) await flush();
 		const choose = mounted.dom.container.querySelectorAll('select').find(value => value.parentNode?.textContent.startsWith(messages.choose)); assert.ok(choose);
 		await act(async () => { reactProps(choose).onChange?.({ currentTarget: { value: 'cube-lut-profile-v1' } }); });
 		await act(async () => { reactProps(button(messages.add)).onClick?.({}); await settle(); });
 		await act(async () => { reactProps(button(messages.save)).onClick?.({}); await settle(); });
-		const saved = await fixture.repository.loadPhoto('catalog-1', fixture.photos[0]!.id); assert.ok(saved); assert.equal(saved.schemaVersion, 2);
+		const saved = await fixture.repository.loadPhoto('catalog-1', fixture.photos[0].id); assert.ok(saved); assert.equal(saved.schemaVersion, 2);
 		for (let turn = 0; turn < 64 && (!button(messages.cancel).hasAttribute('disabled') || mounted.dom.one('[data-photo-develop-preview]').getAttribute('data-state') !== 'missing'); turn++) await flush();
 		assert.equal(mounted.dom.one('[data-photo-develop-preview]').getAttribute('data-state'), 'missing'); assert.equal(button(messages.cancel).hasAttribute('disabled'), true);
-		const oldClose = reactProps(button(messages.close)).onClick!, oldAdd = reactProps(button(messages.add)).onClick!;
+		const oldClose = reactProps(button(messages.close)).onClick, oldAdd = reactProps(button(messages.add)).onClick;
 		const priorAcquisitions = acquisitions, priorPreviews = previews; loadProxy = nextLoader; await mounted.render(); await flush();
 		assert.equal(dismissals, 1); assert.equal(acquisitions, priorAcquisitions); assert.equal(previews, priorPreviews);
 		await act(async () => { oldAdd({}); oldClose({}); await settle(); }); assert.ok(entry.entry);
@@ -296,7 +296,7 @@ for (const failed of [false, true]) test(`actual Entry2 capability-only replacem
 		if (failed) {
 			for (let turn = 0; turn < 64 && !mounted.dom.find('[role="alert"]'); turn++) await flush(); assert.ok(mounted.dom.find('[role="alert"]'));
 			assert.equal(acquisitions, priorAcquisitions); assert.equal(previews, priorPreviews);
-			const contains = (value: unknown): boolean => Object.is(value, failure) || (value instanceof AggregateError && (value.errors as unknown[]).some(contains));
+			const contains = (value: unknown) => Object.is(value, failure) || (value instanceof AggregateError && (value.errors as unknown[]).some(contains));
 			let closing!: Promise<void>; await act(async () => { closing = entry.retireAndJoin(); const outcome = await observeRejection(closing); assert.ok(!outcome.fulfilled && contains(outcome.error)); });
 			assert.equal(entry.retireAndJoin(), closing); const outcome = await observeRejection(closing);
 			assert.ok(!outcome.fulfilled && contains(outcome.error)); assert.equal(entry.closing, true); assert.equal(traps, 0);
@@ -306,7 +306,7 @@ for (const failed of [false, true]) test(`actual Entry2 capability-only replacem
 			assert.ok(mounted.dom.container.querySelectorAll('input').some(value => value.getAttribute('aria-label') === messages.shared.videoEffectCubeLutImport));
 			await act(async () => { await entry.retireAndJoin(); });
 		}
-		assert.deepEqual(await fixture.repository.loadPhoto('catalog-1', fixture.photos[0]!.id), saved);
+		assert.deepEqual(await fixture.repository.loadPhoto('catalog-1', fixture.photos[0].id), saved);
 		assert.equal(dismissals, 2);
 	} finally { released.resolve(); await mounted.dispose(); await settingsOwner.close(); await fixture.close(); restoreCanvas(); }
 });

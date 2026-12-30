@@ -10,7 +10,7 @@ import { preparePhotoImportGestureCurrentV1 } from '../src/lightscaper/import/ph
 import { capturePhotoLibraryRawImportSourceCurrentV1 as capture } from '../src/lightscaper/controller/photo-library-raw-import-current-v1.ts';
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
 const bytes = (frame: Readonly<PixelFrameV1>) => new Uint8Array(frame.pixels.buffer, frame.pixels.byteOffset, frame.pixels.byteLength);
-async function pending(work: Promise<unknown>): Promise<boolean> { let done=false; void work.then(()=>{done=true;},()=>{done=true;}); await setImmediate(); return !done; }
+async function pending(work: Promise<unknown>) { let done=false; void work.then(()=>{done=true;},()=>{done=true;}); await setImmediate(); return !done; }
 
 void test('Native RAW import source captures actual prototype method receiver without a stored Photo purpose', () => {
  const received = new Set<object>();

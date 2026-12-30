@@ -70,7 +70,7 @@ void test('four accepted native receipts retain all shared IO slots until actual
 	const root = await f.root(), files = [];
 	for (let index = 0; index < 5; index++) files.push(await root.openFile([path('photo.bin')]));
 	const gate = f.hold(), pending = files.slice(0, 4).map(file => f.track(file.read(0, file.byteLength))); await gate.entered;
-	await assert.rejects(files[4]!.read(0, 1)); assert.equal(f.count(op.read), 4);
+	await assert.rejects(files[4].read(0, 1)); assert.equal(f.count(op.read), 4);
 	assert.throws(() => f.bookIo()); gate.release();
 	for (const bytes of await Promise.all(pending)) assert.equal(sha(bytes), sha(f.bytes));
 	const hold = f.bookIo(); hold.release(); for (const file of files) await file.close(); await root.close();
@@ -117,8 +117,8 @@ void test('root/scanner native handle capacities refuse before opening a partial
 	await assert.rejects(f.root()); assert.equal(f.count(op.rootOpen), 64);
 	await roots.pop()!.close(); roots.push(await f.root());
 	const scans = [];
-	for (let index = 0; index < 4; index++) scans.push(await roots[0]!.openScan([]));
-	await assert.rejects(roots[0]!.openScan([])); assert.equal(f.count(op.scanOpen), 4);
+	for (let index = 0; index < 4; index++) scans.push(await roots[0].openScan([]));
+	await assert.rejects(roots[0].openScan([])); assert.equal(f.count(op.scanOpen), 4);
 	for (const scan of scans) await scan.close(); for (const root of roots) await root.close();
 }));
 

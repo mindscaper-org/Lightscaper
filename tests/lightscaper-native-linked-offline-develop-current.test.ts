@@ -39,7 +39,7 @@ void test('Automatic offline classification renders real cached bytes through Cu
 	} finally { await owner.close(); }
 }));
 void test('Corrupt linked bytes remain a hard failure; only genuine revoked/missing classifications select preview', options, async context => fixture(context, async f => {
-	const altered = f.file.bytes.slice(); altered[altered.length - 1] = altered[altered.length - 1]! ^ 1;
+	const altered = f.file.bytes.slice(); altered[altered.length - 1] = altered[altered.length - 1] ^ 1;
 	try { await writeFile(f.file.file, altered); await assert.rejects(f.source.read({ photoId: f.photoId, expectedRevision: f.revision })); }
 	finally { altered.fill(0); }
 	await writeFile(f.file.file, f.file.bytes); const row = (await f.runtime.readOriginalsPage()).rows[0]; assert.ok(row);

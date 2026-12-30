@@ -23,9 +23,9 @@ export function nativeRasterReference(source: readonly number[], sourceWidth: nu
 		let alpha = 0; const rgb = [0, 0, 0];
 		for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
 			const px = Math.min(sourceWidth - 1, Math.max(0, left + dx)), py = Math.min(sourceHeight - 1, Math.max(0, top + dy));
-			const sample = (py * sourceWidth + px) * 4, weighted = developed[sample + 3]! * (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy);
+			const sample = (py * sourceWidth + px) * 4, weighted = developed[sample + 3] * (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy);
 			alpha += weighted;
-			for (let channel = 0; channel < 3; channel++) rgb[channel] = rgb[channel]! + developed[sample + channel]! * weighted;
+			for (let channel = 0; channel < 3; channel++) rgb[channel] = rgb[channel] + developed[sample + channel] * weighted;
 		}
 		output.set([...(alpha ? rgb.map(value => value / alpha) : [0, 0, 0]), alpha], at);
 	}
@@ -38,9 +38,9 @@ export function chromaticRasterReference(source: Float32Array<ArrayBuffer>): Flo
 	const output = source.slice(), redAlpha = 128 / 255, blueAlpha = 64 / 255;
 	for (let at = 0; at < output.length; at += 4) {
 		assert.equal(source[at + 3], 1);
-		const red = Math.fround(redAlpha + source[at]! * (1 - redAlpha));
-		const green = Math.fround(source[at + 1]! * (1 - redAlpha));
-		const blue = Math.fround(source[at + 2]! * (1 - redAlpha));
+		const red = Math.fround(redAlpha + source[at] * (1 - redAlpha));
+		const green = Math.fround(source[at + 1] * (1 - redAlpha));
+		const blue = Math.fround(source[at + 2] * (1 - redAlpha));
 		output.set([Math.fround(red * (1 - blueAlpha)), Math.fround(green * (1 - blueAlpha)),
 			Math.fround(blueAlpha + blue * (1 - blueAlpha)), 1], at);
 	}
@@ -52,7 +52,7 @@ export function chromaticRasterReference(source: Float32Array<ArrayBuffer>): Flo
 export function targetRasterReference(source: Float32Array<ArrayBuffer>, target: RasterTarget): number[] {
 	const result: number[] = [], maximum = target.bitDepth === 16 ? 65535 : 255;
 	for (let at = 0; at < source.length; at += 4) {
-		let red = source[at]!, green = source[at + 1]!, blue = source[at + 2]!;
+		let red = source[at], green = source[at + 1], blue = source[at + 2];
 		if (target.profile === 'display-p3') {
 			const x = 506752 / 1228815 * red + 87881 / 245763 * green + 12673 / 70218 * blue;
 			const y = 87098 / 409605 * red + 175762 / 245763 * green + 12673 / 175545 * blue;
@@ -65,7 +65,7 @@ export function targetRasterReference(source: Float32Array<ArrayBuffer>, target:
 			const unit = Math.max(0, Math.min(1, value));
 			result.push(Math.round(maximum * (unit <= .0031308 ? 12.92 * unit : 1.055 * unit ** (1 / 2.4) - .055)));
 		}
-		result.push(Math.round(maximum * source[at + 3]!));
+		result.push(Math.round(maximum * source[at + 3]));
 	}
 	return result;
 }
@@ -82,14 +82,14 @@ export function inspectRasterPng(bytes: Uint8Array, width: number, height: numbe
 		assert.ok(['IHDR', 'sRGB', 'cICP', 'eXIf', 'IDAT', 'IEND'].includes(kind));
 		chunks.push({ kind, body: bytes.subarray(offset + 8, end - 4), raw: bytes.subarray(offset, end) }); offset = end;
 	}
-	const names = chunks.map(chunk => chunk.kind), header = chunks[0]!;
+	const names = chunks.map(chunk => chunk.kind), header = chunks[0];
 	assert.equal(header.kind, 'IHDR'); assert.equal(header.body.length, 13);
 	assert.deepEqual([...header.body], [width >>> 24, width >>> 16 & 255, width >>> 8 & 255, width & 255,
 		height >>> 24, height >>> 16 & 255, height >>> 8 & 255, height & 255, target.bitDepth, 6, 0, 0, 0]);
 	assert.equal(chunks.at(-1)!.kind, 'IEND'); assert.equal(chunks.at(-1)!.body.length, 0);
 	const color = target.profile === 'display-p3' ? 'cICP' : 'sRGB';
 	assert.equal(names.filter(name => name === color).length, 1); assert.equal(names[1], color);
-	assert.deepEqual([...chunks[1]!.body], color === 'cICP' ? [12, 13, 0, 1] : [0]);
+	assert.deepEqual([...chunks[1].body], color === 'cICP' ? [12, 13, 0, 1] : [0]);
 	assert.equal(names.includes(color === 'cICP' ? 'sRGB' : 'cICP'), false);
 	assert.equal(names.filter(name => name === 'eXIf').length, capture ? 1 : 0);
 	if (capture) assert.equal(names[2], 'eXIf');
@@ -100,7 +100,7 @@ export function inspectRasterPng(bytes: Uint8Array, width: number, height: numbe
 	for (let y = 0; y < height; y++) {
 		assert.equal(rows[y * (stride + 1)], 0);
 		for (let x = 0; x < width * 4; x++) samples.push(target.bitDepth === 16
-			? rows.readUInt16BE(y * (stride + 1) + 1 + x * 2) : rows[y * (stride + 1) + 1 + x]!);
+			? rows.readUInt16BE(y * (stride + 1) + 1 + x * 2) : rows[y * (stride + 1) + 1 + x]);
 	}
 	assert.deepEqual(samples, expected);
 	const exif = chunks.find(chunk => chunk.kind === 'eXIf');

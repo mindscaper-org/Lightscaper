@@ -48,7 +48,7 @@ function fixture(browserName: BrowserName = 'chromium'): ClassificationRequest {
 	};
 }
 
-function browserRow(request: ClassificationRequest): ProcessRow { return request.processes[1]!; }
+function browserRow(request: ClassificationRequest) { return request.processes[1]; }
 
 function expected(request: ClassificationRequest) {
 	return { schemaVersion: 1, browserName: request.browserName, profilePath: request.profilePath,
@@ -56,7 +56,7 @@ function expected(request: ClassificationRequest) {
 		browserPid: BROWSER_PID, browserStartTicks: BROWSER_START, processGroupId: BROWSER_PID };
 }
 
-function stat(overrides: Readonly<{ pid?: number; command?: string; state?: string; parentPid?: string; group?: string; start?: string }> = {}): string {
+function stat(overrides: Readonly<{ pid?: number; command?: string; state?: string; parentPid?: string; group?: string; start?: string }> = {}) {
 	const fields = Array.from({ length: 50 }, () => '0');
 	fields[0] = overrides.state ?? 'S'; fields[1] = overrides.parentPid ?? String(OWNER_PID);
 	fields[2] = overrides.group ?? String(BROWSER_PID); fields[19] = overrides.start ?? BROWSER_START;
@@ -192,8 +192,8 @@ test('Light owned browser classification refuses two exact native candidates ins
 test('Light owned browser classification refuses missing, dead or reused owner identities', () => {
 	for (const change of [
 		(request: ClassificationRequest) => { request.processes.shift(); },
-		(request: ClassificationRequest) => { request.processes[0]!.startTicks = '900719925474099312346'; },
-		(request: ClassificationRequest) => { request.processes[0]!.state = 'Z'; },
+		(request: ClassificationRequest) => { request.processes[0].startTicks = '900719925474099312346'; },
+		(request: ClassificationRequest) => { request.processes[0].state = 'Z'; },
 		(request: ClassificationRequest) => { request.owner.pid = BROWSER_PID; },
 	]) {
 		const request = fixture(); change(request); assert.throws(() => classifyOwnedBrowserProcessV1(request), TypeError);
@@ -322,7 +322,7 @@ for (const inspect of [readOriginalProcessCrashPrefixNativeV1, recoverOriginalPr
 		} finally {
 			for (let index = 0; index < names.length; index++) {
 				const previous = originals[index];
-				if (previous) Object.defineProperty(globalThis, names[index]!, previous); else Reflect.deleteProperty(globalThis, names[index]!);
+				if (previous) Object.defineProperty(globalThis, names[index], previous); else Reflect.deleteProperty(globalThis, names[index]);
 			}
 		}
 	});

@@ -90,10 +90,10 @@ test('full preset import captures selected namespace once and preserves source i
 		assert.deepEqual(observed, [result[0], result[2]]); assert.deepEqual(result.map(item => item.reusedOriginal), [false, false, true]);
 		for (const index of [1, 3]) {
 			const photo = await f.catalog.loadPhoto('catalog-1', `photo-${index}`); assert.ok(photo);
-			const source = photoArchiveFixture(index).photo, version = photo.versions[0]!;
-			assert.deepEqual(version.develop, f.row.presets[0]!.settings.develop); assert.equal(photo.revision, 0);
+			const source = photoArchiveFixture(index).photo, version = photo.versions[0];
+			assert.deepEqual(version.develop, f.row.presets[0].settings.develop); assert.equal(photo.revision, 0);
 			assert.deepEqual(photo.original, { ...source.original, storageKey: photoArchiveFixture(1).photo.original.storageKey }); assert.equal(photo.activeVersionId, source.activeVersionId);
-			assert.equal(version.id, source.versions[0]!.id); assert.equal(version.createdAt, source.versions[0]!.createdAt);
+			assert.equal(version.id, source.versions[0].id); assert.equal(version.createdAt, source.versions[0].createdAt);
 			assert.equal(photo.metadata.fileName, `Photo ${index}-0${String(index)}.png`); assert.equal(photo.metadata.creator, 'Authored');
 			assert.deepEqual(photo.extractedMetadata?.issues, []); await f.media.verifyOriginal(photo.original);
 			assert.deepEqual(version.workspace?.entries.map(entry => entry.develop), [defaultImageDevelopStateV1(), version.develop]);
@@ -113,10 +113,10 @@ test('partial Develop preset import merges the selected groups and retains unrel
 	try {
 		await f.importer().importFiles(files(), choice('rich-1'));
 		const photo = await f.catalog.loadPhoto('catalog-1', 'photo-1'); assert.ok(photo);
-		assert.deepEqual(photo.versions[0]!.develop, mergeImageDevelopSettingsV1({ schemaVersion: 1, target, settings: f.row.presets[1]!.settings }));
-		assert.deepEqual(photo.versions[0]!.develop.geometry, target.geometry);
-		assert.deepEqual(photo.versions[0]!.develop.effects[0], target.effects[0]);
-		assert.deepEqual(photo.versions[0]!.workspace?.entries[0]!.develop, target);
+		assert.deepEqual(photo.versions[0].develop, mergeImageDevelopSettingsV1({ schemaVersion: 1, target, settings: f.row.presets[1].settings }));
+		assert.deepEqual(photo.versions[0].develop.geometry, target.geometry);
+		assert.deepEqual(photo.versions[0].develop.effects[0], target.effects[0]);
+		assert.deepEqual(photo.versions[0].workspace?.entries[0]!.develop, target);
 	} finally { await f.session.close(); }
 });
 
@@ -125,7 +125,7 @@ test('one detached preset body survives later replacement for every imported pho
 	f.preparedBoundary(async () => { await f.media.settingsRepository.put(key, normalizePhotoDevelopPresetRowV1({ ...f.row, revision: 52, presets: [] }, 'catalog-1')); });
 	try {
 		const result = await f.importer().importFiles(files(), choice()); assert.ok(result.every(item => item.status === 'imported'));
-		for (let index = 1; index <= 3; index++) assert.deepEqual((await f.catalog.loadPhoto('catalog-1', `photo-${index}`))!.versions[0]!.develop, f.row.presets[0]!.settings.develop);
+		for (let index = 1; index <= 3; index++) assert.deepEqual((await f.catalog.loadPhoto('catalog-1', `photo-${index}`))!.versions[0].develop, f.row.presets[0].settings.develop);
 		assert.equal(f.calls().reads, 1); assert.equal((await f.media.settingsRepository.get(key) as typeof f.row).revision, 52);
 	} finally { await f.session.close(); }
 });
@@ -164,7 +164,7 @@ test('choice and selected point-reader are pinned before the held writer and lat
 		f.ports.developPresetSettings = f.anchor.settingsRepository;
 		f.selectedSettings.readEntry = async () => { throw new Error('Late reader replacement must not run.'); };
 		release.resolve(); await importing;
-		assert.deepEqual((await f.catalog.loadPhoto('catalog-1', 'photo-1'))!.versions[0]!.develop, f.row.presets[0]!.settings.develop);
+		assert.deepEqual((await f.catalog.loadPhoto('catalog-1', 'photo-1'))!.versions[0].develop, f.row.presets[0].settings.develop);
 		assert.equal(f.calls().reads, 1);
 	} finally { release.resolve(); await f.session.close(); }
 });
@@ -191,7 +191,7 @@ test('publication acknowledged before later cancellation retains the developed p
 		assert.deepEqual(observed.map(item => [item.index, item.photoId]), [[1, 'photo-2']]);
 		await f.session.readPage();
 		const photo = await f.catalog.loadPhoto('catalog-1', 'photo-2'); assert.ok(photo);
-		assert.deepEqual(photo.versions[0]!.develop, f.row.presets[0]!.settings.develop); await f.media.verifyOriginal(photo.original);
+		assert.deepEqual(photo.versions[0].develop, f.row.presets[0].settings.develop); await f.media.verifyOriginal(photo.original);
 		const custody = await f.media.mediaRepository.catalogOriginals.readPage({ catalogId: 'catalog-1', importId: null }); assert.equal(custody.roots.length, 1);
 	} finally { await f.session.close(); }
 });
@@ -220,7 +220,7 @@ test('ordinary import does not read preset storage or create preset history', as
 test('preset import changes only the active prepared version, keeps named snapshots and can undo through the actual Develop owner', async () => {
 	const f = await fixture(), prepared = new Map<string, PhotoDocumentV1>();
 	f.decorate(photo => {
-		const version = photo.versions[0]!, workspace = savePhotoDevelopSnapshotV1(createPhotoDevelopWorkspaceV1(version.develop,
+		const version = photo.versions[0], workspace = savePhotoDevelopSnapshotV1(createPhotoDevelopWorkspaceV1(version.develop,
 			{ label: 'Prepared settings', createdAt: version.createdAt }), { id: `${version.id}-snapshot`, name: 'Prepared snapshot', createdAt: version.createdAt });
 		const active = { ...version, id: `${version.id}-copy`, kind: 'virtual-copy' as const, name: 'Imported copy', workspace };
 		const value = normalizePhotoDocumentV1({ ...photo, versions: [{ ...version, workspace }, active], activeVersionId: active.id });
@@ -230,15 +230,15 @@ test('preset import changes only the active prepared version, keeps named snapsh
 		await f.importer().importFiles(files(), choice());
 		const before = prepared.get('photo-1'), after = await f.catalog.loadPhoto('catalog-1', 'photo-1'); assert.ok(before); assert.ok(after);
 		assert.deepEqual(after.versions[0], before.versions[0]); assert.equal(after.activeVersionId, before.activeVersionId);
-		assert.deepEqual(after.versions[1]!.workspace!.snapshots, before.versions[1]!.workspace!.snapshots);
-		assert.deepEqual(after.versions[1]!.workspace!.entries[0], before.versions[1]!.workspace!.entries[0]);
-		assert.deepEqual(after.versions[1]!.develop, f.row.presets[0]!.settings.develop);
+		assert.deepEqual(after.versions[1].workspace!.snapshots, before.versions[1].workspace!.snapshots);
+		assert.deepEqual(after.versions[1].workspace!.entries[0], before.versions[1].workspace!.entries[0]);
+		assert.deepEqual(after.versions[1].develop, f.row.presets[0].settings.develop);
 		const ack = await f.session.develop.apply({ schemaVersion: 1, photoId: after.id, expectedRevision: 0,
 			command: { type: 'select-develop-history', versionId: after.activeVersionId, cursor: 0 } });
-		assert.deepEqual(ack.snapshot.develop, before.versions[1]!.develop); assert.equal(ack.snapshot.revision, 1);
+		assert.deepEqual(ack.snapshot.develop, before.versions[1].develop); assert.equal(ack.snapshot.revision, 1);
 		const undone = await f.catalog.loadPhoto('catalog-1', 'photo-1'); assert.ok(undone);
 		assert.deepEqual(undone.original, after.original); assert.deepEqual(undone.versions[0], before.versions[0]);
-		assert.deepEqual(undone.versions[1]!.workspace!.snapshots, before.versions[1]!.workspace!.snapshots);
+		assert.deepEqual(undone.versions[1].workspace!.snapshots, before.versions[1].workspace!.snapshots);
 		await f.media.verifyOriginal(undone.original);
 	} finally { await f.session.close(); }
 });

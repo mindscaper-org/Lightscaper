@@ -23,7 +23,7 @@ function evaluate(graph: unknown, pixels: readonly number[] = PIXELS, transfer: 
 test('color range admits and detaches a frozen closed encoded-sRGB target and scalar ramp', () => {
 	const input = range(), saved = normalizeVideoMaskMatteGraphV1(input);
 	assert.deepEqual(saved, input); assertDeepFrozen(saved); assert.deepEqual(saved.inputs, []);
-	input.nodes[0]!.color.r = 0; input.nodes[0]!.radius = 1; input.nodes[0]!.falloff = 0;
+	input.nodes[0].color.r = 0; input.nodes[0].radius = 1; input.nodes[0].falloff = 0;
 	assert.deepEqual(saved.nodes, [{ id: 'color', kind: 'color-range', color: { r: 1, g: 0, b: 0 }, radius: 0, falloff: 1 }]);
 	assert.deepEqual(normalizeVideoMaskMatteGraphV1(saved), saved);
 });
@@ -41,7 +41,7 @@ test('normalized linear RGB distance has independent sRGB and linear goldens wit
 });
 
 test('color coverage preserves inversion and boolean semantics, while mixed ranges share one captured frame budget', () => {
-	const node = range().nodes[0]!, inverse = { id: 'inverse', kind: 'invert', inputNodeId: 'color' };
+	const node = range().nodes[0], inverse = { id: 'inverse', kind: 'invert', inputNodeId: 'color' };
 	const graph = (nodes: readonly unknown[], outputNodeId: string) => ({ ...range(), nodes, outputNodeId });
 	assert.deepEqual([...evaluate(graph([node, inverse], 'inverse'))], [147, 0, 208, 208, 208, 124, 73, 0, 255]);
 	const mixed = normalizeVideoMaskMatteGraphV1(graph([node,
@@ -55,19 +55,19 @@ test('color coverage preserves inversion and boolean semantics, while mixed rang
 test('closed color scalars require canonical finite fractions and reject nested accessors without getter execution', () => {
 	let getters = 0;
 	for (const key of ['radius', 'falloff']) for (const value of [-0, -0.1, 1.1, NaN, Infinity, '0.1', null, undefined]) {
-		const input = range(); Object.assign(input.nodes[0]!, { [key]: value }); assert.throws(() => normalizeVideoMaskMatteGraphV1(input));
+		const input = range(); Object.assign(input.nodes[0], { [key]: value }); assert.throws(() => normalizeVideoMaskMatteGraphV1(input));
 	}
 	for (const key of ['r', 'g', 'b']) for (const value of [-0, -0.1, 1.1, NaN, Infinity, '0.1', null, undefined]) {
-		const input = range(); Object.assign(input.nodes[0]!.color, { [key]: value }); assert.throws(() => normalizeVideoMaskMatteGraphV1(input));
+		const input = range(); Object.assign(input.nodes[0].color, { [key]: value }); assert.throws(() => normalizeVideoMaskMatteGraphV1(input));
 	}
 	for (const mutate of [
-		(input: ReturnType<typeof range>) => Object.assign(input.nodes[0]!, { future: true }),
-		(input: ReturnType<typeof range>) => Object.assign(input.nodes[0]!.color, { alpha: 1 }),
-		(input: ReturnType<typeof range>) => Reflect.deleteProperty(input.nodes[0]!, 'radius'),
-		(input: ReturnType<typeof range>) => Reflect.deleteProperty(input.nodes[0]!.color, 'b'),
-		(input: ReturnType<typeof range>) => Object.defineProperty(input.nodes[0]!, 'color', { enumerable: true, get() { getters++; return { r: 1, g: 0, b: 0 }; } }),
-		(input: ReturnType<typeof range>) => Object.defineProperty(input.nodes[0]!.color, 'r', { enumerable: true, get() { getters++; return 1; } }),
-		(input: ReturnType<typeof range>) => { input.nodes[0]!.color = Object.create(input.nodes[0]!.color) as typeof input.nodes[number]['color']; },
+		(input: ReturnType<typeof range>) => Object.assign(input.nodes[0], { future: true }),
+		(input: ReturnType<typeof range>) => Object.assign(input.nodes[0].color, { alpha: 1 }),
+		(input: ReturnType<typeof range>) => Reflect.deleteProperty(input.nodes[0], 'radius'),
+		(input: ReturnType<typeof range>) => Reflect.deleteProperty(input.nodes[0].color, 'b'),
+		(input: ReturnType<typeof range>) => Object.defineProperty(input.nodes[0], 'color', { enumerable: true, get() { getters++; return { r: 1, g: 0, b: 0 }; } }),
+		(input: ReturnType<typeof range>) => Object.defineProperty(input.nodes[0].color, 'r', { enumerable: true, get() { getters++; return 1; } }),
+		(input: ReturnType<typeof range>) => { input.nodes[0].color = Object.create(input.nodes[0].color) as typeof input.nodes[number]['color']; },
 	]) { const input = range(); mutate(input); assert.throws(() => normalizeVideoMaskMatteGraphV1(input)); }
 	assert.equal(getters, 0); assert.deepEqual(normalizeVideoMaskMatteGraphV1(range(1, 1)), range(1, 1));
 });
@@ -80,7 +80,7 @@ test('reachable color requires exact authoritative pixels, while an unreachable 
 	}
 	let reflections = 0;
 	const unread = new Proxy({}, { ownKeys() { reflections++; throw Error('Unreachable color inspected frame authority'); } });
-	const rectangle = rectangleGraph(), graph = { ...rectangle, nodes: [...rectangle.nodes, range().nodes[0]!] };
+	const rectangle = rectangleGraph(), graph = { ...rectangle, nodes: [...rectangle.nodes, range().nodes[0]] };
 	assert.deepEqual(await withVideoMaskMatteRgbaV1({ graph, width: 4, height: 1, currentFrame: unread }, coverage => [...coverage]), [0, 0, 255, 255]);
 	assert.equal(reflections, 0);
 });
@@ -105,7 +105,7 @@ test('color target and bytes are captured before yielding and held coverage join
 		borrowed = coverage; assert.equal(coverage.every(value => value === 255), true); entered.resolve(); await release.promise;
 	});
 	const outcome = work.then(() => ({ failed: false, error: undefined as unknown }), (error: unknown) => ({ failed: true, error }));
-	graph.nodes[0]!.color.r = 0; graph.nodes[0]!.radius = 1; pixels.fill(0);
+	graph.nodes[0].color.r = 0; graph.nodes[0].radius = 1; pixels.fill(0);
 	try { await Promise.race([entered.promise, work]); stop.abort(reason); assert.equal(await remainsPending(work), true); assert.equal(borrowed?.every(value => value === 255), true); }
 	finally { release.resolve(); await outcome; }
 	const result = await outcome; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true);
@@ -139,7 +139,7 @@ test('generated color samples preserve byte bounds, radius/falloff monotonicity 
 					const coverage = evaluate(range(axis === 'radius' ? amount : 0, axis === 'falloff' ? amount : 0.125, color), pixels, transfer);
 					assert.equal(coverage.length, 3); assert.ok(coverage.every(value => Number.isInteger(value) && value >= 0 && value <= 255));
 					assert.equal(coverage[0], coverage[1]); assert.equal(coverage[2], 0);
-					assert.ok(coverage[0]! >= previous, `${sample}/${transfer}/${axis}/${amount}`); previous = coverage[0]!;
+					assert.ok(coverage[0] >= previous, `${sample}/${transfer}/${axis}/${amount}`); previous = coverage[0];
 				}
 			}
 		}

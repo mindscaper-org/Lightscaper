@@ -4,10 +4,10 @@ import { constants,DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { linkedOriginalsFixtureCurrentV1 as fixture, linkedCountsCurrentV1 as counts, options, CATALOG, IMPORT } from './helpers/lightscaper-native-linked-originals-integration-fixture-current.ts';
 
-function actualMedia(db:DatabaseSync):boolean { return db.prepare("SELECT name FROM sqlite_schema WHERE name='native_photo_linked_original_bindings' AND type='table'").get()?.name==='native_photo_linked_original_bindings'; }
-function observe(before:(db:DatabaseSync,sql:string)=>void,after:(db:DatabaseSync,sql:string)=>void):()=>void {
+function actualMedia(db:DatabaseSync) { return db.prepare("SELECT name FROM sqlite_schema WHERE name='native_photo_linked_original_bindings' AND type='table'").get()?.name==='native_photo_linked_original_bindings'; }
+function observe(before:(db:DatabaseSync,sql:string)=>void,after:(db:DatabaseSync,sql:string)=>void) {
 	const native=DatabaseSync.prototype.exec;
-	DatabaseSync.prototype.exec=function(sql:string):void { before(this,sql); Reflect.apply(native,this,[sql]); after(this,sql); };
+	DatabaseSync.prototype.exec=function(sql) { before(this,sql); Reflect.apply(native,this,[sql]); after(this,sql); };
 	return ()=>{DatabaseSync.prototype.exec=native;};
 }
 

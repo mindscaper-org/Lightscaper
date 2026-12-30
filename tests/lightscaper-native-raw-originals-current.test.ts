@@ -14,7 +14,7 @@ import { normalizeBinaryDerivativeCacheIdentityV1 } from '../src/common/editor/s
 import type { BinaryDerivativeCachePortV1 } from '../src/common/editor/storage/binary-derivative-cache-repository.ts';
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
 const bytes = (frame: Readonly<PixelFrameV1>) => new Uint8Array(frame.pixels.buffer, frame.pixels.byteOffset, frame.pixels.byteLength);
-async function pending(work: Promise<unknown>): Promise<boolean> { let done = false; void work.then(() => { done = true; }, () => { done = true; }); await setImmediate(); return !done; }
+async function pending(work: Promise<unknown>) { let done = false; void work.then(() => { done = true; }, () => { done = true; }); await setImmediate(); return !done; }
 
 void test('Native stored RAW source owns actual selected Photo/custody and genuine peer through full neutral callback', { timeout: 15_000 }, async context => {
  await fixture(context, async f => {
@@ -42,7 +42,7 @@ for (const profile of ['linear-headroom-v1', 'highlight-recovery-v1'] as const) 
     assert.equal(view.profile, profile); assert.equal(view.decoder.profile, profile === 'linear-headroom-v1' ? 'linear-headroom-f32' : 'highlight-recovery-f32');
     assert.deepEqual(view.frame.descriptor, output.frame.descriptor); assert.ok(view.frame.pixels instanceof Float32Array);
     assert.equal(view.rawFlip, output.rawFlip); assert.ok(Math.abs(view.exposureScale - output.exposureScale) <= 1e-12);
-    let difference = 0; for (let index = 0; index < view.frame.pixels.length; index++) difference = Math.max(difference, Math.abs(view.frame.pixels[index]! - output.frame.pixels[index]!));
+    let difference = 0; for (let index = 0; index < view.frame.pixels.length; index++) difference = Math.max(difference, Math.abs(view.frame.pixels[index] - output.frame.pixels[index]));
     assert.ok(difference <= 2e-6, `Actual native Float32 maximum difference ${difference}.`);
     assert.equal(view.contentSha256, hash(bytes(view.frame))); assert.equal(f.activeChildren(), 0);
    })); assert.equal(result.outcome, 'native'); assert.equal(f.state.alerts, 0);
@@ -142,7 +142,7 @@ void test('Complete Current native preview uses distinct recipe and real shared 
   const recipes: string[] = [], descriptor = Object.getOwnPropertyDescriptor(Media.prototype, 'createBinaryDerivativeCache'); assert.ok(descriptor);
   const produce = Media.prototype.createBinaryDerivativeCache;
   const observe: typeof produce = function(this: Media, profile) {
-   const cache = Reflect.apply(produce, this, [profile]) as ReturnType<typeof produce>;
+   const cache = Reflect.apply(produce, this, [profile]);
    return Object.freeze<BinaryDerivativeCachePortV1>({ ...cache, store: (identity, body, sha, signal) => {
     recipes.push(normalizeBinaryDerivativeCacheIdentityV1(identity, profile).recipeId);
     return cache.store(identity, body, sha, signal);

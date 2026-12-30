@@ -41,17 +41,17 @@ function parse(bytes: Uint8Array) {
 	assert.equal(cursor, bytes.length); assert.ok(chunks.length >= 4);
 	assert.deepEqual(chunks.map(chunk => chunk.type), ['IHDR', 'sRGB', ...chunks.slice(2, -1).map(() => 'IDAT'), 'IEND']);
 	assert.equal(chunks.at(-1)!.data.length, 0); assert.deepEqual(Array.from(chunks[1]!.data), [0]);
-	const header = chunks[0]!.data, geometry = new DataView(header.buffer, header.byteOffset, header.byteLength);
-	const width = geometry.getUint32(0), height = geometry.getUint32(4), depth = header[8]!;
+	const header = chunks[0].data, geometry = new DataView(header.buffer, header.byteOffset, header.byteLength);
+	const width = geometry.getUint32(0), height = geometry.getUint32(4), depth = header[8];
 	assert.deepEqual(Array.from(header.subarray(9)), [6, 0, 0, 0]);
 	const raw = inflateSync(Buffer.concat(chunks.filter(chunk => chunk.type === 'IDAT').map(chunk => chunk.data)));
 	const stride = width * 4 * depth / 8 + 1; assert.equal(raw.length, stride * height);
 	const samples: number[] = [];
-	for (let row = 0; row < height; row++) { assert.equal(raw[row * stride], 0); for (let offset = row * stride + 1; offset < (row + 1) * stride; offset += depth / 8) samples.push(depth === 16 ? raw.readUInt16BE(offset) : raw[offset]!); }
+	for (let row = 0; row < height; row++) { assert.equal(raw[row * stride], 0); for (let offset = row * stride + 1; offset < (row + 1) * stride; offset += depth / 8) samples.push(depth === 16 ? raw.readUInt16BE(offset) : raw[offset]); }
 	return { width, height, depth, samples, raw: Array.from(raw), idatCount: chunks.length - 3 };
 }
 function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
-function nativeBacking(value: ArrayBufferLike): ArrayBuffer { assert.ok(value instanceof ArrayBuffer); return value; }
+function nativeBacking(value: ArrayBufferLike) { assert.ok(value instanceof ArrayBuffer); return value; }
 
 test('PNG16 writes literal big-endian RGBA16 scanlines, IHDR16, sRGB, zlib and every independent CRC', async () => {
 	const values = [0, 1024, 1025, 65535, 1, 257, 65534, 32768, 4095, 32767, 32768, 0, 65535, 0, 2, 1];

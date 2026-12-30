@@ -121,7 +121,7 @@ test('unrepaired Current App keeps genuine selected settings Copy delivery live 
 				assert.equal(this, session.develop.settingsCurrent); observed.calls++; observed.signal ??= options?.signal;
 				// Invoke the actual selected source reader with its real receiver;
 				// preserve the exact issued packet and hold only its delivery.
-				const nativeRead = Reflect.apply(copySelected, child, [request, options]) as ReturnType<typeof copySelected>;
+				const nativeRead = Reflect.apply(copySelected, child, [request, options]);
 				const outcome = nativeRead.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 				observed.nativeReads.push(outcome); const result = await outcome; await held;
 				if (!result.ok) throw result.error;

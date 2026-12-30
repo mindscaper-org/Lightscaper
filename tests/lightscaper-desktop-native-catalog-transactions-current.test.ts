@@ -23,13 +23,13 @@ const root = () => normalizePhotoCatalogRootV1({ schemaFamily: 'lightscaper', sc
 	id: 'catalog-1', name: 'Native Ω', revision: 0, photoCount: 0, folders: [], keywords: [], collections: [] });
 const photo = (index = 1, schemaVersion = 1) => normalizePhotoDocumentCurrentV1({ ...photoArchiveFixture(index).photo, schemaVersion });
 const ports = { verifyOriginal: async () => undefined };
-function database(): DatabaseSync {
+function database() {
 	const db = new DatabaseSync(':memory:'); initializeLightscaperNativeCatalogDatabaseCurrentV1(db); return db;
 }
 const imported = (db: DatabaseSync, values: readonly unknown[]) => admitLightscaperNativeCatalogPhotosCurrentV1(db, values, 'import', ports);
 const edited = (db: DatabaseSync, value: unknown) => admitLightscaperNativeCatalogPhotosCurrentV1(db, [value], 'edit', {});
 const index = (db: DatabaseSync) => db.prepare('SELECT root_revision, photo_count, index_revision FROM native_photo_catalogs WHERE id = ?').get(root().id);
-function count(db: DatabaseSync, table: string): number { return Number(db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get()?.count); }
+function count(db: DatabaseSync, table: string) { return Number(db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get()?.count); }
 
 test('Lightscaper native catalog creates detached exact roots and refuses duplicate or populated creation', () => {
 	const db = database();
@@ -155,7 +155,7 @@ test('Lightscaper native catalog derived publication checks actual source revisi
 		const packet = await imported(db, [result]); savePhoto(db, await edited(db, { ...sources[0], rating: 2 }), 0);
 		assert.throws(() => publishDerived(db, root().id, rootAfter.revision, guard, packet), { code: 'PHOTO_REVISION_CONFLICT' });
 		assert.equal(loadPhoto(db, root().id, result.id), null); assert.equal(loadRoot(db, root().id)?.photoCount, 2);
-		const fresh = capturePhotoDerivedPublicationGuardCurrentV1(root().id, sources.map(value => ({ photoId: value.id, revision: value.id === sources[0]!.id ? 1 : 0, original: value.original })), result.id);
+		const fresh = capturePhotoDerivedPublicationGuardCurrentV1(root().id, sources.map(value => ({ photoId: value.id, revision: value.id === sources[0].id ? 1 : 0, original: value.original })), result.id);
 		assert.equal(publishDerived(db, root().id, 1, fresh, packet).photoCount, 3);
 	} finally { db.close(); }
 });
@@ -179,7 +179,7 @@ test('Lightscaper native catalog admission binds database and purpose and captur
 test('Lightscaper native catalog full Current resource closure fails closed for disabled redo-only bodies', async () => {
 	const db = database();
 	try {
-		create(db, root()); const legacy = photo(), master = legacy.versions[0]!;
+		create(db, root()); const legacy = photo(), master = legacy.versions[0];
 		const develop = { ...master.develop, processVersion: 2, effects: [{ id: 'disabled-lut', type: 'cube-lut-profile-v1', enabled: false,
 			params: { lut: { storageKey: `lut-sha256:${'4'.repeat(64)}`, sha256: '4'.repeat(64), byteLength: 73,
 				size: 2, domainMin: [0, 0, 0], domainMax: [1, 1, 1] } } }] };

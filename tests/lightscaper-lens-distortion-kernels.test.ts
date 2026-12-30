@@ -45,7 +45,7 @@ test('Lens scalar admission refuses nonfinite amount, out-of-range amount and ex
 		assert.throws(() => planImageLensDistortionV1(amount, 3, 1));
 	}
 	for (const [width, height] of [[0, 1], [1.5, 1], [65_537, 1], [65_536, 1025]]) {
-		assert.throws(() => planImageLensDistortionV1(0, width!, height!), RangeError);
+		assert.throws(() => planImageLensDistortionV1(0, width, height), RangeError);
 	}
 });
 
@@ -104,7 +104,7 @@ for (const primaries of ['srgb', 'bt709'] as const) test(`Native lens filters si
 	// Left weights0.88 and0.12 give alpha0.94. Premultiplied RGB sums
 	// [1.76,-0.38,0.35], so the exact rational straight channels are below.
 	assert.deepEqual([...target], [...Float32Array.from([88 / 47, -19 / 47, 35 / 94, .94, 0, 1, 4, .5, 0, 1, 4, .06])]);
-	assert.ok(target[0]! > 1); assert.ok(target[1]! < 0); assert.deepEqual(raw(source), before);
+	assert.ok(target[0] > 1); assert.ok(target[1] < 0); assert.deepEqual(raw(source), before);
 });
 
 test('Native positive warp preserves fractional alpha and canonicalizes only filtered zero-alpha color', async () => {

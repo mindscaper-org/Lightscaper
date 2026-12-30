@@ -8,7 +8,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { assert, nativeOriginalInspectionFixtureCurrentV1 as fixture,
 	INSPECTION_OPTIONS_CURRENT_V1 as options, type InspectionFixtureCurrentV1 as Fixture } from './helpers/lightscaper-native-original-inspection-fixture-current.ts';
 
-function repair(f: Fixture): Promise<unknown> {
+function repair(f: Fixture) {
 	const method: unknown = Reflect.get(f.media, 'restoreCatalogOriginalBody');
 	assert.equal(typeof method, 'function');
 	return f.track(Promise.resolve(Reflect.apply(method as (...args: unknown[]) => unknown, f.media, [f.binding, new Blob([Uint8Array.from(f.bytes)]), { signal: f.signal }])));
@@ -17,15 +17,15 @@ const receipt = (f: Fixture) => ({ assetId: f.binding.assetId, sha256: f.binding
 
 /** Hold the receipt of an actual staging-file fsync. The test deadline actively
  * releases the receipt and fixture.track joins repair before restoring hooks. */
-async function holdSync(t: TestContext, f: Fixture, consume: (gate: Readonly<{ entered: Promise<void>; release(): void }>) => Promise<void>): Promise<PromiseSettledResult<unknown>> {
+async function holdSync(t: TestContext, f: Fixture, consume: (gate: Readonly<{ entered: Promise<void>; release(): void }>) => Promise<void>) {
 	const witness = await open(f.path, 'r'), prototype = Object.getPrototypeOf(witness) as object;
 	const descriptor = Object.getOwnPropertyDescriptor(prototype, 'sync'); await witness.close();
 	assert.ok(descriptor && typeof descriptor.value === 'function'); const native = descriptor.value as FileHandle['sync'];
 	const entered = deferred<void>(), released = deferred<void>(); let held = false;
-	const release = (): void => { entered.resolve(); released.resolve(); };
+	const release = () => { entered.resolve(); released.resolve(); };
 	t.signal.addEventListener('abort', release, { once: true });
 	Object.defineProperty(prototype, 'sync', { ...descriptor, value: function (this: FileHandle) {
-		const work = Reflect.apply(native, this, []) as Promise<void>;
+		const work = Reflect.apply(native, this, []);
 		return work.then(async () => { if (!held && (await this.stat()).isFile()) { held = true; entered.resolve(); await released.promise; } });
 	} });
 	if (t.signal.aborted) release();
@@ -36,7 +36,7 @@ async function holdSync(t: TestContext, f: Fixture, consume: (gate: Readonly<{ e
 		t.signal.throwIfAborted(); await consume({ entered: entered.promise, release });
 	}
 	finally { release(); if (accepted) await Promise.allSettled([accepted]); t.signal.removeEventListener('abort', release); Object.defineProperty(prototype, 'sync', descriptor); }
-	return (await Promise.allSettled([accepted]))[0]!;
+	return (await Promise.allSettled([accepted]))[0];
 }
 
 void test('Lightscaper native repair preserves fresh descriptive edits and added legitimate retained owners during file work', options, async t => {

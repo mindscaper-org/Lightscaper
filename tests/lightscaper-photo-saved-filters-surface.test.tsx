@@ -82,7 +82,7 @@ test('unmount retires a held pure loader and suppresses all late dialog reads', 
 });
 
 function filters(readSnapshot: ReturnType<typeof usePhotoSavedFilters>['readSnapshot']): ReturnType<typeof usePhotoSavedFilters> {
-	const unexpected = async (): Promise<never> => { throw new Error('Unexpected saved operation'); };
+	const unexpected = async () => { throw new Error('Unexpected saved operation'); };
 	return { page: null, loaded: null, receipt: null, notice: null, error: null, busy: false,
 		readSnapshot, readPage: unexpected, apply: unexpected, use: unexpected, showAll: unexpected };
 }

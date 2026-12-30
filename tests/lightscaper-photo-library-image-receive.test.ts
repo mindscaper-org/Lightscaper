@@ -55,7 +55,7 @@ async function database(label: string) {
 }
 async function fixture(processVersion: 1 | 2 = 2, virtual = false, configure?: (recipient: Awaited<ReturnType<typeof database>>) => void, encoded = PNG) {
 	nativePixels = PIXELS; nativeGate = null; nativeCloses = 0;
-	const sender = await database('sender'), recipient = await database('received'), base = photoArchiveFixture(1, encoded), saved = base.photo.versions[0]!;
+	const sender = await database('sender'), recipient = await database('received'), base = photoArchiveFixture(1, encoded), saved = base.photo.versions[0];
 	const develop = { ...saved.develop, processVersion, effects: processVersion === 2 ? [{ id: 'disabled-lut', type: 'cube-lut-profile-v1', enabled: false, params: { lut: LUT_REFERENCE } }] : [] };
 	const versions = [{ ...saved, develop }, ...(virtual ? [{ ...saved, id: 'saved-copy', kind: 'virtual-copy' as const, name: 'Selected copy', develop }] : [])];
 	const photo = normalizePhotoDocumentV1OrV2({ ...base.photo, catalogId: sender.root.id, schemaVersion: processVersion, versions,
@@ -84,7 +84,7 @@ async function ordinaryArchive(archive: Blob, scope: 'timeline' | 'bin' = 'timel
 	let imageClipId = '';
 	const body = await rewriteLutArchiveFixture(archive, files => {
 		const project = JSON.parse(new TextDecoder().decode(files.get('project.json'))) as Record<string, unknown>;
-		const source = (project.sources as Record<string, unknown>[])[0]!, clip = (project.clips as Record<string, unknown>[])[0]!;
+		const source = (project.sources as Record<string, unknown>[])[0], clip = (project.clips as Record<string, unknown>[])[0];
 		source.schemaVersion = 1; delete source.develop; delete source.developed; delete source.provenance;
 		(source.original as Record<string, unknown>).mimeType = null; imageClipId = clip.id as string;
 		if (scope === 'bin') { (project.projectBin as { clips: unknown[] }).clips.push(clip); project.clips = [];
@@ -104,7 +104,7 @@ for (const scope of ['timeline', 'bin'] as const) test(`Light ordinary receive p
 		const result = await receive(f.receiver).receive({ ...f.request, ...selected });
 		assert.equal(result.status, 'imported'); assert.equal(result.settlement, 'complete'); assert.equal(result.revision, 0);
 		const photo = normalizePhotoDocumentV1OrV2(await f.recipient.catalog.loadPhoto(result.catalogId, result.photoId));
-		assert.equal(photo.versions.length, 1); assert.equal(photo.versions[0]!.kind, 'master'); assert.equal(photo.activeVersionId, result.activeVersionId);
+		assert.equal(photo.versions.length, 1); assert.equal(photo.versions[0].kind, 'master'); assert.equal(photo.activeVersionId, result.activeVersionId);
 		assert.deepEqual(photo.versions[0]!.develop, { processVersion: 1, effects: [], masks: [], maskBindings: [],
 			geometry: { crop: null, rotationDegrees: 0, flipHorizontal: false, flipVertical: false } });
 		assert.equal(photo.original.contentSha256, f.photo.original.contentSha256); assert.equal(photo.original.name, f.photo.original.name.normalize('NFC'));
@@ -123,7 +123,7 @@ test('Light ordinary receive requires explicit matching clip context and leaves 
 		await assert.rejects(receive(f.receiver).receive({ archive: selected.archive, sourceId: f.request.sourceId }), /explicit.*clip/iu);
 		await assert.rejects(receive(f.receiver).receive({ ...f.request, ...selected, imageClipId: 'stale-clip' }), /clip/iu);
 		for (const field of ['sourceId', 'sequenceId'] as const) {
-			const invalid = await ordinaryArchive(f.request.archive, 'timeline', project => { (project.clips as Record<string, unknown>[])[0]![field] = 'missing-owner'; });
+			const invalid = await ordinaryArchive(f.request.archive, 'timeline', project => { (project.clips as Record<string, unknown>[])[0][field] = 'missing-owner'; });
 			await assert.rejects(receive(f.receiver).receive({ ...f.request, ...invalid }));
 		}
 		assert.equal(nativeCloses, 0); assert.equal((await f.recipient.catalog.loadCatalog(f.recipient.root.id))!.photoCount, 0);

@@ -21,7 +21,7 @@ import type { PhotoStackContinuationV1 } from '../src/lightscaper/catalog/photo-
 import { projectPhotoQueryRowV2 } from '../src/lightscaper/catalog/photo-query-index-v2.ts';
 import { queryCatalogRootV1, queryPhotoV1 } from './helpers/lightscaper-catalog-query-fixture.ts';
 
-async function fixture(run: (database: DatabaseSync, path: string) => void | Promise<void>): Promise<void> {
+async function fixture(run: (database: DatabaseSync, path: string) => void | Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native stack pages ü '))), path = join(directory, 'catalog.sqlite3');
 	const database = new DatabaseSync(path, { allowExtension: false });
 	try { initializeLightscaperNativeCatalogDatabaseCurrentV1(database); database.exec('PRAGMA journal_mode=WAL'); await run(database, path); }
@@ -72,7 +72,7 @@ test('Lightscaper native stack summaries preserve65 and full64 continuation page
 			return constants.SQLITE_OK;
 		});
 		const first = readLightscaperNativeStackPageCurrentV1(database, 'catalog'); assert.equal(first.items.length, 64); assert.ok(first.continuation);
-		assert.deepEqual(first.items[0], { catalogId: 'catalog', id: f.stacks[0]!.id, revision: 0, photoCount: 2, coverPhotoId: f.stacks[0]!.coverPhotoId });
+		assert.deepEqual(first.items[0], { catalogId: 'catalog', id: f.stacks[0].id, revision: 0, photoCount: 2, coverPhotoId: f.stacks[0].coverPhotoId });
 		assert.deepEqual(first.continuation, { catalogId: 'catalog', scope: 'stacks', catalogRevision: 3, indexRevision: 11, stateRevision: 5, afterKey: 'catalog|stack-000063' });
 		const next = readLightscaperNativeStackPageCurrentV1(database, 'catalog', { continuation: first.continuation });
 		assert.equal(next.items.length, count - 64); assert.equal(next.continuation, null); assert.equal(forbidden, 0);
@@ -96,18 +96,18 @@ test('Lightscaper native reverse pages and bounded point annotations preserve ke
 
 test('Lightscaper native selected member summaries authenticate all1024 members and retain requested scalar order', async () => {
 	await fixture(database => {
-		const f = seed(database, 1, 1024), stack = f.stacks[0]!; let forbidden = 0;
+		const f = seed(database, 1, 1024), stack = f.stacks[0]; let forbidden = 0;
 		database.setAuthorizer((action, table, column) => {
 			if (action === constants.SQLITE_READ && table === 'native_photos' && column === 'document') { forbidden++; return constants.SQLITE_DENY; }
 			return constants.SQLITE_OK;
 		});
-		const selected = [stack.photoIds[1023]!, stack.photoIds[0]!, stack.photoIds[50]!];
+		const selected = [stack.photoIds[1023], stack.photoIds[0], stack.photoIds[50]];
 		assert.deepEqual(readLightscaperNativeStackMemberPageCurrentV1(database, 'catalog', stack.id, 0, selected), [1023, 0, 50].map(index => ({
 			photoId: queryPhotoV1(index).id, fileName: queryPhotoV1(index).metadata.fileName, photoRevision: 0 })));
 		assert.equal(forbidden, 0);
 		assert.throws(() => readLightscaperNativeStackMemberPageCurrentV1(database, 'catalog', stack.id, 1, selected), { code: 'STACK_REVISION_CONFLICT' });
-		database.prepare('DELETE FROM native_photo_stack_memberships WHERE photo_key=?').run(photoStorageKey('catalog', stack.photoIds[700]!));
-		assert.throws(() => readLightscaperNativeStackMemberPageCurrentV1(database, 'catalog', stack.id, 0, [stack.photoIds[0]!]));
+		database.prepare('DELETE FROM native_photo_stack_memberships WHERE photo_key=?').run(photoStorageKey('catalog', stack.photoIds[700]));
+		assert.throws(() => readLightscaperNativeStackMemberPageCurrentV1(database, 'catalog', stack.id, 0, [stack.photoIds[0]]));
 		assert.equal(database.isTransaction, false);
 	});
 });
@@ -132,7 +132,7 @@ test('Lightscaper native stack continuation refuses foreign scope and all three 
 
 test('Lightscaper native stack annotations detect missing reverse and wrong forward positions without full-catalog documents', async () => {
 	await fixture(database => {
-		const f = seed(database, 1), stack = f.stacks[0]!, photoId = stack.photoIds[0]!, key = photoStorageKey('catalog', photoId);
+		const f = seed(database, 1), stack = f.stacks[0], photoId = stack.photoIds[0], key = photoStorageKey('catalog', photoId);
 		database.prepare('DELETE FROM native_photo_stack_memberships WHERE photo_key=?').run(key);
 		assert.equal(readLightscaperNativeStackPageCurrentV1(database, 'catalog').items.length, 1, 'Summary is not full reverse authentication.');
 		assert.throws(() => readLightscaperNativeStackMembershipPageCurrentV1(database, 'catalog', { photoIds: [photoId] }));
@@ -145,7 +145,7 @@ test('Lightscaper native stack annotations detect missing reverse and wrong forw
 
 test('Lightscaper native stack reads refuse missing source photos and contradictory zero state', async () => {
 	await fixture(database => {
-		const f = seed(database, 1), stack = f.stacks[0]!, photoId = stack.photoIds[0]!;
+		const f = seed(database, 1), stack = f.stacks[0], photoId = stack.photoIds[0];
 		database.exec('PRAGMA foreign_keys=OFF'); database.prepare('DELETE FROM native_photos WHERE photo_key=?').run(photoStorageKey('catalog', photoId));
 		assert.throws(() => readLightscaperNativeStackMembershipPageCurrentV1(database, 'catalog', { photoIds: [photoId] }), ReferenceError);
 		assert.throws(() => readLightscaperNativeStackMemberPageCurrentV1(database, 'catalog', stack.id, 0, [photoId]), ReferenceError);
@@ -156,7 +156,7 @@ test('Lightscaper native stack reads refuse missing source photos and contradict
 
 test('Lightscaper native stack admissions detach point/member IDs and refuse getters and oversized requests before SQL', async () => {
 	await fixture(database => {
-		const f = seed(database, 1), stack = f.stacks[0]!, selected = [stack.photoIds[1]!, stack.photoIds[0]!];
+		const f = seed(database, 1), stack = f.stacks[0], selected = [stack.photoIds[1], stack.photoIds[0]];
 		const points = admitLightscaperNativeStackPageCurrentV1('catalog', { photoIds: selected }, 'memberships');
 		const members = admitLightscaperNativeStackMemberPageCurrentV1('catalog', stack.id, 0, selected); selected.reverse();
 		assert.deepEqual(readAdmittedLightscaperNativeStackMembershipPageCurrentV1(database, points).items.map(item => item.photoId), [stack.photoIds[1], stack.photoIds[0]]);
@@ -181,7 +181,7 @@ test('Lightscaper native stack cancellation before/during cursor admission joins
 
 test('Lightscaper native stack summary fences and selected scalar photos retain actual WAL snapshots', async () => {
 	await fixture((database, path) => {
-		const f = seed(database), writer = new DatabaseSync(path), before = f.stacks[0]!; let changed = false;
+		const f = seed(database), writer = new DatabaseSync(path), before = f.stacks[0]; let changed = false;
 		try {
 			database.setAuthorizer((action, table) => {
 				if (!changed && action === constants.SQLITE_READ && table === 'native_photo_stacks') {
@@ -200,7 +200,7 @@ test('Lightscaper native stack summary fences and selected scalar photos retain 
 		} finally { database.setAuthorizer(null); writer.close(); }
 	});
 	await fixture((database, path) => {
-		const f = seed(database, 1), stack = f.stacks[0]!, writer = new DatabaseSync(path); let changed = false;
+		const f = seed(database, 1), stack = f.stacks[0], writer = new DatabaseSync(path); let changed = false;
 		try {
 			database.setAuthorizer((action, table, column) => {
 				if (!changed && action === constants.SQLITE_READ && table === 'native_photos' && column === 'summary') {
@@ -213,9 +213,9 @@ test('Lightscaper native stack summary fences and selected scalar photos retain 
 				}
 				return constants.SQLITE_OK;
 			});
-			const rows = readLightscaperNativeStackMemberPageCurrentV1(database, 'catalog', stack.id, 0, [stack.photoIds[0]!]);
+			const rows = readLightscaperNativeStackMemberPageCurrentV1(database, 'catalog', stack.id, 0, [stack.photoIds[0]]);
 			assert.equal(changed, true); assert.equal(rows[0]?.photoRevision, 0); database.setAuthorizer(null);
-			assert.equal(readLightscaperNativeStackMemberPageCurrentV1(database, 'catalog', stack.id, 0, [stack.photoIds[0]!])[0]?.photoRevision, 1);
+			assert.equal(readLightscaperNativeStackMemberPageCurrentV1(database, 'catalog', stack.id, 0, [stack.photoIds[0]])[0]?.photoRevision, 1);
 		} finally { database.setAuthorizer(null); writer.close(); }
 	});
 });

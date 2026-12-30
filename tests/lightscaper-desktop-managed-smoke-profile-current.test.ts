@@ -47,7 +47,7 @@ void test('authenticated registered primary preserves the ordinary secondary def
 }));
 void test('unpaired or refused smoke never relocates native application data', OPTIONS, async context => fixture(context, false, async value => {
 	assert.equal(create({ ...value.options, argv: ['lightscaper'] }), undefined); assert.deepEqual(value.relocated, []);
-	const fixture = value.plan.renderer.fixtures[0]!; fixture.sha256 = 'f'.repeat(64);
+	const fixture = value.plan.renderer.fixtures[0]; fixture.sha256 = 'f'.repeat(64);
 	await writeFile(value.planPath, JSON.stringify(value.plan), { mode: 0o600 });
 	assert.throws(() => create(value.options), /fixture bytes differ/u); assert.deepEqual(value.relocated, []);
 }));

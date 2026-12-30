@@ -13,10 +13,10 @@ function prepared(type: string, params: Record<string, unknown>) {
 	const result = prepareLinearGlobalEffectsV1([effect(type, params)])[0];
 	assert.ok(result); return result;
 }
-function close(actual: number, expected: number): void {
+function close(actual: number, expected: number) {
 	assert.ok(Math.abs(actual - expected) <= 1e-12 * Math.max(1, Math.abs(expected)), `${String(actual)} != ${String(expected)}`);
 }
-function sample(operation: PreparedLinearGlobalEffectV1, value: number): number {
+function sample(operation: PreparedLinearGlobalEffectV1, value: number) {
 	return linearGlobalDevelopChannelV1(operation, value, 0);
 }
 
@@ -64,11 +64,11 @@ test('exposure retains signed native Float32 tiny samples without cancellation a
 test('contrast is affine about linear 0.18 and retains both extended ends', () => {
 	const expanded = prepared('tone-ladder-v1', { contrast: 50 });
 	for (const [input, expected] of [[0.18, 0.18], [0.09, 0], [1, 1.82], [-1, -2.18], [4, 7.82]]) {
-		close(sample(expanded, input!), expected!);
+		close(sample(expanded, input), expected);
 	}
 	const compressed = prepared('tone-ladder-v1', { contrast: -50 });
 	for (const [input, expected] of [[0, 0.09], [0.18, 0.18], [1, 0.59], [-1, -0.41], [4, 2.09]]) {
-		close(sample(compressed, input!), expected!);
+		close(sample(compressed, input), expected);
 	}
 });
 
@@ -97,7 +97,7 @@ test('complete tone recipes evaluate every region from the exposed and contraste
 	const complete = prepared('tone-ladder-v1', { exposure: 1, contrast: -50, highlights: -100, shadows: 100, whites: -100, blacks: 100 });
 	// The affine stage maps these inputs to 1/4, 7/8, -0.09 and 4.09, respectively.
 	for (const [input, expected] of [[0.16, 0.375], [0.785, 0.5390625], [-0.18, 0.41], [4, 3.59]]) {
-		close(sample(complete, input!), expected!);
+		close(sample(complete, input), expected);
 	}
 	const exposure = prepared('tone-ladder-v1', { exposure: 1 });
 	const shadows = prepared('tone-ladder-v1', { shadows: 100 });
@@ -106,10 +106,10 @@ test('complete tone recipes evaluate every region from the exposed and contraste
 });
 
 test('bounded single-stage results agree with the permanent byte process after explicit sRGB presentation', () => {
-	function decode(byte: number): number {
+	function decode(byte: number) {
 		const encoded = byte / 255; return encoded <= 0.04045 ? encoded / 12.92 : ((encoded + 0.055) / 1.055) ** 2.4;
 	}
-	function encode(value: number): number {
+	function encode(value: number) {
 		const bounded = Math.max(0, Math.min(1, value));
 		const encoded = bounded <= 0.0031308 ? 12.92 * bounded : 1.055 * bounded ** (1 / 2.4) - 0.055;
 		return Math.floor(Math.max(0, Math.min(1, encoded)) * 255 + 0.5);
@@ -119,7 +119,7 @@ test('bounded single-stage results agree with the permanent byte process after e
 		...['highlights', 'shadows', 'whites', 'blacks'].map(key => effect('tone-ladder-v1', { [key]: -70 })),
 		effect('tone-ladder-v1', { contrast: -25, highlights: 40, shadows: -30, whites: -40, blacks: 20 })];
 	for (const value of cases) {
-		const linear = prepareLinearGlobalEffectsV1([value])[0]!;
+		const linear = prepareLinearGlobalEffectsV1([value])[0];
 		const baseline = prepareGlobalDevelopEffectV1(value);
 		for (let byte = 0; byte < 256; byte++) for (const channel of [0, 1, 2] as const) {
 			assert.equal(encode(linearGlobalDevelopChannelV1(linear, decode(byte), channel)), globalDevelopByteChannelV1(baseline, byte, channel));
@@ -131,7 +131,7 @@ test('preparation owns detached immutable identities and removes only admitted n
 	const input = effect('tone-ladder-v1', { exposure: 1 }, 'authored');
 	const prepared = prepareLinearGlobalEffectsV1([effect('white-balance-v1'), input,
 		effect('tone-ladder-v1', { exposure: 5 }, 'disabled', false)]);
-	assert.equal(prepared.length, 1); const owned = prepared[0]!;
+	assert.equal(prepared.length, 1); const owned = prepared[0];
 	assert.equal(owned.id, 'authored'); assert.equal(Object.isFrozen(prepared), true);
 	assert.equal(Object.isFrozen(owned), true); assert.equal(Object.isFrozen(owned.params0), true); assert.equal(Object.isFrozen(owned.params1), true);
 	input.params.exposure = -5; input.id = 'changed'; input.enabled = false;

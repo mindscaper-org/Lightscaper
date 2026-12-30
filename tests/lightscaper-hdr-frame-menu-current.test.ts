@@ -15,7 +15,7 @@ const MENU = new URL('../src/common/editor/ui/framescaper-image-hdr-merge-menu-c
 interface Item { readonly id: string; readonly label: string; readonly disabled: boolean; onClick(): unknown }
 interface Input { readonly productId: string; readonly project: unknown; readonly editingBlocked: boolean; readonly readOnly?: boolean; readonly locale?: string }
 interface Module { createFramescaperImageHdrMergeMenuItemsCurrentV1(input: Readonly<Input>, open?: () => unknown): readonly Item[] }
-async function module(): Promise<Module> {
+async function module() {
 	assert.ok(existsSync(MENU), 'The Frame HDR menu owner is missing.');
 	return await import(MENU.href) as Module;
 }

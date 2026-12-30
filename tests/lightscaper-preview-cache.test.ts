@@ -26,7 +26,7 @@ function fixture() {
 			calls += 1; stored.push(identity);
 			assert.ok(body instanceof Blob);
 			rows.set(identity.key, { identity, body, outputSha256 });
-			return Object.freeze({ outcome: 'stored' as const });
+			return Object.freeze({ outcome: 'stored' });
 		},
 		async trim() { calls += 1; const removedEntries = rows.size; rows.clear(); return { removedEntries, removedBytes: removedEntries * 8, more: false }; },
 	};

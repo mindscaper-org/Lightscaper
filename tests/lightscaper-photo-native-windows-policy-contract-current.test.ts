@@ -9,7 +9,7 @@ import { selfTestPhotoNativeCurrentV1 as selfTest } from '../scripts/lib/lightsc
 import { photoNativePathsCurrentV1 as paths, type PhotoNativeFileCurrentV1 } from '../src/lightscaper/desktop-photo-native-artifacts-current-v1.ts';
 
 const OPTIONS = { skip: process.platform !== 'linux', timeout: 15_000 } as const;
-const hash = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 // Actual pinned Node children exercise the public producer self-test and real
 // pipes/owner joins. They do not qualify native Windows or OS isolation.
 async function fixture(context: TestContext, body: string, work: (f: {
@@ -80,7 +80,7 @@ if(process.argv[2]==='--network-policy-control'){
  }
 }
 
-function record(value: unknown): Record<string, unknown> { assert.ok(typeof value === 'object' && value !== null); return value as Record<string, unknown>; }
+function record(value: unknown) { assert.ok(typeof value === 'object' && value !== null); return value as Record<string, unknown>; }
 const SID = 'S-1-15-2-123-456-789-10-11-12-13';
 const POLICY = `fs.writeSync(1,${JSON.stringify(`PHOTO_ISOLATION_CANARY_V4 SID_READY sid=${SID}\n`)});let acked=false;process.stdin.once('data',ack=>{if(ack.length!==1||ack[0]!==1)process.exit(2);acked=true;if(!fs.existsSync(marker)||(JSON.parse(fs.readFileSync(marker,'utf8')).sid!==${JSON.stringify(SID)}||JSON.parse(fs.readFileSync(marker,'utf8')).exited!==true))process.exit(2);fs.writeSync(1,${JSON.stringify(`PHOTO_ISOLATION_CANARY_V4 POLICY_PASS sid=${SID} lpacAccess=2\n`)});process.exit(0);});process.stdin.once('end',()=>{if(!acked)process.exit(2);});`;
 

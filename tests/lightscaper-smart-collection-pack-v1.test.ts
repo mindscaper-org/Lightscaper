@@ -17,7 +17,7 @@ function frame(text: string | Uint8Array): Uint8Array {
 	const bytes = new Uint8Array(12 + body.byteLength); bytes.set(encoder.encode('LSSMART1'));
 	new DataView(bytes.buffer).setUint32(8, body.byteLength, true); bytes.set(body, 12); return bytes;
 }
-async function bytes(source: AsyncIterable<Uint8Array>): Promise<Uint8Array<ArrayBuffer>> {
+async function bytes(source: AsyncIterable<Uint8Array>) {
 	const parts: Uint8Array<ArrayBuffer>[] = [];
 	for await (const part of source) parts.push(new Uint8Array(part));
 	return new Uint8Array(await new Blob(parts).arrayBuffer());
@@ -29,7 +29,7 @@ function deferred<T>() {
 	let resolve!: (value: T) => void;
 	const promise = new Promise<T>(accept => { resolve = accept; }); return { promise, resolve };
 }
-const ignore = async (): Promise<void> => {};
+const ignore = async () => {};
 
 test('canonical LSSMART1 roundtrip preserves all six FullQuery2 fields and nested rule semantics', async () => {
 	const recipe = definition('saved-1', { kind: 'all', terms: [
@@ -45,9 +45,9 @@ test('canonical LSSMART1 roundtrip preserves all six FullQuery2 fields and neste
 	const restored: PhotoSmartCollectionV1[] = [];
 	assert.equal(await readPhotoSmartCollectionPackV1(split(encoded), async value => { restored.push(value); }), 1);
 	assert.deepEqual(restored, [recipe]); assert.notEqual(restored[0], recipe);
-	assert.deepEqual(Object.keys(restored[0]!.query), ['schemaVersion', 'kind', 'text', 'filter', 'sort', 'predicate']);
-	assert.ok(Object.isFrozen(restored[0]!.query.predicate));
-	assert.equal('referenceKeys' in restored[0]!, false); assert.equal('document' in restored[0]!, false);
+	assert.deepEqual(Object.keys(restored[0].query), ['schemaVersion', 'kind', 'text', 'filter', 'sort', 'predicate']);
+	assert.ok(Object.isFrozen(restored[0].query.predicate));
+	assert.equal('referenceKeys' in restored[0], false); assert.equal('document' in restored[0], false);
 });
 
 test('explicit null fields and the fully specified default query remain lossless', async () => {

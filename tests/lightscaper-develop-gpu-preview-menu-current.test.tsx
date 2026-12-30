@@ -23,7 +23,7 @@ for (const locale of ['en', 'de']) test(`${locale}: Current Settings owns an opt
 	const registerRetirement = (retire: () => Promise<void>) => { retirements.add(retire); return () => { retirements.delete(retire); }; };
 	function View() {
 		const settings = usePhotoDevelopSettingsCurrentV1({ generation, execute: f.execute });
-		return <PhotoDevelopWorkspaceCurrentV1 locale={locale} photoId={f.photos[0]!.id} catalogId={f.photos[0]!.catalogId}
+		return <PhotoDevelopWorkspaceCurrentV1 locale={locale} photoId={f.photos[0].id} catalogId={f.photos[0].catalogId}
 			label="Selected photo" generation={generation} execute={f.execute} readPreview={readPreview} loadProxy={loadProxy}
 			settingsCurrent={settings} beforePresent={beforePresent} registerRetirement={registerRetirement} onClose={() => undefined} />;
 	}
@@ -64,7 +64,7 @@ test('changing GPU preference aborts and joins the held Original before the next
 		withOriginalFrame={withOriginalFrame} readPreview={readPreview} loadProxy={loadProxy} beforePresent={beforePresent} registerRetirement={registerRetirement} messages={photoDevelopCopy('en')} locale="en" />);
 	try {
 		await entered.promise; previewRenderer = 'gpu-preferred'; await mounted.render(); await act(async () => { await settle(); });
-		assert.equal(signals[0]!.aborted, true); assert.equal(reads, 1);
+		assert.equal(signals[0].aborted, true); assert.equal(reads, 1);
 		await act(async () => { release.resolve(); await settle(); });
 		await waitFor(async () => { await act(async () => { await settle(); }); return reads === 2 && mounted.dom.one('[data-photo-develop-preview]').getAttribute('data-state') === 'ready'; }, 'joined successor GPU-preferred preview');
 		assert.ok(planes.every(plane => plane.every(value => value === 0)));

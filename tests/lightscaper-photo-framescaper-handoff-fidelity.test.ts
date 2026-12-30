@@ -54,7 +54,7 @@ for (const mode of ['legacy', 'disabled-lut', 'active-lut'] as const) test(`Ligh
 		geometry: { crop: { x: .25, y: 0, width: .5, height: 1 }, rotationDegrees: 90, flipHorizontal: true, flipVertical: false } };
 	const photo = normalizePhotoDocumentV1OrV2({ ...base, schemaVersion: processVersion,
 		original: { ...base.original, name: ORIGINAL_NAME, width: WIDTH, height: HEIGHT, hasAlpha: true }, activeVersionId: 'saved-copy',
-		versions: [{ ...base.versions[0]!, develop: { ...originalDevelop, processVersion } },
+		versions: [{ ...base.versions[0], develop: { ...originalDevelop, processVersion } },
 			{ id: 'saved-copy', kind: 'virtual-copy', name: 'Saved crop and curve', createdAt: '2026-10-10T00:00:00.000Z', develop }] });
 	const root = normalizePhotoCatalogRootV1({ schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog', id: photo.catalogId,
 		name: 'Sender library', revision: 0, photoCount: 0, folders: [], keywords: [], collections: [] });

@@ -10,8 +10,8 @@ import { LIGHTSCAPER_NATIVE_PHOTO_LIBRARY_SELECTION_KEY_CURRENT_V1 as POINTER,
 import { observeNativePhotoSettingsSqlCurrentV1 as observe } from './helpers/lightscaper-native-photo-settings-integration-fixture-current.ts';
 import { nativeRestoreArchiveCurrentV1 as archive, nativeArchiveRestoreTargetCurrentV1 as target } from './helpers/lightscaper-native-library-archive-restore-fixture-current.ts';
 
-const anchorPath = (directory: string): string => join(directory, 'Lightscaper', 'project-library', 'v1', 'native-photo-settings.sqlite3');
-function committedHistory(database: DatabaseSync): boolean {
+const anchorPath = (directory: string) => join(directory, 'Lightscaper', 'project-library', 'v1', 'native-photo-settings.sqlite3');
+function committedHistory(database: DatabaseSync) {
 	return database.prepare("SELECT COUNT(*) AS n FROM native_photo_settings WHERE scope='anchor' AND key!=? AND key!=?").get(key(POINTER), key(ACTIVE))?.n === 1;
 }
 

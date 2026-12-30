@@ -66,7 +66,7 @@ function fixture() {
 	const events: string[] = [], blobs: Blob[] = [], held = deferred<void>(), deleteEntered = deferred<void>(); let hold = false, holdDelete = false, retired: (() => Promise<void>) | null = null;
 	const base = photoArchiveFixture(), photos = new Map(selection.map(member => [member.photoId, normalizePhotoDocumentV2({ ...base.photo, schemaVersion: 2, id: member.photoId,
 		catalogId: 'catalog', revision: 3, activeVersionId: 'master', metadata: { ...base.photo.metadata, fileName: member.fileName },
-		versions: [{ ...base.photo.versions[0]!, id: 'master', develop: defaultImageDevelopStateV2() }] })]));
+		versions: [{ ...base.photo.versions[0], id: 'master', develop: defaultImageDevelopStateV2() }] })]));
 	const port = { memory: getMemoryDatabase(`batch-app-${crypto.randomUUID()}`), database: async () => null }, repository = new KeyValueRepository(port, 'settings');
 	const lifetime = new PhotoLibrarySessionLifetime(), resources = createPhotoMediaCubeLutResourcesV1(port, action => action(), () => lifetime.assertAccepting());
 	const host = { ready: async () => 'catalog', settings: { get: repository.get.bind(repository), putIfAbsent: repository.putIfAbsent.bind(repository), replaceIfCurrent: repository.replaceIfCurrent.bind(repository),
@@ -196,7 +196,7 @@ for (const format of ['png', 'jpeg'] as const) test(`${format}: real renderer/en
 		assert.deepEqual(f.events.filter(event => event.startsWith('click:')), [`click:01-Second.${format === 'jpeg' ? 'jpg' : 'png'}`, `click:02-First.${format === 'jpeg' ? 'jpg' : 'png'}`]);
 		assert.equal(m.dom.one('[data-photo-batch-export-receipt]').getAttribute('data-phase'), 'settled');
 		assert.match(m.dom.one('[data-photo-batch-export-receipt]').textContent, /Download started/u); assert.doesNotMatch(m.dom.one('[data-photo-batch-export-receipt]').textContent, /saved/iu);
-		const bytes = [...new Uint8Array(await f.blobs[0]!.arrayBuffer())]; assert.deepEqual(bytes.slice(0, format === 'png' ? 8 : 2), format === 'png' ? [137, 80, 78, 71, 13, 10, 26, 10] : [255, 216]);
+		const bytes = [...new Uint8Array(await f.blobs[0].arrayBuffer())]; assert.deepEqual(bytes.slice(0, format === 'png' ? 8 : 2), format === 'png' ? [137, 80, 78, 71, 13, 10, 26, 10] : [255, 216]);
 		props = { ...props, visible: false }; await m.render(); assert.equal(m.dom.find('[data-photo-batch-export-dialog]'), null);
 		props = { ...props, visible: true }; await m.render(); assert.equal(m.dom.one('[data-photo-batch-export-receipt]').getAttribute('data-phase'), 'settled'); assert.equal(f.blobs.length, 2);
 	} finally { await m.dispose(); await settle(); await f.close(); }
@@ -335,7 +335,7 @@ for (const locale of ['en', 'de']) test(`${locale}: menu dialog forgets only exp
 	const flush = async (action: () => void = () => undefined) => { await act(async () => { action(); await settle(); }); };
 	try {
 		const button = m.dom.one('[data-photo-batch-export-discard]'); assert.equal(button.textContent, copy.discard); assert.equal(reactProps(button).disabled, true);
-		const retained = reactProps(button).onClick!; await flush(() => { retained({}); }); assert.equal(f.events.includes('delete-queue'), false);
+		const retained = reactProps(button).onClick; await flush(() => { retained({}); }); assert.equal(f.events.includes('delete-queue'), false);
 		await flush(() => { reactProps(m.dom.one('[data-photo-batch-export-discard-review]')).onChange?.({ target: { checked: true } }); });
 		await flush(() => { reactProps(m.dom.one('[data-photo-batch-export-discard]')).onClick?.({}); });
 		await waitFor(async () => { await flush(); return m.dom.container.textContent.includes(copy.empty); }, 'forgotten empty queue');
@@ -398,7 +398,7 @@ test('held deletion disables retained Start and Forget handlers and joins retire
 	const flush = async (action: () => void = () => undefined) => { await act(async () => { action(); await settle(); }); };
 	try {
 		await flush(() => { reactProps(m.dom.one('[data-photo-batch-export-discard-review]')).onChange?.({ target: { checked: true } }); });
-		const forget = reactProps(m.dom.one('[data-photo-batch-export-discard]')).onClick!, start = reactProps(m.dom.one('[data-photo-batch-export-start]')).onClick!;
+		const forget = reactProps(m.dom.one('[data-photo-batch-export-discard]')).onClick, start = reactProps(m.dom.one('[data-photo-batch-export-start]')).onClick;
 		f.holdDeletion(); await flush(() => { forget({}); }); await f.deleteEntered.promise;
 		assert.equal(reactProps(m.dom.one('[data-photo-batch-export-start]')).disabled, true);
 		await flush(() => { forget({}); start({}); }); assert.equal(f.events.filter(event => event === 'delete-queue').length, 1); assert.equal(f.blobs.length, 2);

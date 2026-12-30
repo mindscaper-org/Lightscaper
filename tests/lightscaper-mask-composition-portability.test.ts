@@ -39,11 +39,11 @@ function body(alpha: readonly number[]) {
 function fixture() {
 	const bodies = [body([255, 0]), body([0, 255]), body([64, 192])];
 	const graph = (id: string, name: string, index: number) => ({ schemaVersion: 2, id, name, kind: 'matte',
-		inputs: [{ name: 'paint', kind: 'alpha', sourceRef: bodies[index]!.reference.storageKey }],
+		inputs: [{ name: 'paint', kind: 'alpha', sourceRef: bodies[index].reference.storageKey }],
 		nodes: [{ id: 'output', kind: 'alpha', inputName: 'paint' }], outputNodeId: 'output' });
 	const selected = graph('selected', 'Primary mask', 0), operand = graph('operand', 'Operand mask', 1);
 	const develop = normalizeImageDevelopStateV2({ ...defaultImageDevelopStateV2(), effects: [createVideoEffect('tone-ladder-v1', { id: 'tone', params: { exposure: -1 } })],
-		masks: [selected, { ...operand, inputs: [...operand.inputs, { name: 'unused', kind: 'alpha', sourceRef: bodies[2]!.reference.storageKey }] }],
+		masks: [selected, { ...operand, inputs: [...operand.inputs, { name: 'unused', kind: 'alpha', sourceRef: bodies[2].reference.storageKey }] }],
 		maskBindings: [{ effectId: 'tone', maskId: 'selected' }] });
 	const reads: string[] = [];
 	const source: MaskRasterSourcePortV1 = { async withBytes(reference, consume) {
@@ -57,7 +57,7 @@ function compose(develop: unknown, operation: typeof OPERATIONS[number]) {
 	return manageImageDevelopMasksV3(develop, { type: 'compose', maskId: 'selected', operandMaskId: 'operand', operation });
 }
 function retainedPhoto(develops: readonly unknown[]) {
-	const base = photoArchiveFixture(), master = base.photo.versions[0]!;
+	const base = photoArchiveFixture(), master = base.photo.versions[0];
 	const workspace = normalizePhotoDevelopWorkspaceV2({ schemaVersion: 2, kind: 'photo-develop-workspace', cursor: 1,
 		entries: develops.slice(0, 3).map((develop, index) => ({ label: `Composition ${index}`, createdAt: CURRENT_TIME, develop })),
 		snapshots: [{ id: 'saved', name: 'Saved union', createdAt: CURRENT_TIME, develop: develops[0] }] });
@@ -82,7 +82,7 @@ test('actual composition Save preserves selected named identity, donor, bindings
 		let ack = await apply(0, { type: 'record-develop', versionId: 'version-1', develop: f.develop, label: 'Base masks', createdAt: CURRENT_TIME });
 		const recipes = OPERATIONS.map(operation => compose(f.develop, operation));
 		for (const [index, operation] of OPERATIONS.entries()) {
-			const recipe = recipes[index]!, selected = recipe.masks.find(mask => mask.id === 'selected'); assert.ok(selected);
+			const recipe = recipes[index], selected = recipe.masks.find(mask => mask.id === 'selected'); assert.ok(selected);
 			assert.equal(selected.schemaVersion, 2); if (selected.schemaVersion === 2) assert.equal(selected.name, 'Primary mask');
 			assert.equal(selected.kind, 'matte'); assert.deepEqual(recipe.masks.find(mask => mask.id === 'operand'), donor);
 			assert.deepEqual(recipe.effects, f.develop.effects); assert.deepEqual(recipe.maskBindings, f.develop.maskBindings);
@@ -97,13 +97,13 @@ test('actual composition Save preserves selected named identity, donor, bindings
 			if (index === 0) ack = await apply(ack.snapshot.revision, { type: 'save-develop-snapshot', versionId: 'version-1', id: 'union', name: 'Union', createdAt: CURRENT_TIME });
 		}
 		const saved = await storage.repository.loadPhoto('catalog-1', 'photo-1'); assert.ok(saved);
-		assert.deepEqual(saved.original, storage.photos[0]!.original);
+		assert.deepEqual(saved.original, storage.photos[0].original);
 		assert.deepEqual(parsePhotoDocumentV1OrV2(serializePhotoDocumentV1OrV2(saved)), saved);
 		assert.deepEqual(await createPhotoLibraryDevelopSessionV2(storage.host).read({ schemaVersion: 2, photoId: 'photo-1' }), ack.snapshot);
 		ack = await apply(ack.snapshot.revision, { type: 'select-develop-history', versionId: 'version-1', cursor: 2 });
 		assert.deepEqual(ack.snapshot.develop, recipes[0]);
 		ack = await apply(ack.snapshot.revision, { type: 'restore-develop-snapshot', versionId: 'version-1', snapshotId: 'union', label: 'Restore union', createdAt: CURRENT_TIME });
-		assert.deepEqual(ack.snapshot.develop, recipes[0]); assert.deepEqual((await storage.repository.loadPhoto('catalog-1', 'photo-1'))?.original, storage.photos[0]!.original);
+		assert.deepEqual(ack.snapshot.develop, recipes[0]); assert.deepEqual((await storage.repository.loadPhoto('catalog-1', 'photo-1'))?.original, storage.photos[0].original);
 		assert.deepEqual(f.develop.masks.find(mask => mask.id === 'operand'), donor);
 	} finally { await storage.close(); }
 });
@@ -124,7 +124,7 @@ test('Archive6 roundtrips composed named brushes including unbound donor and unu
 	await importPhotoCatalogArchiveV6(result.blob, async () => stage);
 	assert.deepEqual(photos, [record.photo]); assert.deepEqual(originals, [[1, 2, 3]]); assert.deepEqual(events, ['publish']);
 	assert.deepEqual(masks, expected.map(reference => ({ reference, bytes: f.bodies.find(body => body.reference.storageKey === reference.storageKey)!.bytes })));
-	const unused = f.bodies[2]!, corrupted = new Uint8Array(unused.bytes); corrupted[16] = 0;
+	const unused = f.bodies[2], corrupted = new Uint8Array(unused.bytes); corrupted[16] = 0;
 	let unusedReads = 0;
 	const bad: MaskRasterSourcePortV1 = { async withBytes(reference, consume) {
 		assert.equal(this, bad); if (reference.storageKey === unused.reference.storageKey) { unusedReads++; return await consume(corrupted); }
@@ -133,7 +133,7 @@ test('Archive6 roundtrips composed named brushes including unbound donor and unu
 	await assert.rejects(exportPhotoCatalogArchiveV6(root(), [record], [], null, [], null, undefined, bad), (error: unknown) => {
 		assert.ok(failureLeaves(error).some(reason => reason instanceof Error && /digest|sha|authentic/iu.test(reason.message))); return true;
 	});
-	assert.equal(unusedReads, 1); assert.deepEqual(record.photo.versions[0]!.workspace?.snapshots[0]?.develop, recipes[0]);
+	assert.equal(unusedReads, 1); assert.deepEqual(record.photo.versions[0].workspace?.snapshots[0]?.develop, recipes[0]);
 });
 
 test('composition keeps preset, handoff and Archive5 brush refusals ahead of original authority', async () => {

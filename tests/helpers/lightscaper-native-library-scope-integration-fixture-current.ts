@@ -33,9 +33,9 @@ export function scopePhotoCurrentV1(orientation: 1 | 3 | 6 = 1) {
 
 export async function nativeScopeIntegrationFixtureCurrentV1(run: (value: Readonly<{
 	directory: string; scopes: Scopes; reopen(): Promise<Scopes>;
-}>) => Promise<void>): Promise<void> {
+}>) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper scoped library integration '))), owners: Scopes[] = [];
-	const reopen = async (): Promise<Scopes> => { const owner = await Scopes.open({ appDataPath: directory }); owners.push(owner); return owner; };
+	const reopen = async () => { const owner = await Scopes.open({ appDataPath: directory }); owners.push(owner); return owner; };
 	let failed = false, primary: unknown;
 	try { const scopes = await reopen(); await run({ directory, scopes, reopen }); } catch (error) { failed = true; primary = error; }
 	const cleanup: unknown[] = [];

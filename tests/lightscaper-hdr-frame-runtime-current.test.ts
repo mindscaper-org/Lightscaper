@@ -71,7 +71,7 @@ test('Source5 cross-source closure refuses one brush SHA presented with conflict
 });
 
 test('Current Source5 native borrow refuses an honestly repacked Original whose native payload disagrees with the saved HDR receipt', async () => {
-	const f = await hdrFrameFixtureCurrentV1(), original = f.original.slice(); original[original.length - 1]! ^= 1;
+	const f = await hdrFrameFixtureCurrentV1(), original = f.original.slice(); original[original.length - 1] ^= 1;
 	const pack = createFramescaperImageFramePackV1({ original, receipt: { schemaVersion: 1, kind: 'hdr-original', hdr: f.hdr }, width: 2, height: 1,
 		timingMode: 'fallback', frames: [{ presentationTicks: 0n, durationTicks: 5_000_000n, rgba: Uint8Array.of(0, 0, 0, 255, 0, 0, 0, 255) }] });
 	const source = { ...f.source, contentSha256: pack.contentSha256, assetByteLength: pack.assetByteLength, conversionReceiptSha256: pack.conversionReceiptSha256,

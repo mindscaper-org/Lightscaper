@@ -11,9 +11,9 @@ const NAME = 'lightscaper-library-debug-outputs-v1', LIMIT = 8 * 1024 * 1024;
 const TOKEN = '99c26fd4-dd16-4a70-9477-f084ac1d3477', OTHER = 'a8866c21-8ae4-4932-8be3-656282828228';
 type Harness = ReturnType<typeof createInstrumentedIndexedDB>;
 type Row = Readonly<{ token: string; bytes: ArrayBuffer | null }>;
-const rows = (raw: Harness): readonly Row[] => raw.records(NAME, 'outputs') as unknown as readonly Row[];
+const rows = (raw: Harness) => raw.records(NAME, 'outputs') as unknown as readonly Row[];
 
-function factoryFor(raw: Harness, inspect: (database: IDBDatabase) => void): IDBFactory {
+function factoryFor(raw: Harness, inspect: (database: IDBDatabase) => void) {
 	return { open(name: string, version?: number) {
 		const opening = raw.open(name, version) as unknown as IDBOpenDBRequest;
 		let success: IDBOpenDBRequest['onsuccess'] = null;
@@ -46,13 +46,13 @@ function observeBuffers(database: IDBDatabase) {
 	const written: ArrayBuffer[] = [], read: ArrayBuffer[] = [], native = database.transaction.bind(database);
 	database.transaction = ((...args: Parameters<IDBDatabase['transaction']>) => {
 		const transaction = native(...args), objectStore = transaction.objectStore.bind(transaction);
-		transaction.objectStore = (name: string) => {
+		transaction.objectStore = (name) => {
 			const store = objectStore(name), put = store.put.bind(store), get = store.get.bind(store);
 			store.put = ((value: unknown, key?: IDBValidKey) => {
 				const row = value as Partial<Row>; if (row.bytes instanceof ArrayBuffer) written.push(row.bytes);
 				return put(value, key);
 			}) as IDBObjectStore['put'];
-			store.get = (key: IDBValidKey | IDBKeyRange) => {
+			store.get = (key) => {
 				const request = get(key); let success: IDBRequest['onsuccess'] = null;
 				Object.defineProperty(request, 'onsuccess', {
 					set(value: IDBRequest['onsuccess']) { success = value; },
@@ -84,7 +84,7 @@ test('IndexedDB diagnostic output commits copied ArrayBuffer bytes and construct
 		const stored = rows(raw).find(row => row.token === TOKEN)!;
 		assert.ok(stored.bytes instanceof ArrayBuffer); assert.deepEqual(new Uint8Array(stored.bytes), Uint8Array.of(2, 3, 5));
 		assert.equal(Object.hasOwn(stored, 'blob'), false, 'the durable row never depends on nested Blob serialization');
-		assert.equal(observed.written.length, 1); assert.equal(new Uint8Array(observed.written[0]!).every(value => value === 0), true);
+		assert.equal(observed.written.length, 1); assert.equal(new Uint8Array(observed.written[0]).every(value => value === 0), true);
 		const first = await stage.read(), second = await stage.read();
 		assert.notEqual(first, second, 'each read constructs a new native Blob from its own transaction result');
 		assert.equal(first.type, 'image/png');
@@ -99,8 +99,8 @@ test('IndexedDB diagnostic output commits copied ArrayBuffer bytes and construct
 		await assert.rejects(stage.createWritable(), /writer/u);
 		assert.equal(raw.stats.activeTransactions, 0);
 	} finally { await stage.remove(); }
-	assert.equal(rows(raw).length, 1); assert.equal(rows(raw)[0]!.token, OTHER);
-	assert.equal(new TextDecoder().decode(rows(raw)[0]!.bytes!), 'foreign');
+	assert.equal(rows(raw).length, 1); assert.equal(rows(raw)[0].token, OTHER);
+	assert.equal(new TextDecoder().decode(rows(raw)[0].bytes!), 'foreign');
 	await stage.remove(); assert.equal(rows(raw).length, 1, 'repeat removal cannot touch another key');
 });
 
@@ -113,9 +113,9 @@ test('close waits for native commit and read waits for its own readonly completi
 	try {
 		await commit.entered.promise; assert.equal(await remainsPending(closing), true);
 		await assert.rejects(writer.close(), /closed|failed/u);
-		assert.deepEqual(new Uint8Array(observed.written[0]!), Uint8Array.of(4, 2), 'the actual submitted bytes remain intact until native completion');
+		assert.deepEqual(new Uint8Array(observed.written[0]), Uint8Array.of(4, 2), 'the actual submitted bytes remain intact until native completion');
 		await assert.rejects(stage.read(), /committed/u);
-		commit.release.resolve(); await closing; assert.equal(new Uint8Array(observed.written[0]!).every(value => value === 0), true);
+		commit.release.resolve(); await closing; assert.equal(new Uint8Array(observed.written[0]).every(value => value === 0), true);
 	} finally { commit.release.resolve(); await closing; commit.restore(); }
 	const reading = holdCompletion(database, 'readonly'), work = stage.read();
 	try {
@@ -156,7 +156,7 @@ test('failed native put remains a failure and cannot be read back as a committed
 	try {
 		await assert.rejects(writer.close(), error => error === failure);
 		await assert.rejects(stage.read(), /committed/u);
-		assert.equal(rows(raw)[0]!.bytes, null); assert.equal(raw.stats.activeTransactions, 0);
+		assert.equal(rows(raw)[0].bytes, null); assert.equal(raw.stats.activeTransactions, 0);
 	} finally { await stage.remove(); }
 	assert.deepEqual(rows(raw), []);
 });

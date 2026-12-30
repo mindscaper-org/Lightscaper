@@ -47,14 +47,14 @@ for (const processVersion of [1, 2, 3] as const) for (const [type, params] of OP
 		const f = await repairRasterFixture(undefined, PIXELS, 1, 4), owner = new PhotoRasterExport('png');
 		try {
 			if (type === 'cube-lut-profile-v1') {
-				assert.deepEqual((await f.session.cubeLuts!.importFile(new Blob([LUT_BODY]))).reference, LUT_REFERENCE);
+				assert.deepEqual((await f.session.cubeLuts.importFile(new Blob([LUT_BODY]))).reference, LUT_REFERENCE);
 			}
 			const effect = createVideoEffectV2(type, { id: 'active', params });
 			const develop = normalizeImageDevelopStateCurrentV1({ ...defaultImageDevelopStateV2(), processVersion, effects: [effect],
 				...(processVersion === 3 ? { repairs: { schemaVersion: 1, spots: [{ id: 'clone', mode: 'clone', enabled: true,
 					 target: { x: 0.375, y: 0.375 }, source: { x: 0.125, y: 0.375 }, radius: 0.1, feather: 0, opacity: 1 }] } } : {}) });
 			await f.changeRecipe(develop);
-			const before = await f.inspect(), photo = before[0]!.photo;
+			const before = await f.inspect(), photo = before[0].photo;
 			const snapshot = await f.session.develop.read({ schemaVersion: 3, photoId: photo.id });
 			assert.deepEqual(snapshot.develop, develop);
 			const render = (full: boolean) => f.session.develop.original!.withFrame({ schemaVersion: 1, photoId: photo.id, expectedRevision: photo.revision },
@@ -76,7 +76,7 @@ for (const processVersion of [1, 2, 3] as const) for (const [type, params] of OP
 			assert.notDeepEqual(preview.pixels, PIXELS, 'Every matrix operation must exercise an active pixel or geometry path');
 			const receipt = await start(owner, f.request());
 			assert.equal(receipt.status, 'download-started');
-			const exported = decodePng(f.outputs[0]!.bytes);
+			const exported = decodePng(f.outputs[0].bytes);
 			assert.deepEqual([exported.width, exported.height], [preview.descriptor.width, preview.descriptor.height]);
 			assert.deepEqual([...exported.pixels], preview.pixels, 'Lossless export must retain developed pixels');
 			const pack = createFramescaperImageFramePackV1({ original: f.bytes, receipt: { schemaVersion: 1, orientation: 1,
@@ -93,7 +93,7 @@ for (const processVersion of [1, 2, 3] as const) for (const [type, params] of OP
 				develop, developed: { width: preview.descriptor.width, height: preview.descriptor.height }, provenance };
 			const packedBefore = pack.bytes.slice();
 			const frame = await withFramescaperImageDevelopFrameV3({ source, read: (offset: number, length: number) => pack.bytes.slice(offset, offset + length) },
-				view => ({ descriptor: view.frame.descriptor, pixels: [...view.frame.pixels] }), { source: f.session.cubeLuts!.source });
+				view => ({ descriptor: view.frame.descriptor, pixels: [...view.frame.pixels] }), { source: f.session.cubeLuts.source });
 			assert.deepEqual(frame, preview, 'The Frame adapter must evaluate the identical saved process without flattening it');
 			assert.deepEqual(pack.bytes, packedBefore);
 			assert.deepEqual(await f.inspect(), before, 'All paths must preserve original bytes and the full saved catalog row');

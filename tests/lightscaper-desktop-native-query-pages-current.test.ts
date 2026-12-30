@@ -29,10 +29,10 @@ function photo(index: number) {
 			cameraMake: index % 2 === 0 ? 'Canon' : 'Nikon', iso: index % 4 === 0 ? 800 : null,
 			copyright: index % 3 === 0 ? 'Café Photographer' : '' } });
 }
-function query(change: Record<string, unknown> = {}): PhotoCatalogQueryV2 {
+function query(change: Record<string, unknown> = {}) {
 	return normalizePhotoCatalogQueryV2({ schemaVersion: 2, kind: 'photo-catalog-query', ...change });
 }
-async function fixture(run: (database: DatabaseSync, path: string) => void | Promise<void>): Promise<void> {
+async function fixture(run: (database: DatabaseSync, path: string) => void | Promise<void>) {
 	const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native query ü '))), path = join(root, 'catalog.sqlite3');
 	const database = new DatabaseSync(path, { allowExtension: false });
 	try { initializeLightscaperNativeCatalogDatabaseCurrentV1(database); database.exec('PRAGMA journal_mode=WAL'); await run(database, path); }
@@ -186,7 +186,7 @@ test('Lightscaper native Query2 refuses stale root/index and foreign query or co
 
 test('Lightscaper native Query2 rejects selected-row sort/revision corruption and never reaches a later corrupt page early', async () => {
 	await fixture(database => {
-		const f = seed(database), first = f.rows[0]!, last = f.rows.at(-1)!;
+		const f = seed(database), first = f.rows[0], last = f.rows.at(-1)!;
 		for (const [column, changed, original] of [
 			['rating_sort', (first.ratingSort + 1) % 6, first.ratingSort], ['photo_revision', 1, first.photoRevision],
 			['file_name_key', lightscaperNativeQueryFileNameKeyCurrentV1('wrong'), lightscaperNativeQueryFileNameKeyCurrentV1(first.fileNameSort)],
@@ -223,7 +223,7 @@ test('Lightscaper native Query2 root/build/scalar page retain one WAL snapshot a
 		try {
 			database.setAuthorizer((action, table) => {
 				if (!changed && action === constants.SQLITE_READ && table === 'native_photo_query_rows_v2') {
-					changed = true; const before = f.photos[0]!, updated = normalizePhotoDocumentCurrentV1({ ...before, revision: 1 }), row = projectPhotoQueryRowV2(updated);
+					changed = true; const before = f.photos[0], updated = normalizePhotoDocumentCurrentV1({ ...before, revision: 1 }), row = projectPhotoQueryRowV2(updated);
 					writer.exec('BEGIN IMMEDIATE');
 					writer.prepare('UPDATE native_photo_catalogs SET document=?,root_revision=4,index_revision=12 WHERE id=?').run(json({ ...f.root, revision: 4, name: 'New snapshot' }), f.root.id);
 					writer.prepare('UPDATE native_photos SET document=?,summary=?,revision=1 WHERE photo_key=?').run(json(updated), json(photoSummary(updated)), row.key);

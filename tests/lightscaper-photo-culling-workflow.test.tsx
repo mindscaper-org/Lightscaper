@@ -55,7 +55,7 @@ test('a saved active-query receipt uses the projected scalar page and exact glob
 		await act(async () => { await mounted.current.applyQuery(QUERY); receipt = await mounted.current.setRating(ROW.id, 5); });
 		assert.ok(receipt); if (receipt.outcome !== 'saved') assert.fail('The query refresh must retain a saved receipt.');
 		assert.equal(receipt.page, mounted.current.page); assert.deepEqual(receipt.page?.rows.map(row => row.id), [ROW.id, second.id]);
-		assert.deepEqual(Object.keys(receipt.page!).sort(), ['catalogName', 'cursor', 'rows', 'totalCount']);
+		assert.deepEqual(Object.keys(receipt.page).sort(), ['catalogName', 'cursor', 'rows', 'totalCount']);
 		assert.deepEqual(mounted.current.query, QUERY);
 	} finally { await mounted.dispose(); }
 });
@@ -151,33 +151,33 @@ test('a retired generation acknowledges a late durable save without replacing th
 function owner(catalogName = 'Library') {
 	let closes = 0;
 	const port: PhotoLibrarySessionPortV1 = {
-		readStackQueryStep: async (): Promise<never> => { throw new Error('Unexpected collapsed stack query in existing photo fixture.'); },
+		readStackQueryStep: async () => { throw new Error('Unexpected collapsed stack query in existing photo fixture.'); },
 		readQueryStepV2: options => port.readQueryStep(options),
 		readStackQueryStepV2: options => port.readStackQueryStep(options),
 		rebuildQueryStepV2: async options => Object.freeze({ ...await port.rebuildQueryStep(options), writtenBytes: 0 }),
-		readStackMemberships: async (): Promise<never> => { throw new Error('Unexpected stack operation in existing photo fixture.'); },
-		readStackSnapshot: async (): Promise<never> => { throw new Error('Unexpected stack operation in existing photo fixture.'); },
-		readStackMembers: async (): Promise<never> => { throw new Error('Unexpected stack operation in existing photo fixture.'); },
-		readStackSummaryPage: async (): Promise<never> => { throw new Error('Unexpected stack operation in existing photo fixture.'); },
-		applyStack: async (): Promise<never> => { throw new Error('Unexpected stack operation in existing photo fixture.'); },
+		readStackMemberships: async () => { throw new Error('Unexpected stack operation in existing photo fixture.'); },
+		readStackSnapshot: async () => { throw new Error('Unexpected stack operation in existing photo fixture.'); },
+		readStackMembers: async () => { throw new Error('Unexpected stack operation in existing photo fixture.'); },
+		readStackSummaryPage: async () => { throw new Error('Unexpected stack operation in existing photo fixture.'); },
+		applyStack: async () => { throw new Error('Unexpected stack operation in existing photo fixture.'); },
 
-		readBatchRenameSelection: async (): Promise<never> => { throw new Error('Unexpected batch rename selection in culling fixture.'); },
+		readBatchRenameSelection: async () => { throw new Error('Unexpected batch rename selection in culling fixture.'); },
 		planBatchRename: (): never => { throw new Error('Unexpected batch rename plan in culling fixture.'); },
-		renamePhotos: async (): Promise<never> => { throw new Error('Unexpected batch rename in culling fixture.'); },
-		undoBatchRename: async (): Promise<never> => { throw new Error('Unexpected batch rename undo in culling fixture.'); },
-		backupCatalog: async (): Promise<never> => { throw new Error('Unexpected catalog backup in workflow fixture.'); },
-		inspectOriginals: async (): Promise<never> => { throw new Error('Unexpected original inspection in workflow fixture.'); },
-		restoreOriginalBody: async (): Promise<never> => { throw new Error('Unexpected original restoration in workflow fixture.'); },
-		readImportPresets: async (): Promise<never> => { throw new Error('Unexpected import preset read in culling fixture.'); },
-		applyImportPreset: async (): Promise<never> => { throw new Error('Unexpected import preset write in culling fixture.'); },
+		renamePhotos: async () => { throw new Error('Unexpected batch rename in culling fixture.'); },
+		undoBatchRename: async () => { throw new Error('Unexpected batch rename undo in culling fixture.'); },
+		backupCatalog: async () => { throw new Error('Unexpected catalog backup in workflow fixture.'); },
+		inspectOriginals: async () => { throw new Error('Unexpected original inspection in workflow fixture.'); },
+		restoreOriginalBody: async () => { throw new Error('Unexpected original restoration in workflow fixture.'); },
+		readImportPresets: async () => { throw new Error('Unexpected import preset read in culling fixture.'); },
+		applyImportPreset: async () => { throw new Error('Unexpected import preset write in culling fixture.'); },
 		readPage: async () => page(catalogName),
 		readQueryStep: async () => Object.freeze({ ...page(catalogName), scanned: 1 }),
 		rebuildQueryStep: async () => Object.freeze({ processed: 0, readBytes: 0, ready: true }),
 		readDefinitionPage: async () => Object.freeze({ rootRevision: 0, rows: [], parent: null, selected: null, cursor: null }),
-		readDefinition: async (): Promise<never> => { throw new Error('Unexpected organization read in culling workflow fixture.'); },
-		applyDefinition: async (): Promise<never> => { throw new Error('Unexpected organization write in culling workflow fixture.'); },
-		readMemberships: async (): Promise<never> => { throw new Error('Unexpected membership read in culling workflow fixture.'); },
-		applyMemberships: async (): Promise<never> => { throw new Error('Unexpected membership write in culling workflow fixture.'); },
+		readDefinition: async () => { throw new Error('Unexpected organization read in culling workflow fixture.'); },
+		applyDefinition: async () => { throw new Error('Unexpected organization write in culling workflow fixture.'); },
+		readMemberships: async () => { throw new Error('Unexpected membership read in culling workflow fixture.'); },
+		applyMemberships: async () => { throw new Error('Unexpected membership write in culling workflow fixture.'); },
 		readPreview: async () => Object.freeze({ outcome: 'missing' }), importFiles: async () => Object.freeze([]),
 		setRating: async (_id, rating) => Object.freeze({ ...ROW, rating }),
 		applyAttributes: async (_id, changes) => Object.freeze({ ...ROW, ...changes }),

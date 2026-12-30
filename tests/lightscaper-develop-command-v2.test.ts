@@ -30,7 +30,7 @@ test('current transport preserves a complete canonical mask and refuses accessor
 	assert.deepEqual(detachPhotoLibraryDevelopSettingsV2(develop), develop);
 	let calls = 0;
 	assert.throws(() => detachPhotoLibraryDevelopSettingsV2({ ...develop, get effects() { calls++; return []; } }));
-	assert.throws(() => detachPhotoLibraryDevelopSettingsV2({ ...currentRecipe(), effects: [{ ...currentRecipe().effects[0], params: { lut: { ...currentRecipe().effects[0]!.params.lut as object, bytes: [1] } } }] }));
+	assert.throws(() => detachPhotoLibraryDevelopSettingsV2({ ...currentRecipe(), effects: [{ ...currentRecipe().effects[0], params: { lut: { ...currentRecipe().effects[0].params.lut as object, bytes: [1] } } }] }));
 	assert.throws(() => detachPhotoLibraryDevelopCommandV2({ type: 'record-develop', versionId: 'master', develop, label: 'x'.repeat(2_097_152), createdAt: '2026-10-09T00:00:00.000Z' }));
 	assert.equal(calls, 0);
 });

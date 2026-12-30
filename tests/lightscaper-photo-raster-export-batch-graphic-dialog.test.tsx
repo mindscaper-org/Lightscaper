@@ -47,14 +47,14 @@ const [{ default: PhotoRasterBatchExportDialog }, { openPhotoLibraryExportJourna
 })();
 
 const GRAPHIC = new File([Uint8Array.of(1, 2, 3)], 'Mark.png', { type: 'image/png' });
-const REQUEST = Object.freeze({ body: GRAPHIC, anchor: 'bottom-right' as const, widthFraction: 1, marginFraction: 0, opacity: 0.5 });
+const REQUEST = Object.freeze({ body: GRAPHIC, anchor: 'bottom-right', widthFraction: 1, marginFraction: 0, opacity: 0.5 });
 const KEY = 'photo-library:raster-export-journal:v1:catalog';
 function fieldProps(element: Parameters<typeof reactProps>[0]): Readonly<Record<string, unknown>> { return reactProps(element); }
 
 function fixture() {
 	const base = photoArchiveFixture(), develop = defaultImageDevelopStateV2();
 	const photo = normalizePhotoDocumentV2({ ...base.photo, schemaVersion: 2, id: 'photo', catalogId: 'catalog', revision: 3,
-		activeVersionId: 'master', versions: [{ ...base.photo.versions[0]!, id: 'master', develop }] });
+		activeVersionId: 'master', versions: [{ ...base.photo.versions[0], id: 'master', develop }] });
 	const store = { memory: getMemoryDatabase(`batch-graphic-${crypto.randomUUID()}`), database: async () => null };
 	const settings = new KeyValueRepository(store, 'settings'), lifetime = new PhotoLibrarySessionLifetime(), destinations = new PhotoExportDestinations();
 	const resources = createPhotoMediaCubeLutResourcesV1(store, run => run(), () => lifetime.assertAccepting());
@@ -117,7 +117,7 @@ test('prepared batch graphics reach the real linear compositor and persist only 
 		await chooseGraphic(ui);
 		await ui.event('[data-photo-batch-export-start]', 'onClick');
 		await waitFor(async () => { await act(async () => { await settle(); }); return f.blobs.length === 1; }, 'graphic PNG');
-		assert.deepEqual(pixels(new Uint8Array(await f.blobs[0]!.arrayBuffer())), [0, 188, 188, 188, 255]);
+		assert.deepEqual(pixels(new Uint8Array(await f.blobs[0].arrayBuffer())), [0, 188, 188, 188, 255]);
 		const journal = normalizePhotoRasterExportJournalV1(await f.settings.get(KEY));
 		assert.deepEqual(journal.graphicWatermark, (await preparePhotoRasterBatchGraphicV1(REQUEST)).intent);
 		assert.equal(JSON.stringify(journal).includes('Mark.png'), false); assert.equal(decodes, 1); assert.equal(JSON.stringify(f.photo), before);
@@ -152,7 +152,7 @@ test('changing placement reuses the authenticated file while preserving the exac
 			{ anchor: 'top-left', widthFraction: 0.4, marginFraction: 0.1, opacity: 0.75 });
 		assert.deepEqual(decoded, [[1, 2, 3]]);
 		assert.equal(f.blobs.length, 1);
-		assert.deepEqual(pixels(new Uint8Array(await f.blobs[0]!.arrayBuffer())), [0, 225, 225, 225, 255]);
+		assert.deepEqual(pixels(new Uint8Array(await f.blobs[0].arrayBuffer())), [0, 225, 225, 225, 255]);
 	} finally { afterGraphicRead = null; await ui.dispose(); await f.close(); }
 });
 
@@ -243,8 +243,8 @@ test('a cancelled zero-opacity batch resumes through its retained journal withou
 		assert.deepEqual(f.names, []); assert.equal(graphicReads, 0);
 		afterGraphicRead = null;
 		await ui.event('[data-photo-batch-export-start]', 'onClick'); await wait(settled, 'explicit continuation');
-		assert.deepEqual(f.names, [interrupted.members[0]!.fileName]); assert.equal(originalReads, 2);
-		assert.deepEqual(pixels(new Uint8Array(await f.blobs[0]!.arrayBuffer())), [0, 0, 0, 0, 255]);
+		assert.deepEqual(f.names, [interrupted.members[0].fileName]); assert.equal(originalReads, 2);
+		assert.deepEqual(pixels(new Uint8Array(await f.blobs[0].arrayBuffer())), [0, 0, 0, 0, 255]);
 		const finished = normalizePhotoRasterExportJournalV1(await f.settings.get(KEY));
 		assert.deepEqual(finished.graphicWatermark, interrupted.graphicWatermark);
 		assert.equal(finished.members[0]?.state, 'committed');
@@ -316,9 +316,9 @@ test('JSON-only recovery retains image ACK and performs no original or graphic d
 		ui = await mount(retry); assert.equal(ui.dom.find('[data-photo-batch-graphic-reselect]'), null);
 		await ui.event('[data-photo-batch-export-start]', 'onClick');
 		await waitFor(async () => { await act(async () => { await settle(); }); return f.blobs.length === 3; }, 'JSON-only retry');
-		assert.equal(f.blobs[2]!.type, 'application/json'); assert.deepEqual(f.names, ['01-Photo.png', '01-Photo.png.lightscaper.json', '01-Photo.png.lightscaper.json']);
+		assert.equal(f.blobs[2].type, 'application/json'); assert.deepEqual(f.names, ['01-Photo.png', '01-Photo.png.lightscaper.json', '01-Photo.png.lightscaper.json']);
 		const after = normalizePhotoRasterExportJournalV1(await f.settings.get(KEY));
-		assert.deepEqual(after.members[0]!.delivery, before.members[0]!.delivery); assert.deepEqual(after.graphicWatermark, before.graphicWatermark);
+		assert.deepEqual(after.members[0].delivery, before.members[0].delivery); assert.deepEqual(after.graphicWatermark, before.graphicWatermark);
 	} finally { await ui.dispose(); await f.close(); }
 });
 

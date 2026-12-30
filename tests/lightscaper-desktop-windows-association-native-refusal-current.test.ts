@@ -94,10 +94,10 @@ test('actual Windows helper refuses malformed/changed inputs and an existing res
 		context.diagnostic(`Actual ${target} helper ${helper.sha256}: five native refusal cases; this is not default-association dispatch qualification.`);
 	});
 
-function setting(name: typeof variables[number]): string {
+function setting(name: typeof variables[number]) {
 	const value = process.env[name]; assert.ok(value, `Missing ${name}`); return value;
 }
-function digest(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+function digest(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
 async function boundedJson(path: string): Promise<ClosedDomainRecord> {
 	const metadata = await lstat(path); assert.equal(metadata.isFile(), true); assert.equal(metadata.isSymbolicLink(), false);
 	assert.ok(metadata.size > 0 && metadata.size <= 262144); const bytes = await readFile(path);

@@ -52,19 +52,19 @@ test('Current byte PNG export executes manual chromatic correction through its a
 	try {
 		const request = { ...f.request(), loadRenderer: async () => ({ withFullResolution: async <Value>(
 			value: Parameters<typeof actual.withFullResolution>[0], consume: (view: Parameters<Parameters<typeof actual.withFullResolution>[1]>[0]) => Value | Promise<Value>,
-		): Promise<Value> => {
+		) => {
 			renders++; assert.deepEqual(value.develop, develop); assert.deepEqual([...value.frame.pixels], PIXELS);
 			return actual.withFullResolution(value, consume);
 		} }) };
 		const receipt = await Reflect.apply(owner.start, owner, [request]) as Awaited<ReturnType<typeof owner.start>>;
 		assert.equal(receipt.status, 'download-started'); assert.equal(renders, 1); assert.equal(f.outputs.length, 1);
-		const decoded = decodePng(f.outputs[0]!.bytes);
+		const decoded = decodePng(f.outputs[0].bytes);
 		try { assert.deepEqual([decoded.width, decoded.height], [3, 1]); assert.deepEqual([...decoded.pixels], EXPECTED); }
 		finally { decoded.pixels.fill(0); }
 		assert.equal(f.codecs.calls.opens, 1); assert.equal(f.codecs.calls.closes, 1);
 		assert.ok(f.events.indexOf('download') > f.events.indexOf('original-settled'));
 		assert.ok(f.borrowed.every(pixels => pixels.every(value => value === 0))); assert.ok(f.encoded.every(bytes => bytes.every(value => value === 0)));
-		assert.deepEqual(await f.inspect(), before); assert.deepEqual(before[0]!.bytes, f.bytes);
+		assert.deepEqual(await f.inspect(), before); assert.deepEqual(before[0].bytes, f.bytes);
 	} finally { await owner.cancelAndJoin(); await f.close(); }
 });
 
@@ -101,7 +101,7 @@ test('RAW Photo handoff retains native receipt, exact Original and unchanged chr
 		const seed = photoArchiveFixture(1, f.original).photo;
 		const photo = normalizePhotoDocumentCurrentV1({ ...seed, schemaVersion: 3,
 			original: { ...seed.original, name: 'Native precision.dng', mimeType: 'image/x-adobe-dng', width: 32, height: 32 },
-			versions: [{ ...seed.versions[0]!, develop }] });
+			versions: [{ ...seed.versions[0], develop }] });
 		const factsJson = serializePhotoExportSidecarCurrentV1(createPhotoExportSidecarCurrentV1(photo,
 			{ catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision }));
 		const handoff = await decodePhotoImageHandoffSourceCurrentV1({ factsJson, originalBlob: f.originalBlob, signal: new AbortController().signal,
@@ -155,7 +155,7 @@ test('Actual Current CA evaluates its native reduced grid before processing and 
 		for (let x = 0; x < 2048; x++) {
 			assert.equal(proxy[x * 4 + 1], before[x * 8 + 1]); assert.equal(proxy[x * 4 + 3], 1);
 			for (const [channel, amount] of [[0, -100], [2, 100]] as const) {
-				const expected = independentlySample1d(2048, x, amount, index => before[index * 8 + channel]!);
+				const expected = independentlySample1d(2048, x, amount, index => before[index * 8 + channel]);
 				assert.ok(Math.abs(proxy[x * 4 + channel]! - expected) <= 1e-6);
 			}
 		}
@@ -166,7 +166,7 @@ test('Actual Current CA evaluates its native reduced grid before processing and 
 	} finally { proxy.fill(0); full.fill(0); pixels.fill(0); before.fill(0); }
 });
 
-function independentlySample1d(width: number, x: number, amount: number, sample: (index: number) => number): number {
+function independentlySample1d(width: number, x: number, amount: number, sample: (index: number) => number) {
 	const dx = x + .5 - width / 2, sx = x + dx * amount / 10000 * dx * dx / (width * width / 4 + .25);
 	const left = Math.floor(sx); let sum = 0, support = 0;
 	for (const index of [left, left + 1]) if (index >= 0 && index < width) {
@@ -178,7 +178,7 @@ function independentlySample1d(width: number, x: number, amount: number, sample:
 /** Independent basis-function oracle, using only native words and the written
  * R/B coordinate equations. G/A copy the reference grid. Native channel writes
  * round once to Float32; final display alone encodes sRGB and quantizes bytes. */
-function chromaticRawOracle(words: readonly number[], width: number, height: number, red: number, blue: number): Uint8Array<ArrayBuffer> {
+function chromaticRawOracle(words: readonly number[], width: number, height: number, red: number, blue: number) {
 	const source = Float32Array.from(words, word => word / 65535), output = new Uint8Array(width * height * 4);
 	try {
 		for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
@@ -186,22 +186,22 @@ function chromaticRawOracle(words: readonly number[], width: number, height: num
 			const radius = 4 * (dx * dx + dy * dy) / (width * width + height * height);
 			for (let channel = 0; channel < 3; channel++) {
 				const amount = channel === 0 ? red : channel === 2 ? blue : 0;
-				let value = source[offset + channel]!;
+				let value = source[offset + channel];
 				if (amount !== 0) {
 					const sx = x + dx * amount * radius / 10000, sy = y + dy * amount * radius / 10000;
 					const left = Math.floor(sx), top = Math.floor(sy); let color = 0, alpha = 0;
 					for (let yy = 0; yy < height; yy++) for (let xx = 0; xx < width; xx++) {
 						if (xx < left || xx > left + 1 || yy < top || yy > top + 1) continue;
 						const weight = Math.max(0, 1 - Math.abs(sx - xx)) * Math.max(0, 1 - Math.abs(sy - yy));
-						const index = (yy * width + xx) * 4, a = source[index + 3]! * weight;
-						alpha += a; color += source[index + channel]! * a;
+						const index = (yy * width + xx) * 4, a = source[index + 3] * weight;
+						alpha += a; color += source[index + channel] * a;
 					}
 					value = alpha > 0 ? Math.fround(color / alpha) : 0;
 				}
 				const linear = Math.max(0, Math.min(1, value));
 				output[offset + channel] = Math.round(255 * (linear <= .0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - .055));
 			}
-			output[offset + 3] = Math.round(source[offset + 3]! * 255);
+			output[offset + 3] = Math.round(source[offset + 3] * 255);
 		}
 		return output;
 	} catch (error) { output.fill(0); throw error; }

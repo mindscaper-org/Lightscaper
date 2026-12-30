@@ -25,15 +25,15 @@ test('Current Photo3 aggregate preserves process4, workspace4 and exact Original
 	assert.equal(admitted.schemaVersion, 3); assert.deepEqual(admitted.original, before);
 	const wire = serializePhotoDocumentCurrentV1(admitted), reopened = parsePhotoDocumentCurrentV1(wire);
 	assert.equal(serializePhotoDocumentCurrentV1(reopened), wire); assert.deepEqual(reopened, admitted);
-	assert.equal(reopened.versions[0]!.develop.processVersion, 4); assert.equal(reopened.versions[0]!.workspace!.schemaVersion, 4);
-	assert.deepEqual(reopened.versions[0]!.workspace!.snapshots[0]!.develop, admitted.versions[0]!.develop);
+	assert.equal(reopened.versions[0].develop.processVersion, 4); assert.equal(reopened.versions[0].workspace!.schemaVersion, 4);
+	assert.deepEqual(reopened.versions[0].workspace!.snapshots[0].develop, admitted.versions[0].develop);
 	assert.deepEqual(reopened.original, before); assert.ok(Object.isFrozen(reopened));
 });
 
 test('permanent Photo1/2/3 readers reject the successor while Current rejects mismatched selected history and hostile source recipes', () => {
 	const value = photo();
 	for (const reader of [normalizePhotoDocumentV1, normalizePhotoDocumentV2, normalizePhotoDocumentV3]) assert.throws(() => reader(value));
-	const changed = setImageDevelopRawDevelopmentCurrentV1(value.versions[0]!.develop, { schemaVersion: 1, mode: 'headroom' });
+	const changed = setImageDevelopRawDevelopmentCurrentV1(value.versions[0].develop, { schemaVersion: 1, mode: 'headroom' });
 	assert.throws(() => normalizePhotoDocumentCurrentV1({ ...value, versions: value.versions.map(version => ({ ...version, develop: changed })) }));
 	assert.throws(() => normalizePhotoDocumentCurrentV1({ ...value, versions: value.versions.map(version => ({ ...version,
 		develop: { ...version.develop, rawDevelopment: { schemaVersion: 1, mode: 'future' } } })) }));
@@ -44,9 +44,9 @@ test('Current reads retain old Photo serialization and keep an explicitly promot
 		const fixed = value.schemaVersion === 1 ? normalizePhotoDocumentV1(value) : value.schemaVersion === 2 ? normalizePhotoDocumentV2(value) : normalizePhotoDocumentV3(value);
 		assert.equal(serializePhotoDocumentCurrentV1(value), canonicalPhotoDocumentJsonV1(fixed));
 	}
-	const value = photo(), version = value.versions[0]!, develop = defaultImageDevelopStateV1();
+	const value = photo(), version = value.versions[0], develop = defaultImageDevelopStateV1();
 	const workspace = commitPhotoDevelopWorkspaceCurrentV1(version.workspace, develop, { ...STEP, label: 'Canonical history' });
 	const admitted = normalizePhotoDocumentCurrentV1({ ...value, versions: [{ ...version, develop, workspace }] });
-	assert.equal(admitted.versions[0]!.develop.processVersion, 1); assert.equal(admitted.versions[0]!.workspace!.schemaVersion, 4);
-	assert.deepEqual(admitted.versions[0]!.workspace!.snapshots[0]!.develop, version.develop);
+	assert.equal(admitted.versions[0].develop.processVersion, 1); assert.equal(admitted.versions[0].workspace!.schemaVersion, 4);
+	assert.deepEqual(admitted.versions[0].workspace!.snapshots[0].develop, version.develop);
 });

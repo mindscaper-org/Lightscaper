@@ -16,12 +16,12 @@ test('Lightscaper genuine cleanup quarantine fences every scope frontdoor and ho
 		{ execPath: process.execPath, execArgv: ['--import', import.meta.resolve('tsx')], stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
 	child.stdout?.resume(); let stderr = '', ready!: (value: unknown) => void, terminal: Partial<NativeLibraryQuarantineTerminalCurrentV1> | undefined;
 	child.stderr?.on('data', (bytes: Buffer) => { if (stderr.length < 16_384) stderr += bytes.toString().slice(0, 16_384 - stderr.length); });
-	const readiness = new Promise<unknown>(accept => { ready = accept; });
+	const readiness = new Promise(accept => { ready = accept; });
 	child.on('message', (value: unknown) => {
 		if (value !== null && typeof value === 'object' && 'phase' in value) { if (value.phase === 'quarantined') ready(value); else if (value.phase === 'terminal') terminal = value as Partial<NativeLibraryQuarantineTerminalCurrentV1>; }
 	});
 	let childError: unknown, expired = false;
-	const recordChildError = (error: unknown): void => { if (childError === undefined) childError = error; };
+	const recordChildError = (error: unknown) => { if (childError === undefined) childError = error; };
 	// The Node test timeout does not retire a child. Own its kill deadline and
 	// resolve only from actual close, including the native launch-error path.
 	const deadline = setTimeout(() => {

@@ -83,7 +83,7 @@ test('full-resolution source and settings detach before awaited stages and consu
 	const work = withPhotoDevelopFullResolutionFrameV1({ frame, develop }, view => {
 		backing = view.frame.pixels.buffer; assert.deepEqual([...view.frame.pixels.slice(0,8)], [255,255,255,255,254,254,254,255]); throw failure;
 	});
-	frame.pixels.fill(0); assert.ok(Reflect.set(develop.effects[0]!.params, 'master', [{ x: 0, y: 0 }, { x: 1, y: 1 }]));
+	frame.pixels.fill(0); assert.ok(Reflect.set(develop.effects[0].params, 'master', [{ x: 0, y: 0 }, { x: 1, y: 1 }]));
 	const result = await work.then(() => ({ failed: false, reason: undefined as unknown }), error => ({ failed: true, reason: error as unknown }));
 	assert.equal(result.failed, true); assert.equal(result.reason === failure, true); assert.equal(inspected, 0);
 	assert.ok(backing); assert.ok(new Uint8Array(backing).every(byte => byte === 0));

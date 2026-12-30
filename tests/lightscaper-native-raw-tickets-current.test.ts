@@ -41,7 +41,7 @@ void test('Renderer RAW delivery rejects corruption before any consumer and stil
 	await fixture(context, async f => {
 		const tickets = Tickets.create({ native: f.native, scope: { signal: f.signal, assertCurrent() { f.signal.throwIfAborted(); } }, unretired() { assert.fail('Unexpected RAW ticket quarantine'); } });
 		const transport = tickets.transport; let calls = 0, retired = 0;
-		const client = new Client({ open: value => transport.open(value), read: async (ticket, offset, length) => { const value = await transport.read(ticket, offset, length); value[0] = value[0]! ^ 1; return value; }, close: async ticket => { const receipt = await transport.close(ticket); retired++; return receipt; } }, { signal: f.signal });
+		const client = new Client({ open: value => transport.open(value), read: async (ticket, offset, length) => { const value = await transport.read(ticket, offset, length); value[0] = value[0] ^ 1; return value; }, close: async ticket => { const receipt = await transport.close(ticket); retired++; return receipt; } }, { signal: f.signal });
 		try { await assert.rejects(client.raw.withFrame(f.request(), () => { calls++; }), /SHA|digest|content/iu); assert.equal(calls, 0); assert.equal(retired, 1); assert.equal(f.activeChildren(), 0); }
 		finally { await client.close(); await tickets.close(); }
 	});

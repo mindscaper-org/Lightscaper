@@ -291,7 +291,7 @@ test('v2 migration failure preserves v1 rows and schema for a clean retry', asyn
 				const transaction = target.transaction;
 				assert.ok(transaction);
 				const objectStore = transaction.objectStore.bind(transaction);
-				transaction.objectStore = (storeName: string) => {
+				transaction.objectStore = (storeName) => {
 					const store = objectStore(storeName);
 					if (storeName === 'mediaAssets') store.createIndex = () => { throw planned; };
 					return store;

@@ -28,7 +28,7 @@ async function nativeHandoff(placement: 'active' | 'legacy' | 'brush2' = 'active
 		const manifest = JSON.parse(new TextDecoder().decode(entries.get('manifest.json'))) as { assets: readonly { kind: string; entry: string }[] };
 		const asset = manifest.assets.find(asset => asset.kind === 'framescaper-image-asset'), pack = asset ? entries.get(asset.entry) : undefined;
 		assert.ok(pack, 'A genuine exported immutable image pack is required.');
-		return { project, source, clip, pack, original: new Uint8Array(await f.records[0]!.original.arrayBuffer()), bodies: new Map(f.bodies) };
+		return { project, source, clip, pack, original: new Uint8Array(await f.records[0].original.arrayBuffer()), bodies: new Map(f.bodies) };
 	} finally { await f.close(); }
 }
 type Handoff = Awaited<ReturnType<typeof nativeHandoff>>;
@@ -98,7 +98,7 @@ test('Source2 mask naming preserves graph identity and makes an explicit Current
 
 test('Source3 mask rename retains complete disabled LUT, unused brush, repairs and pack bindings with byte-equal pixels', async () => {
 	const f = await nativeHandoff('active', true), source = promoted(f), before = await rendered(source, f.pack, f.bodies);
-	const graph = source.develop.masks[0]!;
+	const graph = source.develop.masks[0];
 	const develop = manageImageDevelopMasksCurrentV1(source.develop, { type: 'rename', maskId: graph.id, name: 'Frame paint' });
 	const command = prepare(f.project, f.clip.id, develop); assert.ok(command.source && command.source.schemaVersion === 3);
 	assert.deepEqual(immutable(command.source), immutable(source)); assert.deepEqual(command.source.develop.effects, source.develop.effects);
@@ -148,7 +148,7 @@ test('selected locked timeline image refuses an otherwise valid source edit', as
 });
 
 test('complete retained resource namespace and natural geometry bounds refuse before any source command escapes', async () => {
-	const f = await nativeHandoff('active', true), source = promoted(f), graph = source.develop.masks[0]!;
+	const f = await nativeHandoff('active', true), source = promoted(f), graph = source.develop.masks[0];
 	assert.throws(() => prepare(f.project, f.clip.id, { ...source.develop,
 		masks: [{ ...graph, inputs: [...graph.inputs, { name: 'unused-foreign', kind: 'alpha', sourceRef: 'foreign' }] }] }));
 	assert.throws(() => prepare(f.project, f.clip.id, { ...source.develop, geometry: { ...source.develop.geometry,

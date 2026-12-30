@@ -73,7 +73,7 @@ test('real direct-save commit keeps its saved ACK through late cancellation and 
 			async close() { entered.resolve(); await release.promise; }, abort() { aborted++; } }) } });
 	const work = controller.start(input); await entered.promise; const closing = controller.cancelAndJoin(Symbol('late close')); assert.equal(await remainsPending(closing), true);
 	release.resolve(); assert.deepEqual(await work, { status: 'saved', fileName: 'Original.fscape', byteLength: 3, projectId: 'project' }); await closing;
-	assert.equal(aborted, 0); assert.deepEqual([...writes[0]!], [1, 2, 3]);
+	assert.equal(aborted, 0); assert.deepEqual([...writes[0]], [1, 2, 3]);
 });
 test('partial acquired destination cleanup preserves distinct opaque primary and cleanup values', async () => {
 	const input = request(), primary = Symbol('archive refused'), cleanup = undefined; let aborts = 0; const reasons: unknown[] = [];
@@ -206,7 +206,7 @@ test('Light collection native saved ACK survives late cancellation and joins dir
 	const work = controller.startCollection(input); await entered.promise; const closing = controller.cancelAndJoin(Symbol('late cancellation'));
 	assert.equal(await remainsPending(closing), true); release.resolve();
 	assert.deepEqual(await work, { status: 'saved', fileName: 'Selected.fscape', byteLength: 3, projectId: 'project', sequenceId: 'sequence', photoCount: 2 });
-	await closing; assert.equal(aborts, 0); assert.deepEqual([...writes[0]!], [1, 2, 3]);
+	await closing; assert.equal(aborts, 0); assert.deepEqual([...writes[0]], [1, 2, 3]);
 });
 test('Light collection archive identities and count are admitted before destination writes', async () => {
 	let writes = 0, getters = 0;

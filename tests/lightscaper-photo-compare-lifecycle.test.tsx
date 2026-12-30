@@ -31,7 +31,7 @@ test('actual App joins its old preview and Session close before a replacement fa
 	};
 	newPort.readPreview = async (id, tier) => {
 		reads.push(['new', id, tier]); activeReads++; maximumReads = Math.max(maximumReads, activeReads);
-		try { return await Promise.resolve({ outcome: 'missing' as const }); } finally { activeReads--; }
+		try { return await Promise.resolve({ outcome: 'missing' }); } finally { activeReads--; }
 	};
 	oldPort.close = async () => { closeEntered.resolve(); await firstRead.promise; await oldClose.promise; };
 	for (const [label, port] of [['old', oldPort], ['new', newPort]] as const) port.setRating = async (id, rating) => {

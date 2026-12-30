@@ -12,12 +12,12 @@ test('Current reverse archive joins an escaped brush borrower through opaque can
 	const held: { bytes?: Uint8Array<ArrayBuffer>; expected?: Uint8Array<ArrayBuffer>; view?: Readonly<RepairImageReadView> } = {};
 	t.after(async () => { release.resolve(); await joins.work; await joins.child; await f.close(); });
 
-	const before = await f.inspect(), originalBefore = new Uint8Array(await f.records[0]!.original.arrayBuffer());
+	const before = await f.inspect(), originalBefore = new Uint8Array(await f.records[0].original.arrayBuffer());
 	const archive = await f.archive(), archiveBefore = new Uint8Array(await archive.blob.arrayBuffer());
 	const entries = await readRepairFrameEntries(archive.blob);
 	const project = JSON.parse(new TextDecoder().decode(entries.get('project.json'))) as { sources: { id: string }[] };
 	assert.equal(project.sources.length, 1); let consumerReturned = false;
-	joins.work = observed(f.read(archive.blob, project.sources[0]!.id, view => {
+	joins.work = observed(f.read(archive.blob, project.sources[0].id, view => {
 		held.view = view;
 		const reference = view.maskRasterReferences[0]; assert.ok(reference);
 		held.expected = f.bodies.get(reference.storageKey); assert.ok(held.expected);
@@ -41,9 +41,9 @@ test('Current reverse archive joins an escaped brush borrower through opaque can
 	assert.equal(child.ok, false); if (!child.ok) assert.equal(Object.is(child.error, opaque.proxy), true);
 	assert.ok(held.bytes?.every(value => value === 0));
 	assert.ok(held.view);
-	await assert.rejects(held.view.withMaskRasterBytes(held.view.maskRasterReferences[0]!, () => assert.fail('A retired archive reader cannot lend another body.')), /closed|retired/iu);
+	await assert.rejects(held.view.withMaskRasterBytes(held.view.maskRasterReferences[0], () => assert.fail('A retired archive reader cannot lend another body.')), /closed|retired/iu);
 	assert.deepEqual(new Uint8Array(await held.view.originalBlob.arrayBuffer()), originalBefore);
 	assert.deepEqual(new Uint8Array(await archive.blob.arrayBuffer()), archiveBefore);
-	assert.deepEqual(new Uint8Array(await f.records[0]!.original.arrayBuffer()), originalBefore);
+	assert.deepEqual(new Uint8Array(await f.records[0].original.arrayBuffer()), originalBefore);
 	assert.deepEqual(await f.inspect(), before);
 });

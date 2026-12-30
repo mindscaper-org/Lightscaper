@@ -10,13 +10,13 @@ import { selfTestPhotoNativeCurrentV1 as selfTest, photoNativeSelfTestRetirement
 import { photoNativePathsCurrentV1 as paths, type PhotoNativeFileCurrentV1 } from '../src/lightscaper/desktop-photo-native-artifacts-current-v1.ts';
 
 const OPTIONS = { skip: process.platform !== 'linux', timeout: 15_000 } as const;
-const hash = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const PASS = 'PHOTO_ISOLATION_CANARY_V1 PASS\n';
 // Actual pinned Node children exercise the public producer self-test and real
 // pipes/owner joins. They do not qualify native Windows or OS isolation.
 async function fixture(context: TestContext, body: string, work: (f: {
  marker: string; release: string; stopped: string; start(signal?: AbortSignal): Promise<unknown>;
-}) => Promise<void>): Promise<void> {
+}) => Promise<void>) {
  const base = await realpath(await mkdtemp(join(tmpdir(), 'photo-canary-diagnostic-'))), root = join(base, 'stage'), canaryRoot = join(base, 'canary');
  const marker = join(base, 'entered.json'), release = join(base, 'release.json'), stopped = join(base, 'stopped.json');
  const controller = new AbortController(); let operation: Promise<unknown> | undefined;
@@ -66,7 +66,7 @@ process.stdin.on('data', part=>{ pending=Buffer.concat([pending,part]); while(pe
   if (operation) await Promise.allSettled([operation]); await rm(base, { recursive: true });
  }
 }
-async function entered(path: string, operation: Promise<unknown>): Promise<{ pid: number }> {
+async function entered(path: string, operation: Promise<unknown>) {
  const cancelled = new AbortController();
  const polling = (async () => { for (let n = 0; n < 1000; n++) {
   try { return JSON.parse(await readFile(path, 'utf8')) as { pid: number }; } catch (error) { if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error; }
@@ -124,7 +124,7 @@ void test('opaque cancellation identity is retained after actual canary owner jo
 
 void test('actual independent group-retirement failure remains aggregated and unproved', OPTIONS, async context => fixture(context, `fs.writeFileSync(marker,JSON.stringify({pid:process.pid}));const timer=setInterval(()=>{if(fs.existsSync(release)){clearInterval(timer);process.exitCode=2;}},5);`, async f => {
  const operation = f.start(), actual = await entered(f.marker, operation), kill = process.kill.bind(process), failure = new Error('Actual retirement report fault after real group stop.');
- context.mock.method(process, 'kill', (pid: number, signal?: string | number): true => {
+ context.mock.method(process, 'kill', (pid: number, signal?: string | number) => {
   if (pid !== -actual.pid) return kill(pid, signal);
   try { kill(pid, signal); } catch (error) { if (!(error instanceof Error && 'code' in error && error.code === 'ESRCH')) throw error; }
   throw failure;

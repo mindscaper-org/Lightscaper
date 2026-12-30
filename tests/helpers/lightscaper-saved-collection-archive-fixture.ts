@@ -30,7 +30,7 @@ export function savedArchiveStateV3(collectionCount: number, revision = 31): Pho
 }
 /** Deliberately raw framing allows authenticated semantic corruption without changing production codecs. */
 export function savedArchiveFrameV3(records: readonly unknown[]): Uint8Array<ArrayBuffer> {
-	const encoder = new TextEncoder(), parts: Uint8Array<ArrayBuffer>[] = [encoder.encode('LSSMART1')];
+	const encoder = new TextEncoder(), parts = [encoder.encode('LSSMART1')];
 	for (const record of records) {
 		const bytes = encoder.encode(JSON.stringify(record)), header = new Uint8Array(4);
 		new DataView(header.buffer).setUint32(0, bytes.byteLength, true); parts.push(header, bytes);

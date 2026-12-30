@@ -60,18 +60,18 @@ export async function qualifyPhotoPreviewSessionCloseNativeV1(cut: PhotoPreviewS
 	let primaryFailed = false, primary: unknown;
 	const held = cut === 'after-write' || cut === 'after-close' || cut === 'cleanup-ack';
 	const committed = cut === 'completed-ack' || cut === 'cleanup-ack';
-	function fire(at: PhotoPreviewSessionCloseCutV1): void {
+	function fire(at: PhotoPreviewSessionCloseCutV1) {
 		if (phase !== 'armed' || fired || at !== cut) return;
 		check(session !== null, 'The selected Session must own the cut.'); fired = true;
 		closePromise = session.close(); samePromise = session.close() === closePromise;
 		closeTask = settle(closePromise).then(result => { closeSettled = true; return result; }); entered.resolve();
 	}
-	function closingWitness(): Promise<Outcome<void>> { check(closeTask !== null, 'The selected Close witness is required.'); return closeTask; }
-	async function observeCompanion(): Promise<void> {
+	function closingWitness() { check(closeTask !== null, 'The selected Close witness is required.'); return closeTask; }
+	async function observeCompanion() {
 		const callback = (globalThis as typeof globalThis & { __assertNativeOpfsWorkerExecution?: () => Promise<void> }).__assertNativeOpfsWorkerExecution;
 		check(typeof callback === 'function', 'The ordinary native worker companion is required.'); await callback();
 	}
-	async function companion(): Promise<void> { await observeCompanion(); workerProof = true; }
+	async function companion() { await observeCompanion(); workerProof = true; }
 	const factory = observeFactory(nativeFactory);
 	observeMethods();
 	try {
@@ -167,7 +167,7 @@ export async function qualifyPhotoPreviewSessionCloseNativeV1(cut: PhotoPreviewS
 	if (primaryFailed) throw primary;
 	check(qualified !== null, 'Native qualification did not produce joined scalar evidence.'); return qualified;
 
-	function observeMethods(): void {
+	function observeMethods() {
 		const plan = OpfsRepository.prototype.planBinaryWriter;
 		replace(OpfsRepository.prototype, 'planBinaryWriter', async function(this: OpfsRepository, ...args: Parameters<typeof plan>) {
 			const actual = await Reflect.apply(plan, this, args);
@@ -219,7 +219,7 @@ export async function qualifyPhotoPreviewSessionCloseNativeV1(cut: PhotoPreviewS
 			return loaded;
 		});
 	}
-	function replace(owner: object, key: string, value: unknown): void {
+	function replace(owner: object, key: string, value: unknown) {
 		const saved = Object.getOwnPropertyDescriptor(owner, key); check(saved !== undefined, 'Native observation descriptor is required.');
 		Object.defineProperty(owner, key, { ...saved, value }); restores.push(() => Object.defineProperty(owner, key, saved));
 	}
@@ -235,7 +235,7 @@ export async function qualifyPhotoPreviewSessionCloseNativeV1(cut: PhotoPreviewS
 			});
 		} : key === 'deleteDatabase' ? remove : key === 'cmp' ? cmp : undefined);
 	}
-	function observeDatabase(database: IDBDatabase): IDBDatabase {
+	function observeDatabase(database: IDBDatabase) {
 		const transaction = database.transaction.bind(database), close = database.close.bind(database);
 		return forward(database, key => key === 'close' ? () => { if (fired && held && !released) resourceClosesWhileHeld++; close(); }
 			: key !== 'transaction' ? undefined : (...args: Parameters<IDBDatabase['transaction']>) => {
@@ -305,14 +305,14 @@ export async function qualifyPhotoPreviewSessionCloseNativeV1(cut: PhotoPreviewS
 		check(pair === null || bodySha256 === pair.outputSha256, 'Native cache body no longer authenticates.');
 		return Object.freeze({ payload: pair ? 1 : 0, inventory: pair ? 1 : 0, pair, pathPresent, bodySha256 });
 	}
-	async function withDatabase<Value>(run: (database: IDBDatabase) => Promise<Value>): Promise<Value> {
+	async function withDatabase<Value>(run: (database: IDBDatabase) => Promise<Value>) {
 		const database = await openDatabase(nativeFactory, NAMES.databaseName); try { return await run(database); } finally { database.close(); }
 	}
-	async function pathExists(path: string): Promise<boolean> {
+	async function pathExists(path: string) {
 		try { const directory = await root.getDirectoryHandle(NAMES.opfsDirectoryName); await directory.getFileHandle(path); return true; }
 		catch (error) { if (notFound(error)) return false; throw error; }
 	}
-	async function fileDigest(path: string): Promise<string> {
+	async function fileDigest(path: string) {
 		const directory = await root.getDirectoryHandle(NAMES.opfsDirectoryName), file = await (await directory.getFileHandle(path)).getFile();
 		check(file.size <= 1024, 'Literal native file exceeds its fixture bound.'); const contents = new Uint8Array(await file.arrayBuffer());
 		try { return await digest(contents); } finally { contents.fill(0); }
@@ -323,7 +323,7 @@ export async function qualifyPhotoPreviewSessionCloseNativeV1(cut: PhotoPreviewS
 	}
 }
 
-function forward<Value extends object>(value: Value, replacement: (key: PropertyKey) => unknown): Value {
+function forward<Value extends object>(value: Value, replacement: (key: PropertyKey) => unknown) {
 	return new Proxy(value, { get(target, key) { const replaced = replacement(key); if (replaced !== undefined) return replaced;
 		const original: unknown = Reflect.get(target, key, target); return typeof original === 'function' ? original.bind(target) as unknown : original; },
 		set(target, key, next: unknown) { return Reflect.set(target, key, next, target); } });
@@ -333,17 +333,17 @@ function settle<Value>(operation: Promise<Value>): Promise<Outcome<Value>> {
 	return operation.then(value => ({ ok: true, value }), (error: unknown) => ({ ok: false, error }));
 }
 function check(condition: unknown, message: string): asserts condition { if (!condition) throw new Error(message); }
-function store(stores: Readonly<Record<string, IDBObjectStore>>, name: string): IDBObjectStore { const value = stores[name]; check(value, 'Native store missing.'); return value; }
-function equal(first: Uint8Array, second: Uint8Array): boolean { return first.length === second.length && first.every((value, index) => value === second[index]); }
-function literalPixels(bytes: Uint8Array): boolean { return bytes.length === 16 && bytes.every((value, index) => value === [255, 32, 0, 255][index % 4]); }
+function store(stores: Readonly<Record<string, IDBObjectStore>>, name: string) { const value = stores[name]; check(value, 'Native store missing.'); return value; }
+function equal(first: Uint8Array, second: Uint8Array) { return first.length === second.length && first.every((value, index) => value === second[index]); }
+function literalPixels(bytes: Uint8Array) { return bytes.length === 16 && bytes.every((value, index) => value === [255, 32, 0, 255][index % 4]); }
 async function digest(bytes: Uint8Array): Promise<string> { const owned = new Uint8Array(bytes); try {
 	return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', owned.buffer)), byte => byte.toString(16).padStart(2, '0')).join('');
 } finally { owned.fill(0); } }
-function notFound(error: unknown): boolean { return error instanceof DOMException && error.name === 'NotFoundError'; }
+function notFound(error: unknown) { return error instanceof DOMException && error.name === 'NotFoundError'; }
 function containsOpaque(error: unknown, expected: unknown): boolean {
 	return error === expected || error instanceof AggregateError && error.errors.some((item: unknown) => containsOpaque(item, expected));
 }
-async function directoryNames(directory: FileSystemDirectoryHandle): Promise<string[]> {
+async function directoryNames(directory: FileSystemDirectoryHandle) {
 	const iterable = directory as FileSystemDirectoryHandle & { keys(): AsyncIterableIterator<string> };
 	const names: string[] = []; for await (const name of iterable.keys()) { names.push(name); if (names.length === 2) break; } return names;
 }

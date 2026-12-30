@@ -15,7 +15,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 // These bytes exercise custody, not a codec. Persistence must never infer a
 // decoded image or HDR provenance merely from descriptor metadata.
 const PAYLOAD = Buffer.from('Exact managed Original byte fixture Ω: native filesystem custody.');
-function original(bytes: Uint8Array = PAYLOAD, changed: Record<string, unknown> = {}): Readonly<PhotoOriginalV1> {
+function original(bytes: Uint8Array = PAYLOAD, changed: Record<string, unknown> = {}) {
 	return readLightscaperNativeOriginalCurrentV1({ schemaVersion: 1, kind: 'still', id: 'source-1', name: 'Original Ω.png',
 		mimeType: 'image/png', storageKey: 'original-1', contentSha256: createHash('sha256').update(bytes).digest('hex'),
 		width: 1, height: 1, hasAlpha: false, byteLength: bytes.byteLength, retention: 'managed', ...changed });
@@ -23,7 +23,7 @@ function original(bytes: Uint8Array = PAYLOAD, changed: Record<string, unknown> 
 async function* chunks(bytes: Uint8Array, size = 7): AsyncGenerator<Uint8Array> {
 	for (let offset = 0; offset < bytes.byteLength; offset += size) yield bytes.subarray(offset, Math.min(bytes.byteLength, offset + size));
 }
-async function owned(run: (store: LightscaperNativeOriginalStoreCurrentV1, appDataPath: string) => Promise<void>): Promise<void> {
+async function owned(run: (store: LightscaperNativeOriginalStoreCurrentV1, appDataPath: string) => Promise<void>) {
 	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper native originals ü '));
 	let store: LightscaperNativeOriginalStoreCurrentV1 | undefined;
 	try { store = await LightscaperNativeOriginalStoreCurrentV1.open({ appDataPath }); await run(store, appDataPath); }
@@ -50,7 +50,7 @@ test('Lightscaper native Original deduplication preserves caller metadata aliase
 		await store.store(first, chunks(PAYLOAD));
 		assert.deepEqual(await store.store(alias, chunks(PAYLOAD)), alias);
 		await store.verify(alias); assert.deepEqual(await store.read(alias, 0, PAYLOAD.length), new Uint8Array(PAYLOAD));
-		const different = Buffer.from(PAYLOAD); different[0] = different[0]! ^ 1;
+		const different = Buffer.from(PAYLOAD); different[0] = different[0] ^ 1;
 		await assert.rejects(store.store(original(different), chunks(different)));
 		await assert.rejects(store.store(original(PAYLOAD.subarray(1)), chunks(PAYLOAD.subarray(1))));
 		await store.verify(first);
@@ -59,14 +59,14 @@ test('Lightscaper native Original deduplication preserves caller metadata aliase
 
 test('Lightscaper native Original same-key concurrent conflicting streams cannot overwrite their winner', async () => {
 	await owned(async store => {
-		const other = Buffer.from(PAYLOAD); other[0] = other[0]! ^ 1;
+		const other = Buffer.from(PAYLOAD); other[0] = other[0] ^ 1;
 		const inputs = [original(), original(other)], bytes = [PAYLOAD, other];
-		const results = await Promise.allSettled(inputs.map((descriptor, index) => store.store(descriptor, chunks(bytes[index]!))));
+		const results = await Promise.allSettled(inputs.map((descriptor, index) => store.store(descriptor, chunks(bytes[index]))));
 		assert.equal(results.filter(value => value.status === 'fulfilled').length, 1);
 		assert.equal(results.filter(value => value.status === 'rejected').length, 1);
 		const index = results.findIndex(value => value.status === 'fulfilled');
-		await store.verify(inputs[index]!);
-		assert.deepEqual(await store.read(inputs[index]!, 0, PAYLOAD.length), new Uint8Array(bytes[index]!));
+		await store.verify(inputs[index]);
+		assert.deepEqual(await store.read(inputs[index], 0, PAYLOAD.length), new Uint8Array(bytes[index]));
 	});
 });
 
@@ -158,8 +158,8 @@ test('Lightscaper native Original abort and close join a held next result and fe
 		const entered = deferred<void>(), release = deferred<IteratorResult<Uint8Array>>();
 		const controller = new AbortController(); let calls = 0, returned = false;
 		const source: AsyncIterable<Uint8Array> = { [Symbol.asyncIterator]() { return {
-			next() { if (calls++ === 0) { entered.resolve(); return release.promise; } return Promise.resolve({ done: true as const, value: undefined }); },
-			return() { returned = true; return Promise.resolve({ done: true as const, value: undefined }); },
+			next() { if (calls++ === 0) { entered.resolve(); return release.promise; } return Promise.resolve({ done: true, value: undefined }); },
+			return() { returned = true; return Promise.resolve({ done: true, value: undefined }); },
 		}; } };
 		const work = store.store(original(), source, { signal: controller.signal }), refused = assert.rejects(work);
 		let closing: Promise<void> | undefined;
@@ -190,7 +190,7 @@ test('Lightscaper native Original range reader enforces scalar bounds and the on
 		await store.store(descriptor, chunks(bytes, LIGHTSCAPER_NATIVE_ORIGINAL_CHUNK_BYTES_CURRENT_V1));
 		assert.equal((await store.read(descriptor, 1, LIGHTSCAPER_NATIVE_ORIGINAL_CHUNK_BYTES_CURRENT_V1)).length, LIGHTSCAPER_NATIVE_ORIGINAL_CHUNK_BYTES_CURRENT_V1);
 		for (const [offset, length] of [[-1, 1], [0.5, 1], [0, 0], [0, 1.5], [0, bytes.length], [bytes.length, 1], [Number.MAX_SAFE_INTEGER, 1]]) {
-			await assert.rejects(store.read(descriptor, offset!, length!));
+			await assert.rejects(store.read(descriptor, offset, length));
 		}
 	});
 });

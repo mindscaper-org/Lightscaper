@@ -61,7 +61,7 @@ test('a Current preset excluding repairs retains honest Photo1 and Photo2 recipe
 	try {
 		const preset = currentPreset(f.packet(f.source().develop, { effectTypes: [], geometry: false, localAdjustments: false, repairs: false }));
 		await save(f, preset); const apply = await capture(f), legacy = unpublished(f);
-		const first = await apply(legacy); assert.equal(first.schemaVersion, 1); assert.equal(first.versions[0]!.develop.processVersion, 1);
+		const first = await apply(legacy); assert.equal(first.schemaVersion, 1); assert.equal(first.versions[0].develop.processVersion, 1);
 		assert.deepEqual(first.original, legacy.original);
 		const second = normalizePhotoDocumentCurrentV1({ ...legacy, schemaVersion: 2,
 			versions: legacy.versions.map(version => ({ ...version, develop: defaultImageDevelopStateV2() })) });
@@ -112,7 +112,7 @@ test('Current import pins native settings and factory receivers plus scalar choi
 		const body = await f.installBrush(), preset = currentPreset(await f.selectedPacket(brushSettingsRecipe(body.reference))); await save(f, preset);
 		let first = true, reads = 0, bodies = 0;
 		const settings = { readEntry: async function (key: string) {
-			assert.equal(this, settings); reads++; const row = await f.settings.readEntry!(key);
+			assert.equal(this, settings); reads++; const row = await f.settings.readEntry(key);
 			if (first) { first = false; entered.resolve(); await release.promise; } return row;
 		} };
 		const resources = { cubeLutResources() { assert.equal(this, resources); return f.resources.cubeLutResources(); },
@@ -140,7 +140,7 @@ test('Current import joins held native brush authentication and preserves an opa
 		const observed = joining.work.then(() => ({ fulfilled: true, error: undefined }), (error: unknown) => ({ fulfilled: false, error }));
 		assert.equal(await Promise.race([entered.promise.then(() => true), joining.work.then(() => false, () => false)]), true);
 		stop.abort(opaque.proxy); assert.equal(await remainsPending(joining.work), true);
-		assert.ok(f.borrowed[0]!.some(byte => byte !== 0)); release.resolve();
+		assert.ok(f.borrowed[0].some(byte => byte !== 0)); release.resolve();
 		const outcome = await observed; assert.equal(outcome.fulfilled, false); assert.ok(Object.is(outcome.error, opaque.proxy));
 		assert.ok(f.borrowed.every(bytes => bytes.every(byte => byte === 0)));
 	} finally { release.resolve(); await joining.work?.catch(() => undefined); await f.close(); }

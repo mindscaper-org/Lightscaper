@@ -34,7 +34,7 @@ function recipe(mode: 'canonical' | 'headroom' | 'recovery' = 'recovery') {
 		repairs: { schemaVersion: 1, spots: [{ id: 'retained-clone', mode: 'clone', enabled: false, target: { x: .5, y: .5 },
 			source: { x: .25, y: .5 }, radius: .1, feather: .5, opacity: 1 }] } });
 }
-function digest(value: unknown): string { return createHash('sha256').update(JSON.stringify(value)).digest('hex'); }
+function digest(value: unknown) { return createHash('sha256').update(JSON.stringify(value)).digest('hex'); }
 function sourceWithRecipe<Source extends { readonly provenance: Readonly<{ developSha256: string }> }>(source: Source, develop = recipe()) {
 	return { ...source, develop, provenance: { ...source.provenance, developSha256: digest(develop) } };
 }
@@ -135,7 +135,7 @@ test('Current Sidecar2 preserves selected recipe4 and exact Original facts throu
 });
 
 test('Permanent Sidecar2 creation refuses hidden retained recipe4 before reducing whole Photo3 to selected older settings', () => {
-	const input = photo(true); assert.equal(input.versions[0]!.develop.processVersion, 2);
+	const input = photo(true); assert.equal(input.versions[0].develop.processVersion, 2);
 	assert.throws(() => normalizePhotoDocumentV3(input));
 	assert.throws(() => createPhotoExportSidecarV2(input, binding(input)), 'Whole-document fixed admission must precede selected projection.');
 	const current = createPhotoExportSidecarCurrentV1(input, binding(input));

@@ -41,13 +41,13 @@ test('private mask pipeline retains authored slots across reduced colors, disabl
 	assert.equal(readCheckpoints(plan).metadata, source); assert.equal(readCheckpoints(plan).authored.slots, source.authoredSlots);
 	assert.deepEqual(plan.slots.map(slot => slot.candidateRequired), [true, false, false, true, true, false, true, true, true]);
 	assert.deepEqual(plan.passes.map(pass => pass.kind), [9, 2, 9, 10, 9, 2]);
-	const lens = plan.slots[6]!.pass; assert.ok(lens && 'id' in lens); assert.equal(lens.kind, 10); assert.equal(lens.id, 'actual-lens');
+	const lens = plan.slots[6].pass; assert.ok(lens && 'id' in lens); assert.equal(lens.kind, 10); assert.equal(lens.id, 'actual-lens');
 	for (const slot of plan.slots) {
 		assert.equal(slot.authored, source.authoredSlots[slot.ordinal]); assert.equal(slot.incoming, slot.authored.incoming);
 		assert.equal(slot.output, slot.authored.output); assert.equal(slot.stageIndex, slot.authored.stageIndex); if (slot.pass) assert.equal(readPixelFrameWebGl2PassCurrentV1(slot.pass), slot.pass);
 	}
 	assert.deepEqual(plan.slots.map(slot => extent(slot.incoming)), [[8, 6], [4, 6], [4, 6], [4, 6], [4, 6], [2, 6], [2, 6], [2, 6], [2, 6]]);
-	assert.equal(plan.slots[2]!.pass, undefined); assert.equal(plan.slots[2]!.authored.stageIndex, null);
+	assert.equal(plan.slots[2].pass, undefined); assert.equal(plan.slots[2].authored.stageIndex, null);
 	assert.equal(plan.sourceDescriptor, source.descriptor); assert.equal(plan.finalDescriptor, source.finalDescriptor);
 	assert.equal(plan.maximumFrameBytes, 8 * 6 * 16); assert.equal(plan.imageTextureCount, 2);
 	assert.equal(plan.graphAdmissionComplete, true); assert.equal(plan.graphGpuBytes, 0);
@@ -62,22 +62,22 @@ test('complete checkpoint order distinguishes declared-only, selected disabled o
 		assert.deepEqual(plan.checkpoints.map(checkpoint => checkpoint.mode), selected === 'neutral'
 			? ['declared-only', 'declared-only', 'blend', 'observe'] : ['declared-only', 'observe', 'blend', 'declared-only']);
 		assert.deepEqual(plan.checkpoints.map(checkpoint => checkpoint.index), [0, 1, 2, 3]);
-		assert.equal(plan.checkpoints[plan.selectedCheckpointIndex!]!.binding, source.selectedBinding);
+		assert.equal(plan.checkpoints[plan.selectedCheckpointIndex!].binding, source.selectedBinding);
 		assert.equal(plan.imageTextureCount, 3); assert.equal(plan.referenceBytes, 8 * 6 * 16 * 2);
 		assert.equal(plan.graphAdmissionComplete, false); assert.equal(plan.graphGpuBytes, null);
 		assert.equal(plan.knownMaskComponentBytes, source.masks.peakWorkingBytes);
 		for (const checkpoint of plan.checkpoints) {
 			assert.equal(checkpoint.binding, source.masks.plan.bindings.find(binding => binding.effectId === checkpoint.binding.effectId));
 			assert.equal(checkpoint.suffix, imageDevelopMaskTransformsCurrentV1(checkpoint.binding));
-			assert.equal(plan.slots[checkpoint.slotOrdinal]!.checkpoint, checkpoint);
+			assert.equal(plan.slots[checkpoint.slotOrdinal].checkpoint, checkpoint);
 		}
 		assert.deepEqual(plan.graphAdmissionRequests.map(request => request.checkpointIndex), selected === 'neutral' ? [2, 3] : [1, 2]);
 		assert.deepEqual(plan.executedCheckpoints.map(checkpoint => checkpoint.executionIndex), [0, 1]);
 		assert.deepEqual(plan.graphAdmissionRequests.map(request => request.executionIndex), [0, 1]);
 		assert.equal(plan.selectedExecutionIndex, selected === 'neutral' ? 1 : 0);
 		for (const request of plan.graphAdmissionRequests) {
-			assert.equal(request.binding, plan.checkpoints[request.checkpointIndex]!.binding);
-			assert.equal(request.graph, request.binding.graph); assert.equal(request.descriptor, plan.slots[request.slotOrdinal]!.incoming);
+			assert.equal(request.binding, plan.checkpoints[request.checkpointIndex].binding);
+			assert.equal(request.graph, request.binding.graph); assert.equal(request.descriptor, plan.slots[request.slotOrdinal].incoming);
 			assert.deepEqual(extent(request.descriptor), [request.binding.width, request.binding.height]);
 		}
 		for (const value of [plan, plan.slots, plan.checkpoints, plan.graphAdmissionRequests, ...plan.slots, ...plan.checkpoints,
@@ -103,8 +103,8 @@ test('CPU preparation decides candidate existence, including zero-mix B/W, quant
 	];
 	for (const fixture of fixtures) {
 		const plan = prepare(metadata([fixture.value], [fixture.value.id]));
-		assert.equal(plan.slots[0]!.candidateRequired, fixture.candidate, fixture.value.id);
-		assert.equal(plan.checkpoints[0]!.mode, fixture.candidate ? 'blend' : 'declared-only');
+		assert.equal(plan.slots[0].candidateRequired, fixture.candidate, fixture.value.id);
+		assert.equal(plan.checkpoints[0].mode, fixture.candidate ? 'blend' : 'declared-only');
 		assert.equal(plan.imageTextureCount, fixture.candidate ? 3 : 2);
 		if (fixture.value.id === 'clarity-disabled') assert.equal(plan.slots[0]!.pass?.kind, 16, 'Existing inactive private pass is retained.');
 	}
@@ -160,9 +160,9 @@ test('source and body capabilities are never opened and future caller mutations 
 	const effects = [mutable, { id: 'lut', type: 'cube-lut-profile-v1', enabled: true, params: { lut: LUT } }];
 	const scalar = metadataFor({ frame: frame(), develop: { ...BASE, effects, masks: [graph], maskBindings: [{ maskId: 'shared', effectId: 'tone' }] } }, PROFILE, { source });
 	mutable.id = 'changed'; params.exposure = 4; effects.length = 0;
-	const plan = prepare(scalar); assert.equal(opens, 0); assert.equal(plan.checkpoints[0]!.binding.effectId, 'tone');
+	const plan = prepare(scalar); assert.equal(opens, 0); assert.equal(plan.checkpoints[0].binding.effectId, 'tone');
 	assert.deepEqual(plan.passes.map(pass => 'id' in pass ? pass.id : pass.type), ['tone', 'lut']);
-	assert.equal(plan.slots[0]!.candidateRequired, true); assert.equal(plan.slots[1]!.candidateRequired, true);
+	assert.equal(plan.slots[0].candidateRequired, true); assert.equal(plan.slots[1].candidateRequired, true);
 });
 
 test('private metadata and mask-pipeline identities refuse copied or revoked capabilities without reflection', () => {

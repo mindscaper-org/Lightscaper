@@ -173,7 +173,7 @@ test('the eager Survey hook uses the photo scalar owner while its dialog remains
 		const target = resolveRelativeModule(hook, specifier); assert.ok(target, specifier); return target;
 	});
 	assert.deepEqual(dependencies, [modulePath('controller/shared/photo-library-survey-v1.ts')]);
-	assert.equal(chunkGroupForModulePath(dependencies[0]!), 'editor-photo-library-scalars');
+	assert.equal(chunkGroupForModulePath(dependencies[0]), 'editor-photo-library-scalars');
 	assert.equal(chunkGroupForModulePath(modulePath('ui/lightscaper/PhotoSurveyDialog.tsx')), null);
 	const app = modulePath('ui/lightscaper/LightscaperApp.tsx');
 	const appSource = transformSync(readFileSync(app, 'utf8'), { loader: 'tsx', format: 'esm' }).code;

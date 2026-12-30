@@ -9,7 +9,7 @@ import { encodePhotoCatalogPackV1, PHOTO_CATALOG_PACK_LIMITS_V1 } from '../src/l
 import { readPhotoCatalogPackEntryV1 } from '../src/lightscaper/archive/catalog-pack-entry.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 
-async function encoded(): Promise<Uint8Array<ArrayBuffer>> {
+async function encoded() {
 	const parts: Uint8Array[] = [];
 	for await (const part of encodePhotoCatalogPackV1([photoArchiveFixture()])) parts.push(part);
 	return new Uint8Array(await new Blob(parts as BlobPart[]).arrayBuffer());
@@ -31,7 +31,7 @@ function entry(bytes: Uint8Array, emit?: (writer: WritableStreamDefaultWriter<Ui
 		} };
 }
 
-async function drain(_photo: unknown, original: AsyncIterable<Uint8Array>): Promise<void> {
+async function drain(_photo: unknown, original: AsyncIterable<Uint8Array>) {
 	for await (const bytes of original) assert.ok(bytes.byteLength > 0);
 }
 

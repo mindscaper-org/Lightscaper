@@ -116,7 +116,7 @@ test('Source3 resource metadata retains disabled LUT and every declared unused b
 test('Source3/provenance2 closed admission detaches mutable data and refuses accessors or hidden authority without invoking getters', () => {
 	const input = structuredClone(raw()), before = structuredClone(input), admitted = source3(input); let reads = 0;
 	if (input.develop.processVersion !== 3) assert.fail('Expected mutable cloned process3 fixture.');
-	Reflect.set(input.develop.repairs.spots[0]!.source, 'x', 0.9); assert.deepEqual(admitted, before);
+	Reflect.set(input.develop.repairs.spots[0].source, 'x', 0.9); assert.deepEqual(admitted, before);
 	const accessor = Object.defineProperty({ ...before }, 'develop', { enumerable: true, get() { reads++; return before.develop; } });
 	for (const value of [accessor, { ...before, body: new Uint8Array(1) }, { ...before, source: {} }, { ...before, [Symbol('authority')]: true },
 		Object.assign(Object.create({ inherited: true }) as object, before), { ...before, schemaVersion: 4 }]) assert.throws(() => source3(value));

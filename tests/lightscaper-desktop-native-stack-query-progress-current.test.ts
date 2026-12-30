@@ -131,8 +131,8 @@ test('Lightscaper native collapsed Query2 root index state candidate and members
 		try {
 			database.setAuthorizer((action, table) => {
 				if (!changed && action === constants.SQLITE_READ && table === 'native_photo_stacks') {
-					changed = true; const before = f.photos[0]!, updated = normalizePhotoDocumentCurrentV1({ ...before, revision: 1, metadata: { ...before.metadata, title: 'Later snapshot' } });
-					const group = normalizePhotoStackV1({ ...f.stacks[0]!, revision: 1, coverPhotoId: photoId(1) }); writer.exec('BEGIN IMMEDIATE');
+					changed = true; const before = f.photos[0], updated = normalizePhotoDocumentCurrentV1({ ...before, revision: 1, metadata: { ...before.metadata, title: 'Later snapshot' } });
+					const group = normalizePhotoStackV1({ ...f.stacks[0], revision: 1, coverPhotoId: photoId(1) }); writer.exec('BEGIN IMMEDIATE');
 					writer.prepare('UPDATE native_photo_catalogs SET document=?,root_revision=4,index_revision=12').run(json({ ...f.root, revision: 4, name: 'Later catalog' }));
 					writer.exec('UPDATE native_photo_stack_states SET revision=6');
 					writer.prepare('UPDATE native_photos SET document=?,summary=?,revision=1 WHERE photo_key=?').run(json(updated), json(photoSummary(updated)), key(0)); writeRow(writer, projectPhotoQueryRowV2(updated));
@@ -155,7 +155,7 @@ test('Lightscaper native collapsed Query2 pending proof rejects actual index-onl
 	await fixture((database, path) => {
 		const f = seed(database, 130, { groups: [GROUP] }), first = read(database, CATALOG), writer = new DatabaseSync(path); assert.ok(first.continuation?.pending);
 		try {
-			const old = f.photos[100]!, next = normalizePhotoDocumentCurrentV1({ ...old, revision: 1, metadata: { ...old.metadata, title: 'Changed without root edit' } });
+			const old = f.photos[100], next = normalizePhotoDocumentCurrentV1({ ...old, revision: 1, metadata: { ...old.metadata, title: 'Changed without root edit' } });
 			writer.exec('BEGIN IMMEDIATE'); writer.exec('UPDATE native_photo_catalogs SET index_revision=12');
 			writer.prepare('UPDATE native_photos SET document=?,summary=?,revision=1 WHERE photo_key=?').run(json(next), json(photoSummary(next)), key(100)); writeRow(writer, projectPhotoQueryRowV2(next)); writer.exec('COMMIT');
 			assert.throws(() => read(database, CATALOG, { continuation: first.continuation }), { code: 'CATALOG_REVISION_CONFLICT' });

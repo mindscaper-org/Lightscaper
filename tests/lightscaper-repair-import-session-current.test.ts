@@ -24,10 +24,10 @@ function choice(f: Fixture, presetId = 'repair-preset', expectedRevision = 1) {
 	const { schemaVersion } = importer(f);
 	return { schemaVersion, developPreset: { schemaVersion, catalogId: f.root.id, presetId, expectedRevision } };
 }
-function importFiles(f: Fixture, files: readonly File[], request: unknown = choice(f)): Promise<readonly PhotoLibraryImportItemV1[]> {
+function importFiles(f: Fixture, files: readonly File[], request: unknown = choice(f)) {
 	const { owner } = importer(f); return Reflect.apply(owner.importFiles, owner, [files, request]) as Promise<readonly PhotoLibraryImportItemV1[]>;
 }
-function files(f: Fixture, count = 1): File[] { return Array.from({ length: count }, (_, index) => new File([f.bytes], `Current ${String(index + 1)}.png`, { type: 'image/png', lastModified: 0 })); }
+function files(f: Fixture, count = 1) { return Array.from({ length: count }, (_, index) => new File([f.bytes], `Current ${String(index + 1)}.png`, { type: 'image/png', lastModified: 0 })); }
 async function saved(f: Fixture, id = 'repair-preset', expectedRevision = 0) {
 	const brush = await f.installBrush(), draft = brushSettingsRecipe(brush.reference), cap = f.session.develop.presetsCurrent!;
 	assert.ok(cap); const packet = await f.selectedPacket(draft), preset = cap.create({ schemaVersion: 3, id, name: 'Imported repair', settings: packet });
@@ -35,7 +35,7 @@ async function saved(f: Fixture, id = 'repair-preset', expectedRevision = 0) {
 	return { draft, brush, preset, ack };
 }
 function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
-function restoreProperty(owner: object, key: string, descriptor: PropertyDescriptor | undefined): void {
+function restoreProperty(owner: object, key: string, descriptor: PropertyDescriptor | undefined) {
 	if (descriptor) Object.defineProperty(owner, key, descriptor); else Reflect.deleteProperty(owner, key);
 }
 async function atBoundary<Value>(entered: Promise<void>, work: ReturnType<typeof observed<Value>>) {
@@ -44,7 +44,7 @@ async function atBoundary<Value>(entered: Promise<void>, work: ReturnType<typeof
 
 // These explicit Node image ports only permit actual preparation/publication to
 // proceed. Native browser decoding and rendered pixels are qualified separately.
-function imagePorts(): () => void {
+function imagePorts() {
 	const values = { ImageDecoder: undefined, createImageBitmap: () => Promise.resolve({ width: 3, height: 1, close() {} }),
 		OffscreenCanvas: class { constructor(readonly width: number, readonly height: number) {}
 			getContext() { return { clearRect() {}, drawImage() {}, getImageData() { return { data: Uint8ClampedArray.from(ORIGINAL) }; } }; }
@@ -121,7 +121,7 @@ test('Current import selected preset identity and Files are captured before the 
 	const descriptor = Object.getOwnPropertyDescriptor(KeyValueRepository.prototype, 'readEntry')!, read = KeyValueRepository.prototype.readEntry;
 	let held = false, work: ReturnType<typeof observed<readonly PhotoLibraryImportItemV1[]>> | undefined;
 	try { const retained = await saved(f); Object.defineProperty(KeyValueRepository.prototype, 'readEntry', { ...descriptor, value: async function (this: KeyValueRepository, key: string) {
-		const value = await Reflect.apply(read, this, [key]) as Awaited<ReturnType<typeof read>>;
+		const value = await Reflect.apply(read, this, [key]);
 		if (key === f.key && !held) { held = true; entered.resolve(); await release.promise; } return value;
 	} });
 		const selected = files(f), request = choice(f); work = observed(importFiles(f, selected, request)); await atBoundary(entered.promise, work);
@@ -150,7 +150,7 @@ test('native preset row drift between import ACKs retains the first receipt and 
 	const descriptor = Object.getOwnPropertyDescriptor(PhotoCatalogRepositoryCurrentV1.prototype, 'publishPhotos'), publish = PhotoCatalogRepositoryCurrentV1.prototype.publishPhotos;
 	let changed = false, reopened: Awaited<ReturnType<Fixture['reopen']>> | undefined;
 	try { await saved(f); const before = await f.inspect(); Object.defineProperty(PhotoCatalogRepositoryCurrentV1.prototype, 'publishPhotos', { ...descriptor, value: async function (this: PhotoCatalogRepositoryCurrentV1, ...args: Parameters<typeof publish>) {
-		const root = await Reflect.apply(publish, this, args) as Awaited<ReturnType<typeof publish>>;
+		const root = await Reflect.apply(publish, this, args);
 		if (args[0] === f.root.id && !changed) { assert.equal(root.photoCount, f.photos.length + 1); changed = true;
 			const row = await f.row() as Record<string, unknown>; await f.writeRow({ ...row, revision: 2 }); } return root;
 	} });

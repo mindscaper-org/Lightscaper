@@ -16,12 +16,12 @@ export async function nativeRepairSourceFixtureCurrentV1(context: TestContext,
 	consume: (fixture: RepairSourceFixtureCurrentV1) => Promise<void>): Promise<void> {
 	await base(context, async f => {
 		const owners = new Set<Upload>(), active = new Set<Promise<unknown>>(), releases = new Set<() => void>();
-		const track = <T>(work: Promise<T>): Promise<T> => {
+		const track = <T>(work: Promise<T>) => {
 			active.add(work); void work.then(() => { active.delete(work); }, () => { active.delete(work); }); return f.track(work);
 		};
-		const releaseAll = (): void => { for (const release of releases) release(); };
+		const releaseAll = () => { for (const release of releases) release(); };
 		context.signal.addEventListener('abort', releaseAll, { once: true });
-		const begin = async (options: unknown = { expectedBytes: f.bytes.byteLength, expectedSha256: f.binding.sha256 }): Promise<Upload> => {
+		const begin = async (options: unknown = { expectedBytes: f.bytes.byteLength, expectedSha256: f.binding.sha256 }) => {
 			const method: unknown = Reflect.get(f.media, 'beginOriginalRepairUploadCurrentV1');
 			assert.equal(typeof method, 'function', 'Actual Media must create its namespace-owned repair upload.');
 			const owner = await track(Reflect.apply(method as (options: unknown) => Promise<Upload>, f.media, [options])); owners.add(owner); return owner;
@@ -46,13 +46,13 @@ export async function nativeRepairSourceFixtureCurrentV1(context: TestContext,
 					const entered = deferred<void>(), released = deferred<void>(); let selected = false;
 					const changed: Array<Readonly<{ handle: FileHandle; descriptor: PropertyDescriptor | undefined }>> = [];
 					const closing: Promise<void>[] = [];
-					const release = (): void => { entered.resolve(); released.resolve(); }; releases.add(release);
+					const release = () => { entered.resolve(); released.resolve(); }; releases.add(release);
 					Object.defineProperty(prototype, 'read', { ...descriptor, value: function (this: FileHandle, ...args: unknown[]) {
 						const receipt = Reflect.apply(native, this, args) as ReturnType<FileHandle['read']>;
 						if (selected) return receipt; selected = true;
 						if (mode === 'close') {
 							const close = this.close; changed.push({ handle: this, descriptor: Object.getOwnPropertyDescriptor(this, 'close') });
-							Object.defineProperty(this, 'close', { configurable: true, value: function (this: FileHandle): Promise<void> {
+							Object.defineProperty(this, 'close', { configurable: true, value: function (this: FileHandle) {
 								const work = (async () => { entered.resolve(); await released.promise; await Reflect.apply(close, this, []); })(); closing.push(work); return work;
 							} });
 							return receipt;

@@ -57,10 +57,10 @@ for (const kind of ['fixture', 'portable'] as const) test(`Lightscaper union cou
 	const prepared = rebaseCoverageProfileSources(profile, f.root) as Profile;
 	assert.deepEqual(prepared.result, profile.result, 'Every V8 count, range, function, script ID and URL survives unchanged.');
 	assert.deepEqual(Object.keys(prepared['source-map-cache']), Object.keys(profile['source-map-cache']));
-	const url = profile.result[0]!.url;
-	assert.deepEqual(prepared['source-map-cache'][url]!.lineLengths, profile['source-map-cache'][url]!.lineLengths);
-	assert.equal(prepared['source-map-cache'][url]!.data.mappings, profile['source-map-cache'][url]!.data.mappings);
-	assert.deepEqual(prepared['source-map-cache'][url]!.data.sources, [join(f.root, BROWSER_PATH)]);
+	const url = profile.result[0].url;
+	assert.deepEqual(prepared['source-map-cache'][url].lineLengths, profile['source-map-cache'][url].lineLengths);
+	assert.equal(prepared['source-map-cache'][url].data.mappings, profile['source-map-cache'][url].data.mappings);
+	assert.deepEqual(prepared['source-map-cache'][url].data.sources, [join(f.root, BROWSER_PATH)]);
 	assert.equal(JSON.stringify(profile), original, 'Rebasing must not mutate its recorded profile.');
 	assert.deepEqual(rebaseCoverageProfileSources(node, f.root), node);
 
@@ -82,7 +82,7 @@ for (const kind of ['fixture', 'portable'] as const) test(`Lightscaper union cou
 
 for (const defect of ['hash', 'embedded', 'missing'] as const) test(`Lightscaper union rejects ${defect} source proof before reporting relocated browser coverage`, t => {
 	const f = fixture(t), profile = browserProfile(defect === 'embedded' ? 'portable' : 'fixture');
-	const map = profile['source-map-cache'][profile.result[0]!.url]!.data;
+	const map = profile['source-map-cache'][profile.result[0].url].data;
 	if (defect === 'hash') { map.sourcesContent = [SOURCE]; map.x_soundscaper_source_sha256 = ['0'.repeat(64)]; }
 	else if (defect === 'embedded') map.sourcesContent = [SOURCE.replace('return 7', 'return 8')];
 	else delete map.x_soundscaper_source_sha256;
@@ -93,27 +93,27 @@ for (const defect of ['hash', 'embedded', 'missing'] as const) test(`Lightscaper
 
 test('Lightscaper union keeps zero-hit multi-source production lines uncovered', t => {
 	const f = fixture(t), profile = browserProfile('fixture');
-	const map = profile['source-map-cache'][profile.result[0]!.url]!.data;
+	const map = profile['source-map-cache'][profile.result[0].url].data;
 	map.sources = [pathToFileURL(join(f.root, BROWSER_PATH)).href, 'https://example.invalid/vendor.mjs'];
 	map.sourcesContent = [SOURCE, SOURCE]; map.x_soundscaper_source_sha256!.push(null);
-	for (const fn of profile.result[0]!.functions) for (const range of fn.ranges) range.count = 0;
+	for (const fn of profile.result[0].functions) for (const range of fn.ranges) range.count = 0;
 	const original = JSON.stringify(profile), path = join(f.recorded, 'browser-chromium-1.json'); writeFileSync(path, original);
 	const summary = reportCoverageSummary(f.root, f.recorded) as Summary;
-	assert.equal(summary[join(f.root, BROWSER_PATH)]!.lines.covered, 0);
-	assert.equal(summary[join(f.root, BROWSER_PATH)]!.lines.total, 2);
+	assert.equal(summary[join(f.root, BROWSER_PATH)].lines.covered, 0);
+	assert.equal(summary[join(f.root, BROWSER_PATH)].lines.total, 2);
 	assert.equal(readFileSync(path, 'utf8'), original); assert.equal(JSON.stringify(profile), original);
 });
 
 test('Lightscaper union preserves vendor map slots and nonproduction route ownership beside a browser hit', t => {
-	const f = fixture(t), profile = browserProfile('fixture'), url = profile.result[0]!.url;
-	const map = profile['source-map-cache'][url]!.data;
+	const f = fixture(t), profile = browserProfile('fixture'), url = profile.result[0].url;
+	const map = profile['source-map-cache'][url].data;
 	const external = ['https://xmlchars.example/src/xml/1.0/ed5.ts',
 		'file:///__w/Soundscaper/Soundscaper/src/xml/1.0/ed5.ts'];
 	map.sources.push(...external); map.x_soundscaper_source_sha256!.push(null, null);
 	const original = JSON.stringify(profile), originalPath = join(f.recorded, 'browser-chromium-1.json');
 	writeFileSync(originalPath, original);
 	const prepared = rebaseCoverageProfileSources(profile, f.root) as Profile;
-	assert.deepEqual(prepared['source-map-cache'][url]!.data.sources.slice(1), external);
+	assert.deepEqual(prepared['source-map-cache'][url].data.sources.slice(1), external);
 	assert.deepEqual(prepared.result, profile.result);
 	// Actual functions routes can contain a nested desktop/ path. Their Node
 	// source maps must not be mistaken for the separately gated root desktop/.
@@ -135,9 +135,9 @@ test('Lightscaper union preserves vendor map slots and nonproduction route owner
 	const preparedNode = rebaseCoverageProfileSources(node, f.root) as Profile;
 	assert.deepEqual(preparedNode.result, node.result);
 	const summary = reportCoverageSummary(f.root, f.recorded) as Summary;
-	assert.ok(summary[join(f.root, BROWSER_PATH)]!.functions.covered > 0);
-	assert.ok(summary[join(f.root, NODE_PATH)]!.functions.covered > 0);
-	assert.deepEqual(preparedNode['source-map-cache'][nodeUrl]!.data.sources, [join(f.root, NODE_PATH), routeUrl]);
+	assert.ok(summary[join(f.root, BROWSER_PATH)].functions.covered > 0);
+	assert.ok(summary[join(f.root, NODE_PATH)].functions.covered > 0);
+	assert.deepEqual(preparedNode['source-map-cache'][nodeUrl].data.sources, [join(f.root, NODE_PATH), routeUrl]);
 	assert.equal(Object.hasOwn(summary, join(f.root, 'src/xml/1.0/ed5.ts')), false);
 	assert.equal(Object.hasOwn(summary, join(f.root, 'desktop/index.ts')), false);
 	assert.equal(readFileSync(originalPath, 'utf8'), original); assert.equal(JSON.stringify(profile), original);
@@ -146,7 +146,7 @@ test('Lightscaper union preserves vendor map slots and nonproduction route owner
 
 test('Lightscaper union rejects a missing unproved explicit portable repository source', t => {
 	const f = fixture(t), profile = browserProfile('portable');
-	const map = profile['source-map-cache'][profile.result[0]!.url]!.data;
+	const map = profile['source-map-cache'][profile.result[0].url].data;
 	map.sources = ['file:///__soundscaper_repo__/src/lightscaper/missing.mjs'];
 	map.x_soundscaper_source_sha256 = [null]; delete map.sourcesContent;
 	const original = JSON.stringify(profile);

@@ -158,10 +158,10 @@ for (const native of [false, true]) test(`Current ${native ? 'native' : 'byte'} 
 	} finally { release.resolve(); await observed; }
 });
 
-function encode(value: number): number {
+function encode(value: number) {
 	const magnitude = Math.abs(value); return Math.sign(value) * (magnitude <= .0031308 ? magnitude * 12.92 : 1.055 * magnitude ** (1 / 2.4) - .055);
 }
-function decode(value: number): number {
+function decode(value: number) {
 	const magnitude = Math.abs(value); return Math.sign(value) * (magnitude <= .04045 ? magnitude / 12.92 : ((magnitude + .055) / 1.055) ** 2.4);
 }
-function byte(linear: number): number { return Math.round(255 * Math.min(1, Math.max(0, encode(linear)))); }
+function byte(linear: number) { return Math.round(255 * Math.min(1, Math.max(0, encode(linear)))); }

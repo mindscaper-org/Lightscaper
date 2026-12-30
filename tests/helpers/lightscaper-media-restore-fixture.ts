@@ -27,12 +27,12 @@ export function mediaRestoreFixture() {
 		Object.defineProperty(store, 'autoIncrement', { configurable: true, value: false });
 		Object.defineProperty(store, 'indexNames', { configurable: true, value: Object.assign([...indexes.keys()], { contains: (key: string) => indexes.has(key) }) });
 	};
-	const decorateTransaction = (transaction: IDBTransaction): void => {
+	const decorateTransaction = (transaction: IDBTransaction) => {
 		if (decorated.has(transaction)) return; decorated.add(transaction);
 		const objectStore = transaction.objectStore.bind(transaction);
 		transaction.objectStore = name => { const store = objectStore(name); decorateStore(store); return store; };
 	};
-	const decorateDatabase = (database: IDBDatabase): void => {
+	const decorateDatabase = (database: IDBDatabase) => {
 		if (decorated.has(database)) return; decorated.add(database);
 		Object.defineProperty(database.objectStoreNames, 'length', { get: () => [...database.objectStoreNames].length });
 		const transaction = database.transaction.bind(database);

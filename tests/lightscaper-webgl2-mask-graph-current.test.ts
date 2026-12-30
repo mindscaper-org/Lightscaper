@@ -28,7 +28,7 @@ async function cpu(value: unknown, width: number, height = 1, values?: readonly 
 	try { return await withLinearMaskCoverageV1(binding(value, width, height), { descriptor: descriptor(width, height), pixels }, coverage => [...coverage]); }
 	finally { pixels.fill(0); }
 }
-async function withBrush<Result>(width: number, height: number, alpha: readonly number[], run: (key: string, bytes: Uint8Array<ArrayBuffer>) => Promise<Result>): Promise<Result> {
+async function withBrush<Result>(width: number, height: number, alpha: readonly number[], run: (key: string, bytes: Uint8Array<ArrayBuffer>) => Promise<Result>) {
 	return withPreparedBrushMaskResourceV1({ width, height, alpha: Uint8Array.from(alpha) }, prepared => run(prepared.reference.storageKey, prepared.bytes));
 }
 async function brushCpu(key: string, bytes: Uint8Array<ArrayBuffer>, width: number, height: number, radius: number): Promise<number[]> {
@@ -46,14 +46,14 @@ async function brushCpu(key: string, bytes: Uint8Array<ArrayBuffer>, width: numb
 /** Independent rational oracle: direct integer box sums in both directions,
  * unlike CPU sliding Float64 means. This is an equivalence regression,
  * not proof that a browser exposes integer attachment/readback capability. */
-function integerFeather(source: readonly number[], width: number, height: number, radius: number): number[] {
+function integerFeather(source: readonly number[], width: number, height: number, radius: number) {
 	const r = Math.ceil(radius), side = r * 2 + 1, horizontal: number[] = [], result: number[] = [];
 	for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-		let sum = 0; for (let dx = -r; dx <= r; dx++) sum += source[y * width + Math.max(0, Math.min(width - 1, x + dx))]!;
+		let sum = 0; for (let dx = -r; dx <= r; dx++) sum += source[y * width + Math.max(0, Math.min(width - 1, x + dx))];
 		horizontal.push(sum);
 	}
 	for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-		let sum = 0; for (let dy = -r; dy <= r; dy++) sum += horizontal[Math.max(0, Math.min(height - 1, y + dy)) * width + x]!;
+		let sum = 0; for (let dy = -r; dy <= r; dy++) sum += horizontal[Math.max(0, Math.min(height - 1, y + dy)) * width + x];
 		result.push(Math.floor((sum + Math.floor(side * side / 2)) / (side * side)));
 	}
 	return result;
@@ -62,7 +62,7 @@ function integerFeather(source: readonly number[], width: number, height: number
 test('mask graph captures closed CPU computation and private identity without reading forged properties', () => {
 	const authored = graph([gradient()]), prepared = preparePixelFrameWebGl2MaskGraphCurrentV1(authored, descriptor(4));
 	authored.nodes = [gradient('replacement')];
-	assert.equal(prepared.steps[0]!.nodeId, 'a'); assert.ok(Object.isFrozen(prepared.steps[0]!.uniforms.params0));
+	assert.equal(prepared.steps[0].nodeId, 'a'); assert.ok(Object.isFrozen(prepared.steps[0].uniforms.params0));
 	assert.equal(readPixelFrameWebGl2MaskGraphCurrentV1(prepared), prepared);
 	assert.throws(() => readPixelFrameWebGl2MaskGraphCurrentV1({ ...prepared }), TypeError);
 	const revoked = Proxy.revocable({}, {}); revoked.revoke();
@@ -81,8 +81,8 @@ test('mask graph retains every declaration but allocates only reachable coverage
 	assert.equal(prepared.references.length, 1); assert.deepEqual(prepared.retainedStorageKeys, []);
 	assert.deepEqual(prepared.steps.map(step => step.nodeId), ['a', 'b', 'c']);
 	for (const step of prepared.steps) assert.ok(!step.operands.includes(step.destination), 'A sampled attachment must not be its draw target.');
-	assert.ok(!prepared.steps[1]!.release.includes(prepared.steps[0]!.destination), 'Shared a must survive until the subtract node.');
-	assert.ok(prepared.steps[2]!.release.includes(prepared.steps[0]!.destination));
+	assert.ok(!prepared.steps[1].release.includes(prepared.steps[0].destination), 'Shared a must survive until the subtract node.');
+	assert.ok(prepared.steps[2].release.includes(prepared.steps[0].destination));
 });
 
 test('gradient radial ordered boolean and fractional feather literals retain byte authority', async () => {
@@ -108,7 +108,7 @@ test('brush source uses installed alpha and exact top-left-nearest 4-to-3 sampli
 	await withBrush(4, 1, [0, 64, 192, 255], async (key, bytes) => {
 		assert.deepEqual(await brushCpu(key, bytes, 3, 1, -1), [0, 64, 192]);
 		const prepared = preparePixelFrameWebGl2MaskGraphCurrentV1(graph([{ id: 'a', kind: 'alpha', inputName: 'Brush' }], 'a', [{ name: 'Brush', kind: 'alpha', sourceRef: key }]), descriptor(3));
-		assert.equal(prepared.steps[0]!.brushStorageKey, key); assert.equal(prepared.brushTextureBytes, 4);
+		assert.equal(prepared.steps[0].brushStorageKey, key); assert.equal(prepared.brushTextureBytes, 4);
 	});
 });
 
@@ -125,7 +125,7 @@ test('path upload preserves CPU last-to-first open edges and ignores admitted ha
 	const points = [{ position: { x: 0, y: 0 }, inHandle: { x: -4, y: 9 }, outHandle: null },
 		{ position: { x: 1, y: 0 }, inHandle: null, outHandle: { x: 99, y: -10 } }];
 	const prepared = preparePixelFrameWebGl2MaskGraphCurrentV1(graph([{ id: 'a', kind: 'vector-path', fillRule: 'nonzero', paths: [{ id: 'path', closed: false, points }] }]), descriptor(3));
-	points[0]!.position.x = 40;
+	points[0].position.x = 40;
 	const bank = new Float32Array(1024);
 	assert.equal(writePixelFrameWebGl2MaskPathEdgesCurrentV1(prepared, 0, 0, bank), 2);
 	assert.deepEqual([...bank.subarray(0, 8)], [0, 0, 1, 0, 1, 0, 0, 0]);

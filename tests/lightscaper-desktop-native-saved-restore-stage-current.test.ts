@@ -10,7 +10,7 @@ import { seedNativeSmartCollectionFixtureCurrentV1 as seed, nativeSmartCollectio
 import { nativeStackQueryFixtureCurrentV1 as fixture } from './helpers/lightscaper-native-stack-query-fixture-current.ts';
 import type { PhotoSmartCollectionArchiveContextV1 } from '../src/lightscaper/catalog/photo-smart-collection-contract-v1.ts';
 
-function context(count: number, revision: number | null = count ? 7 : null): PhotoSmartCollectionArchiveContextV1 {
+function context(count: number, revision = count ? 7 : null): PhotoSmartCollectionArchiveContextV1 {
 	return { schemaVersion: 1, kind: 'photo-smart-collection-archive-context', catalogId: 'catalog', catalogRevision: 3, indexRevision: 11,
 		state: revision === null ? null : { schemaVersion: 1, kind: 'photo-smart-collections-state', catalogId: 'catalog', revision, collectionCount: count } };
 }

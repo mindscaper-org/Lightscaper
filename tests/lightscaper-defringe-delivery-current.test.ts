@@ -53,19 +53,19 @@ test('Current byte PNG export executes manual defringe through its actual select
 	try {
 		const request = { ...f.request(), loadRenderer: async () => ({ withFullResolution: async <Value>(
 			value: Parameters<typeof actual.withFullResolution>[0], consume: (view: Parameters<Parameters<typeof actual.withFullResolution>[1]>[0]) => Value | Promise<Value>,
-		): Promise<Value> => {
+		) => {
 			renders++; assert.deepEqual(value.develop, develop); assert.deepEqual([...value.frame.pixels], PIXELS);
 			return actual.withFullResolution(value, consume);
 		} }) };
 		const receipt = await Reflect.apply(owner.start, owner, [request]) as Awaited<ReturnType<typeof owner.start>>;
 		assert.equal(receipt.status, 'download-started'); assert.equal(renders, 1); assert.equal(f.outputs.length, 1);
-		const decoded = decodePng(f.outputs[0]!.bytes);
+		const decoded = decodePng(f.outputs[0].bytes);
 		try { assert.deepEqual([decoded.width, decoded.height], [3, 1]); assert.deepEqual([...decoded.pixels], EXPECTED); }
 		finally { decoded.pixels.fill(0); }
 		assert.equal(f.codecs.calls.opens, 1); assert.equal(f.codecs.calls.closes, 1);
 		assert.ok(f.events.indexOf('download') > f.events.indexOf('original-settled'));
 		assert.ok(f.borrowed.every(pixels => pixels.every(value => value === 0))); assert.ok(f.encoded.every(bytes => bytes.every(value => value === 0)));
-		assert.deepEqual(await f.inspect(), before); assert.deepEqual(before[0]!.bytes, f.bytes);
+		assert.deepEqual(await f.inspect(), before); assert.deepEqual(before[0].bytes, f.bytes);
 	} finally { await owner.cancelAndJoin(); await f.close(); }
 });
 
@@ -102,7 +102,7 @@ test('RAW Photo handoff retains native receipt, exact Original and unchanged def
 		const seed = photoArchiveFixture(1, f.original).photo;
 		const photo = normalizePhotoDocumentCurrentV1({ ...seed, schemaVersion: 3,
 			original: { ...seed.original, name: 'Native precision.dng', mimeType: 'image/x-adobe-dng', width: 32, height: 32 },
-			versions: [{ ...seed.versions[0]!, develop }] });
+			versions: [{ ...seed.versions[0], develop }] });
 		const factsJson = serializePhotoExportSidecarCurrentV1(createPhotoExportSidecarCurrentV1(photo,
 			{ catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision }));
 		const handoff = await decodePhotoImageHandoffSourceCurrentV1({ factsJson, originalBlob: f.originalBlob, signal: new AbortController().signal,
@@ -159,7 +159,7 @@ test('Actual Current defringe evaluates reduced native neighborhoods before proc
 		const luma = 73 / 256, weight = 9 / 64;
 		for (let x = 0; x < 2048; x++) {
 			const expected = x % 2 === 0 ? [0, 0, 0] : [decoded(1 + weight * (luma - 1)), decoded(weight * luma), decoded(1 + weight * (luma - 1))];
-			for (let c = 0; c < 3; c++) assert.ok(Math.abs(proxy[x * 4 + c]! - expected[c]!) <= 2e-7);
+			for (let c = 0; c < 3; c++) assert.ok(Math.abs(proxy[x * 4 + c]! - expected[c]) <= 2e-7);
 			assert.equal(proxy[x * 4 + 3], 1);
 		}
 		assert.ok(Math.abs(full[8]! - decoded(luma)) <= 2e-7); assert.ok(Math.abs(proxy[4]! - full[8]!) > .1);
@@ -170,14 +170,14 @@ test('Actual Current defringe evaluates reduced native neighborhoods before proc
 /** Reference operates on actual decoded native words, aggregates each source
  * address's logical-neighborhood multiplicity, and quantizes only at native
  * stage write and final display. No production sampler/renderer supplies it. */
-function defringeRawOracle(words: readonly number[], width: number, purple: number, green: number, threshold: number): Uint8Array<ArrayBuffer> {
+function defringeRawOracle(words: readonly number[], width: number, purple: number, green: number, threshold: number) {
 	const linear = Float32Array.from(words, word => word / 65535), encoded = [...linear].map((value, index) => index % 4 === 3 ? value : encode(value));
 	const corrected = independentDefringeEncoded(encoded, width, purple, green, threshold), output = new Uint8Array(words.length);
 	try {
 		for (let i = 0; i < output.length; i++) {
-			if (i % 4 === 3) output[i] = Math.round(255 * linear[i]!);
+			if (i % 4 === 3) output[i] = Math.round(255 * linear[i]);
 			else {
-				const sample = corrected[i] === encoded[i] ? linear[i]! : Math.fround(decoded(corrected[i]!));
+				const sample = corrected[i] === encoded[i] ? linear[i] : Math.fround(decoded(corrected[i]));
 				const clipped = Math.max(0, Math.min(1, sample)); output[i] = Math.round(255 * encode(clipped));
 			}
 		}
@@ -185,5 +185,5 @@ function defringeRawOracle(words: readonly number[], width: number, purple: numb
 	} catch (error) { output.fill(0); throw error; }
 	finally { linear.fill(0); encoded.fill(0); corrected.fill(0); }
 }
-function encode(value: number): number { const n = Math.abs(value); return Math.sign(value) * (n <= .0031308 ? 12.92 * n : 1.055 * n ** (1 / 2.4) - .055); }
-function decoded(value: number): number { const n = Math.abs(value); return Math.sign(value) * (n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4); }
+function encode(value: number) { const n = Math.abs(value); return Math.sign(value) * (n <= .0031308 ? 12.92 * n : 1.055 * n ** (1 / 2.4) - .055); }
+function decoded(value: number) { const n = Math.abs(value); return Math.sign(value) * (n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4); }

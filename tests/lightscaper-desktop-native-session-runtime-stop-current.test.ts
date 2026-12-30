@@ -18,10 +18,10 @@ void test('Native public Close synchronously fences actual Current handoff and b
 		const session = await f.track(create({ name: 'Actual synchronous Current Close', service, originalSourceOptions: { storage: f.storage.storage } }));
 		const collection = session.collectionHandoffCurrent, image = session.imageHandoffCurrent, masks = session.develop.maskRasters;
 		assert.ok(collection); assert.ok(image); assert.ok(masks);
-		const root = await f.components.catalog.loadCatalog(f.selected.catalogId), photo = f.photos[0]!; assert.ok(root);
+		const root = await f.components.catalog.loadCatalog(f.selected.catalogId), photo = f.photos[0]; assert.ok(root);
 		const entered = f.gate(), release = f.gate(); let closing: Promise<void> | undefined;
 		const refusals: Promise<unknown>[] = []; let reflections = 0, consumers = 0; const poisonReason = Symbol('late borrowed request');
-		const poison = new Proxy({ catalogId: photo.catalogId, photoId: photo.id, versionId: photo.versions[0]!.id, expectedRevision: photo.revision }, {
+		const poison = new Proxy({ catalogId: photo.catalogId, photoId: photo.id, versionId: photo.versions[0].id, expectedRevision: photo.revision }, {
 			get() { reflections++; throw poisonReason; }, ownKeys() { reflections++; throw poisonReason; },
 			getOwnPropertyDescriptor() { reflections++; throw poisonReason; }, getPrototypeOf() { reflections++; throw poisonReason; },
 		});

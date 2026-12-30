@@ -28,7 +28,7 @@ void test('internal native desktop qualification retains exactly the maintained 
 });
 
 for (const row of expected) void test(`${row[0]} books separate native-linked and native-absent Web packages at one exact revision`, () => {
-	const value = plan({ target: row[0]!, sourceRevision: revision, workRoot, nativeBuildResultRoot });
+	const value = plan({ target: row[0], sourceRevision: revision, workRoot, nativeBuildResultRoot });
 	assert.equal(value.target.target, row[0]); assert.equal(value.sourceRevision, revision);
 	assert.deepEqual(value.phases.map(phase => [phase.name, phase.backend, phase.scenario, phase.nativeBuildResultRoot]),
 		[['native', 'native', 'linked', nativeBuildResultRoot], ['web', 'web', 'managed', null]]);

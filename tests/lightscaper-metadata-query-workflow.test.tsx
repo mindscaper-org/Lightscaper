@@ -11,7 +11,7 @@ const query = normalizePhotoCatalogQueryV2({ schemaVersion: 2, kind: 'photo-cata
 	terms: [{ kind: 'text', column: 'camera-model', operator: 'equals', value: 'Camera' },
 		{ kind: 'number', column: 'iso', minimum: 200, maximum: 800 }] } });
 const row = Object.freeze({ id: 'matching', fileName: 'Photo.jpg', width: 32, height: 24, rating: 0,
-	flag: 'unflagged' as const, colorLabel: 'none' as const });
+	flag: 'unflagged', colorLabel: 'none' });
 const page = (rows = [row], cursor: string | null = null) => ({ catalogName: 'Metadata library', totalCount: 100, rows, cursor, scanned: 64 });
 
 test('the menu workflow forwards complete V2 criteria through sparse ordinary pages and collapsed refreshes', async () => {

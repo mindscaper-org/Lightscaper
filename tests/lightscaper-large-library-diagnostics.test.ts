@@ -49,9 +49,9 @@ test('one exact diagnostic recomputes all nine metrics using five measured trial
 test('nearest-rank scroll p95 is computed over all measured intervals rather than trial medians or warmup', () => {
 	const value = diagnostic();
 	for (const trial of value.observations.scrollTrials.slice(1)) trial.frameIntervalsMs.fill(1);
-	value.observations.scrollTrials[5]!.frameIntervalsMs.fill(50, 23);
+	value.observations.scrollTrials[5].frameIntervalsMs.fill(50, 23);
 	assert.equal(evaluate(value).metrics['photoLibrary.scrollFrameIntervalP95Ms'], 50);
-	value.observations.scrollTrials[5]!.frameIntervalsMs[23] = 1;
+	value.observations.scrollTrials[5].frameIntervalsMs[23] = 1;
 	assert.equal(evaluate(value).metrics['photoLibrary.scrollFrameIntervalP95Ms'], 1);
 });
 
@@ -59,13 +59,13 @@ test('each real count, sequence and result mismatch survives as a blocking numer
 	const mutations: Array<(value: ReturnType<typeof diagnostic>) => void> = [
 		value => { value.observations.fixture.photoCount--; },
 		value => { value.observations.fixture.sourceByteLength++; },
-		value => { value.observations.importTrials[0]!.importedCount--; },
-		value => { value.observations.importTrials[2]!.beforeCount++; },
-		value => { value.observations.importTrials[5]!.afterCount--; },
-		value => { value.observations.filterTrials[0]!.resultFirstPhotoId = null; },
-		value => { value.observations.filterTrials[3]!.resultCount = 31; },
-		value => { value.observations.searchTrials[0]!.resultPhotoId = 'wrong-photo'; },
-		value => { value.observations.searchTrials[5]!.resultCount = 0; },
+		value => { value.observations.importTrials[0].importedCount--; },
+		value => { value.observations.importTrials[2].beforeCount++; },
+		value => { value.observations.importTrials[5].afterCount--; },
+		value => { value.observations.filterTrials[0].resultFirstPhotoId = null; },
+		value => { value.observations.filterTrials[3].resultCount = 31; },
+		value => { value.observations.searchTrials[0].resultPhotoId = 'wrong-photo'; },
+		value => { value.observations.searchTrials[5].resultCount = 0; },
 		value => { value.observations.query.matches = 0; },
 		value => { value.observations.query.resultId = null; },
 		value => { value.observations.query.steps = 300; },
@@ -104,7 +104,7 @@ test('the complete native scan must actually reach its 64-candidate page capacit
 test('digest and working-set violations block while all four finite slow timing metrics warn', () => {
 	const value = diagnostic(); value.observations.fixture.originalActualSha256 = 'a'.repeat(64);
 	value.observations.fixture.maximumPublishedBatchPhotos = 17;
-	value.observations.scrollTrials[0]!.renderedPhotoCount = 65;
+	value.observations.scrollTrials[0].renderedPhotoCount = 65;
 	value.observations.query.maximumCandidatePhotos = 65;
 	const result = evaluate(value);
 	assert.equal(result.metrics['photoLibrary.originalDigestMismatchCount'], 1);
@@ -126,7 +126,7 @@ test('the actual hosted collector retains raw errors and separates blocking fail
 		sourceRevision: 'b'.repeat(40), playwrightExit: { code: 0, signal: null } }, { collectors: [collector] });
 	const slow = run(); assert.equal(slow.passed, true); assert.equal(slow.report.workloads[0]?.status, 'warning');
 	assert.equal(slow.report.warnings.length, 1); assert.equal(slow.report.failures.length, 0);
-	value.observations.searchTrials[2]!.resultPhotoId = null;
+	value.observations.searchTrials[2].resultPhotoId = null;
 	const failed = run(); assert.equal(failed.passed, false); assert.equal(failed.report.workloads[0]?.status, 'failed');
 	assert.equal(failed.report.workloads[0]?.metrics['photoLibrary.resultMismatchCount'], 1);
 	const raw = failed.raw.diagnostics as Readonly<Record<string, ReturnType<typeof parseLightscaperLargeLibraryDiagnostic>>>;
@@ -156,16 +156,16 @@ test('unknown, missing, sparse, reordered, duplicate, nonfinite and oversized re
 		value => { Object.assign(value.observations, { extra: 1 }); },
 		value => { Reflect.deleteProperty(value.observations, 'query'); },
 		value => { value.observations.importTrials.pop(); },
-		value => { value.observations.importTrials.push(value.observations.importTrials[0]!); },
+		value => { value.observations.importTrials.push(value.observations.importTrials[0]); },
 		value => { Reflect.deleteProperty(value.observations.importTrials, '2'); },
-		value => { value.observations.importTrials[2]!.trial = 1; },
-		value => { value.observations.importTrials[2]!.elapsedMs = NaN; },
-		value => { value.observations.filterTrials[0]!.elapsedMs = Infinity; },
-		value => { value.observations.searchTrials[4]!.elapsedMs = -1; },
-		value => { value.observations.scrollTrials[0]!.scrollDistancePx = 0; },
-		value => { value.observations.scrollTrials[0]!.frameIntervalsMs.pop(); },
-		value => { value.observations.scrollTrials[3]!.frameIntervalsMs[1] = 0; },
-		value => { value.observations.scrollTrials[3]!.frameIntervalsMs[1] = Infinity; },
+		value => { value.observations.importTrials[2].trial = 1; },
+		value => { value.observations.importTrials[2].elapsedMs = NaN; },
+		value => { value.observations.filterTrials[0].elapsedMs = Infinity; },
+		value => { value.observations.searchTrials[4].elapsedMs = -1; },
+		value => { value.observations.scrollTrials[0].scrollDistancePx = 0; },
+		value => { value.observations.scrollTrials[0].frameIntervalsMs.pop(); },
+		value => { value.observations.scrollTrials[3].frameIntervalsMs[1] = 0; },
+		value => { value.observations.scrollTrials[3].frameIntervalsMs[1] = Infinity; },
 		value => { value.observations.query.steps = 322; },
 		value => { value.observations.query.matches = 1.5; },
 		value => { value.observations.query.resultId = 'x'.repeat(129); },
@@ -202,7 +202,7 @@ test('all nested observation records detach through inert descriptors, and forei
 		return new Proxy(detached, { get: () => { getters++; throw new Error('Nested get trap'); } });
 	}
 	assert.equal(evaluate(wrap(diagnostic())).metricGatePassed, true); assert.equal(getters, 0);
-	const value = diagnostic(); Object.defineProperty(value.observations.scrollTrials[0]!.frameIntervalsMs, Symbol.iterator, {
+	const value = diagnostic(); Object.defineProperty(value.observations.scrollTrials[0].frameIntervalsMs, Symbol.iterator, {
 		get: () => { getters++; throw new Error('Iterator getter'); },
 	});
 	assert.throws(() => evaluate(value), /unsupported/iu); assert.equal(getters, 0);
@@ -244,7 +244,7 @@ test('console parsing rejects missing, duplicate, malformed, duplicate-key and e
 
 test('admitted diagnostics detach and freeze all caller-owned observations', () => {
 	const value = diagnostic(); const admitted = parseLightscaperLargeLibraryDiagnostic(consoleLine(value));
-	value.observations.importTrials[1]!.elapsedMs = 500_000;
+	value.observations.importTrials[1].elapsedMs = 500_000;
 	assert.equal(evaluate(admitted).metrics['photoLibrary.importP95Ms'], 50);
 	assert.equal(Object.isFrozen(admitted.observations.importTrials), true);
 	assert.equal(Object.isFrozen(admitted.observations.importTrials[0]), true);

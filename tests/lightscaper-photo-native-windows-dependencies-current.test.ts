@@ -30,11 +30,11 @@ function pe(target: WindowsTarget, imports: readonly string[]): Buffer {
 	}
 	return bytes;
 }
-async function fixture(run: (root: string) => Promise<void>): Promise<void> {
+async function fixture(run: (root: string) => Promise<void>) {
 	const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-photo-pe-imports-')));
 	try { await run(root); } finally { await rm(root, { recursive: true, force: true }); }
 }
-async function writeArtifacts(root: string, target: WindowsTarget, bytes: Buffer, only?: string): Promise<void> {
+async function writeArtifacts(root: string, target: WindowsTarget, bytes: Buffer, only?: string) {
 	for (const artifact of artifacts(target)) {
 		const path = join(root, artifact); await mkdir(dirname(path), { recursive: true });
 		await writeFile(path, only === undefined || artifact === only ? bytes : pe(target, ['KERNEL32.dll']), { mode: 0o600 });

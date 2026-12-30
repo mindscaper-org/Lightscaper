@@ -21,10 +21,10 @@ void test('Lightscaper native archive restore authenticates actual repaired gene
 		await f.writePhotos(); await f.writeResources(); await f.catalog.finish();
 		const media = await Media.open({ appDataPath: f.appDataPath });
 		try {
-			const photo = f.photos[0]!, original = photo.original;
+			const photo = f.photos[0], original = photo.original;
 			assert.deepEqual(await media.restoreCatalogOriginalBody({ catalogId: photo.catalogId, importId: f.candidate.allocation.operationId,
 				photoId: photo.id, assetId: original.storageKey, sourceId: original.id, sha256: original.contentSha256,
-				size: original.byteLength, name: original.name, mimeType: original.mimeType }, new Blob([f.values[0]!]), { signal: context.signal }),
+				size: original.byteLength, name: original.name, mimeType: original.mimeType }, new Blob([f.values[0]]), { signal: context.signal }),
 			{ assetId: original.storageKey, sha256: original.contentSha256, size: original.byteLength });
 			await media.verifyOriginal(original, { signal: context.signal });
 		} finally { await media.close(); }

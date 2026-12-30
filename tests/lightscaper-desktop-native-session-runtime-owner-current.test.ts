@@ -13,7 +13,7 @@ const options = { timeout: 15_000 };
 void test('Native Current factory retains actual class prototype and closes its real inner kernel exactly once', options, async context => {
 	await fixture(context, async f => {
 		const original = Kernel.prototype.close; let innerCloses = 0;
-		Kernel.prototype.close = function () { assert.ok(this instanceof Session); innerCloses++; return Reflect.apply(original, this, []) as Promise<void>; };
+		Kernel.prototype.close = function () { assert.ok(this instanceof Session); innerCloses++; return Reflect.apply(original, this, []); };
 		let session: Session | undefined;
 		try {
 			session = await f.open(); assert.ok(session instanceof Session); assert.equal(Object.getPrototypeOf(session), Session.prototype);
@@ -46,7 +46,7 @@ void test('Native Current factory joins actual constructor reentry before local 
 	await fixture(context, async f => {
 		const original = Kernel.prototype.close, inners: Kernel[] = []; let closes = 0, reflections = 0;
 		let localClosing: Promise<void> | undefined;
-		Kernel.prototype.close = function () { inners.push(this); closes++; return Reflect.apply(original, this, []) as Promise<void>; };
+		Kernel.prototype.close = function () { inners.push(this); closes++; return Reflect.apply(original, this, []); };
 		const service: Service = { async open(input, owner) {
 			const actual = await f.service.open(input, owner), catalog = { ...actual.components.catalog };
 			const save = actual.components.catalog.savePhoto;

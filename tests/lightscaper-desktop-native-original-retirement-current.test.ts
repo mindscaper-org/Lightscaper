@@ -17,7 +17,7 @@ function original() {
 		mimeType: 'image/png', storageKey: 'original-1', contentSha256: createHash('sha256').update(bytes).digest('hex'),
 		width: 1, height: 1, hasAlpha: false, byteLength: bytes.length, retention: 'managed' });
 }
-async function caught(operation: Promise<unknown>): Promise<unknown> {
+async function caught(operation: Promise<unknown>) {
 	try { await operation; return undefined; } catch (error) { return error; }
 }
 function leaves(error: unknown): unknown[] {
@@ -32,7 +32,7 @@ test('Lightscaper native Original overlong body preserves both primary and rejec
 	const store = await LightscaperNativeOriginalStoreCurrentV1.open({ appDataPath });
 	const retirement = new Error('owned return failed'); let returns = 0;
 	const source: AsyncIterable<Uint8Array> = { [Symbol.asyncIterator]() { return {
-		next() { return Promise.resolve({ done: false as const, value: Uint8Array.of(1, 2, 3, 4) }); },
+		next() { return Promise.resolve({ done: false, value: Uint8Array.of(1, 2, 3, 4) }); },
 		return() { returns++; return Promise.reject(retirement); },
 	}; } };
 	let checked = false;

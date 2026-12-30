@@ -80,12 +80,12 @@ test('Light Current Frame source metadata is captured before native reads and a 
 	const work = openFramescaperCurrentImageFrameSource(port, f.source); const outcome = work.then(value => ({ value }), error => ({ error: error as unknown }));
 	t.after(async () => { release.resolve(); const settled = await outcome; if ('value' in settled) await settled.value.closeAndJoin(); await store.close(); });
 	const admission = await Promise.race([entered.promise.then(() => true), outcome.then(() => false)]); assert.equal(admission, true);
-	port.loadMediaAsset = () => { throw Error('Mutable reader used after admission'); }; f.source.develop.repairs.spots[0]!.target.x = .1;
+	port.loadMediaAsset = () => { throw Error('Mutable reader used after admission'); }; f.source.develop.repairs.spots[0].target.x = .1;
 	release.resolve(); const settled = await outcome; if ('error' in settled) throw settled.error;
 	const pixels = await settled.value.readFrame(0); try { assert.deepEqual([...pixels.slice(26 * 4, 28 * 4)], [64, 64, 64, 255, 64, 64, 64, 255]); }
 	finally { pixels.fill(0); await settled.value.closeAndJoin(); }
 	assert.equal(reads, 1);
-	const bad = fixture(), bytes = bad.pack.bytes.slice(); bytes[bytes.length - 1]! ^= 1;
+	const bad = fixture(), bytes = bad.pack.bytes.slice(); bytes[bytes.length - 1] ^= 1;
 	await store.deleteMediaAsset(bad.source.storageKey); await store.writeMediaAsset(bad.source.storageKey, new Blob([bytes]));
 	await assert.rejects((async () => { const invalid = await openFramescaperCurrentImageFrameSource(store, bad.source);
 		try { await invalid.readFrame(0); } finally { await invalid.closeAndJoin(); } })(), /digest|SHA|binding|frame/iu);
@@ -137,7 +137,7 @@ test('Light immutable Frame brush source pins its native receiver and joins Clos
 });
 
 test('Light Source3 repair work refusal precedes its native pack or resource body reads', async () => {
-	const f = fixture(), spots = Array.from({ length: 2 }, (_, index) => ({ ...f.source.develop.repairs.spots[0]!, id: `large-${index}`, radius: 1, target: { x: .5, y: .5 }, source: { x: .5, y: .5 } }));
+	const f = fixture(), spots = Array.from({ length: 2 }, (_, index) => ({ ...f.source.develop.repairs.spots[0], id: `large-${index}`, radius: 1, target: { x: .5, y: .5 }, source: { x: .5, y: .5 } }));
 	const develop = replaceImageDevelopRepairSpotsV1(f.source.develop, { schemaVersion: 1, spots });
 	const source = { ...f.source, canonical: { ...f.source.canonical, width: 4096, height: 4096 }, developed: { width: 4096, height: 4096 }, develop,
 		provenance: { ...f.source.provenance, developSha256: createHash('sha256').update(JSON.stringify(develop)).digest('hex') } };
@@ -174,7 +174,7 @@ test('Light Current Frame base cancellation remains authoritative during a held 
 	const store = createFramescaperProjectStore(PROFILE, { indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false });
 	await store.writeMediaAsset(source.storageKey, new Blob([new Uint8Array(f.pack.bytes)])); await store.writeMediaAsset(body.reference.storageKey, new Blob([body.bytes]));
 	const load: FramescaperStoredImageAssetStoreTimelineImage['loadMediaAsset'] = store.loadMediaAsset.bind(store); let bodyReads = 0, heldSignal: AbortSignal | undefined;
-	const port = { async loadMediaAsset(...args: Parameters<typeof load>) { assert.equal(this, port); const blob = await Reflect.apply(load, store, args) as Awaited<ReturnType<typeof load>>;
+	const port = { async loadMediaAsset(...args: Parameters<typeof load>) { assert.equal(this, port); const blob = await Reflect.apply(load, store, args);
 		if (args[0] === body.reference.storageKey) { bodyReads++; heldSignal = args[1]?.signal; assert.ok(heldSignal); assert.equal(Object.getPrototypeOf(heldSignal), AbortSignal.prototype); assert.equal(heldSignal.aborted, false); entered.resolve(); await release.promise; } return blob;
 	} };
 	const reader = await openFramescaperCurrentImageFrameSource(port, source, base.signal), reason = Symbol('original reader generation retired');

@@ -11,7 +11,7 @@ function errorFields(error: unknown) {
 		? { name: error.name.slice(0, 160), message: error.message.slice(0, 1024) }
 		: { name: null, message: null };
 }
-function bounded<T>(work: Promise<T>, label: string, milliseconds = 4000): Promise<T> {
+function bounded<T>(work: Promise<T>, label: string, milliseconds = 4000) {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	return new Promise<T>((resolve, reject) => {
 		timer = setTimeout(() => reject(new Error('Native cross-worker fixture deadline: ' + label)), milliseconds);
@@ -40,7 +40,7 @@ export async function runLightscaperOpfsCrossWorkerReadNative() {
 	async function control(phase: string, index: number) {
 		let stage = 'not-started'; const started = performance.now();
 		try {
-			const value = await bounded(read(clients[index]!, next => { stage = next; }), phase);
+			const value = await bounded(read(clients[index], next => { stage = next; }), phase);
 			observations.push({ phase, client: index, status: 'fulfilled', stage, startedMs: started, endedMs: performance.now(), ...value });
 		} catch (error) { observations.push({ phase, client: index, status: 'rejected', stage,
 			startedMs: started, endedMs: performance.now(), error: errorFields(error) }); }
@@ -63,11 +63,11 @@ export async function runLightscaperOpfsCrossWorkerReadNative() {
 		for (let ordinal = 0; ordinal < 8; ordinal++) for (let client = 0; client < clients.length; client++) {
 			const row = { client, ordinal, startedMs: performance.now(), endedMs: undefined as number | undefined, stage: 'not-started' };
 			jobs.push(row);
-			pending.push(read(clients[client]!, stage => { row.stage = stage; }).finally(() => { row.endedMs = performance.now(); }));
+			pending.push(read(clients[client], stage => { row.stage = stage; }).finally(() => { row.endedMs = performance.now(); }));
 		}
 		const results = await bounded(Promise.allSettled(pending), 'one16-request two-client batch', 5000);
 		for (let i = 0; i < results.length; i++) {
-			const result = results[i]!, row = jobs[i]!;
+			const result = results[i], row = jobs[i];
 			batch.push({ ...row, status: result.status, ...(result.status === 'fulfilled' ? result.value : { error: errorFields(result.reason) }) });
 		}
 		for (let i = 0; i < clients.length; i++) await control('after-concurrent-batch', i);

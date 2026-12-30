@@ -15,7 +15,7 @@ const ABC = Uint8Array.of(97, 98, 99);
 const SHA = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
 const PLACEMENT = { anchor: 'bottom-right' as const, widthFraction: 0.4, marginFraction: 0.1, opacity: 0.6 };
 const intent = () => ({ schemaVersion: 1, kind: 'photo-raster-batch-graphic', contentSha256: SHA, byteLength: 3, ...PLACEMENT });
-const request = (body: Blob = new Blob([ABC])) => ({ body, ...PLACEMENT });
+const request = (body = new Blob([ABC])) => ({ body, ...PLACEMENT });
 
 test('Light batch graphic intent is closed, detached and entirely scalar', () => {
 	const input = intent(), output = normalizePhotoRasterBatchGraphicIntentV1(input);
@@ -143,6 +143,6 @@ test('Light native hash rejection retains exact opaque failure without producing
 	await rejectsOpaque(api.preparePhotoRasterBatchGraphicV1(request()), failure.proxy);
 });
 
-async function rejectsOpaque(operation: Promise<unknown>, reason: unknown): Promise<void> {
+async function rejectsOpaque(operation: Promise<unknown>, reason: unknown) {
 	await operation.then(() => assert.fail('Expected exact opaque rejection.'), error => { assert.equal(error, reason); });
 }

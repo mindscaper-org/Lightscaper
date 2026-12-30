@@ -20,14 +20,14 @@ import { pngChunk } from './helpers/image-metadata-fixtures.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 const LIMITS = { maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumBytes: 67_108_864 };
-function encodedOriginal(pixels: readonly number[], width: number, height: number): Uint8Array<ArrayBuffer> {
+function encodedOriginal(pixels: readonly number[], width: number, height: number) {
 	const header = new Uint8Array(13), view = new DataView(header.buffer); view.setUint32(0, width); view.setUint32(4, height); header.set([8, 6], 8);
 	const rows = new Uint8Array(pixels.length + height);
 	for (let y = 0; y < height; y++) rows.set(pixels.slice(y * width * 4, (y + 1) * width * 4), y * (width * 4 + 1) + 1);
 	return new Uint8Array(Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pngChunk('IHDR', header),
 		pngChunk('IDAT', new Uint8Array(deflateSync(rows))), pngChunk('IEND', new Uint8Array())]));
 }
-function decodeFixture(bytes: Uint8Array, width: number, height: number): Uint8Array<ArrayBuffer> {
+function decodeFixture(bytes: Uint8Array, width: number, height: number) {
 	const chunks: Uint8Array[] = [];
 	for (let offset = 8; offset < bytes.length;) {
 		const length = new DataView(bytes.buffer, bytes.byteOffset + offset, 4).getUint32(0);
@@ -73,7 +73,7 @@ async function fixture(pixels: readonly number[] = donorPixels(), width = 11, he
 	return { repository, photo, seed, bytes, calls, hooks, options, original, borrowed, decoderBuffers, lifetime,
 		close: () => lifetime.close(async () => { calls.cleanup++; await repository.close(); }) };
 }
-async function enteredBeforeSettlement(work: Promise<unknown>, entered: Promise<void>): Promise<void> {
+async function enteredBeforeSettlement(work: Promise<unknown>, entered: Promise<void>) {
 	await Promise.race([entered, work.then(() => assert.fail('The held Original operation settled before entering.'), (error: unknown) => { throw error; })]);
 }
 

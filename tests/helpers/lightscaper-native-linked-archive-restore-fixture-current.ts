@@ -15,7 +15,7 @@ import { photoDevelopPresetsKeyV1 } from '../../src/lightscaper/storage/photo-de
 import { linkedOriginalsFixtureCurrentV1, CATALOG } from './lightscaper-native-linked-originals-integration-fixture-current.ts';
 import { originalGroupFixtureCurrentV1 } from './lightscaper-desktop-original-group-fixture-current.ts';
 
-export const linkedArchiveJsonShaCurrentV1 = (value: unknown): string => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+export const linkedArchiveJsonShaCurrentV1 = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 type BackupPorts = Omit<PhotoLibraryBackupPortsCurrentV1, 'originalSource' | 'loadOriginal'>;
 
 /** Genuine native Tickets supply every byte. Only the OPFS implementation is
@@ -23,7 +23,7 @@ type BackupPorts = Omit<PhotoLibraryBackupPortsCurrentV1, 'originalSource' | 'lo
 export async function exportNativeLinkedPortableArchiveCurrentV1(context: TestContext, catalogId: string,
 	ports: BackupPorts, transport: DesktopPhotoOriginalTransportCurrentV1, signal: AbortSignal): Promise<Blob> {
 	const opfs = originalGroupFixtureCurrentV1(context), source = new DesktopPhotoOriginalSourceCurrentV1(transport, { storage: opfs.storage });
-	const stop = (): void => { void source.close().catch(() => undefined); };
+	const stop = () => { void source.close().catch(() => undefined); };
 	signal.addEventListener('abort', stop, { once: true }); if (signal.aborted) stop();
 	let failed = false, primary: unknown, result: Blob | undefined;
 	try {

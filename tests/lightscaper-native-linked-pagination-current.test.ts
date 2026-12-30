@@ -13,16 +13,16 @@ import { readLightscaperNativePhotoLinkedInspectionPageCurrentV1 as inspection }
 import { LINKED_GRANT_WRITE_LOCKED_MESSAGE } from '../src/lightscaper/desktop-photo-linked-management-contract-current-v1.ts';
 import { CATALOG, nativeStackQueryFixtureCurrentV1 as fixture, seedNativeStackQueryCurrentV1 as seed } from './helpers/lightscaper-native-stack-query-fixture-current.ts';
 
-const id=(n:number):string=>n.toString(16).padStart(64,'0');
-const check=():void=>{};
-function grantFixture(run:(database:DatabaseSync,path:string)=>Promise<void>|void):Promise<void>{
+const id=(n:number)=>n.toString(16).padStart(64,'0');
+const check=()=>{};
+function grantFixture(run:(database:DatabaseSync,path:string)=>Promise<void>|void){
 	return fixture(async(_catalog,media)=>{
 		const path=join(media,'..','grants.sqlite3'),database=new DatabaseSync(path,{timeout:10});
 		try{initialize(database,await captureLinkedGrantNamespaceCurrentV1(media));await run(database,path);}
 		finally{database.close();}
 	});
 }
-function add(database:DatabaseSync,n:number):void{
+function add(database:DatabaseSync,n:number){
 	insert(database,id(n),{path:{encoding:'posix-bytes',bytes:new TextEncoder().encode(`/round9/folder-${n}`)},displayName:`Folder ${n}`},
 		{volume:'1',object:String(n)},check,check);
 }
@@ -68,7 +68,7 @@ test('Checking Linked Originals validates each managed Photo once and retains th
 			async readSnapshot(id,options){return snapshot(database,id,options);},
 		};
 		assert.equal(seeded.photos.every(photo=>photo.original.retention==='managed'),true);
-		const hardware:Parameters<typeof inspection>[1]={inspect:async()=>assert.fail('Managed files do not need linked filesystem reads.')} as unknown as Parameters<typeof inspection>[1];
+		const hardware={inspect:async()=>assert.fail('Managed files do not need linked filesystem reads.')} as unknown as Parameters<typeof inspection>[1];
 		const actual=await inspection(catalog,hardware,CATALOG,null,signal);
 		const page=await catalog.readSummaryPage(CATALOG), root=await catalog.readSnapshot(CATALOG);
 		assert.ok(root);assert.equal(page.items.length,64);

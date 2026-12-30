@@ -56,10 +56,10 @@ test('Lightscaper native settings keys preserve empty, lone-surrogate and astral
 	await fixture(async f => {
 		const keys = ['', '\ud800', '\udc00', '\ud800\udc00', '\ufffd'];
 		await Promise.all(keys.map((key, index) => f.values.putIfAbsent(key, { index })));
-		for (let index = 0; index < keys.length; index++) assert.deepEqual(await f.values.get(keys[index]!), { index });
+		for (let index = 0; index < keys.length; index++) assert.deepEqual(await f.values.get(keys[index]), { index });
 		assert.equal(f.control.prepare('SELECT COUNT(*) AS count FROM native_photo_settings').get()?.count, keys.length);
 		await f.owner.close(); const reopened = await Settings.open({ appDataPath: f.appDataPath });
-		try { for (let index = 0; index < keys.length; index++) assert.deepEqual(await reopened.settingsRepository.get(keys[index]!), { index }); }
+		try { for (let index = 0; index < keys.length; index++) assert.deepEqual(await reopened.settingsRepository.get(keys[index]), { index }); }
 		finally { await reopened.close(); }
 	});
 });

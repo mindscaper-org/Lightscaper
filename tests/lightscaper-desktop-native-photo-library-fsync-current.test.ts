@@ -12,12 +12,12 @@ test('Lightscaper library directory retry settles the actual parent fsync debt a
 	{ skip: process.platform === 'win32' ? 'Portable Windows directory fsync is not claimed by this native owner.' : false }, async () => {
 		await fixture(async f => {
 			const expected = await lstat(f.appDataPath, { bigint: true });
-			const probe = await open(f.appDataPath, constants.O_RDONLY), prototype: object = Object.getPrototypeOf(probe) as object;
+			const probe = await open(f.appDataPath, constants.O_RDONLY), prototype = Object.getPrototypeOf(probe) as object;
 			await probe.close();
 			const descriptor = Object.getOwnPropertyDescriptor(prototype, 'sync')!;
 			const actual = descriptor.value as FileHandle['sync'];
 			const failure = Object.freeze({ source: 'actual-parent-directory-fsync-refused' }); let attempts = 0;
-			Object.defineProperty(prototype, 'sync', { ...descriptor, value: async function (this: FileHandle): Promise<void> {
+			Object.defineProperty(prototype, 'sync', { ...descriptor, value: async function (this: FileHandle) {
 				const entry = await this.stat({ bigint: true });
 				if (entry.isDirectory() && entry.dev === expected.dev && entry.ino === expected.ino) {
 					attempts++; if (attempts === 1) throw failure;

@@ -9,7 +9,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 function fixture() {
 	let current = true; const reads: string[] = [], held = deferred<void>(); let hold = false;
-	const snapshots = new Map(['one', 'two'].map((id, index) => [id, { schemaVersion: 2 as const, catalogId: 'catalog', photoId: id,
+	const snapshots = new Map(['one', 'two'].map((id, index) => [id, { schemaVersion: 2, catalogId: 'catalog', photoId: id,
 		revision: index + 3, activeVersionId: `version:${index}`, versionId: `version:${index}`, versions: [],
 		develop: defaultImageDevelopStateV2(), history: { cursor: 0, entries: [] }, snapshots: [] } satisfies PhotoLibraryDevelopSnapshotV2]));
 	const execute: ExecutePhotoDevelopCurrent = async (action, signal) => {
@@ -23,7 +23,7 @@ function fixture() {
 }
 const rows = () => [{ photoId: 'two', fileName: 'Second.png' }, { photoId: 'one', fileName: 'First.png' }];
 test('menu selection detaches page order and captures the active versions/revisions in one catalog', async () => {
-	const f = fixture(), input = rows(), selected = capturePhotoRasterBatchSelection(input); input.reverse(); input[0]!.fileName = 'changed';
+	const f = fixture(), input = rows(), selected = capturePhotoRasterBatchSelection(input); input.reverse(); input[0].fileName = 'changed';
 	const prepared = await preparePhotoRasterBatchSelection(selected, f.execute, new AbortController().signal);
 	assert.equal(prepared.catalogId, 'catalog'); assert.deepEqual(f.reads, ['two', 'one']);
 	assert.deepEqual(prepared.members, [{ photoId: 'two', versionId: 'version:1', expectedRevision: 4, sourceFileName: 'Second.png' },

@@ -22,7 +22,7 @@ function packedPhotos(document: Record<string, unknown>, entries: Map<string, Ui
 		const bytes = entries.get(pack.entry); assert.ok(bytes); assert.equal(new TextDecoder().decode(bytes.subarray(0, 8)), 'LSCPACK4');
 		let offset = 8, count = 0;
 		while (offset < bytes.length) {
-			assert.ok(offset + 12 <= bytes.length); const frame: DataView<ArrayBuffer> = new DataView(bytes.buffer, bytes.byteOffset + offset, 12);
+			assert.ok(offset + 12 <= bytes.length); const frame = new DataView(bytes.buffer, bytes.byteOffset + offset, 12);
 			const jsonSize: number = frame.getUint32(0, true), originalSize: number = Number(frame.getBigUint64(4, true)); offset += 12;
 			assert.ok(Number.isSafeInteger(originalSize) && originalSize > 0 && offset + jsonSize + originalSize <= bytes.length);
 			photos.push(normalizePhotoDocumentCurrentV1(JSON.parse(new TextDecoder().decode(bytes.subarray(offset, offset + jsonSize))) as unknown));
@@ -41,8 +41,8 @@ for (const placement of ['active', 'redo', 'snapshot', 'inactive'] as const) tes
 		assert.deepEqual(actual.originals, await Promise.all(f.records.map(async row => new Uint8Array(await row.original.arrayBuffer()))));
 		assert.deepEqual(await f.inspect(), before); assert.deepEqual(value.result.notices, []);
 		assert.equal(value.document.developPresetPack, null); assert.deepEqual(value.document.lutResources, []); assert.deepEqual(value.document.maskRasters, []);
-		const retained = before.at(-1)!; assert.equal(retained!.schemaVersion, 3);
-		if (placement !== 'active') assert.equal(retained!.versions.find(version => version.id === retained.activeVersionId)!.develop.processVersion, 1);
+		const retained = before.at(-1)!; assert.equal(retained.schemaVersion, 3);
+		if (placement !== 'active') assert.equal(retained.versions.find(version => version.id === retained.activeVersionId)!.develop.processVersion, 1);
 	} finally { await f.close(); }
 });
 
@@ -92,7 +92,7 @@ for (const brush of [false, true]) test(`whole legacy Current backup preserves e
 test('preset-only unused corrupt body refuses before Original or writable and leaves the native row unchanged', async () => {
 	const f = await repairBackupCurrentFixture('legacy'), target = repairBackupDestination(f.events);
 	try {
-		const preset = await f.savePreset(true), reference = preset.settings.develop.masks[0]!.inputs[1]!.sourceRef;
+		const preset = await f.savePreset(true), reference = preset.settings.develop.masks[0].inputs[1].sourceRef;
 		await f.corruptResource(reference); const row = await f.row(), before = await f.inspect();
 		await assert.rejects(f.session.backupCatalog({ createWritable: target.createWritable }));
 		assert.equal(f.events.includes('original'), false); assert.equal(f.events.includes('open'), false); assert.equal(f.events.includes('commit'), false);
@@ -103,7 +103,7 @@ test('preset-only unused corrupt body refuses before Original or writable and le
 for (const sourceRef of ['foreign-source', `brush-mask-v2:3:1:${'a'.repeat(64)}`]) test(`complete native preset ${sourceRef} declaration refuses before any resource, Original or destination`, async () => {
 	const f = await repairBackupCurrentFixture('legacy'), target = repairBackupDestination(f.events);
 	try {
-		const preset = await f.savePreset(true), base = preset.settings.develop, graph = base.masks[0]!;
+		const preset = await f.savePreset(true), base = preset.settings.develop, graph = base.masks[0];
 		const develop = normalizeImageDevelopStateCurrentV1({ ...base, masks: [{ ...graph, inputs: [...graph.inputs, { name: 'foreign', sourceRef, kind: 'alpha' }] }] });
 		const changed = createImageDevelopSelectedPresetV4({ schemaVersion: 4, id: preset.identity.id, name: preset.identity.name, settings: { ...preset.settings, develop } });
 		const row = { schemaVersion: 4, kind: 'photo-develop-presets', catalogId: f.root.id, revision: 1, presets: [changed] }; await f.writeRow(row); f.events.splice(0);

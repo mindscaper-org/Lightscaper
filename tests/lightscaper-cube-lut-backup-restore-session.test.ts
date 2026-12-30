@@ -11,7 +11,7 @@ import type { PhotoLibrarySessionV2 } from '../src/lightscaper/controller/photo-
 import type { PhotoLibraryDevelopCommandV2 } from '../src/common/editor/photo-library-develop-port-v2.ts';
 import type { VideoCubeLutReferenceV1 } from '../src/common/imaging/cube-lut-reference-contract.ts';
 import type { PhotoDocumentV2 } from '../src/lightscaper/catalog/photo-document-v2.ts';
-import type { PhotoDocumentV1, PhotoCatalogRootV1 } from '../src/lightscaper/catalog/types.ts';
+import type { PhotoDocumentV1 } from '../src/lightscaper/catalog/types.ts';
 import type { PhotoStackV1 } from '../src/lightscaper/catalog/photo-stack-v1.ts';
 import type { PhotoSmartCollectionV1 } from '../src/lightscaper/catalog/photo-smart-collection-v1.ts';
 import type { PhotoSmartCollectionsStateV1 } from '../src/lightscaper/catalog/photo-smart-collection-state-v1.ts';
@@ -86,7 +86,7 @@ async function observe(blob: Blob) {
 		async publish() { published++; },
 		async rollback() { assert.fail('An authenticated ledger must not roll back.'); },
 	};
-	const root: PhotoCatalogRootV1 = await importPhotoCatalogArchiveV5(blob, async (_root, savedState, presetHeader, declared) => {
+	const root = await importPhotoCatalogArchiveV5(blob, async (_root, savedState, presetHeader, declared) => {
 		captured.state = savedState; captured.header = presetHeader; captured.resources = declared; return stage;
 	});
 	assert.equal(published, 1); assert.ok(retired.every(bytes => bytes.every(value => value === 0)));
@@ -107,13 +107,13 @@ async function apply(session: PhotoLibrarySessionV2, photoId: string, command: P
 	return ack.snapshot;
 }
 function recipe(reference: Readonly<VideoCubeLutReferenceV1>, rich = false) {
-	const base = rich ? developPresetArchiveRichRow().presets[0]!.settings.develop : defaultImageDevelopStateV1();
+	const base = rich ? developPresetArchiveRichRow().presets[0].settings.develop : defaultImageDevelopStateV1();
 	return normalizeImageDevelopStateV1OrV2({ ...base, processVersion: 2,
 		effects: [...base.effects, { id: 'lut-custody', type: LUT_TYPE, enabled: false, params: { lut: reference } }] });
 }
 async function assertBodies(session: PhotoLibrarySessionV2, references = REFERENCES) {
 	for (const reference of references) {
-		const expected = BODIES[REFERENCES.findIndex(candidate => candidate.storageKey === reference.storageKey)]!;
+		const expected = BODIES[REFERENCES.findIndex(candidate => candidate.storageKey === reference.storageKey)];
 		let retained: Uint8Array<ArrayBuffer> | undefined;
 		await session.cubeLuts.source.withBytes(reference, bytes => { retained = bytes; assert.deepEqual(bytes, expected); });
 		assert.ok(retained); assert.ok(retained.every(value => value === 0));
@@ -134,7 +134,7 @@ test('actual runtime3 authors mixed resource history and presets, restores priva
 				const receipt = await source.cubeLuts.importFile(new File([bytes], `literal-${String(index)}.cube`));
 				assert.deepEqual(receipt.reference, REFERENCES[index]); assert.equal(receipt.created, true);
 			}
-			const inactive = recipe(REFERENCES[0]!, true), redo = recipe(REFERENCES[1]!), partial = recipe(REFERENCES[2]!);
+			const inactive = recipe(REFERENCES[0], true), redo = recipe(REFERENCES[1]), partial = recipe(REFERENCES[2]);
 			await apply(source, 'photo-1', { type: 'create-virtual-copy', sourceVersionId: 'version-1', id: 'inactive-copy', name: 'Inactive resource copy', createdAt: CLOCK });
 			await apply(source, 'photo-1', { type: 'record-develop', versionId: 'inactive-copy', develop: inactive, label: 'Inactive profile', createdAt: CLOCK });
 			await apply(source, 'photo-1', { type: 'save-develop-snapshot', versionId: 'inactive-copy', id: 'resource-snapshot', name: 'Exact snapshot', createdAt: CLOCK });
@@ -168,11 +168,11 @@ test('actual runtime3 authors mixed resource history and presets, restores priva
 				assert.equal(current.photo.schemaVersion, 2); assert.equal(current.photo.activeVersionId, original.activeVersionId);
 				assert.deepEqual(current.photo.original, original.original); assert.deepEqual(current.photo.extractedMetadata, original.extractedMetadata);
 				assert.deepEqual(current.photo.metadata, original.metadata); assert.deepEqual(current.bytes, new Uint8Array([1, 2, 3]));
-				assert.deepEqual(current.photo.versions[0]!.develop, defaultImageDevelopStateV1());
+				assert.deepEqual(current.photo.versions[0].develop, defaultImageDevelopStateV1());
 			}
 			const copy = first.ledger.photos.get('photo-1')!.photo.versions.find(value => value.id === 'inactive-copy')!;
 			assert.deepEqual(copy.develop, inactive); assert.deepEqual(copy.workspace?.snapshots[0]?.develop, inactive);
-			const history = first.ledger.photos.get('photo-2')!.photo.versions[0]!.workspace!;
+			const history = first.ledger.photos.get('photo-2')!.photo.versions[0].workspace!;
 			assert.equal(history.cursor, 0); assert.deepEqual(history.entries[1]?.develop, redo);
 			assert.deepEqual(await f.anchor.settingsRepository.get(KEY), f.stale);
 		} finally { await source.close(); }

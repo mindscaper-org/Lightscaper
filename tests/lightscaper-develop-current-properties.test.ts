@@ -207,7 +207,7 @@ test('seeded production runtime3 and Session2 sync and presets persist through i
 				action: { kind: 'paste' as const, settings: packet }, label: 'Generated sync', createdAt: CLOCK };
 			const receipt = await settings.applyBatch(batch);
 			assert.equal(receipt.completion, 'finished'); assert.deepEqual(receipt.notices, []);
-			assert.ok(['applied', 'unchanged'].includes(receipt.outcomes[0]!.status));
+			assert.ok(['applied', 'unchanged'].includes(receipt.outcomes[0].status));
 			const applied = await session.develop.read({ schemaVersion: 2, photoId: target.photoId });
 			assertPaste(target.develop, packet, applied.develop);
 			const repeated = await settings.applyBatch({ ...batch, targets: [{ ...batch.targets[0]!, expectedRevision: applied.revision }] });

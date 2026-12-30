@@ -16,7 +16,7 @@ void test('Lightscaper native group retains all activated slots while first actu
 		const peer = await Media.open({ appDataPath: f.appDataPath }), entered = deferred(), release = deferred();
 		const native = f.catalog.loadPhoto, descriptor = Object.getOwnPropertyDescriptor(f.catalog, 'loadPhoto'); let held = false;
 		Object.defineProperty(f.catalog, 'loadPhoto', { configurable: true, value: function (...args: Parameters<typeof native>) {
-			const actual = Reflect.apply(native, f.catalog, args) as ReturnType<typeof native>;
+			const actual = Reflect.apply(native, f.catalog, args);
 			return actual.then(async photo => { if (!held) { held = true; entered.resolve(); await release.promise; } return photo; });
 		} });
 		const reader = Originals.create({ catalog: f.catalog, media: f.media, settings: f.settings,

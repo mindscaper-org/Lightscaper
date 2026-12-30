@@ -24,7 +24,7 @@ const EXPORTS = ['memory', '_initialize', 'raw_abi_version', 'raw_profile_versio
 	'raw_output_ptr', 'raw_output_bytes', 'raw_output_width', 'raw_output_height', 'raw_output_channels', 'raw_output_bits',
 	'raw_flip', 'raw_highlight_mode', 'raw_exposure_scale', 'raw_destroy', '__indirect_function_table', '__trap'];
 let compiled: Promise<WebAssembly.Module> | undefined;
-async function loadModule(): Promise<WebAssembly.Module> {
+async function loadModule() {
 	compiled ??= (async () => {
 		const manifest: unknown = JSON.parse(await readFile(new URL('config/lightscaper-libraw-recovery-runtime-manifest.json', ROOT), 'utf8'));
 		assert.ok(manifest && typeof manifest === 'object'); const runtime: unknown = Reflect.get(manifest, 'runtime');
@@ -44,30 +44,30 @@ async function native() {
 	assert.equal(api.raw_abi_version(), 2); assert.equal(api.raw_profile_version(), 1);
 	return { api, close() { try { api.raw_destroy(); } finally { new Uint8Array(api.memory.buffer).fill(0); } } };
 }
-function open(api: RawApi, bytes: Uint8Array<ArrayBuffer>): number {
+function open(api: RawApi, bytes: Uint8Array<ArrayBuffer>) {
 	const pointer = api.raw_input_alloc(bytes.length); assert.ok(pointer > 0);
 	new Uint8Array(api.memory.buffer, pointer, bytes.length).set(bytes); assert.equal(api.raw_open(), 0); return pointer;
 }
-function rgb(api: RawApi, width: number, height: number): Float32Array<ArrayBuffer> {
+function rgb(api: RawApi, width: number, height: number) {
 	assert.deepEqual([api.raw_output_width(), api.raw_output_height(), api.raw_output_channels(), api.raw_output_bits()], [width, height, 3, 32]);
 	const pointer = api.raw_output_ptr(); assert.ok(pointer > 0 && pointer % 4 === 0); assert.equal(api.raw_output_bytes(), width * height * 12);
 	return new Float32Array(api.memory.buffer, pointer, width * height * 3);
 }
-function hash(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
-function wipe(...values: Recovery[]): void { for (const value of values) value.frame.pixels.fill(0); }
-function mean(value: Recovery, roi: RawRecoveryRoiV1, channel: number): number {
+function hash(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
+function wipe(...values: Recovery[]) { for (const value of values) value.frame.pixels.fill(0); }
+function mean(value: Recovery, roi: RawRecoveryRoiV1, channel: number) {
 	let sum = 0;
-	for (let y = roi.y; y < roi.y + roi.height; y++) for (let x = roi.x; x < roi.x + roi.width; x++) sum += value.frame.pixels[(y * value.frame.descriptor.width + x) * 4 + channel]!;
+	for (let y = roi.y; y < roi.y + roi.height; y++) for (let x = roi.x; x < roi.x + roi.width; x++) sum += value.frame.pixels[(y * value.frame.descriptor.width + x) * 4 + channel];
 	return sum / (roi.width * roi.height);
 }
-function spread(value: Recovery, roi: RawRecoveryRoiV1, channel: number): number {
+function spread(value: Recovery, roi: RawRecoveryRoiV1, channel: number) {
 	let minimum = Infinity, maximum = -Infinity;
 	for (let y = roi.y; y < roi.y + roi.height; y++) for (let x = roi.x; x < roi.x + roi.width; x++) {
-		const sample = value.frame.pixels[(y * value.frame.descriptor.width + x) * 4 + channel]!; minimum = Math.min(minimum, sample); maximum = Math.max(maximum, sample);
+		const sample = value.frame.pixels[(y * value.frame.descriptor.width + x) * 4 + channel]; minimum = Math.min(minimum, sample); maximum = Math.max(maximum, sample);
 	}
 	return maximum - minimum;
 }
-function checkFrame(value: Recovery, width: number, height: number): void {
+function checkFrame(value: Recovery, width: number, height: number) {
 	assert.deepEqual(value.frame.descriptor, { schemaVersion: 1, width, height, sampleFormat: 'float32', primaries: 'srgb', transfer: 'linear' });
 	assert.ok(value.frame.pixels instanceof Float32Array); assert.equal(value.frame.pixels.length, width * height * 4);
 	assert.equal(value.frame.pixels.byteOffset, 0); assert.equal(value.frame.pixels.buffer.byteLength, width * height * 16);
@@ -76,7 +76,7 @@ function checkFrame(value: Recovery, width: number, height: number): void {
 }
 /** These are scene invariants, not a reimplementation of LibRaw's map growth,
  * AHD demosaic, white-balance scaling, or color conversion. */
-function assertRecoveryEvidence(headroom: Recovery, recovered: Recovery): void {
+function assertRecoveryEvidence(headroom: Recovery, recovered: Recovery) {
 	assert.equal(headroom.exposureScale, recovered.exposureScale);
 	assert.ok(headroom.exposureScale > 1.5 && headroom.exposureScale < 2.5, 'The fixture must exercise unequal native WB/headroom.');
 	for (const channel of [0, 1, 2]) {
@@ -87,11 +87,11 @@ function assertRecoveryEvidence(headroom: Recovery, recovered: Recovery): void {
 		const base = RAW_RECOVERY_ROIS.highlights.map(roi => mean(headroom, roi, channel));
 		const result = RAW_RECOVERY_ROIS.highlights.map(roi => mean(recovered, roi, channel));
 		assert.ok(Math.max(...base) - Math.min(...base) < 0.005, 'The nonreference input must actually be clipped across the four slabs.');
-		assert.ok(result[3]! - result[0]! > 0.4, 'Recovery must restore nonreference contrast from the surviving reference channel.');
+		assert.ok(result[3] - result[0] > 0.4, 'Recovery must restore nonreference contrast from the surviving reference channel.');
 		for (let index = 0; index < result.length; index++) {
-			if (index > 0) assert.ok(result[index]! - result[index - 1]! > 0.1, 'Recovered slab detail must be strictly ordered.');
-			const roi = RAW_RECOVERY_ROIS.highlights[index]!, reference = mean(recovered, roi, 0);
-			assert.ok(Math.abs(result[index]! - reference) < 0.03, 'The neutral ratio seed must constrain reconstructed neutral color.');
+			if (index > 0) assert.ok(result[index] - result[index - 1] > 0.1, 'Recovered slab detail must be strictly ordered.');
+			const roi = RAW_RECOVERY_ROIS.highlights[index], reference = mean(recovered, roi, 0);
+			assert.ok(Math.abs(result[index] - reference) < 0.03, 'The neutral ratio seed must constrain reconstructed neutral color.');
 			assert.ok(Math.abs(reference - mean(headroom, roi, 0)) < 0.001, 'Recovery must preserve the unsaturated reference detail.');
 		}
 	}
@@ -104,7 +104,7 @@ test('Owned recovery DNG contains literal unequal-WB Bayer detail, saturation, m
 	assert.deepEqual([RAW_RECOVERY_BLACK, RAW_RECOVERY_WHITE], [64, 4095]);
 	for (const [x, y, expected] of [[12, 8, 1777], [13, 8, 3490], [12, 40, 568], [13, 40, 1072],
 		[36, 40, 2281], [48, 40, 2684], [60, 40, 3087], [72, 40, 3490], [37, 40, 4095], [101, 41, 4095]]) {
-		assert.equal(rawRecoverySensorSampleV1(x!, y!), expected); assert.equal(view.getUint16(fixture.rawOffset + (y! * 128 + x!) * 2, true), expected);
+		assert.equal(rawRecoverySensorSampleV1(x, y), expected); assert.equal(view.getUint16(fixture.rawOffset + (y * 128 + x) * 2, true), expected);
 	}
 	assert.deepEqual(RAW_RECOVERY_HIGHLIGHT_RED, [2217, 2620, 3023, 3426]);
 });
@@ -150,7 +150,7 @@ test('Actual headroom normalization preserves ABI 1 midtone brightness within de
 		const roi = RAW_RECOVERY_ROIS.midtone;
 		for (let y = roi.y; y < roi.y + roi.height; y++) for (let x = roi.x; x < roi.x + roi.width; x++) for (let channel = 0; channel < 3; channel++) {
 			const at = (y * 128 + x) * 4 + channel;
-			assert.ok(Math.abs(recovery.frame.pixels[at]! - legacy.frame.pixels[at]! / 65535) < 8 / 65535,
+			assert.ok(Math.abs(recovery.frame.pixels[at] - legacy.frame.pixels[at] / 65535) < 8 / 65535,
 				'Flat-field H0/H1 may differ by bounded ushort scaling/color-matrix truncation, not a WB-dependent exposure change.');
 		}
 	} finally { wipe(recovery); legacy.frame.pixels.fill(0); }
@@ -162,10 +162,10 @@ test('Actual Float32 matrix capture preserves negative color, HDR values and val
 	const bright = decodeLibRawRecoveryWasmV2(module, rawRecoveryDngFixtureV1().bytes, 'linear-headroom-v1');
 	try {
 		checkFrame(canary, 128, 96); assert.ok(mean(canary, RAW_RECOVERY_ROIS.canary, 0) < -0.05, 'Unmixing the declared camera matrix must retain signed red.');
-		assert.ok(mean(bright, RAW_RECOVERY_ROIS.highlights[3]!, 0) > 1.5);
+		assert.ok(mean(bright, RAW_RECOVERY_ROIS.highlights[3], 0) > 1.5);
 		let subword = 0;
 		for (let at = 0; at < canary.frame.pixels.length; at += 4) for (let channel = 0; channel < 3; channel++) {
-			const word = canary.frame.pixels[at + channel]! * 65535;
+			const word = canary.frame.pixels[at + channel] * 65535;
 			if (Math.abs(word - Math.round(word)) > 0.05) subword++;
 		}
 		assert.ok(subword > 1000, 'Native matrix precision cannot be a ushort RGB result cast to Float32.');
@@ -176,7 +176,7 @@ test('Actual ABI 2 retains full extents including incomplete recovery cells and 
 	const n = await native(), fixture = rawRecoveryDngFixtureV1({ width: 130, height: 98 }), before = fixture.bytes.slice();
 	try {
 		const input = open(n.api, fixture.bytes); assert.equal(n.api.raw_decode(3), 0); const values = rgb(n.api, 130, 98);
-		assert.ok(values.every(Number.isFinite)); assert.ok(values[(97 * 130 + 129) * 3]! > 0);
+		assert.ok(values.every(Number.isFinite)); assert.ok(values[(97 * 130 + 129) * 3] > 0);
 		const output = n.api.raw_output_ptr(), length = n.api.raw_output_bytes(); assert.deepEqual(new Uint8Array(n.api.memory.buffer, input, before.length), before);
 		n.api.raw_destroy(); assert.equal(n.api.raw_output_ptr(), 0); assert.equal(n.api.raw_output_bytes(), 0);
 		// Allocator bookkeeping can rewrite freed leading words; check payload
@@ -193,7 +193,7 @@ test('Actual recovery output applies all eight native orientations directly with
 		for (const orientation of [1, 2, 3, 4, 5, 6, 7, 8] as const satisfies readonly RawRecoveryOrientationV1[]) {
 			const fixture = rawRecoveryDngFixtureV1({ orientation }), before = hash(fixture.bytes), actual = decodeLibRawRecoveryWasmV2(module, fixture.bytes, 'highlight-recovery-v1');
 			try {
-				const flip = flips[orientation - 1]!, swapped = (flip & 4) !== 0, width = swapped ? 96 : 128, height = swapped ? 128 : 96;
+				const flip = flips[orientation - 1], swapped = (flip & 4) !== 0, width = swapped ? 96 : 128, height = swapped ? 128 : 96;
 				checkFrame(actual, width, height); assert.equal(actual.rawFlip, flip); assert.equal(actual.exposureScale, baseline.exposureScale);
 				for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
 					let sourceX = swapped ? y : x, sourceY = swapped ? x : y;

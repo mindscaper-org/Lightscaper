@@ -21,7 +21,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { withPhotoRasterLinearOutputCurrentV1 } from '../src/lightscaper/controller/internal/photo-raster-export-linear-current-v1.ts';
 import { readImageMetadataV1 } from '../src/common/editor/imaging/image-metadata-reader-v1.ts';
 
-function encoded(value: number, maximum = 255): number {
+function encoded(value: number, maximum = 255) {
 	const linear = Math.max(0, Math.min(1, value));
 	return Math.round(maximum * (linear <= .0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - .055));
 }
@@ -95,13 +95,13 @@ test('Current PNG16 exports an actual retained DNG with full native adjacent-cod
 	const f = await nativeExportFixture(), owner = new PhotoRasterExportCurrentV1('png');
 	try {
 		await owner.start({ ...f.request, output: OUTPUT16 });
-		const result = decode16(f.deliveries[0]!);
+		const result = decode16(f.deliveries[0]);
 		assert.deepEqual([result.width, result.height], [32, 32]);
 		const expected = f.words.map((value, index) => index % 4 === 3 ? value : encoded(Math.fround(value / 65535), 65535));
 		assert.deepEqual(result.samples, expected);
 		const left = (8 * 32 + 8) * 4, right = (8 * 32 + 24) * 4;
 		assert.notEqual(result.samples[left], result.samples[right]);
-		assert.equal(Math.round(result.samples[left]! / 257), Math.round(result.samples[right]! / 257));
+		assert.equal(Math.round(result.samples[left] / 257), Math.round(result.samples[right] / 257));
 		assert.ok(result.samples.some((value, index) => index % 4 !== 3 && value % 257 !== 0));
 		assert.deepEqual(await f.original.withFrame(f.bound, view => [...view.frame.pixels]), f.words);
 		assert.ok(f.encodedBuffers.every(bytes => bytes.every(value => value === 0)));
@@ -116,7 +116,7 @@ test('actual Current RAW PNG16 Capture metadata preserves native samples and sto
 			readMetadata: async (photoId, expectedRevision, options) => { const snapshot = await f.session.readMetadata(photoId, options);
 				assert.equal(snapshot.revision, expectedRevision); return { catalogId: f.saved.catalogId, snapshot }; } });
 		assert.deepEqual(decode16(f.deliveries[0]!).samples, f.words.map((value, index) => index % 4 === 3 ? value : encoded(Math.fround(value / 65535), 65535)));
-		const facts = readImageMetadataV1(f.deliveries[0]!); assert.deepEqual(facts.issues, []); assert.equal(facts.exif?.orientation, 1);
+		const facts = readImageMetadataV1(f.deliveries[0]); assert.deepEqual(facts.issues, []); assert.equal(facts.exif?.orientation, 1);
 		assert.equal(facts.exif?.cameraMake, before.extracted?.exif?.cameraMake ?? null); assert.equal(facts.exif?.artist, null);
 		assert.deepEqual(await f.session.readMetadata(f.bound.photoId), before); assert.deepEqual(await f.original.withFrame(f.bound, view => [...view.frame.pixels]), f.words);
 	} finally { await owner.cancelAndJoin(); await f.close(); }
@@ -138,7 +138,7 @@ test('native output sizing and graphic overlay follow saved HDR Develop before f
 			const native = Math.fround(f.words[(y * 32 + x) * 4 + channel]! / 65535);
 			expected.push(channel === 3 ? 65535 : encoded(Math.fround(Math.fround(native * 4) * (1 - 128 / 255)), 65535));
 		}
-		const result = decode16(f.deliveries[0]!); assert.deepEqual([result.width, result.height], [2, 2]); assert.deepEqual(result.samples, expected);
+		const result = decode16(f.deliveries[0]); assert.deepEqual([result.width, result.height], [2, 2]); assert.deepEqual(result.samples, expected);
 		// Clipping the developed HDR plane before the mark would leave every
 		// output channel at most the encoded half-opacity remainder.
 		assert.ok(result.samples.some((value, index) => index % 4 !== 3 && value > encoded(1 - 128 / 255, 65535)));
@@ -159,8 +159,8 @@ test('explicit PNG16 promotes an ordinary encoded raster before Current Develop 
 		const runtime = createPhotoDevelopRenderRuntimeCurrentV1({ source: f.session.cubeLuts.source, maskSource: f.session.maskRasterSource });
 		await owner.start({ ...f.request(), output: OUTPUT16, loadRenderer: async () => runtime,
 			encode: (frame, { bitDepth, ...options }) => { assert.equal(bitDepth, 16); assert.equal(frame.descriptor.sampleFormat, 'float32'); return encodePixelFramePng16V1(frame, options); } });
-		assert.deepEqual(decode16(f.outputs[0]!.bytes), { width: 1, height: 1, samples: [18761, 19018, 19275, 65535] });
-		assert.deepEqual((await f.inspect())[0]!.bytes, f.bytes);
+		assert.deepEqual(decode16(f.outputs[0].bytes), { width: 1, height: 1, samples: [18761, 19018, 19275, 65535] });
+		assert.deepEqual((await f.inspect())[0].bytes, f.bytes);
 	} finally { await owner.cancelAndJoin(); await f.close(); }
 });
 
@@ -199,10 +199,10 @@ test('native output orders resizing, output sharpening, graphic and glyph before
 	const glyph = { ...graphic, pixels: Uint8Array.of(0, 0, 255, 255) }, marker = { body: new Blob(['graphic']), anchor: 'middle-left' as const, widthFraction: 1 / 6, marginFraction: 0, opacity: 1 };
 	const gray = [.25, .25, .5, .5, .75, .75], encode = (value: number) => 1.055 * value ** (1 / 2.4) - .055;
 	const decode = (value: number) => ((value + .055) / 1.055) ** 2.4;
-	const sharpened = gray.map((value, x) => { const center = encode(value), blur = (encode(gray[Math.max(0, x - 1)]!) + center * 2 + encode(gray[Math.min(5, x + 1)]!)) / 4; return Math.fround(decode(center + (center - blur) * .5)); });
+	const sharpened = gray.map((value, x) => { const center = encode(value), blur = (encode(gray[Math.max(0, x - 1)]) + center * 2 + encode(gray[Math.min(5, x + 1)])) / 4; return Math.fround(decode(center + (center - blur) * .5)); });
 	const expected = new Float32Array(6 * 2 * 4);
-	for (let y = 0; y < 2; y++) for (let x = 0; x < 6; x++) { const value = sharpened[x]!; expected.set([value, value, value, 1], (y * 6 + x) * 4); }
-	const alpha = 128 / 255; expected.set([Math.fround(alpha + sharpened[0]! * (1 - alpha)), Math.fround(sharpened[0]! * (1 - alpha)), Math.fround(sharpened[0]! * (1 - alpha)), 1], 0);
+	for (let y = 0; y < 2; y++) for (let x = 0; x < 6; x++) { const value = sharpened[x]; expected.set([value, value, value, 1], (y * 6 + x) * 4); }
+	const alpha = 128 / 255; expected.set([Math.fround(alpha + sharpened[0] * (1 - alpha)), Math.fround(sharpened[0] * (1 - alpha)), Math.fround(sharpened[0] * (1 - alpha)), 1], 0);
 	expected.set([0, 0, 1, 1], 5 * 4);
 	let delivered: Float32Array | undefined, glyphUses = 0;
 	await withPhotoRasterLinearOutputCurrentV1({ frame, originals: [frame], bitDepth: 16, signal: new AbortController().signal, current: () => {},

@@ -62,12 +62,12 @@ test('neighboring native word codes remain distinct after independent original-s
 	const value = frame(4, 1); put(value, 0, 0, [1024 / 65535, 1025 / 65535, 1026 / 65535, 1]);
 	const result = await render(value, [spot('clone', { target: { x: 7 / 8, y: 0.5 }, source: { x: 1 / 8, y: 0.5 }, radius: 0.1 })]);
 	assert.deepEqual(pixel(result, 4, 3, 0), f32([1024 / 65535, 1025 / 65535, 1026 / 65535, 1]));
-	assert.ok(result[12]! < result[13]! && result[13]! < result[14]!);
+	assert.ok(result[12] < result[13] && result[13] < result[14]);
 });
 
 test('fractional donor filtering premultiplies alpha once and preserves transparent target hidden RGB', async () => {
 	const value = frame(6, 3); put(value, 0, 0, [8, -4, 2, 1]);
-	for (const [x, y] of [[1, 0], [0, 1], [1, 1]]) put(value, x!, y!, [99, -99, 33, 0]);
+	for (const [x, y] of [[1, 0], [0, 1], [1, 1]]) put(value, x, y, [99, -99, 33, 0]);
 	put(value, 4, 1, [2, 4, -2, 0.5]);
 	const definition = spot('clone', { target: { x: 4.5 / 6, y: 0.5 }, source: { x: 1 / 6, y: 1 / 3 }, opacity: 0.5 });
 	const result = await render(value, [definition]);
@@ -111,7 +111,7 @@ test('linear Heal preserves native guidance and original boundary tone without c
 
 test('two-cell linear Heal solves distinct coupled boundary values rather than a mean offset', async () => {
 	const value = frame(10, 5); patch(value, 0, 1, 4, 3, -2);
-	for (const [x, y] of [[8, 2], [7, 1], [7, 3]]) put(value, x!, y!, [4, 4, 4, 1]);
+	for (const [x, y] of [[8, 2], [7, 1], [7, 3]]) put(value, x, y, [4, 4, 4, 1]);
 	const definition = spot('heal', { target: { x: 0.7, y: 0.5 }, source: { x: 0.2, y: 0.5 }, radius: 0.15 });
 	const result = await render(value, [definition]);
 	// Lambda1, flat donor: 5uL-uR=2; 5uR-uL=14. The exact solution is (1,3).
@@ -203,7 +203,7 @@ test('native Heal alpha attenuates once and negative boundary reconstruction sta
 	const definition = spot('heal', { target: { x: 9.5 / 11, y: 0.5 }, source: { x: 1.5 / 11, y: 0.5 } });
 	assert.deepEqual(pixel(await render(value, [definition]), 11, 9, 1), [2.25, 2.25, 2.25, 0.5]);
 	const signed = donors();
-	for (let offset = 0; offset < signed.pixels.length; offset += 4) for (const channel of [0, 1, 2]) signed.pixels[offset + channel] = signed.pixels[offset + channel]! - 8;
+	for (let offset = 0; offset < signed.pixels.length; offset += 4) for (const channel of [0, 1, 2]) signed.pixels[offset + channel] = signed.pixels[offset + channel] - 8;
 	assert.deepEqual(pixel(await render(signed, [definition]), 11, 9, 1), [-3.5, -3.5, -3.5, 1]);
 });
 

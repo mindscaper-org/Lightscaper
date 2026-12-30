@@ -6,7 +6,7 @@ import type { PhotoLibrarySessionPortsV2 } from '../src/lightscaper/controller/p
 import { currentDevelopFixture } from './helpers/lightscaper-current-develop-session-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
-import type { PhotoLibraryExportPresetsAccessV1, PhotoRasterExportPresetV1, PhotoExportPresetCommandV1 } from '../src/common/editor/photo-library-export-presets-port-v1.ts';
+import type { PhotoRasterExportPresetV1, PhotoExportPresetCommandV1 } from '../src/common/editor/photo-library-export-presets-port-v1.ts';
 const RECIPE: PhotoRasterExportPresetV1 = Object.freeze({ schemaVersion: 1, id: 'preset-1', name: 'Small capture', format: 'png', filenameTemplate: 'Chosen {index:3}-{name}',
 	output: { sizing: { kind: 'percentage' as const, percentage: 50 }, quality: 'nearest' as const, metadataScope: 'capture' as const, sharpen: { amount: 37, threshold: 9 } }, sidecarEnabled: true });
 async function fixture() {
@@ -22,7 +22,7 @@ async function fixture() {
 	};
 	return { ...f, ports, closed: () => closed };
 }
-async function presets(session: PhotoLibrarySessionV2): Promise<Readonly<PhotoLibraryExportPresetsAccessV1>> {
+async function presets(session: PhotoLibrarySessionV2) {
 	assert.ok(session.exportPresets, 'Actual selected Session must expose export preset persistence'); return session.exportPresets.open();
 }
 
@@ -60,7 +60,7 @@ test('Session close joins held real preset CAS and preserves its known ACK throu
 	const settings = f.ports.exportPresetSettings;
 	const ports = { ...f.ports, exportPresetSettings: { get: settings.get.bind(settings), readEntry: settings.readEntry.bind(settings), replaceIfCurrent: settings.replaceIfCurrent.bind(settings),
 		async putIfAbsent(key: string, next: unknown) { entered.resolve(); await release.promise; return settings.putIfAbsent(key, next); } },
-		exclusive: async <Result,>(_id: string, run: (signal?: AbortSignal) => Promise<Result>, signal?: AbortSignal): Promise<Result> => {
+		exclusive: async <Result,>(_id: string, run: (signal?: AbortSignal) => Promise<Result>, signal?: AbortSignal) => {
 			assert.ok(signal); const result = await run(signal); if (armed) throw primary; return result;
 		} };
 	const session = new PhotoLibrarySessionV2(ports), port = await presets(session); armed = true;

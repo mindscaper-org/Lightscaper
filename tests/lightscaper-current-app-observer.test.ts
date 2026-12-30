@@ -86,7 +86,7 @@ test('current observer loads the actual default OPFS original with its complete 
 		const observed = await readResidentPhotoLibraryCurrent([photo.id], native.factory);
 		assert.equal(observed.namespace, null); assert.equal(observed.root?.id, photo.catalogId);
 		assert.deepEqual(observed.photos, [{ photo, bytes: [...bytes] }]);
-		assert.equal(createHash('sha256').update(new Uint8Array(observed.photos[0]!.bytes)).digest('hex'), digest);
+		assert.equal(createHash('sha256').update(new Uint8Array(observed.photos[0].bytes)).digest('hex'), digest);
 		assert.ok(fs.reads.includes(row.path as string)); assert.ok(fs.rootReads() > 0);
 		assert.equal(fs.directories.get(PHOTO_MEDIA_NAMESPACES_V1.opfsDirectoryName)?.size, 1);
 	} finally { try { await Promise.all([media?.close(), catalog?.close()]); } finally { fs.restore(); } }
@@ -113,7 +113,7 @@ test('current observer follows actual private Restore2 IDB allocation and authen
 		assert.equal(observed.namespace, selected.location.namespaceToken); assert.deepEqual(observed.root, expected.root);
 		const original = new Uint8Array(await expected.record.original.arrayBuffer());
 		assert.deepEqual(observed.photos, [{ photo: expected.record.photo, bytes: [...original] }]);
-		assert.equal(createHash('sha256').update(new Uint8Array(observed.photos[0]!.bytes)).digest('hex'), expected.record.photo.original.contentSha256);
+		assert.equal(createHash('sha256').update(new Uint8Array(observed.photos[0].bytes)).digest('hex'), expected.record.photo.original.contentSha256);
 		const retained = await anchor.mediaRepository.loadAsset(expected.record.photo.original.storageKey); assert.ok(retained instanceof Blob);
 		assert.deepEqual(new Uint8Array(await retained.arrayBuffer()), staleBytes);
 		assert.equal(fs.rootReads(), 0); assert.deepEqual(fs.reads, []); assert.equal(fs.directories.size, 0);
@@ -133,7 +133,7 @@ async function currentPhoto3() {
 		await luts.put(LUT_REFERENCE, LUT_BODY);
 		const brush = await withPreparedBrushMaskResourceV1({ width: 2, height: 1, alpha: Uint8Array.of(0, 255) },
 			prepared => masks.put(prepared.reference, prepared.bytes));
-		const version = seeded.photo.versions[0]!, initial = version.develop, createdAt = '2026-10-21T00:00:00.000Z';
+		const version = seeded.photo.versions[0], initial = version.develop, createdAt = '2026-10-21T00:00:00.000Z';
 		const retained = replaceImageDevelopRepairSpotsV1({ ...initial, processVersion: 2,
 			effects: [{ id: 'disabled-lut', type: 'cube-lut-profile-v1', enabled: false, params: { lut: LUT_REFERENCE } }],
 			masks: [{ schemaVersion: 2, id: 'unused-brush', name: 'Retained brush', kind: 'matte',
@@ -154,13 +154,13 @@ test('current observer reads genuine Photo3 with native Original and complete re
 	const observed = await readResidentPhotoLibraryCurrent([f.photo.id], f.native.factory);
 	assert.equal(observed.namespace, null); assert.deepEqual(observed.root, f.root);
 	assert.deepEqual(observed.photos, [{ photo: f.photo, bytes: [1, 2, 3] }]);
-	assert.equal(createHash('sha256').update(new Uint8Array(observed.photos[0]!.bytes)).digest('hex'), f.photo.original.contentSha256);
-	assert.deepEqual(observed.photos[0]!.photo.original, f.seeded.photo.original);
+	assert.equal(createHash('sha256').update(new Uint8Array(observed.photos[0].bytes)).digest('hex'), f.photo.original.contentSha256);
+	assert.deepEqual(observed.photos[0].photo.original, f.seeded.photo.original);
 });
 
 for (const resource of ['lut', 'brush'] as const) test(`current observer refuses a missing retained Current ${resource} body after genuine Photo3 publication`, async () => {
 	const f = await currentPhoto3();
-	const before = await readResidentPhotoLibraryCurrent([f.photo.id], f.native.factory); assert.deepEqual(before.photos[0]!.photo, f.photo);
+	const before = await readResidentPhotoLibraryCurrent([f.photo.id], f.native.factory); assert.deepEqual(before.photos[0].photo, f.photo);
 	await f.native.remove(PHOTO_MEDIA_NAMESPACES_V1.databaseName, 'analysis', f[resource].storageKey);
 	await assert.rejects(readResidentPhotoLibraryCurrent([f.photo.id], f.native.factory),
 		{ name: 'ReferenceError', message: resource === 'lut' ? 'The LUT body is missing.' : 'The brush body is missing.' });

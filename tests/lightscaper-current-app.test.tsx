@@ -80,7 +80,7 @@ for (const menuKey of ['photoEditMetadata', 'photoMembershipTitle', 'photoQueryT
 		const currentDialog = mounted.dom.one('[role="dialog"]');
 		await mounted.flush(() => { staleClose?.({}); staleMenu?.({ currentTarget: menu }); });
 		assert.equal(mounted.dom.find('[role="dialog"]'), currentDialog); assert.equal(mounted.dom.find('[role="alert"]'), null);
-		assert.equal(mounted.counts().opens, 2); assert.equal((await mounted.observe()).photos[0]!.photo.revision, 0);
+		assert.equal(mounted.counts().opens, 2); assert.equal((await mounted.observe()).photos[0].photo.revision, 0);
 	} finally { await mounted.dispose(); }
 });
 
@@ -97,7 +97,7 @@ test('renderer replacement retires retained selection and culling authority with
 		for (let turn = 0; turn < 64 && !mounted.dom.find('[data-photo-id]'); turn++) await mounted.flush();
 		const selected = mounted.dom.one('[data-photo-id]').getAttribute('aria-pressed');
 		await mounted.flush(() => { select?.({ ctrlKey: false, metaKey: false, shiftKey: false }); cull?.({ currentTarget: rating }); });
-		const observed = (await mounted.observe()).photos[0]!;
+		const observed = (await mounted.observe()).photos[0];
 		assert.equal(observed.photo.rating, 0); assert.equal(observed.photo.revision, 0); assert.deepEqual(observed.bytes, [1, 2, 3]);
 		assert.equal(mounted.dom.find('[data-photo-id]')?.getAttribute('aria-pressed'), selected);
 	} finally { await mounted.dispose(); }
@@ -203,7 +203,7 @@ for (const failure of [false, true]) test(`actual Restore waits the registered w
 		assert.equal(backendLoads, failure ? 0 : 1);
 		assert.ok(mounted.dom.find(failure ? '[role="alert"]' : '[data-photo-restore-receipt]'));
 		const observed = await readResidentPhotoLibraryCurrent([seeded.photo.id], native.factory);
-		assert.deepEqual(observed.photos[0]!.photo, seeded.photo); assert.deepEqual(observed.photos[0]!.bytes, [1, 2, 3]);
+		assert.deepEqual(observed.photos[0].photo, seeded.photo); assert.deepEqual(observed.photos[0].bytes, [1, 2, 3]);
 		assert.deepEqual(canvas.painted[0], [64, 128, 192, 255]);
 	} finally { release.resolve(); await flush(); await mounted.dispose(); canvas.restore(); }
 });
@@ -243,8 +243,8 @@ for (const locale of ['en', 'de']) test(`${locale}: actual current Import surviv
 		for (let turn = 0; turn < 64 && mounted.dom.find('[data-photo-import-form]'); turn++) await flush();
 		assert.equal(mounted.dom.find('[data-photo-import-form]'), null, mounted.dom.container.textContent);
 		const card = mounted.dom.one('[data-photo-id]'), id = card.getAttribute('data-photo-id'); assert.ok(id);
-		const observed = await readResidentPhotoLibraryCurrent([id], native.factory), photo = observed.photos[0]!.photo;
-		assert.deepEqual(observed.photos[0]!.bytes, [...new Uint8Array(await source.arrayBuffer())]);
+		const observed = await readResidentPhotoLibraryCurrent([id], native.factory), photo = observed.photos[0].photo;
+		assert.deepEqual(observed.photos[0].bytes, [...new Uint8Array(await source.arrayBuffer())]);
 		assert.equal(photo.original.name, source.name); assert.equal(photo.original.width, 2); assert.equal(photo.original.height, 2);
 		assert.equal(photo.schemaVersion, 1); assert.equal(photo.revision, 0); assert.equal(imports, 1); assert.equal(closes, 1);
 		assert.equal(mounted.dom.find('[role="alert"]'), null);

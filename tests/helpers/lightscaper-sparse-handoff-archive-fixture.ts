@@ -65,7 +65,7 @@ export async function createSparseHandoffArchive(base: Blob, path: string, pcmCh
 		} };
 }
 
-async function write(file: FileHandle, bytes: Uint8Array, position: number): Promise<void> {
+async function write(file: FileHandle, bytes: Uint8Array, position: number) {
 	let offset = 0;
 	while (offset < bytes.length) {
 		const result = await file.write(bytes, offset, bytes.length - offset, position + offset);

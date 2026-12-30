@@ -15,10 +15,10 @@ void test('Native selected close joins actual Current ZIP File read and source i
 		// The wrapper forwards genuine acquisition unchanged; arm only AFTER the
 		// production source's complete stage SHA check, excluding setup reads.
 		Object.defineProperty(f.source, 'acquire', { ...acquireDescriptor, value: async (...args: Parameters<typeof acquire>) => {
-			const lease = await Reflect.apply(acquire, f.source, args) as Awaited<ReturnType<typeof acquire>>; armed = true; return lease;
+			const lease = await Reflect.apply(acquire, f.source, args); armed = true; return lease;
 		} });
 		Object.defineProperty(Blob.prototype, 'arrayBuffer', { ...descriptor, value: function (this: Blob) {
-			const read = Reflect.apply(native, this, []) as Promise<ArrayBuffer>;
+			const read = Reflect.apply(native, this, []);
 			if (!armed || held || Reflect.apply(size, this, []) !== f.bytes.byteLength) return read;
 			held = true; actualRead = read.then(async bytes => { entered.release(); await release.promise; readRetired = true; return bytes; }); return actualRead;
 		} });

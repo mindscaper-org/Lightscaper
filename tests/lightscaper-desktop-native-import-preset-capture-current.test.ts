@@ -13,7 +13,7 @@ void test('Lightscaper queued import-preset CAS refuses retired epoch before SQL
 	let release!: () => void, entered!: () => void;
 	const held = new Promise<void>(resolve => { release = resolve; }), started = new Promise<void>(resolve => { entered = resolve; });
 	const original = Blob.prototype.arrayBuffer, controller = new AbortController(), reason = Symbol('selected epoch retired during earlier native capture');
-	const stop = (): void => { controller.abort(reason); release(); entered(); };
+	const stop = () => { controller.abort(reason); release(); entered(); };
 	context.signal.addEventListener('abort', stop, { once: true }); const timer = setTimeout(stop, 15_000);
 	Blob.prototype.arrayBuffer = async function () { const bytes = await Reflect.apply(original, this, []); entered(); await held; return bytes; };
 	let owner: Settings | undefined, facet: Facet | undefined, first: Promise<unknown> | undefined, work: Promise<unknown> | undefined, closing: Promise<void> | undefined;

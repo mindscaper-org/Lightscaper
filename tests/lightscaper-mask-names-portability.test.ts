@@ -44,7 +44,7 @@ function label(graph: unknown): unknown { return Object.getOwnPropertyDescriptor
 function root() { return normalizePhotoCatalogRootV1({ schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog',
 	id: 'catalog-1', name: 'Named mask library', revision: 1, photoCount: 1, folders: [], keywords: [], collections: [] }); }
 function retainedPhoto(develops: readonly unknown[]) {
-	const base = photoArchiveFixture(), master = base.photo.versions[0]!;
+	const base = photoArchiveFixture(), master = base.photo.versions[0];
 	const workspace = normalizePhotoDevelopWorkspaceV2({ schemaVersion: 2, kind: 'photo-develop-workspace', cursor: 1,
 		entries: develops.slice(0, 3).map((develop, index) => ({ label: `Step ${index}`, createdAt: CURRENT_TIME, develop })),
 		snapshots: [{ id: 'saved', name: 'Saved state', createdAt: CURRENT_TIME, develop: develops[3] }] });
@@ -94,13 +94,13 @@ test('actual catalog Save retains mask names through snapshot, virtual copy, cle
 		ack = await apply(ack.snapshot.revision, { type: 'record-develop', versionId: 'version-1', develop: cleared, label: 'Clear name', createdAt: CURRENT_TIME });
 		assert.equal(ack.snapshot.develop.processVersion, 2); assert.deepEqual(ack.snapshot.develop.masks, [normalizeVideoMaskMatteGraphV1(legacyGraph())]);
 		const saved = await f.repository.loadPhoto('catalog-1', 'photo-1'); assert.ok(saved);
-		assert.equal(saved.schemaVersion, 2); assert.deepEqual(saved.original, f.photos[0]!.original);
+		assert.equal(saved.schemaVersion, 2); assert.deepEqual(saved.original, f.photos[0].original);
 		assert.deepEqual(parsePhotoDocumentV1OrV2(serializePhotoDocumentV1OrV2(saved)), saved);
 		assert.deepEqual(await createPhotoLibraryDevelopSessionV2(f.host).read({ schemaVersion: 2, photoId: 'photo-1', versionId: 'version-1' }), ack.snapshot);
 		ack = await apply(ack.snapshot.revision, { type: 'select-develop-history', versionId: 'version-1', cursor: 1 });
 		assert.deepEqual(ack.snapshot.develop, named);
 		ack = await apply(ack.snapshot.revision, { type: 'restore-develop-snapshot', versionId: 'version-1', snapshotId: 'named', label: 'Restore name', createdAt: CURRENT_TIME });
-		assert.deepEqual(ack.snapshot.develop, named); assert.deepEqual((await f.repository.loadPhoto('catalog-1', 'photo-1'))?.original, f.photos[0]!.original);
+		assert.deepEqual(ack.snapshot.develop, named); assert.deepEqual((await f.repository.loadPhoto('catalog-1', 'photo-1'))?.original, f.photos[0].original);
 	} finally { await f.close(); }
 });
 
@@ -168,7 +168,7 @@ test('named brushes retain the complete Archive6 inactive/history/redo/snapshot 
 	});
 	assert.equal(originalTraps, 0);
 	assert.throws(() => copyImageDevelopSettingsV2({ schemaVersion: 2, develop: develops[0], selection: ALL }), /external|authenticated/iu);
-	assert.throws(() => assertPhotoDevelopHandoffMasksV1(develops[0]!, 2, 1), /brush|portable|transport/iu);
+	assert.throws(() => assertPhotoDevelopHandoffMasksV1(develops[0], 2, 1), /brush|portable|transport/iu);
 });
 
 test('named Source2 recipe hashes and actual packed Frame pixels survive a fresh Photo receive with exact original custody', async () => {

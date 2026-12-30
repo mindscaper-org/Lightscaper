@@ -134,7 +134,7 @@ for (const corruption of ['summary', 'hidden-reference', 'count', 'absent-state'
 			if (corruption === 'summary') f.indexedDB.seedRecord(AUDIT_DATABASE, 'photoSmartCollectionSummaries',
 				photoSmartCollectionSummaryRecordV1({ ...f.definitions[1], name: 'Different summary' }));
 			if (corruption === 'hidden-reference') f.seed(normalizePhotoSmartCollectionV1({ ...f.definitions[1], query: {
-				...f.definitions[1]!.query, predicate: { kind: 'any', terms: [{ kind: 'rating', minimum: 0, maximum: 5 },
+				...f.definitions[1].query, predicate: { kind: 'any', terms: [{ kind: 'rating', minimum: 0, maximum: 5 },
 					{ kind: 'not', term: { kind: 'folder', id: 'missing-folder' } }] },
 			} }));
 			if (corruption === 'count') f.indexedDB.seedRecord(AUDIT_DATABASE, 'photoSmartCollectionStates', auditStateV1(1, 31));

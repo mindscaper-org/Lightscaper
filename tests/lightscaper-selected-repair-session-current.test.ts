@@ -34,10 +34,10 @@ async function fixture() {
 		settings: anchor.settingsRepository, initializeDefault: async () => { throw Error('Actual default pointer must already exist.'); } }, authority.signal)); }
 	finally { await anchor.close(); }
 	const input = photoArchiveFixture(), legacy = { ...input.photo, catalogId: selection.location.catalogId }, original = input.original;
-	const repair = replaceImageDevelopRepairSpotsV1(legacy.versions[0]!.develop, { schemaVersion: 1, spots: [{ id: 'clone', mode: 'clone', enabled: false,
+	const repair = replaceImageDevelopRepairSpotsV1(legacy.versions[0].develop, { schemaVersion: 1, spots: [{ id: 'clone', mode: 'clone', enabled: false,
 		target: { x: 0.75, y: 0.5 }, source: { x: 0.25, y: 0.5 }, radius: 0.2, feather: 0, opacity: 1 }] });
 	const photo = normalizePhotoDocumentCurrentV1({ ...legacy, schemaVersion: 3, versions: [{ ...legacy.versions[0], workspace: {
-		schemaVersion: 3, kind: 'photo-develop-workspace', entries: [{ label: 'Original', createdAt: TIME, develop: legacy.versions[0]!.develop },
+		schemaVersion: 3, kind: 'photo-develop-workspace', entries: [{ label: 'Original', createdAt: TIME, develop: legacy.versions[0].develop },
 			{ label: 'Repair redo', createdAt: TIME, develop: repair }], cursor: 0,
 			snapshots: [{ id: 'retained', name: 'Retained repair', createdAt: TIME, develop: repair }] } },
 		{ ...legacy.versions[0], id: 'inactive', kind: 'virtual-copy', name: 'Inactive repair', develop: repair }] });

@@ -44,7 +44,7 @@ function recipe(placement: Placement) {
 		maskBindings: placement === 'active' || placement === 'disabled' ? [{ effectId: 'tone', maskId: 'brush' }] : [] };
 }
 function placed(index: number, placement: Placement) {
-	const input = photoArchiveFixture(index), master = input.photo.versions[0]!, develop = recipe(placement);
+	const input = photoArchiveFixture(index), master = input.photo.versions[0], develop = recipe(placement);
 	let versions: unknown[] = [master];
 	if (placement === 'inactive') versions = [master, { ...master, id: `inactive-${index}`, kind: 'virtual-copy', name: 'Retained brush', develop }];
 	else if (['history', 'redo', 'snapshot'].includes(placement)) {
@@ -53,8 +53,8 @@ function placed(index: number, placement: Placement) {
 		if (placement === 'history') workspace = commitPhotoDevelopWorkspaceV2(workspace, master.develop, { label: 'Neutral', createdAt: CLOCK });
 		else if (placement === 'redo') workspace = selectPhotoDevelopHistoryV2(workspace, 0);
 		else workspace = { ...workspace, cursor: 0, entries: workspace.entries.slice(0, 1),
-			snapshots: [{ id: 'snapshot-brush', name: 'Snapshot brush', createdAt: CLOCK, develop: workspace.entries[1]!.develop }] };
-		versions = [{ ...master, develop: workspace.entries[workspace.cursor]!.develop, workspace }];
+			snapshots: [{ id: 'snapshot-brush', name: 'Snapshot brush', createdAt: CLOCK, develop: workspace.entries[1].develop }] };
+		versions = [{ ...master, develop: workspace.entries[workspace.cursor].develop, workspace }];
 	} else if (placement !== 'none') versions = [{ ...master, develop }];
 	return { photo: normalizePhotoDocumentV2({ ...input.photo, schemaVersion: 2, versions }), original: input.original };
 }
@@ -68,7 +68,7 @@ async function fixture(placement: Placement = 'redo', count = 2,
 		verifyOriginal: media.verifyOriginal, verifyResources: resources.verifyPhoto });
 	const records = Array.from({ length: count }, (_, index) => placed(index + 1, index === count - 1 ? placement : 'none'));
 	if (extraBodies.length) {
-		const input = records[records.length - 1]!, master = input.photo.versions[0]!;
+		const input = records[records.length - 1], master = input.photo.versions[0];
 		const inputs = extraBodies.map((entry, index) => ({ name: `Large${index}`, kind: 'alpha', sourceRef: entry.reference.storageKey }));
 		records[records.length - 1] = { ...input, photo: normalizePhotoDocumentV2({ ...input.photo,
 			versions: [{ ...master, develop: { ...recipe('unbound'), masks: [{ schemaVersion: 1, id: 'large', kind: 'mask',
@@ -195,11 +195,11 @@ test('missing and corrupted selected brush bodies refuse before destination, ori
 		const f = await fixture('unused'), destination = target(f.events);
 		f.hooks.beforeBody = async (_read, reference, bytes) => {
 			if (reference.storageKey !== BODIES[1].reference.storageKey) return;
-			if (mode === 'missing') throw new ReferenceError('The selected brush body is missing.'); bytes[16] = bytes[16]! ^ 255;
+			if (mode === 'missing') throw new ReferenceError('The selected brush body is missing.'); bytes[16] = bytes[16] ^ 255;
 		};
 		try { await assert.rejects(f.session.backupCatalog({ createWritable: destination.createWritable }), mode === 'missing' ? /selected brush body is missing/u : /SHA256/iu);
 			assert.equal(f.originals(), 0); assert.equal(f.events.includes('open'), false); assert.equal(destination.writable.locked, false);
-			await (await f.media.getMaskRasterResources()).verifyPhoto(f.records[1]!.photo);
+			await (await f.media.getMaskRasterResources()).verifyPhoto(f.records[1].photo);
 			assert.ok(f.borrowed.every(bytes => bytes.every(byte => byte === 0)));
 		} finally { await f.session.close(); }
 	}

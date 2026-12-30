@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import React, { act } from 'react';
 import PhotoRasterExportSettings, { DEFAULT_RASTER_EXPORT_SETTINGS, captureRasterExportSettingsOutputCurrentV1, captureRasterExportSettingsOutputV1,
-	restoreRasterExportSettingsCurrentV1, type RasterExportSettings } from '../src/common/editor/ui/lightscaper/PhotoRasterExportSettings.tsx';
+	restoreRasterExportSettingsCurrentV1 } from '../src/common/editor/ui/lightscaper/PhotoRasterExportSettings.tsx';
 import PhotoRasterExportPresets from '../src/common/editor/ui/lightscaper/PhotoRasterExportPresets.tsx';
 import { photoPngExportCopy } from '../src/common/i18n/lightscaper-photo-png-export-copy.ts';
 import type { PhotoRasterExportPresetCurrentV1 } from '../src/common/editor/photo-library-export-presets-port-current-v1.ts';
@@ -13,7 +13,7 @@ import { settle, waitFor } from './helpers/async-test-control.ts';
 import { repairSettingsFixture } from './helpers/lightscaper-repair-settings-current-fixture.ts';
 
 for (const locale of ['en', 'de']) test(`${locale}: Current export profile is opt-in, retained across format changes and restored exactly`, async () => {
-	let settings: RasterExportSettings = DEFAULT_RASTER_EXPORT_SETTINGS, format: 'png' | 'jpeg' = 'png';
+	let settings = DEFAULT_RASTER_EXPORT_SETTINGS, format: 'png' | 'jpeg' = 'png';
 	const mounted = await mountPhotoImportUi(() => <PhotoRasterExportSettings value={settings} copy={photoPngExportCopy(locale)} locale={locale}
 		currentFormat={format} disabled={false} onChange={value => { settings = value; }} />);
 	try {
@@ -70,11 +70,11 @@ test('actual selected preset UI saves and reapplies Output3 through the native C
 		await click('[data-photo-export-preset-reload]');
 		await waitFor(async () => { await act(async () => { await settle(); }); return !mounted.dom.one('[data-photo-export-preset-fields]').disabled; }, 'P3 preset reload settlement');
 		const access = await f.session.exportPresetsCurrent!.open(), snapshot = await access.list({ schemaVersion: 1 });
-		await act(async () => { reactProps(mounted.dom.one('[data-photo-export-preset-select]')).onChange?.({ currentTarget: { value: snapshot.presets[0]!.id } }); await settle(); });
+		await act(async () => { reactProps(mounted.dom.one('[data-photo-export-preset-select]')).onChange?.({ currentTarget: { value: snapshot.presets[0].id } }); await settle(); });
 		await click('[data-photo-export-preset-apply]');
 		await waitFor(async () => { await act(async () => { await settle(); }); return applied.length === 1; }, 'P3 preset application');
 		assert.deepEqual(applied[0]!.output, preset.output);
-		const restored = restoreRasterExportSettingsCurrentV1(applied[0]!.output, applied[0]!.filenameTemplate, 'png');
+		const restored = restoreRasterExportSettingsCurrentV1(applied[0]!.output, applied[0].filenameTemplate, 'png');
 		assert.equal(Reflect.get(restored, 'profile'), 'display-p3'); assert.equal(restored.bitDepth, 16); assert.deepEqual(await f.inspect(), before);
 	} finally { await mounted.dispose(); await Promise.allSettled([...retirements].map(retire => retire())); await f.close(); }
 });

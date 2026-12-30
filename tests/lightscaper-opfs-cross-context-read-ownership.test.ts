@@ -58,7 +58,7 @@ class SharedReadFixture {
 	readonly #writers: { runtime: OpfsSyncWorkerRuntime; writerId: string }[] = [];
 	#held = false;
 	constructor() { this.seed(SHARED, ORIGINAL); this.seed(OTHER, MASK); }
-	seed(path: string, bytes: Uint8Array): void { this.files.set(path, { bytes: new Uint8Array(bytes), accesses: 0, closes: 0, live: 0, snapshots: 0 }); }
+	seed(path: string, bytes: Uint8Array) { this.files.set(path, { bytes: new Uint8Array(bytes), accesses: 0, closes: 0, live: 0, snapshots: 0 }); }
 	readonly directory = {
 		name: 'controlled-shared-directory',
 		getFileHandle: async (path: string, options: Readonly<{ create?: boolean }> = {}) => {
@@ -115,18 +115,18 @@ class SharedReadFixture {
 
 function snapshot(id: string, path = SHARED): Record<string, unknown> { return { id, type: 'snapshot', operationId: 'media-asset-chunk-read', path }; }
 function read(id: string, path = SHARED): Record<string, unknown> { return { id, type: 'read', operationId: 'media-asset-chunk-read', path, offset: 0, length: path === SHARED ? ORIGINAL.length : MASK.length }; }
-function success(outcome: Outcome): Record<string, unknown> { if (!outcome.ok) throw outcome.error; return outcome.value; }
-async function bytes(value: Record<string, unknown>): Promise<number[]> {
+function success(outcome: Outcome) { if (!outcome.ok) throw outcome.error; return outcome.value; }
+async function bytes(value: Record<string, unknown>) {
 	if (value.file instanceof Blob) return [...new Uint8Array(await value.file.arrayBuffer())];
 	assert.ok(value.bytes instanceof ArrayBuffer); return [...new Uint8Array(value.bytes)];
 }
-async function held(f: SharedReadFixture, first: Work): Promise<void> {
+async function held(f: SharedReadFixture, first: Work) {
 	await Promise.race([f.entered.promise, first.then(outcome => { success(outcome); assert.fail('Snapshot settled before its held native acquisition boundary.'); })]);
 }
-async function pending(work: Work): Promise<void> {
+async function pending(work: Work) {
 	await settle(2); if (!await remainsPending(work)) { success(await work); assert.fail('Other runtime bypassed the held native read owner.'); }
 }
-async function completed(work: Work): Promise<Record<string, unknown>> {
+async function completed(work: Work) {
 	await settle(2); assert.equal(await remainsPending(work), false, 'An independent operation waited behind the held shared path.'); return success(await work);
 }
 

@@ -26,7 +26,7 @@ function raw(frame: Readonly<PixelFrameV1>): Uint8Array<ArrayBuffer> {
 function result<Value>(work: Promise<Value>) {
 	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 }
-async function enteredBeforeSettlement(work: Promise<unknown>, entered: Promise<void>): Promise<void> {
+async function enteredBeforeSettlement(work: Promise<unknown>, entered: Promise<void>) {
 	await Promise.race([entered, work.then(() => { assert.fail('Proxy work settled before entering its consumer.'); }, (error: unknown) => { throw error; })]);
 }
 

@@ -35,7 +35,7 @@ test('Light RAW Frame native creation, archive, collision rebind and reopen reta
 		assert.deepEqual(await sender.loadProject(project.id), project);
 		const runtime = createFramescaperScapeNativeRuntime(PROFILE), exported = await runtime.exportScapeProject(project, sender); assert.ok(exported.blob);
 		assert.equal(exported.manifest.project.schemaVersion, 1); assert.equal(exported.manifest.assets.length, 1);
-		assert.equal(exported.manifest.assets[0]!.sha256, f.pack.contentSha256);
+		assert.equal(exported.manifest.assets[0].sha256, f.pack.contentSha256);
 		const opened = await runtime.importScapeProject(exported.blob, recipient); assert.equal(opened.readOnly, false);
 		const actual = cloneFramescaperProject(PROFILE, opened.project), source = actual.sources.find(value => value.kind === 'image'); assert.ok(source);
 		assert.deepEqual(source, f.source); assert.deepEqual(await recipient.loadProject(actual.id), actual);

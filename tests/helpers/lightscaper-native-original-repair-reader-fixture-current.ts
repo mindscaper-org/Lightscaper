@@ -12,14 +12,14 @@ export { fixture, test, readTicket, readGroup, groupTransport, seedAliases, rele
 export type { Fixture, Request };
 
 /** Transport bytes remain unknown until their actual runtime brand is checked. */
-export function sha(value: unknown): string {
+export function sha(value: unknown) {
 	assert.ok(value instanceof Uint8Array, 'Actual native ticket read must return Uint8Array bytes.');
 	return hashBytes(value);
 }
 
 /** This assertion follows actual FS/SQLite asset/catalog publication. Reflection
  * permits genuine missing-method RED on the E91 class, not a module bootstrap. */
-export async function requirePhysicalReadCurrentV1(f: Fixture): Promise<void> {
+export async function requirePhysicalReadCurrentV1(f: Fixture) {
 	const store = await Store.open({ appDataPath: f.appDataPath });
 	try { assert.equal(typeof Reflect.get(store, 'acquireBindingRead'), 'function', 'Actual OriginalStore must vend a whole-consumer physical lease.'); }
 	finally { await store.close(); }
@@ -34,13 +34,13 @@ export function repairReaderBodyCurrentV1(f: Fixture, request: Readonly<Request>
 }
 /** A second genuine native owner supplies WAL concurrency while the first
  * Media publication queue is intentionally held by an actual read. */
-export async function withRepairReaderPeerCurrentV1(f: Fixture, run: (peer: Fixture['media']) => Promise<void>): Promise<void> {
+export async function withRepairReaderPeerCurrentV1(f: Fixture, run: (peer: Fixture['media']) => Promise<void>) {
 	const peer = await Media.open({ appDataPath: f.appDataPath }); let failed = false, primary: unknown;
 	try { await run(peer); } catch (error) { failed = true; primary = error; }
 	try { await peer.close(); } catch (cleanup) { throw new AggregateError([...(failed ? [primary] : []), cleanup], 'Repair reader peer did not retire; native evidence retained.', { cause: cleanup }); }
 	if (failed) throw primary;
 }
-export function legacyReaderPathCurrentV1(f: Fixture): string {
+export function legacyReaderPathCurrentV1(f: Fixture) {
 	assert.ok(f.request.original.contentSha256);
 	return lightscaperNativePhotoOriginalBodyPathCurrentV1(deriveLightscaperNativePhotoOriginalPathsCurrentV1(f.appDataPath), f.request.original.contentSha256);
 }
@@ -60,19 +60,19 @@ export async function readerBodyFilesCurrentV1(f: Fixture): Promise<ReadonlyMap<
 	}
 	return result;
 }
-export async function assertFreshReaderGenerationCurrentV1(f: Fixture, before: ReadonlyMap<string, string>): Promise<void> {
+export async function assertFreshReaderGenerationCurrentV1(f: Fixture, before: ReadonlyMap<string, string>) {
 	const after = await readerBodyFilesCurrentV1(f), added = [...after.keys()].filter(path => !before.has(path));
 	assert.equal(added.length, 1, 'Repair must publish one fresh actual body.');
-	assert.equal(after.get(added[0]!), sha(f.entry.bytes));
-	const old = await stat(legacyReaderPathCurrentV1(f), { bigint: true }), next = await stat(added[0]!, { bigint: true });
+	assert.equal(after.get(added[0]), sha(f.entry.bytes));
+	const old = await stat(legacyReaderPathCurrentV1(f), { bigint: true }), next = await stat(added[0], { bigint: true });
 	assert.equal(old.dev === next.dev && old.ino === next.ino, false, 'Repair must preserve the old inode and publish a new one.');
 	for (const [path, digest] of before) assert.equal(after.get(path), digest, 'No existing locator may be replaced.');
 }
-export async function corruptLegacyReaderBodyCurrentV1(f: Fixture): Promise<void> {
-	const wrong = f.entry.bytes.slice(); wrong[wrong.length - 1] = wrong[wrong.length - 1]! ^ 1;
+export async function corruptLegacyReaderBodyCurrentV1(f: Fixture) {
+	const wrong = f.entry.bytes.slice(); wrong[wrong.length - 1] = wrong[wrong.length - 1] ^ 1;
 	try { await writeFile(legacyReaderPathCurrentV1(f), wrong); } finally { wrong.fill(0); }
 }
-export function readerLogicalSnapshotCurrentV1(f: Fixture): string {
+export function readerLogicalSnapshotCurrentV1(f: Fixture) {
 	return JSON.stringify({ assets: f.database.prepare('SELECT source_id,sha256,size,media_content_token,root_count FROM native_photo_media_assets ORDER BY source_id').all(),
 		bindings: f.database.prepare('SELECT storage_key,content_sha256,byte_length FROM native_photo_original_bindings ORDER BY storage_key').all(),
 		roots: f.database.prepare('SELECT root FROM native_photo_media_roots ORDER BY root_key').all() });
@@ -91,7 +91,7 @@ export async function holdRepairReaderCloseCurrentV1<Result>(directory: string,
 	Object.defineProperty(prototype, 'read', { ...descriptor, value: function (this: FileHandle, ...args: unknown[]) {
 		if (!selected) {
 			selected = true; states.set(this, { descriptor: Object.getOwnPropertyDescriptor(this, 'close'), close: this.close }); handles.push(this);
-			Object.defineProperty(this, 'close', { configurable: true, writable: true, value: function (this: FileHandle): Promise<void> {
+			Object.defineProperty(this, 'close', { configurable: true, writable: true, value: function (this: FileHandle) {
 				const state = states.get(this)!;
 				state.pending ??= (async () => { entered.resolve(); await release.promise; await Reflect.apply(state.close, this, []); })();
 				return state.pending;

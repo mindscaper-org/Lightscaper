@@ -19,7 +19,7 @@ const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
 const archive = () => new Blob([Uint8Array.of(11, 22, 33)], { type: 'application/zip' });
-const receipt = Object.freeze({ schemaVersion: 1 as const, status: 'imported' as const, catalogId: 'current-catalog', photoId: 'received-photo', originalId: 'received-original', activeVersionId: 'received-master', revision: 0 as const, reusedOriginal: false, settlement: 'complete' as const });
+const receipt = Object.freeze({ schemaVersion: 1, status: 'imported', catalogId: 'current-catalog', photoId: 'received-photo', originalId: 'received-original', activeVersionId: 'received-master', revision: 0, reusedOriginal: false, settlement: 'complete' });
 async function fixture(receive: PhotoLibraryImageReceivePortV1['receive'] = async () => receipt) {
 	const native = mediaRestoreFixture(), seeded = await seedCurrentAppPhoto(native.factory, currentAppLocks()), events: string[] = [];
 	const owner = await seeded.createSession(), originalRead = owner.readPage.bind(owner), originalClose = owner.close.bind(owner);

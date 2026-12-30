@@ -13,12 +13,12 @@ import { LIGHTSCAPER_DESKTOP_NATIVE_CI_TARGETS_CURRENT_V1 as targets } from '../
 const root = new URL('../', import.meta.url), require = createRequire(import.meta.url);
 const { load } = require('js-yaml') as { load: (source: string) => unknown };
 const workflowPath = '.github/workflows/lightscaper-desktop-native-internal.yml';
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Record<string, unknown>;
 }
-async function text(path: string): Promise<string> { return readFile(new URL(path, root), 'utf8'); }
-async function workflow(): Promise<Record<string, unknown>> { return record(load(await text(workflowPath))); }
-function steps(value: unknown): Record<string, unknown>[] { assert.ok(Array.isArray(value)); return value.map(record); }
+async function text(path: string) { return readFile(new URL(path, root), 'utf8'); }
+async function workflow() { return record(load(await text(workflowPath))); }
+function steps(value: unknown) { assert.ok(Array.isArray(value)); return value.map(record); }
 
 void test('internal Photo qualification consumes its own exact five-target producer before packaging', async () => {
 	const value = await workflow(), on = record(value.on), jobs = record(value.jobs);

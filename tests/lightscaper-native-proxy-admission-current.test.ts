@@ -50,7 +50,7 @@ test('Actual native proxy refuses even a disabled unsupported family before sour
 test('Current byte proxy retains disabled known byte-family compatibility and exact nearest Original samples while Full stays unchanged', async () => {
 	const pixels = new Uint8Array(4096 * 4);
 	const pattern = [[17, 33, 65, 255], [211, 9, 123, 255], [91, 129, 200, 255], [3, 254, 77, 255]] as const;
-	for (let x = 0; x < 4096; x++) pixels.set(pattern[x % 4]!, x * 4);
+	for (let x = 0; x < 4096; x++) pixels.set(pattern[x % 4], x * 4);
 	const before = pixels.slice(), frame: PixelFrameV1 = { descriptor: { schemaVersion: 1, width: 4096, height: 1,
 		sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels };
 	const develop = recipe({ effects: [{ ...createVideoEffect('rgb-split', { id: 'disabled-byte-family' }), enabled: false }] });

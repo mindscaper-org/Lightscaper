@@ -51,7 +51,7 @@ function capture(value: unknown, options: unknown, maximum: number): Readonly<Ca
 	return { body, size, stage, signal, beforeClose };
 }
 
-function cleanupMethod(owner: object, key: string): () => void {
+function cleanupMethod(owner: object, key: string) {
 	for (let current: object | null = owner, depth = 0; current && depth < 32; depth++) {
 		const descriptor = Object.getOwnPropertyDescriptor(current, key);
 		if (descriptor) {
@@ -133,7 +133,7 @@ export async function inspectDevelopFullResolutionPngNativeV1(value: Readonly<De
 
 /** Hash retained pack storage in64KiB owned spans, wiping every span. The
  * current Frame reader independently authenticates the pack before rendering. */
-async function digestBlob(body: Blob, signal?: AbortSignal): Promise<string> {
+async function digestBlob(body: Blob, signal?: AbortSignal) {
 	const size = Number(Reflect.apply(SIZE, body, [])), hash = sha256.create();
 	try {
 		for (let offset = 0; offset < size; offset += 65_536) {

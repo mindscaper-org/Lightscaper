@@ -10,19 +10,19 @@ import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, remainsPending, settle, waitFor } from './helpers/async-test-control.ts';
 
-const choices = Object.freeze({ schemaVersion: 1 as const, projectId: 'project', projectRevision: 2, title: 'Saved project', unsupportedImageCount: 1,
-	sources: Object.freeze(['one', 'two'].map(sourceId => Object.freeze({ sourceId, name: `Recipe ${sourceId}`, originalName: `${sourceId}.png`, processVersion: 2 as const, width: 2, height: 3 }))) });
+const choices = Object.freeze({ schemaVersion: 1, projectId: 'project', projectRevision: 2, title: 'Saved project', unsupportedImageCount: 1,
+	sources: Object.freeze(['one', 'two'].map(sourceId => Object.freeze({ sourceId, name: `Recipe ${sourceId}`, originalName: `${sourceId}.png`, processVersion: 2, width: 2, height: 3 }))) });
 const ordinaryChoices = Object.freeze({ ...choices, sources: Object.freeze([...choices.sources,
-	Object.freeze({ sourceId: 'still', name: 'Camera still', originalName: 'Camera.png', processVersion: 1 as const, width: 2, height: 3,
-		imageClips: Object.freeze([Object.freeze({ clipId: 'timeline-image', sequenceId: 'sequence', sequenceName: 'Opening sequence', scope: 'timeline' as const }),
-			Object.freeze({ clipId: 'bin-image', sequenceId: 'sequence', sequenceName: 'Opening sequence', scope: 'bin' as const })]) }),
-	Object.freeze({ sourceId: 'single', name: 'Another still', originalName: 'Another.png', processVersion: 1 as const, width: 2, height: 3,
-		imageClips: Object.freeze([Object.freeze({ clipId: 'single-image', sequenceId: 'another-sequence', sequenceName: 'Ending sequence', scope: 'bin' as const })]) })]) });
-const receipt = Object.freeze({ schemaVersion: 1 as const, status: 'imported' as const, catalogId: 'catalog', photoId: 'photo', originalId: 'original', activeVersionId: 'copy', revision: 0 as const, reusedOriginal: false, settlement: 'complete' as const });
+	Object.freeze({ sourceId: 'still', name: 'Camera still', originalName: 'Camera.png', processVersion: 1, width: 2, height: 3,
+		imageClips: Object.freeze([Object.freeze({ clipId: 'timeline-image', sequenceId: 'sequence', sequenceName: 'Opening sequence', scope: 'timeline' }),
+			Object.freeze({ clipId: 'bin-image', sequenceId: 'sequence', sequenceName: 'Opening sequence', scope: 'bin' })]) }),
+	Object.freeze({ sourceId: 'single', name: 'Another still', originalName: 'Another.png', processVersion: 1, width: 2, height: 3,
+		imageClips: Object.freeze([Object.freeze({ clipId: 'single-image', sequenceId: 'another-sequence', sequenceName: 'Ending sequence', scope: 'bin' })]) })]) });
+const receipt = Object.freeze({ schemaVersion: 1, status: 'imported', catalogId: 'catalog', photoId: 'photo', originalId: 'original', activeVersionId: 'copy', revision: 0, reusedOriginal: false, settlement: 'complete' });
 async function mount(overrides: Partial<PhotoFramescaperReceiveDialogProps> = {}, strict = false) {
 	const events: string[] = [], destinations = new PhotoExportDestinations();
 	const props: PhotoFramescaperReceiveDialogProps = { locale: 'en', isCurrent: () => true,
-		inspect: async () => choices, capture: Object.freeze({ receive: async () => Object.freeze({ receipt, refresh: 'complete' as const }), reload: async () => undefined }),
+		inspect: async () => choices, capture: Object.freeze({ receive: async () => Object.freeze({ receipt, refresh: 'complete' }), reload: async () => undefined }),
 		registerDestination: cancel => destinations.register(cancel), onImported: () => { events.push('imported'); }, onClose: () => { events.push('closed'); }, ...overrides };
 	const mounted = await mountPhotoImportUi(() => strict ? <StrictMode><PhotoFramescaperReceiveDialog {...props} /></StrictMode> : <PhotoFramescaperReceiveDialog {...props} />);
 	const flush = async (run: () => void = () => undefined) => { await act(async () => { run(); await settle(); }); };
@@ -48,7 +48,7 @@ for (const locale of ['en', 'de']) test(`${locale}: Light ordinary still require
 		await f.click(words.importPhoto); assert.equal(calls.length, 0);
 		await f.chooseClip('single-image'); await f.click(words.importPhoto);
 		assert.equal(calls[0]?.sourceId, 'single'); assert.equal(calls[0]?.imageClipId, 'single-image'); assert.ok(Object.isFrozen(calls[0]));
-		assert.deepEqual(Object.keys(calls[0]!).sort(), ['archive', 'imageClipId', 'sourceId']);
+		assert.deepEqual(Object.keys(calls[0]).sort(), ['archive', 'imageClipId', 'sourceId']);
 	} finally { await f.dispose(); await f.destinations.retireAndJoin(); }
 });
 
@@ -66,7 +66,7 @@ test('Light ordinary clip selection uses human sequence labels and resets across
 		await f.chooseClip('single-image'); await f.file(new File([Uint8Array.of(2)], 'replacement.fscape')); await f.choose('still');
 		assert.equal(reactProps(f.dom.one('[data-photo-framescaper-receive-clip]')).value, '');
 		await f.choose('one'); assert.equal(f.dom.find('[data-photo-framescaper-receive-clip]'), null); assert.doesNotMatch(f.dom.container.textContent, /original appearance/u); await f.click('Import photo');
-		assert.deepEqual(Object.keys(calls[0]!).sort(), ['archive', 'sourceId']);
+		assert.deepEqual(Object.keys(calls[0]).sort(), ['archive', 'sourceId']);
 	} finally { await f.dispose(); await f.destinations.retireAndJoin(); }
 });
 

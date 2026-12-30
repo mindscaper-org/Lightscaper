@@ -47,10 +47,10 @@ test('the nightly fixture stages the exact independent Dehaze reference and refu
 	assert.deepEqual(await readFile(resolve(fixture.outputRoot, REFERENCE)), expected);
 });
 
-async function readClosures(): Promise<{ spec: string[]; native: string[] }> {
+async function readClosures() {
 	const source = createSourceFile(SPEC, await readFile(resolve(ROOT, SPEC), 'utf8'), ScriptTarget.Latest, true);
 	const entries: string[] = [];
-	function visit(node: Node): void {
+	function visit(node: Node) {
 		if (isNewExpression(node) && isIdentifier(node.expression) && node.expression.text === 'URL'
 			&& node.arguments?.length === 2) {
 			const [path, base] = node.arguments;
@@ -69,9 +69,9 @@ async function readClosures(): Promise<{ spec: string[]; native: string[] }> {
 	return { spec: Object.keys(spec.metafile.inputs), native: Object.keys(native.metafile.inputs) };
 }
 
-function assertAdmitted(paths: readonly string[], inputs: typeof NIGHTLY_TEST_PAYLOAD_INPUTS): void {
+function assertAdmitted(paths: readonly string[], inputs: typeof NIGHTLY_TEST_PAYLOAD_INPUTS) {
 	for (const path of paths.filter(value => !value.startsWith('node_modules/'))) {
 		assert.ok(inputs.some(input => input.kind === 'file' ? path === input.source && path === input.destination
-			: path.startsWith(`${input.source}/`) && input.source === input.destination && !('exclude' in input && input.exclude.has(path.slice(input.source.length + 1).split('/')[0]!))), `nightly graph omits ${path}`);
+			: path.startsWith(`${input.source}/`) && input.source === input.destination && !('exclude' in input && input.exclude.has(path.slice(input.source.length + 1).split('/')[0]))), `nightly graph omits ${path}`);
 	}
 }

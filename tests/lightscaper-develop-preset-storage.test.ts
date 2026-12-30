@@ -31,7 +31,7 @@ test('Develop presets use one revision-fenced catalog row and return scalar menu
 	const f = fixture(); await f.repository.put('unrelated', { keep: true });
 	assert.deepEqual(await readPhotoDevelopPresetsV1(f.port, 'catalog'), { schemaVersion: 1, catalogId: 'catalog', revision: 0, presets: [] });
 	const created = await applyPhotoDevelopPresetV1(f.port, f.root, save());
-	assert.equal(created.revision, 1); assert.deepEqual(Object.keys(created.presets[0]!).sort(), ['authoredStateSha256', 'id', 'name', 'scope']);
+	assert.equal(created.revision, 1); assert.deepEqual(Object.keys(created.presets[0]).sort(), ['authoredStateSha256', 'id', 'name', 'scope']);
 	assert.equal(created.presets[0]?.scope, 'full');
 	assert.deepEqual((await readPhotoDevelopPresetV1(f.port, 'catalog', 'preset', 1)).preset, make());
 	assert.equal((await applyPhotoDevelopPresetV1(f.port, f.root, save(1))).revision, 1);

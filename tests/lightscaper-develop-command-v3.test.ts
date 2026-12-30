@@ -33,8 +33,8 @@ test('Current command detaches and freezes complete named, brush, LUT and ordere
 	assert.deepEqual(retained, command()); assert.equal(retained.type, 'record-develop');
 	assert.ok(Object.isFrozen(retained));
 	if (retained.type !== 'record-develop' || retained.develop.processVersion !== 3) assert.fail('The complete repair command was downgraded.');
-	assert.ok(Object.isFrozen(retained.develop.repairs.spots[0]!.source)); assert.ok(Object.isFrozen(retained.develop.masks[1]!.inputs));
-	mutable.label = 'Changed'; Reflect.set(mutable.develop.repairs.spots[0]!.source, 'x', 1); Reflect.set(mutable.develop.masks, 'length', 0);
+	assert.ok(Object.isFrozen(retained.develop.repairs.spots[0].source)); assert.ok(Object.isFrozen(retained.develop.masks[1].inputs));
+	mutable.label = 'Changed'; Reflect.set(mutable.develop.repairs.spots[0].source, 'x', 1); Reflect.set(mutable.develop.masks, 'length', 0);
 	assert.deepEqual(retained, command()); assert.deepEqual(detachPhotoLibraryDevelopSettingsV3(recipe()), recipe());
 });
 
@@ -60,7 +60,7 @@ test('Current intent rejects accessor, inherited, symbol and capability packets 
 
 test('Current scalar transport enforces the two-MiB recipe and bounded command byte ledgers', () => {
 	assert.throws(() => detachPhotoLibraryDevelopCommandV3({ ...command(), label: 'x'.repeat(2_097_152 + 8192) }), /budget|byte|scalar/iu);
-	const tooMany = { ...recipe(), repairs: { schemaVersion: 1, spots: Array.from({ length: 65 }, (_, index) => ({ ...recipe().repairs.spots[0]!, id: `spot-${index}` })) } };
+	const tooMany = { ...recipe(), repairs: { schemaVersion: 1, spots: Array.from({ length: 65 }, (_, index) => ({ ...recipe().repairs.spots[0], id: `spot-${index}` })) } };
 	assert.throws(() => detachPhotoLibraryDevelopSettingsV3(tooMany));
 	assert.throws(() => detachPhotoLibraryDevelopSettingsV3({ ...recipe(), processVersion: 4 }));
 });

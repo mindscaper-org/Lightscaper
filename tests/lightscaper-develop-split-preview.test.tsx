@@ -84,7 +84,7 @@ test('the divider reaches both endpoints without another source read, runtime ad
 test('retired split handlers cannot change a later view or replacement photo', async () => {
 	const f = await fixture();
 	try {
-		await f.choose('split'); const oldDivider = reactProps(f.mounted.dom.one('input')).onChange!, oldMode = reactProps(f.mode()).onChange!;
+		await f.choose('split'); const oldDivider = reactProps(f.mounted.dom.one('input')).onChange, oldMode = reactProps(f.mode()).onChange;
 		await f.choose('before');
 		await act(async () => { oldDivider({ currentTarget: { value: '100' } }); });
 		await f.choose('split'); assert.equal(f.mounted.dom.one('input').value, '50');
@@ -110,7 +110,7 @@ test('unsupported modes and nonfinite or out-of-range divider values do not chan
 test('replacing a preview reader joins the old held read before another owner can borrow the same canvases', async () => {
 	const f = await fixture();
 	try {
-		await f.choose('split'); const oldMode = reactProps(f.mode()).onChange!;
+		await f.choose('split'); const oldMode = reactProps(f.mode()).onChange;
 		await f.replaceReader(); await act(async () => { await settle(); });
 		assert.equal(f.reads(), 1); assert.equal(valueOf(f.mode()), 'compare');
 		await act(async () => { oldMode({ currentTarget: { value: 'split' } }); });

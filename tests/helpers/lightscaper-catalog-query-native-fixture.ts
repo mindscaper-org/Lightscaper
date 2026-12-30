@@ -68,7 +68,7 @@ export async function qualifyCatalogQueryScaleNativeV1() {
 	});
 	console.info('catalog-query-measurement', JSON.stringify({ phase: 'indexes-ready', milliseconds: performance.now() - seedStarted, version: database.version }));
 	const physical = await inspectLightscaperNativeScaleV1(database, { photoQueryRows: ['catalog|photo-000000', 'catalog|photo-099999'] });
-	const rows = physical.photoQueryRows!;
+	const rows = physical.photoQueryRows;
 	if (database.version !== PHOTO_CATALOG_DATABASE_VERSION || rows.count !== 100_000 || rows.keyPath !== 'key' || rows.autoIncrement
 		|| JSON.stringify(rows.values) !== JSON.stringify([queryScaleFixtureRowV1(0), queryScaleFixtureRowV1(99_999)])
 		|| JSON.stringify(rows.indexes) !== JSON.stringify([
@@ -120,8 +120,8 @@ export async function qualifyCatalogQueryScaleNativeV1() {
 			if (active !== 0) throw new Error('A query retained its transaction between steps.');
 		} while (continuation);
 		const sorted = timings.slice().sort((a, b) => a - b);
-		const result = { first: first.items[0]!.photoId, distant: distant.items[0]!.photoId, sparseIds,
-			steps: timings.length, p95Milliseconds: sorted[Math.ceil(sorted.length * 0.95) - 1]!, maximumCandidates,
+		const result = { first: first.items[0].photoId, distant: distant.items[0].photoId, sparseIds,
+			steps: timings.length, p95Milliseconds: sorted[Math.ceil(sorted.length * 0.95) - 1], maximumCandidates,
 			emptySteps, forbiddenReads, active, seedMilliseconds, queryMilliseconds: timings.reduce((sum, value) => sum + value, 0) };
 		console.info('catalog-query-measurement', JSON.stringify({ ...result, sparseIds: result.sparseIds.length }));
 		return result;
@@ -165,7 +165,7 @@ export async function qualifyCatalogQueryMigrationNativeV1() {
 		do { const page = await owner.readQueryPage('catalog', { continuation }); ids.push(...page.items.map((item) => item.photoId)); continuation = page.continuation; } while (continuation);
 		return { refusal, first, count: ids.length, newPhoto: ids.includes('photo-000001-added'),
 			currentRating: (await owner.loadPhoto('catalog', photo.id))!.rating,
-			firstCapture: [ascending.items[0]!.captureLocal, descending.items[0]!.captureLocal],
+			firstCapture: [ascending.items[0].captureLocal, descending.items[0].captureLocal],
 			originalSha256: (await owner.loadPhoto('catalog', photo.id))!.original.contentSha256 };
 	} finally { await owner.close(); }
 }

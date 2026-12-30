@@ -12,7 +12,7 @@ test('external PNG verification checks CRC, exact pixels and the complete compre
 		pngChunk('IHDR', Buffer.from([0, 0, 0, 2, 0, 0, 0, 1, 8, 6, 0, 0, 0])),
 		pngChunk('sRGB', Buffer.from([0])), pngChunk('IDAT', deflateSync(Buffer.from([0, ...pixels]))), pngChunk('IEND', Buffer.alloc(0))]);
 	assert.deepEqual(verifyLightscaperSmokePngCurrentV1(bytes, 2, 1, pixels).pixels, [...pixels]);
-	const corrupt = Buffer.from(bytes); corrupt[corrupt.length - 1] = corrupt[corrupt.length - 1]! ^ 1;
+	const corrupt = Buffer.from(bytes); corrupt[corrupt.length - 1] = corrupt[corrupt.length - 1] ^ 1;
 	assert.throws(() => verifyLightscaperSmokePngCurrentV1(corrupt, 2, 1, pixels));
 	assert.throws(() => verifyLightscaperSmokePngCurrentV1(Buffer.concat([bytes, Buffer.of(0)]), 2, 1, pixels));
 	assert.throws(() => verifyLightscaperSmokePngCurrentV1(bytes, 2, 1, new Uint8Array(pixels.length)));

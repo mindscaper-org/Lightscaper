@@ -16,7 +16,7 @@ for (const mode of ['refused-commit', 'lost-ack'] as const) void test(mode === '
 	{ concurrency: false, timeout: 15_000 }, async context => {
 		const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-original-repair-rollback-'));
 		let worker: Worker | undefined, received: unknown, workerFailure: unknown, exited = false, terminating: Promise<number> | undefined;
-		const abort = (): void => {
+		const abort = () => {
 			if (worker && !exited) { terminating ??= worker.terminate(); void terminating.catch(() => undefined); }
 		};
 		context.signal.addEventListener('abort', abort, { once: true });

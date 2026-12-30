@@ -22,19 +22,19 @@ const PNG = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAf
 const OTHER_PNG = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'));
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
-async function entered<Value>(gate: Promise<void>, work: ReturnType<typeof observed<Value>>, description: string): Promise<void> {
+async function entered<Value>(gate: Promise<void>, work: ReturnType<typeof observed<Value>>, description: string) {
 	await Promise.race([gate, work.then(result => {
 		if (!result.ok) throw result.error;
 		throw new Error(`Actual operation settled without ${description}.`);
 	})]);
 }
-async function pending(work: Promise<unknown>, closing: Promise<unknown>, cleanup: () => number, delayMs = 0): Promise<void> {
+async function pending(work: Promise<unknown>, closing: Promise<unknown>, cleanup: () => number, delayMs = 0) {
 	for (let turn = 0; turn < 3; turn++) {
 		await settle(1, { delayMs }); assert.equal(await remainsPending(work), true, 'Acquisition owner settled before its real terminal/cleanup.');
 		assert.equal(await remainsPending(closing), true, 'Close bypassed the admitted acquisition.'); assert.equal(cleanup(), 0);
 	}
 }
-function unchanged(fixture: WriterAcquisitionFixture): void { assert.deepEqual(fixture.files.get('prior.blob')?.bytes, PRIOR); }
+function unchanged(fixture: WriterAcquisitionFixture) { assert.deepEqual(fixture.files.get('prior.blob')?.bytes, PRIOR); }
 
 async function cancelledAcquisition(cut: Exclude<AcquisitionCut, 'close-result' | 'abort-result'>, timeoutMs?: number, acquisitionFailure?: Error) {
 	const fixture = new WriterAcquisitionFixture(), { client, worker } = fixture.client(timeoutMs);
@@ -239,14 +239,14 @@ test('fresh default runtime3 public import Close drains actual repository worker
 		const priorPhotos = native.raw(CATALOG).records(CATALOG, 'photos') as unknown[];
 		assert.equal(priorPhotos.length, 1); const prior = readStoredPhotoV1OrV2(priorPhotos[0]);
 		const priorRecords = native.raw(MEDIA.databaseName).records(MEDIA.databaseName, 'mediaAssets') as Array<Record<string, unknown>>;
-		assert.equal(priorRecords.length, 1); const record = priorRecords[0]!; assert.equal(record.storage, 'opfs'); assert.equal(typeof record.path, 'string');
+		assert.equal(priorRecords.length, 1); const record = priorRecords[0]; assert.equal(record.storage, 'opfs'); assert.equal(typeof record.path, 'string');
 		const priorPath = record.path as string; assert.equal(sha(fixture.files.get(priorPath)!.bytes), sha(PNG));
 		const priorRoots = native.raw(MEDIA.databaseName).records(MEDIA.databaseName, 'catalogOriginalRoots') as unknown[];
 		let mediaCloses = 0, catalogCloses = 0;
 		for (const [owner, key, increment] of [[PhotoMediaStoreV1.prototype, 'close', () => { mediaCloses++; }],
 			[PhotoCatalogRepositoryKernelV2.prototype, 'close', () => { catalogCloses++; }]] as const) {
 			const descriptor = Object.getOwnPropertyDescriptor(owner, key); assert.ok(descriptor); const method = descriptor.value as () => Promise<void>;
-			descriptors.push([owner, key, descriptor]); Object.defineProperty(owner, key, { ...descriptor, value: function(this: object) { increment(); return Reflect.apply(method, this, []) as Promise<void>; } });
+			descriptors.push([owner, key, descriptor]); Object.defineProperty(owner, key, { ...descriptor, value: function(this: object) { increment(); return Reflect.apply(method, this, []); } });
 		}
 		session = await createPhotoLibrarySessionV3(options); assert.equal((await session.readPage()).totalCount, 1); mediaCloses = 0; catalogCloses = 0;
 		const beforeTerminations = fixture.workers.reduce((sum, worker) => sum + worker.terminated, 0);

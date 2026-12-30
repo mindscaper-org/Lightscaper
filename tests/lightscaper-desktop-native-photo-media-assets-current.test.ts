@@ -148,7 +148,7 @@ test('Lightscaper native asset pre-abort preserves opaque reason and post-COMMIT
 		try { install(f.db, captured, proof, stop.signal); assert.fail('Expected refusal.'); } catch (error) { assert.equal(error, reason.proxy); }
 		assert.equal(get(f.db, 'asset'), null);
 		const late = new AbortController(), exec = f.db.exec;
-		f.db.exec = function (sql: string): void { exec.call(this, sql); if (sql.trim() === 'COMMIT') late.abort(reason.proxy); };
+		f.db.exec = function (sql) { exec.call(this, sql); if (sql.trim() === 'COMMIT') late.abort(reason.proxy); };
 		try { assert.equal(install(f.db, captured, proof, late.signal).sourceId, 'asset'); }
 		finally { f.db.exec = exec; }
 		assert.ok(get(f.db, 'asset'));

@@ -24,7 +24,7 @@ for (const handoff of [false, true]) void test(`Native linked portable archive r
 		const options = { name: 'Portable Web copy', indexedDB: factory.factory, locks }, controller = new AbortController();
 		const runtime = createPhotoLibraryRestoreRuntimeCurrentV1(options), sessions: Awaited<ReturnType<typeof createPhotoLibrarySessionCurrentV1>>[] = [];
 		let raw: Awaited<ReturnType<typeof createRawFrameFixtureCurrentV1>> | undefined, expired = false;
-		const stop = (): void => { controller.abort(context.signal.reason); void runtime.close().catch(() => undefined);
+		const stop = () => { controller.abort(context.signal.reason); void runtime.close().catch(() => undefined);
 			for (const session of sessions) void session.close().catch(() => undefined); void raw?.close().catch(() => undefined); };
 		context.signal.addEventListener('abort', stop, { once: true }); if (context.signal.aborted) stop();
 		const timer = setTimeout(() => { expired = true; stop(); }, 12_000);
@@ -33,7 +33,7 @@ for (const handoff of [false, true]) void test(`Native linked portable archive r
 			const receipt = await runtime.restoreArchive(original.blob, { signal: controller.signal }); assert.equal(receipt.photoCount, 2);
 			const session = await createPhotoLibrarySessionCurrentV1({ ...options, signal: controller.signal }); sessions.push(session);
 			assert.equal((await session.readPage({ signal: controller.signal })).totalCount, 2);
-			const selected = original.photos[0]!, capture = session.imageHandoffCurrent; assert.ok(capture);
+			const selected = original.photos[0], capture = session.imageHandoffCurrent; assert.ok(capture);
 			const binding = { catalogId: selected.catalogId, photoId: selected.id, versionId: selected.activeVersionId, expectedRevision: selected.revision };
 			await capture.withCapture(binding, async view => {
 				const hash = createHash('sha256');

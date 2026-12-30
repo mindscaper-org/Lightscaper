@@ -22,7 +22,7 @@ after(() => { if (previousRange) Object.defineProperty(globalThis, 'IDBKeyRange'
 interface Request { readonly expected: FramescaperProject; readonly project: FramescaperProject; readonly bytes: Uint8Array<ArrayBuffer>; readonly signal?: AbortSignal; }
 interface Publisher { publishIfCurrent(request: Request): Promise<FramescaperProject | null>; }
 interface CurrentModule { readonly FramescaperTimelineImageHdrPublisherCurrentV1: new (profile: unknown, dependencies: unknown) => Publisher; }
-async function publisherModule(): Promise<CurrentModule> {
+async function publisherModule() {
 	assert.ok(existsSync(CURRENT_PUBLISHER), 'A named HDR-only Frame publication owner is required.');
 	return await import(CURRENT_PUBLISHER.href) as CurrentModule;
 }

@@ -132,7 +132,7 @@ export async function qualifyPhotoStackStorageNativeV1() {
 function member(template: unknown, index: number) {
 	const photo = normalizePhotoDocumentV1(template), id = `native-stack-master-${String(index).padStart(3, '0')}`;
 	return normalizePhotoDocumentV1({ ...photo, id: photoId(index), activeVersionId: id,
-		versions: [{ ...photo.versions[0]!, id }], rating: index === 129 ? 5 : 4,
+		versions: [{ ...photo.versions[0], id }], rating: index === 129 ? 5 : 4,
 		metadata: { ...photo.metadata, fileName: `Stack-${String(index).padStart(3, '0')}.png`, title: index === 129 ? DISTANT : `Native member ${String(index)}` } });
 }
 async function qualifyStackAudit(catalog: PhotoCatalogRepositoryV1, catalogId: string) {
@@ -185,7 +185,7 @@ async function measure(read: () => Promise<PhotoStackQueryPageV1>) {
 	IDBObjectStore.prototype.get = function (...args) { if (this.name === 'photoQueryRows') rowRequests++; return Reflect.apply(get, this, args); };
 	IDBIndex.prototype.openCursor = function (...args) { if (this.objectStore.name === 'photoQueryRows') rowRequests++; return Reflect.apply(cursor, this, args); };
 	IDBObjectStore.prototype.openKeyCursor = function (...args) {
-		const pending = Reflect.apply(keys, this, args) as IDBRequest<IDBCursor | null>;
+		const pending = Reflect.apply(keys, this, args);
 		if (this.name === 'photoStacks') pending.addEventListener('success', () => { if (pending.result !== null) auditKeys++; });
 		return pending;
 	};

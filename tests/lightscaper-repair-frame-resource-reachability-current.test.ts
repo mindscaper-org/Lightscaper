@@ -38,7 +38,7 @@ test('shared Current closure retains disabled LUT and every declared named/unbou
 
 test('closed Current admission detaches declarations and rejects future records or accessors before invoking getters', () => {
 	const closure = create(), input = structuredClone(state()); closure.addDevelop(input); let getters = 0;
-	Reflect.set(input.masks[0]!.inputs[0]!, 'sourceRef', brush(99).storageKey);
+	Reflect.set(input.masks[0].inputs[0], 'sourceRef', brush(99).storageKey);
 	const accessor = Object.defineProperty({ ...state(5) }, 'masks', { enumerable: true, get() { getters++; return state(5).masks; } });
 	for (const value of [accessor, { ...state(5), processVersion: 4 }, { ...state(5), pixels: new Uint8Array(4) }, { ...state(5), [Symbol('body')]: true }]) assert.throws(() => closure.addDevelop(value));
 	assert.equal(getters, 0); assert.deepEqual(closure.finish(), { luts: [lut(1)], brushes: [brush(1), brush(2)] });
@@ -88,7 +88,7 @@ test('combined4094 scalar references remain accepted while an extra LUT refuses 
 	const value = replaceImageDevelopRepairSpotsV1({ ...defaultImageDevelopStateV1(), processVersion: 2, effects: [], masks, maskBindings: [] }, { schemaVersion: 1, spots: [] });
 	const closure = create(); closure.addDevelop(value); assert.throws(() => closure.addDevelop({ ...state(9000), masks: [] }), /capacity/iu);
 	const result = closure.finish(); assert.equal(result.brushes.length, 4094); assert.deepEqual(result.luts, []);
-	assert.equal(result.brushes[0]!.storageKey, brush(0).storageKey); assert.equal(result.brushes.at(-1)!.storageKey, brush(4093).storageKey);
+	assert.equal(result.brushes[0].storageKey, brush(0).storageKey); assert.equal(result.brushes.at(-1)!.storageKey, brush(4093).storageKey);
 });
 
 test('reentrant finish owns its sealed snapshot before a reflected Current recipe can mutate either ledger', () => {

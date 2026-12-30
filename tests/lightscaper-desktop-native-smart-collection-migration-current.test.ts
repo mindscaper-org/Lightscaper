@@ -25,7 +25,7 @@ const version = (db: DatabaseSync) => db.prepare('PRAGMA user_version').get()?.u
 const schema = (db: DatabaseSync) => db.prepare("SELECT type,name,sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY type,name").all();
 const tables = (db: DatabaseSync) => db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*' ORDER BY name").all().map(row => String(row.name));
 const snapshot = (db: DatabaseSync, names: readonly string[]) => names.map(name => ({ name, rows: db.prepare(`SELECT * FROM ${name} ORDER BY 1`).all() }));
-function seed(db: DatabaseSync, version: number): void {
+function seed(db: DatabaseSync, version: number) {
 	const root = nativeCatalogRootCurrentV1();
 	db.prepare('INSERT INTO native_photo_catalogs VALUES (?,?,?,?,?)').run(root.id, serializeLightscaperDocumentV1({ ...root, photoCount: 3 }), 0, 3, 19);
 	const photos = [nativePhotoCurrentV1(), upgradePhotoDocumentV2(nativePhotoCurrentV1(1)), upgradePhotoDocumentCurrentV1(nativePhotoCurrentV1(2))];
@@ -33,30 +33,30 @@ function seed(db: DatabaseSync, version: number): void {
 		p.revision, serializePhotoDocumentCurrentV1(p), JSON.stringify(photoSummary(p)));
 	db.prepare('INSERT INTO native_photo_memberships VALUES (?,?,?,?)').run('catalog|collection|manual|photo-000000', 'catalog|collection|manual', 'catalog|photo-000000', 'catalog');
 	if (version >= 2) {
-		const row = projectPhotoQueryRowV2(photos[0]!);
+		const row = projectPhotoQueryRowV2(photos[0]);
 		db.prepare('INSERT INTO native_photo_query_rows_v2 VALUES (?,?,?,?,?,?,?,?,?)').run(row.key, row.catalogId, row.photoId, row.photoRevision,
 			JSON.stringify(row), filenameKey(row.fileNameSort), row.captureBucket, row.captureSort, row.ratingSort);
 		db.prepare('INSERT INTO native_photo_query_builds_v2 VALUES (?,?,?,?)').run('catalog', 0, row.key, 1);
 	}
 	if (version >= 3) {
-		const members = [photos[1]!.id, photos[0]!.id], document = serializePhotoStackV1({ schemaVersion: 1, kind: 'photo-stack', catalogId: 'catalog', id: 'group', revision: 8, photoIds: members, coverPhotoId: members[0] });
-		db.prepare('INSERT INTO native_photo_stacks VALUES (?,?,?,?,?,?,?)').run('catalog|group', 'catalog', 'group', 8, document, 2, members[0]!);
+		const members = [photos[1].id, photos[0].id], document = serializePhotoStackV1({ schemaVersion: 1, kind: 'photo-stack', catalogId: 'catalog', id: 'group', revision: 8, photoIds: members, coverPhotoId: members[0] });
+		db.prepare('INSERT INTO native_photo_stacks VALUES (?,?,?,?,?,?,?)').run('catalog|group', 'catalog', 'group', 8, document, 2, members[0]);
 		for (const [i, id] of members.entries()) db.prepare('INSERT INTO native_photo_stack_memberships VALUES (?,?,?,?,?,?)').run(`catalog|${id}`, 'catalog', id, 'catalog|group', 'group', i);
 		db.prepare('INSERT INTO native_photo_stack_states VALUES (?,?,?)').run('catalog', 17, 1);
 	}
 	if (version >= 4) {
-		const row = projectPhotoQueryRowV1(photos[1]!);
+		const row = projectPhotoQueryRowV1(photos[1]);
 		db.prepare('INSERT INTO native_photo_query_rows_v1 VALUES (?,?,?,?,?,?,?,?,?)').run(row.key, row.catalogId, row.photoId, row.summary.photoRevision,
 			JSON.stringify(row), filenameKey(row.fileNameSort), row.captureBucket, row.captureSort, row.ratingSort);
 		db.prepare('INSERT INTO native_photo_query_builds_v1 VALUES (?,?,?,?)').run('catalog', 0, row.key, 1);
 	}
 }
-function assertAbsent(db: DatabaseSync): void {
+function assertAbsent(db: DatabaseSync) {
 	for (const name of ['native_photo_smart_collections', 'native_photo_smart_collection_summaries', 'native_photo_smart_collection_states']) {
 		assert.equal(db.prepare(`SELECT COUNT(*) AS count FROM ${name}`).get()?.count, 0);
 	}
 }
-function forbidAggregates(db: DatabaseSync): void {
+function forbidAggregates(db: DatabaseSync) {
 	const existing = new Set(tables(db));
 	db.setAuthorizer((action, table, column) => action === constants.SQLITE_READ && existing.has(table ?? '') && (column === 'document' || column === 'row_json')
 		? constants.SQLITE_DENY : constants.SQLITE_OK);

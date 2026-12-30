@@ -33,7 +33,7 @@ test('Lightscaper browser raster fixture is genuinely published, range authentic
 test('Lightscaper browser group fixture authenticates both independent locators and releases both actual native pins', { timeout: 15_000 }, async context => {
 	const selected: NativeOriginalGroupBrowserCaseCurrentV1 = { kind: 'raster', aliases: true };
 	const fixture = await openNativeOriginalBrowserFixtureCurrentV1(selected.kind, { aliases: selected.aliases });
-	const cancel = (): void => { void fixture.retireNative().catch(() => undefined); };
+	const cancel = () => { void fixture.retireNative().catch(() => undefined); };
 	context.signal.addEventListener('abort', cancel, { once: true }); if (context.signal.aborted) cancel();
 	let id: string | undefined, failed = false, primary: unknown; const cleanup: unknown[] = [];
 	try {

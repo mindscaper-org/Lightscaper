@@ -158,7 +158,7 @@ test('the empty Lightscaper surface declines share submissions while existing sh
 	}
 });
 
-async function shellFixture(context: TestContext): Promise<string> {
+async function shellFixture(context: TestContext) {
 	const outputRoot = await mkdtemp(join(tmpdir(), 'lightscaper-install-shell-'));
 	context.after(async () => { await rm(outputRoot, { recursive: true, force: true }); });
 	const files = {
@@ -200,7 +200,7 @@ async function shellFixture(context: TestContext): Promise<string> {
 	return outputRoot;
 }
 
-async function writeFixture(root: string, path: string, content: string): Promise<void> {
+async function writeFixture(root: string, path: string, content: string) {
 	const target = join(root, path);
 	await mkdir(dirname(target), { recursive: true });
 	await writeFile(target, content);

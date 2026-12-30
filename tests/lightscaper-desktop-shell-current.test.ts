@@ -179,6 +179,6 @@ test('download routing admits only genuine Lightscaper-origin blob output', () =
 		[`blob:lightscaper-app://user@bundle/${FIRST}`, 'lightscaper-app://bundle'],
 		['https://assets.soundscaper.org/file', 'lightscaper-app://bundle'],
 		[`blob:lightscaper-app://bundle/${FIRST}?path=/tmp/x`, 'lightscaper-app://bundle']]) {
-		assert.equal(isLightscaperBlobDownloadCurrentV1(url!, origin!), false);
+		assert.equal(isLightscaperBlobDownloadCurrentV1(url, origin), false);
 	}
 });

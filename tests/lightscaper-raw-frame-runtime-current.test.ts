@@ -10,10 +10,10 @@ import { prepareFramescaperRawImageWorkingCurrentV1 } from '../src/framescaper/i
 import { framescaperEditableImageWorkingBytes } from '../src/framescaper/timeline-image-current-frame-source.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
-function displayWord(word: number): number {
+function displayWord(word: number) {
 	return displayLinear(Math.fround(word / 65535));
 }
-function displayLinear(linear: number): number {
+function displayLinear(linear: number) {
 	const value = Math.max(0, Math.min(1, linear));
 	return Math.round(255 * (value <= .0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - .055));
 }
@@ -62,8 +62,8 @@ test('RAW Frame cache has no Develop authority: actual Clone, mirror, WB and exp
 			for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
 				const originalX = 31 - x, donorX = originalX === 24 && y === 24 ? 8 : originalX;
 				for (let c = 0; c < 3; c++) {
-					const native = Math.fround(f.native.words[(y * 32 + donorX) * 4 + c]! / 65535);
-					const balanced = Math.fround(native * [2, 1, .5][c]!);
+					const native = Math.fround(f.native.words[(y * 32 + donorX) * 4 + c] / 65535);
+					const balanced = Math.fround(native * [2, 1, .5][c]);
 					expected.push(displayLinear(Math.fround(balanced * .5)));
 				} expected.push(255);
 			}

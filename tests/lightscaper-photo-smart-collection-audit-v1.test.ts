@@ -115,7 +115,7 @@ test('near2MiB roots and escaped full predicates reduce native page admission be
 	const f = await smartCollectionAuditFixtureV1(0, root);
 	const pages: number[] = [], sizes: number[] = [];
 	function observeRoot() { pages.push(0); f.indexedDB.onNextGetForStore('catalogs', observeRoot); }
-	function observeDefinition() { pages[pages.length - 1]!++; f.indexedDB.onNextGetForStore('photoSmartCollections', observeDefinition); }
+	function observeDefinition() { pages[pages.length - 1]++; f.indexedDB.onNextGetForStore('photoSmartCollections', observeDefinition); }
 	for (let index = 0; index < 14; index++) {
 		const value = { ...auditDefinitionV1(index), query: { schemaVersion: 2, kind: 'photo-catalog-query',
 			predicate: { kind: 'all', terms: Array.from({ length: 255 }, () => ({ kind: 'text', column: 'title', operator: 'equals', value: '\ud800'.repeat(256) })) } } };

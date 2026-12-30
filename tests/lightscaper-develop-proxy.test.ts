@@ -60,7 +60,7 @@ test('photo proxy owns source/settings before its first await and joins a cancel
 		retained = view.frame.pixels; assert.deepEqual([...view.frame.pixels], [176, 176, 176, 255]);
 		entered.resolve(); await release.promise;
 	});
-	frame.pixels.fill(0); assert.equal(Reflect.set(develop.effects[0]!.params, 'exposure', -5), true);
+	frame.pixels.fill(0); assert.equal(Reflect.set(develop.effects[0].params, 'exposure', -5), true);
 	await Promise.race([entered.promise, work]); assert.equal(await remainsPending(work), true);
 	const refused = assert.rejects(work, failure => failure === reason); stop.abort(reason);
 	assert.equal(await remainsPending(work), true); release.resolve(); await refused;

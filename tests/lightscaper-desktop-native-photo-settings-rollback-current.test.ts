@@ -30,7 +30,7 @@ test('Lightscaper native settings refuses dirty public reads after a genuine sec
 		control.exec(`CREATE TRIGGER native_settings_denied_rollback_intent BEFORE INSERT ON native_photo_settings
 			WHEN NOT EXISTS (SELECT 1 FROM native_photo_settings WHERE scope=NEW.scope AND key=NEW.key)
 			BEGIN SELECT RAISE(ABORT, 'Native second intent insertion refused.'); END`);
-		DatabaseSync.prototype.exec = function (sql: string): void {
+		DatabaseSync.prototype.exec = function (sql) {
 			Reflect.apply(nativeExec, this, [sql]);
 			if (sql.trim().toUpperCase() !== 'BEGIN IMMEDIATE') return;
 			const location = Reflect.apply(nativePrepare, this, ['PRAGMA database_list']).get();

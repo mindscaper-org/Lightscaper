@@ -17,7 +17,7 @@ export type NativeStreamFixtureCurrentV1 = Readonly<{
 	paths: ReturnType<typeof deriveLightscaperNativePhotoOriginalPathsCurrentV1>;
 	own: <T extends { abort(): Promise<void> }>(value: T) => T;
 }>;
-export async function nativeStreamFixtureCurrentV1(run: (fixture: NativeStreamFixtureCurrentV1) => Promise<void>): Promise<void> {
+export async function nativeStreamFixtureCurrentV1(run: (fixture: NativeStreamFixtureCurrentV1) => Promise<void>) {
 	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper native original stream '));
 	const streams: Array<{ abort(): Promise<void> }> = [];
 	let originals: Originals | undefined, db: DatabaseSync | undefined, primary: unknown, failed = false;
@@ -40,14 +40,14 @@ export type NativeFileProbeCurrentV1 = Readonly<{
 	write?: (actual: () => Promise<WriteResult>, bytes: Uint8Array, length: number) => Promise<WriteResult>;
 }>;
 /** Instruments genuine FileHandle operations; never substitutes a file/store. */
-export async function probeNativeStreamFilesCurrentV1(appDataPath: string, probe: NativeFileProbeCurrentV1, run: () => Promise<void>): Promise<void> {
+export async function probeNativeStreamFilesCurrentV1(appDataPath: string, probe: NativeFileProbeCurrentV1, run: () => Promise<void>) {
 	const scratch = join(appDataPath, 'native-file-prototype-probe');
-	const handle = await open(scratch, 'w+'); const prototype: object = Object.getPrototypeOf(handle) as object;
+	const handle = await open(scratch, 'w+'); const prototype = Object.getPrototypeOf(handle) as object;
 	await handle.close(); await rm(scratch);
 	const write = Object.getOwnPropertyDescriptor(prototype, 'write')!;
 	try {
 		if (probe.write) Object.defineProperty(prototype, 'write', { ...write, value: function (this: FileHandle, bytes: Uint8Array, offset: number, length: number, position: number) {
-			const actual = (): Promise<WriteResult> => Reflect.apply(write.value as FileHandle['write'], this, [bytes, offset, length, position]) as Promise<WriteResult>;
+			const actual = () => Reflect.apply(write.value as FileHandle['write'], this, [bytes, offset, length, position]) as Promise<WriteResult>;
 			return probe.write!(actual, bytes, length);
 		} });
 		await run();
@@ -56,6 +56,6 @@ export async function probeNativeStreamFilesCurrentV1(appDataPath: string, probe
 export function opaqueStreamFailureCurrentV1(): object {
 	return new Proxy(Object.freeze({}), { get() { throw new Error('Opaque abort reason was inspected.'); }, getPrototypeOf() { throw new Error('Opaque abort prototype was inspected.'); } });
 }
-export async function exactStreamFailureCurrentV1(work: Promise<unknown>, expected: unknown): Promise<void> {
+export async function exactStreamFailureCurrentV1(work: Promise<unknown>, expected: unknown) {
 	await work.then(() => { throw new Error('Expected the exact failure.'); }, (reason: unknown) => { if (reason !== expected) throw new Error('Exact first failure was replaced.'); });
 }

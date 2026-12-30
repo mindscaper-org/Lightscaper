@@ -19,13 +19,13 @@ void test('Current source-only image handoff retains actual ticket through held 
 		const actualRead = Blob.prototype.arrayBuffer; let holdBodyRead = false;
 		const renderer = createPhotoDevelopRenderRuntimeCurrentV1();
 		Blob.prototype.arrayBuffer = function () {
-			const result = Reflect.apply(actualRead, this, []) as Promise<ArrayBuffer>;
+			const result = Reflect.apply(actualRead, this, []);
 			if (!holdBodyRead) return result; holdBodyRead = false;
 			// The owning decoder deliberately slices a canonical native Blob from
 			// the File. Hold its actual first read receipt, not object identity.
 			return result.then(async bytes => { assert.equal(bytes.byteLength, f.photo.original.byteLength); entered.resolve(); await release.promise; return bytes; });
 		};
-		const abort = (): void => { release.resolve(); retired.resolve(); };
+		const abort = () => { release.resolve(); retired.resolve(); };
 		context.signal.addEventListener('abort', abort, { once: true }); if (context.signal.aborted) abort();
 		try {
 			native.hooks.afterCanonical = async () => { retiring.resolve(); await retired.promise; };
@@ -36,7 +36,7 @@ void test('Current source-only image handoff retains actual ticket through held 
 					contentSha256: original.contentSha256, byteLength: original.byteLength, width: original.width, height: original.height } }, async frame => {
 					assert.equal(frame.descriptor.sampleFormat, 'unorm16'); assert.ok(frame.pixels instanceof Uint16Array);
 					assert.ok(frame.pixels.some(value => value > 0)); borrowed = frame.pixels;
-					return renderer.withFullResolution({ frame, develop: f.photo.versions[0]!.develop, signal: view.signal }, async output => {
+					return renderer.withFullResolution({ frame, develop: f.photo.versions[0].develop, signal: view.signal }, async output => {
 						assert.equal(output.frame.descriptor.sampleFormat, 'float32');
 						const encoded = await encodePixelFramePng16V1(output.frame, { signal: view.signal });
 						assert.equal(encoded[24], 16); assert.equal(encoded[25], 6); assert.equal(f.calls().releases, 0);
@@ -119,7 +119,7 @@ void test('Current image handoff preserves genuine Web File fallback when no sco
 void test('Current handoff joins actual retained LUT child cleanup before closing Original lease or publishing final facts', { timeout: 15_000 }, async context => {
 	await fixture(context, async f => {
 		const resources = await f.native.resources.cubeLutResources(); await resources.put(LUT_REFERENCE, LUT_BODY);
-		const version = f.photo.versions[0]!;
+		const version = f.photo.versions[0];
 		const photo = await f.native.catalog.savePhoto(normalizePhotoDocumentCurrentV1({ ...f.photo, schemaVersion: 2,
 			versions: [{ ...version, develop: { ...version.develop, processVersion: 2,
 				effects: [{ id: 'retained-lut', type: 'cube-lut-profile-v1', enabled: false, params: { lut: LUT_REFERENCE } }] } }] }), f.photo.revision);

@@ -11,7 +11,7 @@ const input: Readonly<NativePreviewCloseLatchInputCurrentV1> = { appDataPath: di
 const first = await Cache.open(input), sibling = await Cache.open(input);
 const core = sibling.createBinaryDerivativeCache(profile()), actual = DatabaseSync.prototype.close, work: Promise<unknown>[] = [];
 let failed = false, reentered = false, reflected = 0;
-DatabaseSync.prototype.close = function (): void {
+DatabaseSync.prototype.close = function () {
 	const file = this.prepare('PRAGMA database_list').get()?.file; Reflect.apply(actual, this, []);
 	if (!failed && file === cachePath) { failed = true; throw new Error('Actual first close returned an unproved terminal witness.'); }
 	if (failed && !reentered) {

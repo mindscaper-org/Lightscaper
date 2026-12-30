@@ -91,7 +91,7 @@ function ports(owner: Owners, importId = 'import-active', overrides: Readonly<{
 	};
 }
 
-async function createCatalog(owner: Owners, id: string): Promise<void> {
+async function createCatalog(owner: Owners, id: string) {
 	await owner.catalog.createCatalog({ schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog',
 		id, name: 'Native qualification', revision: 0, photoCount: 0, folders: [], keywords: [], collections: [] });
 }
@@ -220,21 +220,21 @@ async function state(f: Fixture, photos: readonly PhotoDocumentV1[], assetId?: s
 		deletionRefused: await deletionRefused(owner, storageKey), actualBytes: [...new Uint8Array(await body.arrayBuffer())] };
 }
 
-function requiredPhoto(photo: PhotoDocumentV1 | null): PhotoDocumentV1 {
+function requiredPhoto(photo: PhotoDocumentV1 | null) {
 	if (!photo) throw new Error('Published photo disappeared across native reopen.');
 	return photo;
 }
 async function hasIntent(owner: Owners, catalogId: string): Promise<boolean> {
 	return await owner.media.settingsRepository.get(photoImportIntentKeyV1(catalogId)) !== undefined;
 }
-async function deletionRefused(owner: Owners, assetId: string): Promise<boolean> {
+async function deletionRefused(owner: Owners, assetId: string) {
 	try { await owner.media.mediaRepository.deleteAsset(assetId); return false; }
 	catch (error) { if (!errorMessage(error).includes('catalog original')) throw error; return true; }
 }
-function errorName(error: unknown): string {
+function errorName(error: unknown) {
 	return error instanceof Error || error instanceof DOMException ? error.name : 'Unknown error';
 }
-function errorMessage(error: unknown): string {
+function errorMessage(error: unknown) {
 	return error instanceof Error || error instanceof DOMException ? error.message : 'Unknown error';
 }
 

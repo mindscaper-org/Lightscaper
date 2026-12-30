@@ -15,7 +15,7 @@ export async function nativeRawInputFixtureCurrentV1<Value>(context: TestContext
  return fixture(context, async f => {
   const database = await openDatabase(f.directory), uploads = new Set<Upload>(), inputs = new Map<string, Readonly<Input>>(), events: string[] = [];
   let owner: ReturnType<typeof Native.create> | undefined, failed = false, primary: unknown, result!: Value;
-  const input = async (bytes: Uint8Array<ArrayBuffer> = f.bytes): Promise<string> => {
+  const input = async (bytes = f.bytes) => {
    Reflect.apply(CHECK, f.signal, []); const upload = Upload.create(database, { expectedBytes: bytes.byteLength, expectedSha256: hash(bytes) }); uploads.add(upload);
    for (let offset = 0; offset < bytes.byteLength; offset += 1048576) { Reflect.apply(CHECK, f.signal, []); await upload.write(bytes.subarray(offset, Math.min(bytes.byteLength, offset + 1048576))); }
    const proof = await upload.finish(), id = randomBytes(32).toString('hex'); inputs.set(id, consume(proof, database)); return id;

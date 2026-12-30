@@ -34,7 +34,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 const CREATED = '2026-10-11T00:00:00.000Z';
 function repairedPhoto() {
-	const legacy = photoArchiveFixture().photo, master = legacy.versions[0]!;
+	const legacy = photoArchiveFixture().photo, master = legacy.versions[0];
 	const develop = replaceImageDevelopRepairSpotsV1(defaultImageDevelopStateV1(), { schemaVersion: 1, spots: [
 		{ id: 'disabled-clone', mode: 'clone', enabled: false, target: { x: 0.75, y: 0.5 }, source: { x: 0.25, y: 0.5 },
 			radius: 0.1, feather: 0.25, opacity: 0.5 },
@@ -91,7 +91,7 @@ test('Current scalar metadata fully admits retained repair history without expor
 });
 
 test('Current scalar metadata refuses malformed inactive, redo, snapshot and accessor recipes before projection', () => {
-	const photo = repairedPhoto(), master = photo.versions[0]!, workspace = master.workspace!;
+	const photo = repairedPhoto(), master = photo.versions[0], workspace = master.workspace!;
 	let reads = 0;
 	const malformed = { processVersion: 99 }, candidates = [
 		{ ...photo, versions: [master, { ...photo.versions[1], develop: malformed }] },

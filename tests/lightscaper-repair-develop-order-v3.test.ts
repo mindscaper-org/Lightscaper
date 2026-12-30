@@ -71,7 +71,7 @@ test('process3 complete repair work admission precedes the owning pixels propert
 			return Reflect.getOwnPropertyDescriptor(target, key);
 		},
 	});
-	const spot = { ...spots()[0]!, target: { x: 0.5, y: 0.5 }, radius: 1 };
+	const spot = { ...spots()[0], target: { x: 0.5, y: 0.5 }, radius: 1 };
 	await assert.rejects(withImageDevelopFrameV3({ frame, develop: { ...defaultImageDevelopStateV2(), processVersion: 3,
 		repairs: { schemaVersion: 1, spots: [spot, { ...spot, id: 'second' }] } } }, () => { deliveries++; }, PROFILE), /visit|budget/iu);
 	assert.equal(pixelDescriptors, 0); assert.equal(deliveries, 0);

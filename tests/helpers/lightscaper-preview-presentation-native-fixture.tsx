@@ -98,7 +98,7 @@ export function mountPreviewPresentationNativeV1() {
 				<button onClick={() => { retainedCanvases = [...host.querySelectorAll('canvas')]; setMounted(false); }}>Close previews</button>
 			</nav>
 			{mounted && <PhotoPreviewPresentation readPreview={readPreview} photoIds={photoIds}
-				thumbnailsVisible={thumbnailsVisible} fitScreenPhotoId={loupe ? photoIds[0]! : null}>
+				thumbnailsVisible={thumbnailsVisible} fitScreenPhotoId={loupe ? photoIds[0] : null}>
 				{view => <>
 					<output aria-label="Thumbnail backing bytes">{view.snapshot.thumbnailBytes}</output>
 					<output aria-label="Loupe backing bytes">{view.snapshot.fitScreenBytes}</output>

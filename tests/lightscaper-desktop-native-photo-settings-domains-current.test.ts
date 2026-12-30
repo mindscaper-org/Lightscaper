@@ -30,7 +30,7 @@ test('Lightscaper native anchor satisfies the unchanged import preset writer and
 			const rejected = result.find(value => value.status === 'rejected'); assert.ok(rejected && rejected.status === 'rejected');
 			assert.equal((rejected.reason as { code: string }).code, 'IMPORT_PRESET_REVISION_CONFLICT');
 			const selected = await readPhotoImportPresetsV1(f.values, 'catalog'); assert.equal(selected.revision, 1); assert.equal(selected.presets.length, 1);
-			const deleted = await applyPhotoImportPresetV1(other.settingsRepository, root, { type: 'delete', expectedRevision: 1, id: selected.presets[0]!.id });
+			const deleted = await applyPhotoImportPresetV1(other.settingsRepository, root, { type: 'delete', expectedRevision: 1, id: selected.presets[0].id });
 			assert.deepEqual(deleted, { revision: 2, presets: [] });
 		} finally { await other.close(); }
 	});
@@ -111,7 +111,7 @@ for (const companion of [false, true]) test(`Lightscaper actual native Current $
 				...(companion ? { sidecarEnabled: true } : {}), members: [{ photoId: 'photo', versionId: 'master', expectedRevision: 2, sourceFileName: 'One.png' }] });
 			const journal = createPhotoRasterExportJournalV1(plan, { catalogId: 'catalog', filenameTemplate,
 				bindings: [{ originalSha256: 'a'.repeat(64), recipeSha256: 'b'.repeat(64), lutSha256: [], ...(companion ? { sidecarSha256: 'd'.repeat(64) } : {}) }] });
-			await first.create(journal); const member = journal.members[0]!;
+			await first.create(journal); const member = journal.members[0];
 			if (companion) { await first.started(member.jobId); await first.committed(member.jobId, { status: 'download-started', method: 'download', fileName: member.fileName, size: 4 }); }
 			await second.load();
 			const result = await Promise.allSettled([companion ? first.sidecarStarted(member.jobId) : first.started(member.jobId), companion ? second.sidecarStarted(member.jobId) : second.started(member.jobId)]);

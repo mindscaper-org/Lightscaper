@@ -12,7 +12,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 const BODY = new Uint8Array([83, 67, 77, 65, 83, 75, 48, 49, 2, 0, 0, 0, 1, 0, 0, 0, 0, 255]);
 const SHA = createHash('sha256').update(BODY).digest('hex'), KEY = `brush-mask-v1:2:1:${SHA}`;
 function fixture() {
-	const record = photoArchiveFixture(), version = record.photo.versions[0]!;
+	const record = photoArchiveFixture(), version = record.photo.versions[0];
 	const photo = normalizePhotoDocumentV2({ ...record.photo, schemaVersion: 2, versions: [{ ...version, develop: {
 		...version.develop, processVersion: 2, masks: [{ schemaVersion: 1, id: 'brush', kind: 'matte',
 			inputs: [{ name: 'Body', kind: 'raster', sourceRef: KEY }], nodes: [{ id: 'alpha', kind: 'raster', inputName: 'Body', channel: 'alpha' }], outputNodeId: 'alpha' }],
@@ -59,7 +59,7 @@ test('direct LSCPACK2 remains brush-refusing before original authority and never
 });
 
 test('pack3 keeps original digest, complete-drain, identity and hard capacity fences', async () => {
-	const record = fixture(), bytes = literalPack(record.photo), bad = new Uint8Array(bytes); bad[bad.length - 1]! ^= 1;
+	const record = fixture(), bytes = literalPack(record.photo), bad = new Uint8Array(bytes); bad[bad.length - 1] ^= 1;
 	await assert.rejects(readPhotoCatalogPackV3(split(bad), async (_photo, body) => { await collect(body); }), /digest/u);
 	await assert.rejects(readPhotoCatalogPackV3(split(bytes), async () => undefined), /consume/u);
 	await assert.rejects(collect(encodePhotoCatalogPackV3([record, record])), /duplicate/u);

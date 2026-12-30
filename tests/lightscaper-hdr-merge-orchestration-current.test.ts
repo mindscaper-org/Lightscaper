@@ -45,7 +45,7 @@ function stagedModel() {
 }
 
 function fixture() {
-	const descriptor = Object.freeze({ schemaVersion: 1 as const, width: 3, height: 1, sampleFormat: 'unorm16' as const, primaries: 'srgb' as const, transfer: 'linear' as const });
+	const descriptor = Object.freeze({ schemaVersion: 1, width: 3, height: 1, sampleFormat: 'unorm16', primaries: 'srgb', transfer: 'linear' });
 	const codes = [[49151, 8192, 0], [65535, 32768, 1], [65535, 65535, 4]];
 	const exposures = [.25, 1, 4], exposed: Uint16Array<ArrayBuffer>[] = [], events: string[] = [];
 	const inputs = codes.map((_, index) => ({ product: 'lightscaper' as const, ownerId: 'catalog', sourceId: `photo-${index}`, revision: index + 1,
@@ -58,7 +58,7 @@ function fixture() {
 			assert.equal(this, ports); signal?.throwIfAborted(); assert.equal(active, 0);
 			assert.ok(exposed.every(plane => plane.every(value => value === 0)), 'previous canonical scope must retire before another source opens');
 			active++; events.push(`open:${index}`);
-			const pixels = Uint16Array.from(codes[index]!.flatMap(n => [n, n, n, 65535])); exposed.push(pixels);
+			const pixels = Uint16Array.from(codes[index].flatMap(n => [n, n, n, 65535])); exposed.push(pixels);
 			try { return await consume(Object.freeze({ descriptor, pixels })); }
 			finally { pixels.fill(0); active--; events.push(`retired:${index}`); }
 		},
@@ -76,7 +76,7 @@ test('shared HDR owner stages canonical brackets sequentially and lends lossless
 	const allocated: Float32Array<ArrayBuffer>[] = [], original = Object.getOwnPropertyDescriptor(LinearDevelopOwnerV1.prototype, 'floats')!;
 	const allocate = LinearDevelopOwnerV1.prototype.floats;
 	Object.defineProperty(LinearDevelopOwnerV1.prototype, 'floats', { ...original, value: function (this: LinearDevelopOwnerV1, count: number) {
-		const plane = Reflect.apply(allocate, this, [count]) as Float32Array<ArrayBuffer>; allocated.push(plane); return plane;
+		const plane = Reflect.apply(allocate, this, [count]); allocated.push(plane); return plane;
 	} });
 	try { const result = await withMergedImageHdrOriginalCurrentV1(f.request, ports, async view => {
 		borrowed = view.bytes; assert.equal(stage.closed, true); assert.equal(f.active, 0);
@@ -89,10 +89,10 @@ test('shared HDR owner stages canonical brackets sequentially and lends lossless
 		assert.deepEqual(parsed.provenance.output, { x: 0, y: 0, width: 3, height: 1 });
 		await withDecodedImageHdrOriginalV1({ bytes: view.bytes }, decoded => {
 			for (let x = 0; x < 3; x++) {
-				const expected = Math.fround([196604 / 65535, 32768 / 65535, 1 / 65535][x]!);
+				const expected = Math.fround([196604 / 65535, 32768 / 65535, 1 / 65535][x]);
 				assert.deepEqual([...decoded.frame.pixels.subarray(x * 4, x * 4 + 4)], [expected, expected, expected, 1]);
 			}
-			assert.ok(decoded.frame.pixels[0]! > 1);
+			assert.ok(decoded.frame.pixels[0] > 1);
 		});
 		return 'published';
 	});
@@ -129,11 +129,11 @@ test('actual Ward guides produce recorded translations and exact overlap rather 
 			original: { fileName: `Frame ${index}.png`, mimeType: 'image/png', sha256: String(index + 1).repeat(64), byteLength: 2048, width, height }, descriptor, exposureMultiplier: 1 })) };
 	await withMergedImageHdrOriginalCurrentV1(request, {
 		withStaging: stage.withStaging.bind(stage),
-		async withCanonicalFrame(index, consume) { const pixels = sources[index]!.slice(); try { return await consume({ descriptor, pixels }); } finally { pixels.fill(0); } },
+		async withCanonicalFrame(index, consume) { const pixels = sources[index].slice(); try { return await consume({ descriptor, pixels }); } finally { pixels.fill(0); } },
 	}, view => {
 		assert.deepEqual(view.provenance.inputs.map(input => input.offset), [{ x: 0, y: 0 }, { x: -7, y: 4 }]);
 		assert.deepEqual(view.provenance.output, { x: 0, y: 4, width: 154, height: 123 });
-		assert.ok(view.provenance.inputs[1]!.alignmentSupport > 1000); assert.ok(view.provenance.inputs[1]!.alignmentError < .15);
+		assert.ok(view.provenance.inputs[1].alignmentSupport > 1000); assert.ok(view.provenance.inputs[1].alignmentError < .15);
 		assert.ok(stage.closed); assert.equal(readImageHdrOriginalV1(view.bytes).descriptor.width, 154);
 	});
 	sources.forEach((bytes, index) => { assert.deepEqual(bytes, original[index]); });
@@ -144,17 +144,17 @@ test('staged tiles preserve two-pixel deghost dilation across the256 boundary an
 	const descriptor = { ...f.request.inputs[0]!.descriptor, width, height };
 	const inputs = f.request.inputs.map(input => ({ ...input, descriptor, original: { ...input.original, width, height } }));
 	const sources = exposures.map((exposure, index) => Uint16Array.from(Array.from({ length: width * height }, (_, at) => {
-		const x = at % width, y = Math.floor(at / width), n = x >= positions[index]! && x < positions[index]! + 3 && y >= 2 && y <= 4 ? .8 : x >= 500 ? 3 : .2;
+		const x = at % width, y = Math.floor(at / width), n = x >= positions[index] && x < positions[index] + 3 && y >= 2 && y <= 4 ? .8 : x >= 500 ? 3 : .2;
 		const code = Math.round(65535 * Math.min(1, n * exposure)); return [code, code, code, 65535];
 	}).flat()));
 	await withMergedImageHdrOriginalCurrentV1({ ...f.request, inputs, deghost: { mode: 'reference-v1', threshold: .04 } }, {
 		withStaging: stage.withStaging.bind(stage),
-		async withCanonicalFrame(index, consume) { const pixels = sources[index]!.slice(); try { return await consume({ descriptor, pixels }); } finally { pixels.fill(0); } },
+		async withCanonicalFrame(index, consume) { const pixels = sources[index].slice(); try { return await consume({ descriptor, pixels }); } finally { pixels.fill(0); } },
 	}, async view => {
 		await withDecodedImageHdrOriginalV1({ bytes: view.bytes }, decoded => {
-			for (const x of [250, 266]) assert.ok(Math.abs(decoded.frame.pixels[(3 * width + x) * 4]! - .2) < .0001);
-			assert.ok(Math.abs(decoded.frame.pixels[(3 * width + 258) * 4]! - .8) < .0001);
-			assert.ok(Math.abs(decoded.frame.pixels[(3 * width + 510) * 4]! - 3) < .0001);
+			for (const x of [250, 266]) assert.ok(Math.abs(decoded.frame.pixels[(3 * width + x) * 4] - .2) < .0001);
+			assert.ok(Math.abs(decoded.frame.pixels[(3 * width + 258) * 4] - .8) < .0001);
+			assert.ok(Math.abs(decoded.frame.pixels[(3 * width + 510) * 4] - 3) < .0001);
 		});
 		assert.ok(view.diagnostics.motionPixels > 0); assert.ok(view.diagnostics.inconsistentPixels > 0);
 	});
@@ -165,8 +165,8 @@ test('full request facts and receiver capabilities are captured before first sta
 	const ports = withPorts(f, async (consume, options) => { entered.resolve(); await release.promise; return stage.withStaging(consume, options); });
 	const originalRead = ports.withCanonicalFrame;
 	const work = withMergedImageHdrOriginalCurrentV1(f.request, ports, view => {
-		assert.equal(view.provenance.inputs[0]!.original.fileName, 'Bracket 0.dng');
-		assert.equal(view.provenance.inputs[0]!.exposureMultiplier, .25); assert.equal(view.provenance.deghost.threshold, .15);
+		assert.equal(view.provenance.inputs[0].original.fileName, 'Bracket 0.dng');
+		assert.equal(view.provenance.inputs[0].exposureMultiplier, .25); assert.equal(view.provenance.deghost.threshold, .15);
 	});
 	await entered.promise; f.request.inputs[0]!.original.fileName = 'Changed'; f.request.inputs[0]!.exposureMultiplier = 2; f.request.deghost.threshold = .99;
 	ports.withCanonicalFrame = () => { throw new Error('Replaced canonical capability was consulted.'); };

@@ -31,7 +31,7 @@ void test('Lightscaper genuine native restore preserves whole mixed Photos and a
 	for (const table of ['native_photo_query_builds_v1', 'native_photo_query_builds_v2']) assert.deepEqual({ ...database.prepare(`SELECT ready,after_key,indexed_count FROM ${table}`).get() }, { ready: 1, after_key: null, indexed_count: 3 });
 	const view = audit(stage, candidate.allocation); assert.equal(view.inventorySha256, ready.inventorySha256);
 	const page = await view.readPhotoKeyPage(null); assert.equal(page.keys.length, 3); assert.equal(page.afterKey, null);
-	assert.deepEqual(await view.readPhoto(r.photos[0]!.id), r.photos[0]);
+	assert.deepEqual(await view.readPhoto(r.photos[0].id), r.photos[0]);
 	assert.throws(() => readReceipt(structuredClone(ready), candidate.allocation)); assert.throws(() => audit({ ...stage }, candidate.allocation));
 	assert.throws(() => readReceipt(ready, { ...candidate.allocation, ownerToken: 'f'.repeat(32) }));
 	await assert.rejects(stage.writePhoto(r.photos[0])); await stage.close(); assert.equal(readReceipt(ready, candidate.allocation), ready); assert.throws(() => audit(stage, candidate.allocation));

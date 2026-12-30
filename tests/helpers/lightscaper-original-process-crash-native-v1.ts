@@ -199,7 +199,7 @@ function captureExpected(value: unknown): Readonly<{ identity: Readonly<Original
 		['catalogId', 'donorPhotoId', 'unrootedSourceId', 'currentSourceId', 'currentPath']);
 	const text = (key: string): string => { const current = readClosedDomainField(ids, key, 'crash identity');
 		check(typeof current === 'string' && current.length > 0 && current.length <= 256 && current.trim() === current, 'Crash identity requires a bounded captured scalar.'); return current; };
-	const state = (key: string): Readonly<{ stateJson: string }> => {
+	const state = (key: string) => {
 		const object = readClosedDomainField(root, key, 'crash receipt'); check(object !== null && typeof object === 'object', 'Crash expected snapshot is missing.');
 		const descriptor = Object.getOwnPropertyDescriptor(object, 'stateJson'); check(descriptor !== undefined && 'value' in descriptor
 			&& typeof descriptor.value === 'string' && new TextEncoder().encode(descriptor.value).byteLength <= 262_144, 'Crash expected state is not a bounded own string.');
@@ -208,14 +208,14 @@ function captureExpected(value: unknown): Readonly<{ identity: Readonly<Original
 	return Object.freeze({ identity: Object.freeze({ catalogId: text('catalogId'), donorPhotoId: text('donorPhotoId'), unrootedSourceId: text('unrootedSourceId'),
 		currentSourceId: text('currentSourceId'), currentPath: text('currentPath') }), baseline: state('baseline'), prefix: state('prefix') });
 }
-async function withJoinedOwner<Value>(owner: { close(): Promise<void> }, run: () => Promise<Value>, companion: () => Promise<void>): Promise<Value> {
+async function withJoinedOwner<Value>(owner: { close(): Promise<void> }, run: () => Promise<Value>, companion: () => Promise<void>) {
 	const result = await outcome(run()), cleanup: unknown[] = [];
 	try { await companion(); } catch (error) { cleanup.push(error); }
 	try { await owner.close(); } catch (error) { cleanup.push(error); }
 	if (cleanup.length) throw new AggregateError([...(!result.ok ? [result.error] : []), ...cleanup], 'Native crash owner cleanup failed.', !result.ok ? { cause: result.error } : undefined);
 	if (!result.ok) throw result.error; return result.value;
 }
-function workerCompanion(): () => Promise<void> {
+function workerCompanion() {
 	const current = (globalThis as typeof globalThis & { __assertNativeOpfsWorkerExecution?: () => Promise<void> }).__assertNativeOpfsWorkerExecution;
 	check(typeof current === 'function', 'Ordinary native worker execution companion is missing.'); return current;
 }

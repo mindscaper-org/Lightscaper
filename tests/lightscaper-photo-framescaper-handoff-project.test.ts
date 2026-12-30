@@ -18,8 +18,8 @@ for (const processVersion of [1, 2] as const) test(`Light handoff creates a genu
 	assert.equal(project.sources.length, 1); assert.deepEqual(project.sources[0], f.source); assert.deepEqual(f.source, before);
 	assert.equal(project.clips.length, 1); assert.deepEqual(project.clips[0], { schemaVersion: 1, kind: 'image', id: IDENTITY.clipId, sourceId: f.source.id,
 		sequenceId: IDENTITY.sequenceId, sequenceStartFrame: 0, sequenceFrameCount: 30, sourceStartTicks: '0' });
-	assert.deepEqual(project.tracks[0]!.clipIds, [IDENTITY.clipId]); assert.deepEqual(project.projectBin.clips, []);
-	assert.equal(project.primarySequenceId, IDENTITY.sequenceId); assert.deepEqual(project.sequences[0]!.rate, { num: 30, den: 1 });
+	assert.deepEqual(project.tracks[0].clipIds, [IDENTITY.clipId]); assert.deepEqual(project.projectBin.clips, []);
+	assert.equal(project.primarySequenceId, IDENTITY.sequenceId); assert.deepEqual(project.sequences[0].rate, { num: 30, den: 1 });
 	assert.ok(Array.isArray(project.videoColorContexts)); assert.equal(normalizeVideoColorContextV1(project.videoColorContexts[0]).outputSpace, 'srgb');
 });
 

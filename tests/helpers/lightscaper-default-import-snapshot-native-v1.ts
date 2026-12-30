@@ -64,7 +64,7 @@ export async function readDefaultImportSnapshotNativeV1(factory: IDBFactory, sel
 		const projectionStores = ['photos', 'summaries', 'memberships', 'photoQueryRows', 'photoQueryRowsV2', 'photoQueryBuildStates', 'photoQueryBuildStatesV2'] as const;
 		const projected = await database(location.catalogDatabaseName, projectionStores, async stores => {
 			const records = await Promise.all(projectionStores.map(name => request(store(stores, name).getAll(undefined, name === 'memberships' ? 7 : 3)) as Promise<unknown[]>));
-			return Object.fromEntries(projectionStores.map((name, index) => [name, records[index]!])) as Record<typeof projectionStores[number], unknown[]>;
+			return Object.fromEntries(projectionStores.map((name, index) => [name, records[index]])) as Record<typeof projectionStores[number], unknown[]>;
 		});
 		const documents = projected.photos;
 		nativeCheckV1(documents.length >= 1 && documents.length <= 2 && snapshot.catalog.photoCount === documents.length, 'Complete bounded Photo inventory differs from its catalog root.');
@@ -73,11 +73,11 @@ export async function readDefaultImportSnapshotNativeV1(factory: IDBFactory, sel
 			photoRevision: photo.revision, fileName: photo.metadata.fileName, captureLocal: photo.metadata.captureTime?.local ?? null, rating: photo.rating, flag: photo.flag,
 			colorLabel: photo.colorLabel, folderId: photo.folderId, activeVersionId: photo.activeVersionId, originalSha256: photo.original.contentSha256, width: photo.original.width, height: photo.original.height }));
 		const expectedRows2 = photos.map((photo, index) => {
-			const { fileName: _fileName, captureLocal: _captureLocal, ...identity } = expectedSummaries[index]!;
+			const { fileName: _fileName, captureLocal: _captureLocal, ...identity } = expectedSummaries[index];
 			return readPhotoQueryRowV2({ ...identity, ...photo.metadata, schemaVersion: 2, keywordIds: photo.keywordIds, collectionIds: photo.collectionIds,
 				fileNameSort: photo.metadata.fileName.toLowerCase(), captureBucket: photo.metadata.captureTime === null ? 1 : 0, captureSort: photo.metadata.captureTime?.local ?? '', ratingSort: photo.rating });
 		});
-		const expectedRows1 = photos.map((photo, index) => readPhotoQueryRowV1({ schemaVersion: 1, key: expectedSummaries[index]!.key, catalogId: photo.catalogId, photoId: photo.id,
+		const expectedRows1 = photos.map((photo, index) => readPhotoQueryRowV1({ schemaVersion: 1, key: expectedSummaries[index].key, catalogId: photo.catalogId, photoId: photo.id,
 			summary: expectedSummaries[index], title: photo.metadata.title, caption: photo.metadata.caption, creator: photo.metadata.creator, location: photo.metadata.location,
 			keywordIds: photo.keywordIds, collectionIds: photo.collectionIds, fileNameSort: photo.metadata.fileName.toLowerCase(), captureBucket: photo.metadata.captureTime === null ? 1 : 0,
 			captureSort: photo.metadata.captureTime?.local ?? '', ratingSort: photo.rating }));
@@ -172,7 +172,7 @@ export async function readDefaultImportSnapshotNativeV1(factory: IDBFactory, sel
 		try { nativeCheckV1(nativeBytesEqualV1(bytes, expected), 'Encoded original bytes differ from the independent literal.'); return { sha256: await nativeDigestV1(bytes), byteLength: bytes.length }; }
 		finally { bytes.fill(0); }
 	}
-	async function database<Value>(name: string, names: readonly string[], run: (stores: Readonly<Record<string, IDBObjectStore>>) => Promise<Value>): Promise<Value> {
+	async function database<Value>(name: string, names: readonly string[], run: (stores: Readonly<Record<string, IDBObjectStore>>) => Promise<Value>) {
 		const database = name === location.catalogDatabaseName ? await openPhotoCatalogDatabaseV1(factory, name, () => undefined) : await openDatabase(factory, name);
 		try { return await transact(database, names, 'readonly', run); } finally { database.close(); }
 	}
@@ -180,19 +180,19 @@ export async function readDefaultImportSnapshotNativeV1(factory: IDBFactory, sel
 
 export function nativeOutcomeV1<Value>(work: Promise<Value>): Promise<NativeOutcomeV1<Value>> { return work.then(value => ({ ok: true, value }), (error: unknown) => ({ ok: false, error })); }
 export function nativeCheckV1(condition: unknown, message: string): asserts condition { if (!condition) throw new Error(message); }
-export function nativeSameV1(first: unknown, second: unknown): boolean { return JSON.stringify(first) === JSON.stringify(second); }
-export function nativeBytesEqualV1(first: Uint8Array, second: Uint8Array): boolean { return first.length === second.length && first.every((value, index) => value === second[index]); }
+export function nativeSameV1(first: unknown, second: unknown) { return JSON.stringify(first) === JSON.stringify(second); }
+export function nativeBytesEqualV1(first: Uint8Array, second: Uint8Array) { return first.length === second.length && first.every((value, index) => value === second[index]); }
 export async function nativeDigestV1(bytes: Uint8Array): Promise<string> {
 	const owned = new Uint8Array(bytes);
 	try { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', owned.buffer)), value => value.toString(16).padStart(2, '0')).join(''); }
 	finally { owned.fill(0); }
 }
-function token(value: StorageRecord): string { nativeCheckV1(typeof value.mediaContentToken === 'string' && value.mediaContentToken.length > 0, 'Native immutable original token is missing.'); return value.mediaContentToken; }
+function token(value: StorageRecord) { nativeCheckV1(typeof value.mediaContentToken === 'string' && value.mediaContentToken.length > 0, 'Native immutable original token is missing.'); return value.mediaContentToken; }
 function exactRows(actual: readonly unknown[], expected: readonly unknown[]): boolean {
 	const key = (value: unknown) => { nativeCheckV1(value !== null && typeof value === 'object' && typeof Reflect.get(value, 'key') === 'string', 'Native projection row key is missing.'); return Reflect.get(value, 'key') as string; };
 	const sort = (values: readonly unknown[]) => [...values].sort((a, b) => key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
 	return nativeSameV1(sort(actual), sort(expected));
 }
-function store(stores: Readonly<Record<string, IDBObjectStore>>, name: string): IDBObjectStore { const value = stores[name]; nativeCheckV1(value !== undefined, 'Native store is missing.'); return value; }
+function store(stores: Readonly<Record<string, IDBObjectStore>>, name: string) { const value = stores[name]; nativeCheckV1(value !== undefined, 'Native store is missing.'); return value; }
 
-function notFound(error: unknown): boolean { try { return Reflect.apply(Object.getOwnPropertyDescriptor(DOMException.prototype, 'name')!.get!, error, []) === 'NotFoundError'; } catch { return false; } }
+function notFound(error: unknown) { try { return Reflect.apply(Object.getOwnPropertyDescriptor(DOMException.prototype, 'name')!.get!, error, []) === 'NotFoundError'; } catch { return false; } }

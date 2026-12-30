@@ -77,7 +77,7 @@ test('selected token requires the genuine empty overlay owner associated with th
 	const p = plans('tone', true), reason = opaque(); assert.ok(p.overlay);
 	await rejectsExact(withPixelFrameWebGl2MaskOverlayCurrentV1(p.overlay, overlay => withReceipts(p.checkpoints, receipts => {
 		const token = prepare({ phase: p.phase, receipts, overlay, checkCurrent() {} });
-		assert.equal(claim(token, p.checkpoints.sourceDescriptor, p.checkpoints.passes).checkpoints.executedCheckpoints[0]!.selected, true);
+		assert.equal(claim(token, p.checkpoints.sourceDescriptor, p.checkpoints.passes).checkpoints.executedCheckpoints[0].selected, true);
 		throw reason;
 	})), reason);
 });

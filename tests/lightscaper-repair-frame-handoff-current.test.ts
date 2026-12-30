@@ -16,7 +16,7 @@ for (const placement of ['active', 'redo', 'snapshot'] as const) test(`selected 
 			const facts = parsePhotoExportSidecarCurrentV1(view.factsJson);
 			assert.equal(facts.schemaVersion, 2); assert.equal(facts.photoSchemaVersion, 3); assert.deepEqual(facts.version.develop, f.version.develop);
 			if (placement !== 'active') assert.equal(facts.version.develop.processVersion, 1);
-			assert.deepEqual(new Uint8Array(await view.originalBlob.arrayBuffer()), new Uint8Array(await f.records[0]!.original.arrayBuffer()));
+			assert.deepEqual(new Uint8Array(await view.originalBlob.arrayBuffer()), new Uint8Array(await f.records[0].original.arrayBuffer()));
 			assert.deepEqual(view.lutReferences, []); assert.deepEqual(view.maskRasterReferences, []); return 'captured';
 		}), 'captured'); assert.deepEqual(await f.inspect(), before); assert.equal(f.events.filter(value => value === 'original').length, 1);
 	} finally { await f.close(); }
@@ -34,14 +34,14 @@ test('Current capture transports complete disabled LUT and named unbound matte d
 
 test('corrupt body retained only in redo refuses Current capture before Original and consumer', async () => {
 	const f = await repairFrameHandoffFixture('redo', true); let consumers = 0;
-	try { assert.equal(f.version.develop.processVersion, 1); await f.corruptResource(f.references[1]!.storageKey);
+	try { assert.equal(f.version.develop.processVersion, 1); await f.corruptResource(f.references[1].storageKey);
 		await assert.rejects(f.capture(() => { consumers++; })); assert.equal(consumers, 0); assert.equal(f.events.includes('original'), false);
 	} finally { await f.close(); }
 });
 
 test('complete Current saved foreign brush namespace refuses before resource or Original acquisition', async () => {
 	const f = await repairFrameHandoffFixture('active', true); let consumers = 0;
-	try { const version = f.photo.versions.find(value => value.id === f.photo.activeVersionId)!, graph = version.develop.masks[0]!;
+	try { const version = f.photo.versions.find(value => value.id === f.photo.activeVersionId)!, graph = version.develop.masks[0];
 		f.change(applyPhotoCommandCurrentV1(f.photo, { type: 'record-develop', versionId: version.id, label: 'Foreign declaration', createdAt: SETTINGS_TIME,
 			develop: { ...version.develop, masks: [{ ...graph, inputs: [...graph.inputs, { name: 'foreign', kind: 'alpha', sourceRef: 'foreign-source' }] }] } }));
 		await assert.rejects(f.capture(() => { consumers++; })); assert.equal(consumers, 0); assert.deepEqual(f.events, []);
@@ -50,7 +50,7 @@ test('complete Current saved foreign brush namespace refuses before resource or 
 
 test('foreign input retained only in redo refuses before Current selected legacy capture acquires any body', async () => {
 	const f = await repairFrameHandoffFixture('redo', true);
-	try { const retained = f.photo.versions.find(value => value.id === f.photo.activeVersionId)!.workspace!.entries.at(-1)!.develop, graph = retained.masks[0]!;
+	try { const retained = f.photo.versions.find(value => value.id === f.photo.activeVersionId)!.workspace!.entries.at(-1)!.develop, graph = retained.masks[0];
 		let changed = applyPhotoCommandCurrentV1(f.photo, { type: 'record-develop', versionId: f.binding.versionId, label: 'Foreign retained declaration', createdAt: SETTINGS_TIME,
 			develop: { ...retained, masks: [{ ...graph, inputs: [...graph.inputs, { name: 'foreign-retained', kind: 'alpha', sourceRef: 'foreign-source' }] }] } });
 		changed = applyPhotoCommandCurrentV1(changed, { type: 'select-develop-history', cursor: 0 }); f.change(changed);

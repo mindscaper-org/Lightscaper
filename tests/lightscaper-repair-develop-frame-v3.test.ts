@@ -144,7 +144,7 @@ test('strict V3 brush authority refuses missing sources and non-alpha declaratio
 		maskBindings: [{ effectId: 'invert', maskId: 'mask' }] };
 	await assert.rejects(withImageDevelopFrameV3({ frame: unread, develop: recipe }, () => {}, PROFILE));
 	for (const channel of ['red', 'luma']) {
-		const invalid = { ...graph, inputs: [{ ...graph.inputs[0]!, kind: 'raster' }],
+		const invalid = { ...graph, inputs: [{ ...graph.inputs[0], kind: 'raster' }],
 			nodes: [{ id: 'painted', kind: 'raster', inputName: 'paint', channel }] };
 		await assert.rejects(withImageDevelopFrameV3({ frame: unread, develop: { ...recipe, masks: [invalid] } }, () => {}, PROFILE, { maskSource }));
 	}

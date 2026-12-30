@@ -5,9 +5,9 @@ import test from 'node:test';
 test('Lightscaper native media metadata capture precedes demanded bounded first and second body passes', { concurrency: false }, async () => {
 	const read = Blob.prototype.arrayBuffer, size = Object.getOwnPropertyDescriptor(Blob.prototype, 'size')!.get!;
 	const observed: number[] = [];
-	Blob.prototype.arrayBuffer = function (): Promise<ArrayBuffer> {
+	Blob.prototype.arrayBuffer = function () {
 		observed.push(Number(Reflect.apply(size, this, [])));
-		return Reflect.apply(read, this, []) as Promise<ArrayBuffer>;
+		return Reflect.apply(read, this, []);
 	};
 	try {
 		// No production module is imported before the transparent actual native

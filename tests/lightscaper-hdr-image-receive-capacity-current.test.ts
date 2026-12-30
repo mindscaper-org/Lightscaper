@@ -44,7 +44,7 @@ async function library() {
 	const media = new PhotoMediaStoreV1({ indexedDB: native.factory, databaseName: mediaName, preferOpfs: false, locks: null });
 	const catalog = new PhotoCatalogRepositoryCurrentV1({ indexedDB: native.factory, databaseName: catalogName, verifyOriginal: media.verifyOriginal });
 	let session: PhotoLibrarySessionCurrentV1 | undefined;
-	async function closeResources(): Promise<void> {
+	async function closeResources() {
 		const outcomes = await Promise.allSettled([Promise.resolve().then(() => catalog.close()), Promise.resolve().then(() => media.close())]);
 		const failures = outcomes.flatMap(outcome => outcome.status === 'rejected' ? [outcome.reason as unknown] : []);
 		if (failures.length === 1) throw failures[0];
@@ -79,7 +79,7 @@ test('Current selected receive imports a genuinely inspected HDR ZIP above256MiB
 	assert.ok(padded.archive.size > 256 * 1024 * 1024); assert.ok(padded.archive.size < 257 * 1024 * 1024);
 	await padded.verifyPadding();
 	const mutations = target.mutations(), inspection = await inspectPhotoFramescaperHandoffSourcesCurrentV1({ archive: padded.archive });
-	assert.equal(inspection.sources.length, 1); assert.equal(inspection.sources[0]!.sourceId, input.source.id); assert.equal(target.mutations(), mutations);
+	assert.equal(inspection.sources.length, 1); assert.equal(inspection.sources[0].sourceId, input.source.id); assert.equal(target.mutations(), mutations);
 	const receipt = await target.current.receive({ archive: padded.archive, sourceId: input.source.id });
 	assert.equal(receipt.status, 'imported'); assert.equal(receipt.settlement, 'complete'); assert.equal(target.mutations(), mutations + 1);
 	const photo = await target.catalog.loadPhoto(receipt.catalogId, receipt.photoId); assert.ok(photo); assert.equal(photo.schemaVersion, 3);

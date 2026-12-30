@@ -105,7 +105,7 @@ for (const Owner of [PhotoPreviewSchedulerV1, PhotoPreviewSchedulerV2]) {
 		} });
 		const outcome = scheduler.request(request()).then(() => true, () => false);
 		await entered.promise;
-		try { assert.equal(await remainsPending(closings[0]!), true); }
+		try { assert.equal(await remainsPending(closings[0]), true); }
 		finally { release.resolve(); await closings[0]; await outcome; }
 		assert.deepEqual(scheduler.status(), { closed: true, active: false, queued: 0, pendingRequests: 0 });
 		assert.equal(f.stats.reads, 0); assert.equal(f.stats.stores, 0);

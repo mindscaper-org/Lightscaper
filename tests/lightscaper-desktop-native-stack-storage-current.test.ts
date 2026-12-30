@@ -25,7 +25,7 @@ const ids = (...indices: number[]) => indices.map(index => nativePhotoCurrentV1(
 const stack = (indices = [0, 1], id = 'stack-a') => normalizePhotoStackV1({ schemaVersion: 1, kind: 'photo-stack', catalogId: CATALOG,
 	id, revision: 0, photoIds: ids(...indices), coverPhotoId: ids(indices.at(-1)!)[0] });
 const options = (expectedCatalogRevision = 1, expectedStateRevision = 0) => ({ expectedCatalogRevision, expectedStateRevision });
-function seeded(count = 6, path = ':memory:'): DatabaseSync {
+function seeded(count = 6, path = ':memory:') {
 	const db = new DatabaseSync(path, { timeout: 20 }); initializeLightscaperNativeCatalogDatabaseCurrentV1(db);
 	const root = normalizePhotoCatalogRootV1({ ...nativeCatalogRootCurrentV1(), revision: 1, photoCount: count,
 		collections: nativeCatalogRootCurrentV1().collections.filter(value => value.kind === 'manual') });
@@ -48,7 +48,7 @@ const sourceBytes = (db: DatabaseSync) => db.prepare('SELECT photo_key,revision,
 const scalar = (db: DatabaseSync) => db.prepare('SELECT root_revision,index_revision,photo_count FROM native_photo_catalogs WHERE id=?').get(CATALOG);
 const groups = (db: DatabaseSync) => [GROUPS, STATES, FORWARD, REVERSE].map(table => db.prepare(`SELECT * FROM ${table} ORDER BY 1`).all());
 const count = (db: DatabaseSync, table: string) => Number(db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get()?.count);
-function snapshot<Result>(db: DatabaseSync, run: () => Result): Result {
+function snapshot<Result>(db: DatabaseSync, run: () => Result) {
 	db.exec('BEGIN'); try { const result = run(); db.exec('COMMIT'); return result; }
 	catch (error) { if (db.isTransaction) db.exec('ROLLBACK'); throw error; }
 }
@@ -106,11 +106,11 @@ for (const fault of ['missing-reverse', 'extra-reverse', 'wrong-position', 'miss
 		const db = seeded();
 		try {
 			const current = save(db, stack(), null, options()), key = photoStorageKey(CATALOG, current.id);
-			if (fault === 'missing-reverse') db.prepare(`DELETE FROM ${REVERSE} WHERE photo_key=?`).run(photoStorageKey(CATALOG, ids(0)[0]!));
-			if (fault === 'missing-forward') db.prepare(`DELETE FROM ${FORWARD} WHERE photo_key=?`).run(photoStorageKey(CATALOG, ids(0)[0]!));
-			if (fault === 'wrong-position') db.prepare(`UPDATE ${REVERSE} SET member_position=2 WHERE photo_key=?`).run(photoStorageKey(CATALOG, ids(0)[0]!));
+			if (fault === 'missing-reverse') db.prepare(`DELETE FROM ${REVERSE} WHERE photo_key=?`).run(photoStorageKey(CATALOG, ids(0)[0]));
+			if (fault === 'missing-forward') db.prepare(`DELETE FROM ${FORWARD} WHERE photo_key=?`).run(photoStorageKey(CATALOG, ids(0)[0]));
+			if (fault === 'wrong-position') db.prepare(`UPDATE ${REVERSE} SET member_position=2 WHERE photo_key=?`).run(photoStorageKey(CATALOG, ids(0)[0]));
 			if (fault === 'extra-reverse' || fault === 'extra-forward') db.prepare(`INSERT INTO ${fault === 'extra-reverse' ? REVERSE : FORWARD}(photo_key,catalog_id,photo_id,stack_key,stack_id,member_position) VALUES(?,?,?,?,?,2)`)
-				.run(photoStorageKey(CATALOG, ids(2)[0]!), CATALOG, ids(2)[0]!, key, current.id);
+				.run(photoStorageKey(CATALOG, ids(2)[0]), CATALOG, ids(2)[0], key, current.id);
 			if (fault === 'missing-source') { db.exec('PRAGMA foreign_keys=OFF'); db.prepare('DELETE FROM native_photos WHERE photo_id=?').run(ids(0)[0]); db.exec('PRAGMA foreign_keys=ON'); }
 			const before = groups(db), epochs = scalar(db), photos = sourceBytes(db);
 			assert.throws(() => load(db, CATALOG, current.id));
@@ -155,7 +155,7 @@ test('Lightscaper native stack source document changes regenerate forward facts 
 	try {
 		const current = save(db, stack(), null, options());
 		const changed = { ...current, photoIds: ids(1, 2), coverPhotoId: ids(2)[0] };
-		db.prepare(`UPDATE ${GROUPS} SET document=?,cover_photo_id=? WHERE stack_key=?`).run(JSON.stringify(changed), changed.coverPhotoId!, photoStorageKey(CATALOG, current.id));
+		db.prepare(`UPDATE ${GROUPS} SET document=?,cover_photo_id=? WHERE stack_key=?`).run(JSON.stringify(changed), changed.coverPhotoId, photoStorageKey(CATALOG, current.id));
 		assert.deepEqual(db.prepare(`SELECT photo_id FROM ${FORWARD} ORDER BY member_position`).all().map(row => row.photo_id), ids(1, 2));
 		assert.throws(() => load(db, CATALOG, current.id));
 	} finally { db.close(); }

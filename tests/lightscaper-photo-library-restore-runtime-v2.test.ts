@@ -31,7 +31,7 @@ async function archive() {
 function holdFirstOpen(f: ReturnType<typeof fixture>) {
 	const entered = deferred<void>(), release = deferred<void>(), open = f.factory.open; let held = false;
 	f.factory.open = ((...args: Parameters<IDBFactory['open']>) => {
-		const request = Reflect.apply(open, f.factory, args) as IDBOpenDBRequest;
+		const request = Reflect.apply(open, f.factory, args);
 		if (!held) {
 			held = true; let success: IDBOpenDBRequest['onsuccess'] = null;
 			Object.defineProperty(request, 'onsuccess', { configurable: true, set(value: IDBOpenDBRequest['onsuccess']) { success = value; },
@@ -57,7 +57,7 @@ test('the actual current runtime restores V5 resources and runtime3 reopens comp
 			const document = await session.develop.read({ schemaVersion: 2, photoId: expected.record.photo.id });
 			assert.deepEqual(document.develop, expected.record.photo.versions[0]?.develop);
 			const preset = await session.develop.presets!.read({ schemaVersion: 2, catalogId: expected.root.id,
-				presetId: expected.row.presets[0]!.identity.id, expectedRevision: expected.row.revision });
+				presetId: expected.row.presets[0].identity.id, expectedRevision: expected.row.revision });
 			assert.deepEqual(preset.preset, expected.row.presets[0]);
 			await session.cubeLuts.source.withBytes(LUT_REFERENCE, bytes => { assert.deepEqual(bytes, LUT_BODY); });
 		} finally { await session.close(); }

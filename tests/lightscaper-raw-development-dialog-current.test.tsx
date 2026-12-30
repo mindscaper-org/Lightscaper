@@ -22,7 +22,7 @@ test.before(async () => {
 	const bytes = new Uint8Array(await readFile(new URL('../runtime-assets/libraw/0.22.2/recovery-abi2/libraw-recovery.wasm', import.meta.url)));
 	try { module = await compilePinnedLibRawRecoveryModuleV2(bytes); } finally { bytes.fill(0); }
 });
-function disabled(node: Parameters<typeof reactProps>[0]): boolean {
+function disabled(node: Parameters<typeof reactProps>[0]) {
 	const value: unknown = Object.getOwnPropertyDescriptor(reactProps(node), 'disabled')?.value;
 	assert.equal(typeof value, 'boolean'); assert.equal(node.hasAttribute('disabled'), value);
 	return value === true;
@@ -100,7 +100,7 @@ test('Close joins held RAW proof; stale source state still leaves Close usable',
 	try {
 		await f.choose('headroom'); await f.entered.promise; f.stale(); await f.click('Close');
 		assert.equal(f.closes(), 0); assert.equal(f.applied.length, 0); assert.ok(f.planes[0]?.some(value => value !== 0));
-		const joined = [...f.retirements][0]!(); assert.equal(await remainsPending(joined), true);
+		const joined = [...f.retirements][0](); assert.equal(await remainsPending(joined), true);
 		f.release.resolve(); await joined;
 		await waitFor(async () => { await act(async () => { await settle(); }); return f.closes() === 1; }, 'joined RAW source Close');
 		assert.ok(f.planes.every(plane => plane.every(value => value === 0))); assert.equal(f.applied.length, 0);
@@ -110,7 +110,7 @@ test('Close joins held RAW proof; stale source state still leaves Close usable',
 test('a replacement generation waits for old native retirement and refuses the old Apply event', async () => {
 	const f = await nativeDialog();
 	try {
-		const staleApply = reactProps(f.button('Apply')).onClick!;
+		const staleApply = reactProps(f.button('Apply')).onClick;
 		await f.choose('recovery'); await f.entered.promise; await f.replace();
 		await act(async () => { staleApply({}); await settle(); }); assert.equal(f.applied.length, 0);
 		assert.equal(disabled(f.button('Apply')), true); await f.click('Apply'); assert.equal(f.applied.length, 0); assert.ok(f.planes[0]?.some(value => value !== 0));

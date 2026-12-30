@@ -24,8 +24,8 @@ for (const processVersion of [1, 2] as const) test(`Light RAW return authenticat
 		const photo = createPhotoFramescaperHandoffPhotoCurrentV1({ source: f.source, catalog: queryCatalogRootV1(), createdAt: '2026-10-15T00:00:00.000Z',
 			ownership: { photoId: 'received-raw-photo', originalId: 'received-raw-original', storageKey: 'received-raw-body', masterVersionId: 'received-raw-master' },
 			metadata: result.metadata, extractedMetadata: result.extractedMetadata });
-		assert.equal(photo.schemaVersion, 3); assert.equal(photo.versions[0]!.develop.processVersion, processVersion);
-		assert.deepEqual(photo.versions[0]!.develop, f.source.develop); assert.equal(photo.original.mimeType, 'image/x-adobe-dng');
+		assert.equal(photo.schemaVersion, 3); assert.equal(photo.versions[0].develop.processVersion, processVersion);
+		assert.deepEqual(photo.versions[0].develop, f.source.develop); assert.equal(photo.original.mimeType, 'image/x-adobe-dng');
 		assert.equal(photo.original.contentSha256, f.source.original.sha256); assert.equal(photo.original.byteLength, f.original.byteLength);
 		assert.equal(f.workers.active(), 0); assert.ok(f.workers.statistics.joined >= 2);
 	});
@@ -67,7 +67,7 @@ test('Light RAW exact receipt metadata and whole pack SHA refuse before native w
 	const f = await createRawFrameFixtureCurrentV1(); t.after(() => f.close()); let reads = 0;
 	await assert.rejects(withFramescaperRawImageOriginalCurrentV1({ source: { ...f.source, conversionReceiptSha256: 'a'.repeat(64) },
 		read: () => { reads++; throw new Error('IO before exact metadata admission.'); } }, () => undefined, { withRawOriginal: f.withRawOriginal }), /receipt/iu);
-	assert.equal(reads, 0); const corrupt = new Uint8Array(f.pack.bytes); corrupt[corrupt.length - 1] = corrupt[corrupt.length - 1]! ^ 1;
+	assert.equal(reads, 0); const corrupt = new Uint8Array(f.pack.bytes); corrupt[corrupt.length - 1] = corrupt[corrupt.length - 1] ^ 1;
 	await assert.rejects(withFramescaperRawImageOriginalCurrentV1({ source: f.source, read: (offset, length) => corrupt.subarray(offset, offset + length) }, () => undefined,
 		{ withRawOriginal: f.withRawOriginal }), /digest|body/iu);
 	assert.equal(f.workers.statistics.created, 1); assert.equal(f.workers.active(), 0);

@@ -26,7 +26,7 @@ void test('Client metadata preparation refuses overlap before a second native cl
 void test('Client measured metadata wire debt survives actual SEND and escaped writer until real terminal retirement', options, async context => {
 	const actual = Calls.prototype.reserve; let liveBytes = 0;
 	Calls.prototype.reserve = function(this: Calls, byteLength: number) {
-		const release = Reflect.apply(actual, this, [byteLength]) as () => void; liveBytes += byteLength; let live = true;
+		const release = Reflect.apply(actual, this, [byteLength]); liveBytes += byteLength; let live = true;
 		return () => { release(); if (live) { live = false; liveBytes -= byteLength; } };
 	};
 	try { await fixture(context, async f => {

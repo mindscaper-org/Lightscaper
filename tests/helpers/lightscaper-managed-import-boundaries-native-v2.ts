@@ -58,7 +58,7 @@ export async function qualifyManagedPhotoImportNativeBoundaryV2(phase: ManagedPh
 		const publications: PhotoManagedImportReceiptV1[] = [];
 		const reason = new Proxy({}, { get() { reasonReflections++; throw new Error('Opaque abort reason read.'); },
 			getPrototypeOf() { reasonReflections++; throw new Error('Opaque abort reason reflected.'); } });
-		const intercept = async <Result,>(at: ManagedPhotoImportNativePhaseV2, operation: () => Promise<Result>): Promise<Result> => {
+		const intercept = async <Result,>(at: ManagedPhotoImportNativePhaseV2, operation: () => Promise<Result>) => {
 			if (at !== phase) return operation();
 			if (++enteredCount !== 1) throw new Error('Native boundary invoked more than once.');
 			if (when === 'before') { entered.resolve(); await release.promise; stop.signal.throwIfAborted(); }
@@ -217,7 +217,7 @@ function request<Result>(value: IDBRequest<Result>): Promise<Result> {
 	return new Promise((resolve, reject) => { value.onsuccess = () => { resolve(value.result); }; value.onerror = () => { reject(value.error); }; });
 }
 function deferred() { let resolve!: () => void; const promise = new Promise<void>(accept => { resolve = accept; }); return { promise, resolve }; }
-function decode(value: string): Uint8Array<ArrayBuffer> { return Uint8Array.from(atob(value), character => character.charCodeAt(0)); }
-async function digest(bytes: Uint8Array): Promise<string> {
+function decode(value: string) { return Uint8Array.from(atob(value), character => character.charCodeAt(0)); }
+async function digest(bytes: Uint8Array) {
 	return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(bytes)))].map(value => value.toString(16).padStart(2, '0')).join('');
 }

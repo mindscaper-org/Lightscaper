@@ -18,7 +18,7 @@ const root = () => normalizePhotoCatalogRootV1({ schemaFamily: 'lightscaper', sc
 	id: 'catalog-1', name: 'Native', revision: 0, photoCount: 0, folders: [], keywords: [], collections: [] });
 const smart = () => normalizePhotoCatalogRootV1({ ...root(), collections: [{ id: 'smart', kind: 'smart', name: 'Stars',
 	query: { kind: 'rating', minimum: 1, maximum: 5 } }] });
-function database(): DatabaseSync {
+function database() {
 	const db = new DatabaseSync(':memory:'); initializeLightscaperNativeCatalogDatabaseCurrentV1(db); return db;
 }
 
@@ -37,7 +37,7 @@ test('Lightscaper native catalog provided resource verifier observes every whole
 		ports.verifyResources = async () => assert.fail('The captured callback was replaced during its borrowed wait.');
 		release.resolve(); const packet = await work; assert.deepEqual([...seen], values);
 		publish(db, root().id, 0, packet);
-		const candidate = normalizePhotoDocumentCurrentV1({ ...values[0]!, rating: 4 });
+		const candidate = normalizePhotoDocumentCurrentV1({ ...values[0], rating: 4 });
 		const edit = await admitLightscaperNativeCatalogPhotosCurrentV1(db, [candidate], 'edit', {
 			verifyResources: async value => { seen.push(value); } });
 		savePhoto(db, edit, 0); assert.deepEqual(seen[2], candidate);
@@ -78,7 +78,7 @@ test('Lightscaper native catalog edits or removes unreferenced legacy smart pred
 test('Lightscaper native catalog root save retains a real SQL refusal and an independent rollback failure', () => {
 	const db = database(), nativeExec = DatabaseSync.prototype.exec, cleanup = new Error('Root rollback cleanup failed.');
 	create(db, root()); db.exec("CREATE TRIGGER refuse_root BEFORE UPDATE ON native_photo_catalogs BEGIN SELECT RAISE(ABORT, 'Root publication refused.'); END");
-	DatabaseSync.prototype.exec = function (sql: string): void {
+	DatabaseSync.prototype.exec = function (sql) {
 		if (this === db && sql === 'ROLLBACK') throw cleanup;
 		nativeExec.call(this, sql);
 	};

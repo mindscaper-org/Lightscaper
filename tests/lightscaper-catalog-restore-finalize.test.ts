@@ -99,7 +99,7 @@ test('key inventory stops at expected-count plus one rather than scanning arbitr
 		let visited = 0;
 		await assert.rejects(auditPhotoCatalogRestoreStoreV1(f.database, 'photos', () => { visited++; }, undefined, 1), /inventory.*count/iu);
 		assert.equal(visited, 0);
-		assert.equal(f.indexedDB.stats.keyCursorRequests.reduce((total: number, row: Readonly<{ delivered: number }>) => total + row.delivered, 0), 2);
+		assert.equal(f.indexedDB.stats.keyCursorRequests.reduce((total, row: Readonly<{ delivered: number }>) => total + row.delivered, 0), 2);
 		assert.equal(f.indexedDB.stats.activeTransactions, 0);
 	} finally { f.database.close(); }
 });

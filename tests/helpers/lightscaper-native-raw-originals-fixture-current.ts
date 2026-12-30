@@ -20,12 +20,12 @@ import { rawRecoveryDngFixtureV1 } from './lightscaper-raw-recovery-dng-current-
 import { scopePhotoCurrentV1, scopeOriginalReferenceCurrentV1 as reference } from './lightscaper-native-library-scope-integration-fixture-current.ts';
 import { originalGroupFixtureCurrentV1 } from './lightscaper-desktop-original-group-fixture-current.ts';
 
-export const nativeRawOriginalsHashCurrentV1 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+export const nativeRawOriginalsHashCurrentV1 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 type NativeOwner = ReturnType<typeof Native.create>;
 type Profile = 'canonical' | 'linear-headroom-v1' | 'highlight-recovery-v1';
 type Child = { actual: ChildProcessWithoutNullStreams; done: Promise<void>; closed: boolean; closing?: Promise<void>; used: boolean };
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 
 /** Native FS/SQLite + actual compiled SRR1, with a genuine Current renderer
  * Session. Only the OPFS directory operations are the maintained real-File
@@ -36,7 +36,7 @@ export async function nativeRawOriginalsFixtureCurrentV1<Result>(context: TestCo
  const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native RAW originals ')));
  let fixture: Awaited<ReturnType<typeof create>> | undefined, manager: Scopes | undefined;
  let failed = false, primary: unknown;
- const cancel = (): void => { fixture?.cancel(); };
+ const cancel = () => { fixture?.cancel(); };
  context.signal.addEventListener('abort', cancel, { once: true });
  let result!: Result;
  try {
@@ -59,17 +59,17 @@ async function create(context: TestContext, directory: string, scopes: Scopes) {
  const storage = originalGroupFixtureCurrentV1(context), owners = new Set<NativeOwner>(), readers = new Set<ReturnType<typeof Originals.create>>();
  const state = { starts: 0, prepares: 0, alerts: 0 }, executable = join(directory, process.platform === 'win32' ? 'role.exe' : 'role');
  let closing: Promise<void> | undefined;
- const release = (): void => { for (const done of [...releases]) done(); };
- const cancel = (): void => {
+ const release = () => { for (const done of [...releases]) done(); };
+ const cancel = () => {
   release(); if (!stop.signal.aborted) stop.abort(context.signal.aborted ? context.signal.reason : new Error('Native RAW fixture retired.'));
   for (const owner of owners) owner.stop();
   for (const child of children) if (!child.closed) child.actual.kill('SIGKILL');
   for (const session of sessions) void session.close().catch(() => undefined);
  };
- const track = <Value>(task: Promise<Value>): Promise<Value> => { work.add(task); void task.then(() => { work.delete(task); }, () => { work.delete(task); }); return task; };
- const closeChild = (child: Child): Promise<void> => {
+ const track = <Value>(task: Promise<Value>) => { work.add(task); void task.then(() => { work.delete(task); }, () => { work.delete(task); }); return task; };
+ const closeChild = (child: Child) => {
   if (child.closing) return child.closing;
-  let resolve!: () => void; child.closing = new Promise<void>(accept => { resolve = accept; });
+  let resolve!: () => void; child.closing = new Promise(accept => { resolve = accept; });
   if (!child.closed) child.actual.kill('SIGKILL'); void child.done.then(resolve); return child.closing;
  };
  const prepare = (options: Readonly<{ signal?: AbortSignal }> = {}) => {
@@ -92,7 +92,7 @@ async function create(context: TestContext, directory: string, scopes: Scopes) {
     contentSha256: nativeRawOriginalsHashCurrentV1(bytes), byteLength: bytes.byteLength, width: generated.width, height: generated.height, hasAlpha: false },
    metadata: { ...template.photo.metadata, fileName: 'Native color.dng' } });
   const root = await components.catalog.loadCatalog(selected.catalogId); assert.ok(root);
-  await components.media.writeAsset(photo.original.storageKey, new Blob([bytes], { type: photo.original.mimeType! }), { name: photo.original.name, mimeType: photo.original.mimeType });
+  await components.media.writeAsset(photo.original.storageKey, new Blob([bytes], { type: photo.original.mimeType }), { name: photo.original.name, mimeType: photo.original.mimeType });
   await components.media.catalogOriginals.retain(selected.catalogId, [reference(photo.original, photo.id)]);
   await components.catalog.publishPhotos(selected.catalogId, root.revision, [photo]);
   const createOwner = (options: Partial<Parameters<typeof Native.create>[0]> = {}): NativeOwner => {
@@ -107,7 +107,7 @@ async function create(context: TestContext, directory: string, scopes: Scopes) {
    let openedNative: NativeOwner | undefined;
    const realCreate = Originals.create, descriptor = Object.getOwnPropertyDescriptor(Originals, 'create'); assert.ok(descriptor);
    const observe: typeof Originals.create = actual => {
-    const reader = Reflect.apply(realCreate, Originals, [actual]) as ReturnType<typeof Originals.create>; readers.add(reader);
+    const reader = Reflect.apply(realCreate, Originals, [actual]); readers.add(reader);
     openedNative = Native.create({ catalog: actual.catalog, originals: reader, prepare, scope: actual.scope,
      unretired: () => { state.alerts++; } }); owners.add(openedNative); currentNative = openedNative; return reader;
    };
@@ -132,10 +132,10 @@ async function create(context: TestContext, directory: string, scopes: Scopes) {
    activeChildren: () => [...children].filter(value => !value.closed).length,
    gate() {
     let resolve!: () => void; const promise = new Promise<void>(accept => { resolve = accept; });
-    const done = (): void => { releases.delete(done); resolve(); }; releases.add(done); if (stop.signal.aborted) done();
+    const done = () => { releases.delete(done); resolve(); }; releases.add(done); if (stop.signal.aborted) done();
     return Object.freeze({ promise, release: done });
    },
-   async reached(barrier: Promise<void>, task: Promise<unknown>): Promise<void> {
+   async reached(barrier: Promise<void>, task: Promise<unknown>) {
     check(stop.signal); await Promise.race([barrier, task.then(() => { throw new Error('Actual native operation ended before the held receipt.'); })]); check(stop.signal);
    },
    async openSession(importSource?: Readonly<PhotoLibraryRawImportSourceCurrentV1>): Promise<Session> {
@@ -143,9 +143,9 @@ async function create(context: TestContext, directory: string, scopes: Scopes) {
     const session = await track(createDesktopPhotoLibrarySessionCurrentV1({ name: 'Native RAW Current', service, signal: stop.signal,
      originalSourceOptions: { storage: storage.storage } })); sessions.add(session); return session;
    },
-   close(): Promise<void> {
+   close() {
     if (closing) return closing;
-    let resolve!: () => void, reject!: (error: unknown) => void; closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+    let resolve!: () => void, reject!: (error: unknown) => void; closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
     if (timer) clearTimeout(timer); context.signal.removeEventListener('abort', cancel); cancel();
     void (async () => {
      await Promise.allSettled([...work]); const errors: unknown[] = [];

@@ -11,7 +11,7 @@ import { controlledLocks, installAcquisitionPlatform, observed, WriterAcquisitio
 
 export const ORIGINAL_BYTES = Uint8Array.of(17, 61, 149, 233);
 export const PRIOR_BYTES = Uint8Array.of(3, 79, 181, 251, 29);
-export const digest = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+export const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 export type NativeStorageFixture = ReturnType<typeof mediaRestoreFixture>;
 export interface CapturedOriginalPrefix {
 	readonly rows: ReadonlyMap<string, readonly unknown[]>;
@@ -28,18 +28,18 @@ const directoryIdentities = new WeakMap<object, string>();
 class ControlledDirectoryHandle {
 	get kind(): 'directory' { directoryIdentity(this); return 'directory'; }
 	get name(): string { directoryIdentity(this); return MEDIA.opfsDirectoryName; }
-	isSameEntry(other: FileSystemHandle): Promise<boolean> {
+	isSameEntry(other: FileSystemHandle) {
 		return Promise.resolve(directoryIdentity(this) === directoryIdentity(other));
 	}
 }
 
-function directoryIdentity(value: object): string {
+function directoryIdentity(value: object) {
 	const identity = directoryIdentities.get(value);
 	if (!identity) throw new TypeError('An explicitly registered controlled native directory is required.');
 	return identity;
 }
 
-function clonedDirectory(identity: string): object {
+function clonedDirectory(identity: string) {
 	const handle = Object.create(ControlledDirectoryHandle.prototype) as object;
 	directoryIdentities.set(handle, identity); return handle;
 }
@@ -52,7 +52,7 @@ export function installDirectoryModel(fixture: Readonly<{ directory: object }>, 
 	const saved = slots.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
 	const nativeClone = globalThis.structuredClone;
 	let cloneFailure: DOMException | null = null;
-	const cloning = <Value>(value: Value, options?: StructuredSerializeOptions): Value => {
+	const cloning = <Value>(value: Value, options?: StructuredSerializeOptions) => {
 		const handles: Array<Readonly<{ path: readonly string[]; identity: string }>> = [];
 		const prepare = (input: unknown, path: readonly string[]): unknown => {
 			if (!input || typeof input !== 'object') return input;
@@ -110,18 +110,18 @@ export function enumerableFactory(native: NativeStorageFixture): IDBFactory {
 	return factory;
 }
 
-export function pathLeases(native: NativeStorageFixture, databaseName = MEDIA.databaseName): MediaAssetStagingLeaseRecord[] {
+export function pathLeases(native: NativeStorageFixture, databaseName = MEDIA.databaseName) {
 	return (native.raw(databaseName).records(databaseName, 'mediaAssetStaging') as unknown[])
 		.filter((value): value is MediaAssetStagingLeaseRecord => value !== null && typeof value === 'object'
 			&& 'kind' in value && value.kind === 'lease' && 'path' in value && typeof value.path === 'string');
 }
 
-export async function taskTurns(milliseconds = 0): Promise<void> {
+export async function taskTurns(milliseconds = 0) {
 	for (let turn = 0; turn < 3; turn++) await nextTurn();
 	if (milliseconds) await delay(milliseconds);
 }
 
-export async function enteredOrOutcome<Value>(entered: Promise<void>, work: ReturnType<typeof observed<Value>>): Promise<void> {
+export async function enteredOrOutcome<Value>(entered: Promise<void>, work: ReturnType<typeof observed<Value>>) {
 	await Promise.race([entered, work.then(result => {
 		if (!result.ok) throw result.error;
 		throw new Error('The actual owner settled without entering the expected storage hold.');
@@ -161,7 +161,7 @@ export async function captureOriginalPrefix(legacyStreamed = false): Promise<Cap
 			await enteredOrOutcome(fixture.entered.promise, writing);
 		}
 		const leases = pathLeases(native); assert.equal(leases.length, 1);
-		const lease = leases[0]!; assert.equal(lease.sourceId, 'original-new'); assert.ok(lease.path);
+		const lease = leases[0]; assert.equal(lease.sourceId, 'original-new'); assert.ok(lease.path);
 		const database = await openDatabase(factory, MEDIA.databaseName);
 		const rows = new Map<string, readonly unknown[]>();
 		try { for (const store of database.objectStoreNames) rows.set(store, native.raw(MEDIA.databaseName).records(MEDIA.databaseName, store)); }
@@ -216,7 +216,7 @@ export async function replayOriginalPrefix(prefix: CapturedOriginalPrefix, direc
 		};
 		return { fixture, native, factory, locks, model, open,
 			track<Value>(work: Promise<Value>): ReturnType<typeof observed<Value>> { const outcome = observed(work); pending.push(outcome); return outcome; },
-			async dispose(): Promise<void> {
+			async dispose() {
 				fixture.releaseAll(); await Promise.allSettled(pending);
 				const closed = await Promise.allSettled(stores.map(media => media.close()));
 				const errors = closed.filter((result): result is PromiseRejectedResult => result.status === 'rejected').map(result => result.reason as unknown);
@@ -227,7 +227,7 @@ export async function replayOriginalPrefix(prefix: CapturedOriginalPrefix, direc
 	} catch (error) { try { await fixture.dispose(); } finally { model.reset(); reset(); } throw error; }
 }
 
-export function assertPriorUnchanged(prefix: CapturedOriginalPrefix, native: NativeStorageFixture, fixture: WriterAcquisitionFixture): void {
+export function assertPriorUnchanged(prefix: CapturedOriginalPrefix, native: NativeStorageFixture, fixture: WriterAcquisitionFixture) {
 	const records = native.raw(MEDIA.databaseName).records(MEDIA.databaseName, 'mediaAssets') as Record<string, unknown>[];
 	assert.deepEqual(records.find(record => record.sourceId === 'original-prior'), prefix.prior);
 	assert.deepEqual(fixture.files.get(prefix.priorPath)?.bytes, PRIOR_BYTES);

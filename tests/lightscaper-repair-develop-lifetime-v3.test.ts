@@ -84,7 +84,7 @@ test('V3 captures original, repair recipe, resource options and actual method re
 	const outcome = observe(work);
 	// The Clone rectangle exceeds16384 visits. All caller inputs must already be captured at this first yield.
 	assert.equal(brushes, 0); definition.source.x = 0.75; definition.opacity = 0; frame.pixels.fill(0);
-	graph.inputs[0]!.sourceRef = 'brush-mask-v2:1:1:future';
+	graph.inputs[0].sourceRef = 'brush-mask-v2:1:1:future';
 	maskSource.withBytes = async () => { throw Error('Replaced brush method used'); };
 	source.withBytes = async () => { throw Error('Replaced LUT method used'); };
 	Object.defineProperty(options, 'maskSource', { value: {} }); Object.defineProperty(options, 'source', { value: {} });

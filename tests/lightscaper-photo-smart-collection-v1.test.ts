@@ -18,8 +18,8 @@ function query(predicate: unknown, filter: unknown = null) {
 	return { schemaVersion: 2, kind: 'photo-catalog-query', text: 'Keyword Name', filter,
 		sort: { field: 'capture-time', direction: 'descending' }, predicate };
 }
-function bytes(value: unknown): number { return new TextEncoder().encode(JSON.stringify(value)).byteLength; }
-function deepFrozen(value: unknown): boolean {
+function bytes(value: unknown) { return new TextEncoder().encode(JSON.stringify(value)).byteLength; }
+function deepFrozen(value: unknown) {
 	if (value === null || typeof value !== 'object') return true;
 	return Object.isFrozen(value) && Object.values(value).every(deepFrozen);
 }

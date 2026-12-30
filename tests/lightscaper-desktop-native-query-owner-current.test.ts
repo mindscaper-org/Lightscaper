@@ -22,7 +22,7 @@ const photo = (index: number, schemaVersion = 3) => normalizePhotoDocumentCurren
 	metadata: { ...photoArchiveFixture(index).photo.metadata, title: index === 1 ? 'Cloud' : 'Stone' } });
 const query = (text = '') => ({ schemaVersion: 2, kind: 'photo-catalog-query', text });
 async function* bytes() { yield Uint8Array.of(1, 2, 3); }
-async function fixture(run: (directory: string) => Promise<void>): Promise<void> {
+async function fixture(run: (directory: string) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native query owner ')));
 	// Retain a failed fixture until the entire verification process is joined.
 	await run(directory); await rm(directory, { recursive: true, force: false });
@@ -38,7 +38,7 @@ test('Lightscaper native query owner starts ready and atomically indexes exact C
 			for (const value of values) await store.storeOriginal(value.original, bytes());
 			await store.publishPhotos(root().id, 0, values);
 			const first = await store.readQueryPageV2(root().id, { query: query('cloud') });
-			assert.deepEqual(first.items.map(value => value.photoId), [values[0]!.id]); assert.equal(first.scanned, 3);
+			assert.deepEqual(first.items.map(value => value.photoId), [values[0].id]); assert.equal(first.scanned, 3);
 			const saved = await store.savePhoto({ ...values[0]!, metadata: { ...values[0]!.metadata, title: 'Rain' } }, 0);
 			assert.equal((await store.readQueryPageV2(root().id, { query: query('cloud') })).items.length, 0);
 			assert.deepEqual((await store.readQueryPageV2(root().id, { query: query('rain') })).items.map(value => value.photoRevision), [1]);

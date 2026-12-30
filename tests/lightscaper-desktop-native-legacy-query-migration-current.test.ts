@@ -27,7 +27,7 @@ const historicalTables = ['native_photo_catalogs', 'native_photos', 'native_phot
 function snapshot(database: DatabaseSync, tables: readonly string[]) {
 	return tables.map(table => ({ table, rows: database.prepare(`SELECT * FROM ${table} ORDER BY 1`).all() }));
 }
-function seed(database: DatabaseSync, historicalVersion: number): void {
+function seed(database: DatabaseSync, historicalVersion: number) {
 	const root = nativeCatalogRootCurrentV1(), photo = nativePhotoCurrentV1();
 	database.prepare('INSERT INTO native_photo_catalogs VALUES (?,?,?,?,?)').run(root.id, serializeLightscaperDocumentV1({ ...root, photoCount: 3 }), 0, 3, 9);
 	database.prepare('INSERT INTO native_photo_catalogs VALUES (?,?,?,?,?)').run('empty', serializeLightscaperDocumentV1({ ...root, id: 'empty' }), 0, 0, 0);
@@ -56,7 +56,7 @@ function seed(database: DatabaseSync, historicalVersion: number): void {
 		database.prepare('INSERT INTO native_photo_stack_states VALUES (?,?,?)').run('empty', 5, 0);
 	}
 }
-function assertUnreadyLegacy(database: DatabaseSync): void {
+function assertUnreadyLegacy(database: DatabaseSync) {
 	assert.deepEqual(database.prepare('SELECT * FROM native_photo_query_builds_v1 ORDER BY catalog_id').all().map(row => ({ ...row })), [
 		{ catalog_id: 'catalog', ready: 0, after_key: null, indexed_count: 0 }, { catalog_id: 'empty', ready: 0, after_key: null, indexed_count: 0 }]);
 	assert.equal(database.prepare('SELECT COUNT(*) AS count FROM native_photo_query_rows_v1').get()?.count, 0);

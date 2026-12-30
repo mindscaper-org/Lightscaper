@@ -75,7 +75,7 @@ test('preset body admission detaches before a held original permits caller mutat
 	async function* photos() { entered.resolve(); await release.promise; yield photoArchiveFixture(); }
 	const work = exportPhotoCatalogArchiveV4(savedArchiveRootV3(1), photos(), [], null, [], row);
 	try {
-		await entered.promise; Reflect.set(row, 'revision', 99); Reflect.set(row.presets[0]!.identity, 'name', 'Later caller change'); release.resolve();
+		await entered.promise; Reflect.set(row, 'revision', 99); Reflect.set(row.presets[0].identity, 'name', 'Later caller change'); release.resolve();
 		const result = await work; assert.ok(result.blob);
 		const bodies = await entries(result.blob);
 		assert.deepEqual(JSON.parse(new TextDecoder().decode(bodies.get('assets/develop-presets-v1.bin'))), expected);

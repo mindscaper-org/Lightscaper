@@ -12,7 +12,7 @@ import {
 
 const WIDTH = 4096, HEIGHT = 3072, BYTES = WIDTH * HEIGHT * 4;
 let png: Promise<Blob> | undefined;
-function originalPng(): Promise<Blob> {
+function originalPng() {
 	return png ??= (async () => {
 		const fixture = await createDevelopProxyPngV1();
 		try { return new Blob([fixture.bytes], { type: 'image/png' }); }
@@ -24,11 +24,11 @@ function deferred() {
 	const promise = new Promise<void>(accept => { resolve = accept; });
 	return { promise, resolve };
 }
-async function failureOf(work: Promise<unknown>): Promise<unknown> {
+async function failureOf(work: Promise<unknown>) {
 	try { await work; } catch (error) { return error; }
 	assert.fail('The operation must refuse this input.');
 }
-async function remainsPending(work: Promise<unknown>): Promise<boolean> {
+async function remainsPending(work: Promise<unknown>) {
 	let settled = false; void work.then(() => { settled = true; }, () => { settled = true; });
 	await new Promise<void>(resolve => { setTimeout(resolve, 20); }); return !settled;
 }
@@ -36,7 +36,7 @@ async function remainsPending(work: Promise<unknown>): Promise<boolean> {
 // These are explicit Node native-API controls, never a browser decode or ACK
 // claim. The actual PNG container is the independently pinned large fixture.
 async function withNativeControl(run: (control: ReturnType<typeof nativeControl>) => Promise<void>,
-	options: Parameters<typeof nativeControl>[0] = {}): Promise<void> {
+	options: Parameters<typeof nativeControl>[0] = {}) {
 	const control = nativeControl(options), originals = new Map<string, PropertyDescriptor | undefined>();
 	for (const [key, value] of Object.entries({ createImageBitmap: control.createImageBitmap, OffscreenCanvas: control.Canvas })) {
 		originals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
@@ -52,7 +52,7 @@ function nativeControl(options: { fullPlane?: boolean; drawFailure?: unknown; cl
 	const readback = new Uint8ClampedArray(options.fullPlane ? BYTES : 4);
 	if (!options.fullPlane) readback.set([23, 71, 149, 255]);
 	if (options.fullPlane) for (let y = 0; y < HEIGHT; y++) for (let x = 0; x < WIDTH; x++) {
-		const gray = [40, 100, 160][(Math.floor(x / 2) + Math.floor(y / 2)) % 3]!, offset = 4 * (y * WIDTH + x);
+		const gray = [40, 100, 160][(Math.floor(x / 2) + Math.floor(y / 2)) % 3], offset = 4 * (y * WIDTH + x);
 		readback.set([gray, gray, gray, 255], offset);
 	}
 	const canvases: Canvas[] = [];

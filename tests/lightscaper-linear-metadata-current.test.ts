@@ -11,7 +11,7 @@ import { normalizeCubeLutProfileEffectV1 } from '../src/common/editor/video-cube
 import { withPreparedBrushMaskResourceV1 } from '../src/common/editor/imaging/brush-mask-resource-v1.ts';
 import { LUT } from './helpers/framescaper-editable-image-current-fixture.ts';
 
-const DESCRIPTOR = Object.freeze({ schemaVersion: 1 as const, width: 1, height: 1, sampleFormat: 'unorm16' as const, primaries: 'srgb' as const, transfer: 'linear' as const });
+const DESCRIPTOR = Object.freeze({ schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm16', primaries: 'srgb', transfer: 'linear' });
 function frame(width = 1, height = 1) { return { descriptor: { ...DESCRIPTOR, width, height }, get pixels(): never { return assert.fail('Metadata preparation must never inspect source pixels.'); } }; }
 const BASE = defaultImageDevelopStateV2();
 const NO_BODY = Object.freeze({ async withBytes<Result>(): Promise<Result> { assert.fail('Metadata preparation must never read a resource body.'); } });

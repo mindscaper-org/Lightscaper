@@ -23,7 +23,7 @@ function capture(original: Uint8Array<ArrayBuffer>, processVersion: 1 | 2 | 3, p
 		: processVersion === 2 ? defaultImageDevelopStateV2() : { ...defaultImageDevelopStateV2(), processVersion: 3, repairs: { schemaVersion: 1, spots: [] } };
 	const photo = normalizePhotoDocumentCurrentV1({ ...base, schemaVersion: photoSchemaVersion,
 		original: { ...base.original, name: 'Native precision.dng', mimeType: 'image/x-adobe-dng', width: 32, height: 32 },
-		versions: [{ ...base.versions[0]!, develop }] });
+		versions: [{ ...base.versions[0], develop }] });
 	return { signal: new AbortController().signal, originalBlob: new Blob([original], { type: photo.original.mimeType }),
 		factsJson: serializePhotoExportSidecarCurrentV1(createPhotoExportSidecarCurrentV1(photo,
 			{ catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision })),
@@ -58,7 +58,7 @@ test('Light RAW forward admission binds actual container, Original digest and ex
 		const { develop: _develop, ...view } = capture(f.original, 2), created = f.workers.statistics.created;
 		await f.withDefaultTransport(async () => {
 			await assert.rejects(decodePhotoImageHandoffSourceCurrentV1({ ...view, original: { ...view.original, mimeType: 'image/png' } }, 'wrong-mime'), /MIME/iu);
-			const wrong = f.original.slice(); wrong[wrong.length - 1] = wrong[wrong.length - 1]! ^ 1;
+			const wrong = f.original.slice(); wrong[wrong.length - 1] = wrong[wrong.length - 1] ^ 1;
 			await assert.rejects(decodePhotoImageHandoffSourceCurrentV1({ ...view, originalBlob: new Blob([wrong]) }, 'wrong-digest'), /SHA/iu);
 			const png = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'));
 			const { develop: _pngDevelop, ...pngView } = capture(png, 1);

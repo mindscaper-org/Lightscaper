@@ -159,7 +159,7 @@ test('a cover and order edit authenticates each retained photo once inside its w
 		return borrowed;
 	};
 	try {
-		const next = { ...created, photoIds: [...ids].reverse(), coverPhotoId: ids[31]! };
+		const next = { ...created, photoIds: [...ids].reverse(), coverPhotoId: ids[31] };
 		const saved = await savePhotoStackV1(database, next, 0,
 			{ expectedCatalogRevision: options.expectedCatalogRevision + 1, expectedStateRevision: 1 });
 		assert.deepEqual(saved, { ...next, revision: 1 });

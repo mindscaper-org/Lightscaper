@@ -87,7 +87,7 @@ export async function evictComparePreviewsV1() {
 	}
 }
 
-async function digest(buffer: ArrayBuffer): Promise<string> {
+async function digest(buffer: ArrayBuffer) {
 	return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buffer)), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 

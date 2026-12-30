@@ -18,7 +18,7 @@ export type Grant = NonNullable<Awaited<ReturnType<Owner['authorize']>>>;
 /** This fixture proves the actual native role/media namespace boundary. Its
  * trusted local controller is not a public selected-epoch or body proof. */
 export async function linkedGrantsFixtureCurrentV1(context: TestContext,
-	run: (fixture: ReturnType<typeof createFixture>) => Promise<void>): Promise<void> {
+	run: (fixture: ReturnType<typeof createFixture>) => Promise<void>) {
 	await nativeGrantedFilesystemFixtureCurrentV1(context, async native => {
 		const fixture = createFixture(context, native); let failed = false, primary: unknown;
 		try { await run(fixture); } catch (error) { failed = true; primary = error; }
@@ -32,20 +32,20 @@ function createFixture(context: TestContext, native: NativeFixture) {
 	const nativeOwners: Array<Readonly<{ close(): Promise<void> }>> = [];
 	const controller = new AbortController(), owners: Owner[] = [], gates = new Set<() => void>(), work = new Set<Promise<unknown>>();
 	let closing: Promise<void> | undefined, notified = 0, expired = false;
-	const scope = Object.freeze({ signal: controller.signal, assertCurrent(): void { controller.signal.throwIfAborted(); } });
+	const scope = Object.freeze({ signal: controller.signal, assertCurrent() { controller.signal.throwIfAborted(); } });
 	const appDataPath = join(native.directory, 'app-data');
 	const databasePath = join(appDataPath, 'Lightscaper', 'project-library', 'v1', 'native-photo-linked-grants.sqlite3');
 	const selected = Object.freeze({ path: grantedFsPathCurrentV1(native.rootPath), displayName: 'Native folder' });
-	const release = (): void => { for (const retire of gates) retire(); };
-	const stop = (): void => { release(); controller.abort(context.signal.reason); for (const owner of owners) void owner.close().catch(() => undefined); };
+	const release = () => { for (const retire of gates) retire(); };
+	const stop = () => { release(); controller.abort(context.signal.reason); for (const owner of owners) void owner.close().catch(() => undefined); };
 	context.signal.addEventListener('abort', stop, { once: true }); if (context.signal.aborted) stop();
 	const timer = setTimeout(() => { expired = true; stop(); }, 13000);
-	const track = <Value>(accepted: Promise<Value>): Promise<Value> => {
+	const track = <Value>(accepted: Promise<Value>) => {
 		work.add(accepted); void accepted.then(() => { work.delete(accepted); }, () => { work.delete(accepted); }); return native.track(accepted);
 	};
 	return {
 		...native, appDataPath, databasePath, scope, selected, release, track,
-		notifications: (): number => notified,
+		notifications: () => notified,
 		own(owner: Owner): Owner { owners.push(owner); return owner; },
 		ownNative<Value extends Readonly<{ close(): Promise<void> }>>(owner: Value): Value { nativeOwners.push(owner); return owner; },
 		async root() { const root = await native.root(); nativeOwners.push(root); return root; },
@@ -56,18 +56,18 @@ function createFixture(context: TestContext, native: NativeFixture) {
 		hold() { const gate = native.hold(); gates.add(gate.release); return gate; },
 		holdNext(opcode: number) {
 			const selected = native.hold(opcode); gates.add(selected.release);
-			return Object.freeze({ entered: selected.entered, release: selected.release, restore(): void { /* Existing source-bound wire observer stays installed. */ } });
+			return Object.freeze({ entered: selected.entered, release: selected.release, restore() { /* Existing source-bound wire observer stays installed. */ } });
 		},
 		gate() {
 			let release!: () => void; const promise = new Promise<void>(resolve => { release = resolve; });
 			gates.add(release); return Object.freeze({ promise, release });
 		},
-		peer(): DatabaseSync { return new DatabaseSync(databasePath, { allowExtension: false, enableDoubleQuotedStringLiterals: false, timeout: 50 }); },
-		async reached(barrier: Promise<void>, accepted: Promise<unknown>): Promise<void> {
+		peer() { return new DatabaseSync(databasePath, { allowExtension: false, enableDoubleQuotedStringLiterals: false, timeout: 50 }); },
+		async reached(barrier: Promise<void>, accepted: Promise<unknown>) {
 			await Promise.race([barrier, accepted.then(() => { throw new Error('Grant operation ended before the actual native barrier.'); }, error => { throw error; })]);
 			context.signal.throwIfAborted();
 		},
-		close(): Promise<void> {
+		close() {
 			closing ??= Promise.resolve().then(async () => {
 				release(); const results = await Promise.allSettled(owners.map(owner => owner.close()));
 				await Promise.allSettled([...work]);
@@ -84,7 +84,7 @@ export async function invokeGrantUnknownCurrentV1(owner: Owner | typeof Grants, 
 	const method: unknown = Reflect.get(owner, name); assert.ok(typeof method === 'function');
 	const value: unknown = Reflect.apply(method, owner, args); assert.ok(value instanceof Promise); return value;
 }
-export function grantProjectionCurrentV1(value: Grant): void {
+export function grantProjectionCurrentV1(value: Grant) {
 	assert.deepEqual(Object.keys(value).sort(), ['displayName', 'grantId', 'revision', 'revoked']);
 	assert.match(value.grantId, /^[0-9a-f]{64}$/u); assert.equal(Object.isFrozen(value), true);
 	assert.equal(typeof value.displayName, 'string'); assert.equal(Number.isSafeInteger(value.revision), true); assert.equal(typeof value.revoked, 'boolean');

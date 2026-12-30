@@ -22,7 +22,7 @@ export function rawFixtureSha256CurrentV1(value: Uint8Array | string) { return c
 
 /** Independent wire digest: deliberately does not import the production raw
  * receipt owner. The literal RGBA16 big-endian order is portable across hosts. */
-export function rawFixtureWordsSha256CurrentV1(words: readonly number[]): string {
+export function rawFixtureWordsSha256CurrentV1(words: readonly number[]) {
 	const bytes = Buffer.alloc(words.length * 2); for (const [index, word] of words.entries()) bytes.writeUInt16BE(word, index * 2);
 	try { return rawFixtureSha256CurrentV1(bytes); } finally { bytes.fill(0); }
 }
@@ -40,7 +40,7 @@ export async function createRawFrameFixtureCurrentV1(options: Readonly<{
 	let native: { descriptor: { schemaVersion: 1; width: number; height: number; sampleFormat: 'unorm16'; primaries: 'srgb'; transfer: 'linear' }; rawFlip: number; words: number[] };
 	try { native = await withRawOriginal({ bytes: original }, view => {
 		assert.equal(view.frame.descriptor.primaries, 'srgb'); assert.equal(view.frame.descriptor.transfer, 'linear');
-		return { descriptor: { ...view.frame.descriptor, primaries: 'srgb' as const, transfer: 'linear' as const }, rawFlip: view.rawFlip, words: Array.from(view.frame.pixels) };
+		return { descriptor: { ...view.frame.descriptor, primaries: 'srgb', transfer: 'linear' }, rawFlip: view.rawFlip, words: Array.from(view.frame.pixels) };
 	}); }
 	catch (error) { await workers.close(); throw error; }
 	const raw = { schemaVersion: 1 as const, decoder: { id: 'libraw' as const, version: '0.22.2' as const, abiVersion: 1 as const, sha256: PIN },

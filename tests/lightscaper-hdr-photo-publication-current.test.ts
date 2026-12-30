@@ -68,7 +68,7 @@ test('unchanged legacy root-CAS publication demonstrates the selected-source rac
 		work = f.catalog.publishPhotos(CATALOG, f.root.revision, [f.candidate]);
 		const outcome = work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 		await Promise.race([entered.promise, work.then(() => assert.fail('Publication skipped retained Original verification.'), (error: unknown) => { throw error; })]);
-		const before = await f.writer.loadCatalog(CATALOG), source = await f.writer.loadPhoto(CATALOG, f.sources[0]!.id); assert.ok(source);
+		const before = await f.writer.loadCatalog(CATALOG), source = await f.writer.loadPhoto(CATALOG, f.sources[0].id); assert.ok(source);
 		const saved = await f.writer.savePhoto({ ...source, rating: 5 }, source.revision);
 		assert.equal(saved.revision, source.revision + 1); assert.deepEqual(await f.writer.loadCatalog(CATALOG), before, 'Ordinary save leaves root revision unchanged.');
 		release.resolve(); const result = await outcome;
@@ -106,7 +106,7 @@ test('Current derived publication rejects source revision drift inside the same 
 		const publish = publisher(f.catalog); work = publish(CATALOG, f.root.revision, f.selections, f.candidate);
 		const outcome = work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 		await Promise.race([entered.promise, work.then(() => assert.fail('Guarded publication skipped retained Original verification.'), (error: unknown) => { throw error; })]);
-		const source = await f.writer.loadPhoto(CATALOG, f.sources[0]!.id); assert.ok(source);
+		const source = await f.writer.loadPhoto(CATALOG, f.sources[0].id); assert.ok(source);
 		const saved = await f.writer.savePhoto({ ...source, rating: 5 }, source.revision); assert.equal(saved.revision, source.revision + 1);
 		assert.deepEqual(await f.writer.loadCatalog(CATALOG), f.root); release.resolve();
 		const result = await outcome; assert.ok(!result.ok); assert.ok(result.error instanceof PhotoCatalogRevisionConflictError);
@@ -127,14 +127,14 @@ test('Current derived publication atomically inserts one default Photo3 and all 
 		assert.equal(result.revision, f.root.revision + 1); assert.equal(result.photoCount, f.root.photoCount + 1);
 		const stored = await f.catalog.loadPhoto(CATALOG, f.candidate.id); assert.deepEqual(stored, f.candidate); assert.ok(stored);
 		assert.equal(stored.schemaVersion, 3); assert.equal(stored.revision, 0); assert.equal(stored.extractedMetadata, null);
-		assert.equal(stored.versions.length, 1); assert.equal(stored.versions[0]!.develop.processVersion, 1);
+		assert.equal(stored.versions.length, 1); assert.equal(stored.versions[0].develop.processVersion, 1);
 		assert.deepEqual(await Promise.all(f.sources.map(source => f.writer.loadPhoto(CATALOG, source.id))), before);
 		for (const name of ['summaries', 'photoQueryRows', 'photoQueryRowsV2']) {
 			const rows = f.native.raw(CATALOG_DATABASE).records(CATALOG_DATABASE, name) as Record<string, unknown>[];
 			assert.equal(rows.filter(row => row.photoId === f.candidate.id).length, 1);
 		}
 		const states = f.native.raw(CATALOG_DATABASE).records(CATALOG_DATABASE, 'catalogStates') as Record<string, unknown>[];
-		assert.equal(states.length, 1); assert.equal(states[0]!.rootRevision, result.revision); assert.equal(states[0]!.photoCount, result.photoCount);
+		assert.equal(states.length, 1); assert.equal(states[0].rootRevision, result.revision); assert.equal(states[0].photoCount, result.photoCount);
 		await f.media.verifyOriginal(stored.original); const body = await f.media.mediaRepository.loadAsset(stored.original.storageKey); assert.ok(body instanceof Blob);
 		assert.deepEqual(new Uint8Array(await body.arrayBuffer()), f.bytes);
 	} finally { await f.close(); }
@@ -146,7 +146,7 @@ test('native source identity drift at the same Photo revision is refused by comp
 	try {
 		work = publisher(f.catalog)(CATALOG, f.root.revision, f.selections, f.candidate); const outcome = observed(work);
 		await Promise.race([entered.promise, work.then(() => assert.fail('No suspended Original verification.'), (error: unknown) => { throw error; })]);
-		const source = f.sources[0]!;
+		const source = f.sources[0];
 		// Deliberate native-row fault injection: ordinary savePhoto correctly
 		// forbids Original changes, so revision alone cannot model this damage.
 		await replaceNativePhoto(f, normalizePhotoDocumentCurrentV1({ ...source, original: { ...source.original, name: 'Replaced at the same revision.png' } }));
@@ -157,7 +157,7 @@ test('native source identity drift at the same Photo revision is refused by comp
 });
 
 test('every captured Original field participates in the native derived source guard', async () => {
-	const f = await publicationFixture(), original = f.selections[0]!.original;
+	const f = await publicationFixture(), original = f.selections[0].original;
 	const patches = [{ id: 'different-source' }, { name: 'Different.png' }, { mimeType: 'image/jpeg' }, { storageKey: 'different-body' },
 		{ contentSha256: 'f'.repeat(64) }, { byteLength: original.byteLength + 1 }, { width: 2 }, { height: 2 }, { hasAlpha: true }, { retention: 'linked' as const }];
 	try {
@@ -172,7 +172,7 @@ test('every captured Original field participates in the native derived source gu
 test('a missing selected native Photo refuses derived insertion without writing result indexes', async () => {
 	const f = await publicationFixture();
 	try {
-		await f.native.remove(CATALOG_DATABASE, 'photos', `${CATALOG}|${f.sources[1]!.id}`);
+		await f.native.remove(CATALOG_DATABASE, 'photos', `${CATALOG}|${f.sources[1].id}`);
 		await assert.rejects(publisher(f.catalog)(CATALOG, f.root.revision, f.selections, f.candidate), ReferenceError);
 		assert.equal(await f.catalog.loadPhoto(CATALOG, f.candidate.id), null); assert.deepEqual(await f.catalog.loadCatalog(CATALOG), f.root);
 	} finally { await f.close(); }
@@ -186,7 +186,7 @@ test('source guards, result and signal options are captured before retained Orig
 	try {
 		work = publisher(f.catalog)(CATALOG, f.root.revision, selections, candidate, options);
 		await Promise.race([entered.promise, work.then(() => assert.fail('No verification yield.'), (error: unknown) => { throw error; })]);
-		selections[0]!.revision++; selections[0]!.original.storageKey = 'late-body'; selections.splice(1);
+		selections[0].revision++; selections[0].original.storageKey = 'late-body'; selections.splice(1);
 		candidate.original.name = 'Late replacement'; const stop = new AbortController(); stop.abort(); options.signal = stop.signal;
 		release.resolve(); const result = await work; assert.equal(result.photoCount, f.root.photoCount + 1);
 		assert.deepEqual(await f.catalog.loadPhoto(CATALOG, f.candidate.id), f.candidate);
@@ -229,13 +229,13 @@ test('source row reads and derived Photo insertion belong to the same native rea
 		if (mode !== 'readwrite' || ![...names].includes('photos')) return;
 		const open = transaction.objectStore;
 		transaction.objectStore = name => {
-			const store = Reflect.apply(open, transaction, [name]) as IDBObjectStore;
+			const store = Reflect.apply(open, transaction, [name]);
 			if (name === 'photos') {
 				const get = store.get, put = store.put;
 				store.get = key => { accesses.push({ transaction, action: 'get', key }); return Reflect.apply(get, store, [key]) as IDBRequest<unknown>; };
 				store.put = (value: unknown, key?: IDBValidKey) => {
 					const storedKey: unknown = value && typeof value === 'object' ? Object.getOwnPropertyDescriptor(value, 'key')?.value : key;
-					accesses.push({ transaction, action: 'put', key: storedKey }); return Reflect.apply(put, store, [value, key]) as IDBRequest<IDBValidKey>;
+					accesses.push({ transaction, action: 'put', key: storedKey }); return Reflect.apply(put, store, [value, key]);
 				};
 			}
 			return store;
@@ -265,7 +265,7 @@ test('a genuine derived native commit survives source drift and opaque cancellat
 				// observe a real subsequent source save, never a fabricated ACK.
 				armed = false;
 				afterCommit = (async () => {
-					const source = f.sources[0]!, saved = await f.writer.savePhoto({ ...source, rating: 4 }, source.revision);
+					const source = f.sources[0], saved = await f.writer.savePhoto({ ...source, rating: 4 }, source.revision);
 					sourceRevision = saved.revision; stop.abort(opaque.proxy);
 				})();
 				void afterCommit.then(() => { Reflect.apply(complete, this, [event]); }, (error: unknown) => { lateFailure = error; Reflect.apply(complete, this, [event]); });
@@ -274,7 +274,7 @@ test('a genuine derived native commit survives source drift and opaque cancellat
 	});
 	try {
 		const result = await publisher(f.catalog)(CATALOG, f.root.revision, f.selections, f.candidate, { signal: stop.signal });
-		assert.equal(lateFailure, undefined); assert.equal(sourceRevision, f.sources[0]!.revision + 1); assert.ok(Object.is(stop.signal.reason, opaque.proxy));
+		assert.equal(lateFailure, undefined); assert.equal(sourceRevision, f.sources[0].revision + 1); assert.ok(Object.is(stop.signal.reason, opaque.proxy));
 		assert.equal(result.revision, f.root.revision + 1); assert.equal(result.photoCount, f.root.photoCount + 1);
 		assert.deepEqual(await f.catalog.loadPhoto(CATALOG, f.candidate.id), f.candidate); await f.media.verifyOriginal(f.candidate.original);
 	} finally { f.native.observeTransactions(null); if (afterCommit) await Promise.allSettled([afterCommit]); await f.close(); }

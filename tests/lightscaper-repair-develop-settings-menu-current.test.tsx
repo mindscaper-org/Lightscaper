@@ -37,7 +37,7 @@ async function fixture(locale = 'en', retainedLegacy = false, presentationBarrie
 	function View() {
 		settings = usePhotoDevelopSettingsCurrentV1({ generation, execute: f.execute });
 		const current = { settingsCurrent: settings };
-		return <PhotoDevelopWorkspaceCurrentV1 {...current} locale={locale} photoId={f.photos[photoIndex]!.id} catalogId={f.photos[0]!.catalogId}
+		return <PhotoDevelopWorkspaceCurrentV1 {...current} locale={locale} photoId={f.photos[photoIndex].id} catalogId={f.photos[0].catalogId}
 			selectedIds={f.photos.map(photo => photo.id)} label="Selected photo" generation={generation} execute={f.execute} readPreview={readPreview}
 			loadProxy={loadProxy} beforePresent={presentationBarrier} registerRetirement={registerRetirement} registerDemandRetirement={registerDemandRetirement} onClose={() => { closed++; }} />;
 	}
@@ -87,7 +87,7 @@ async function fixture(locale = 'en', retainedLegacy = false, presentationBarrie
 for (const locale of ['en', 'de']) for (const retained of [false, true]) test(`${locale}: opted-in Current Settings menu admits ${retained ? 'retained repairs with an active legacy recipe' : 'the complete repaired recipe'} with Current presets reachable from Settings`, async () => {
 	const ui = await fixture(locale, retained);
 	try {
-		const row = (await ui.f.inspect())[0]!.photo; assert.equal(row.schemaVersion, 3);
+		const row = (await ui.f.inspect())[0].photo; assert.equal(row.schemaVersion, 3);
 		if (retained) { assert.equal((await ui.f.read()).develop.processVersion, 1); await assert.rejects(ui.f.session.legacyDevelop!.read({ schemaVersion: 2, photoId: row.id })); }
 		const copy = ui.button(ui.text.copy), details = copy.closest('details'); assert.ok(details);
 		assert.equal(details.querySelector('summary')?.textContent, locale === 'de' ? 'Einstellungen' : 'Settings');
@@ -117,7 +117,7 @@ test('Current Settings copy survives another photo selection, Paste and Sync use
 		for (const [index, entry] of (await ui.f.inspect()).entries()) {
 			const doc = await ui.f.read(index); assert.equal(doc.develop.effects.find(effect => effect.type === 'tone-ladder-v1')?.params.exposure, .5);
 			assert.deepEqual(Reflect.get(doc.develop, 'repairs'), Reflect.get(packet.develop, 'repairs'));
-			assert.deepEqual(entry.photo.original, before[index]!.photo.original); assert.deepEqual(entry.bytes, before[index]!.bytes);
+			assert.deepEqual(entry.photo.original, before[index].photo.original); assert.deepEqual(entry.bytes, before[index].bytes);
 		}
 	} finally { await ui.dispose(); }
 });
@@ -163,7 +163,7 @@ test('Current Auto-sync waits for the genuine source Save ACK and never recursiv
 		const before = await ui.f.read(1); await ui.click(ui.button(ui.messages.add));
 		const temperature = () => ui.named('input', `${ui.messages.shared.videoEffectExactValue}: ${ui.messages.shared.videoEffectParamTemperature}`);
 		await ui.change(temperature(), '.25'); await ui.settled(); assert.equal((await ui.f.read(1)).revision, before.revision, 'Unsaved draft edits never Auto-sync.');
-		ui.f.hooks.afterSave = async photo => { if (photo.id === ui.f.photos[0]!.id) { entered.resolve(); await release.promise; } };
+		ui.f.hooks.afterSave = async photo => { if (photo.id === ui.f.photos[0].id) { entered.resolve(); await release.promise; } };
 		await ui.click(ui.button(ui.messages.save));
 		await waitFor(async () => { await act(async () => { await settle(); }); return ui.f.saved.length === 1 || ui.dom.find('[role="alert"]') !== null; }, 'native source Save before ACK delivery');
 		assert.equal(ui.f.saved.length, 1); await entered.promise; assert.equal((await ui.f.read(1)).revision, before.revision);
@@ -193,9 +193,9 @@ test('Current Quick Develop joins genuine preview retirement before native Sourc
 	const prototype = PhotoLibraryDevelopPresentationCurrentV1.prototype;
 	const descriptor = Object.getOwnPropertyDescriptor(prototype, 'pause'), pause = prototype.pause;
 	const hold = { armed: false, waiting: false, used: false }, joins = new Set<Promise<void>>();
-	Object.defineProperty(prototype, 'pause', { configurable: true, value: function (this: PhotoLibraryDevelopPresentationCurrentV1): Promise<void> {
+	Object.defineProperty(prototype, 'pause', { configurable: true, value: function (this: PhotoLibraryDevelopPresentationCurrentV1) {
 		assert.ok(this instanceof PhotoLibraryDevelopPresentationCurrentV1);
-		const actual = Reflect.apply(pause, this, []) as Promise<void>;
+		const actual = Reflect.apply(pause, this, []);
 		if (!hold.armed || hold.used) return actual;
 		hold.used = true;
 		// Hold only the genuine retirement delivery, after the native owner
@@ -212,11 +212,11 @@ test('Current Quick Develop joins genuine preview retirement before native Sourc
 		release.resolve(); await ui.settled(); assert.equal(ui.f.saved.length, 2);
 		assert.equal(ui.settings().snapshot.batch?.completion, 'finished');
 		for (const [index, row] of (await ui.f.inspect()).entries()) {
-			const current = await ui.f.read(index), previous = before[index]!.photo;
+			const current = await ui.f.read(index), previous = before[index].photo;
 			assert.equal(current.revision, previous.revision + 1);
 			assert.equal(current.develop.effects.find(effect => effect.type === 'tone-ladder-v1')?.params.exposure, .5);
-			assert.deepEqual(Reflect.get(current.develop, 'repairs'), Reflect.get(previous.versions[0]!.develop, 'repairs'));
-			assert.deepEqual(row.photo.original, previous.original); assert.deepEqual(row.bytes, before[index]!.bytes);
+			assert.deepEqual(Reflect.get(current.develop, 'repairs'), Reflect.get(previous.versions[0].develop, 'repairs'));
+			assert.deepEqual(row.photo.original, previous.original); assert.deepEqual(row.bytes, before[index].bytes);
 		}
 	} finally {
 		release.resolve();
@@ -237,7 +237,7 @@ test('Current Quick Develop fences a queued old-revision preview continuation th
 	Object.defineProperty(workflowPrototype, 'open', { configurable: true, value: function (this: PhotoLibraryDevelopWorkflowCurrentV1, ...args: Parameters<typeof open>) {
 		opened.owner = this; return Reflect.apply(open, this, args) as ReturnType<typeof open>;
 	} });
-	Object.defineProperty(presentationPrototype, 'setView', { configurable: true, value: function (this: PhotoLibraryDevelopPresentationCurrentV1, value: Parameters<typeof setView>[0]): void {
+	Object.defineProperty(presentationPrototype, 'setView', { configurable: true, value: function (this: PhotoLibraryDevelopPresentationCurrentV1, value: Parameters<typeof setView>[0]) {
 		assert.ok(this instanceof PhotoLibraryDevelopPresentationCurrentV1);
 		if (observation.armed) revisions.push(value.revision);
 		Reflect.apply(setView, this, [value]);
@@ -249,23 +249,23 @@ test('Current Quick Develop fences a queued old-revision preview continuation th
 			await ui.f.record({ ...source.develop, effects: [createVideoEffectV2('tone-ladder-v1', { id: 'tone', params: { exposure: .25 } })] });
 			await owner.reload(); await settle();
 		});
-		const before = await ui.f.inspect(), originalRevision = before[0]!.photo.revision, saved = ui.f.saved.length;
+		const before = await ui.f.inspect(), originalRevision = before[0].photo.revision, saved = ui.f.saved.length;
 		assert.equal(originalRevision, source.revision + 1, 'A genuine native record precedes the queued preview replacement.');
 		assert.equal(owner.snapshot().document?.revision, originalRevision);
-		ui.f.hooks.afterSave = async photo => { if (photo.id === ui.f.photos[0]!.id) { entered.resolve(); await release.promise; } };
+		ui.f.hooks.afterSave = async photo => { if (photo.id === ui.f.photos[0].id) { entered.resolve(); await release.promise; } };
 		await ui.click(ui.button(ui.text.quick)); await ui.change(ui.named('input', ui.text.delta), '.5'); observation.armed = true;
 		await ui.click(ui.button(ui.text.applyQuick)); gate.resolve();
 		await waitFor(async () => { await act(async () => { await settle(); }); return ui.f.saved.length > saved; }, 'genuine first Quick Source ACK');
 		await entered.promise;
 		assert.deepEqual(revisions, [], 'No queued old-document setView may restart while the native settings writes are held.');
-		assert.equal(ui.f.saved.length, saved + 1); assert.equal((await ui.f.read(1)).revision, before[1]!.photo.revision);
+		assert.equal(ui.f.saved.length, saved + 1); assert.equal((await ui.f.read(1)).revision, before[1].photo.revision);
 		release.resolve(); await ui.settled(); assert.equal(ui.f.saved.length, saved + 2);
 		assert.equal(ui.settings().snapshot.batch?.completion, 'finished');
-		const after = await ui.f.inspect(); assert.equal(revisions.at(-1), after[0]!.photo.revision);
+		const after = await ui.f.inspect(); assert.equal(revisions.at(-1), after[0].photo.revision);
 		for (const [index, row] of after.entries()) {
 			const current = await ui.f.read(index); assert.equal(current.develop.effects.find(effect => effect.type === 'tone-ladder-v1')?.params.exposure, index ? .5 : .75);
-			assert.deepEqual(Reflect.get(current.develop, 'repairs'), Reflect.get(before[index]!.photo.versions[0]!.develop, 'repairs'));
-			assert.deepEqual(row.photo.original, before[index]!.photo.original); assert.deepEqual(row.bytes, before[index]!.bytes);
+			assert.deepEqual(Reflect.get(current.develop, 'repairs'), Reflect.get(before[index].photo.versions[0].develop, 'repairs'));
+			assert.deepEqual(row.photo.original, before[index].photo.original); assert.deepEqual(row.bytes, before[index].bytes);
 		}
 	} finally {
 		gate.resolve(); release.resolve();

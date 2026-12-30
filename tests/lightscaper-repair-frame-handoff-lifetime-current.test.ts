@@ -19,7 +19,7 @@ test('Current capture joins a forgotten held brush child and preserves an exact 
 	const f = await repairFrameHandoffFixture('active', true), entered = deferred<void>(), release = deferred<void>(), opaque = Proxy.revocable({}, {}); opaque.revoke();
 	const joins: { work?: ReturnType<typeof observed>; child?: ReturnType<typeof observed> } = {}; let borrowed: Uint8Array<ArrayBuffer> | undefined;
 	try { joins.work = observed(f.capture(view => {
-		joins.child = observed(view.withMaskRasterBytes(view.maskRasterReferences[0]!, async bytes => { borrowed = bytes; entered.resolve(); await release.promise; })); throw opaque.proxy;
+		joins.child = observed(view.withMaskRasterBytes(view.maskRasterReferences[0], async bytes => { borrowed = bytes; entered.resolve(); await release.promise; })); throw opaque.proxy;
 	})); assert.equal(await Promise.race([entered.promise.then(() => true), joins.work.then(() => false)]), true);
 		assert.equal(await remainsPending(joins.work), true); assert.ok(borrowed?.some(value => value !== 0)); release.resolve();
 		const outcome = await joins.work; assert.equal(outcome.ok, false); if (!outcome.ok) assert.equal(outcome.error, opaque.proxy);
@@ -32,10 +32,10 @@ test('Current scoped resource readers share one serial admission across LUT and 
 	const joins: { work?: ReturnType<typeof observed>; child?: Promise<unknown> } = {};
 	const hostile = new Proxy(() => undefined, { apply() { reflections++; throw new Error('Concurrent callback must not run.'); }, getOwnPropertyDescriptor() { reflections++; throw new Error('Concurrent callback must not be reflected.'); } });
 	try { joins.work = observed(f.capture(async view => {
-		joins.child = view.withMaskRasterBytes(view.maskRasterReferences[0]!, async () => { entered.resolve(); await release.promise; });
-		await entered.promise; await assert.rejects(view.withLutBytes(view.lutReferences[0]!, hostile), /pending|serial|busy|active/iu);
+		joins.child = view.withMaskRasterBytes(view.maskRasterReferences[0], async () => { entered.resolve(); await release.promise; });
+		await entered.promise; await assert.rejects(view.withLutBytes(view.lutReferences[0], hostile), /pending|serial|busy|active/iu);
 		assert.equal(reflections, 0); release.resolve(); await joins.child;
-		await view.withLutBytes(view.lutReferences[0]!, bytes => { assert.ok(bytes.some(value => value !== 0)); });
+		await view.withLutBytes(view.lutReferences[0], bytes => { assert.ok(bytes.some(value => value !== 0)); });
 	})); const result = await joins.work; assert.equal(result.ok, true);
 	} finally { release.resolve(); await joins.work; await joins.child; await f.close(); }
 });

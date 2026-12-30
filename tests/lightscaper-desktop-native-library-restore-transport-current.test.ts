@@ -64,7 +64,7 @@ void test('Native restore abort and owner close join a held actual file read and
 void test('Native restore runtime close joins actual Blob bytes and preserves an opaque caller reason', { timeout: 15_000 }, async context => {
 	await fixture(context, async f => {
 	const actual = Blob.prototype.arrayBuffer, entered = f.gate(), leave = f.gate(); let held = false;
-	Blob.prototype.arrayBuffer = async function() { if (!held) { held = true; entered.release(); await leave.promise; } return Reflect.apply(actual, this, []) as Promise<ArrayBuffer>; };
+	Blob.prototype.arrayBuffer = async function() { if (!held) { held = true; entered.release(); await leave.promise; } return Reflect.apply(actual, this, []); };
 	let work: Promise<unknown> | undefined, closing: Promise<void> | undefined;
 	const controller = new AbortController(), reason = Symbol('held native archive bytes');
 	let owner: ReturnType<(Awaited<ReturnType<typeof runtime>>)['createDesktopPhotoLibraryRestoreRuntimeCurrentV1']> | undefined;
@@ -82,7 +82,7 @@ void test('Native restore retains actual publication ACK when the caller cancels
 	const source = await archive(context);
 	await fixture(context, async f => {
 	const actual = DatabaseSync.prototype.exec, controller = new AbortController(); let acknowledged = false;
-	DatabaseSync.prototype.exec = function(sql: string): void {
+	DatabaseSync.prototype.exec = function(sql) {
 	 Reflect.apply(actual, this, [sql]);
 	 if (!acknowledged && /^COMMIT$/iu.test(sql)) {
 		const exists = this.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='native_photo_settings'").get();

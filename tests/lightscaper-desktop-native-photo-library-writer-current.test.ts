@@ -10,7 +10,7 @@ import { acquireLightscaperNativePhotoLibraryWriterCurrentV1 as acquire } from '
 import { openLightscaperNativePhotoLibraryDatabaseCurrentV1 as openProfile } from '../desktop/lightscaper-native-photo-library-files-current-v1.ts';
 import { nativeGuardFixtureCurrentV1 as fixture } from './helpers/lightscaper-native-photo-library-writer-fixture-current.ts';
 
-const digest = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const TABLE = 'CREATE TABLE native_photo_library_writer_guard (singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1)) STRICT';
 
 test('Lightscaper native writer guard owns exact empty LSLW schema, fixed parents and real WAL durability', async () => {
@@ -92,7 +92,7 @@ test('Lightscaper native guard refuses a hard-linked primary without modifying t
 test('Lightscaper native guard permanently fences after actual transaction loss and rejects forged or proxied handles', async () => {
 	await fixture(async f => {
 		const actual = DatabaseSync.prototype.exec, opened = new Set<DatabaseSync>();
-		DatabaseSync.prototype.exec = function (sql: string): void { Reflect.apply(actual, this, [sql]); if (sql === 'BEGIN IMMEDIATE') opened.add(this); };
+		DatabaseSync.prototype.exec = function (sql) { Reflect.apply(actual, this, [sql]); if (sql === 'BEGIN IMMEDIATE') opened.add(this); };
 		let guard: Awaited<ReturnType<typeof acquire>>;
 		try { guard = f.own(await acquire(f.appDataPath)); } finally { DatabaseSync.prototype.exec = actual; }
 		const connection = [...opened].find(db => db.isOpen && db.isTransaction); assert.ok(connection); connection.exec('ROLLBACK');

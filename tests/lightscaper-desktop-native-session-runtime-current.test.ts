@@ -16,7 +16,7 @@ void test('Complete desktop factory returns actual Current class and all childre
 			'exportPresets', 'exportPresetsCurrent', 'savedCollections', 'hdrMergeCurrent']) assert.notEqual(Reflect.get(session, name), undefined, `Complete Current child ${name}`);
 		assert.ok(session.develop.original); assert.ok(session.develop.settingsCurrent); assert.ok(session.develop.presetsCurrent);
 		const page = await session.readPage(); assert.equal(page.totalCount, 3); assert.equal(page.catalogName, 'Native complete Session');
-		const photo = f.photos[0]!, rated = await session.setRating(photo.id, 4); assert.equal(rated.rating, 4);
+		const photo = f.photos[0], rated = await session.setRating(photo.id, 4); assert.equal(rated.rating, 4);
 		const metadata = await session.readMetadata(photo.id), edited = await session.applyMetadata(photo.id, metadata.revision, { title: 'Actual native Session edit' });
 		assert.equal(edited.metadata.title, 'Actual native Session edit'); assert.equal(edited.revision, metadata.revision + 1);
 		const develop = await session.develop.read({ schemaVersion: 3, photoId: photo.id }); assert.equal(develop.develop.processVersion, 4);
@@ -42,7 +42,7 @@ void test('Complete Current factory executes both native queries, stack publicat
 		const members = await session.readStackMemberships(f.photos.slice(0, 2).map(photo => photo.id));
 		const stack = await session.applyStack({ schemaVersion: 1, type: 'create', catalogId: f.selected.catalogId,
 			expectedCatalogRevision: members.context.catalogRevision, expectedStateRevision: members.context.stateRevision,
-			photoIds: f.photos.slice(0, 2).map(photo => photo.id), coverPhotoId: f.photos[0]!.id });
+			photoIds: f.photos.slice(0, 2).map(photo => photo.id), coverPhotoId: f.photos[0].id });
 		assert.equal(stack.action, 'created'); assert.equal((await session.readStackSummaryPage()).rows.length, 1);
 		assert.equal((await session.readStackQueryStep({ query })).rows.length, 2); assert.equal((await session.readStackQueryStepV2({ query: query2 })).rows.length, 2);
 		const saved = session.savedCollections; assert.ok(saved); const initial = await saved.readSnapshot({ collectionId: null });
@@ -55,7 +55,7 @@ void test('Complete Current factory executes both native queries, stack publicat
 		const contexts: readonly PhotoLibraryCullingNavigationContextV1[] = [{ kind: 'plain' }, ...[query, query2].flatMap(value => [false, true].map(collapsed => ({ kind: 'query' as const, query: value, collapsed }))),
 			...[false, true].map(collapsed => ({ kind: 'saved' as const, collectionId: created.collectionId, collapsed }))];
 		for (const binding of contexts) {
-			const destination = await navigation.readDestinationPage(binding, { photoId: f.photos[0]!.id }); assert.ok(destination); assert.equal(destination.rows[0]?.id, f.photos[0]!.id);
+			const destination = await navigation.readDestinationPage(binding, { photoId: f.photos[0].id }); assert.ok(destination); assert.equal(destination.rows[0]?.id, f.photos[0].id);
 		}
 	});
 });

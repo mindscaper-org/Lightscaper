@@ -52,7 +52,7 @@ test('Current Session records RAW process4 under Photo3 and returns its real dur
 		assert.equal(ack.schemaVersion, 3); assert.deepEqual(ack.notices, ['cleanup-failed']); assert.equal(ack.snapshot.revision, 1);
 		assert.deepEqual(ack.snapshot.develop, recipe()); assert.equal(ack.snapshot.history.cursor, 1);
 		const stored = await f.repository.loadPhoto('catalog-1', f.photo.id); assert.ok(stored); assert.equal(stored.schemaVersion, 3);
-		assert.deepEqual(stored.versions[0]!.develop, recipe()); assert.deepEqual(stored.original, f.photo.original);
+		assert.deepEqual(stored.versions[0].develop, recipe()); assert.deepEqual(stored.original, f.photo.original);
 		assert.deepEqual((await f.port.read({ schemaVersion: 3, photoId: f.photo.id })).develop, recipe());
 		const fixed = createPhotoLibraryDevelopSessionV3({ repository: f.repository, ready: f.host.ready, operation: f.host.operation, edit: f.host.edit });
 		await assert.rejects(fixed.read({ schemaVersion: 3, photoId: f.photo.id }));

@@ -21,7 +21,7 @@ const sidecar = () => createPhotoExportSidecarV1(photoArchiveFixture().photo, bi
 const reference = () => ({ storageKey: `lut-sha256:${'4'.repeat(64)}`, sha256: '4'.repeat(64), byteLength: 88,
 	size: 2, domainMin: [0, 0, 0], domainMax: [1, 1, 1] });
 function successor() {
-	const photo = photoArchiveFixture().photo, develop = { ...photo.versions[0]!.develop, processVersion: 2,
+	const photo = photoArchiveFixture().photo, develop = { ...photo.versions[0].develop, processVersion: 2,
 		effects: [{ id: 'before', type: 'dehaze-v1', enabled: true, params: { amount: 37.125 } },
 			{ id: 'profile', type: 'cube-lut-profile-v1', enabled: false, params: { lut: reference() } }],
 		masks: [{ schemaVersion: 1, id: 'mask', kind: 'mask', inputs: [], nodes: [
@@ -82,7 +82,7 @@ test('authored Unicode and renamed filename remain separate from exact original 
 });
 
 test('capture detaches every retained recipe/metadata branch and never delivers source storage or bodies', () => {
-	const source = successor(), metadata = { ...source.metadata }, geometry = { ...source.versions[1]!.develop.geometry };
+	const source = successor(), metadata = { ...source.metadata }, geometry = { ...source.versions[1].develop.geometry };
 	const photo = { ...source, metadata, versions: [source.versions[0], { ...source.versions[1], develop: { ...source.versions[1]!.develop, geometry } }] };
 	const before = serializePhotoDocumentV1OrV2(photo);
 	const packet = createPhotoExportSidecarV1(photo, { ...binding(), versionId: 'copy', expectedRevision: 7 }), text = serializePhotoExportSidecarV1(packet);
@@ -102,12 +102,12 @@ test('captured binding refuses wrong catalog/photo/revision/missing version befo
 		assert.throws(() => createPhotoExportSidecarV1(photo, { ...binding(), ...changed }), /identity|revision|version/iu);
 	}
 	let recipeReflections = 0;
-	const develop = new Proxy(photo.versions[0]!.develop, { getPrototypeOf(target) { recipeReflections++; return Object.getPrototypeOf(target); } });
+	const develop = new Proxy(photo.versions[0].develop, { getPrototypeOf(target) { recipeReflections++; return Object.getPrototypeOf(target); } });
 	assert.throws(() => createPhotoExportSidecarV1({ ...photo, versions: [{ ...photo.versions[0], develop }] }, { ...binding(), expectedRevision: 1 }));
 	assert.equal(recipeReflections, 0);
 	const changing = { ...photo, revision: 0, versions: [...photo.versions] };
-	const lateChange = new Proxy(photo.versions[0]!.develop, { getPrototypeOf(target) { changing.revision = 1; return Object.getPrototypeOf(target); } });
-	changing.versions = [{ ...photo.versions[0]!, develop: lateChange }];
+	const lateChange = new Proxy(photo.versions[0].develop, { getPrototypeOf(target) { changing.revision = 1; return Object.getPrototypeOf(target); } });
+	changing.versions = [{ ...photo.versions[0], develop: lateChange }];
 	assert.throws(() => createPhotoExportSidecarV1(changing, binding()), /identity|revision/iu);
 });
 
@@ -121,7 +121,7 @@ test('binding is closed own-data and refuses accessors/inherited IDs before reci
 
 test('all known source photo/workspace/process versions are admitted before exporting a subset', () => {
 	const photo = photoArchiveFixture().photo;
-	for (const value of [{ ...photo, schemaVersion: 3 }, { ...photo, versions: [{ ...photo.versions[0], develop: { ...photo.versions[0]!.develop, processVersion: 3 } }] },
+	for (const value of [{ ...photo, schemaVersion: 3 }, { ...photo, versions: [{ ...photo.versions[0], develop: { ...photo.versions[0].develop, processVersion: 3 } }] },
 		{ ...photo, versions: [{ ...photo.versions[0], workspace: { schemaVersion: 3 } }] }]) assert.throws(() => createPhotoExportSidecarV1(value, binding()));
 });
 

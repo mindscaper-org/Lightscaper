@@ -18,7 +18,7 @@ test('Current collection protocol detaches frozen complete saved facts and truth
 			assert.deepEqual(facts.map(value => value.photoSchemaVersion), [3, 3, 2, 2]);
 			assert.deepEqual(facts.map(value => value.version.develop.processVersion), [3, 1, 2, 2]);
 			for (const [index, value] of view.photos.entries()) {
-				const photo = f.selectedPhotos[index]!, fact = facts[index]!;
+				const photo = f.selectedPhotos[index], fact = facts[index];
 				assert.ok(Object.isFrozen(value) && Object.isFrozen(value.binding) && Object.isFrozen(value.original));
 				assert.equal(serializePhotoExportSidecarCurrentV1(fact), value.factsJson);
 				assert.equal(fact.binding.photoId, photo.id); assert.equal(fact.binding.revision, photo.revision);
@@ -70,7 +70,7 @@ test('permanent legacy collection retains exact View1/Sidecar1 bytes for genuine
 	try { await legacy.session.collectionHandoff.withCapture(legacy.manualBinding, view => {
 		assert.equal(view.schemaVersion, 1); assert.equal(Object.hasOwn(view, 'maskRasterReferences'), false);
 		for (const [index, entry] of view.photos.entries()) assert.equal(entry.factsJson,
-			serializePhotoExportSidecarV1(createPhotoExportSidecarV1(legacy.selectedPhotos[index]!, entry.binding)));
+			serializePhotoExportSidecarV1(createPhotoExportSidecarV1(legacy.selectedPhotos[index], entry.binding)));
 	}); } finally { await legacy.close(); }
 	const repaired = await repairSequenceCurrentFixture();
 	try { await assert.rejects(repaired.session.collectionHandoff.withCapture(repaired.manualBinding, () => assert.fail('Legacy owner must remain strict.')));
@@ -80,8 +80,8 @@ test('permanent legacy collection retains exact View1/Sidecar1 bytes for genuine
 
 test('Current collection refuses same digest with inconsistent brush geometry before any selected body or Original', async () => {
 	const f = await repairSequenceCurrentFixture();
-	try { const photo = f.photos[2]!, version = photo.versions[0]!, graph = version.develop.masks[0]!;
-		const sourceRef = `brush-mask-v1:1:3:${f.resources.brushes[0]!.sha256}`;
+	try { const photo = f.photos[2], version = photo.versions[0], graph = version.develop.masks[0];
+		const sourceRef = `brush-mask-v1:1:3:${f.resources.brushes[0].sha256}`;
 		const develop = normalizeImageDevelopStateCurrentV1({ ...version.develop, masks: [{ ...graph, inputs: [{ ...graph.inputs[0]!, sourceRef }] }] });
 		f.change(normalizePhotoDocumentCurrentV1({ ...photo, versions: [{ ...version, develop }] }), 2);
 		await assert.rejects(f.capture(() => assert.fail('Conflicting geometry must not deliver.'))); assert.deepEqual(f.events, []);

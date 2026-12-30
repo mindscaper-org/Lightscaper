@@ -42,7 +42,7 @@ void test('Lightscaper native physical pulls and Source close do not queue behin
 	await fixture(async f => {
 		await physical(f); const ticket = readTicket(await f.server.transport.open(f.request), f.request);
 		const writer = await begin(f.media, 'idle-physical-reader-writer', {}, { expectedBytes: 1, expectedSha256: sha(Uint8Array.of(9)) });
-		const cancel = (): void => { void writer.abort().catch(() => undefined); void f.server.close().catch(() => undefined); };
+		const cancel = () => { void writer.abort().catch(() => undefined); void f.server.close().catch(() => undefined); };
 		context.signal.addEventListener('abort', cancel, { once: true }); let reading: Promise<unknown> | undefined;
 		try {
 			reading = f.server.transport.read(ticket, 0, 23); void reading.catch(() => undefined);

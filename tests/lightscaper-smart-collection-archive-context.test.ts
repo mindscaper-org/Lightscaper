@@ -57,14 +57,14 @@ test('archive context uses one five-store readonly transaction, three value gets
 	f.database.transaction = ((names: string | string[], mode?: IDBTransactionMode) => {
 		transactions.push({ stores: typeof names === 'string' ? [names] : [...names], mode: mode ?? 'readonly' });
 		const transaction = native(names, mode), objectStore = transaction.objectStore.bind(transaction);
-		transaction.objectStore = (storeName: string) => {
+		transaction.objectStore = (storeName) => {
 			const store = objectStore(storeName), getKey = store.getKey.bind(store), index = store.index.bind(store);
-			store.getKey = (query: IDBValidKey | IDBKeyRange) => {
+			store.getKey = (query) => {
 				assert.equal(typeof query, 'string'); keys.push({ store: storeName, index: null, query: query as string }); return getKey(query);
 			};
-			store.index = (name: string) => {
+			store.index = (name) => {
 				const scoped = index(name), getKey = scoped.getKey.bind(scoped);
-				scoped.getKey = (query: IDBValidKey | IDBKeyRange) => {
+				scoped.getKey = (query) => {
 					assert.equal(typeof query, 'string'); keys.push({ store: storeName, index: name, query: query as string }); return getKey(query);
 				};
 				return scoped;

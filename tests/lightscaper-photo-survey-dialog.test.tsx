@@ -90,8 +90,8 @@ test('a full survey mosaic resolves photo and preview identities without rescann
 	const ids = Array.from({ length: 64 }, (_, index) => `full-${index}`);
 	let rowReads = 0, targetReads = 0;
 	const mounted = await mount(props({
-		rows: ids.map(id => ({ ...rows[0]!, get id() { rowReads++; return id; }, fileName: `${id}.png` })),
-		snapshot: { open: true, capturedPhotoIds: ids, photoIds: ids, removedPhotoIds: [], focusedPhotoId: ids[0]!, pendingPhotoId: null, notice: null },
+		rows: ids.map(id => ({ ...rows[0], get id() { rowReads++; return id; }, fileName: `${id}.png` })),
+		snapshot: { open: true, capturedPhotoIds: ids, photoIds: ids, removedPhotoIds: [], focusedPhotoId: ids[0], pendingPhotoId: null, notice: null },
 		previewTargets: ids.map((id, index) => ({ get photoId() { targetReads++; return id; }, tier: index === 0 ? 'fit-screen' : 'thumbnail',
 			status: index === 63 ? 'missing' : 'ready', error: null })),
 	}));
@@ -242,7 +242,7 @@ test('a ready displaced tier cannot claim that the currently rendered preview is
 test('malformed or oversized scalar review creates no previews and unavailable controls remain disabled', async () => {
 	for (const kind of ['duplicate', 'foreign', 'focused', 'rows', 'ids', 'targets'] as const) {
 		let previews = 0; const initial = props({ renderFitScreen: () => { previews++; return null; }, renderThumbnail: () => { previews++; return null; } });
-		const tooMany = Array.from({ length: 65 }, (_, i) => ({ ...rows[0]!, id: String(i) }));
+		const tooMany = Array.from({ length: 65 }, (_, i) => ({ ...rows[0], id: String(i) }));
 		const mounted = await mount({ ...initial, ...(kind === 'duplicate' ? { snapshot: { ...initial.snapshot!, photoIds: ['photo-2', 'photo-2'] } }
 			: kind === 'foreign' ? { snapshot: { ...initial.snapshot!, photoIds: ['photo-1'], focusedPhotoId: 'photo-1' } }
 				: kind === 'focused' ? { snapshot: { ...initial.snapshot!, focusedPhotoId: null } }
@@ -256,7 +256,7 @@ test('malformed or oversized scalar review creates no previews and unavailable c
 });
 
 test('64 selected photos produce exactly one fit and 63 thumbnails within the existing scalar page limit', async () => {
-	let fits = 0, thumbs = 0; const many = Array.from({ length: 64 }, (_, i) => ({ ...rows[0]!, id: `photo-${String(i)}` }));
+	let fits = 0, thumbs = 0; const many = Array.from({ length: 64 }, (_, i) => ({ ...rows[0], id: `photo-${String(i)}` }));
 	const mounted = await mount(props({ rows: many, snapshot: { open: true, capturedPhotoIds: many.map(row => row.id), photoIds: many.map(row => row.id),
 		removedPhotoIds: [], focusedPhotoId: 'photo-0', pendingPhotoId: null, notice: null },
 		previewTargets: many.map(row => ({ photoId: row.id, tier: row.id === 'photo-0' ? 'fit-screen' : 'thumbnail', status: 'ready', error: null })),

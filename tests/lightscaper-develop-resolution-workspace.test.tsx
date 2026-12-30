@@ -16,7 +16,7 @@ import { settle } from './helpers/async-test-control.ts';
 
 for (const locale of ['en', 'de']) test(`${locale}: mounted inspection resets on selection/owner replacement and refuses retained menu handlers`, async () => {
 	const f = await developBatchFixture(), copy = photoDevelopCopy(locale), originals: string[] = [];
-	let generation: object = {}, photoId = f.photos[0]!.id, closes = 0;
+	let generation: object = {}, photoId = f.photos[0].id, closes = 0;
 	const before = await f.repository.loadPhoto('catalog', photoId);
 	const execute: ExecutePhotoDevelopV1 = async (run, signal) => {
 		await run({ signal: signal!, acquire: async () => f.owner.develop, isCurrent: () => true, refresh: async () => undefined });
@@ -45,7 +45,7 @@ for (const locale of ['en', 'de']) test(`${locale}: mounted inspection resets on
 			registerRetirement={registerRetirement} onClose={() => { closes++; }} />;
 	}
 	const mounted = await mountPhotoImportUi(() => <StrictMode><View /></StrictMode>);
-	const button = (label: string): ReactTestElement => {
+	const button = (label: string) => {
 		const target = mounted.dom.container.querySelectorAll('button').find(node => node.textContent === label); assert.ok(target, label); return target;
 	};
 	const flush = async () => { await act(async () => { await settle(4); }); };
@@ -65,12 +65,12 @@ for (const locale of ['en', 'de']) test(`${locale}: mounted inspection resets on
 		await click(button(copy.fullResolution)); assert.equal(pressed(copy.fullResolution), true);
 		await act(async () => { staleFit?.({}); await settle(4); }); assert.equal(pressed(copy.fullResolution), true);
 		const previousFull = reactProps(button(copy.fullResolution)).onClick;
-		photoId = f.photos[1]!.id; await mounted.render(); await flush(); assert.equal(pressed(copy.fitResolution), true);
+		photoId = f.photos[1].id; await mounted.render(); await flush(); assert.equal(pressed(copy.fitResolution), true);
 		const count = originals.length; await act(async () => { previousFull?.({}); await settle(4); }); assert.equal(originals.length, count);
 		await click(button(copy.fullResolution)); assert.equal(originals.at(-1), photoId);
 		const retired = reactProps(button(copy.fitResolution)).onClick;
 		await click(button(copy.close)); await act(async () => { retired?.({}); await settle(4); }); assert.equal(closes, 1);
-		assert.deepEqual(await f.repository.loadPhoto('catalog', f.photos[0]!.id), before);
+		assert.deepEqual(await f.repository.loadPhoto('catalog', f.photos[0].id), before);
 		assert.equal((await f.owner.develop.read({ schemaVersion: 1, photoId })).revision, 0);
 	} finally {
 		try { await mounted.dispose(); await f.close(); }

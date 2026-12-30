@@ -30,39 +30,39 @@ function parsed(data: Uint8Array) {
 		assert.equal(view.getUint32(end - 4), (crc ^ 0xffffffff) >>> 0);
 		chunks.push({ type: String.fromCharCode(...data.subarray(at + 4, at + 8)), bytes: data.slice(at + 8, end - 4) }); at = end;
 	}
-	assert.equal(chunks[0]!.type, 'IHDR'); assert.equal(chunks.at(-1)!.type, 'IEND');
-	const header = chunks[0]!.bytes, geometry = new DataView(header.buffer), width = geometry.getUint32(0), height = geometry.getUint32(4), depth = header[8]!;
+	assert.equal(chunks[0].type, 'IHDR'); assert.equal(chunks.at(-1)!.type, 'IEND');
+	const header = chunks[0].bytes, geometry = new DataView(header.buffer), width = geometry.getUint32(0), height = geometry.getUint32(4), depth = header[8];
 	assert.ok(depth === 8 || depth === 16); assert.deepEqual(Array.from(header.subarray(9)), [6, 0, 0, 0]);
 	const compressed = Buffer.concat(chunks.filter(chunk => chunk.type === 'IDAT').map(chunk => chunk.bytes));
 	const stride = width * 4 * depth / 8 + 1, raw = inflateSync(compressed, { maxOutputLength: stride * height });
 	assert.equal(raw.length, stride * height); const samples: number[] = [];
 	for (let y = 0; y < height; y++) {
 		assert.equal(raw[y * stride], 0);
-		for (let at = y * stride + 1; at < (y + 1) * stride; at += depth / 8) samples.push(depth === 8 ? raw[at]! : raw.readUInt16BE(at));
+		for (let at = y * stride + 1; at < (y + 1) * stride; at += depth / 8) samples.push(depth === 8 ? raw[at] : raw.readUInt16BE(at));
 	}
 	return { width, height, depth, chunks, samples };
 }
-function p3(png: ReturnType<typeof parsed>): void {
+function p3(png: ReturnType<typeof parsed>) {
 	assert.deepEqual(png.chunks.map(chunk => chunk.type), ['IHDR', 'cICP', ...png.chunks.slice(2, -1).map(() => 'IDAT'), 'IEND']);
-	assert.deepEqual(Array.from(png.chunks[1]!.bytes), [12, 13, 0, 1]);
+	assert.deepEqual(Array.from(png.chunks[1].bytes), [12, 13, 0, 1]);
 }
 // Independent D65 XYZ composition from CSS Color4; no production matrix,
 // transfer, quantizer, checksum or compressor is part of this oracle.
 const A = [[506752 / 1228815, 87881 / 245763, 12673 / 70218], [87098 / 409605, 175762 / 245763, 12673 / 175545], [7918 / 409605, 87881 / 737289, 1001167 / 1053270]];
 const B = [[446124 / 178915, -333277 / 357830, -72051 / 178915], [-14852 / 17905, 63121 / 35810, 423 / 17905], [11844 / 330415, -50337 / 660830, 316169 / 330415]];
-function expected(values: ArrayLike<number>, source: 'byte' | 'float', depth: 8 | 16): number[] {
+function expected(values: ArrayLike<number>, source: 'byte' | 'float', depth: 8 | 16) {
 	const out: number[] = [], maximum = depth === 8 ? 255 : 65535;
 	for (let index = 0; index < values.length; index += 4) {
 		const rgb = Array.from({ length: 3 }, (_, channel) => {
-			const value = values[index + channel]! / (source === 'byte' ? 255 : 1);
+			const value = values[index + channel] / (source === 'byte' ? 255 : 1);
 			return source === 'float' ? value : value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
 		});
-		const xyz = A.map(row => row.reduce((sum, coefficient, channel) => sum + coefficient * rgb[channel]!, 0));
+		const xyz = A.map(row => row.reduce((sum, coefficient, channel) => sum + coefficient * rgb[channel], 0));
 		for (const row of B) {
-			const value = Math.max(0, Math.min(1, row.reduce((sum, coefficient, channel) => sum + coefficient * xyz[channel]!, 0)));
+			const value = Math.max(0, Math.min(1, row.reduce((sum, coefficient, channel) => sum + coefficient * xyz[channel], 0)));
 			out.push(Math.round(maximum * (value <= .0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - .055)));
 		}
-		out.push(Math.round(maximum * values[index + 3]! / (source === 'byte' ? 255 : 1)));
+		out.push(Math.round(maximum * values[index + 3] / (source === 'byte' ? 255 : 1)));
 	}
 	return out;
 }
@@ -70,8 +70,8 @@ function observed<T>(value: Promise<T>) { return value.then(result => ({ ok: tru
 
 test('permanent PNG entry points retain exact sRGB defaults and refuse Current profile options', async () => {
 	const source = bytes([64, 32, 16, 128]);
-	assert.equal(parsed(await encodePixelFramePngV1(source)).chunks[1]!.type, 'sRGB');
-	assert.equal(parsed(await encodePixelFramePng16V1(source)).chunks[1]!.type, 'sRGB');
+	assert.equal(parsed(await encodePixelFramePngV1(source)).chunks[1].type, 'sRGB');
+	assert.equal(parsed(await encodePixelFramePng16V1(source)).chunks[1].type, 'sRGB');
 	await assert.rejects(encodePixelFramePngV1(source, { profile: 'display-p3' }));
 	await assert.rejects(encodePixelFramePng16V1(source, { profile: 'display-p3' }));
 });

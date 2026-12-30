@@ -22,6 +22,6 @@ test('captured codec cannot exceed the reduced native aggregate budget through a
 				encoded = new Uint8Array(maximum + 1); encoded[0] = 77; return Promise.resolve(encoded as Uint8Array<ArrayBuffer>); },
 		}), /bound|budget/iu);
 		assert.ok(maximum > 0); assert.equal(f.outputs.length, 0); assert.ok(encoded?.every(value => value === 0));
-		assert.deepEqual([...pixels], [.25, .5, .75, 1]); assert.deepEqual((await f.inspect())[0]!.bytes, f.bytes);
+		assert.deepEqual([...pixels], [.25, .5, .75, 1]); assert.deepEqual((await f.inspect())[0].bytes, f.bytes);
 	} finally { await owner.cancelAndJoin(); await f.close(); }
 });

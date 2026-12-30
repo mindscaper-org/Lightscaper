@@ -36,7 +36,7 @@ function isSource(value: unknown): value is Readonly<MaskRasterSourcePortV1> {
 	const own = Object.getOwnPropertyDescriptor(value, 'withBytes');
 	return !!own && Object.hasOwn(own, 'value') && typeof own.value === 'function';
 }
-function selectedSource(session: PhotoLibrarySessionPortV2): Readonly<MaskRasterSourcePortV1> {
+function selectedSource(session: PhotoLibrarySessionPortV2) {
 	const value: unknown = Reflect.get(session, 'maskRasterSource');
 	assert.ok(isSource(value), 'Current selected Session must supply its own joined brush source.'); return value;
 }

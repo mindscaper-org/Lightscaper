@@ -11,7 +11,7 @@ import { openLightscaperNativePhotoMediaDatabaseCurrentV1 as openDatabase } from
 import { inspectLightscaperNativePhotoMediaDatabaseCurrentV1 as inspect } from '../desktop/lightscaper-native-photo-media-schema-current-v1.ts';
 import { initializeHistoricalLightscaperOriginalV1Current as historical } from './helpers/lightscaper-native-original-v1-fixture-current.ts';
 
-async function fixture(run: (directory: string) => Promise<void>): Promise<void> {
+async function fixture(run: (directory: string) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native media opener ü ')));
 	await run(directory); await rm(directory, { recursive: true, force: false });
 }

@@ -21,7 +21,7 @@ function canvasBoundary() {
 		getContext() { return new Context(); }
 	}
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
-	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index]!, { configurable: true, value });
+	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return { painted, size: (target: object) => [widths.get(target) ?? 0, heights.get(target) ?? 0],
 		restore() { keys.forEach((key, index) => { const prior = saved[index]; if (prior) Object.defineProperty(globalThis, key, prior); else Reflect.deleteProperty(globalThis, key); }); } };
 }

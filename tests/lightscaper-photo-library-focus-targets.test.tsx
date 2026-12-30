@@ -30,16 +30,16 @@ test('Current Library keeps registered targets while moving focus on a full page
 	try {
 		await m.show(0);
 		const rows = m.rows();
-		await m.clickRow(rows[0]!);
+		await m.clickRow(rows[0]);
 		assert.deepEqual(stats.buttons(), rows);
 		stats.reset();
 		for (let index = 0; index < 10; index++) {
-			await m.press(rows[index]!, 'ArrowRight');
+			await m.press(rows[index], 'ArrowRight');
 			assert.equal(m.dom.container.ownerDocument.activeElement, rows[index + 1]);
 		}
 		assert.deepEqual(m.rows(), rows);
-		assert.equal(rows[0]!.getAttribute('aria-pressed'), 'false');
-		assert.equal(rows[10]!.getAttribute('aria-pressed'), 'true');
+		assert.equal(rows[0].getAttribute('aria-pressed'), 'false');
+		assert.equal(rows[10].getAttribute('aria-pressed'), 'true');
 		assert.deepEqual(stats.counts(), { attached: 0, detached: 0 });
 	} finally { await m.dispose(); }
 });
@@ -49,18 +49,18 @@ test('Current Library releases removed targets and focuses newly admitted rows a
 	try {
 		await m.show(0);
 		const firstPage = m.rows();
-		await m.clickRow(firstPage[0]!);
+		await m.clickRow(firstPage[0]);
 
 		await m.menu(copy.photoNextPage);
 		await m.waitForPage(64);
 		const secondPage = m.rows();
 		assert.ok(firstPage.every(row => !row.isConnected));
 		assert.deepEqual(stats.buttons(), secondPage);
-		await m.clickRow(secondPage[0]!);
-		await m.press(secondPage[0]!, 'ArrowRight');
+		await m.clickRow(secondPage[0]);
+		await m.press(secondPage[0], 'ArrowRight');
 		assert.equal(m.dom.container.ownerDocument.activeElement, secondPage[1]);
 
-		const staleClick = reactProps(secondPage[2]!).onClick;
+		const staleClick = reactProps(secondPage[2]).onClick;
 		await m.replace();
 		assert.equal(m.rows().length, 0);
 		assert.deepEqual(stats.buttons(), []);
@@ -68,12 +68,12 @@ test('Current Library releases removed targets and focuses newly admitted rows a
 		const replacement = m.rows();
 		assert.ok(secondPage.every(row => !row.isConnected));
 		assert.deepEqual(stats.buttons(), replacement);
-		await m.clickRow(replacement[0]!);
-		await m.press(replacement[0]!, 'ArrowRight');
+		await m.clickRow(replacement[0]);
+		await m.press(replacement[0], 'ArrowRight');
 		await m.flush(() => { staleClick?.({ ...modifiers }); });
 		assert.equal(m.dom.container.ownerDocument.activeElement, replacement[1]);
-		assert.equal(replacement[1]!.getAttribute('aria-pressed'), 'true');
-		assert.equal(replacement[2]!.getAttribute('aria-pressed'), 'false');
+		assert.equal(replacement[1].getAttribute('aria-pressed'), 'true');
+		assert.equal(replacement[2].getAttribute('aria-pressed'), 'false');
 
 		await m.menu(copy.photoHideLibrary);
 		assert.equal(m.rows().length, 0);
@@ -105,7 +105,7 @@ function observeTargets(t: TestContext) {
 	});
 	t.mock.method(Map.prototype, 'delete', function (this: Map<unknown, unknown>, id: unknown) {
 		if (this === targets && Reflect.apply(get, this, [id]) !== undefined) detached++;
-		return Reflect.apply(remove, this, [id]) as boolean;
+		return Reflect.apply(remove, this, [id]);
 	});
 	return { buttons: () => [...targets?.values() ?? []], counts: () => ({ attached, detached }),
 		reset() { attached = 0; detached = 0; } };

@@ -25,7 +25,7 @@ for (const boundary of ['primary-and-rollback', 'dirty-publication'] as const) {
 			control.exec(`CREATE TABLE original_test_parent(id INTEGER PRIMARY KEY);
 				CREATE TABLE original_test_child(id INTEGER REFERENCES original_test_parent(id) DEFERRABLE INITIALLY DEFERRED);
 				CREATE TRIGGER original_test_commit AFTER INSERT ON native_photo_original_bindings BEGIN INSERT INTO original_test_child VALUES(1); END`);
-			DatabaseSync.prototype.exec = function (sql: string): void {
+			DatabaseSync.prototype.exec = function (sql) {
 				Reflect.apply(exec, this, [sql]);
 				if (sql.trim().toUpperCase() !== 'BEGIN IMMEDIATE' || prepare.call(this, 'PRAGMA database_list').get()?.file !== databasePath) return;
 				observed.database = this;

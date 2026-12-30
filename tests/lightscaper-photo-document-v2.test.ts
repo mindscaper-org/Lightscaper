@@ -29,7 +29,7 @@ test('Photo2 is explicit while old documents and immutable original bytes remain
 
 test('Photo2 versions retain mixed processes and undo-selected history with LUT-only redo', () => {
 	const { photo } = photoArchiveFixture();
-	let workspace = createPhotoDevelopWorkspaceV2(photo.versions[0]!.develop, { label: 'Original', createdAt: CREATED });
+	let workspace = createPhotoDevelopWorkspaceV2(photo.versions[0].develop, { label: 'Original', createdAt: CREATED });
 	workspace = commitPhotoDevelopWorkspaceV2(workspace, develop(), { label: 'LUT', createdAt: CREATED });
 	workspace = selectPhotoDevelopHistoryV2(workspace, 0);
 	const successor = normalizePhotoDocumentV2({ ...photo, schemaVersion: 2, versions: [
@@ -40,7 +40,7 @@ test('Photo2 versions retain mixed processes and undo-selected history with LUT-
 	assert.deepEqual(reopened, successor);
 	assert.equal(reopened.versions[0]?.develop.processVersion, 1);
 	assert.equal(reopened.versions[0]?.workspace?.entries[1]?.develop.processVersion, 2);
-	assert.deepEqual(reopened.versions[1]?.develop.effects[0]?.params.lut, develop().effects[0]!.params.lut);
+	assert.deepEqual(reopened.versions[1]?.develop.effects[0]?.params.lut, develop().effects[0].params.lut);
 	assert.deepEqual(reopened.original, photo.original);
 	assert.equal(reopened.schemaVersion, 2);
 });

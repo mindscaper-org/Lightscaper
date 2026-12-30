@@ -21,10 +21,10 @@ async function fixture() {
 	return { ...f, owner, recipe };
 }
 
-function edit(owner: PhotoLibraryDevelopWorkflowV2, value: unknown): void {
+function edit(owner: PhotoLibraryDevelopWorkflowV2, value: unknown) {
 	const method = (owner as PhotoLibraryDevelopWorkflowV2 & { edit?: (value: PhotoLibraryDevelopSettingsV2) => void }).edit;
 	assert.equal(typeof method, 'function', 'Develop must admit a complete normalized local-adjustment draft');
-	Reflect.apply(method!, owner, [value]);
+	Reflect.apply(method, owner, [value]);
 }
 
 test('Light local adjustment draft saves through existing history and survives reload without changing the original', async () => {
@@ -33,7 +33,7 @@ test('Light local adjustment draft saves through existing history and survives r
 		const initial = f.owner.snapshot().document!;
 		edit(f.owner, f.recipe); assert.equal(f.owner.snapshot().dirty, true);
 		const accepted = structuredClone(f.owner.snapshot().draft);
-		f.recipe.masks[0]!.nodes[0]!.end.x = .25;
+		f.recipe.masks[0].nodes[0].end.x = .25;
 		assert.deepEqual(f.owner.snapshot().draft, accepted);
 		assert.ok(await f.owner.save('Gradient')); await f.owner.reload();
 		assert.deepEqual(f.owner.snapshot().draft, accepted);
@@ -41,7 +41,7 @@ test('Light local adjustment draft saves through existing history and survives r
 		await f.owner.apply({ type: 'select-develop-history', versionId: initial.versionId, cursor: initial.history.cursor });
 		assert.deepEqual(f.owner.snapshot().draft, initial.develop);
 		const stored = await f.repository.loadPhoto('catalog-1', 'photo-1');
-		assert.deepEqual(stored?.original, f.photos[0]!.original);
+		assert.deepEqual(stored?.original, f.photos[0].original);
 	} finally { await f.owner.close(); await f.close(); }
 });
 
@@ -62,6 +62,6 @@ test('Light retired local-adjustment callback cannot change a draft or write a p
 		const draft = f.owner.snapshot().draft;
 		await f.owner.retire(); edit(f.owner, f.recipe);
 		assert.equal(f.owner.snapshot().draft, draft);
-		assert.equal((await f.repository.loadPhoto('catalog-1', 'photo-1'))?.revision, f.photos[0]!.revision);
+		assert.equal((await f.repository.loadPhoto('catalog-1', 'photo-1'))?.revision, f.photos[0].revision);
 	} finally { await f.owner.close(); await f.close(); }
 });

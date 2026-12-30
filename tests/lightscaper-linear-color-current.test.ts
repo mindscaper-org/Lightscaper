@@ -23,23 +23,23 @@ function sample(operation: PreparedLinearColorEffectV1, rgb: Rgb): Rgb {
 	writeLinearColorChannelsV1(operation, ...rgb, target);
 	return [target.red, target.green, target.blue];
 }
-function close(actual: number, expected: number): void {
+function close(actual: number, expected: number) {
 	assert.ok(Math.abs(actual - expected) <= 2e-12 * Math.max(1, Math.abs(expected)), `${String(actual)} != ${String(expected)}`);
 }
-function closeRgb(actual: Rgb, expected: Rgb): void {
+function closeRgb(actual: Rgb, expected: Rgb) {
 	for (const channel of [0, 1, 2] as const) close(actual[channel], expected[channel]);
 }
 // Independent extended sRGB boundary: odd extension of the ordinary positive transfer.
-function decode(value: number): number {
+function decode(value: number) {
 	const magnitude = Math.abs(value);
 	return Math.sign(value) * (magnitude <= 0.04045 ? magnitude / 12.92 : ((magnitude + 0.055) / 1.055) ** 2.4);
 }
-function encode(value: number): number {
+function encode(value: number) {
 	const magnitude = Math.abs(value);
 	return Math.sign(value) * (magnitude <= 0.0031308 ? magnitude * 12.92 : 1.055 * magnitude ** (1 / 2.4) - 0.055);
 }
 function linear(rgb: Rgb): Rgb { return [decode(rgb[0]), decode(rgb[1]), decode(rgb[2])]; }
-function byte(value: number): number { return Math.floor(Math.max(0, Math.min(1, encode(value))) * 255 + 0.5); }
+function byte(value: number) { return Math.floor(Math.max(0, Math.min(1, encode(value))) * 255 + 0.5); }
 
 test('continuous color admits every current separable family while retaining permanent linear WB and full tone', () => {
 	const stages = prepareLinearColorEffectsV1([
@@ -53,8 +53,8 @@ test('continuous color admits every current separable family while retaining per
 	]);
 	assert.equal(stages.length, 8);
 	assert.ok(stages.every(stage => stage.enabled && !stage.neutral));
-	assert.deepEqual(sample(stages[0]!, [-0.25, 0.125, 2]), [-0.5, 0.125, 1]);
-	assert.deepEqual(sample(stages[1]!, [-1e-30, 2 ** -149, 2]), [-2e-30, 2 ** -148, 4]);
+	assert.deepEqual(sample(stages[0], [-0.25, 0.125, 2]), [-0.5, 0.125, 1]);
+	assert.deepEqual(sample(stages[1], [-1e-30, 2 ** -149, 2]), [-2e-30, 2 ** -148, 4]);
 	const full = prepared('tone-ladder-v1', { exposure: 1, contrast: -50, highlights: -100, shadows: 100, whites: -100, blacks: 100 });
 	closeRgb(sample(full, [0.16, 0.785, 4]), [0.375, 0.5390625, 3.59]);
 });
@@ -126,7 +126,7 @@ test('wheels apply native linear lift/gain/sign-preserving gamma without a byte 
 
 test('chroma retains out-of-gamut saturation headroom that the permanent byte substep clips', () => {
 	const value = effect('chroma-v1', { saturation: 25, vibrance: -30 });
-	const actual = sample(prepareLinearColorEffectsV1([value])[0]!, linear([230 / 255, 70 / 255, 40 / 255]));
+	const actual = sample(prepareLinearColorEffectsV1([value])[0], linear([230 / 255, 70 / 255, 40 / 255]));
 	// Continuous code-domain Y=101.5234375; saturation produces
 	// [262.119140625,62.119140625,24.619140625]. Range237.5 makes
 	// vibrance factor333/340. These exact fractions retain the red overshoot.
@@ -151,11 +151,11 @@ test('continuous encoded families remain close to permanent byte processes when 
 			apply: (pixels: Uint8Array) => { applyHslMixerPixelV1(prepareHslMixerEffectV1(effect('hsl-mixer-v1', { redHue: 20, greenSaturation: -15, blueLuminance: 20 })), pixels, 0); } },
 	];
 	for (const { value, tolerance, inputs, apply } of cases) {
-		const operation = prepareLinearColorEffectsV1([value])[0]!;
+		const operation = prepareLinearColorEffectsV1([value])[0];
 		for (const rgb of inputs) {
 			const pixels = new Uint8Array([...rgb, 73]); apply(pixels);
 			const actual = sample(operation, linear([rgb[0] / 255, rgb[1] / 255, rgb[2] / 255]));
-			for (const channel of [0, 1, 2] as const) assert.ok(Math.abs(byte(actual[channel]) - pixels[channel]!) <= tolerance,
+			for (const channel of [0, 1, 2] as const) assert.ok(Math.abs(byte(actual[channel]) - pixels[channel]) <= tolerance,
 				`${value.type} input=${rgb.join(',')} channel=${String(channel)} deep=${String(byte(actual[channel]))} byte=${String(pixels[channel])}`);
 			assert.equal(pixels[3], 73);
 		}
@@ -165,14 +165,14 @@ test('continuous encoded families remain close to permanent byte processes when 
 test('continuous curves and wheels keep byte baseline transfer untouched', () => {
 	for (const value of [effect('point-curves-v1', { master: [{ x: 0, y: 0 }, { x: 0.5, y: 0.3 }, { x: 1, y: 1 }] }),
 		effect('parametric-curves-v1', { masterShadows: 35, redHighlights: -20 })]) {
-		const operation = prepareLinearColorEffectsV1([value])[0]!, table = createCurvesTransferV1(value);
+		const operation = prepareLinearColorEffectsV1([value])[0], table = createCurvesTransferV1(value);
 		try { for (let code = 0; code < 256; code++) {
 			const actual = sample(operation, linear([code / 255, code / 255, code / 255]));
-			for (const channel of [0, 1, 2] as const) assert.ok(Math.abs(byte(actual[channel]) - table[code * 4 + channel]!) <= 1);
+			for (const channel of [0, 1, 2] as const) assert.ok(Math.abs(byte(actual[channel]) - table[code * 4 + channel]) <= 1);
 		} } finally { table.fill(0); }
 	}
 	const value = effect('color-wheels-v1', { shadowsLuminance: 10, midtonesLuminance: 30, highlightsLuminance: -20 });
-	const operation = prepareLinearColorEffectsV1([value])[0]!, permanent = prepareColorWheelsEffectV1(value);
+	const operation = prepareLinearColorEffectsV1([value])[0], permanent = prepareColorWheelsEffectV1(value);
 	try { for (let code = 0; code < 256; code++) {
 		const actual = sample(operation, linear([code / 255, code / 255, code / 255]));
 		for (const channel of [0, 1, 2] as const) assert.equal(byte(actual[channel]), colorWheelsByteChannelV1(permanent, code, channel));
@@ -184,7 +184,7 @@ test('admission captures immutable owned metadata, bounded order and complete in
 	const operations = prepareLinearColorEffectsV1([effect('chroma-v1'), input, effect('black-white-mix-v1', {}, 'inactive', false)]);
 	assert.equal(operations.length, 1); assert.ok(Object.isFrozen(operations)); assert.ok(Object.isFrozen(operations[0]));
 	input.params.master = []; input.id = 'changed'; input.enabled = false;
-	assert.equal(operations[0]!.id, 'authored'); closeRgb(sample(operations[0]!, linear([0.5, 0.5, 0.5])), linear([0.25, 0.25, 0.25]));
+	assert.equal(operations[0].id, 'authored'); closeRgb(sample(operations[0], linear([0.5, 0.5, 0.5])), linear([0.25, 0.25, 0.25]));
 	assert.deepEqual(prepareLinearColorEffectsV1(['chroma-v1', 'hsl-mixer-v1', 'point-curves-v1', 'parametric-curves-v1', 'color-wheels-v1', 'white-balance-v1', 'tone-ladder-v1']
 		.map(type => effect(type))), []);
 	const bounded = Array.from({ length: 256 }, (_, index) => effect('black-white-mix-v1', {}, String(index)));

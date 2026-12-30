@@ -58,13 +58,13 @@ test('Current byte PNG export executes manual lens through its actual selected r
 		} }) };
 		const receipt = await Reflect.apply(owner.start, owner, [request]) as Awaited<ReturnType<typeof owner.start>>;
 		assert.equal(receipt.status, 'download-started'); assert.equal(renders, 1); assert.equal(f.outputs.length, 1);
-		const decoded = decodePng(f.outputs[0]!.bytes);
+		const decoded = decodePng(f.outputs[0].bytes);
 		try { assert.deepEqual([decoded.width, decoded.height], [3, 1]); assert.deepEqual([...decoded.pixels], POSITIVE); }
 		finally { decoded.pixels.fill(0); }
 		assert.equal(f.codecs.calls.opens, 1); assert.equal(f.codecs.calls.closes, 1);
 		assert.ok(f.events.indexOf('download') > f.events.indexOf('original-settled'));
 		assert.ok(f.borrowed.every(pixels => pixels.every(value => value === 0))); assert.ok(f.encoded.every(bytes => bytes.every(value => value === 0)));
-		assert.deepEqual(await f.inspect(), before); assert.deepEqual(before[0]!.bytes, f.bytes);
+		assert.deepEqual(await f.inspect(), before); assert.deepEqual(before[0].bytes, f.bytes);
 	} finally { await owner.cancelAndJoin(); await f.close(); }
 });
 
@@ -101,7 +101,7 @@ test('RAW Photo handoff retains native receipt, exact Original and unchanged len
 		const seed = photoArchiveFixture(1, f.original).photo;
 		const photo = normalizePhotoDocumentCurrentV1({ ...seed, schemaVersion: 3,
 			original: { ...seed.original, name: 'Native precision.dng', mimeType: 'image/x-adobe-dng', width: 32, height: 32 },
-			versions: [{ ...seed.versions[0]!, develop }] });
+			versions: [{ ...seed.versions[0], develop }] });
 		const factsJson = serializePhotoExportSidecarCurrentV1(createPhotoExportSidecarCurrentV1(photo,
 			{ catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision }));
 		const handoff = await decodePhotoImageHandoffSourceCurrentV1({ factsJson, originalBlob: f.originalBlob, signal: new AbortController().signal,
@@ -143,7 +143,7 @@ test('RAW Photo handoff retains native receipt, exact Original and unchanged len
  * premultiplied space. Source taps outside the image contribute transparent0.
  * Only the final display applies clipped sRGB transfer and8-bit quantization.
  * No production plan, mapper, pixel writer or renderer supplies expected data. */
-function radialRawOracle(words: readonly number[], width: number, height: number, amount: number): Uint8Array<ArrayBuffer> {
+function radialRawOracle(words: readonly number[], width: number, height: number, amount: number) {
 	const source = Float32Array.from(words, word => word / 65535), output = new Uint8Array(width * height * 4);
 	try {
 		for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
@@ -156,8 +156,8 @@ function radialRawOracle(words: readonly number[], width: number, height: number
 			let red = 0, green = 0, blue = 0, alpha = 0;
 			for (const [tx, ty, weight] of taps) {
 				if (tx < 0 || tx >= width || ty < 0 || ty >= height) continue;
-				const index = (ty * width + tx) * 4, a = source[index + 3]! * weight;
-				alpha += a; red += source[index]! * a; green += source[index + 1]! * a; blue += source[index + 2]! * a;
+				const index = (ty * width + tx) * 4, a = source[index + 3] * weight;
+				alpha += a; red += source[index] * a; green += source[index + 1] * a; blue += source[index + 2] * a;
 			}
 			const offset = (y * width + x) * 4, a = Math.fround(Math.max(0, Math.min(1, alpha)));
 			if (a > 0) for (const [channel, sum] of [red, green, blue].entries()) {

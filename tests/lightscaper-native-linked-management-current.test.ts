@@ -15,7 +15,7 @@ void test('Actual complete Current linked management authenticates stored Photo/
 }));
 void test('Linked inspection distinguishes genuine missing from corruption; a changed body never becomes offline-unavailable',options,async context=>fixture(context,async f=>{
  const entry=await f.file(),{runtime}=await f.open(),selected=await f.select(runtime);await runtime.importEntries({scan:selected.scan,entryIds:[selected.entry.entryId]});await runtime.closeScan(selected.scan);const row=(await runtime.readOriginalsPage()).rows[0];assert.ok(row);
- const altered=entry.bytes.slice();altered[altered.length-1]=altered[altered.length-1]!^1;await writeFile(entry.file,altered);await assert.rejects(runtime.inspectOriginal(row.binding));assert.equal((await f.catalog.loadPhoto(f.catalogId,row.photoId))?.original.contentSha256,row.binding.sha256);
+ const altered=entry.bytes.slice();altered[altered.length-1]=altered[altered.length-1]^1;await writeFile(entry.file,altered);await assert.rejects(runtime.inspectOriginal(row.binding));assert.equal((await f.catalog.loadPhoto(f.catalogId,row.photoId))?.original.contentSha256,row.binding.sha256);
 }));
 void test('Linked inspection authenticates exact retained custody again after actual held native body IO',options,async context=>native(context,async f=>{
  const entry=await f.prepare();await f.publish(entry);const hold=f.native.hold(OP.read),reading=f.track(f.linked.inspect(f.binding(entry)));try{await hold.entered;await f.media.catalogOriginals.release(CATALOG,[entry.photo.id]);hold.release();await assert.rejects(reading);}finally{hold.release();await Promise.allSettled([reading]);}

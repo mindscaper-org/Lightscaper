@@ -29,7 +29,7 @@ function receipt(command: PhotoLibrarySavedCollectionCommandV1): PhotoLibrarySav
 }
 async function mount() {
 	const reads: Parameters<PhotoLibrarySavedCollectionPortV1['readQueryStep']>[0][] = [], writes: PhotoLibrarySavedCollectionCommandV1[] = [];
-	const unexpected = async (): Promise<never> => { throw new Error('Refresh must not load an authoring recipe.'); };
+	const unexpected = async () => { throw new Error('Refresh must not load an authoring recipe.'); };
 	const saved: PhotoLibrarySavedCollectionPortV1 = { readPage: unexpected, readSnapshot: unexpected,
 		readQueryStep: async request => { reads.push(request); return step(request.collectionId); },
 		apply: async command => { writes.push(command); return receipt(command); } };

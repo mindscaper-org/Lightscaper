@@ -13,10 +13,10 @@ import { nativeCatalogRootCurrentV1, nativePhotoCurrentV1 } from './helpers/ligh
 
 const photos = Array.from({ length: 5 }, (_, index) => nativePhotoCurrentV1(index));
 const stack = normalizePhotoStackV1({ schemaVersion: 1, kind: 'photo-stack', catalogId: 'catalog', id: 'stack', revision: 0,
-	photoIds: photos.slice(0, 3).map(photo => photo.id), coverPhotoId: photos[1]!.id });
+	photoIds: photos.slice(0, 3).map(photo => photo.id), coverPhotoId: photos[1].id });
 function stackRow(value = stack, changed: Record<string, unknown> = {}) { return { stack_key: `catalog|${value.id}`, catalog_id: 'catalog', stack_id: value.id,
 	revision: value.revision, document: JSON.stringify(value), photo_count: value.photoIds.length, cover_photo_id: value.coverPhotoId, ...changed }; }
-const memberRow = (changes: Record<string, unknown> = {}) => ({ photo_key: `catalog|${photos[0]!.id}`, catalog_id: 'catalog', photo_id: photos[0]!.id,
+const memberRow = (changes: Record<string, unknown> = {}) => ({ photo_key: `catalog|${photos[0].id}`, catalog_id: 'catalog', photo_id: photos[0].id,
 	stack_key: 'catalog|stack', stack_id: 'stack', member_position: 0, ...changes });
 function withDatabase(operation: (database: DatabaseSync) => void): void {
 	const database = new DatabaseSync(':memory:', { allowExtension: false, enableDoubleQuotedStringLiterals: false });
@@ -28,7 +28,7 @@ function withDatabase(operation: (database: DatabaseSync) => void): void {
 		operation(database);
 	} finally { if (database.isTransaction) database.exec('ROLLBACK'); database.close(); }
 }
-function insertStack(database: DatabaseSync, row = stackRow()): void {
+function insertStack(database: DatabaseSync, row = stackRow()) {
 	database.prepare('INSERT INTO native_photo_stacks(stack_key,catalog_id,stack_id,revision,document,photo_count,cover_photo_id) VALUES (?,?,?,?,?,?,?)')
 		.run(row.stack_key, row.catalog_id, row.stack_id, row.revision, row.document, row.photo_count, row.cover_photo_id);
 }
@@ -37,7 +37,7 @@ const forward = (database: DatabaseSync) => database.prepare('SELECT photo_key,c
 test('Lightscaper native stack reader authenticates exact document, key, revision, count and cover projections', () => {
 	assert.deepEqual(readLightscaperNativeStackRowCurrentV1(stackRow(), 'catalog', 'stack'), stack);
 	for (const change of [{ stack_key: 'catalog|wrong' }, { catalog_id: 'other' }, { stack_id: 'wrong' }, { revision: 1 }, { photo_count: 2 },
-		{ cover_photo_id: photos[0]!.id }, { extra: true }, { document: '{broken' }, { document: JSON.stringify({ ...stack, schemaVersion: 2 }) }]) {
+		{ cover_photo_id: photos[0].id }, { extra: true }, { document: '{broken' }, { document: JSON.stringify({ ...stack, schemaVersion: 2 }) }]) {
 		assert.throws(() => readLightscaperNativeStackRowCurrentV1(stackRow(stack, change)));
 	}
 	assert.throws(() => readLightscaperNativeStackRowCurrentV1(stackRow(), 'other')); assert.throws(() => readLightscaperNativeStackRowCurrentV1(stackRow(), 'catalog', 'other'));
@@ -55,8 +55,8 @@ test('Lightscaper native stack state reader retains global revisions and admits 
 });
 
 test('Lightscaper native stack member reader binds exact photo and stack scoped keys and zero-based position', () => {
-	assert.deepEqual(readLightscaperNativeStackMemberRowCurrentV1(memberRow(), 'catalog'), { photoKey: `catalog|${photos[0]!.id}`, catalogId: 'catalog',
-		photoId: photos[0]!.id, stackKey: 'catalog|stack', stackId: 'stack', memberPosition: 0 });
+	assert.deepEqual(readLightscaperNativeStackMemberRowCurrentV1(memberRow(), 'catalog'), { photoKey: `catalog|${photos[0].id}`, catalogId: 'catalog',
+		photoId: photos[0].id, stackKey: 'catalog|stack', stackId: 'stack', memberPosition: 0 });
 	assert.equal(readLightscaperNativeStackMemberRowCurrentV1(memberRow({ member_position: 1023 })).memberPosition, 1023);
 	for (const change of [{ photo_key: 'catalog|wrong' }, { catalog_id: 'other' }, { photo_id: 'wrong' }, { stack_key: 'catalog|wrong' },
 		{ stack_id: 'wrong' }, { member_position: -1 }, { member_position: 1024 }, { member_position: 0.5 }, { extra: true }]) {
@@ -70,7 +70,7 @@ test('Lightscaper native stack triggers create ordered forward rows independentl
 		assert.deepEqual(forward(database).map(row => ({ ...row })), stack.photoIds.map((photoId, member_position) => ({ photo_key: `catalog|${photoId}`, catalog_id: 'catalog',
 			photo_id: photoId, stack_key: 'catalog|stack', stack_id: 'stack', member_position })));
 		assert.equal(database.prepare('SELECT COUNT(*) AS count FROM native_photo_stack_memberships').get()?.count, 0);
-		database.prepare('INSERT INTO native_photo_stack_memberships VALUES (?,?,?,?,?,?)').run(`catalog|${photos[0]!.id}`, 'catalog', photos[0]!.id, 'catalog|stack', 'stack', 0);
+		database.prepare('INSERT INTO native_photo_stack_memberships VALUES (?,?,?,?,?,?)').run(`catalog|${photos[0].id}`, 'catalog', photos[0].id, 'catalog|stack', 'stack', 0);
 		const changed = normalizePhotoStackV1({ ...stack, revision: 1, photoIds: [...stack.photoIds].reverse() });
 		database.prepare('UPDATE native_photo_stacks SET revision=?,document=? WHERE stack_key=?').run(changed.revision, JSON.stringify(changed), 'catalog|stack');
 		assert.deepEqual(forward(database).map(row => row.photo_id), changed.photoIds);
@@ -85,10 +85,10 @@ test('Lightscaper native stack triggers create ordered forward rows independentl
 test('Lightscaper native stack trigger uniqueness rejects overlap and rolls back failed regeneration without losing old forward custody', () => {
 	withDatabase(database => {
 		insertStack(database); const before = forward(database);
-		const overlap = normalizePhotoStackV1({ ...stack, id: 'overlap', photoIds: [photos[2]!.id, photos[3]!.id], coverPhotoId: photos[2]!.id });
+		const overlap = normalizePhotoStackV1({ ...stack, id: 'overlap', photoIds: [photos[2].id, photos[3].id], coverPhotoId: photos[2].id });
 		assert.throws(() => insertStack(database, stackRow(overlap))); assert.deepEqual(forward(database), before);
-		const other = normalizePhotoStackV1({ ...stack, id: 'other', photoIds: [photos[3]!.id, photos[4]!.id], coverPhotoId: photos[3]!.id }); insertStack(database, stackRow(other));
-		const allBefore = forward(database), changed = { ...stack, revision: 1, photoIds: [photos[0]!.id, photos[3]!.id], coverPhotoId: photos[0]!.id };
+		const other = normalizePhotoStackV1({ ...stack, id: 'other', photoIds: [photos[3].id, photos[4].id], coverPhotoId: photos[3].id }); insertStack(database, stackRow(other));
+		const allBefore = forward(database), changed = { ...stack, revision: 1, photoIds: [photos[0].id, photos[3].id], coverPhotoId: photos[0].id };
 		assert.throws(() => database.prepare('UPDATE native_photo_stacks SET revision=?,document=?,photo_count=?,cover_photo_id=? WHERE stack_key=?')
 			.run(1, JSON.stringify(changed), 2, changed.coverPhotoId, 'catalog|stack'));
 		assert.deepEqual(forward(database), allBefore); assert.deepEqual(readLightscaperNativeStackRowCurrentV1(database.prepare('SELECT * FROM native_photo_stacks WHERE stack_key=?').get('catalog|stack')), stack);
@@ -97,7 +97,7 @@ test('Lightscaper native stack trigger uniqueness rejects overlap and rolls back
 
 test('Lightscaper native stack SQL guards reject forged document scalars, missing source photos, duplicate or nontext members', () => {
 	withDatabase(database => {
-		for (const change of [{ revision: 1 }, { photo_count: 2 }, { cover_photo_id: photos[0]!.id },
+		for (const change of [{ revision: 1 }, { photo_count: 2 }, { cover_photo_id: photos[0].id },
 			{ document: JSON.stringify({ ...stack, schemaVersion: 2 }) }, { document: JSON.stringify({ ...stack, kind: 'foreign' }) },
 			{ document: JSON.stringify({ ...stack, id: 'wrong' }) }, { document: JSON.stringify({ ...stack, catalogId: 'wrong' }) },
 			{ document: JSON.stringify({ ...stack, photoIds: [stack.photoIds[0], stack.photoIds[0], stack.photoIds[1]] }) },
@@ -109,8 +109,8 @@ test('Lightscaper native stack SQL guards reject forged document scalars, missin
 			assert.equal(database.prepare('SELECT COUNT(*) AS count FROM native_photo_stacks').get()?.count, 0);
 		}
 		insertStack(database);
-		for (const values of [[`catalog|${photos[0]!.id}`, 'catalog', photos[0]!.id, 'catalog|wrong', 'wrong', 0],
-			[`catalog|${photos[0]!.id}`, 'catalog', photos[0]!.id, 'catalog|stack', 'stack', 1024],
+		for (const values of [[`catalog|${photos[0].id}`, 'catalog', photos[0].id, 'catalog|wrong', 'wrong', 0],
+			[`catalog|${photos[0].id}`, 'catalog', photos[0].id, 'catalog|stack', 'stack', 1024],
 			['other|photo', 'other', 'photo', 'catalog|stack', 'stack', 0]]) {
 			assert.throws(() => database.prepare('INSERT INTO native_photo_stack_memberships VALUES (?,?,?,?,?,?)').run(...values));
 		}

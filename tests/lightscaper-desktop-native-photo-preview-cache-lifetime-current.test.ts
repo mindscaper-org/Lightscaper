@@ -37,7 +37,7 @@ void test('Lightscaper native preview cache preserves opaque cancellation and jo
 
 void test('Lightscaper native preview cache publishes a true COMMIT ACK despite synchronous opaque abort and close', { timeout: 15000 }, async context => fixture(context, async f => {
 	const original = DatabaseSync.prototype.exec, controller = new AbortController(), reason = Symbol('late-cache-abort'); let fired = false, closing: Promise<void> | undefined;
-	DatabaseSync.prototype.exec = function (sql: string): void {
+	DatabaseSync.prototype.exec = function (sql) {
 		Reflect.apply(original, this, [sql]);
 		if (sql === 'COMMIT' && !fired && this.prepare('PRAGMA database_list').get()?.file === f.cachePath && this.prepare('SELECT count(*) AS n FROM native_photo_preview_entries').get()?.n === 1) {
 			fired = true; controller.abort(reason); closing = f.track(f.owner.close());
@@ -71,7 +71,7 @@ void test('Lightscaper native preview cache rolls back a real deferred-FK public
 void test('Lightscaper native preview cache keeps its committed ACK when the source-guard COMMIT refuses', { timeout: 15000 }, async context => fixture(context, async f => {
 	const exec = DatabaseSync.prototype.exec, sourcePath = f.source.prepare('PRAGMA database_list').get()?.file;
 	const failure = new Error('Actual source guard COMMIT failure.'); let armed = true;
-	DatabaseSync.prototype.exec = function (sql: string): void {
+	DatabaseSync.prototype.exec = function (sql) {
 		if (armed && sql === 'COMMIT' && this.prepare('PRAGMA database_list').get()?.file === sourcePath
 			&& f.db.prepare('SELECT count(*) AS n FROM native_photo_preview_entries').get()?.n === 1) { armed = false; throw failure; }
 		Reflect.apply(exec, this, [sql]);

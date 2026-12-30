@@ -10,7 +10,7 @@ import { nativeScopeIntegrationFixtureCurrentV1 as fixture, scopeResourceBundleC
 
 // No caller signal is supplied in these cases. The only cancellation source
 // is the actual owning resource Close; require its native default AbortError.
-async function expectResourceCloseAbort(work: Promise<unknown>): Promise<void> {
+async function expectResourceCloseAbort(work: Promise<unknown>) {
 	let rejected = false;
 	try { await work; } catch (error) {
 		rejected = true; assert.ok(error instanceof DOMException); assert.equal(error.name, 'AbortError'); assert.equal(error.code, 20);

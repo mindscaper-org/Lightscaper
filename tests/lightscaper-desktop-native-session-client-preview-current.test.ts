@@ -12,7 +12,7 @@ import { nativeSessionClientFixtureCurrentV1 as fixture, runtimeShaCurrentV1 as 
 
 void test('Complete protocol desktop Session default HDR codec/scheduler and all three real cache adapters persist authenticated prepared bytes', { timeout: 15_000 }, async context => {
 	await fixture(context, async f => {
-		const session = await f.open(), photo = f.photos[2]!;
+		const session = await f.open(), photo = f.photos[2];
 		const ready = await session.readPreview(photo.id, 'thumbnail'); assert.equal(ready.outcome, 'ready');
 		if (ready.outcome !== 'ready') assert.fail('Actual default HDR preview missing.');
 		assert.equal(ready.cache, 'stored'); assert.equal(ready.preview.descriptor.width, 32); assert.equal(ready.preview.descriptor.height, 32);

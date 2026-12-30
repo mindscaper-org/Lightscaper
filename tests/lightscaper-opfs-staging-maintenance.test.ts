@@ -44,7 +44,7 @@ for (const maintenance of ['generation', 'source-revocation'] as const) {
 			const before = (backing.records(name, STORE) as Record<string, unknown>[]).find(row => row.path === 'owned-original.blob');
 			assert.ok(before);
 			if (maintenance === 'generation') {
-				await transact(database, STORE, 'readwrite', stores => staging.invalidateStore(stores[STORE]!));
+				await transact(database, STORE, 'readwrite', stores => staging.invalidateStore(stores[STORE]));
 			} else assert.ok(await discardUnpublishedSourceStage(port, 'original'));
 			const rows = backing.records(name, STORE) as Record<string, unknown>[];
 			assert.deepEqual(rows.find(row => row.path === 'owned-original.blob'), before,
@@ -53,7 +53,7 @@ for (const maintenance of ['generation', 'source-revocation'] as const) {
 				assert.equal(rows.some(row => row.mediaChunkToken === 'chunk-body'), false);
 				assert.notEqual(rows.find(row => row.key === 'state')?.generation, before.generation);
 			} else assert.equal(rows.some(row => row.mediaChunkToken === 'chunk-body'), true);
-			await assert.rejects(transact(database, STORE, 'readwrite', stores => lease.assertInStore(stores[STORE]!)),
+			await assert.rejects(transact(database, STORE, 'readwrite', stores => lease.assertInStore(stores[STORE])),
 				{ name: 'MediaAssetStagingLeaseError' });
 		} finally { database.close(); }
 	});

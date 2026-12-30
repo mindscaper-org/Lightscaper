@@ -32,7 +32,7 @@ after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior)
 
 async function fixture(processVersion: 1 | 2 = 2, enabled = false) {
 	const native = mediaRestoreFixture(), base = photoArchiveFixture(1, PNG), name = `lightscaper-handoff-archive-${crypto.randomUUID()}`;
-	const version = base.photo.versions[0]!, photo = normalizePhotoDocumentV1OrV2({ ...base.photo, schemaVersion: processVersion,
+	const version = base.photo.versions[0], photo = normalizePhotoDocumentV1OrV2({ ...base.photo, schemaVersion: processVersion,
 		versions: [{ ...version, develop: { ...version.develop, processVersion,
 			effects: processVersion === 2 ? [{ id: 'saved-lut', type: 'cube-lut-profile-v1', enabled, params: { lut: LUT_REFERENCE } }] : [] } }] });
 	const media = new PhotoMediaStoreV1({ indexedDB: native.factory, databaseName: `${name}-media`, preferOpfs: false, locks: null });
@@ -71,7 +71,7 @@ for (const [processVersion, enabled] of [[1, false], [2, false], [2, true]] as c
 		assert.equal(result.blob.type, 'application/vnd.soundscaper.scape+zip');
 		const imported = await createFramescaperScapeNativeRuntime(PROFILE).importScapeProject(result.blob, recipient); assert.equal(imported.readOnly, false);
 		const loaded = await recipient.loadProject(result.projectId); assert.ok(loaded); const project = cloneFramescaperProject(PROFILE, loaded); assert.equal(project.sources.length, 1); assert.equal(project.clips.length, 1);
-		const image = normalizeFramescaperImageSourceV2(project.sources[0]); assert.deepEqual(image.develop, f.photo.versions[0]!.develop);
+		const image = normalizeFramescaperImageSourceV2(project.sources[0]); assert.deepEqual(image.develop, f.photo.versions[0].develop);
 		assert.equal(image.provenance.original.exactName, f.photo.original.name); assert.deepEqual(image.developed, { width: 1, height: 1 });
 		const body = await recipient.loadMediaAsset(image.storageKey); assert.ok(body); const bytes = new Uint8Array(await body.arrayBuffer());
 		const { develop: _develop, developed: _developed, provenance: _provenance, ...pack } = image;
@@ -192,7 +192,7 @@ test('Light archive joins ignored native failure and preserves distinct opaque c
 });
 
 test('Light archive refuses an inactive saved version even when the actual Session admits its capture', async () => {
-	const f = await fixture(1), version = f.photo.versions[0]!;
+	const f = await fixture(1), version = f.photo.versions[0];
 	f.change(normalizePhotoDocumentV1OrV2({ ...f.photo, versions: [...f.photo.versions, { ...version, id: 'saved-copy', kind: 'virtual-copy' }] }));
 	try { await assert.rejects(exportPhotoFramescaperHandoffArchiveV1({ ...f.request, binding: { ...f.binding, versionId: 'saved-copy' } }, f.deps), /active/iu);
 		assert.deepEqual(f.events, []); }

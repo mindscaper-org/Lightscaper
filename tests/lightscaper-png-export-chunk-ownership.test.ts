@@ -121,7 +121,7 @@ test('JPEG codec and full copy remain exact optional owners while only its menu 
 	assert.ok(!staticRelativeDependencies(surface).includes('./PhotoRasterBatchExportDialog.tsx'));
 });
 
-function runtimeSource(path: string): string {
+function runtimeSource(path: string) {
 	let source = RUNTIME_SOURCE.get(path);
 	if (source === undefined) {
 		source = transformSync(readFileSync(path, 'utf8'), {

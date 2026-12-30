@@ -10,7 +10,7 @@ test('forgotten held brush child joins consumer failure and Close before physica
 	const retained: { bytes?: Uint8Array<ArrayBuffer>; read?: RepairSequenceCaptureView['withMaskRasterBytes'] } = {};
 	const work = f.capture(async view => {
 		retained.read = view.withMaskRasterBytes;
-		void view.withMaskRasterBytes(f.resources.brushes[0]!, async bytes => { retained.bytes = bytes; entered.resolve(); await release.promise; });
+		void view.withMaskRasterBytes(f.resources.brushes[0], async bytes => { retained.bytes = bytes; entered.resolve(); await release.promise; });
 		throw reason.proxy;
 	}, { signal: stop.signal }), outcome = sequenceOutcome(work), closing: { work?: Promise<void> } = {};
 	try { assert.equal(await Promise.race([entered.promise.then(() => 'entered'), outcome.then(() => 'settled')]), 'entered');
@@ -19,7 +19,7 @@ test('forgotten held brush child joins consumer failure and Close before physica
 		release.resolve(); const result = await outcome; assert.equal(result.ok, false); if (result.ok) assert.fail('Opaque primary must reject.');
 		assert.equal(result.error === reason.proxy, true); await closing.work;
 		assert.ok(retained.bytes?.every(byte => byte === 0)); assert.equal(f.closed.resources, 1);
-		assert.ok(retained.read); await assert.rejects(retained.read(f.resources.brushes[0]!, () => undefined), /closed/iu);
+		assert.ok(retained.read); await assert.rejects(retained.read(f.resources.brushes[0], () => undefined), /closed/iu);
 	} finally { release.resolve(); await outcome; await closing.work; await f.close(); }
 });
 
@@ -27,14 +27,14 @@ test('a held LUT child refuses concurrent and reentrant brush metadata before re
 	const f = await repairSequenceCurrentFixture(), entered = deferred<void>(), release = deferred<void>(); let reflected = 0;
 	const hostile = new Proxy({}, { ownKeys() { reflected++; throw Symbol('not admitted'); }, getOwnPropertyDescriptor() { reflected++; throw Symbol('not admitted'); } });
 	try { await f.capture(async view => {
-		const work = view.withLutBytes(f.resources.luts[0]!, async () => {
+		const work = view.withLutBytes(f.resources.luts[0], async () => {
 			await assert.rejects(Reflect.apply(view.withMaskRasterBytes, view, [hostile, () => assert.fail('Reentrant brush must not enter.')]) as Promise<unknown>);
 			entered.resolve(); await release.promise;
 		});
 		await entered.promise;
 		await assert.rejects(Reflect.apply(view.withMaskRasterBytes, view, [hostile, () => assert.fail('Concurrent brush must not enter.')]) as Promise<unknown>);
 		assert.equal(reflected, 0); release.resolve(); await work;
-		await view.withMaskRasterBytes(f.resources.brushes[0]!, bytes => assert.deepEqual(bytes, f.bodies.get(f.resources.brushes[0]!.storageKey)));
+		await view.withMaskRasterBytes(f.resources.brushes[0], bytes => assert.deepEqual(bytes, f.bodies.get(f.resources.brushes[0].storageKey)));
 	}); } finally { release.resolve(); await f.close(); }
 });
 
@@ -55,7 +55,7 @@ test('independent opaque source and forgotten consumer failures remain ordered a
 	const f = await repairSequenceCurrentFixture(), entered = deferred<void>(), release = deferred<void>();
 	const primary = Symbol('top consumer'), child = Symbol('brush child');
 	const work = f.capture(async view => {
-		void view.withMaskRasterBytes(f.resources.brushes[0]!, async () => { entered.resolve(); await release.promise; throw child; });
+		void view.withMaskRasterBytes(f.resources.brushes[0], async () => { entered.resolve(); await release.promise; throw child; });
 		throw primary;
 	}), outcome = sequenceOutcome(work);
 	try { assert.equal(await Promise.race([entered.promise.then(() => 'entered'), outcome.then(() => 'settled')]), 'entered'); assert.equal(await remainsPending(work), true);
@@ -67,9 +67,9 @@ test('independent opaque source and forgotten consumer failures remain ordered a
 test('retained Current resource, Original and metadata capabilities reject late demand after the top consumer settles', async () => {
 	const f = await repairSequenceCurrentFixture(), retained: { view?: Readonly<RepairSequenceCaptureView> } = {};
 	try { await f.capture(view => { retained.view = view; }); assert.ok(retained.view);
-		await assert.rejects(retained.view.withOriginal(f.selectedPhotos[0]!.id, () => undefined), /closed/iu);
-		await assert.rejects(retained.view.withLutBytes(f.resources.luts[0]!, () => undefined), /closed/iu);
-		await assert.rejects(retained.view.withMaskRasterBytes(f.resources.brushes[0]!, () => undefined), /closed/iu);
+		await assert.rejects(retained.view.withOriginal(f.selectedPhotos[0].id, () => undefined), /closed/iu);
+		await assert.rejects(retained.view.withLutBytes(f.resources.luts[0], () => undefined), /closed/iu);
+		await assert.rejects(retained.view.withMaskRasterBytes(f.resources.brushes[0], () => undefined), /closed/iu);
 	} finally { await f.close(); }
 });
 

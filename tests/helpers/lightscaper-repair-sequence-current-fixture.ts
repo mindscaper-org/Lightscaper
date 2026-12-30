@@ -85,11 +85,11 @@ export async function repairSequenceCurrentFixture(options: RepairSequenceFixtur
 			let photo: PhotoDocumentCurrentV1 = normalizePhotoDocumentV1({ ...seed.photo, id: `sequence-photo-${String(index).padStart(4, '0')}`,
 				original: { ...seed.photo.original, width: 3, height: 1 }, collectionIds: selected ? ['manual'] : [], rating: selected ? 4 : 0,
 				metadata: { ...seed.photo.metadata, title: selected ? 'Selected' : 'Other', fileName: `Sequence ${String(count - index).padStart(4, '0')}.png` },
-				versions: [{ ...seed.photo.versions[0]!, name: `Recipe ${String(index)}` }] });
+				versions: [{ ...seed.photo.versions[0], name: `Recipe ${String(index)}` }] });
 			if (mixed && slot === 0) photo = applyPhotoCommandCurrentV1(photo, { type: 'record-develop', versionId: photo.activeVersionId,
 				develop: namedBrushRecipe(repairRecipe(), brushes.slice(0, 2)), label: 'Current declared repair', createdAt: SETTINGS_TIME });
 			else if (mixed && slot === 1) {
-				const develop = namedBrushRecipe(repairRecipe(), [brushes[2]!]);
+				const develop = namedBrushRecipe(repairRecipe(), [brushes[2]]);
 				if (options.retainedPlacement === 'inactive') {
 					photo = applyPhotoCommandCurrentV1(photo, { type: 'create-virtual-copy', id: 'inactive-repair', name: 'Inactive repair', createdAt: SETTINGS_TIME });
 					photo = applyPhotoCommandCurrentV1(photo, { type: 'set-develop', versionId: 'inactive-repair', develop });
@@ -100,9 +100,9 @@ export async function repairSequenceCurrentFixture(options: RepairSequenceFixtur
 					photo = applyPhotoCommandCurrentV1(photo, { type: 'select-develop-history', cursor: 0 });
 				}
 			} else if (mixed && slot === 2) photo = normalizePhotoDocumentV2({ ...photo, schemaVersion: 2,
-				versions: [{ ...photo.versions[0]!, develop: namedBrushRecipe(defaultImageDevelopStateV2(), [brushes[0]!]) }] });
+				versions: [{ ...photo.versions[0], develop: namedBrushRecipe(defaultImageDevelopStateV2(), [brushes[0]]) }] });
 			else photo = normalizePhotoDocumentV2({ ...photo, schemaVersion: 2,
-				versions: [{ ...photo.versions[0]!, develop: normalizeImageDevelopStateCurrentV1({ ...defaultImageDevelopStateV2(), effects: [profile(false)] }) }] });
+				versions: [{ ...photo.versions[0], develop: normalizeImageDevelopStateCurrentV1({ ...defaultImageDevelopStateV2(), effects: [profile(false)] }) }] });
 			photos.push(photo);
 		}
 		for (let offset = 0; offset < photos.length; offset += 16) {
@@ -158,9 +158,9 @@ export async function repairSequenceCurrentFixture(options: RepairSequenceFixtur
 		const session = new PhotoLibrarySessionCurrentV1(ports); lifecycle.session = session;
 		await session.readPage(); events.splice(0); borrowed.splice(0);
 		const rootNow = await catalog.loadCatalog(root.id); assert.ok(rootNow);
-		const manualBinding = Object.freeze({ catalogId: root.id, collectionId: 'manual', scope: 'catalog' as const, expectedCatalogRevision: rootNow.revision });
+		const manualBinding = Object.freeze({ catalogId: root.id, collectionId: 'manual', scope: 'catalog', expectedCatalogRevision: rootNow.revision });
 		const smartBinding = Object.freeze({ ...manualBinding, collectionId: 'smart' });
-		const savedBinding = Object.freeze({ ...manualBinding, collectionId: 'saved', scope: 'saved-query' as const, expectedDefinitionRevision: definition.revision });
+		const savedBinding = Object.freeze({ ...manualBinding, collectionId: 'saved', scope: 'saved-query', expectedDefinitionRevision: definition.revision });
 		const selectedPhotos = photos.filter(photo => photo.collectionIds.includes('manual'));
 		let nextId = 0;
 		const dependencies = { openImage: async function (this: unknown, input: Parameters<OpenFramescaperBrowserNativeImageV1>[0]) {
@@ -181,13 +181,13 @@ export async function repairSequenceCurrentFixture(options: RepairSequenceFixtur
 			async verifyReferences(references: Parameters<typeof verifyPhotoResourceReferencesCurrentV1>[0], signal?: AbortSignal) {
 				await verifyPhotoResourceReferencesCurrentV1(references, { cubeLutResources: () => ports.cubeLutResources!(), maskRasterResources: () => ports.maskRasterResources!() }, signal);
 			},
-			change(value: unknown, index = selectedStart) { const photo = normalizePhotoDocumentCurrentV1(value), key = photoStorageKey(root.id, photos[index]!.id);
+			change(value: unknown, index = selectedStart) { const photo = normalizePhotoDocumentCurrentV1(value), key = photoStorageKey(root.id, photos[index].id);
 				native.raw(catalogName).seedRecord(catalogName, 'photos', { key, document: photo }); photos[index] = photo; },
 			changeDefinition(value: unknown) { native.raw(catalogName).seedRecord(catalogName, 'photoSmartCollections', photoSmartCollectionRecordV1(value));
 				native.raw(catalogName).seedRecord(catalogName, 'photoSmartCollectionSummaries', photoSmartCollectionSummaryRecordV1(value)); },
 			async corruptResource(key: string) { const database = await openNative(mediaName);
-				try { await transact(database, 'analysis', 'readwrite', async stores => { const row = await request(stores.analysis!.get(key)) as { value: { bytes: Uint8Array } };
-					assert.ok(row?.value.bytes.length); row.value.bytes[0] = row.value.bytes[0]! ^ 1; await request(stores.analysis!.put(row)); }); } finally { database.close(); } },
+				try { await transact(database, 'analysis', 'readwrite', async stores => { const row = await request(stores.analysis.get(key)) as { value: { bytes: Uint8Array } };
+					assert.ok(row?.value.bytes.length); row.value.bytes[0] = row.value.bytes[0] ^ 1; await request(stores.analysis.put(row)); }); } finally { database.close(); } },
 			async inspect() { const values = await Promise.all(photos.map(photo => catalog.loadPhoto(root.id, photo.id)));
 				const body = await media.mediaRepository.loadAsset(seed.photo.original.storageKey); assert.ok(body);
 				const roots = []; let afterKey: string | null = null;

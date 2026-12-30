@@ -53,8 +53,8 @@ void test('directory scan emits native raw names and symlink hints without follo
 
 void test('scan pages own detached name snapshots and keep closed cursor admission fenced', deadline, async context => fixture(context, async f => {
 	const root = await f.root(), scan = await root.openScan([]), first = await scan.next();
-	assert.ok(first.entries.length); const before = key(first.entries[0]!.component);
-	first.entries[0]!.component.bytes.fill(0); await scan.close();
+	assert.ok(first.entries.length); const before = key(first.entries[0].component);
+	first.entries[0].component.bytes.fill(0); await scan.close();
 	const again = await root.openScan([]), page = await again.next();
 	assert.ok(page.entries.some(entry => key(entry.component) === before));
 	await assert.rejects(scan.next()); await again.close(); await root.close();
@@ -65,7 +65,7 @@ void test('simultaneous native root scans retain independent multi-page cursors 
 	for (let index = 0; index < 130; index++) { const name = `parallel-${String(index).padStart(3, '0')}`; await writeFile(join(f.rootPath, name), f.bytes); expected.add(key(path(name))); }
 	const root = await f.root(), a = await root.openScan([]), b = await root.openScan([]), first = await a.next();
 	assert.equal(first.entries.length, 64); assert.equal(first.done, false);
-	async function finish(scan: typeof a, page: typeof first): Promise<void> {
+	async function finish(scan: typeof a, page: typeof first) {
 	 const names = new Set<string>(); let count = 0;
 	 for (;;) {
 	  assert.ok(++count <= 4); assert.ok(page.entries.length <= 64);

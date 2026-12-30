@@ -24,7 +24,7 @@ test('Lightscaper native created ACK pins the original allocation and manifest d
 	const prototype = Object.getPrototypeOf(witness) as object, descriptor = Object.getOwnPropertyDescriptor(prototype, 'sync');
 	assert.ok(descriptor && typeof descriptor.value === 'function'); const sync = descriptor.value as FileHandle['sync']; await witness.close();
 	let replaced = false, failure: unknown, failed = false;
-	Object.defineProperty(prototype, 'sync', { ...descriptor, value: async function (this: FileHandle): Promise<void> {
+	Object.defineProperty(prototype, 'sync', { ...descriptor, value: async function (this: FileHandle) {
 		await sync.call(this); const entry = await this.stat();
 		if (!replaced && entry.isFile() && entry.size > 0 && entry.size <= 4096) {
 			// The real manifest has been written/flushed while no registry data

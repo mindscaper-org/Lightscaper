@@ -37,7 +37,7 @@ test('Light optical vignette actual pinned FFmpeg and Frame CPU deliver independ
 
 test('Light optical vignette actual delivery matches an independent exponential-distance oracle across signed fractional controls and varied alpha', async () => {
 	const width = 7, height = 5, source = Uint8Array.from({ length: width * height * 4 }, (_, i) => {
-		const p = Math.floor(i / 4); return (p === 0 ? [193, 71, 109, 0] : [p * 31 % 256, p * 17 % 256, p * 53 % 256, p * 41 % 256])[i % 4]!;
+		const p = Math.floor(i / 4); return (p === 0 ? [193, 71, 109, 0] : [p * 31 % 256, p * 17 % 256, p * 53 % 256, p * 41 % 256])[i % 4];
 	}), before = source.slice();
 	for (const amount of [100, -100, 37.125, -63.875, 0]) {
 		const effect = optical(amount), expected = independentOpticalByte([...source], width, amount);
@@ -50,7 +50,7 @@ test('Light optical vignette actual delivery matches an independent exponential-
 	assert.deepEqual(execute(source, width, [optical(100, false)]), [...source]); assert.deepEqual(source, before);
 });
 
-function execute(source: Uint8Array, width: number, effects: readonly unknown[]): number[] {
+function execute(source: Uint8Array, width: number, effects: readonly unknown[]) {
 	const filters: string[] = [], logs: string[] = []; let label = '0:v';
 	for (const [index, operation] of serializeVideoEffectsToFfmpegOperations(effects).entries()) {
 		const next = `optical_${String(index)}`; appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width, height: source.length / (4 * width) }); label = next;

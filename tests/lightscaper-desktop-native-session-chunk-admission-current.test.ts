@@ -10,7 +10,7 @@ void test('Shared upload admission refuses overbound chunks before cloning their
 	assert.throws(() => packet(channels.upload, value(new Uint8Array(1_048_577)), 'catalog'), RangeError);
 	assert.throws(() => packet(channels.upload, value(new Uint8Array(0)), 'catalog'), RangeError);
 	assert.throws(() => packet(channels.upload, value(new Uint8Array(new SharedArrayBuffer(1))), 'catalog'));
-	const resizable: ArrayBuffer = Reflect.construct(ArrayBuffer, [1, { maxByteLength: 2 }]) as ArrayBuffer;
+	const resizable = Reflect.construct(ArrayBuffer, [1, { maxByteLength: 2 }]) as ArrayBuffer;
 	assert.throws(() => packet(channels.upload, value(new Uint8Array(resizable)), 'catalog'));
 	const source = new Uint8Array([1, 2]), captured = packet(channels.upload, value(source), 'catalog');
 	assert.ok(captured.bytes instanceof Uint8Array); source[0] = 9;

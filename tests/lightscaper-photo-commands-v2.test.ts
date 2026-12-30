@@ -52,7 +52,7 @@ test('clipboard explicit2 and mixed dispatch retain closed refs and old literal 
 	assert.equal(packet.schemaVersion, 2); assert.throws(() => normalizePhotoDevelopClipboardV1(packet));
 	const text = serializePhotoDevelopClipboardV1OrV2(packet);
 	assert.deepEqual(parsePhotoDevelopClipboardV1OrV2(text), packet);
-	raw.effects[0]!.params.lut = null;
+	raw.effects[0].params.lut = null;
 	assert.notEqual(packet.develop.effects[0]?.params.lut, null);
 	assert.throws(() => normalizePhotoDevelopClipboardV1OrV2({ ...packet, body: 'raw' }));
 	assert.throws(() => parsePhotoDevelopClipboardV1OrV2(' '.repeat(2_097_153)));
@@ -84,6 +84,6 @@ test('closed commands and clipboards reject raw body/accessors/future versions a
 	assert.throws(() => normalizePhotoDevelopClipboardV1OrV2({ ...explicit, schemaVersion: 3 }));
 	const raw = cube();
 	const closed = applyPhotoCommandV2(photoArchiveFixture().photo, { type: 'set-develop', develop: raw });
-	raw.effects[0]!.params.lut = null;
+	raw.effects[0].params.lut = null;
 	assert.notEqual(closed.versions[0]?.develop.effects[0]?.params.lut, null);
 });

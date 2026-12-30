@@ -23,7 +23,7 @@ import { deferred, remainsPending, settle } from './helpers/async-test-control.t
 import { PhotoLibraryBrushMaskAuthoringV1, type PhotoLibraryBrushMaskDisplayV1 } from '../src/common/editor/controller/shared/photo-library-brush-mask-authoring-v1.ts';
 
 for (const locale of ['en', 'de']) test(`${locale}: current Develop Workspace exposes brush authoring only in its existing Settings menu`, async () => {
-	const fixture = await currentDevelopFixture(1), before = await fixture.repository.loadPhoto('catalog-1', fixture.photos[0]!.id);
+	const fixture = await currentDevelopFixture(1), before = await fixture.repository.loadPhoto('catalog-1', fixture.photos[0].id);
 	assert.ok(before);
 	const execute: ExecutePhotoDevelopV2 = async (run, signal) => {
 		assert.ok(signal); await run({ signal, isCurrent: () => true, acquire: async () => fixture.develop, refresh: async () => undefined });
@@ -57,7 +57,7 @@ async function dialog(locale = 'en', initial = recipe(), strict = false) {
 	const port: PhotoLibraryDevelopMaskRasterPortV1 = { schemaVersion: 1, source: storage.resources.source,
 		async install(reference, bytes, options) {
 			assert.equal(this, port); installations++; const result = await storage.resources.put(reference, bytes, options);
-			const receipt = Object.freeze({ schemaVersion: 1 as const, catalogId: 'catalog-1', ...result, notices: Object.freeze([]) }); receipts.push(receipt);
+			const receipt = Object.freeze({ schemaVersion: 1, catalogId: 'catalog-1', ...result, notices: Object.freeze([]) }); receipts.push(receipt);
 			if (hold) { entered.resolve(); await release.promise; } return receipt;
 		} };
 	const applied: Readonly<{ value: PhotoDevelopBrushMaskDialogPropsV1['develop']; overlay: Parameters<PhotoDevelopBrushMaskDialogPropsV1['onApply']>[1] }>[] = [];
@@ -101,7 +101,7 @@ function heldDisplay() {
 	const state: { armed: boolean; used: boolean; backing?: ArrayBuffer; work?: Promise<unknown> } = { armed: false, used: false };
 	Object.defineProperty(prototype, 'withDisplay', { ...descriptor, value: function <Result>(this: PhotoLibraryBrushMaskAuthoringV1,
 		consume: (alpha: Uint8Array<ArrayBuffer>, view: Readonly<PhotoLibraryBrushMaskDisplayV1>) => Result | Promise<Result>): Promise<Result> {
-		const work = Reflect.apply(original, this, [async (alpha: Uint8Array<ArrayBuffer>, view: Readonly<PhotoLibraryBrushMaskDisplayV1>) => {
+		const work = Reflect.apply(original, this, [async (alpha, view) => {
 			const result = await Reflect.apply(consume, undefined, [alpha, view]) as Result;
 			if (state.armed && !state.used && alpha.some(value => value !== 0)) { state.used = true; state.backing = alpha.buffer; entered.resolve(); await release.promise; }
 			return result;
@@ -117,14 +117,14 @@ for (const locale of ['en', 'de']) test(`${locale}: keyboard paint, erase and un
 		await f.grid(); assert.equal(f.fields(f.text.bind).length, 2); assert.equal(f.fields(f.text.effectEnabled).length, 2);
 		assert.equal(f.control(f.text.showOverlay).checked, false);
 		for (const field of f.fields(f.text.bind)) await f.change(field.getAttribute('aria-label')!, true);
-		await f.change(f.fields(f.text.effectEnabled)[0]!.getAttribute('aria-label')!, false);
-		await f.change(f.fields(f.text.effectEnabled)[1]!.getAttribute('aria-label')!, true);
+		await f.change(f.fields(f.text.effectEnabled)[0].getAttribute('aria-label')!, false);
+		await f.change(f.fields(f.text.effectEnabled)[1].getAttribute('aria-label')!, true);
 		await f.click(f.text.stamp); await f.ready(); await f.click(f.text.undo); await f.ready(); await f.click(f.text.redo); await f.ready();
 		await f.change(f.text.mode, 'erase'); await f.change(f.text.opacity, '0.5'); await f.click(f.text.stamp); await f.ready();
 		await f.click(f.text.undo); await f.ready(); await f.click(f.text.apply);
 		assert.equal(f.installations(), 1); assert.equal(f.applied.length, 1); assert.deepEqual(await f.alpha(), CROSS);
-		const { value, overlay } = f.applied[0]!, mask = value.masks[0]!;
-		assert.equal(overlay, null); assert.deepEqual(mask.inputs, [{ name: 'paint', kind: 'alpha', sourceRef: f.receipts[0]!.reference.storageKey }]);
+		const { value, overlay } = f.applied[0], mask = value.masks[0];
+		assert.equal(overlay, null); assert.deepEqual(mask.inputs, [{ name: 'paint', kind: 'alpha', sourceRef: f.receipts[0].reference.storageKey }]);
 		assert.deepEqual(mask.nodes, [{ id: mask.outputNodeId, kind: 'alpha', inputName: 'paint' }]);
 		assert.deepEqual(value.maskBindings, [{ effectId: 'detail', maskId: mask.id }, { effectId: 'warm', maskId: mask.id }]);
 		assert.deepEqual(value.effects.map(effect => [effect.id, effect.enabled]), [['warm', false], ['detail', true], ['geometry', true]]);
@@ -144,12 +144,12 @@ test('re-edit authenticates a retained matte body, preserves input/output identi
 		await f.change(f.text.mode, 'erase'); await f.change(f.text.radius, '0.25'); await f.change(f.text.hardness, '1'); await f.change(f.text.opacity, '0.5');
 		await f.change(f.text.x, '0.375'); await f.change(f.text.y, '0.375'); await f.click(f.text.stamp); await f.ready(); await f.click(f.text.apply);
 		assert.deepEqual(await f.alpha(), CROSS.map(value => value ? 127 : 0));
-		const updated = f.applied[0]!.value, retained = updated.masks.find(mask => mask.id === 'retained')!;
-		assert.equal(retained.kind, 'matte'); assert.equal(retained.outputNodeId, 'output'); assert.equal(retained.inputs[0]!.name, 'stored');
+		const updated = f.applied[0].value, retained = updated.masks.find(mask => mask.id === 'retained')!;
+		assert.equal(retained.kind, 'matte'); assert.equal(retained.outputNodeId, 'output'); assert.equal(retained.inputs[0].name, 'stored');
 		assert.deepEqual(retained.nodes, initial.masks.find(mask => mask.id === 'retained')!.nodes);
 		assert.deepEqual(updated.masks.find(mask => mask.id === 'unrelated'), initial.masks.find(mask => mask.id === 'unrelated'));
 		assert.equal(JSON.stringify(initial), wire); await f.click(f.text.remove);
-		assert.deepEqual(f.applied[1]!.value.masks.map(mask => mask.id), ['unrelated']); assert.deepEqual(f.applied[1]!.value.maskBindings, []);
+		assert.deepEqual(f.applied[1]!.value.masks.map(mask => mask.id), ['unrelated']); assert.deepEqual(f.applied[1].value.maskBindings, []);
 	} finally { await f.dispose(); }
 });
 
@@ -157,19 +157,19 @@ test('overlay requires an explicit bound effect and invalid grid or brush values
 	const f = await dialog();
 	try {
 		await f.grid(); await f.click(f.text.apply); assert.equal(f.installations(), 0);
-		await f.change(f.fields(f.text.bind)[0]!.getAttribute('aria-label')!, true); await f.change(f.text.showOverlay, true);
+		await f.change(f.fields(f.text.bind)[0].getAttribute('aria-label')!, true); await f.change(f.text.showOverlay, true);
 		assert.equal(f.control(f.text.overlayEffect).value, ''); await f.click(f.text.apply); assert.equal(f.installations(), 0);
 		for (const invalid of ['', '0', '-0', 'NaN', 'Infinity', '2']) { await f.change(f.text.radius, invalid); await f.click(f.text.stamp); assert.ok(f.dom.find('[role="alert"]')); }
 		await f.change(f.text.width, '1025'); await f.click(f.text.create); assert.equal(f.dom.one('canvas').getAttribute('width'), '4');
 		await f.change(f.text.width, '4'); await f.change(f.text.radius, '0.25'); await f.change(f.text.overlayEffect, 'warm'); await f.click(f.text.apply);
-		assert.equal(f.applied.length, 1); assert.deepEqual(f.applied[0]!.overlay, { maskId: f.applied[0]!.value.masks[0]!.id, effectId: 'warm' });
+		assert.equal(f.applied.length, 1); assert.deepEqual(f.applied[0].overlay, { maskId: f.applied[0]!.value.masks[0].id, effectId: 'warm' });
 	} finally { await f.dispose(); }
 });
 
 test('native install ACK may survive retirement but stale callbacks never edit or close a replacement draft, and retirement joins the held result', async () => {
 	const f = await dialog();
 	try {
-		await f.grid(); await f.change(f.fields(f.text.bind)[0]!.getAttribute('aria-label')!, true); await f.click(f.text.stamp); await f.ready(); f.hold();
+		await f.grid(); await f.change(f.fields(f.text.bind)[0].getAttribute('aria-label')!, true); await f.click(f.text.stamp); await f.ready(); f.hold();
 		const oldApply = reactProps(f.button(f.text.apply)).onClick, oldClose = reactProps(f.button(f.text.close)).onClick;
 		await f.click(f.text.apply); await f.entered.promise; assert.equal(f.applied.length, 0); assert.equal(f.raw.recordCount(f.name, 'analysis'), 1);
 		f.retire(); const joined = f.join(); assert.equal(await remainsPending(joined), true);
@@ -182,7 +182,7 @@ test('native install ACK may survive retirement but stale callbacks never edit o
 test('explicit Close joins a held committed install ACK, retains its immutable body and prevents draft publication', async () => {
 	const f = await dialog();
 	try {
-		await f.grid(); await f.change(f.fields(f.text.bind)[0]!.getAttribute('aria-label')!, true); await f.click(f.text.stamp); await f.ready(); f.hold();
+		await f.grid(); await f.change(f.fields(f.text.bind)[0].getAttribute('aria-label')!, true); await f.click(f.text.stamp); await f.ready(); f.hold();
 		const apply = reactProps(f.button(f.text.apply)).onClick, stamp = reactProps(f.button(f.text.stamp)).onClick;
 		await f.click(f.text.apply); await f.entered.promise;
 		assert.equal(f.raw.recordCount(f.name, 'analysis'), 1); assert.equal(f.applied.length, 0);
@@ -204,7 +204,7 @@ test('retained chooser and Apply handlers refuse while the real display borrow i
 	try {
 		await f.storage.resources.put(body.reference, body.bytes); await f.ready(); await f.change(f.text.width, '8'); await f.change(f.text.height, '4'); await f.click(f.text.create); await f.ready();
 		await f.change(f.text.radius, '0.25'); await f.change(f.text.hardness, '1'); await f.change(f.text.opacity, '1'); await f.change(f.text.x, '0.4375'); await f.change(f.text.y, '0.375');
-		await f.change(f.fields(f.text.bind)[0]!.getAttribute('aria-label')!, true);
+		await f.change(f.fields(f.text.bind)[0].getAttribute('aria-label')!, true);
 		await held.idle(); await f.flush(); const choose = reactProps(f.control(f.text.mask)).onChange, apply = reactProps(f.button(f.text.apply)).onClick;
 		held.arm(); await f.click(f.text.stamp); await held.entered.promise; await f.flush();
 		assert.deepEqual([...held.bytes()], [0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 255, 255, 255, 0, 0, 0, 0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
@@ -222,12 +222,12 @@ test('retained chooser and Apply handlers refuse while the real display borrow i
 test('parent replacement joins and wipes a cancelled real display borrow before the next controller opens', async () => {
 	const held = heldDisplay(), f = await dialog(), errors: unknown[] = [];
 	try {
-		await f.grid(); await f.change(f.fields(f.text.bind)[0]!.getAttribute('aria-label')!, true);
+		await f.grid(); await f.change(f.fields(f.text.bind)[0].getAttribute('aria-label')!, true);
 		await held.idle(); await f.flush(); held.arm(); await f.click(f.text.stamp); await held.entered.promise; await f.flush(); assert.deepEqual([...held.bytes()], CROSS);
 		await f.replace(recipe()); await f.flush(); assert.equal(f.dom.one('canvas').getAttribute('data-state'), 'pending');
 		assert.deepEqual([...held.bytes()], CROSS, 'Replacement must join the old borrowed plane before wiping it.');
 		held.release.resolve(); await f.ready(); assert.ok(held.bytes().every(value => value === 0)); assert.equal(f.installations(), 0);
-		await f.change(f.fields(f.text.bind)[0]!.getAttribute('aria-label')!, true); await f.click(f.text.stamp); await f.ready(); await f.click(f.text.apply);
+		await f.change(f.fields(f.text.bind)[0].getAttribute('aria-label')!, true); await f.click(f.text.stamp); await f.ready(); await f.click(f.text.apply);
 		assert.equal(f.installations(), 1); assert.deepEqual(await f.alpha(), CROSS);
 	} catch (error) { errors.push(error); }
 	finally { held.release.resolve(); try { await f.dispose(); } catch (error) { errors.push(error); } try { await held.restore(); } catch (error) { errors.push(error); } }
@@ -244,14 +244,14 @@ test('display waits for the actual opening outcome before painting and authentic
 	const open = prototype.open, display = prototype.withDisplay, entered = deferred<void>(), release = deferred<void>();
 	const state: { held: boolean; owner?: PhotoLibraryBrushMaskAuthoringV1; opening?: Promise<void>; displays: number; painted?: Promise<unknown> } = { held: false, displays: 0 };
 	Object.defineProperty(prototype, 'open', { ...openDescriptor, value: function (this: PhotoLibraryBrushMaskAuthoringV1,
-		request: Parameters<PhotoLibraryBrushMaskAuthoringV1['open']>[0]): Promise<void> {
-		const result = Reflect.apply(open, this, [request]) as Promise<void>;
+		request: Parameters<PhotoLibraryBrushMaskAuthoringV1['open']>[0]) {
+		const result = Reflect.apply(open, this, [request]);
 		if (state.held) return result; state.held = true; state.owner = this;
 		state.opening = result.then(async () => { entered.resolve(); await release.promise; }); return state.opening;
 	} });
 	Object.defineProperty(prototype, 'withDisplay', { ...displayDescriptor, value: function <Result>(this: PhotoLibraryBrushMaskAuthoringV1,
-		consume: (alpha: Uint8Array<ArrayBuffer>, view: Readonly<PhotoLibraryBrushMaskDisplayV1>) => Result | Promise<Result>): Promise<Result> {
-		state.displays++; const work = Reflect.apply(display, this, [consume]) as Promise<Result>; state.painted = work; return work;
+		consume: (alpha: Uint8Array<ArrayBuffer>, view: Readonly<PhotoLibraryBrushMaskDisplayV1>) => Result | Promise<Result>) {
+		state.displays++; const work = Reflect.apply(display, this, [consume]); state.painted = work; return work;
 	} });
 	const errors: unknown[] = []; let f: Awaited<ReturnType<typeof dialog>> | undefined;
 	try {
@@ -264,7 +264,7 @@ test('display waits for the actual opening outcome before painting and authentic
 		await f.storage.resources.put(body.reference, body.bytes); await f.change(f.text.mask, 'retained'); await f.ready(); await state.painted;
 		assert.equal(f.control(f.text.width).value, '4'); await f.click(f.text.apply);
 		assert.equal(f.installations(), 1); assert.deepEqual(await f.alpha(), CROSS); assert.equal(f.applied[0]!.value.masks[0]!.kind, 'matte');
-		assert.equal(f.applied[0]!.value.masks[0]!.outputNodeId, 'output');
+		assert.equal(f.applied[0]!.value.masks[0].outputNodeId, 'output');
 	} catch (error) { errors.push(error); }
 	finally {
 		release.resolve(); try { await f?.dispose(); } catch (error) { errors.push(error); }
@@ -283,8 +283,8 @@ test('stored-mask re-edit stays pending and refuses pointer admission until its 
 	const open = prototype.open, entered = deferred<void>(), release = deferred<void>();
 	const state: { owner?: PhotoLibraryBrushMaskAuthoringV1; opening?: Promise<void> } = {};
 	Object.defineProperty(prototype, 'open', { ...descriptor, value: function (this: PhotoLibraryBrushMaskAuthoringV1,
-		request: Parameters<PhotoLibraryBrushMaskAuthoringV1['open']>[0]): Promise<void> {
-		const work = Reflect.apply(open, this, [request]) as Promise<void>;
+		request: Parameters<PhotoLibraryBrushMaskAuthoringV1['open']>[0]) {
+		const work = Reflect.apply(open, this, [request]);
 		if (!request.reference) return work;
 		state.owner = this; state.opening = work.then(async () => { entered.resolve(); await release.promise; }); return state.opening;
 	} });
@@ -320,8 +320,8 @@ for (const rejects of [false, true]) test(`brush grid readiness joins ${rejects 
 	const display = prototype.withDisplay, entered = deferred<void>(), release = deferred<void>(), failure = new Error('Display delivery failed after paint.');
 	const state: { held: boolean; owner?: PhotoLibraryBrushMaskAuthoringV1; work?: Promise<unknown> } = { held: false };
 	Object.defineProperty(prototype, 'withDisplay', { ...descriptor, value: function <Result>(this: PhotoLibraryBrushMaskAuthoringV1,
-		consume: (alpha: Uint8Array<ArrayBuffer>, view: Readonly<PhotoLibraryBrushMaskDisplayV1>) => Result | Promise<Result>): Promise<Result> {
-		const work = Reflect.apply(display, this, [consume]) as Promise<Result>;
+		consume: (alpha: Uint8Array<ArrayBuffer>, view: Readonly<PhotoLibraryBrushMaskDisplayV1>) => Result | Promise<Result>) {
+		const work = Reflect.apply(display, this, [consume]);
 		if (state.held) return work; state.held = true; state.owner = this;
 		const delivered = work.then(async value => { entered.resolve(); await release.promise; if (rejects) throw failure; return value; });
 		state.work = delivered; return delivered;
@@ -362,7 +362,7 @@ for (const rejects of [false, true]) test(`brush grid readiness joins ${rejects 
 test('actual pointer stroke uses the grid own rectangle, and cancellation discards an unfinished gesture', async () => {
 	const f = await dialog();
 	try {
-		await f.grid(); await f.change(f.fields(f.text.bind)[0]!.getAttribute('aria-label')!, true);
+		await f.grid(); await f.change(f.fields(f.text.bind)[0].getAttribute('aria-label')!, true);
 		const canvas = f.dom.one('canvas'); let captured = false;
 		Object.defineProperties(canvas, { getBoundingClientRect: { value: () => ({ left: 100, top: 200, width: 400, height: 200 }) },
 			setPointerCapture: { value: () => { captured = true; } }, hasPointerCapture: { value: () => captured }, releasePointerCapture: { value: () => { captured = false; } } });
@@ -376,7 +376,7 @@ test('actual pointer stroke uses the grid own rectangle, and cancellation discar
 
 test('React effect replay joins the retired controller before a fresh interactive owner paints and installs', async () => {
 	const f = await dialog('en', recipe(), true);
-	try { await f.grid(); await f.change(f.fields(f.text.bind)[0]!.getAttribute('aria-label')!, true); await f.click(f.text.stamp); await f.ready();
+	try { await f.grid(); await f.change(f.fields(f.text.bind)[0].getAttribute('aria-label')!, true); await f.click(f.text.stamp); await f.ready();
 		await f.click(f.text.apply); assert.equal(f.applied.length, 1); assert.equal(f.installations(), 1); assert.deepEqual(await f.alpha(), CROSS);
 	} finally { await f.dispose(); }
 });
@@ -384,7 +384,7 @@ test('React effect replay joins the retired controller before a fresh interactiv
 test('replaced or disabled props fence retained Apply, stroke, chooser and Close callbacks before installation', async () => {
 	const f = await dialog();
 	try {
-		await f.grid(); await f.change(f.fields(f.text.bind)[0]!.getAttribute('aria-label')!, true);
+		await f.grid(); await f.change(f.fields(f.text.bind)[0].getAttribute('aria-label')!, true);
 		const apply = reactProps(f.button(f.text.apply)).onClick, close = reactProps(f.button(f.text.close)).onClick;
 		const stroke = reactProps(f.button(f.text.stamp)).onClick, choose = reactProps(f.control(f.text.mask)).onChange;
 		await f.replace(recipe()); await f.ready();

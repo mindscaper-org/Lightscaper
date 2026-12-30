@@ -38,7 +38,7 @@ function seeded(values: readonly PhotoDocumentCurrentV1[] = Array.from({ length:
 		database.exec('COMMIT'); return database;
 	} catch (error) { if (database.isTransaction) database.exec('ROLLBACK'); database.close(); throw error; }
 }
-function writeSource(database: DatabaseSync, photo: PhotoDocumentCurrentV1): void {
+function writeSource(database: DatabaseSync, photo: PhotoDocumentCurrentV1) {
 	database.prepare('INSERT INTO native_photos (photo_key, catalog_id, photo_id, revision, document, summary) VALUES (?, ?, ?, ?, ?, ?)')
 		.run(photoStorageKey(photo.catalogId, photo.id), photo.catalogId, photo.id, photo.revision,
 			serializePhotoDocumentCurrentV1(photo), JSON.stringify(photoSummary(photo)));
@@ -46,7 +46,7 @@ function writeSource(database: DatabaseSync, photo: PhotoDocumentCurrentV1): voi
 const count = (database: DatabaseSync) => Number(database.prepare(`SELECT COUNT(*) AS count FROM ${QUERY} WHERE catalog_id = ?`).get(ID)?.count);
 const sources = (database: DatabaseSync) => database.prepare('SELECT photo_key, document, summary FROM native_photos ORDER BY photo_key').all();
 const rows = (database: DatabaseSync) => database.prepare(`SELECT ${queryColumns} FROM ${QUERY} ORDER BY photo_key`).all().map(value => readLightscaperNativeQueryRowCurrentV1(value));
-function step(database: DatabaseSync, operation: () => void): void {
+function step(database: DatabaseSync, operation: () => void) {
 	database.exec('BEGIN IMMEDIATE');
 	try { operation(); database.exec('COMMIT'); } catch (error) { if (database.isTransaction) database.exec('ROLLBACK'); throw error; }
 }
@@ -83,21 +83,21 @@ test('Lightscaper native Query2 empty source becomes ready without Original or r
 test('Lightscaper native Query2 combined byte budget stops before the next legal rich Current aggregate', () => {
 	const effects = Array.from({ length: 95 }, (_, index) => ({ id: `effect-${String(index)}-${'x'.repeat(100)}`, type: 'color-adjust', enabled: true, params: {} }));
 	const values = Array.from({ length: 8 }, (_, index) => {
-		const base = mixed(index), master = base.versions[0]!;
+		const base = mixed(index), master = base.versions[0];
 		return normalizePhotoDocumentCurrentV1({ ...base, activeVersionId: 'version-0', versions: Array.from({ length: 64 }, (_, version) => ({
 			...master, id: `version-${String(version)}`, kind: version === 0 ? 'master' : 'virtual-copy', develop: { ...master.develop, effects } })) });
 	});
 	const sourceBytes = values.map(value => Buffer.byteLength(serializePhotoDocumentCurrentV1(value)));
 	const derivedBytes = values.map(value => Buffer.byteLength(JSON.stringify(projectPhotoQueryRowV2(value))));
 	let expected = 0, expectedBytes = 0, expectedDerived = 0;
-	while (expected < values.length && expectedBytes + expectedDerived + sourceBytes[expected]! + derivedBytes[expected]! <= PHOTO_QUERY_LIMITS_V2.rebuildBytes) {
-		expectedBytes += sourceBytes[expected]!; expectedDerived += derivedBytes[expected]!; expected++;
+	while (expected < values.length && expectedBytes + expectedDerived + sourceBytes[expected] + derivedBytes[expected] <= PHOTO_QUERY_LIMITS_V2.rebuildBytes) {
+		expectedBytes += sourceBytes[expected]; expectedDerived += derivedBytes[expected]; expected++;
 	}
 	assert.ok(expected > 0 && expected < values.length);
 	const database = seeded(values);
 	try {
 		assert.deepEqual(rebuild(database, ID), { processed: expected, bytes: expectedBytes, derivedBytes: expectedDerived, ready: false });
-		assert.equal(build(database, ID)?.afterKey, photoStorageKey(ID, values[expected - 1]!.id));
+		assert.equal(build(database, ID)?.afterKey, photoStorageKey(ID, values[expected - 1].id));
 		assert.equal(count(database), expected);
 	} finally { database.close(); }
 });

@@ -83,7 +83,7 @@ test('all seed truncations and deterministic mutation corpus stay bounded and in
 	let state = 0x73636170;
 	for (let index = 0; index < 2_000; index++) {
 		state = (Math.imul(state, 1_664_525) + 1_013_904_223) >>> 0;
-		const bytes = seeds[index % seeds.length]!.slice(); bytes[state % bytes.length] ^= (state >>> 24) || 1;
+		const bytes = seeds[index % seeds.length].slice(); bytes[state % bytes.length] ^= (state >>> 24) || 1;
 		let admitted: Readonly<PhotoSourceAdmissionV1>;
 		try { admitted = admitPhotoSourceV1(bytes); }
 		catch (error) { assert.ok(error instanceof Error); continue; }

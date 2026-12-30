@@ -69,6 +69,6 @@ test('optics module is static native shader source without borrowed CPU/video sh
 	assert.doesNotMatch(source, /video-preview|ffmpeg|OffscreenCanvas|document\.|WebGL2RenderingContext|\.replace(?:All)?\(/u);
 	assert.equal([...fragment.matchAll(/void main\(\)/gu)].length, 1);
 });
-function section(start: string, end: string): string {
+function section(start: string, end: string) {
 	const from = fragment.indexOf(start), to = fragment.indexOf(end, from + start.length); assert.ok(from >= 0 && to > from); return fragment.slice(from, to);
 }

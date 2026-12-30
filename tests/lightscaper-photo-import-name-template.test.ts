@@ -12,7 +12,7 @@ test('rename preserves Unicode/case and uses the original selected index, includ
 	assert.equal(expandPhotoImportNameV1('Été.photo.JPG', 2, rename), 'Été.photo-0012.JPG');
 	assert.equal(expandPhotoImportNameV1('  Photo.JPG  ', 0, null), '  Photo.JPG  ');
 	for (const [source, expected] of [['.hidden', '.hidden|'], ['photo.', 'photo.|'], ['plain', 'plain|'], ['a.b.c', 'a.b|c']]) {
-		assert.equal(expandPhotoImportNameV1(source!, 0, { ...rename, template: '{stem}|{extension}' }), expected);
+		assert.equal(expandPhotoImportNameV1(source, 0, { ...rename, template: '{stem}|{extension}' }), expected);
 	}
 });
 

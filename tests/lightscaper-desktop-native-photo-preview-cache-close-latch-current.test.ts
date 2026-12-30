@@ -12,7 +12,7 @@ void test('Lightscaper native preview quarantines the namespace immediately afte
 	let stderr = '', timeout = false, launchError: unknown;
 	child.stderr.setEncoding('utf8'); child.stderr.on('data', (value: string) => { if (stderr.length < 16384) stderr += value.slice(0, 16384 - stderr.length); });
 	const done = new Promise<number | null>(resolve => { child.once('error', (error: unknown) => { launchError = error; }); child.once('close', resolve); });
-	const stop = (): void => { child.kill('SIGKILL'); }, timer = setTimeout(() => { timeout = true; stop(); }, 12000);
+	const stop = () => { child.kill('SIGKILL'); }, timer = setTimeout(() => { timeout = true; stop(); }, 12000);
 	context.signal.addEventListener('abort', stop, { once: true });
 	try { assert.equal(await done, 0, stderr); assert.equal(launchError, undefined); assert.equal(timeout, false); }
 	finally { clearTimeout(timer); context.signal.removeEventListener('abort', stop); if (child.exitCode === null && child.signalCode === null) stop(); await done; }

@@ -8,7 +8,7 @@ import { normalizeImageHdrOriginalProvenanceV1, IMAGE_HDR_ORIGINAL_MIME_TYPE_V1,
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
-const descriptor = Object.freeze({ schemaVersion: 1 as const, width: 2, height: 1, sampleFormat: 'float32' as const, primaries: 'srgb' as const, transfer: 'linear' as const });
+const descriptor = Object.freeze({ schemaVersion: 1, width: 2, height: 1, sampleFormat: 'float32', primaries: 'srgb', transfer: 'linear' });
 const values = [3, .5, -.25, 1, 1e-30, -0, 1 / 65535, 1] as const;
 const frame = () => ({ descriptor, pixels: new Float32Array(values) });
 function provenance() {
@@ -30,7 +30,7 @@ function literalBody(metadata: unknown = provenance(), input: readonly number[] 
 	bytes.set(new TextEncoder().encode('LSCHDRF1')); view.setUint32(8, 64, true); view.setUint32(12, 1, true);
 	view.setUint32(16, 2, true); view.setUint32(20, 1, true); view.setUint32(24, json.length, true); view.setUint32(28, 24, true);
 	bytes.set(createHash('sha256').update(json).digest(), 32); bytes.set(json, 64);
-	for (let pixel = 0; pixel < input.length / 4; pixel++) for (let channel = 0; channel < 3; channel++) view.setFloat32(payloadOffset + (pixel * 3 + channel) * 4, input[pixel * 4 + channel]!, true);
+	for (let pixel = 0; pixel < input.length / 4; pixel++) for (let channel = 0; channel < 3; channel++) view.setFloat32(payloadOffset + (pixel * 3 + channel) * 4, input[pixel * 4 + channel], true);
 	return { bytes, json, payloadOffset };
 }
 function bits(input: Float32Array) {
@@ -45,14 +45,14 @@ test('HDR Original encoder matches an independent fixed header, canonical proven
 	const parsed = readImageHdrOriginalV1(body);
 	assert.deepEqual(parsed.descriptor, descriptor); assert.deepEqual(parsed.provenance, provenance()); assert.equal(parsed.payloadOffset, literal.payloadOffset);
 	assert.equal(parsed.pixelsSha256, digest(body.subarray(literal.payloadOffset))); assert.equal(parsed.metadataSha256, digest(literal.json));
-	assert.ok(Object.isFrozen(parsed)); assert.ok(Object.isFrozen(parsed.provenance.inputs)); assert.ok(Object.isFrozen(parsed.provenance.inputs[0]!.original));
+	assert.ok(Object.isFrozen(parsed)); assert.ok(Object.isFrozen(parsed.provenance.inputs)); assert.ok(Object.isFrozen(parsed.provenance.inputs[0].original));
 });
 
 test('independent native body decodes signed HDR, tiny, negative-zero and nonword-grid samples exactly and wipes its owned RGBA plane', async () => {
 	const literal = literalBody(), before = literal.bytes.slice(); let exposed: Float32Array<ArrayBuffer> | undefined;
 	await withDecodedImageHdrOriginalV1({ bytes: literal.bytes }, view => {
 		exposed = view.frame.pixels; assert.deepEqual(view.frame.descriptor, descriptor); assert.deepEqual(bits(view.frame.pixels), bits(frame().pixels));
-		assert.equal(Object.is(view.frame.pixels[5], -0), true); assert.ok(view.frame.pixels[0]! > 1);
+		assert.equal(Object.is(view.frame.pixels[5], -0), true); assert.ok(view.frame.pixels[0] > 1);
 		assert.equal(view.pixelsSha256, digest(literal.bytes.subarray(literal.payloadOffset))); assert.deepEqual(view.provenance, provenance());
 	});
 	assert.ok(exposed); assert.ok(new Uint8Array(exposed.buffer).every(byte => byte === 0)); assert.deepEqual(literal.bytes, before);
@@ -70,15 +70,15 @@ test('encoded source borrow ends before decoded consumer: callers may wipe and t
 });
 
 test('HDR provenance owns closed, frozen, detached facts and refuses unknown fields, nonfinite values and negative-zero scalars', () => {
-	const raw = provenance(), captured = normalizeImageHdrOriginalProvenanceV1(raw); raw.inputs[0]!.original.fileName = 'Changed';
-	assert.equal(captured.inputs[0]!.original.fileName, 'Bracket 0.dng'); assert.ok(Object.isFrozen(captured.deghost));
+	const raw = provenance(), captured = normalizeImageHdrOriginalProvenanceV1(raw); raw.inputs[0].original.fileName = 'Changed';
+	assert.equal(captured.inputs[0].original.fileName, 'Bracket 0.dng'); assert.ok(Object.isFrozen(captured.deghost));
 	for (const patch of [{ schemaVersion: 2 }, { operation: 'tone-map' }, { referenceIndex: 2 }, { referenceIndex: -0 }, { alignment: 'auto' }, { extra: true },
 		{ deghost: { mode: 'reference-v1', threshold: NaN } }, { deghost: { mode: 'off', threshold: -0 } }, { output: { x: 0, y: 0, width: 1, height: 1 } }])
 		assert.throws(() => normalizeImageHdrOriginalProvenanceV1({ ...provenance(), ...patch }));
 	for (const patch of [{ exposureMultiplier: 0 }, { exposureMultiplier: Infinity }, { exposureMultiplier: 65537 }, { exposureMultiplier: 1 / 65537 },
 		{ revision: -0 }, { offset: { x: 129, y: 0 } }, { alignmentError: 1.01 }, { alignmentSupport: 3 }, { profile: 'float-recovery' },
-		{ original: { ...provenance().inputs[0]!.original, byteLength: 64 * 1024 * 1024 + 1 } }]) {
-		const changed = provenance(); Object.assign(changed.inputs[0]!, patch); assert.throws(() => normalizeImageHdrOriginalProvenanceV1(changed));
+		{ original: { ...provenance().inputs[0].original, byteLength: 64 * 1024 * 1024 + 1 } }]) {
+		const changed = provenance(); Object.assign(changed.inputs[0], patch); assert.throws(() => normalizeImageHdrOriginalProvenanceV1(changed));
 	}
 	assert.throws(() => normalizeImageHdrOriginalProvenanceV1({ ...provenance(), inputs: [provenance().inputs[0]] }));
 	assert.throws(() => normalizeImageHdrOriginalProvenanceV1({ ...provenance(), inputs: Array.from({ length: 10 }, () => provenance().inputs[0]) }));
@@ -88,13 +88,13 @@ test('HDR provenance owns closed, frozen, detached facts and refuses unknown fie
 
 test('HDR body parser refuses header, metadata hash, canonical JSON, extent, padding, payload and trailing-byte corruption', () => {
 	const literal = literalBody(); assert.deepEqual(readImageHdrOriginalV1(literal.bytes).provenance, provenance());
-	for (const position of [0, 8, 12, 16, 20, 24, 28, 32, 64]) { const bad = literal.bytes.slice(); bad[position] = bad[position]! ^ 1; assert.throws(() => readImageHdrOriginalV1(bad)); }
+	for (const position of [0, 8, 12, 16, 20, 24, 28, 32, 64]) { const bad = literal.bytes.slice(); bad[position] = bad[position] ^ 1; assert.throws(() => readImageHdrOriginalV1(bad)); }
 	assert.throws(() => readImageHdrOriginalV1(literal.bytes.subarray(0, -1)));
 	assert.throws(() => readImageHdrOriginalV1(new Uint8Array([...literal.bytes, 0])));
 	assert.throws(() => readImageHdrOriginalV1(literalBody(provenance(), values, JSON.stringify(provenance())).bytes), /canonical/u);
 	const wrong = provenance(); wrong.output.width = 1; assert.throws(() => readImageHdrOriginalV1(literalBody(wrong).bytes));
 	for (const value of [NaN, Infinity, -Infinity]) { const bad = literal.bytes.slice(); new DataView(bad.buffer).setFloat32(literal.payloadOffset, value, true); assert.throws(() => readImageHdrOriginalV1(bad), /finite/u); }
-	const padded = Array.from({ length: 4 }, (_, index) => { const metadata = provenance(); metadata.inputs[0]!.original.fileName += 'x'.repeat(index); return literalBody(metadata); })
+	const padded = Array.from({ length: 4 }, (_, index) => { const metadata = provenance(); metadata.inputs[0].original.fileName += 'x'.repeat(index); return literalBody(metadata); })
 		.find(value => value.payloadOffset > 64 + value.json.length); assert.ok(padded);
 	padded.bytes[64 + padded.json.length] = 1; assert.throws(() => readImageHdrOriginalV1(padded.bytes), /padding/u);
 });
@@ -109,7 +109,7 @@ test('HDR encoder refuses alpha loss and metadata/geometry/profile violations be
 
 test('HDR native codec captures source and provenance before its first yield and preserves caller buffers', async () => {
 	const source = frame(), raw = provenance(), expected = literalBody().bytes;
-	const work = encodeImageHdrOriginalV1(source, raw); source.pixels.fill(99); raw.inputs[0]!.original.fileName = 'Changed';
+	const work = encodeImageHdrOriginalV1(source, raw); source.pixels.fill(99); raw.inputs[0].original.fileName = 'Changed';
 	assert.deepEqual(await work, expected); assert.ok(source.pixels.every(value => value === 99));
 	const literal = literalBody(), decoding = withDecodedImageHdrOriginalV1({ bytes: literal.bytes }, view => { assert.deepEqual(bits(view.frame.pixels), bits(frame().pixels)); });
 	literal.bytes.fill(99); await decoding;

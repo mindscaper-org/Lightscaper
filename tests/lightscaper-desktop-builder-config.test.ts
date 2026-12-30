@@ -165,7 +165,7 @@ test('Lightscaper explicit builder configuration refuses conflicting product sel
 	}
 });
 
-function readConfiguration(productId: string | undefined): BuilderMetadata {
+function readConfiguration(productId: string | undefined) {
 	const result = runNode(productId);
 	assert.equal(result.status, 0, result.stderr);
 	return JSON.parse(result.stdout) as BuilderMetadata;

@@ -35,6 +35,6 @@ void test('after-pack verification rechecks actual copied native bytes and produ
 	}
 	await f.stage(); const path = join(f.runtimeRoot, 'photo-native/current-v1', f.result.target, f.result.roles['granted-filesystem'].payloadPath);
 	await chmod(path, 0o700); const file = await open(path, 'r+');
-	try { const byte = new Uint8Array(1); await file.read(byte, 0, 1, 0); byte[0] = byte[0]! ^ 1; await file.write(byte, 0, 1, 0); await file.sync(); } finally { await file.close(); }
+	try { const byte = new Uint8Array(1); await file.read(byte, 0, 1, 0); byte[0] = byte[0] ^ 1; await file.write(byte, 0, 1, 0); await file.sync(); } finally { await file.close(); }
 	await assert.rejects(f.verify());
 }));

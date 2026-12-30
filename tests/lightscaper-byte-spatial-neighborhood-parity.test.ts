@@ -34,9 +34,9 @@ function dehaze(amount: number, enabled = true) {
 function sharpen(amount: number, threshold: number, enabled = true) {
 	return { id: 'oracle-sharp', type: 'detail-sharpen-v1', enabled, params: { amount, threshold } };
 }
-function snapshot(frame: Frame): Uint8Array<ArrayBuffer> { return new Uint8Array(frame.pixels.buffer).slice(); }
+function snapshot(frame: Frame) { return new Uint8Array(frame.pixels.buffer).slice(); }
 
-async function render(frame: Frame, effect: unknown, kernel: typeof withDehazePixelFrameV1): Promise<Uint8Array<ArrayBuffer>> {
+async function render(frame: Frame, effect: unknown, kernel: typeof withDehazePixelFrameV1) {
 	const before = snapshot(frame), borrowed: Uint8Array<ArrayBuffer>[] = [];
 	const result = await kernel({ frame, effect }, view => {
 		assert.deepEqual(view.descriptor, frame.descriptor);
@@ -50,7 +50,7 @@ async function render(frame: Frame, effect: unknown, kernel: typeof withDehazePi
 
 // These references deliberately retain the historical nine-neighbor loops.
 // They do not import prepared scalar helpers or share a rolling-column path.
-function referenceDehaze(frame: Frame, amount: number, enabled = true): Uint8Array<ArrayBuffer> {
+function referenceDehaze(frame: Frame, amount: number, enabled = true) {
 	const { width, height } = frame.descriptor, input = frame.pixels, output = input.slice();
 	const gain = Math.round(amount * 256 / 100), fog = gain < 0 ? Math.floor((-gain * 128 + 128) / 256) : 0;
 	if (!enabled || gain === 0) return output;
@@ -59,13 +59,13 @@ function referenceDehaze(frame: Frame, amount: number, enabled = true): Uint8Arr
 		let dark = 255;
 		if (gain > 0) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
 			const row = Math.max(0, Math.min(height - 1, y + dy)), column = Math.max(0, Math.min(width - 1, x + dx));
-			const n = 4 * (row * width + column), alpha = input[n + 3]!;
-			const effective = Math.floor((Math.min(input[n]!, input[n + 1]!, input[n + 2]!) * alpha + 255 * (255 - alpha) + 127) / 255);
+			const n = 4 * (row * width + column), alpha = input[n + 3];
+			const effective = Math.floor((Math.min(input[n], input[n + 1], input[n + 2]) * alpha + 255 * (255 - alpha) + 127) / 255);
 			dark = Math.min(dark, effective);
 		}
 		const transmission = gain > 0 ? Math.max(26, 256 - Math.floor(dark * gain * 243 / 65280)) : 256;
 		for (let channel = 0; channel < 3; channel++) {
-			const value = input[offset + channel]!;
+			const value = input[offset + channel];
 			output[offset + channel] = gain < 0 ? value + Math.floor(((255 - value) * fog + 128) / 256)
 				: Math.max(0, Math.min(255, 255 + Math.floor((2 * (value - 255) * 256 + transmission) / (2 * transmission))));
 		}
@@ -73,7 +73,7 @@ function referenceDehaze(frame: Frame, amount: number, enabled = true): Uint8Arr
 	return output;
 }
 
-function referenceSharpen(frame: Frame, amount: number, threshold: number, enabled = true): Uint8Array<ArrayBuffer> {
+function referenceSharpen(frame: Frame, amount: number, threshold: number, enabled = true) {
 	const { width, height } = frame.descriptor, input = frame.pixels, output = input.slice(), gain = Math.round(amount * 256 / 100);
 	if (!enabled || gain === 0) return output;
 	for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
@@ -81,14 +81,14 @@ function referenceSharpen(frame: Frame, amount: number, threshold: number, enabl
 		let weight = 0; const sums = [0, 0, 0];
 		for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
 			const row = Math.max(0, Math.min(height - 1, y + dy)), column = Math.max(0, Math.min(width - 1, x + dx));
-			const n = 4 * (row * width + column), contribution = input[n + 3]! * (dx === 0 ? 2 : 1) * (dy === 0 ? 2 : 1);
+			const n = 4 * (row * width + column), contribution = input[n + 3] * (dx === 0 ? 2 : 1) * (dy === 0 ? 2 : 1);
 			weight += contribution;
-			for (let channel = 0; channel < 3; channel++) sums[channel] = sums[channel]! + contribution * input[n + channel]!;
+			for (let channel = 0; channel < 3; channel++) sums[channel] = sums[channel] + contribution * input[n + channel];
 		}
 		for (let channel = 0; channel < 3; channel++) {
-			const value = input[offset + channel]!;
+			const value = input[offset + channel];
 			if (weight === 0) continue;
-			const blur = Math.floor((2 * sums[channel]! + weight) / (2 * weight)), delta = value - blur;
+			const blur = Math.floor((2 * sums[channel] + weight) / (2 * weight)), delta = value - blur;
 			if (Math.abs(delta) > threshold) output[offset + channel] = Math.max(0, Math.min(255, value + Math.floor((delta * gain + 128) / 256)));
 		}
 	}

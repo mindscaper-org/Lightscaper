@@ -22,7 +22,7 @@ import { createVideoEffectV2 } from '../src/common/editor/video-effects-v2.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 const TIME = '2026-10-20T00:00:00.000Z';
-const SELECTION = Object.freeze({ effectTypes: 'all' as const, geometry: true, localAdjustments: true, repairs: true, rawDevelopment: true });
+const SELECTION = Object.freeze({ effectTypes: 'all', geometry: true, localAdjustments: true, repairs: true, rawDevelopment: true });
 type PresetRequest<Settings> = Readonly<{ schemaVersion: 3; id: string; name: string; settings: Settings }>;
 function source() {
 	return { schemaVersion: 3 as const, catalogId: 'catalog-1', photoId: 'photo-1', versionId: 'version-1', revision: 7,
@@ -107,15 +107,15 @@ test('Current settings capture the RAW draft before Session acquisition and pres
 	let copying: Promise<unknown> | undefined;
 	try {
 		copying = f.owner.copy(mutable, SELECTION); await entered.promise;
-		Reflect.set(mutable.develop.rawDevelopment, 'mode', 'canonical'); Reflect.set(mutable.develop.repairs.spots[0]!.source, 'x', 1);
+		Reflect.set(mutable.develop.rawDevelopment, 'mode', 'canonical'); Reflect.set(mutable.develop.repairs.spots[0].source, 'x', 1);
 		release.resolve(); await copying;
-		assert.equal(f.copies.length, 1); assert.deepEqual(f.copies[0]!.develop, source().develop);
+		assert.equal(f.copies.length, 1); assert.deepEqual(f.copies[0].develop, source().develop);
 		const packet = f.owner.snapshot().clipboard; assert.ok(packet); assert.equal(packet.schemaVersion, 4); assert.deepEqual(packet.develop, source().develop);
 		await f.owner.dismiss(); f.owner.resume(); assert.equal(f.owner.snapshot().clipboard, packet);
 		f.hooks.refresh = async () => { throw new Error('Selected UI refresh failed after ACK.'); };
 		const receipt = await f.owner.paste(source(), 'Paste recovery'); assert.ok(receipt);
 		assert.equal(receipt.schemaVersion, 3); assert.equal(f.owner.snapshot().batch, receipt); assert.equal(f.owner.snapshot().notice, 'refresh-failed');
-		const request = f.batches[0]!; assert.equal(request.schemaVersion, 3); assert.equal(request.action.kind, 'paste');
+		const request = f.batches[0]; assert.equal(request.schemaVersion, 3); assert.equal(request.action.kind, 'paste');
 		if (request.action.kind !== 'paste') assert.fail('Expected paste.');
 		assert.equal(request.action.settings, packet); assert.equal(f.refreshes, 1);
 	} finally { release.resolve(); await copying; await f.owner.close(); }
@@ -132,8 +132,8 @@ test('Current preset Save, rename and native preset Apply keep a process4 body i
 		const after = f.saved.get('preset-1'); assert.ok(after); assert.equal(after.schemaVersion, 4); assert.equal(after.identity.name, 'Recovered daylight');
 		assert.deepEqual(after.settings, initial.settings); assert.equal(after.identity.authoredStateSha256, initial.identity.authoredStateSha256);
 		await f.owner.applyPreset(source(), 'preset-1', 2, 'Use recovery preset');
-		assert.deepEqual(f.batches[0]!.action, { kind: 'preset', presetId: 'preset-1', expectedPresetRevision: 2 });
-		assert.equal(f.batches[0]!.schemaVersion, 3);
+		assert.deepEqual(f.batches[0].action, { kind: 'preset', presetId: 'preset-1', expectedPresetRevision: 2 });
+		assert.equal(f.batches[0].schemaVersion, 3);
 		const count = f.acquisitions; await f.owner.renamePreset('catalog-1', 'preset-1', 1, 'Stale row');
 		assert.equal(f.acquisitions, count, 'The retained stale row cannot reacquire a Session.'); assert.ok(f.owner.snapshot().error);
 	} finally { await f.owner.close(); }

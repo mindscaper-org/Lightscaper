@@ -11,7 +11,7 @@ import { copyNativeTestFixture } from '../../scripts/lib/node-native-test-fixtur
 import { LightscaperNativePhotoRawCurrentV1 as Raw } from '../../desktop/lightscaper-native-photo-raw-current-v1.ts';
 
 export type NativeRawRoleCurrentV1 = ReturnType<typeof Raw.create>;
-export const rawRoleHashCurrentV1 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+export const rawRoleHashCurrentV1 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 type Mode = 'neutral' | 'linear-headroom' | 'highlight-recovery' | 'embedded';
 type Tier = null | 'thumbnail' | 'fit-screen';
 type Source = Readonly<{ byteLength: number; contentSha256: string;
@@ -33,7 +33,7 @@ export interface NativeRawRoleFixtureCurrentV1 {
  reached(promise: Promise<void>): Promise<void>;
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 
 /** All observed reads forward the actual FileHandle. Deadline/exit ownership is
  * active: release every held receipt, abort every owner, kill+join real peers,
@@ -43,7 +43,7 @@ export async function nativeRawRoleFixtureCurrentV1<Result>(context: TestContext
  const directory = await mkdtemp(join(tmpdir(), 'lightscaper-native-raw-role-'));
  const path = join(directory, 'source.dng'), executable = join(directory, process.platform === 'win32' ? 'role.exe' : 'role');
  const scope = new AbortController(), releases = new Set<() => void>(), owners = new Set<NativeRawRoleCurrentV1>();
- const children: ChildRecord[] = [], tasks = new Set<Promise<unknown>>(), buffers = new Set<Uint8Array<ArrayBuffer>>([bytes]);
+ const children: ChildRecord[] = [], tasks = new Set<Promise<unknown>>(), buffers = new Set([bytes]);
  let file: Awaited<ReturnType<typeof open>> | undefined;
  const state = { starts: 0, reads: 0, alerts: 0, onRead: undefined as undefined | ((index: number, value: Uint8Array<ArrayBuffer>) => Promise<void>) };
  const stop = () => {
@@ -60,11 +60,11 @@ export async function nativeRawRoleFixtureCurrentV1<Result>(context: TestContext
    'Root must prepare the real SRR1 peer in the existing shared fresh native-artifact registry.');
   await writeFile(path, bytes, { flag: 'wx' }); check(context.signal); file = await open(path, 'r');
   const actualFile = file, actualRead = file.read;
-  const start = (): ChildProcessWithoutNullStreams => {
+  const start = () => {
    check(scope.signal); state.starts++;
    const child = spawn(executable, [], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
    const record: ChildRecord = { child, closed: false, terminal: Promise.resolve() };
-   record.terminal = new Promise<void>(resolve => { child.once('close', () => { record.closed = true; resolve(); }); });
+   record.terminal = new Promise(resolve => { child.once('close', () => { record.closed = true; resolve(); }); });
    // Production also observes this real event. The fixture has an independent
    // rejection listener so a startup error cannot become unhandled in cleanup.
    child.on('error', () => undefined); children.push(record); return child;
@@ -90,7 +90,7 @@ export async function nativeRawRoleFixtureCurrentV1<Result>(context: TestContext
    const release = () => { releases.delete(release); accept(); }; releases.add(release);
    if (scope.signal.aborted) release(); return Object.freeze({ promise, release });
   };
-  const track = <Value>(work: Promise<Value>): Promise<Value> => {
+  const track = <Value>(work: Promise<Value>) => {
    tasks.add(work); void work.then(() => { tasks.delete(work); }, () => { tasks.delete(work); }); return work;
   };
   const fixture = Object.freeze<NativeRawRoleFixtureCurrentV1>({ state, create, source, gate, track, signal: scope.signal,
@@ -102,7 +102,7 @@ export async function nativeRawRoleFixtureCurrentV1<Result>(context: TestContext
   });
   outcome = { value: await run(fixture) };
  } catch (error) { outcome = { error }; }
- const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+ const failures = 'error' in outcome ? [outcome.error] : [];
  clearTimeout(timer); context.signal.removeEventListener('abort', stop); stop();
  for (const owner of owners) { try { owner.stop(); } catch (error) { failures.push(error); } }
  await Promise.allSettled([...tasks]);
@@ -129,10 +129,10 @@ async function nativeHashRefusal(child: ChildProcessWithoutNullStreams, input: U
   assert.equal(storage.subarray(0, 4).toString('ascii'), 'SRR1'); assert.equal(storage[4], 1); assert.equal(storage.readUInt16BE(6), 0);
   const length = storage.readUInt32BE(12); assert.ok(length <= 4096, 'Negative probe never admits a large native output.');
   if (storage.byteLength < 16 + length) return undefined;
-  assert.equal(storage.readUInt32BE(8), identifier); opcode = storage[5]!;
+  assert.equal(storage.readUInt32BE(8), identifier); opcode = storage[5];
   const result = Buffer.from(storage.subarray(16, 16 + length)), rest = Buffer.from(storage.subarray(16 + length)); storage.fill(0); storage = rest; return result;
  };
- const receive = (part: Buffer): void => {
+ const receive = (part: Buffer) => {
   try {
    assert.ok(storage.byteLength + part.byteLength <= 8192); const next = Buffer.concat([storage, part]); storage.fill(0); storage = next;
    if (waiting) { const result = parse(); if (result) { const pending = waiting; waiting = undefined; pending.resolve(result); } }
@@ -150,7 +150,7 @@ async function nativeHashRefusal(child: ChildProcessWithoutNullStreams, input: U
   if (failure !== undefined) throw failure;
   const ready = parse(); if (ready) return ready;
   if (ended) throw new Error('Native probe already exited.');
-  return new Promise<Buffer>((resolve, reject) => { waiting = { resolve, reject }; });
+  return new Promise((resolve, reject) => { waiting = { resolve, reject }; });
  };
  try {
   let reply = await exchange(1, new Uint8Array(32)); try { assert.equal(opcode, 0x81); } finally { reply.fill(0); }

@@ -43,7 +43,7 @@ test('full/partial current presets preserve refs and selected revision, rename k
 		await f.owner.listPresets('catalog-1'); await f.owner.savePreset(f.source, ALL, 'Full');
 		await f.owner.savePreset(f.source, { effectTypes: ['cube-lut-profile-v1'], geometry: false, localAdjustments: false }, 'Partial');
 		const menu = f.owner.snapshot().presets!; assert.equal(menu.schemaVersion, 2); assert.deepEqual(menu.presets.map(item => item.scope), ['full', 'partial']);
-		assert.equal('settings' in menu.presets[0]!, false);
+		assert.equal('settings' in menu.presets[0], false);
 		const applied = await f.owner.applyPreset(f.source, 'preset-2', menu.revision, 'Preset'); assert.equal(applied?.outcomes[0]?.status, 'applied');
 		const old = createImageDevelopPresetV1({ schemaVersion: 1, id: 'legacy', name: 'Old', settings: copyImageDevelopSettingsV1({ schemaVersion: 1, develop: defaultImageDevelopStateV1(), selection: ALL }) });
 		await f.develop.presets!.write({ schemaVersion: 2, catalogId: 'catalog-1', command: { type: 'save', expectedRevision: menu.revision, preset: old } });
@@ -81,7 +81,7 @@ test('source refs and selection detach before acquire and Cancel joins a held ta
 	const owner = new PhotoLibraryDevelopSettingsWorkflowV2({ execute: async (run, signal) => { await run({ signal: signal!, acquire: () => { acquired++; return held.promise; }, isCurrent: () => true, refresh: async () => undefined }); } });
 	try {
 		const value = { ...f.source, develop: JSON.parse(JSON.stringify(currentRecipe())) as ReturnType<typeof currentRecipe> };
-		const work = owner.copy(value, ALL); Reflect.set(value.develop.effects[0]!.params.lut as object, 'storageKey', 'changed');
+		const work = owner.copy(value, ALL); Reflect.set(value.develop.effects[0].params.lut as object, 'storageKey', 'changed');
 		await owner.copy(f.source, ALL); assert.equal(acquired, 1); held.resolve(f.develop); await work;
 		assert.deepEqual(owner.snapshot().clipboard?.develop.effects, currentRecipe().effects);
 		const reading = deferred<ReturnType<typeof f.develop.read> extends Promise<infer Result> ? Result : never>();
@@ -102,7 +102,7 @@ test('actual batch ACK survives late Cancel and distinct writer cleanup with not
 		assert.equal(receipt?.completion, 'interrupted'); assert.deepEqual(receipt?.outcomes.map(outcome => outcome.status), ['applied', 'applied']);
 		assert.deepEqual(receipt?.notices, ['cleanup-failed']); assert.equal(f.owner.snapshot().batch, receipt); assert.equal(f.owner.snapshot().notice, 'refresh-failed');
 		for (const photoId of ['photo-2', 'photo-3']) {
-			const photo = await f.repository.loadPhoto('catalog-1', photoId); assert.equal(photo?.revision, f.photos[0]!.revision + 1);
+			const photo = await f.repository.loadPhoto('catalog-1', photoId); assert.equal(photo?.revision, f.photos[0].revision + 1);
 			assert.deepEqual(photo?.original, f.photos.find(before => before.id === photoId)?.original);
 		}
 	} finally { release.resolve(); await f.owner.close(); await f.close(); }

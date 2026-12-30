@@ -80,7 +80,7 @@ test('Recovery publication audits actual source, bridge, build, licenses and the
 test('Recovery publication audit rejects same-length executable substitution and the distinct ABI1 artifact', async () => {
 	const temporary = await mkdtemp(join(tmpdir(), 'lightscaper-raw-recovery-publication-'));
 	try {
-		const bytes = await readRepo(manifest.runtime.path); bytes[0] = bytes[0]! ^ 1;
+		const bytes = await readRepo(manifest.runtime.path); bytes[0] = bytes[0] ^ 1;
 		const path = join(temporary, 'substitution.wasm'); await writeFile(path, bytes);
 		const findings = await auditLightscaperLibRawRecoveryWasmV2({ runtimePath: path });
 		assert.ok(findings.some(finding => finding.includes('SHA-256 differs')));
@@ -134,7 +134,7 @@ function sourceMembers(compressed: Uint8Array): ReadonlyMap<string, Uint8Array<A
 		assert.equal(text(header, 257, 6), 'ustar'); assert.equal(text(header, 263, 2), '00');
 		assert.ok(header[156] === 0 || header[156] === 48, 'Corresponding source must contain only regular files.');
 		let checksum = 0;
-		for (let index = 0; index < 512; index++) checksum += index >= 148 && index < 156 ? 32 : header[index]!;
+		for (let index = 0; index < 512; index++) checksum += index >= 148 && index < 156 ? 32 : header[index];
 		assert.equal(octal(header, 148, 8), checksum, 'Invalid source archive header checksum.');
 		const prefix = text(header, 345, 155), name = `${prefix ? `${prefix}/` : ''}${text(header, 0, 100)}`;
 		assert.ok(name.startsWith(PREFIX)); assert.match(name, /^[A-Za-z0-9_./-]+$/u);

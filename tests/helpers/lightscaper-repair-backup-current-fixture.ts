@@ -81,7 +81,7 @@ export async function repairBackupCurrentFixture(placement: RepairBackupPlacemen
 		const lutSource: CubeLutSourcePortV1 = { withBytes<Result>(reference: Readonly<VideoCubeLutReferenceV1>,
 			consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>): Promise<Result> {
 			assert.equal(this, lutSource); events.push(`lut:${reference.storageKey}`);
-			return luts.source.withBytes<Result>(reference, async bytes => { borrowed.push(bytes); return consume(bytes); }, options);
+			return luts.source.withBytes(reference, async bytes => { borrowed.push(bytes); return consume(bytes); }, options);
 		} };
 		const backup = { readSnapshot: (...args: Parameters<typeof catalog.readSnapshot>) => catalog.readSnapshot(...args),
 			captureSmartCollectionArchiveV1: (...args: Parameters<typeof catalog.captureSmartCollectionArchiveV1>) => catalog.captureSmartCollectionArchiveV1(...args),
@@ -106,9 +106,9 @@ export async function repairBackupCurrentFixture(placement: RepairBackupPlacemen
 			row: () => media.settingsRepository.get(key), writeRow: (value: unknown) => media.settingsRepository.put(key, value),
 			async saveLegacyBrush() {
 				const reference = await withPreparedBrushMaskResourceV1({ width: 3, height: 1, alpha: Uint8Array.from([255, 0, 128]) }, body => brushes.put(body.reference, body.bytes).then(() => body.reference));
-				const previous = records[0]!.photo, draft = brushSettingsRecipe(reference, defaultImageDevelopStateV2());
+				const previous = records[0].photo, draft = brushSettingsRecipe(reference, defaultImageDevelopStateV2());
 				const photo = normalizePhotoDocumentV2({ ...previous, schemaVersion: 2, versions: [{ ...previous.versions[0]!, develop: draft }] });
-				records[0]!.photo = await catalog.savePhoto(photo, previous.revision); events.splice(0); borrowed.splice(0);
+				records[0].photo = await catalog.savePhoto(photo, previous.revision); events.splice(0); borrowed.splice(0);
 				return reference;
 			},
 			async savePreset(withResources = false) {
@@ -116,11 +116,11 @@ export async function repairBackupCurrentFixture(placement: RepairBackupPlacemen
 				if (withResources) {
 					const refs: Readonly<BrushMaskResourceReferenceV1>[] = [];
 					for (const alpha of [[255, 0, 128], [31, 192, 64]]) refs.push(await withPreparedBrushMaskResourceV1({ width: 3, height: 1, alpha: Uint8Array.from(alpha) }, body => brushes.put(body.reference, body.bytes).then(() => body.reference)));
-					await luts.importFile(new Blob([LUT_BODY])); const base = brushSettingsRecipe(refs[0]!);
-					draft = normalizeImageDevelopStateCurrentV1({ ...base, effects: [profile(false)], masks: [{ ...base.masks[0]!,
-						inputs: [...base.masks[0]!.inputs, { name: 'unused', sourceRef: refs[1]!.storageKey, kind: 'alpha' }] }] });
+					await luts.importFile(new Blob([LUT_BODY])); const base = brushSettingsRecipe(refs[0]);
+					draft = normalizeImageDevelopStateCurrentV1({ ...base, effects: [profile(false)], masks: [{ ...base.masks[0],
+						inputs: [...base.masks[0].inputs, { name: 'unused', sourceRef: refs[1].storageKey, kind: 'alpha' }] }] });
 				}
-				const source = await actual.develop.read({ schemaVersion: 3, photoId: records[0]!.photo.id });
+				const source = await actual.develop.read({ schemaVersion: 3, photoId: records[0].photo.id });
 				const packet = await actual.develop.settingsCurrent!.copySelected({ schemaVersion: 3, catalogId: source.catalogId, photoId: source.photoId,
 					versionId: source.versionId, revision: source.revision, develop: draft, selection: CURRENT_SETTINGS_SELECTION });
 				const preset = actual.develop.presetsCurrent!.create({ schemaVersion: 3, id: 'portable', name: 'Portable repair', settings: packet });
@@ -131,8 +131,8 @@ export async function repairBackupCurrentFixture(placement: RepairBackupPlacemen
 				const opening = native.factory.open(mediaName), database = await new Promise<IDBDatabase>((resolve, reject) => {
 					opening.onsuccess = () => { resolve(opening.result); }; opening.onerror = () => { reject(opening.error); }; });
 				try { await transact(database, 'analysis', 'readwrite', async stores => {
-					const row = await request(stores.analysis!.get(storageKey)) as { value: { bytes: Uint8Array } };
-					assert.ok(row?.value.bytes.length); row.value.bytes[0] = row.value.bytes[0]! ^ 1; await request(stores.analysis!.put(row));
+					const row = await request(stores.analysis.get(storageKey)) as { value: { bytes: Uint8Array } };
+					assert.ok(row?.value.bytes.length); row.value.bytes[0] = row.value.bytes[0] ^ 1; await request(stores.analysis.put(row));
 				}); } finally { database.close(); }
 			},
 			async inspect() { return Promise.all(records.map(value => catalog.loadPhoto(root.id, value.photo.id))); },

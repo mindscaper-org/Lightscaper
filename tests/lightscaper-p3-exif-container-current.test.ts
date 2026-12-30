@@ -22,12 +22,12 @@ const TIFF_OPTIONS = Object.freeze({ scope: 'capture', width: 2, height: 1, maxi
 type Request = Readonly<{ format: 'png' | 'jpeg'; bytes: Uint8Array; exif: Readonly<ImageExifMetadataV1> | null;
 	width: number; height: number; scope: 'capture' | 'strip'; profile: Profile; bitDepth: Depth }>;
 
-function crc(bytes: Uint8Array): number {
+function crc(bytes: Uint8Array) {
 	let value = 0xffffffff;
 	for (const byte of bytes) { value ^= byte; for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ ((value & 1) ? 0xedb88320 : 0); }
 	return (value ^ 0xffffffff) >>> 0;
 }
-function chunk(type: string, payload: Uint8Array): Uint8Array<ArrayBuffer> {
+function chunk(type: string, payload: Uint8Array) {
 	const bytes = new Uint8Array(payload.length + 12), view = new DataView(bytes.buffer);
 	view.setUint32(0, payload.length); bytes.set(Buffer.from(type, 'ascii'), 4); bytes.set(payload, 8);
 	view.setUint32(bytes.length - 4, crc(bytes.subarray(4, bytes.length - 4))); return bytes;
@@ -95,9 +95,9 @@ test('profiled TIFF declares non-sRGB uncalibrated without changing captured fac
 for (const depth of [8, 16] as const) test(`P3 PNG${depth} Capture keeps exact color and pixel chunks and adds truthful EXIF`, async () => {
 	const source = png(depth), before = source.slice(), output = await copy(request(source, depth)), rows = chunks(output);
 	assert.deepEqual(rows.map(row => row.type), ['IHDR', 'cICP', 'eXIf', 'IDAT', 'IEND']);
-	assert.equal(output[24], depth); assert.deepEqual(rows[1]!.body, Uint8Array.of(12, 13, 0, 1));
+	assert.equal(output[24], depth); assert.deepEqual(rows[1].body, Uint8Array.of(12, 13, 0, 1));
 	assert.deepEqual(rows.filter(row => row.type !== 'eXIf').map(row => row.raw), chunks(source).map(row => row.raw));
-	const metadata = tiff(rows[2]!.body); assert.equal(metadata.scalar(metadata.exif, 0xa001), 0xffff);
+	const metadata = tiff(rows[2].body); assert.equal(metadata.scalar(metadata.exif, 0xa001), 0xffff);
 	assert.deepEqual(inflateSync(Buffer.concat(rows.filter(row => row.type === 'IDAT').map(row => row.body))),
 		inflateSync(Buffer.concat(chunks(source).filter(row => row.type === 'IDAT').map(row => row.body))));
 	assert.deepEqual(source, before);
@@ -131,14 +131,14 @@ test('P3 Strip retains exact offset codec bytes and independent scoped output re
 test('profiled PNG refuses color conflicts, malformed cICP, ordering, CRC, stale EXIF and selected depth mismatch', async () => {
 	const bytes = png(16), parts = chunks(bytes), signature = bytes.subarray(0, 8);
 	const rebuild = (...rows: Uint8Array[]) => join(signature, ...rows);
-	const variants = [rebuild(parts[0]!.raw, parts[2]!.raw, parts[1]!.raw, parts[3]!.raw),
-		rebuild(parts[0]!.raw, parts[1]!.raw, parts[1]!.raw, parts[2]!.raw, parts[3]!.raw),
-		rebuild(parts[0]!.raw, parts[2]!.raw, parts[3]!.raw)];
+	const variants = [rebuild(parts[0].raw, parts[2].raw, parts[1].raw, parts[3].raw),
+		rebuild(parts[0].raw, parts[1].raw, parts[1].raw, parts[2].raw, parts[3].raw),
+		rebuild(parts[0].raw, parts[2].raw, parts[3].raw)];
 	for (const payload of [Uint8Array.of(12, 13, 0), Uint8Array.of(1, 13, 0, 1), Uint8Array.of(12, 1, 0, 1),
-		Uint8Array.of(12, 13, 1, 1), Uint8Array.of(12, 13, 0, 0)]) variants.push(rebuild(parts[0]!.raw, chunk('cICP', payload), parts[2]!.raw, parts[3]!.raw));
-	for (const name of ['sRGB', 'iCCP', 'gAMA', 'cHRM', 'eXIf']) variants.push(rebuild(parts[0]!.raw, parts[1]!.raw,
-		chunk(name, name === 'sRGB' ? Uint8Array.of(0) : new Uint8Array(4)), parts[2]!.raw, parts[3]!.raw));
-	const corrupt = bytes.slice(); corrupt[45] = corrupt[45]! ^ 1; variants.push(corrupt, join(bytes, Uint8Array.of(0)), bytes.subarray(0, bytes.length - 1));
+		Uint8Array.of(12, 13, 1, 1), Uint8Array.of(12, 13, 0, 0)]) variants.push(rebuild(parts[0].raw, chunk('cICP', payload), parts[2].raw, parts[3].raw));
+	for (const name of ['sRGB', 'iCCP', 'gAMA', 'cHRM', 'eXIf']) variants.push(rebuild(parts[0].raw, parts[1].raw,
+		chunk(name, name === 'sRGB' ? Uint8Array.of(0) : new Uint8Array(4)), parts[2].raw, parts[3].raw));
+	const corrupt = bytes.slice(); corrupt[45] = corrupt[45] ^ 1; variants.push(corrupt, join(bytes, Uint8Array.of(0)), bytes.subarray(0, bytes.length - 1));
 	for (const invalid of variants) await assert.rejects(copy(request(invalid, 16)), RangeError);
 	await assert.rejects(copy(request(bytes, 8)), RangeError);
 	await assert.rejects(copy(request(png(8), 16)), RangeError);

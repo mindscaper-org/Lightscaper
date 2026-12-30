@@ -20,7 +20,7 @@ const native = (changes: Record<string, unknown> = {}) => { const d = definition
 	collection_key: r.key, catalog_id: d.catalogId, collection_id: d.id, revision: d.revision, document: JSON.stringify(d), reference_keys: JSON.stringify(r.referenceKeys), ...changes }; };
 const scalar = (changes: Record<string, unknown> = {}) => { const d = definition(); return {
 	collection_key: photoSmartCollectionRecordV1(d).key, catalog_id: d.catalogId, collection_id: d.id, revision: d.revision, name: JSON.stringify(d.name), ...changes }; };
-function snapshot<T>(db: DatabaseSync, run: () => T): T {
+function snapshot<T>(db: DatabaseSync, run: () => T) {
 	db.exec('BEGIN'); try { const value = run(); db.exec('COMMIT'); return value; } catch (error) { if (db.isTransaction) db.exec('ROLLBACK'); throw error; }
 }
 
@@ -92,14 +92,14 @@ test('Lightscaper native saved context first-key guards load no recipe and refus
 
 test('Lightscaper native saved selected pair binds both rows and validates every root reference while true absence remains null', () => {
 	const db = makeDatabase(); try {
-		initialize(db); const f = seed(db, 2); const selected = snapshot(db, () => capture(db, 'catalog', f.definitions[0]!.id));
+		initialize(db); const f = seed(db, 2); const selected = snapshot(db, () => capture(db, 'catalog', f.definitions[0].id));
 		assert.deepEqual(selected.definition, f.definitions[0]); assert.deepEqual(selected.record, photoSmartCollectionRecordV1(f.definitions[0]));
 		assert.deepEqual(selected.summary, photoSmartCollectionSummaryV1(f.definitions[0]));
 		assert.equal(snapshot(db, () => pair(db, 'catalog', '["catalog","missing"]', f.root)), null);
 		assert.throws(() => capture(db, 'catalog', null)); assert.throws(() => pair(db, 'catalog', f.key(0), f.root));
 		db.prepare('UPDATE native_photo_smart_collection_summaries SET name=? WHERE collection_key=?').run(JSON.stringify('Changed'), f.key(0));
-		assert.throws(() => snapshot(db, () => capture(db, 'catalog', f.definitions[0]!.id)), /summary|pair/iu);
-		db.prepare('UPDATE native_photo_smart_collection_summaries SET name=? WHERE collection_key=?').run(JSON.stringify(f.definitions[0]!.name), f.key(0));
+		assert.throws(() => snapshot(db, () => capture(db, 'catalog', f.definitions[0].id)), /summary|pair/iu);
+		db.prepare('UPDATE native_photo_smart_collection_summaries SET name=? WHERE collection_key=?').run(JSON.stringify(f.definitions[0].name), f.key(0));
 		assert.throws(() => snapshot(db, () => pair(db, 'catalog', f.key(0), { ...f.root, keywords: [] })), ReferenceError);
 		db.prepare('DELETE FROM native_photo_smart_collection_summaries WHERE collection_key=?').run(f.key(1));
 		assert.throws(() => snapshot(db, () => pair(db, 'catalog', f.key(1), f.root)));
@@ -122,7 +122,7 @@ test('Lightscaper native saved positive context refuses unequal first pairs and 
 		initialize(db); const f = seed(db, 2);
 		db.prepare('DELETE FROM native_photo_smart_collection_summaries WHERE collection_key=?').run(f.key(0));
 		assert.throws(() => snapshot(db, () => capture(db, 'catalog', null)), /pair|missing|state/iu);
-		db.prepare('INSERT INTO native_photo_smart_collection_summaries VALUES (?,?,?,?,?)').run(f.key(0), 'catalog', f.definitions[0]!.id, 2, JSON.stringify(f.definitions[0]!.name));
+		db.prepare('INSERT INTO native_photo_smart_collection_summaries VALUES (?,?,?,?,?)').run(f.key(0), 'catalog', f.definitions[0].id, 2, JSON.stringify(f.definitions[0].name));
 		db.exec('UPDATE native_photo_smart_collection_states SET collection_count=9999');
 		assert.throws(() => snapshot(db, () => capture(db, 'catalog', null)), RangeError);
 	} finally { db.close(); }

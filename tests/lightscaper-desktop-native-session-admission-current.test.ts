@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { LightscaperNativePhotoLibraryScopesCurrentV1 as Scopes } from '../desktop/lightscaper-native-photo-library-scopes-current-v1.ts';
 
-async function fixture(t: TestContext, run: (scopes: Scopes, directory: string, release: () => void, held: Promise<void>) => Promise<void>): Promise<void> {
+async function fixture(t: TestContext, run: (scopes: Scopes, directory: string, release: () => void, held: Promise<void>) => Promise<void>) {
 	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-session-admission-'));
 	const scopes = await Scopes.open({ appDataPath: directory });
 	let release!: () => void;
@@ -48,7 +48,7 @@ void test('Native selected Session owns one role until real local retirement and
 void test('Native Session captures local retirement and fences escaped settings, cache and resource facades', { timeout: 15_000 }, async t => {
 	await fixture(t, async scopes => {
 		const selected = await scopes.openSelected({ name: 'Facades' }); let closed = 0;
-		const local = { close: async (): Promise<void> => { closed++; } };
+		const local = { close: async () => { closed++; } };
 		const lease = await scopes.openSessionLease(selected.scope, local);
 		const settings = lease.components.settings.settingsRepository;
 		const cube = await lease.components.resources.cubeLutResources();

@@ -24,7 +24,7 @@ export function catalogRestoreRecordsCurrentV1(count = 3) {
 		id: 'catalog-1', name: 'Restored \ud800 catalog', revision: 29, photoCount: count,
 		folders: [], keywords: [], collections: [] });
 	const stack = count < 2 ? null : normalizePhotoStackV1({ schemaVersion: 1, kind: 'photo-stack', catalogId: root.id,
-		id: 'stack-1', revision: 19, photoIds: [photos[1]!.id, photos[0]!.id], coverPhotoId: photos[0]!.id });
+		id: 'stack-1', revision: 19, photoIds: [photos[1].id, photos[0].id], coverPhotoId: photos[0].id });
 	const saved = normalizePhotoSmartCollectionV1({ schemaVersion: 1, kind: 'photo-smart-collection', catalogId: root.id,
 		id: 'saved-1', name: 'Preserved \udfff saved', revision: 23, query: { schemaVersion: 2, kind: 'photo-catalog-query',
 			text: '', filter: null, sort: { field: 'photo-id', direction: 'ascending' }, predicate: null } });
@@ -39,10 +39,10 @@ export type CatalogRestoreFixtureCurrentV1 = Readonly<{
 /** Real guarded generation, fresh production claim and independent SQLite
  * observer. No fake database, ownership token or verifier enters this fixture. */
 export async function nativeCatalogRestoreFixtureCurrentV1(context: TestContext,
-	run: (value: CatalogRestoreFixtureCurrentV1) => Promise<void>): Promise<void> {
+	run: (value: CatalogRestoreFixtureCurrentV1) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper catalog restore ')));
 	const controller = new AbortController(), owners: Array<{ close(): Promise<void> }> = [], databases: DatabaseSync[] = [];
-	const cancel = (): void => { controller.abort(context.signal.reason); };
+	const cancel = () => { controller.abort(context.signal.reason); };
 	context.signal.addEventListener('abort', cancel, { once: true }); if (context.signal.aborted) cancel();
 	let failed = false, primary: unknown, previous: Awaited<ReturnType<Scopes['beginRestore']>> | null = null;
 	try {
@@ -65,7 +65,7 @@ export async function nativeCatalogRestoreFixtureCurrentV1(context: TestContext,
 	if (cleanup.length) throw new AggregateError([...(failed ? [primary] : []), ...cleanup], 'Catalog restore owners did not retire; files retained.');
 	await rm(directory, { recursive: true, force: false }); if (failed) throw primary;
 }
-export async function fillCatalogRestoreCurrentV1(stage: Awaited<ReturnType<typeof createStage>>, records: ReturnType<typeof catalogRestoreRecordsCurrentV1>, saved = false): Promise<void> {
+export async function fillCatalogRestoreCurrentV1(stage: Awaited<ReturnType<typeof createStage>>, records: ReturnType<typeof catalogRestoreRecordsCurrentV1>, saved = false) {
 	for (const photo of records.photos) await stage.writePhoto(photo);
 	if (records.stack) await stage.writeStack(records.stack);
 	if (saved) await stage.writeSavedCollection(records.saved);
@@ -75,6 +75,6 @@ export function scalarCatalogRestoreCountsCurrentV1(database: DatabaseSync): Rec
 		'native_photo_stacks', 'native_photo_stack_forward_members', 'native_photo_stack_memberships', 'native_photo_smart_collections', 'native_photo_smart_collection_summaries']
 		.map(table => [table, database.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()?.n]));
 }
-export async function assertOpaqueCatalogRestoreFailureCurrentV1(work: Promise<unknown>, expected: unknown): Promise<void> {
+export async function assertOpaqueCatalogRestoreFailureCurrentV1(work: Promise<unknown>, expected: unknown) {
 	await work.then(() => { assert.fail('Expected the exact opaque refusal.'); }, (reason: unknown) => { assert.equal(reason, expected); });
 }

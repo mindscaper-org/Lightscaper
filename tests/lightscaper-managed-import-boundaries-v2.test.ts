@@ -75,7 +75,7 @@ for (const cut of cuts) test(`${cut.phase} ${cut.when}: current import joins the
 	const contentTokens = new Map([[f.priorPhoto.id, f.priorCustody.mediaContentToken]]);
 	let reflections = 0, enteredCount = 0;
 	const reason = new Proxy({}, { get() { reflections++; throw Error('Opaque reason read'); }, getPrototypeOf() { reflections++; throw Error('Opaque reason prototype'); } });
-	const intercept = async <T,>(phase: Phase, operation: () => Promise<T>): Promise<T> => {
+	const intercept = async <T,>(phase: Phase, operation: () => Promise<T>) => {
 		if (phase !== cut.phase) return operation();
 		enteredCount++;
 		if (cut.when === 'before') { entered.resolve(); await release.promise; stop.signal.throwIfAborted(); }

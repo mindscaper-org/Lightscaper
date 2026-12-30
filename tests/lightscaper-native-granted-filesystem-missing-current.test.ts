@@ -8,7 +8,7 @@ import { readLightscaperNativePhotoGrantedFilesystemMissingCurrentV1 as missing,
 import { NativeGrantedFilesystemError, NativeWriter, readNativeError } from '../desktop/lightscaper-native-photo-granted-filesystem-codec-current-v1.ts';
 import { nativeGrantedFilesystemFixtureCurrentV1 as fixture, grantedFsPathCurrentV1 as path, GRANTED_FS_OP as op } from './helpers/lightscaper-native-granted-filesystem-fixture-current.ts';
 const options = Object.freeze({ concurrency: false, timeout: 15000 });
-async function refusal(work: Promise<unknown>): Promise<unknown> {
+async function refusal(work: Promise<unknown>) {
  const outcome = await work.then(() => ({ succeeded: true }), (error: unknown) => ({ error }));
  assert.ok('error' in outcome, 'The actual native operation must refuse.'); return outcome.error;
 }

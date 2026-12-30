@@ -93,8 +93,8 @@ for (const locale of ['en', 'de']) test(`${locale}: keyboard Clone and genuine H
 	for (const [mode, expected] of [['clone', 64], ['heal', 138]] as const) {
 		const f = await dialog(locale), unchanged = defaultImageDevelopStateV2();
 		try { await f.ready(); assert.equal(f.control(f.text.visualize).checked, false); await f.add(mode); assert.equal(f.applied.length, 0);
-			await f.click(f.text.apply); assert.equal(f.applied.length, 1); const saved = f.applied[0]!;
-			assert.equal(saved.processVersion, 3); assert.equal(saved.repairs.spots.length, 1); assert.equal(saved.repairs.spots[0]!.mode, mode);
+			await f.click(f.text.apply); assert.equal(f.applied.length, 1); const saved = f.applied[0];
+			assert.equal(saved.processVersion, 3); assert.equal(saved.repairs.spots.length, 1); assert.equal(saved.repairs.spots[0].mode, mode);
 			const pixels = donors(), frame = rgbaFrame(pixels); frame.descriptor = { ...frame.descriptor, width: 11, height: 3 };
 			const after = await withImageDevelopFrameV3({ frame, develop: saved }, view => [...view.frame.pixels], PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1);
 			const literal = [...pixels]; literal.splice(20 * 4, 4, expected, expected, expected, 255); assert.deepEqual(after, literal);
@@ -112,9 +112,9 @@ test('source pointer moves use the oriented Original content rectangle, cancella
 		await act(async () => { reactProps(canvas).onPointerDown?.(point(1.5 / 11)); reactProps(canvas).onPointerMove?.(point(5.5 / 11)); reactProps(canvas).onPointerCancel?.(point(5.5 / 11)); });
 		assert.equal(Number(f.control(f.text.sourceX).value), 1.5 / 11);
 		await act(async () => { reactProps(canvas).onPointerDown?.(point(1.5 / 11)); reactProps(canvas).onPointerMove?.(point(5.5 / 11)); reactProps(canvas).onPointerUp?.(point(5.5 / 11)); });
-		assert.equal(Number(f.control(f.text.sourceX).value), .5); await f.click(f.text.apply); assert.equal(f.applied[0]!.repairs.spots[0]!.source.x, .5);
+		assert.equal(Number(f.control(f.text.sourceX).value), .5); await f.click(f.text.apply); assert.equal(f.applied[0].repairs.spots[0].source.x, .5);
 		const pixels = donors(), frame = rgbaFrame(pixels); frame.descriptor = { ...frame.descriptor, width: 11, height: 3 };
-		const result = await withImageDevelopFrameV3({ frame, develop: f.applied[0]! }, value => [...value.frame.pixels], PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1);
+		const result = await withImageDevelopFrameV3({ frame, develop: f.applied[0] }, value => [...value.frame.pixels], PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1);
 		const literal = [...pixels]; literal.splice(20 * 4, 4, 217, 217, 217, 255); assert.deepEqual(result, literal);
 	} finally { await f.dispose(); }
 });
@@ -136,10 +136,10 @@ for (const cancellation of ['onPointerCancel', 'onLostPointerCapture', 'onPointe
 		await act(async () => { reactProps(canvas)[cancellation]?.(point(5.5 / 11)); await settle(); });
 		assert.equal(f.applied.length, 0); f.release.resolve(); await f.ready();
 		assert.equal(Number(f.control(f.text.sourceX).value), 1.5 / 11, 'Cancellation rolls back the owner gesture after the diagnostic joins.');
-		await f.click(f.text.apply); assert.equal(f.applied.length, 1); assert.equal(f.applied[0]!.repairs.spots[0]!.source.x, 1.5 / 11);
+		await f.click(f.text.apply); assert.equal(f.applied.length, 1); assert.equal(f.applied[0].repairs.spots[0].source.x, 1.5 / 11);
 		await act(async () => { reactProps(canvas).onPointerDown?.(point(1.5 / 11)); reactProps(canvas).onPointerMove?.(point(5.5 / 11)); reactProps(canvas).onPointerUp?.(point(5.5 / 11)); });
 		assert.equal(Number(f.control(f.text.sourceX).value), .5); await f.click(f.text.apply);
-		assert.equal(f.applied.length, 2); assert.equal(f.applied[1]!.repairs.spots[0]!.source.x, .5);
+		assert.equal(f.applied.length, 2); assert.equal(f.applied[1].repairs.spots[0].source.x, .5);
 		assert.ok(f.backings.every(bytes => bytes.every(value => value === 0))); assert.equal(f.dom.find('[role="alert"]'), null);
 	} finally { await f.dispose(); }
 });
@@ -155,7 +155,7 @@ test('visualize-spots starts off, paints true edge bytes and changed threshold, 
 
 test('Close seals a held real full-validation demand, blocks retained Apply/Remove callbacks and joins before onClose without publication', async () => {
 	const f = await dialog();
-	try { await f.ready(); await f.add('heal'); const oldApply = reactProps(f.button(f.text.apply)).onClick!, oldRemove = reactProps(f.button(f.text.remove)).onClick!;
+	try { await f.ready(); await f.add('heal'); const oldApply = reactProps(f.button(f.text.apply)).onClick, oldRemove = reactProps(f.button(f.text.remove)).onClick;
 		f.hold(); await f.click(f.text.apply); assert.equal(f.calls() > 1, true); await f.marker.promise; await f.click(f.text.close);
 		assert.equal(f.closes(), 0); oldApply({}); oldRemove({}); assert.equal(f.applied.length, 0); f.release.resolve(); await act(async () => { await settle(); });
 		assert.equal(f.closes(), 1); assert.equal(f.applied.length, 0); assert.ok(f.backings.every(bytes => bytes.every(value => value === 0)));
@@ -165,7 +165,7 @@ test('Close seals a held real full-validation demand, blocks retained Apply/Remo
 test('StrictMode replay creates a usable fresh authoring scope; stale props and no-context Heal never publish', async () => {
 	const f = await dialog('en', [0, 0, 0, 255], 1, true);
 	try { await f.ready(); await f.change(f.text.mode, 'heal'); await f.change(f.text.radius, '1'); await f.click(f.text.add);
-		const oldApply = reactProps(f.button(f.text.apply)).onClick!; await f.click(f.text.apply); assert.equal(f.applied.length, 0); assert.ok(f.dom.find('[role="alert"]'));
+		const oldApply = reactProps(f.button(f.text.apply)).onClick; await f.click(f.text.apply); assert.equal(f.applied.length, 0); assert.ok(f.dom.find('[role="alert"]'));
 		await f.replace(defaultImageDevelopStateV2()); oldApply({}); await act(async () => { await settle(); }); assert.equal(f.applied.length, 0);
 	} finally { await f.dispose(); }
 });

@@ -72,14 +72,14 @@ test('strict request admission refuses future, foreign, duplicate, sparse and ho
 		{ ...request(), selection: Array.from({ length: 65 }, (_, index) => ({ photoId: `photo-${index}`, expectedRevision: 0, fileName: 'Photo.png' })) },
 	]) assert.throws(() => planPhotoBatchRenameV1(invalid));
 	assert.equal(getters, 0);
-	const data = new Proxy(request().selection[0]!, { get: () => { getters++; throw new Error('Proxy get trap ran'); } });
+	const data = new Proxy(request().selection[0], { get: () => { getters++; throw new Error('Proxy get trap ran'); } });
 	assert.equal(planPhotoBatchRenameV1({ ...request(), selection: [data] }).items[0]?.fileName, 'Edited ÉTÉ-007.JpG');
 	assert.equal(getters, 0);
 });
 
 test('detached recipe/selection and strict plan re-admission bind every scalar output and index', () => {
 	const input = request(), plan = planPhotoBatchRenameV1(input);
-	input.selection[0]!.fileName = 'Replaced.png'; input.rename.template = 'Changed';
+	input.selection[0].fileName = 'Replaced.png'; input.rename.template = 'Changed';
 	assert.equal(plan.items[0]?.fileName, 'Edited ÉTÉ-007.JpG');
 	assert.deepEqual(normalizePhotoBatchRenamePlanV1(JSON.parse(JSON.stringify(plan)) as unknown), plan);
 	for (const mutated of [

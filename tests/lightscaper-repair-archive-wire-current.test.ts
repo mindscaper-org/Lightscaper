@@ -28,12 +28,12 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 type Input = PhotoCatalogPackInputV4;
 type Options = Readonly<{ signal?: AbortSignal; maximumRecords?: number; maximumPackBytes?: number; maximumChunkBytes?: number }>;
 const encode = (records: Iterable<Input>, options: Options = {}): AsyncIterable<Uint8Array> => encodePhotoCatalogPackV4(records, options);
-const read = (source: AsyncIterable<Uint8Array>, consume: (photo: PhotoDocumentCurrentV1, original: AsyncIterable<Uint8Array>) => Promise<void>, options: Options = {}): Promise<number> => readPhotoCatalogPackV4(source, consume, options);
-const measure = (value: unknown): number => measurePhotoCatalogPackRecordV4(value);
+const read = (source: AsyncIterable<Uint8Array>, consume: (photo: PhotoDocumentCurrentV1, original: AsyncIterable<Uint8Array>) => Promise<void>, options: Options = {}) => readPhotoCatalogPackV4(source, consume, options);
+const measure = (value: unknown) => measurePhotoCatalogPackRecordV4(value);
 const encodeRow = (value: unknown, catalogId = 'catalog-1'): AsyncIterable<Uint8Array> => encodePhotoDevelopPresetPackV3(value, catalogId);
 const readRow = (source: AsyncIterable<Uint8Array>, catalogId = 'catalog-1'): Promise<PhotoDevelopPresetRowCurrentV1> => readPhotoDevelopPresetPackV3(source, catalogId);
 const normalizeArchive = (value: unknown) => normalizePhotoCatalogArchiveV7(value);
-const assertManifest = (document: unknown, manifest: unknown): void => { Reflect.apply(assertPhotoCatalogPackManifestV7, undefined, [document, manifest]); };
+const assertManifest = (document: unknown, manifest: unknown) => { Reflect.apply(assertPhotoCatalogPackManifestV7, undefined, [document, manifest]); };
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const BODY = new Uint8Array([83, 67, 77, 65, 83, 75, 48, 49, 2, 0, 0, 0, 1, 0, 0, 0, 64, 192]);
 const REFERENCE = Object.freeze({ storageKey: `brush-mask-v1:2:1:${sha(BODY)}`, sha256: sha(BODY), width: 2, height: 1, byteLength: BODY.length });
@@ -42,7 +42,7 @@ function repair(id: string, mode: 'clone' | 'heal') {
 	return { id, mode, enabled: mode === 'clone', source: { x: 0.2, y: 0.5 }, target: { x: 0.7, y: 0.5 }, radius: 0.15, feather: 0.5, opacity: 0.75 };
 }
 function fixture() {
-	const old = photoArchiveFixture(), legacy = old.photo.versions[0]!, previous = lutArchiveFixture();
+	const old = photoArchiveFixture(), legacy = old.photo.versions[0], previous = lutArchiveFixture();
 	const current = replaceImageDevelopRepairSpotsV1({ ...previous.record.photo.versions[0]!.develop, masks: [{ schemaVersion: 2, id: 'paint', name: 'Retained paint', kind: 'matte',
 		inputs: [{ name: 'used', kind: 'alpha', sourceRef: REFERENCE.storageKey }, { name: 'unused', kind: 'raster', sourceRef: REFERENCE.storageKey }],
 		nodes: [{ id: 'a', kind: 'alpha', inputName: 'used' }, { id: 'out', kind: 'invert', inputNodeId: 'a' }], outputNodeId: 'out' }], maskBindings: [] },
@@ -58,7 +58,7 @@ function fixture() {
 		presets: [preset, ...previous.row.presets] }, old.photo.catalogId);
 	return { ...previous, record: { photo, original: old.original }, current, row };
 }
-async function collect(source: AsyncIterable<Uint8Array>): Promise<Uint8Array<ArrayBuffer>> {
+async function collect(source: AsyncIterable<Uint8Array>) {
 	const parts: Uint8Array<ArrayBuffer>[] = []; for await (const value of source) parts.push(new Uint8Array(value));
 	const result = new Uint8Array(parts.reduce((size, value) => size + value.byteLength, 0)); let offset = 0;
 	for (const value of parts) { result.set(value, offset); offset += value.byteLength; } return result;
@@ -95,7 +95,7 @@ test('PresetPack3 retains mixed exact Row3, selected-only brush refs, ordered re
 
 test('new codecs still enforce Original digest, complete drain, duplicate IDs and caller-tightened capacity', async () => {
 	const f = fixture(), valid = literalPack(f.record.photo); await read(chunks(valid), async (_photo, original) => { await collect(original); });
-	const bad = new Uint8Array(valid); bad[bad.length - 1]! ^= 1;
+	const bad = new Uint8Array(valid); bad[bad.length - 1] ^= 1;
 	await assert.rejects(read(chunks(bad), async (_photo, original) => { await collect(original); }), /digest/u);
 	await assert.rejects(read(chunks(valid), async () => undefined), /consume/u);
 	await assert.rejects(collect(encode([f.record, f.record])), /duplicate/u);
@@ -135,9 +135,9 @@ test('Archive7 binds exact Pack4/PresetPack3 and scalar resource declarations wi
 		lutResources: [], maskRasters: [{ id: REFERENCE.storageKey, entry: `assets/masks/${REFERENCE.sha256}.scmask`, reference: REFERENCE }] };
 	const admitted = normalizeArchive(document); assert.equal(admitted.schemaVersion, 7); assert.deepEqual(admitted, document);
 	const manifest = { format: SCAPE_FORMAT, formatVersion: SCAPE_FORMAT_VERSION, project: { entry: 'project.json', schemaFamily: 'lightscaper', schemaVersion: 7, size: 1, sha256: '0'.repeat(64) },
-		assets: [{ sourceId: 'photo-pack-000001', entry: document.packs[0]!.entry, kind: 'photo-catalog-pack', encoding: 'lightscaper-photo-pack-v4', size: 24, sha256: '0'.repeat(64) },
+		assets: [{ sourceId: 'photo-pack-000001', entry: document.packs[0].entry, kind: 'photo-catalog-pack', encoding: 'lightscaper-photo-pack-v4', size: 24, sha256: '0'.repeat(64) },
 			{ sourceId: 'develop-presets', entry: 'assets/develop-presets-v3.bin', kind: 'photo-develop-preset-pack', encoding: 'lightscaper-develop-presets-json-v3', size: 2, sha256: '0'.repeat(64) },
-			{ sourceId: REFERENCE.storageKey, entry: document.maskRasters[0]!.entry, kind: 'photo-mask-raster', encoding: 'lightscaper-mask-raster-v1', size: BODY.length, sha256: REFERENCE.sha256 }] };
+			{ sourceId: REFERENCE.storageKey, entry: document.maskRasters[0].entry, kind: 'photo-mask-raster', encoding: 'lightscaper-mask-raster-v1', size: BODY.length, sha256: REFERENCE.sha256 }] };
 	assertManifest(admitted, manifest);
 	for (const pack of [{ ...document.developPresetPack, rowSchemaVersion: 4 }, { ...document.developPresetPack, entry: 'assets/develop-presets-v2.bin' }]) assert.throws(() => normalizeArchive({ ...document, developPresetPack: pack }));
 	for (const encoding of ['lightscaper-photo-pack-v3', 'future']) assert.throws(() => assertManifest(admitted, { ...manifest, assets: manifest.assets.map((asset, index) => index === 0 ? { ...asset, encoding } : asset) }));

@@ -41,9 +41,9 @@ function lutDevelop(index: number, size = 2) {
 }
 function entry(develop: unknown) { return { label: 'Retained edit', createdAt: CREATED, develop }; }
 function completePhoto() {
-	const { photo } = photoArchiveFixture(), original = photo.versions[0]!;
+	const { photo } = photoArchiveFixture(), original = photo.versions[0];
 	const inactive = brushDevelop(4, false, false);
-	inactive.masks[0]!.inputs.push({ name: 'Unused', sourceRef: reference(7).storageKey, kind: 'raster' });
+	inactive.masks[0].inputs.push({ name: 'Unused', sourceRef: reference(7).storageKey, kind: 'raster' });
 	return { ...photo, schemaVersion: 2, versions: [{ ...original,
 		workspace: { schemaVersion: 2, kind: 'photo-develop-workspace', cursor: 0,
 			entries: [entry(original.develop), entry(brushDevelop(1)), entry(brushDevelop(2, true))],
@@ -84,9 +84,9 @@ test('owning develop admission retains all declared raster and alpha inputs, inc
 
 test('collection detaches caller data and emits only frozen scalar identity, never recipe or body authority', () => {
 	const closure = createPhotoMaskRasterReachabilityV1(), value = brushDevelop(11);
-	closure.addDevelop(value); value.masks[0]!.inputs[0]!.sourceRef = reference(12).storageKey;
+	closure.addDevelop(value); value.masks[0].inputs[0].sourceRef = reference(12).storageKey;
 	const references = closure.finish(); assert.deepEqual(references, [reference(11)]); assertDeepFrozen(references);
-	assert.deepEqual(Object.keys(references[0]!).sort(), ['storageKey', 'sha256', 'width', 'height', 'byteLength'].sort());
+	assert.deepEqual(Object.keys(references[0]).sort(), ['storageKey', 'sha256', 'width', 'height', 'byteLength'].sort());
 });
 
 test('legacy no-resource documents, neutral graphs and full/partial LUT presets preserve actual bytes', () => {
@@ -110,7 +110,7 @@ test('the real settings adapter still refuses brush presets before persistence; 
 
 test('nonbrush source IDs confer no brush resource identity and owning rendering keeps its external authority refusal', () => {
 	const closure = createPhotoMaskRasterReachabilityV1(), develop = brushDevelop(1);
-	develop.masks[0]!.inputs[0]!.sourceRef = 'existing-video-source';
+	develop.masks[0].inputs[0].sourceRef = 'existing-video-source';
 	closure.addDevelop(develop); assert.deepEqual(closure.finish(), []);
 	assert.throws(() => admitImageDevelopMaskAuthorityV1(develop), /authenticated media authority/iu);
 });
@@ -120,7 +120,7 @@ test('reserved malformed and future namespace references refuse without partiall
 	for (const sourceRef of [`brush-mask-v2:1:1:${digest(1)}`, `brush-mask-v1:01:1:${digest(1)}`,
 		`brush-mask-v1:0:1:${digest(1)}`, `brush-mask-v1:1025:1:${digest(1)}`, `brush-mask-v1:1:1:${digest(1).toUpperCase().replace('1', 'A')}`,
 		`brush-mask-v1:1:1:${'a'.repeat(63)}`, 'brush-mask-future']) {
-		const value = brushDevelop(31); value.masks[0]!.inputs.push({ name: 'Malformed', sourceRef, kind: 'raster' });
+		const value = brushDevelop(31); value.masks[0].inputs.push({ name: 'Malformed', sourceRef, kind: 'raster' });
 		assert.throws(() => closure.addDevelop(value));
 	}
 	assert.deepEqual(closure.finish(), [reference(30)]);
@@ -143,7 +143,7 @@ test('complete owning Photo/preset/develop admission rejects getters, future fie
 test('same brush digest with conflicting dimensions in a retained snapshot refuses the entire Photo atomically', () => {
 	const closure = createPhotoMaskRasterReachabilityV1(); closure.addDevelop(brushDevelop(20));
 	for (const index of [1, 20]) {
-		const photo = completePhoto(); photo.versions[1]!.workspace.snapshots[0]!.develop = brushDevelop(index, false, true, 2);
+		const photo = completePhoto(); photo.versions[1].workspace.snapshots[0].develop = brushDevelop(index, false, true, 2);
 		assert.throws(() => closure.addPhoto(photo), /conflict/iu);
 	}
 	assert.deepEqual(closure.finish(), [reference(20)]);
@@ -161,7 +161,7 @@ test('a failed mixed packet mutates neither the retained brush ledger nor compan
 
 test('companion LUT conflicts make a whole mixed Photo atomic rather than publishing its earlier brush refs', () => {
 	const closure = createPhotoMaskRasterReachabilityV1(); closure.addPreset(lutPreset(50));
-	const photo = completePhoto(), retained = photo.versions[1]!;
+	const photo = completePhoto(), retained = photo.versions[1];
 	const conflicting = { ...photo, versions: [photo.versions[0], { ...retained,
 		workspace: { ...retained.workspace, snapshots: [{ ...retained.workspace.snapshots[0], develop: lutDevelop(50, 3) }] } }] };
 	assert.throws(() => closure.addPhoto(conflicting), /conflict/iu);
@@ -179,8 +179,8 @@ test('caller reflection cannot finish then publish a Photo, develop or preset in
 });
 
 function mixedGroup(start: number, count: number) {
-	const indexes = Array.from({ length: count }, (_, index) => start + index), first = indexes[0]!;
-	return { ...lutDevelop(first), effects: indexes.map(index => lutDevelop(index).effects[0]!),
+	const indexes = Array.from({ length: count }, (_, index) => start + index), first = indexes[0];
+	return { ...lutDevelop(first), effects: indexes.map(index => lutDevelop(index).effects[0]),
 		masks: [{ ...graph(first), inputs: indexes.map(index => ({ name: `Brush${String(index)}`, sourceRef: reference(index).storageKey, kind: 'raster' })),
 			nodes: [{ id: 'output', kind: 'raster', inputName: `Brush${String(first)}`, channel: 'alpha' }] }] };
 }

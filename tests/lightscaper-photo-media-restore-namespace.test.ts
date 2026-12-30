@@ -66,7 +66,7 @@ function fixture({ deleteFailure, deleteGate }: { deleteFailure?: unknown; delet
 	function decorateTransaction(transaction: IDBTransaction) {
 		if (decorated.has(transaction)) return; decorated.add(transaction);
 		const objectStore = transaction.objectStore.bind(transaction);
-		transaction.objectStore = (storeName: string) => {
+		transaction.objectStore = (storeName) => {
 			const store = objectStore(storeName), indexes = (store as unknown as { data: { indexes: Map<string, unknown> } }).data.indexes;
 			Object.defineProperty(store, 'autoIncrement', { configurable: true, value: false });
 			Object.defineProperty(store, 'indexNames', { value: Object.assign([...indexes.keys()], { contains: (key: string) => indexes.has(key) }) });

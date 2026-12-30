@@ -26,7 +26,7 @@ async function mountWorkflow(initial: CreatePhotoLibrarySessionCurrentV1) {
 		async dispose() { try { await current().retireAndJoin(); } finally { await mounted.dispose(); } },
 	};
 }
-function nativeChild(session: PhotoLibrarySessionPortCurrentV1): Readonly<PhotoLibraryBatchRenamePortV1> {
+function nativeChild(session: PhotoLibrarySessionPortCurrentV1) {
 	const child = (session as CurrentWithRename).batchRenameCurrent;
 	assert.ok(child, 'The actual selected Current Session must provide its named batch rename capability.'); return child;
 }
@@ -52,16 +52,16 @@ test('actual Current workflow renames, preserves a no-op inverse and restores re
 	const f = await repairSettingsFixture(1); let opens = 0;
 	const mounted = await mountWorkflow(async () => { opens++; return f.session; });
 	try {
-		assert.equal(opens, 0); const initial = (await f.inspect())[0]!; assert.equal(initial.photo.schemaVersion, 3);
-		const plan = await capture(mounted, f.photos[0]!.id); assert.equal(opens, 1);
-		assert.equal(plan.items[0]!.expectedRevision, initial.photo.revision);
+		assert.equal(opens, 0); const initial = (await f.inspect())[0]; assert.equal(initial.photo.schemaVersion, 3);
+		const plan = await capture(mounted, f.photos[0].id); assert.equal(opens, 1);
+		assert.equal(plan.items[0].expectedRevision, initial.photo.revision);
 		await act(async () => {
 			const result = await mounted.current().renamePhotos(plan); assert.equal(result.outcome, 'acknowledged');
-			if (result.outcome === 'acknowledged') { assert.equal(result.notice, null); assert.equal(result.receipt.items[0]!.status, 'renamed'); }
+			if (result.outcome === 'acknowledged') { assert.equal(result.notice, null); assert.equal(result.receipt.items[0].status, 'renamed'); }
 		});
 		const inverse = mounted.current().batchRenameUndo; assert.ok(inverse);
-		let saved = (await f.inspect())[0]!;
-		assert.equal(saved.photo.metadata.fileName, plan.items[0]!.fileName); assert.equal(saved.photo.revision, initial.photo.revision + 1);
+		let saved = (await f.inspect())[0];
+		assert.equal(saved.photo.metadata.fileName, plan.items[0].fileName); assert.equal(saved.photo.revision, initial.photo.revision + 1);
 		assert.equal(saved.photo.schemaVersion, 3); assert.deepEqual(saved.photo.versions, initial.photo.versions);
 		assert.deepEqual(saved.photo.original, initial.photo.original); assert.deepEqual(saved.bytes, initial.bytes);
 		await act(async () => { await mounted.current().readBatchRenameSelection([saved.photo.id]); });
@@ -69,12 +69,12 @@ test('actual Current workflow renames, preserves a no-op inverse and restores re
 		const unchanged = mounted.current().planBatchRename({ ...snapshot, rename: { template: '{stem}.{extension}', sequenceStart: 1, sequencePadding: 1 } });
 		await act(async () => {
 			const result = await mounted.current().renamePhotos(unchanged); assert.equal(result.outcome, 'acknowledged');
-			if (result.outcome === 'acknowledged') assert.equal(result.receipt.items[0]!.status, 'unchanged');
+			if (result.outcome === 'acknowledged') assert.equal(result.receipt.items[0].status, 'unchanged');
 		});
-		assert.equal(mounted.current().batchRenameUndo, inverse); assert.equal((await f.inspect())[0]!.photo.revision, saved.photo.revision);
+		assert.equal(mounted.current().batchRenameUndo, inverse); assert.equal((await f.inspect())[0].photo.revision, saved.photo.revision);
 		await act(async () => { const result = await mounted.current().undoBatchRename(inverse); assert.equal(result.outcome, 'acknowledged');
-			if (result.outcome === 'acknowledged') assert.equal(result.receipt.items[0]!.status, 'restored'); });
-		assert.equal(mounted.current().batchRenameUndo, null); saved = (await f.inspect())[0]!;
+			if (result.outcome === 'acknowledged') assert.equal(result.receipt.items[0].status, 'restored'); });
+		assert.equal(mounted.current().batchRenameUndo, null); saved = (await f.inspect())[0];
 		assert.equal(saved.photo.metadata.fileName, initial.photo.metadata.fileName); assert.equal(saved.photo.revision, initial.photo.revision + 2);
 		assert.deepEqual(saved.photo.versions, initial.photo.versions); assert.deepEqual(saved.photo.original, initial.photo.original);
 		assert.deepEqual(saved.bytes, initial.bytes); assert.equal(opens, 1);
@@ -87,9 +87,9 @@ test('Current rename retains its exact native durable ACK and inverse before a h
 	void refresh.promise.catch(() => undefined);
 	let work: ReturnType<Workflow['renamePhotos']> | undefined;
 	try {
-		const plan = await capture(mounted, f.photos[0]!.id), child = nativeChild(f.session), write = child.renamePhotos;
+		const plan = await capture(mounted, f.photos[0].id), child = nativeChild(f.session), write = child.renamePhotos;
 		const observer = { ...child, async renamePhotos(...args: Parameters<typeof write>) {
-			assert.equal(this, observer); observed = await Reflect.apply(write, child, args) as PhotoLibraryBatchRenameReceiptV1; return observed;
+			assert.equal(this, observer); observed = await Reflect.apply(write, child, args); return observed;
 		} }; installChild(f.session, observer);
 		Object.defineProperty(f.session, 'readPage', { configurable: true, value: () => { entered.resolve(); return refresh.promise; } });
 		await act(async () => { work = mounted.current().renamePhotos(plan); await settle(); });
@@ -97,12 +97,12 @@ test('Current rename retains its exact native durable ACK and inverse before a h
 		await act(async () => { await settle(); });
 		assert.ok(observed); assert.equal(mounted.current().batchRenameReceipt?.receipt, observed);
 		assert.equal(mounted.current().batchRenameUndo, observed.undo); assert.equal(mounted.current().page?.cursor, null);
-		assert.equal(mounted.current().page?.rows[0]!.fileName, plan.items[0]!.fileName);
+		assert.equal(mounted.current().page?.rows[0]!.fileName, plan.items[0].fileName);
 		await act(async () => { refresh.reject(new Error('Native refresh unavailable')); const result = await work;
 			assert.equal(result?.outcome, 'acknowledged'); if (result?.outcome === 'acknowledged') {
 				assert.equal(result.receipt, observed); assert.equal(result.notice, 'refresh-failed');
 			} });
-		assert.equal((await f.inspect())[0]!.photo.metadata.fileName, plan.items[0]!.fileName);
+		assert.equal((await f.inspect())[0].photo.metadata.fileName, plan.items[0].fileName);
 	} finally { refresh.reject(new Error('Test retirement')); await work?.catch(() => undefined); await mounted.dispose(); await f.close(); }
 });
 
@@ -123,11 +123,11 @@ test('Current selection refuses absent, partial and accessor capabilities withou
 	try {
 		for (const child of [undefined, {}, { readBatchRenameSelection: full.readBatchRenameSelection }, { ...full, renamePhotos: coercible }, getter]) {
 			installChild(f.session, child);
-			await act(async () => { await mounted.current().readBatchRenameSelection([f.photos[0]!.id]); });
+			await act(async () => { await mounted.current().readBatchRenameSelection([f.photos[0].id]); });
 			assert.equal(mounted.current().batchRenameSnapshot, null); assert.ok(mounted.current().error);
 		}
 		Object.defineProperty(f.session, 'batchRenameCurrent', { configurable: true, get() { getters++; return full; } });
-		await act(async () => { await mounted.current().readBatchRenameSelection([f.photos[0]!.id]); });
+		await act(async () => { await mounted.current().readBatchRenameSelection([f.photos[0].id]); });
 		assert.equal(mounted.current().batchRenameSnapshot, null); assert.ok(mounted.current().error);
 		assert.equal(legacyCalls, 0); assert.equal(childCalls, 0); assert.equal(getters, 0); assert.equal(coercions, 0);
 	} finally { await mounted.dispose(); await f.close(); }
@@ -140,21 +140,21 @@ test('Current selection pins all child methods and their receiver before its act
 		const child = nativeChild(f.session), read = child.readBatchRenameSelection, plan = child.planBatchRename;
 		const observer = { ...child,
 			async readBatchRenameSelection(...args: Parameters<typeof read>) {
-				assert.equal(this, observer); const snapshot = await Reflect.apply(read, child, args) as Awaited<ReturnType<typeof read>>;
+				assert.equal(this, observer); const snapshot = await Reflect.apply(read, child, args);
 				entered.resolve(); await release.promise; return snapshot;
 			},
 			planBatchRename(...args: Parameters<typeof plan>) { assert.equal(this, observer); plans++; return Reflect.apply(plan, child, args) as ReturnType<typeof plan>; },
 		}; installChild(f.session, observer);
-		const ids = [f.photos[0]!.id];
+		const ids = [f.photos[0].id];
 		await act(async () => { work = mounted.current().readBatchRenameSelection(ids); await settle(); });
 		assert.ok(work); assert.equal(await Promise.race([entered.promise.then(() => true), work.then(() => false)]), true); ids.length = 0;
 		observer.planBatchRename = () => assert.fail('A retained selection must use its admission-time planner.');
 		installChild(f.session, { ...child, planBatchRename: () => assert.fail('The selected child must not be looked up after its read yields.') });
 		await act(async () => { release.resolve(); await work; });
 		const snapshot = mounted.current().batchRenameSnapshot; assert.ok(snapshot);
-		assert.equal(snapshot.selection[0]!.photoId, f.photos[0]!.id);
+		assert.equal(snapshot.selection[0].photoId, f.photos[0].id);
 		const admitted = mounted.current().planBatchRename({ ...snapshot, rename }); assert.equal(admitted instanceof Promise, false);
-		assert.equal(admitted.items[0]!.sourceFileName, f.photos[0]!.metadata.fileName); assert.equal(plans, 1);
+		assert.equal(admitted.items[0].sourceFileName, f.photos[0].metadata.fileName); assert.equal(plans, 1);
 	} finally { release.resolve(); await work?.catch(() => undefined); await mounted.dispose(); await f.close(); }
 });
 
@@ -162,14 +162,14 @@ test('Current replacement closes the actual selected Session and refuses retaine
 	const f = await repairSettingsFixture(1), mounted = await mountWorkflow(async () => f.session); let closes = 0;
 	try {
 		const close = f.session.close; Object.defineProperty(f.session, 'close', { configurable: true, value: function () {
-			closes++; return Reflect.apply(close, f.session, []) as Promise<void>;
+			closes++; return Reflect.apply(close, f.session, []);
 		} });
-		const plan = await capture(mounted, f.photos[0]!.id), staleRename = mounted.current().renamePhotos, stalePlan = mounted.current().planBatchRename;
+		const plan = await capture(mounted, f.photos[0].id), staleRename = mounted.current().renamePhotos, stalePlan = mounted.current().planBatchRename;
 		await mounted.replace(() => createPhotoLibrarySessionCurrentV1(f.options));
 		await act(async () => { assert.equal((await staleRename(plan)).outcome, 'cancelled'); await mounted.current().readPage(); });
 		assert.throws(() => stalePlan({ schemaVersion: 1, catalogId: plan.catalogId, selection: [], rename }), { name: 'AbortError' });
 		assert.equal(mounted.current().batchRenameReceipt, null); assert.equal(mounted.current().batchRenameUndo, null);
-		assert.equal(mounted.current().page?.rows[0]!.fileName, f.photos[0]!.metadata.fileName);
-		assert.equal(closes, 1); assert.equal((await f.inspect())[0]!.photo.revision, f.photos[0]!.revision);
+		assert.equal(mounted.current().page?.rows[0]!.fileName, f.photos[0].metadata.fileName);
+		assert.equal(closes, 1); assert.equal((await f.inspect())[0].photo.revision, f.photos[0].revision);
 	} finally { await mounted.dispose(); await f.close(); }
 });

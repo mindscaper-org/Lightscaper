@@ -34,7 +34,7 @@ function fixture() {
 		loadRenderer: async () => runtime,
 		saveRuntime: { maximumStreamingBytes: 536870912, prepareSave(request) {
 			assert.equal(this, props.saveRuntime); events.push('picker'); assert.equal(request.suggestedName, 'Export original.png');
-			return Promise.resolve(createFileSystemPreparedSave({ fileName: request.suggestedName!, signal: request.signal,
+			return Promise.resolve(createFileSystemPreparedSave({ fileName: request.suggestedName, signal: request.signal,
 				target: { createWritable: async () => ({ write: value => { assert.ok(value instanceof Uint8Array); outputs.push(value.slice()); events.push('write'); },
 					close: () => { events.push('commit'); }, abort: () => { events.push('abort'); } }) } }));
 		}, saveFile: async () => assert.fail('Native path must not download') },
@@ -47,7 +47,7 @@ async function mount(props: PhotoPngExportDialogProps, strict = false) {
 	return mounted;
 }
 
-function rgba(bytes: Uint8Array): number[] {
+function rgba(bytes: Uint8Array) {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), idat: Uint8Array[] = []; let offset = 8;
 	assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
 	while (offset < bytes.length) {
@@ -68,7 +68,7 @@ test('the lazy dialog prepares once, focuses Save and invokes the real PNG desti
 		await act(async () => { save?.({}); assert.deepEqual(f.events, ['picker']); save?.({}); await settle(); });
 		assert.equal(f.events.filter(event => event === 'picker').length, 1);
 		assert.equal(f.events.indexOf('write') > f.events.indexOf('original-settled'), true);
-		assert.deepEqual(rgba(f.outputs[0]!), [9, 31, 57, 255]);
+		assert.deepEqual(rgba(f.outputs[0]), [9, 31, 57, 255]);
 		assert.equal(m.dom.one('[data-photo-png-export-receipt]').getAttribute('data-photo-png-export-status'), 'saved');
 		await m.event('[data-photo-png-export-save]', 'onClick'); await act(async () => { await settle(); });
 		assert.equal(f.outputs.length, 2); assert.deepEqual(f.outputs[1], f.outputs[0]);

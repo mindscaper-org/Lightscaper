@@ -48,7 +48,7 @@ async function click(mounted: Mounted, name: string) {
 // while remaining inert before the user activates the library/preview.
 for (const locale of ['en', 'de'] as const) test(`${locale}: Current RAW source choice lives in View and defaults to neutral Original without opening a Session`, async () => {
 	let opens = 0;
-	const createSession = async (): Promise<never> => { opens++; throw new Error('An inert menu must not acquire a library Session.'); };
+	const createSession = async () => { opens++; throw new Error('An inert menu must not acquire a library Session.'); };
 	const mounted = await mountApp(() => <StrictMode><LightscaperAppCurrentV1 locale={locale} createSession={createSession} /></StrictMode>);
 	try {
 		const menu = mounted.dom.container.querySelectorAll('details').find(node => node.querySelector('summary')?.textContent === COPY[locale].menu);
@@ -96,19 +96,19 @@ test('actual Current culling cancels the prior source and joins its held read be
 		await waitFor(async () => { await act(async () => { await settle(); }); return mounted.dom.find('[data-photo-id]') !== null; }, 'actual native catalog row');
 		await click(mounted, copy.photoShowThumbnails);
 		await waitFor(async () => { await act(async () => { await settle(); }); return reads.length === 1; }, 'first neutral culling read');
-		assert.equal(reads[0]!.rawPreviewSource, 'neutral-original'); assert.equal(reads[0]!.signal?.aborted, false);
+		assert.equal(reads[0].rawPreviewSource, 'neutral-original'); assert.equal(reads[0].signal?.aborted, false);
 		await click(mounted, COPY.en.camera);
 		assert.equal(button(mounted, COPY.en.camera).getAttribute('aria-pressed'), 'true');
-		assert.equal(reads[0]!.signal?.aborted, true); assert.equal(reads.length, 1); assert.equal(active, 1);
+		assert.equal(reads[0].signal?.aborted, true); assert.equal(reads.length, 1); assert.equal(active, 1);
 		await act(async () => { await settle(2); }); assert.equal(reads.length, 1, 'new source cannot acquire ahead of old delivery');
 		await act(async () => { released.resolve(); await settle(); });
 		await waitFor(async () => { await act(async () => { await settle(); }); return reads.length === 2; }, 'joined camera culling read');
-		assert.equal(reads[1]!.rawPreviewSource, 'camera-embedded'); assert.equal(reads[1]!.signal?.aborted, false);
+		assert.equal(reads[1].rawPreviewSource, 'camera-embedded'); assert.equal(reads[1].signal?.aborted, false);
 		assert.equal(maximum, 1); assert.equal(sessions.length, 1);
 		await click(mounted, COPY.en.camera); assert.equal(reads.length, 2, 'choosing the selected preference does not restart demand');
 		await click(mounted, COPY.en.neutral);
 		await waitFor(async () => { await act(async () => { await settle(); }); return reads.length === 3; }, 'restored neutral culling read');
-		assert.equal(reads[2]!.rawPreviewSource, 'neutral-original'); assert.equal(maximum, 1);
+		assert.equal(reads[2].rawPreviewSource, 'neutral-original'); assert.equal(maximum, 1);
 	} finally {
 		released.resolve();
 		try { await mounted.dispose(); await Promise.all(sessions.map(session => session.close())); }
@@ -118,7 +118,7 @@ test('actual Current culling cancels the prior source and joins its held read be
 
 test('Current source preference resets with the App factory and retained menu handlers cannot change the replacement generation', async () => {
 	let opens = 0;
-	const unavailable = async (): Promise<never> => { opens++; throw new Error('An inert menu cannot acquire a Session.'); };
+	const unavailable = async () => { opens++; throw new Error('An inert menu cannot acquire a Session.'); };
 	let props: LightscaperAppPropsCurrentV1 = { locale: 'en', createSession: unavailable };
 	const mounted = await mountApp(() => <LightscaperAppCurrentV1 {...props} />);
 	try {

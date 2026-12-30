@@ -34,16 +34,16 @@ test('Current authored slots retain repeated families, one legacy prefix, disabl
 	const metadata = prepare({ frame: frame(), develop: recipe() }, PROFILE, {}), owned = read(metadata), slots = owned.slots;
 	assert.equal(metadata.authoredSlots, slots); assert.equal(owned.maskPlan, metadata.masks.plan); assert.equal(isOwner(metadata), true);
 	assert.equal(slots.length, 9); assert.deepEqual(slots.map(slot => slot.ordinal), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
-	assert.deepEqual(slots[0]!.identity, { origin: 'legacy-geometry' });
+	assert.deepEqual(slots[0].identity, { origin: 'legacy-geometry' });
 	assert.deepEqual(slots.slice(1).map(slot => slot.identity), metadata.develop.effects.map((item, effectIndex) => ({
 		origin: 'effect', effectIndex, effectId: item.id, effectType: item.type, enabled: item.enabled,
 	})));
 	assert.deepEqual(slots.map(slot => slot.stageIndex), [0, 1, null, 2, 3, 4, 5, 6, 7]);
 	assert.deepEqual(slots.map(slot => extent(slot.incoming)), [[8, 6], [4, 6], [4, 6], [4, 6], [4, 6], [2, 6], [2, 6], [2, 6], [2, 6]]);
 	assert.deepEqual(slots.map(slot => extent(slot.output)), [[4, 6], [4, 6], [4, 6], [4, 6], [2, 6], [2, 6], [2, 6], [2, 6], [2, 6]]);
-	for (let index = 1; index < slots.length; index++) assert.equal(slots[index]!.incoming, slots[index - 1]!.output);
-	assert.equal(slots[0]!.incoming, metadata.descriptor); assert.equal(slots.at(-1)!.output, metadata.finalDescriptor);
-	assert.equal(slots[2]!.incoming, slots[2]!.output); assert.equal(metadata.stages[6]!.kind, 'geometry');
+	for (let index = 1; index < slots.length; index++) assert.equal(slots[index].incoming, slots[index - 1].output);
+	assert.equal(slots[0].incoming, metadata.descriptor); assert.equal(slots.at(-1)!.output, metadata.finalDescriptor);
+	assert.equal(slots[2].incoming, slots[2].output); assert.equal(metadata.stages[6]!.kind, 'geometry');
 	for (const value of [metadata, owned, slots, ...slots, ...slots.map(slot => slot.identity)]) assert.equal(Object.isFrozen(value), true);
 });
 
@@ -58,9 +58,9 @@ test('slots retain exact owning Current mask bindings at distinct incoming exten
 		assert.doesNotThrow(() => imageDevelopMaskTransformsCurrentV1(slot.binding!));
 		assert.throws(() => imageDevelopMaskTransformsCurrentV1({ ...slot.binding! }), /admitted/u);
 	}
-	assert.equal(bound[1]!.binding, metadata.selectedBinding);
-	assert.deepEqual(imageDevelopMaskTransformsCurrentV1(bound[0]!.binding!).map(transform => transform.kind), ['geometry', 'lens-distortion', 'geometry']);
-	assert.deepEqual(imageDevelopMaskTransformsCurrentV1(bound[1]!.binding!).map(transform => transform.kind), ['lens-distortion', 'geometry']);
+	assert.equal(bound[1].binding, metadata.selectedBinding);
+	assert.deepEqual(imageDevelopMaskTransformsCurrentV1(bound[0].binding!).map(transform => transform.kind), ['geometry', 'lens-distortion', 'geometry']);
+	assert.deepEqual(imageDevelopMaskTransformsCurrentV1(bound[1].binding!).map(transform => transform.kind), ['lens-distortion', 'geometry']);
 });
 
 test('companion capture does not activate native color noops or remove legacy executable stages', () => {
@@ -94,8 +94,8 @@ test('completed metadata remains detached from later mutable recipe edits and re
 	const metadata = prepare({ frame: frame(), develop }, PROFILE, {}), before = JSON.stringify(metadata.authoredSlots);
 	params.exposure = 9; mutableEffect.id = 'changed'; mutableEffect.enabled = false; effects.length = 0;
 	Object.defineProperty(develop, 'effects', { get(): never { return assert.fail('Captured metadata must not reread external recipe.'); } });
-	assert.equal(JSON.stringify(read(metadata).slots), before); assert.equal(metadata.develop.effects[0]!.id, 'captured');
-	assert.equal(metadata.develop.effects[0]!.params.exposure, 1);
+	assert.equal(JSON.stringify(read(metadata).slots), before); assert.equal(metadata.develop.effects[0].id, 'captured');
+	assert.equal(metadata.develop.effects[0].params.exposure, 1);
 	let probes = 0;
 	const hostile = new Proxy({}, { get() { probes++; throw new Error('get'); }, getOwnPropertyDescriptor() { probes++; throw new Error('own'); }, getPrototypeOf() { probes++; throw new Error('prototype'); } });
 	const revoked = Proxy.revocable({}, {}); revoked.revoke();
@@ -121,7 +121,7 @@ test('the existing encoded-proxy disabled-family continuation retains its ordina
 		sampleFormat: 'unorm8', transfer: 'srgb', primaries: 'srgb' } },
 		develop: { ...BASE, effects: [effect('gaussian-blur', 'disabled-byte-only', {}, false)] } }, PROFILE, {});
 	assert.deepEqual(metadata.stages, [{ kind: 'noop', id: 'disabled-byte-only' }]);
-	assert.equal(read(metadata).slots.length, 1); assert.equal(read(metadata).slots[0]!.stageIndex, 0);
-	assert.deepEqual(read(metadata).slots[0]!.identity, { origin: 'effect', effectIndex: 0,
+	assert.equal(read(metadata).slots.length, 1); assert.equal(read(metadata).slots[0].stageIndex, 0);
+	assert.deepEqual(read(metadata).slots[0].identity, { origin: 'effect', effectIndex: 0,
 		effectId: 'disabled-byte-only', effectType: 'gaussian-blur', enabled: false });
 });

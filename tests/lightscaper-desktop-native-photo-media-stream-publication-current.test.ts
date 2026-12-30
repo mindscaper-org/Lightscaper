@@ -145,7 +145,7 @@ test('Lightscaper native stream publisher preserves opaque pre-abort and the act
 		try { install(f.db, captured, expected, physical, stop.signal); assert.fail('Expected native cancellation'); } catch (error) { assert.equal(error, reason.proxy); }
 		assert.equal(get(f.db, 'streamed'), null);
 		const late = new AbortController(), exec = f.db.exec;
-		f.db.exec = function (sql: string): void { exec.call(f.db, sql); if (sql === 'COMMIT') late.abort(reason.proxy); };
+		f.db.exec = function (sql) { exec.call(f.db, sql); if (sql === 'COMMIT') late.abort(reason.proxy); };
 		try { assert.equal(install(f.db, captured, expected, physical, late.signal).sourceId, 'streamed'); }
 		finally { f.db.exec = exec; }
 		assert.equal(get(f.db, 'streamed')?.size, BODY.byteLength);

@@ -21,7 +21,7 @@ function request(): Request {
 		prepareSave() { return { mode: 'blob', target: { browserDownload: true }, fileName: 'Chosen.fscape' }; },
 		saveFile(value) { assert.equal(value.blob, body); return { method: 'download', fileName: 'Chosen.fscape', size: body.size }; } };
 }
-function start(controller: PhotoFramescaperHandoffDownload, input: unknown): Promise<PhotoFramescaperCollectionHandoffDownloadReceipt> {
+function start(controller: PhotoFramescaperHandoffDownload, input: unknown) {
 	const candidate: unknown = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(controller) as object, 'startCollectionCurrent')?.value;
 	const method = typeof candidate === 'function' ? candidate : controller.startCollection;
 	return Reflect.apply(method, controller, [input]) as Promise<PhotoFramescaperCollectionHandoffDownloadReceipt>;

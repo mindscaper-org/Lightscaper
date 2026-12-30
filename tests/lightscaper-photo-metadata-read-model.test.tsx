@@ -25,17 +25,17 @@ const snapshot = (): PhotoLibraryMetadataSnapshotV1 => ({ photoId: 'photo', revi
 			copyright: 'IPTC rights', creators: ['Alice', 'Bob'], keywords: ['One', 'Two'], city: 'City', sublocation: 'Sublocation',
 			state: 'Province', country: 'Country', captureDate: '20260000', captureTime: '102030+0230' } } });
 
-function freeze<Value>(value: Value): Value {
+function freeze<Value>(value: Value) {
 	if (value && typeof value === 'object') { for (const child of Object.values(value)) freeze(child); Object.freeze(value); }
 	return value;
 }
-function fact(section: ReactTestElement, label: string): string {
+function fact(section: ReactTestElement, label: string) {
 	const terms = section.querySelectorAll('dt'), values = section.querySelectorAll('dd');
 	const index = terms.findIndex(term => term.textContent === label);
 	assert.ok(index >= 0, `Missing read-only metadata field: ${label}`);
-	return values[index]!.textContent;
+	return values[index].textContent;
 }
-function control(root: ReactTestElement, name: string): ReactTestElement {
+function control(root: ReactTestElement, name: string) {
 	const found = root.querySelectorAll('input, textarea').find(element => element.name === name);
 	assert.ok(found, `Missing authored metadata control: ${name}`); return found;
 }
@@ -77,11 +77,11 @@ test('extracted EXIF and IPTC remain distinct complete alternatives instead of r
 			['Creator', 'Exif artist'], ['Copyright', 'Photographer\nEditor'], ['Caption', 'Exif description'],
 			['Capture time', '2026-10-07T10:09:08'], ['Capture offset (minutes)', '120'], ['Capture subsecond', '123456789'],
 			['Recorded capture date and time', '2026:10:07 10:09:08'], ['Recorded capture offset', '+02:00'], ['Recorded capture subsecond', '123456789']]) {
-			assert.equal(fact(exif, label!), expected);
+			assert.equal(fact(exif, label), expected);
 		}
 		for (const [label, expected] of [['Object name', 'Object title'], ['Headline', 'Alternative headline'], ['Caption', 'IPTC caption'],
 			['Copyright', 'IPTC rights'], ['City', 'City'], ['Sublocation', 'Sublocation'], ['State / province', 'Province'], ['Country', 'Country'],
-			['Recorded capture date', '20260000'], ['Recorded capture time', '102030+0230'], ['Text encoding', 'utf8']]) assert.equal(fact(iptc, label!), expected);
+			['Recorded capture date', '20260000'], ['Recorded capture time', '102030+0230'], ['Text encoding', 'utf8']]) assert.equal(fact(iptc, label), expected);
 		assert.deepEqual(iptc.querySelectorAll('li').map(item => item.textContent), ['Alice', 'Bob', 'One', 'Two']);
 		assert.equal(control(mounted.dom.container, 'title').value, 'Authored title');
 		assert.equal(JSON.stringify(value), before); assert.equal(mounted.saved.length, 0);

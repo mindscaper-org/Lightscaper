@@ -15,9 +15,9 @@ void test('Actual component RAW retirement starts idle writer quiescence before 
   const createDescriptor = Object.getOwnPropertyDescriptor(Originals, 'create'); assert.ok(createDescriptor); const create = Originals.create;
   const captureAdmission: typeof Originals.create = options => {
    const acquireDescriptor = Object.getOwnPropertyDescriptor(options.media, 'acquireOriginalRead'); assert.ok(acquireDescriptor); const acquire = options.media.acquireOriginalRead;
-   const observe: typeof acquire = (...args) => { const pending = Reflect.apply(acquire, options.media, args) as ReturnType<typeof acquire>; admission.release(); return pending; };
+   const observe: typeof acquire = (...args) => { const pending = Reflect.apply(acquire, options.media, args); admission.release(); return pending; };
    Object.defineProperty(options.media, 'acquireOriginalRead', { ...acquireDescriptor, value: observe });
-   try { return Reflect.apply(create, Originals, [options]) as ReturnType<typeof create>; }
+   try { return Reflect.apply(create, Originals, [options]); }
    finally { Object.defineProperty(options.media, 'acquireOriginalRead', acquireDescriptor); }
   };
   Object.defineProperty(Originals, 'create', { ...createDescriptor, value: captureAdmission });
@@ -27,11 +27,11 @@ void test('Actual component RAW retirement starts idle writer quiescence before 
   const entered = f.gate(), descriptor = Object.getOwnPropertyDescriptor(Store.prototype, 'storeBinding'); assert.ok(descriptor);
   const actual = descriptor.value as Store['storeBinding'];
   const observe: Store['storeBinding'] = function (this: Store, binding, chunks, options) {
-   const pending = Reflect.apply(actual, this, [binding, chunks, options]) as ReturnType<Store['storeBinding']>;
+   const pending = Reflect.apply(actual, this, [binding, chunks, options]);
    if (binding && typeof binding === 'object' && 'storageKey' in binding && binding.storageKey === 'raw-close-blocked') entered.release(); return pending;
   };
   let publishing: Promise<unknown> | undefined, reading: Promise<unknown> | undefined, closing: Promise<void> | undefined;
-  const cancel = (): void => { entered.release(); void writer.abort().catch(() => undefined); void components.close().catch(() => undefined); };
+  const cancel = () => { entered.release(); void writer.abort().catch(() => undefined); void components.close().catch(() => undefined); };
   context.signal.addEventListener('abort', cancel, { once: true }); f.signal.addEventListener('abort', cancel, { once: true });
   Object.defineProperty(Store.prototype, 'storeBinding', { ...descriptor, value: observe });
   try {

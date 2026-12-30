@@ -42,7 +42,7 @@ test('each effect rounds into the actual Float32 working plane while signed/HDR 
 	const input = [-.125, .123456789, 4.125, .375], pixels = Float32Array.from(input), before = pixels.slice();
 	const result = await withImageDevelopLinearFrameV1({ frame: { descriptor: descriptor('float32'), pixels }, develop: recipe(effects) }, frame => [...frame.pixels], PROFILE);
 	const expected = [...before].map((value, index) => index === 3 ? value : Math.fround(Math.fround(value * 2 ** .01) * 2 ** -.01));
-	assert.deepEqual(result, expected); assert.deepEqual(pixels, before); assert.ok(result[0]! < 0); assert.ok(result[2]! > 1);
+	assert.deepEqual(result, expected); assert.deepEqual(pixels, before); assert.ok(result[0] < 0); assert.ok(result[2] > 1);
 });
 
 test('native normal/subnormal signed Float32 detail survives exposure then inverse exposure without pivot cancellation', async () => {
@@ -50,7 +50,7 @@ test('native normal/subnormal signed Float32 detail survives exposure then inver
 	const effects = [createVideoEffectV2('tone-ladder-v1', { id: 'double', params: { exposure: 1 } }),
 		createVideoEffectV2('tone-ladder-v1', { id: 'halve', params: { exposure: -1 } })];
 	const result = await withImageDevelopLinearFrameV1({ frame: { descriptor: descriptor('float32'), pixels }, develop: recipe(effects) }, frame => [...frame.pixels], PROFILE);
-	assert.deepEqual(result, [...before]); assert.deepEqual(pixels, before); assert.ok(result[0]! > 0); assert.ok(result[1]! < 0); assert.equal(result[2], 2 ** -149);
+	assert.deepEqual(result, [...before]); assert.deepEqual(pixels, before); assert.ok(result[0] > 0); assert.ok(result[1] < 0); assert.equal(result[2], 2 ** -149);
 });
 
 test('native linear render admission charges sixteen output bytes per pixel and the aggregate byte bound before pixels', async () => {

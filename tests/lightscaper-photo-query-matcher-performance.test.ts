@@ -34,8 +34,8 @@ async function close(f: Fixture) { f.database.close(); await f.repository.close(
 async function observeSummaryChecks<Result>(run: () => Promise<Result>, onSummary?: (source: string) => void) {
 	const encode = TextEncoder.prototype.encode;
 	let checks = 0;
-	TextEncoder.prototype.encode = function (input?: string): Uint8Array<ArrayBuffer> {
-		const result = Reflect.apply(encode, this, [input]) as Uint8Array<ArrayBuffer>;
+	TextEncoder.prototype.encode = function (input?: string) {
+		const result = Reflect.apply(encode, this, [input]);
 		if (input?.startsWith('{"key":') && input.includes('"originalSha256":')) { checks++; onSummary?.(input); }
 		return result;
 	};
@@ -125,9 +125,9 @@ test('continuing a complex metadata search authenticates its full query once per
 	try {
 		const first = await readPhotoQueryPageV2(f.database, 'catalog', { query });
 		assert.ok(first.continuation);
-		TextEncoder.prototype.encode = function (input?: string): Uint8Array<ArrayBuffer> {
+		TextEncoder.prototype.encode = function (input?: string) {
 			if (input === encodedQuery) encodes++;
-			return Reflect.apply(encode, this, [input]) as Uint8Array<ArrayBuffer>;
+			return Reflect.apply(encode, this, [input]);
 		};
 		const resumed = await readPhotoQueryPageV2(f.database, 'catalog', { query, continuation: first.continuation });
 		assert.equal(resumed.scanned, 64);

@@ -42,7 +42,7 @@ function unchangedExcept(actual: readonly number[], original: Uint8Array, indice
 }
 function twoCell() {
 	const value = frame(10, 5); patch(value, 0, 1, 4, 3, 64);
-	for (const [x, y] of [[8, 2], [7, 1], [7, 3]]) put(value, x!, y!, [255, 255, 255, 255]);
+	for (const [x, y] of [[8, 2], [7, 1], [7, 3]]) put(value, x, y, [255, 255, 255, 255]);
 	return value;
 }
 function separateDonors() {

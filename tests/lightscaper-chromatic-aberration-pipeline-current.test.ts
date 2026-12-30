@@ -152,7 +152,7 @@ test('Current CA joins a held masked consumer and physically retires both output
 	} finally { release.resolve(); await observed; }
 });
 
-function exposeByte(value: number): number {
+function exposeByte(value: number) {
 	const encoded = value / 255, linear = encoded <= .04045 ? encoded / 12.92 : ((encoded + .055) / 1.055) ** 2.4;
 	const doubled = Math.min(1, linear * 2); return Math.round(255 * (doubled <= .0031308 ? doubled * 12.92 : 1.055 * doubled ** (1 / 2.4) - .055));
 }

@@ -28,10 +28,10 @@ export interface InspectionFixtureCurrentV1 {
 export async function nativeOriginalInspectionFixtureCurrentV1(context: TestContext,
 	run: (fixture: InspectionFixtureCurrentV1) => Promise<void>): Promise<void> {
 	const stop = new AbortController(), releases = new Set<() => void>(), active = new Set<Promise<unknown>>();
-	const cancel = (): void => { for (const release of releases) release(); stop.abort(context.signal.reason); };
+	const cancel = () => { for (const release of releases) release(); stop.abort(context.signal.reason); };
 	context.signal.addEventListener('abort', cancel, { once: true });
 	let directory: string | undefined, media: Media | undefined, db: DatabaseSync | undefined, failed = false, primary: unknown;
-	const track = <T>(work: Promise<T>): Promise<T> => {
+	const track = <T>(work: Promise<T>) => {
 		active.add(work); void work.then(() => { active.delete(work); }, () => { active.delete(work); }); return work;
 	};
 	try {
@@ -47,17 +47,17 @@ export async function nativeOriginalInspectionFixtureCurrentV1(context: TestCont
 		const derived = paths(directory), physical = bodyPath(derived, sha256), actualMedia = media;
 		db = new DatabaseSync(derived.databasePath);
 		await run({ appDataPath: directory, media, db, bytes, paths: derived, path: physical, signal: stop.signal, binding, track,
-			inspect: (input = binding, options = { signal: stop.signal }): Promise<unknown> => {
+			inspect: (input = binding, options = { signal: stop.signal }) => {
 				const method: unknown = Reflect.get(actualMedia, 'inspectCatalogOriginalBody');
 				assert.equal(typeof method, 'function', 'actual Native Media inspection capability must exist');
 				return track(Promise.resolve(Reflect.apply(method as (...args: unknown[]) => unknown, actualMedia, [input, options])));
 			},
-			hold: async <T>(consume: (gate: Readonly<{ entered: Promise<void>; release(): void }>) => Promise<T>): Promise<T> => {
+			hold: async <T>(consume: (gate: Readonly<{ entered: Promise<void>; release(): void }>) => Promise<T>) => {
 				const witness = await open(physical, 'r'), stamp = await witness.stat({ bigint: true });
 				const prototype = Object.getPrototypeOf(witness) as object, descriptor = Object.getOwnPropertyDescriptor(prototype, 'read');
 				assert.ok(descriptor && typeof descriptor.value === 'function'); const native = descriptor.value as FileHandle['read']; await witness.close();
 				const entered = deferred<void>(), released = deferred<void>(); let held = false;
-				const release = (): void => { released.resolve(); entered.resolve(); }; releases.add(release);
+				const release = () => { released.resolve(); entered.resolve(); }; releases.add(release);
 				Object.defineProperty(prototype, 'read', { ...descriptor, value: function (this: FileHandle, ...args: unknown[]) {
 					const receipt = Reflect.apply(native, this, args) as ReturnType<FileHandle['read']>;
 					return receipt.then(async value => {
@@ -83,7 +83,7 @@ export async function nativeOriginalInspectionFixtureCurrentV1(context: TestCont
 	if (failed) throw primary;
 }
 
-export function replaceInspectionRootCurrentV1(db: DatabaseSync, photoId: string, change: (root: Record<string, unknown>) => void): void {
+export function replaceInspectionRootCurrentV1(db: DatabaseSync, photoId: string, change: (root: Record<string, unknown>) => void) {
 	const rows = db.prepare('SELECT root_key,root FROM native_photo_media_roots').all();
 	for (const row of rows) {
 		assert.equal(typeof row.root, 'string'); const value: unknown = JSON.parse(row.root as string);

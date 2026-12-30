@@ -40,7 +40,7 @@ for (const locale of ['en','de'] as const) {
 			databaseName: `detail-author-${locale}`, verifyOriginal: async () => undefined });
 		await catalog.createCatalog(queryCatalogRootV1()); await catalog.publishPhotos('catalog',0,[queryPhotoV1()]);
 		const before = (await catalog.loadPhoto('catalog',queryPhotoV1().id))!;
-		const unexpected = async (): Promise<never> => { throw Error('Original mutation is outside Develop.'); };
+		const unexpected = async () => { throw Error('Original mutation is outside Develop.'); };
 		const session = new PhotoLibrarySessionV1({ catalog, initialize: async () => (await catalog.loadCatalog('catalog'))!,
 			closeResources: async () => undefined, exclusive: async (_id,operation,signal) => operation(signal),
 			journal: { get: async () => undefined, putIfAbsent: unexpected, deleteIfCurrent: unexpected },
@@ -96,7 +96,7 @@ for (const locale of ['en','de'] as const) {
 			await key(input,'50');await mounted.render();assert.equal(error,'');
 			const clip=view(cloneFramescaperProjectFinishing(PROFILE,project)).clips.find(row=>row.id==='video-clip')!;
 			assert.deepEqual(clip.videoEffects?.[0]?.params,{amount:50,threshold:0});assert.equal(clip.videoEffects?.[0]?.type,'detail-sharpen-v1');
-			const capture=frame();assert.deepEqual([...(await applyVideoExactBrowserEffectsFinishing(capture,clip.videoEffects!,new AbortController().signal)).pixels],expected);
+			const capture=frame();assert.deepEqual([...(await applyVideoExactBrowserEffectsFinishing(capture,clip.videoEffects,new AbortController().signal)).pixels],expected);
 			assert.deepEqual([...capture.pixels],source);
 		}finally{await mounted.dispose();}
 	});

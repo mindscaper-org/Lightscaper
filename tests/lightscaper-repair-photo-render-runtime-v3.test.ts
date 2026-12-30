@@ -27,7 +27,7 @@ function repair(width: number, targetX = 1.5 / width, sourceX = 0.5 / width) {
 }
 function develop(spots: readonly unknown[]) { return { ...defaultImageDevelopStateV2(), processVersion: 3, repairs: { schemaVersion: 1, spots } }; }
 function invert() { return createVideoEffect('point-curves-v1', { id: 'invert', params: { master: [{ x: 0, y: 1 }, { x: 1, y: 0 }] } }); }
-function encodedOriginal(pixels: readonly number[], height = 1): Uint8Array<ArrayBuffer> {
+function encodedOriginal(pixels: readonly number[], height = 1) {
 	const width = pixels.length / (height * 4), header = new Uint8Array(13), view = new DataView(header.buffer);
 	assert.equal(Number.isInteger(width), true); view.setUint32(0, width); view.setUint32(4, height); header.set([8, 6], 8);
 	const rows = new Uint8Array(pixels.length + height);
@@ -37,7 +37,7 @@ function encodedOriginal(pixels: readonly number[], height = 1): Uint8Array<Arra
 }
 /** The injected decoder consumes genuine encoded fixture bytes below the actual
  * original SHA/length/orientation owner. It does not replace that owner. */
-function decodeFixture(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+function decodeFixture(bytes: Uint8Array) {
 	const chunks: Uint8Array[] = [];
 	for (let offset = 8; offset < bytes.length;) {
 		const length = new DataView(bytes.buffer, bytes.byteOffset + offset, 4).getUint32(0);
@@ -74,7 +74,7 @@ async function brush(alpha: number) {
 }
 function brushGraph(sourceRef: string, id = 'mask') { return { schemaVersion: 1, id, kind: 'matte', inputs: [{ name: 'paint', sourceRef, kind: 'alpha' }],
 	nodes: [{ id: 'painted', kind: 'alpha', inputName: 'paint' }], outputNodeId: 'painted' }; }
-async function enteredBeforeSettlement(work: Promise<unknown>, entered: Promise<void>): Promise<void> {
+async function enteredBeforeSettlement(work: Promise<unknown>, entered: Promise<void>) {
 	await Promise.race([entered, work.then(() => { assert.fail('The real borrowed resource settled before entering.'); }, (error: unknown) => { throw error; })]);
 }
 
@@ -87,7 +87,7 @@ test('Photo runtime3 renders authenticated repaired originals before real range/
 	try {
 		const runtime = createPhotoDevelopRenderRuntimeV3({ source });
 		for (const method of ['withProxy', 'withFullResolution'] as const) for (const [effectId, coverage] of [['profile', [255, 255, 0]], ['invert', [0, 0, 0]]] as const) {
-			const actual = await f.read(frame => runtime[method]({ frame, develop: normalizeImageDevelopStateThroughV3(normalizePhotoDocumentCurrentV1(applyPhotoCommandCurrentV1(f.seed.photo, { type: 'set-develop', develop: recipe })).versions[0]!.develop),
+			const actual = await f.read(frame => runtime[method]({ frame, develop: normalizeImageDevelopStateThroughV3(normalizePhotoDocumentCurrentV1(applyPhotoCommandCurrentV1(f.seed.photo, { type: 'set-develop', develop: recipe })).versions[0].develop),
 				signal: f.lifetime.signal, maskOverlay: { maskId: 'mask', effectId } }, view => {
 				assert.ok(view.maskOverlay); return { pixels: [...view.frame.pixels], coverage: [...view.maskOverlay.coverage] };
 			}));
@@ -106,7 +106,7 @@ test('Photo runtime3 forwards actual borrowed suffix-projected coverage and pres
 	const f = fixture([255, 255, 255, 255, 0, 0, 0, 128, 0, 0, 0, 255, 0, 0, 0, 255], recipe), buffers: PixelFrameV1['pixels'][] = [];
 	try {
 		const runtime = createPhotoDevelopRenderRuntimeV3();
-		const actual = await f.read(frame => runtime.withFullResolution({ frame, develop: normalizeImageDevelopStateThroughV3(applyPhotoCommandCurrentV1(f.seed.photo, { type: 'set-develop', develop: recipe }).versions[0]!.develop),
+		const actual = await f.read(frame => runtime.withFullResolution({ frame, develop: normalizeImageDevelopStateThroughV3(applyPhotoCommandCurrentV1(f.seed.photo, { type: 'set-develop', develop: recipe }).versions[0].develop),
 			signal: f.lifetime.signal, maskOverlay: { maskId: 'mask', effectId: 'invert' } }, view => {
 			assert.ok(view.maskOverlay); buffers.push(view.frame.pixels, view.maskOverlay.coverage);
 			return { pixels: [...view.frame.pixels], coverage: [...view.maskOverlay.coverage], width: view.frame.descriptor.width, overlayWidth: view.maskOverlay.width };
@@ -126,7 +126,7 @@ test('Photo runtime3 Heal and donor movement use authenticated encoded 11x3 orig
 	for (const [sourceX, expected] of [[1.5 / 11, 138], [5.5 / 11, 217]] as const) {
 		const recipe = develop([{ ...repair(11, 9.5 / 11, sourceX), mode: 'heal', radius: 0.2 }]), f = fixture(pixels, recipe, 3);
 		try {
-			const runtime = createPhotoDevelopRenderRuntimeV3(), state = normalizeImageDevelopStateThroughV3(applyPhotoCommandCurrentV1(f.seed.photo, { type: 'set-develop', develop: recipe }).versions[0]!.develop);
+			const runtime = createPhotoDevelopRenderRuntimeV3(), state = normalizeImageDevelopStateThroughV3(applyPhotoCommandCurrentV1(f.seed.photo, { type: 'set-develop', develop: recipe }).versions[0].develop);
 			for (const method of ['withProxy', 'withFullResolution'] as const) {
 				const actual = await f.read(frame => runtime[method]({ frame, develop: state, signal: f.lifetime.signal }, view => [...view.frame.pixels]));
 				// Screened single-cell solutions: D(128)+D(64)-D(32), or D(128)+D(192)-D(64).
@@ -152,10 +152,10 @@ test('Photo runtime3 captures selected brush receiver before yields and snapshot
 	source.withBytes = new Proxy(source.withBytes, { get() { metadata++; throw Error('Source callable metadata inspected'); } });
 	const options = { maskSource: source }, runtime = createPhotoDevelopRenderRuntimeV3(options), work: { value?: Promise<unknown> } = {};
 	try {
-		work.value = f.read(frame => runtime.withFullResolution({ frame, develop: normalizeImageDevelopStateThroughV3(applyPhotoCommandCurrentV1(f.seed.photo, { type: 'set-develop', develop: recipe }).versions[0]!.develop),
+		work.value = f.read(frame => runtime.withFullResolution({ frame, develop: normalizeImageDevelopStateThroughV3(applyPhotoCommandCurrentV1(f.seed.photo, { type: 'set-develop', develop: recipe }).versions[0].develop),
 			signal: f.lifetime.signal }, view => { assert.equal(active, 0); assert.equal(retired.length, 2); return [...view.frame.pixels]; }));
 		await enteredBeforeSettlement(work.value, entered.promise);
-		f.borrowed[0]!.pixels.fill(0); Reflect.set(options, 'maskSource', { withBytes() { assert.fail('Replacement source acquired'); } });
+		f.borrowed[0].pixels.fill(0); Reflect.set(options, 'maskSource', { withBytes() { assert.fail('Replacement source acquired'); } });
 		Reflect.set(source, 'withBytes', () => { assert.fail('Replacement receiver method acquired'); }); release.resolve();
 		assert.deepEqual(await work.value, [224, 224, 224, 255, 224, 224, 224, 255]);
 		assert.equal(maximum, 1); assert.equal(metadata, 0); assert.ok(scopes.every(bytes => bytes.every(value => value === 0)));
@@ -176,7 +176,7 @@ test('Photo runtime3 cancellation and Close join held authenticated brush borrow
 	try {
 		const runtime = createPhotoDevelopRenderRuntimeV3({ maskSource: source }), stop = new AbortController();
 		work.value = f.port.withFrame({ schemaVersion: 1, photoId: 'photo-1', expectedRevision: 0 }, original => runtime.withFullResolution({ frame: original.frame,
-			develop: normalizeImageDevelopStateThroughV3(applyPhotoCommandCurrentV1(f.seed.photo, { type: 'set-develop', develop: recipe }).versions[0]!.develop), signal: stop.signal }, () => { deliveries++; }), { signal: stop.signal });
+			develop: normalizeImageDevelopStateThroughV3(applyPhotoCommandCurrentV1(f.seed.photo, { type: 'set-develop', develop: recipe }).versions[0].develop), signal: stop.signal }, () => { deliveries++; }), { signal: stop.signal });
 		const outcome = work.value.then(() => ({ error: undefined }), (error: unknown) => ({ error }));
 		await enteredBeforeSettlement(work.value, entered.promise); stop.abort(reason.proxy); const closing = f.close();
 		assert.equal(await remainsPending(closing), true); assert.equal(f.calls.cleanup, 0); release.resolve();
@@ -192,7 +192,7 @@ test('Photo runtime3 and authenticated Current original retain opaque consumer f
 	const reason = Proxy.revocable({}, {}); reason.revoke(); let getters = 0;
 	try {
 		const runtime = createPhotoDevelopRenderRuntimeV3();
-		const work = f.read(frame => runtime.withFullResolution({ frame, develop: normalizeImageDevelopStateThroughV3(applyPhotoCommandCurrentV1(f.seed.photo, { type: 'set-develop', develop: recipe }).versions[0]!.develop),
+		const work = f.read(frame => runtime.withFullResolution({ frame, develop: normalizeImageDevelopStateThroughV3(applyPhotoCommandCurrentV1(f.seed.photo, { type: 'set-develop', develop: recipe }).versions[0].develop),
 			signal: f.lifetime.signal, maskOverlay: { maskId: 'mask', effectId: 'invert' } }, view => {
 			assert.ok(view.maskOverlay);
 			for (const bytes of [view.frame.pixels, view.maskOverlay.coverage]) {

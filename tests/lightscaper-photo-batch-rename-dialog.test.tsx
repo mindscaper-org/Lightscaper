@@ -172,7 +172,7 @@ test('snapshot replacement aborts held work, resets the draft and fences the old
 
 test('close is registered before a synchronously reentrant borrowed Apply and late work cannot republish', async () => {
 	const held = deferred<PhotoLibraryBatchRenameWorkflowReceiptV1>(); let signal: AbortSignal | undefined, closes = 0;
-	const mounted: Awaited<ReturnType<typeof mount>> = await mount(props({ onClose: () => { closes++; mounted.unmount(); }, onApply: (_plan, options) => {
+	const mounted = await mount(props({ onClose: () => { closes++; mounted.unmount(); }, onApply: (_plan, options) => {
 		signal = options?.signal; reactProps(mounted.dom.one('[data-batch-rename-close]')).onClick?.({}); return held.promise;
 	} }));
 	try {

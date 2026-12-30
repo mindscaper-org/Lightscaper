@@ -97,7 +97,7 @@ test('Light Current culling refuses bad binding and native profiles before any p
 test('Light Current culling snapshots before its task yield and physically retires both owned planes', async t => {
 	const buffers: ArrayBuffer[] = [], actual = RepairPixelFrameLifetimeV1.prototype.bytes;
 	t.mock.method(RepairPixelFrameLifetimeV1.prototype, 'bytes', function (this: RepairPixelFrameLifetimeV1, length: number) {
-		const bytes = Reflect.apply(actual, this, [length]) as Uint8Array<ArrayBuffer>; buffers.push(bytes.buffer); return bytes;
+		const bytes = Reflect.apply(actual, this, [length]); buffers.push(bytes.buffer); return bytes;
 	});
 	const source = frame(), original = source.pixels.slice(); let methods = 0;
 	for (const key of ['slice', 'constructor', Symbol.iterator]) Object.defineProperty(source.pixels, key, { get() { methods++; throw new Error('sample method'); } });
@@ -112,7 +112,7 @@ test('Light Current culling snapshots before its task yield and physically retir
 test('Light Current culling joins opaque cancellation before wiping and publishes no result', async t => {
 	const buffers: ArrayBuffer[] = [], actual = RepairPixelFrameLifetimeV1.prototype.bytes;
 	t.mock.method(RepairPixelFrameLifetimeV1.prototype, 'bytes', function (this: RepairPixelFrameLifetimeV1, length: number) {
-		const bytes = Reflect.apply(actual, this, [length]) as Uint8Array<ArrayBuffer>; buffers.push(bytes.buffer); return bytes;
+		const bytes = Reflect.apply(actual, this, [length]); buffers.push(bytes.buffer); return bytes;
 	});
 	const reason = Proxy.revocable({}, {}); reason.revoke(); const controller = new AbortController();
 	const observed = preparePhotoCullingPreviewCurrentV1({ plan: plan(), binding, frame: frame(), signal: controller.signal })
@@ -129,14 +129,14 @@ test('Light Current culling refuses physical borrowed padding and certifies owne
 		frame: { descriptor: descriptor(2, 1), pixels: new Uint8Array(padding, 0, 8) } }), /physical working byte bound/iu);
 	const buffers: ArrayBuffer[] = [], actual = RepairPixelFrameLifetimeV1.prototype.bytes;
 	t.mock.method(RepairPixelFrameLifetimeV1.prototype, 'bytes', function (this: RepairPixelFrameLifetimeV1, length: number) {
-		const bytes = Reflect.apply(actual, this, [length]) as Uint8Array<ArrayBuffer>; buffers.push(bytes.buffer); return bytes;
+		const bytes = Reflect.apply(actual, this, [length]); buffers.push(bytes.buffer); return bytes;
 	});
 	const observed = preparePhotoCullingPreviewCurrentV1({ plan: plan(), binding, frame: frame() })
 		.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-	structuredClone(buffers[0]!, { transfer: [buffers[0]!] }); const outcome = await observed;
+	structuredClone(buffers[0], { transfer: [buffers[0]] }); const outcome = await observed;
 	if (outcome.ok) throw new Error('Detached culling snapshot returned a body.');
 	assert.ok(outcome.error instanceof TypeError || outcome.error instanceof AggregateError);
-	assert.ok(new Uint8Array(buffers[1]!).every(value => value === 0));
+	assert.ok(new Uint8Array(buffers[1]).every(value => value === 0));
 });
 
 test('Light Current culling never combines an earlier metadata size with a later delivered frame', async () => {

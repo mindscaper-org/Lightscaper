@@ -44,14 +44,14 @@ async function seed(store: Store) {
 	for (const photo of photos) await store.storeOriginal(photo.original, body());
 	await store.publishPhotos(CATALOG, 0, photos);
 	const stack = normalizePhotoStackV1({ schemaVersion: 1, kind: 'photo-stack', catalogId: CATALOG, id: 'native-group', revision: 0,
-		photoIds: photos.map(photo => photo.id), coverPhotoId: photos[1]!.id });
+		photoIds: photos.map(photo => photo.id), coverPhotoId: photos[1].id });
 	await store.saveStack(stack, null, { expectedCatalogRevision: 1, expectedStateRevision: 0 });
 	await store.saveSmartCollection(definition(SAVED, 'saved-manual'), null, { expectedCatalogRevision: 2, expectedIndexRevision: 2, expectedStateRevision: 0 });
 	await store.saveSmartCollection(definition(LEGACY_SAVED, 'smart'), null, { expectedCatalogRevision: 3, expectedIndexRevision: 3, expectedStateRevision: 1 });
 	const current = await store.loadCatalog(CATALOG); assert.ok(current); assert.equal(current.revision, 4);
 	return { current, photos, stack };
 }
-async function fixture(run: (store: Store, database: DatabaseSync, seeded: Awaited<ReturnType<typeof seed>>) => Promise<void>): Promise<void> {
+async function fixture(run: (store: Store, database: DatabaseSync, seeded: Awaited<ReturnType<typeof seed>>) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper saved root owner ü ')));
 	const store = await Store.open({ appDataPath: directory }); let database: DatabaseSync | undefined;
 	let failed = false, failure: unknown; const cleanup: unknown[] = [];

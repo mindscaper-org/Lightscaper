@@ -47,7 +47,7 @@ test('Lightscaper native resource authentication retains the exact SCMASK01 head
 	const input = await brush(), packet = capture('brush', input.reference, input.bytes);
 	await authenticate(packet); assertAuthenticated(packet); assert.deepEqual(packet.bytes, input.bytes); wipe(packet);
 	for (const index of [0, 8, 19]) {
-		const corrupt = input.bytes.slice(); corrupt[index] = corrupt[index]! ^ 1;
+		const corrupt = input.bytes.slice(); corrupt[index] = corrupt[index] ^ 1;
 		const bad = capture('brush', input.reference, corrupt);
 		try { await assert.rejects(authenticate(bad)); } finally { wipe(bad); }
 	}

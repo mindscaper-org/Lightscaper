@@ -110,8 +110,8 @@ test('actual RAW4 and native Row4 backup inspect, restore and reopen retain full
 	try {
 		const brush = (await f.installBrush([0, 96, 255])).reference, unused = (await f.installBrush([255, 128, 31])).reference;
 		const lut = (await f.session.cubeLuts.importFile(new Blob([new Uint8Array(LUT_BODY)]))).reference;
-		const graph = brushSettingsRecipe(brush).masks[0]!, base = recoveryRecipe();
-		const recipe = normalizeImageDevelopStateV4({ ...base, effects: [{ ...base.effects[0]!, params: { exposure: -.25 } },
+		const graph = brushSettingsRecipe(brush).masks[0], base = recoveryRecipe();
+		const recipe = normalizeImageDevelopStateV4({ ...base, effects: [{ ...base.effects[0], params: { exposure: -.25 } },
 			{ id: 'retained-disabled-lut', type: 'cube-lut-profile-v1', enabled: false, params: { lut } }], masks: [graph],
 			repairs: { schemaVersion: 1, spots: [{ id: 'backup-clone', mode: 'clone', enabled: true, target: { x: .75, y: .5 },
 				source: { x: .25, y: .5 }, radius: .025, feather: 0, opacity: 1 }] } });
@@ -129,7 +129,7 @@ test('actual RAW4 and native Row4 backup inspect, restore and reopen retain full
 		const preset = presets.create({ schemaVersion: 3, id: 'recovered-preset', name: 'Recovered RAW with retained paint', settings: packet });
 		assert.equal(preset.schemaVersion, 4);
 		await presets.write({ schemaVersion: 3, catalogId: saved.catalogId, command: { type: 'save', expectedRevision: 0, preset } });
-		const ids = [f.photos[0]!.id, saved.photoId], oldLocation = await selectedLocation(f);
+		const ids = [f.photos[0].id, saved.photoId], oldLocation = await selectedLocation(f);
 		const before = await inspect(f, oldLocation, ids, [brush, unused], lut), expectedFrames = await nativeFrames(f.session, saved.photoId);
 		assert.equal(before.row.schemaVersion, 4); assert.deepEqual(before.row.presets, [preset]);
 		const result = await f.session.backupCatalog(); assert.ok(result.blob); assert.equal(result.byteLength, result.blob.size); assert.ok(result.byteLength < 4 * 1024 * 1024);
@@ -191,6 +191,6 @@ test('permanent Archive7 export rejects an explicit empty Row4 before opening a 
 	let destinations = 0;
 	const row = normalizePhotoDevelopPresetRowCurrentV1({ schemaVersion: 4, kind: 'photo-develop-presets', catalogId: 'catalog-1', revision: 1, presets: [] }, 'catalog-1');
 	await assert.rejects(exportPhotoCatalogArchiveV7(mediaRestoreRoot(0), [], [], null, [], row, undefined, undefined,
-		{ writable: new WritableStream<Uint8Array>({ write() { destinations++; } }) }), versionRefusal);
+		{ writable: new WritableStream({ write() { destinations++; } }) }), versionRefusal);
 	assert.equal(destinations, 0);
 });

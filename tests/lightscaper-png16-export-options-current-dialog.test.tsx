@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import React, { act } from 'react';
 import PhotoRasterExportSettings, { DEFAULT_RASTER_EXPORT_SETTINGS, captureRasterExportSettingsOutputCurrentV1, captureRasterExportSettingsOutputV1,
-	restoreRasterExportSettingsCurrentV1, type RasterExportSettings } from '../src/common/editor/ui/lightscaper/PhotoRasterExportSettings.tsx';
+	restoreRasterExportSettingsCurrentV1 } from '../src/common/editor/ui/lightscaper/PhotoRasterExportSettings.tsx';
 import PhotoRasterExportPresets from '../src/common/editor/ui/lightscaper/PhotoRasterExportPresets.tsx';
 import { photoPngExportCopy } from '../src/common/i18n/lightscaper-photo-png-export-copy.ts';
 import type { PhotoRasterExportPresetV1 } from '../src/common/editor/photo-library-export-presets-port-v1.ts';
@@ -15,7 +15,7 @@ import { settle, waitFor } from './helpers/async-test-control.ts';
 import { repairSettingsFixture } from './helpers/lightscaper-repair-settings-current-fixture.ts';
 
 for (const locale of ['en', 'de']) test(`${locale}: Current PNG depth is an explicit dialog-only selection and survives retained settings restoration`, async () => {
-	let settings: RasterExportSettings = DEFAULT_RASTER_EXPORT_SETTINGS;
+	let settings = DEFAULT_RASTER_EXPORT_SETTINGS;
 	const mounted = await mountPhotoImportUi(() => <PhotoRasterExportSettings value={settings} copy={photoPngExportCopy(locale)} locale={locale}
 		currentFormat="png" disabled={false} onChange={value => { settings = value; }} />);
 	try {
@@ -57,7 +57,7 @@ test('actual preset UI saves and reapplies Current PNG16 through the selected na
 		await click('[data-photo-export-preset-reload]');
 		await waitFor(async () => { await act(async () => { await settle(); }); return !mounted.dom.one('[data-photo-export-preset-fields]').disabled; }, 'Current preset reload settlement');
 		const access = await f.session.exportPresetsCurrent!.open(), snapshot = await access.list({ schemaVersion: 1 });
-		await act(async () => { reactProps(mounted.dom.one('[data-photo-export-preset-select]')).onChange?.({ currentTarget: { value: snapshot.presets[0]!.id } }); await settle(); });
+		await act(async () => { reactProps(mounted.dom.one('[data-photo-export-preset-select]')).onChange?.({ currentTarget: { value: snapshot.presets[0].id } }); await settle(); });
 		await click('[data-photo-export-preset-apply]');
 		await waitFor(async () => { await act(async () => { await settle(); }); return applied.length === 1; }, 'Current PNG16 preset application');
 		assert.deepEqual(applied[0]!.output, preset.output);

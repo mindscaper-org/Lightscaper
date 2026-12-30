@@ -26,7 +26,7 @@ for (const placement of ['active', 'redo'] as const) test(`Current menu workflow
 	const f = await fixture(placement), handoff = f.session.imageHandoffCurrent!;
 	const original = handoff.withCapture; let calls = 0;
 	const pinned = { withCapture: function <Result>(this: unknown, ...args: Parameters<typeof original<Result>>) {
-		assert.equal(this, pinned); calls++; return Reflect.apply(original, handoff, args) as Promise<Result>;
+		assert.equal(this, pinned); calls++; return Reflect.apply(original, handoff, args);
 	} };
 	Object.defineProperty(f.session, 'imageHandoffCurrent', { configurable: true, value: pinned });
 	Object.defineProperty(f.session, 'imageHandoff', { configurable: true, get() { assert.fail('Current menu captured legacy handoff.'); } });
@@ -72,10 +72,10 @@ test('Current menu retirement joins an admitted original borrower and retires th
 
 test('Current menu receive retains an actual native Photo3 ACK after late caller cancellation', async () => {
 	const f = await fixture(), archive = await f.archive(), entries = await readRepairFrameEntries(archive.blob);
-	const source = (JSON.parse(new TextDecoder().decode(entries.get('project.json'))) as { sources: { id: string }[] }).sources[0]!;
+	const source = (JSON.parse(new TextDecoder().decode(entries.get('project.json'))) as { sources: { id: string }[] }).sources[0];
 	const port = f.session.imageReceiveCurrent!, receive = port.receive, entered = deferred<void>(), release = deferred<void>();
 	const pinned = { async receive(this: unknown, ...args: Parameters<typeof receive>) {
-		assert.equal(this, pinned); const ack = await Reflect.apply(receive, port, args) as Awaited<ReturnType<typeof receive>>;
+		assert.equal(this, pinned); const ack = await Reflect.apply(receive, port, args);
 		assert.equal(ack.schemaVersion, 2); entered.resolve(); await release.promise; return ack;
 	} };
 	Object.defineProperty(f.session, 'imageReceiveCurrent', { configurable: true, value: pinned });
@@ -94,6 +94,6 @@ test('Current menu receive retains an actual native Photo3 ACK after late caller
 		assert.ok(Object.is(outcome.value.failure, reason));
 		const received = await f.catalog.loadPhoto(f.photo.catalogId, outcome.value.receipt.photoId);
 		assert.ok(received); assert.equal(received.schemaVersion, 3); assert.notEqual(received.id, f.photo.id);
-		assert.deepEqual(received.versions[0]!.develop, f.version.develop);
+		assert.deepEqual(received.versions[0].develop, f.version.develop);
 	} finally { release.resolve(); await pending; await f.dispose(); }
 });

@@ -44,7 +44,7 @@ test('4MP Heal and radius64 feather fit disjoint GPUhalo/CPUrepair/mask phases w
 		masks: [{ ...mask, nodes: [gradient, { id: 'feather', kind: 'feather', inputNodeId: 'gradient', radius: 64 }], outputNodeId: 'feather' }],
 		maskBindings: [{ effectId: 'tone', maskId: 'local' }] });
 	const p = f.gpu.maskPhase; assert.ok(p); assert.ok(p.repairPrefix);
-	const halo = p.repairPrefix.spots[0]!.halo!; assert.equal(halo.width, 512); assert.equal(halo.height, 512);
+	const halo = p.repairPrefix.spots[0].halo!; assert.equal(halo.width, 512); assert.equal(halo.height, 512);
 	assert.equal(p.repairGpuHaloBytes, 129 * 512 ** 2); assert.equal(p.repairCpuScratchBytes, 105 * 512 ** 2 + 4096);
 	assert.equal(p.floatCaptureBytes, 64 * MiB); assert.equal(p.imageTextureBytes, 192 * MiB); assert.equal(p.referenceBytes, 128 * MiB);
 	const gpu = phase(p, 'gpu-original-repair-prefix'), cpu = phase(p, 'cpu-original-repair-prefix-proof');
@@ -61,8 +61,8 @@ test('the Original-space prefix precedes legacy crop/rotation and all actual aut
 	const f = setup(8, 4, { ...recipe([spot('clone')]), geometry: { crop: { x: .25, y: 0, width: .5, height: 1 }, rotationDegrees: 90, flipHorizontal: false, flipVertical: false }, effects: [tone()] });
 	const p = f.gpu.maskPhase; assert.ok(p?.repairPrefix);
 	assert.equal(p.repairPrefix.descriptor.width, 8); assert.equal(p.repairPrefix.descriptor.height, 4);
-	assert.equal(f.gpu.maskPipeline.slots[0]!.identity.origin, 'legacy-geometry');
-	assert.equal(f.gpu.maskPipeline.slots[0]!.incoming, f.metadata.descriptor);
+	assert.equal(f.gpu.maskPipeline.slots[0].identity.origin, 'legacy-geometry');
+	assert.equal(f.gpu.maskPipeline.slots[0].incoming, f.metadata.descriptor);
 	assert.equal(f.gpu.maskPipeline.finalDescriptor.width, 4); assert.equal(f.gpu.maskPipeline.finalDescriptor.height, 4);
 	assert.equal(p.imageTextureBytes, 3 * 8 * 4 * 16); assert.equal(p.readbackBytes, 4 * 4 * 16);
 });

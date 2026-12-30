@@ -23,7 +23,7 @@ void test('Linux registration metadata admits only the installed archive-only Ex
 		[DESKTOP, XML.replace('*.liscape', '*.sscape')], [DESKTOP, XML.replace('</mime-type>', '<glob pattern="*.fscape"/></mime-type>')],
 		[DESKTOP, XML.replace('</mime-type>', '<alias type="application/vnd.soundscaper.scape+zip"/></mime-type>')],
 		[DESKTOP, '<!DOCTYPE mime-info [<!ENTITY foreign SYSTEM "file:///foreign">]>' + XML],
-	]) assert.throws(() => metadata(desktop!, xml!, EXE));
+	]) assert.throws(() => metadata(desktop, xml, EXE));
 });
 
 void test('association byte evidence reads real bounded files, rejects symlinks and closed-record accessors without invoking them', { timeout: 10_000 }, async () => {

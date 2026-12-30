@@ -11,7 +11,7 @@ void test('Lightscaper native restore retains a complete legal Row1-overflow Pho
 	const r = records(1), members = (prefix: string) => Array.from({ length: 1024 }, (_, index) => `${prefix}${String(index).padStart(4, '0')}${'x'.repeat(123)}`);
 	const root = normalizePhotoCatalogRootV1({ ...r.root, keywords: members('k').map(id => ({ id, name: 'Keyword', parentId: null })),
 		collections: members('c').map(id => ({ id, name: 'Manual', kind: 'manual' })) });
-	const words = '\ud800'.repeat(16_384), base = r.photos[0]!, photo = normalizePhotoDocumentCurrentV1({ ...base,
+	const words = '\ud800'.repeat(16_384), base = r.photos[0], photo = normalizePhotoDocumentCurrentV1({ ...base,
 		keywordIds: members('k'), collectionIds: members('c'), metadata: { ...base.metadata, title: words, caption: words, creator: words, copyright: words, location: words } });
 	assert.throws(() => projectPhotoQueryRowV1(photo), /byte budget/u);
 	const { stage, database } = await f.create(root); await stage.writePhoto(photo); const ready = await stage.finish(); assert.equal(ready.photoCount, 1);

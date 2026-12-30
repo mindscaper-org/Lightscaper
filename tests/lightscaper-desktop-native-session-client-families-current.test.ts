@@ -36,7 +36,7 @@ void test('Native client carries both complete resource families and actual LUT 
    assert.equal((await brush.put(prepared.reference, prepared.bytes)).created, false);
    await brush.source.withBytes(prepared.reference, bytes => { assert.equal(sha(bytes), sha(prepared.bytes)); });
   }
-  await lut.verifyPhoto(f.photos[0]!); await brush.verifyPhoto(f.photos[0]!);
+  await lut.verifyPhoto(f.photos[0]); await brush.verifyPhoto(f.photos[0]);
   await lut.verifyReferencesV1([f.resource.lut.reference]); await brush.verifyReferencesV1(f.resource.brushes.map(value => value.reference));
  });
 });
@@ -52,7 +52,7 @@ void test('Native client exclusive keeps local symbol/reason identity while actu
   const iterator = capture.definitions[Symbol.asyncIterator](); assert.equal((await iterator.next()).done, true); await capture.verify();
   const tail = f.sent.filter(row => row.channel.endsWith(':archive')); assert.equal(tail.length, 3);
   // Symbol stays local to the true callback; it is never a wire payload.
-  const before = f.sent.length; const returned = await f.exclusive(f.selected.catalogId, async () => { assert.ok(await catalog.loadPhoto(f.selected.catalogId, f.photos[0]!.id)); return marker; });
+  const before = f.sent.length; const returned = await f.exclusive(f.selected.catalogId, async () => { assert.ok(await catalog.loadPhoto(f.selected.catalogId, f.photos[0].id)); return marker; });
   assert.equal(returned, marker); assert.ok(f.sent.length >= before + 3);
   const reason = new Proxy(Object.create(null) as object, { get() { throw new Error('Opaque callback reason reflected.'); }, ownKeys() { throw new Error('Opaque callback reason reflected.'); } });
   let caught = false; try { await f.exclusive(f.selected.catalogId, async () => { throw reason; }); } catch (error) { caught = true; assert.equal(error, reason); } assert.equal(caught, true);

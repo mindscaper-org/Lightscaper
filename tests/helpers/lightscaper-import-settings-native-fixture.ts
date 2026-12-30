@@ -65,7 +65,7 @@ export async function qualifyPhotoImportSettingsNativeV1(
 			const emptyPresets = await session.readImportPresets();
 			let staleMessage = '', bodyReads = 0;
 			const nativeRead = Blob.prototype.arrayBuffer;
-			Blob.prototype.arrayBuffer = function () { bodyReads++; return Reflect.apply(nativeRead, this, []) as Promise<ArrayBuffer>; };
+			Blob.prototype.arrayBuffer = function () { bodyReads++; return Reflect.apply(nativeRead, this, []); };
 			try { await session.importFiles([file()], { settings: { ...plain, keywordIds: ['native-missing-keyword'] } }); }
 			catch (failure) { staleMessage = message(failure); }
 			finally { Blob.prototype.arrayBuffer = nativeRead; }
@@ -120,12 +120,12 @@ async function observe(photoIds: readonly string[], assertWorker: () => Promise<
 	} finally { await Promise.all([catalog.close(), media.close()]); }
 }
 
-function requiredId(item: PhotoLibraryImportItemV1 | undefined): string {
+function requiredId(item: PhotoLibraryImportItemV1 | undefined) {
 	if (!item || item.status !== 'imported' || item.photoId === null) throw new Error('Native import lacks a durable photo acknowledgment.');
 	return item.photoId;
 }
 function message(failure: unknown) { return failure instanceof Error ? failure.message : String(failure); }
-async function hash(body: Blob): Promise<string> {
+async function hash(body: Blob) {
 	const digest = await crypto.subtle.digest('SHA-256', await body.arrayBuffer());
 	return Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('');
 }

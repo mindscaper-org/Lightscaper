@@ -29,8 +29,8 @@ const geometry = (changes: Partial<ImageGeometryV1> = {}) => ({ schemaVersion: 1
 function frame(width: number, height: number, values: ArrayLike<number>): LinearWorkingPixelFrameV1 {
 	return { descriptor: { schemaVersion: 1, width, height, sampleFormat: 'float32', primaries: 'srgb', transfer: 'linear' }, pixels: Float32Array.from(values) };
 }
-function shifted(value: number, ulps: number): number {
-	const plane = Float32Array.of(value), bits = new Uint32Array(plane.buffer); bits[0] = bits[0]! + ulps; return plane[0]!;
+function shifted(value: number, ulps: number) {
+	const plane = Float32Array.of(value), bits = new Uint32Array(plane.buffer); bits[0] = bits[0] + ulps; return plane[0];
 }
 function observe<Result>(operation: Promise<Result>) {
 	return operation.then(value => ({ value }), (error: unknown) => ({ error }));
@@ -48,7 +48,7 @@ function swapLut() {
 
 test('whole-plane color → fractional geometry → authenticated LUT preserves order, native alpha and changing dimensions', async () => {
 	const source = frame(2, 1, [.125, .25, .375, 1, .5, .75, 1, 1]), before = source.pixels.slice();
-	const tone = colorPasses([effect('tone-ladder-v1', { exposure: 1 })])[0]!;
+	const tone = colorPasses([effect('tone-ladder-v1', { exposure: 1 })])[0];
 	const crop = geometryPass(geometry({ crop: { x: .25, y: 0, width: .5, height: 1 } }), source.descriptor), lut = swapLut();
 	assert.deepEqual([crop.descriptor.width, crop.descriptor.height], [1, 1]);
 	await withPixelFrameWebGl2LutsCurrentV1([lut.pass], lut.source, async resources => {
@@ -63,8 +63,8 @@ test('whole-plane color → fractional geometry → authenticated LUT preserves 
 
 test('each authored effect stores Float32 before geometry and the next effect', async () => {
 	const source = frame(1, 1, [2 ** -149, -(2 ** -149), .25, 1]);
-	const down = colorPasses([effect('tone-ladder-v1', { exposure: -1 }, 'down')])[0]!;
-	const up = colorPasses([effect('tone-ladder-v1', { exposure: 1 }, 'up')])[0]!;
+	const down = colorPasses([effect('tone-ladder-v1', { exposure: -1 }, 'down')])[0];
+	const up = colorPasses([effect('tone-ladder-v1', { exposure: 1 }, 'up')])[0];
 	const identity = geometryPass(geometry(), source.descriptor), values = [down, identity, up];
 	assert.equal(await validate(source, frame(1, 1, [0, 0, .25, 1]), values, check), true);
 	assert.equal(await validate(source, source, values, check), false, 'A fused cancellation would retain the subnormal source instead.');
@@ -80,9 +80,9 @@ test('all eight normative color families compose with a natural quarter-turn pla
 	const rotation = geometryPass(geometry({ rotationDegrees: 90 }), source.descriptor), scalar = prepareLinearColorEffectsV1(effects);
 	const expected: number[] = [], rgb = { red: 0, green: 0, blue: 0 };
 	for (const index of [3, 0, 4, 1, 5, 2]) {
-		let red = source.pixels[index * 4]!, green = source.pixels[index * 4 + 1]!, blue = source.pixels[index * 4 + 2]!;
+		let red = source.pixels[index * 4], green = source.pixels[index * 4 + 1], blue = source.pixels[index * 4 + 2];
 		for (const pass of scalar) { writeLinearColorChannelsV1(pass, red, green, blue, rgb); red = Math.fround(rgb.red); green = Math.fround(rgb.green); blue = Math.fround(rgb.blue); }
-		expected.push(red, green, blue, source.pixels[index * 4 + 3]!);
+		expected.push(red, green, blue, source.pixels[index * 4 + 3]);
 	}
 	assert.equal(await validate(source, frame(2, 3, expected), [rotation, ...colors], check), true);
 });
@@ -119,7 +119,7 @@ test('unchanged RGB follows its Original ancestor through reversed integer crops
 	const source = frame(4, 1, [.125, .25, .5, 1, .25, .5, .75, 1, .5, .75, 1, 1, .75, 1, 1.5, 1]);
 	const crop = geometryPass(geometry({ crop: { x: .25, y: 0, width: .5, height: 1 } }), source.descriptor);
 	const turn = geometryPass(geometry({ rotationDegrees: 90, flipVertical: true }), crop.descriptor);
-	const redOnly = colorPasses([effect('white-balance-v1', { temperature: 100 })])[0]!;
+	const redOnly = colorPasses([effect('white-balance-v1', { temperature: 100 })])[0];
 	const result = frame(1, 2, [1, .75, .5, 1, .5, .5, .375, 1]);
 	assert.equal(await validate(source, result, [redOnly, crop, turn], check), true);
 	result.pixels[1] = shifted(.75, 1);
@@ -224,7 +224,7 @@ async function cpuOptics(source: LinearWorkingPixelFrameV1, value: ReturnType<ty
 function cpuColors(source: LinearWorkingPixelFrameV1, effects: readonly ReturnType<typeof effect>[]): LinearWorkingPixelFrameV1 {
 	const pixels = source.pixels.slice(), colors = prepareLinearColorEffectsV1(effects), rgb = { red: 0, green: 0, blue: 0 };
 	for (const pass of colors) for (let at = 0; at < pixels.length; at += 4) {
-		writeLinearColorChannelsV1(pass, pixels[at]!, pixels[at + 1]!, pixels[at + 2]!, rgb);
+		writeLinearColorChannelsV1(pass, pixels[at], pixels[at + 1], pixels[at + 2], rgb);
 		pixels[at] = rgb.red; pixels[at + 1] = rgb.green; pixels[at + 2] = rgb.blue;
 	}
 	return { descriptor: source.descriptor, pixels };
@@ -250,7 +250,7 @@ test('all four whole-plane optics retain native CPU ordering with color, dimensi
 	const lut = swapLut(); passes.push(lut.pass);
 	await withPixelFrameWebGl2LutsCurrentV1([lut.pass], lut.source, async resources => {
 		for (let at = 0; at < expected.pixels.length; at += 4) {
-			const red = Math.max(0, Math.min(1, expected.pixels[at]!)), green = Math.max(0, Math.min(1, expected.pixels[at + 1]!)), blue = Math.max(0, Math.min(1, expected.pixels[at + 2]!));
+			const red = Math.max(0, Math.min(1, expected.pixels[at])), green = Math.max(0, Math.min(1, expected.pixels[at + 1])), blue = Math.max(0, Math.min(1, expected.pixels[at + 2]));
 			expected.pixels[at] = blue; expected.pixels[at + 1] = green; expected.pixels[at + 2] = red;
 		}
 		assert.equal(await validate(source, expected, passes, check, resources), true);
@@ -268,10 +268,10 @@ test('active CA keeps exact Green and raw-zero channels through integer geometry
 		const expected = await cpuGeometry(await cpuOptics(source, value), turn), rotation = geometryPass(turn, source.descriptor);
 		assert.equal(await validate(source, expected, [pass, rotation], check), true);
 		const reconstructed = active === 'red' ? 0 : 2, unchanged = active === 'red' ? 2 : 0;
-		const changed = frame(1, 3, expected.pixels); changed.pixels[reconstructed] = shifted(changed.pixels[reconstructed]!, 1);
+		const changed = frame(1, 3, expected.pixels); changed.pixels[reconstructed] = shifted(changed.pixels[reconstructed], 1);
 		assert.equal(await validate(source, changed, [pass, rotation], check), true, 'A reconstructed channel has no unique Original ancestor.');
 		for (const channel of [1, unchanged]) {
-			const copied = frame(1, 3, expected.pixels); copied.pixels[channel] = shifted(copied.pixels[channel]!, 1);
+			const copied = frame(1, 3, expected.pixels); copied.pixels[channel] = shifted(copied.pixels[channel], 1);
 			assert.equal(await validate(source, copied, [pass, rotation], check), false, 'Copied channels keep their exact moved Original bits.');
 		}
 	}
@@ -282,7 +282,7 @@ test('channel-coupled color and LUT stages cannot restore ancestry invalidated b
 	const value = effect('chromatic-aberration-v1', { red: 100, blue: 0 }), pass = opticsPass(value, source.descriptor);
 	const corrected = await cpuOptics(source, value);
 	for (const color of [effect('chroma-v1', { saturation: 50 }), effect('black-white-mix-v1'), effect('hsl-mixer-v1', { redHue: 15 })]) {
-		const expected = cpuColors(corrected, [color]), result = frame(3, 1, expected.pixels); result.pixels[1] = shifted(result.pixels[1]!, 1);
+		const expected = cpuColors(corrected, [color]), result = frame(3, 1, expected.pixels); result.pixels[1] = shifted(result.pixels[1], 1);
 		assert.equal(await validate(source, result, [pass, ...colorPasses([color])], check), true, color.type);
 	}
 	const lut = swapLut();
@@ -291,7 +291,7 @@ test('channel-coupled color and LUT stages cannot restore ancestry invalidated b
 		assert.equal(await validate(source, result, [pass, lut.pass], check, resources), true);
 	});
 	const wb = effect('white-balance-v1', { temperature: 100 }), expected = cpuColors(corrected, [wb]);
-	expected.pixels[1] = shifted(expected.pixels[1]!, 1);
+	expected.pixels[1] = shifted(expected.pixels[1], 1);
 	assert.equal(await validate(source, expected, [pass, ...colorPasses([wb])], check), false, 'Independent WB cannot invalidate copied Green ancestry.');
 });
 
@@ -299,20 +299,20 @@ for (const active of ['red', 'blue'] as const) test(`active ${active} CA → Def
 	const source = frame(3, 1, [.8, .1, .8, 1, 1, 1, 1, 1, 1, 1, 1, 1]), before = source.pixels.slice();
 	const ca = effect('chromatic-aberration-v1', { red: active === 'red' ? -100 : 0, blue: active === 'blue' ? -100 : 0 });
 	const corrected = await cpuOptics(source, ca), reconstructed = active === 'red' ? 0 : 2, copied = active === 'red' ? 2 : 0;
-	assert.ok(corrected.pixels[reconstructed]! > source.pixels[reconstructed]!, 'The native CA writer actually reconstructs this input.');
+	assert.ok(corrected.pixels[reconstructed] > source.pixels[reconstructed], 'The native CA writer actually reconstructs this input.');
 	for (const channel of [copied, 1, 3]) assert.equal(Object.is(corrected.pixels[channel], source.pixels[channel]), true);
 	const defringe = effect('defringe-v1', { purple: 1e-6, green: 0, edgeThreshold: 25 });
 	const scalar = { red: 0, green: 0, blue: 0, redChanged: false, greenChanged: false, blueChanged: false };
 	writeImageDefringeKernelPixelV1(prepareDefringeEffectV1(defringe), corrected.pixels, 3, 1, 0, 0, linearKernelEncodedV1, scalar);
 	assert.equal(scalar.greenChanged, true);
-	assert.ok(scalar.green > linearKernelEncodedV1(corrected.pixels[1]!));
+	assert.ok(scalar.green > linearKernelEncodedV1(corrected.pixels[1]));
 	const unrounded = linearKernelDecodedV1(scalar.green);
-	assert.ok(unrounded > corrected.pixels[1]!, 'Defringe makes a genuine positive correction before the Float32 store.');
+	assert.ok(unrounded > corrected.pixels[1], 'Defringe makes a genuine positive correction before the Float32 store.');
 	assert.equal(Object.is(Math.fround(unrounded), source.pixels[1]), true, 'A changed component can round back to its Original value.');
 	const expected = await cpuOptics(corrected, defringe), passes = [opticsPass(ca, source.descriptor), opticsPass(defringe, source.descriptor)];
 	assert.equal(Object.is(expected.pixels[1], Math.fround(unrounded)), true);
 	assert.equal(await validate(source, expected, passes, check), true);
-	const result = frame(3, 1, expected.pixels); result.pixels[1] = shifted(expected.pixels[1]!, 1);
+	const result = frame(3, 1, expected.pixels); result.pixels[1] = shifted(expected.pixels[1], 1);
 	assert.equal(await validate(source, result, passes, check), true,
 		'Green now depends on reconstructed RGB; its rounded coincidence cannot claim copied Original ancestry.');
 	assert.deepEqual(source.pixels, before);
@@ -327,7 +327,7 @@ test('neutral and disabled Defringe after either CA correction retain the exact 
 			const expected = await cpuOptics(corrected, defringe), passes = [opticsPass(ca, source.descriptor), opticsPass(defringe, source.descriptor)];
 			assert.deepEqual(expected.pixels, corrected.pixels, 'The existing native writer treats this stage as an exact copy.');
 			assert.equal(await validate(source, expected, passes, check), true);
-			const result = frame(3, 1, expected.pixels); result.pixels[1] = shifted(expected.pixels[1]!, 1);
+			const result = frame(3, 1, expected.pixels); result.pixels[1] = shifted(expected.pixels[1], 1);
 			assert.equal(await validate(source, result, passes, check), false, `${active} CA, enabled=${defringe.enabled}`);
 		}
 	}
@@ -336,18 +336,18 @@ test('neutral and disabled Defringe after either CA correction retain the exact 
 test('lens reconstruction invalidates integer-permutation and Original coincidence guards', async () => {
 	const source = frame(3, 1, [.25, .5, .75, 1, .25, .5, .75, 1, .25, .5, .75, 1]);
 	const value = effect('lens-distortion-v1', { amount: 100 }), pass = opticsPass(value, source.descriptor), expected = await cpuOptics(source, value);
-	const result = frame(3, 1, expected.pixels); result.pixels[1] = shifted(result.pixels[1]!, 1);
+	const result = frame(3, 1, expected.pixels); result.pixels[1] = shifted(result.pixels[1], 1);
 	assert.equal(await validate(source, result, [pass], check), true, 'Equal final values after resampling are not proof of Original ancestry.');
-	result.pixels[3] = shifted(result.pixels[3]!, 1); assert.equal(await validate(source, result, [pass], check), false, 'CPU output alpha remains exact.');
+	result.pixels[3] = shifted(result.pixels[3], 1); assert.equal(await validate(source, result, [pass], check), false, 'CPU output alpha remains exact.');
 });
 
 test('active flat Defringe and optical center or hidden-color bypass keep exact same-pixel components', async () => {
 	for (const value of [effect('defringe-v1', { purple: 100, green: 100, edgeThreshold: 25 }), effect('optical-vignette-v1', { amount: 100 })]) {
 		const source = frame(3, 1, [.25, .5, .75, 1, .25, .5, .75, 1, -.25, -0, 2, 0]), pass = opticsPass(value, source.descriptor);
-		const expected = await cpuOptics(source, value), copied = frame(3, 1, expected.pixels); copied.pixels[5] = shifted(copied.pixels[5]!, 1);
+		const expected = await cpuOptics(source, value), copied = frame(3, 1, expected.pixels); copied.pixels[5] = shifted(copied.pixels[5], 1);
 		assert.equal(await validate(source, expected, [pass], check), true);
 		assert.equal(await validate(source, copied, [pass], check), false, 'A same-pixel unchanged component must remain bit-exact.');
-		const hidden = frame(3, 1, expected.pixels); hidden.pixels[8] = shifted(hidden.pixels[8]!, 1);
+		const hidden = frame(3, 1, expected.pixels); hidden.pixels[8] = shifted(hidden.pixels[8], 1);
 		assert.equal(await validate(source, hidden, [pass], check), false, 'Alpha-zero hidden RGB bypass is exact.');
 	}
 });
@@ -366,7 +366,7 @@ test('neutral and disabled optics preserve every native bit and do not invalidat
 	}
 	const gray = frame(3, 1, [.5, .5, .5, 1, .5, .5, .5, 1, .5, .5, .5, 1]);
 	const ca = effect('chromatic-aberration-v1', { red: 100, blue: 0 }), defringe = effect('defringe-v1', { purple: 100 });
-	const expected = await cpuOptics(await cpuOptics(gray, ca), defringe); expected.pixels[0] = shifted(expected.pixels[0]!, 1);
+	const expected = await cpuOptics(await cpuOptics(gray, ca), defringe); expected.pixels[0] = shifted(expected.pixels[0], 1);
 	assert.equal(await validate(gray, expected, [opticsPass(ca, gray.descriptor), opticsPass(defringe, gray.descriptor)], check), true,
 		'Same-pixel Defringe must not restore ancestry already invalidated by a nonlocal CA channel.');
 });

@@ -30,7 +30,7 @@ function recipe() {
 // This mounted boundary uses a missing preview: it proves menu/recipe ownership,
 // while presentation and native tests independently prove actual coverage bytes.
 async function workspace(locale: keyof typeof words, withSettings: boolean) {
-	const fixture = await currentDevelopFixture(1), photoId = fixture.photos[0]!.id;
+	const fixture = await currentDevelopFixture(1), photoId = fixture.photos[0].id;
 	const initial = await fixture.develop.read({ schemaVersion: 2, photoId });
 	await fixture.develop.apply({ schemaVersion: 2, photoId, expectedRevision: initial.revision,
 		command: { type: 'record-develop', versionId: initial.versionId, develop: recipe(), label: 'Seed mask', createdAt: CURRENT_TIME } });
@@ -40,7 +40,7 @@ async function workspace(locale: keyof typeof words, withSettings: boolean) {
 	};
 	const settingsOwner = new PhotoLibraryDevelopSettingsWorkflowV2({ execute });
 	const settings = withSettings ? { owner: settingsOwner, drain: () => settingsOwner.cancel(), snapshot: settingsOwner.snapshot() } : undefined;
-	const readPreview = async () => ({ outcome: 'missing' as const }), loadProxy = async (): Promise<never> => { throw Error('Missing preview has no decoder'); };
+	const readPreview = async () => ({ outcome: 'missing' as const }), loadProxy = async () => { throw Error('Missing preview has no decoder'); };
 	const beforePresent = Promise.resolve(), registerRetirement = () => () => undefined;
 	let generation: unknown = fixture;
 	const mounted = await mountPhotoImportUi(() => <PhotoDevelopWorkspaceV2 locale={locale} photoId={photoId} label="Photo"
@@ -118,10 +118,10 @@ test('grayscale plus a mask rename saves only the recipe and is retired by a lat
 for (const retirement of ['close', 'owner', 'same-turn-effect'] as const) test(`retained grayscale Apply cannot publish after ${retirement}`, async () => {
 	const f = await workspace('en', false), text = words.en, develop = photoDevelopCopy('en');
 	try {
-		await f.open(); await f.enableGrayscale(); const retained = reactProps(f.button(text.apply)).onClick!;
+		await f.open(); await f.enableGrayscale(); const retained = reactProps(f.button(text.apply)).onClick;
 		if (retirement === 'close') await f.click(f.button(text.close));
 		else if (retirement === 'owner') await f.replaceOwner();
-		else { const add = reactProps(f.button(develop.add)).onClick!; await act(async () => { add({}); retained({}); await settle(); }); }
+		else { const add = reactProps(f.button(develop.add)).onClick; await act(async () => { add({}); retained({}); await settle(); }); }
 		await act(async () => { retained({}); await settle(); });
 		assert.equal(f.overlay(), undefined); assert.deepEqual(await f.fixture.repository.loadPhoto('catalog-1', f.photoId), f.before);
 	} finally { await f.dispose(); }

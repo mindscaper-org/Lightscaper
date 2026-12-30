@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { PhotoLibraryBatchRenamePortV1, PhotoLibraryBatchRenameReceiptV1 } from '../src/common/editor/photo-library-batch-rename-port-v1.ts';
+import type { PhotoLibraryBatchRenamePortV1 } from '../src/common/editor/photo-library-batch-rename-port-v1.ts';
 import { PhotoLibrarySessionV1 } from '../src/lightscaper/controller/photo-library-session.ts';
 import { PhotoCommandOwnerV1 } from '../src/lightscaper/controller/photo-command-owner.ts';
 import type { PhotoLibrarySessionPortsV1 } from '../src/lightscaper/controller/photo-library-session-ports.ts';
@@ -70,7 +70,7 @@ function fixture(count = 3, maximum = false) {
 	};
 }
 
-function preserved(actual: PhotoDocumentV1, before: PhotoDocumentV1): void {
+function preserved(actual: PhotoDocumentV1, before: PhotoDocumentV1) {
 	assert.deepEqual(actual.original, before.original); assert.deepEqual(actual.extractedMetadata, before.extractedMetadata);
 	assert.deepEqual(actual.versions, before.versions); assert.equal(actual.activeVersionId, before.activeVersionId);
 	assert.equal(actual.metadata.title, before.metadata.title);
@@ -97,7 +97,7 @@ test('invalid complete plans, selections, inverses and native cancellation refus
 		}
 		const request = { schemaVersion: 1 as const, catalogId: 'catalog-1', selection: [{ photoId: 'photo-1', expectedRevision: 0, fileName: 'One.png' }], rename };
 		const plan = f.session.planBatchRename(request);
-		await assert.rejects(f.session.renamePhotos({ ...plan, items: [{ ...plan.items[0]!, fileName: 'Forged.png' }] }));
+		await assert.rejects(f.session.renamePhotos({ ...plan, items: [{ ...plan.items[0], fileName: 'Forged.png' }] }));
 		assert.throws(() => f.session.planBatchRename({ ...request, selection: [...request.selection, { photoId: 'photo-2', expectedRevision: 0, fileName: 'x'.repeat(256) }] }));
 		await assert.rejects(f.session.undoBatchRename({ schemaVersion: 1, kind: 'photo-batch-rename-undo', catalogId: 'catalog-1',
 			items: [{ index: 0, photoId: 'photo-1', expectedRevision: 1, fileName: 'New.png', previousDisplayName: 'Old.png' },
@@ -281,7 +281,7 @@ test('64 maximally escaped failure records and interruption message fit the fini
 		const snapshot = await f.session.readBatchRenameSelection(f.ids);
 		const plan = f.session.planBatchRename({ ...snapshot, rename: { ...rename, template: '\ud801'.repeat(256) } });
 		f.beforeSave(async () => { throw new Error('\ud802'.repeat(2048)); }); f.cleanupError(new Error('\ud803'.repeat(2048)));
-		const result: PhotoLibraryBatchRenameReceiptV1 = await f.session.renamePhotos(plan);
+		const result = await f.session.renamePhotos(plan);
 		const bytes = new TextEncoder().encode(JSON.stringify(result)).byteLength;
 		assert.equal(PHOTO_BATCH_RENAME_RECEIPT_MAXIMUM_BYTES_V1, 1024 * 1024);
 		assert.equal(result.items.length, 64); assert.ok(result.items.every(item => item.status === 'failed' && item.message.length === PHOTO_BATCH_RENAME_ERROR_MAXIMUM_UNITS_V1));
@@ -346,7 +346,7 @@ test('one durable restore and63 maximal failures cannot lose the ACK at final re
 	const f = fixture(64, true);
 	try {
 		await f.session.readBatchRenameSelection(f.ids);
-		const first = f.documents.get(f.ids[0]!)!;
+		const first = f.documents.get(f.ids[0])!;
 		f.documents.set(first.id, normalizePhotoDocumentV1({ ...first, revision: 1 }));
 		const undo = { schemaVersion: 1 as const, kind: 'photo-batch-rename-undo' as const, catalogId: f.root.id,
 			items: f.ids.map((photoId, index) => ({ index, photoId, expectedRevision: index === 0 ? 1 : Number.MAX_SAFE_INTEGER,

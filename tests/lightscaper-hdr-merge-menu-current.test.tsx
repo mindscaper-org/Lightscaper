@@ -13,7 +13,7 @@ const LABELS = { en: 'Merge HDR', de: 'HDR zusammenfügen' } as const;
 for (const locale of ['en', 'de'] as const) test(`${locale}: Current HDR is an opt-in Photo menu action, disabled before a bracket selection and inert on startup`, async () => {
 	const copy = bundledLightscaperEditorCopyForLocale(locale);
 	let opens = 0;
-	const createSession = async (): Promise<never> => { opens++; throw new Error('An inert HDR menu cannot acquire a library.'); };
+	const createSession = async () => { opens++; throw new Error('An inert HDR menu cannot acquire a library.'); };
 	const mounted = await mountPhotoImportUi(() => {
 		Object.defineProperty(window, 'dispatchEvent', { configurable: true, value: (_event: Event) => true });
 		return <StrictMode><LightscaperAppCurrentV1 locale={locale} createSession={createSession} /></StrictMode>;

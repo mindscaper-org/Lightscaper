@@ -18,7 +18,7 @@ function gpu() {
 	assert.equal(typeof method, 'function', 'The actual Current factory must own its additive preview method.');
 	assert.ok(typeof method === 'function');
 	return <Result>(resolution: 'proxy' | 'full', request: Readonly<PhotoLibraryDevelopFrameRequestCurrentV1>,
-		consume: (view: Readonly<GpuView>) => Result | Promise<Result>): Promise<Result> => Reflect.apply(method, runtime, [resolution, request, consume]) as Promise<Result>;
+		consume: (view: Readonly<GpuView>) => Result | Promise<Result>) => Reflect.apply(method, runtime, [resolution, request, consume]) as Promise<Result>;
 }
 function frame(values: readonly number[]): PixelFrameV1 {
 	return { descriptor: { schemaVersion: 1, width: values.length / 4, height: 1, sampleFormat: 'float32', primaries: 'srgb', transfer: 'linear' }, pixels: Float32Array.from(values) };

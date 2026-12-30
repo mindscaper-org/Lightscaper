@@ -25,7 +25,7 @@ test('metadata query projection uses the atomic page context and never loads a s
 		readQueryPageV2: async (catalogId: string) => { reads++; assert.equal(catalogId, 'catalog'); return page; } };
 	const result = await readPhotoLibraryQueryStepV2(repository, 'catalog', { query });
 	assert.equal(result.catalogName, 'Fresh library'); assert.equal(result.totalCount, 1); assert.equal(reads, 1);
-	assert.deepEqual(Object.keys(result.rows[0]!).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
+	assert.deepEqual(Object.keys(result.rows[0]).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
 	assert.equal(result.cursor, null); assert.ok(Object.isFrozen(result.rows[0]));
 });
 

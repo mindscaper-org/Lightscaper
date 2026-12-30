@@ -32,7 +32,7 @@ test('selected Current backup reserves real Photo and preset packs before any re
 	const f = await repairBackupCurrentFixture('active', 1), target = repairBackupDestination(f.events);
 	try {
 		const row = resourceRow(f.root.id, 4_093), closure = createPhotoCatalogArchiveReachabilityCurrentV1();
-		closure.addPhoto(f.records[0]!.photo); closure.addPresetRow(row, f.root.id);
+		closure.addPhoto(f.records[0].photo); closure.addPresetRow(row, f.root.id);
 		assert.equal(closure.finish().brushes.length, 4_093); await f.writeRow(row);
 		await assert.rejects(f.session.backupCatalog({ createWritable: target.createWritable }), /archive.*(?:capacity|entry|slot|pack)|(?:capacity|entry|slot|pack).*archive/iu);
 		assert.deepEqual(f.events, []); assert.deepEqual(await f.row(), row); assert.deepEqual(await f.inspect(), f.records.map(value => value.photo));

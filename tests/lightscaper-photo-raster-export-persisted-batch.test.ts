@@ -101,7 +101,7 @@ test('a refused selected binding joins its held sibling before preserving the op
 
 for (const change of ['original', 'disabled-lut'] as const) test(`a held last scalar read followed by ${change} replacement still verifies bodies immediately before native`, async () => {
 	const f = await fixture(), owner = await f.prepare(), plan = f.plan(owner), destinations = await owner.prepareFreshDestinations(plan, f.runtime, '{index:2}-{name}'); f.holdLastRead();
-	const work = Promise.resolve(destinations.saveFile(plan.members[0]!, request(plan.members[0]!.fileName)));
+	const work = Promise.resolve(destinations.saveFile(plan.members[0], request(plan.members[0]!.fileName)));
 	try {
 		await f.entered.promise;
 		if (change === 'original') f.originals.set(f.photos.get('photo-1')!.original.storageKey, new Blob([Uint8Array.of(3, 2, 1)]));
@@ -115,14 +115,14 @@ test('opening and reopening classify body-free fingerprints without acquiring de
 	const f = await fixture(), owner = await f.prepare();
 	try {
 		assert.deepEqual(f.events, []); const plan = f.plan(owner), destinations = await owner.prepareFreshDestinations(plan, f.runtime, '{index:2}-{name}');
-		assert.deepEqual(owner.journal!.members[0]!.binding.lutSha256, [LUT_REFERENCE.sha256]); await destinations.retireAndJoin();
-		const reopened = await f.prepare([]); assert.equal(reopened.recovery[0]!.disposition, 'eligible'); assert.deepEqual(f.events, []); await reopened.closeAndJoin();
+		assert.deepEqual(owner.journal!.members[0].binding.lutSha256, [LUT_REFERENCE.sha256]); await destinations.retireAndJoin();
+		const reopened = await f.prepare([]); assert.equal(reopened.recovery[0].disposition, 'eligible'); assert.deepEqual(f.events, []); await reopened.closeAndJoin();
 	} finally { await owner.closeAndJoin(); await f.close(); }
 });
 
 for (const change of ['original', 'disabled-lut', 'revision', 'recipe', 'active-version'] as const) test(`held durable intent followed by same-generation ${change} change refuses native publication`, async () => {
 	const f = await fixture(), owner = await f.prepare(); f.holdIntent();
-	const plan = f.plan(owner), destinations = await owner.prepareFreshDestinations(plan, f.runtime, '{index:2}-{name}'), member = plan.members[0]!;
+	const plan = f.plan(owner), destinations = await owner.prepareFreshDestinations(plan, f.runtime, '{index:2}-{name}'), member = plan.members[0];
 	await destinations.prepareSave(member, request(member.fileName)); const work = Promise.resolve(destinations.saveFile(member, request(member.fileName)));
 	try {
 		await f.entered.promise; assert.equal(await remainsPending(work), true);
@@ -132,10 +132,10 @@ for (const change of ['original', 'disabled-lut', 'revision', 'recipe', 'active-
 			const row = f.memory.analysis.get(LUT_REFERENCE.storageKey) as { value: { bytes: Uint8Array } }; row.value.bytes[0] = 0;
 		} else if (change === 'revision') f.photos.set(photo.id, normalizePhotoDocumentV2({ ...photo, revision: photo.revision + 1 }));
 		else if (change === 'recipe') f.photos.set(photo.id, normalizePhotoDocumentV2({ ...photo, versions: photo.versions.map(version => ({ ...version, develop: { ...version.develop, effects: [] } })) }));
-		else f.photos.set(photo.id, normalizePhotoDocumentV2({ ...photo, activeVersionId: 'other', versions: [...photo.versions, { ...photo.versions[0]!, id: 'other', kind: 'virtual-copy' }] }));
+		else f.photos.set(photo.id, normalizePhotoDocumentV2({ ...photo, activeVersionId: 'other', versions: [...photo.versions, { ...photo.versions[0], id: 'other', kind: 'virtual-copy' }] }));
 		f.held.resolve(); await assert.rejects(work); assert.equal(f.events.some(event => event.startsWith('native:')), false);
 		assert.equal(owner.journal!.members[0]!.state, 'started'); await assert.rejects(destinations.retireAndJoin());
-		const reopened = await f.prepare([]); assert.equal(reopened.recovery[0]!.disposition, 'needs-review'); await reopened.closeAndJoin();
+		const reopened = await f.prepare([]); assert.equal(reopened.recovery[0].disposition, 'needs-review'); await reopened.closeAndJoin();
 	} finally { f.held.resolve(); await work.catch(() => undefined); await owner.closeAndJoin(); await f.close(); }
 });
 
@@ -144,7 +144,7 @@ test('the original gesture pins native save receivers before a held journal crea
 	const preparing = owner.prepareFreshDestinations(plan, f.runtime, '{index:2}-{name}');
 	f.runtime.prepareSave = () => assert.fail('Late prepare substitution'); f.runtime.saveFile = () => assert.fail('Late save substitution');
 	try {
-		await f.entered.promise; f.held.resolve(); const destinations = await preparing, member = plan.members[0]!;
+		await f.entered.promise; f.held.resolve(); const destinations = await preparing, member = plan.members[0];
 		await destinations.prepareSave(member, request(member.fileName)); await destinations.saveFile(member, request(member.fileName));
 		assert.deepEqual(f.events.filter(event => event.startsWith('native:')), ['native:01-Photo 1.png']); assert.equal(owner.journal!.members[0]!.state, 'committed'); await destinations.retireAndJoin();
 	} finally { f.held.resolve(); await preparing.catch(() => undefined); await owner.closeAndJoin(); await f.close(); }
@@ -153,9 +153,9 @@ test('the original gesture pins native save receivers before a held journal crea
 test('download-started ACK survives failed durable publication and reopen demands explicit review', async () => {
 	const f = await fixture(), owner = await f.prepare(), plan = f.plan(owner), destinations = await owner.prepareFreshDestinations(plan, f.runtime, '{index:2}-{name}');
 	try {
-		f.failPublication(); const member = plan.members[0]!, saved = await destinations.saveFile(member, request(member.fileName));
+		f.failPublication(); const member = plan.members[0], saved = await destinations.saveFile(member, request(member.fileName));
 		assert.ok('method' in saved); assert.equal(saved.method, 'download'); assert.equal(owner.journal!.members[0]!.state, 'started'); await destinations.retireAndJoin();
-		const reopened = await f.prepare([]); assert.equal(reopened.recovery[0]!.disposition, 'needs-review');
+		const reopened = await f.prepare([]); assert.equal(reopened.recovery[0].disposition, 'needs-review');
 		assert.throws(() => reopened.prepareRecoveryDestinations(plan, f.runtime, [])); await reopened.closeAndJoin();
 	} finally { await owner.closeAndJoin(); await f.close(); }
 });
@@ -163,7 +163,7 @@ test('download-started ACK survives failed durable publication and reopen demand
 test('explicit reviewed recovery enqueues only unfinished original ordinals and encodes through the existing owner', async () => {
 	const f = await fixture(4), initial = await f.prepare(), full = f.plan(initial), destinations = await initial.prepareFreshDestinations(full, f.runtime, '{index:2}-{name}');
 	try {
-		for (const index of [0, 2]) await destinations.saveFile(full.members[index]!, request(full.members[index]!.fileName));
+		for (const index of [0, 2]) await destinations.saveFile(full.members[index], request(full.members[index]!.fileName));
 		await destinations.retireAndJoin(); const reopened = await f.prepare([]);
 		assert.deepEqual(reopened.recovery.map(row => row.disposition), ['already-committed', 'eligible', 'already-committed', 'eligible']);
 		const queue = new PhotoRasterExportBatchQueue({ fileTypeDescription: 'PNG', execute: f.execute,
@@ -181,7 +181,7 @@ test('explicit reviewed recovery enqueues only unfinished original ordinals and 
 
 test('closed Session retirement joins a held intent and forbids later native delivery', async () => {
 	const f = await fixture(), owner = await f.prepare(), plan = f.plan(owner), destinations = await owner.prepareFreshDestinations(plan, f.runtime, '{index:2}-{name}'); f.holdIntent();
-	const work = Promise.resolve(destinations.saveFile(plan.members[0]!, request(plan.members[0]!.fileName)));
+	const work = Promise.resolve(destinations.saveFile(plan.members[0], request(plan.members[0]!.fileName)));
 	try {
 		await f.entered.promise; const close = f.close(); assert.equal(await remainsPending(close), true); f.held.resolve();
 		await assert.rejects(work); await close; assert.equal(f.events.some(event => event.startsWith('native:')), false); await assert.rejects(destinations.retireAndJoin());
@@ -191,7 +191,7 @@ test('closed Session retirement joins a held intent and forbids later native del
 test('completed history needs explicit replacement and a distinct batch before any authority admission', async () => {
 	const f = await fixture(), owner = await f.prepare(), plan = f.plan(owner), destinations = await owner.prepareFreshDestinations(plan, f.runtime, '{index:2}-{name}');
 	try {
-		await destinations.saveFile(plan.members[0]!, request(plan.members[0]!.fileName)); await destinations.retireAndJoin(); const reopened = await f.prepare();
+		await destinations.saveFile(plan.members[0], request(plan.members[0]!.fileName)); await destinations.retireAndJoin(); const reopened = await f.prepare();
 		assert.throws(() => reopened.prepareFreshDestinations(f.plan(reopened, 'next'), {}, '{index:2}-{name}'));
 		assert.throws(() => reopened.prepareFreshDestinations(plan, {}, '{index:2}-{name}', true), /different/u);
 		const next = await reopened.prepareFreshDestinations(f.plan(reopened, 'next'), f.runtime, '{index:2}-{name}', true);
@@ -249,7 +249,7 @@ test('reopened pending graphic work retains exact scalar intent and refuses a dr
 	try {
 		const plan = { ...f.plan(owner), graphicWatermark: graphic.intent }, destinations = await owner.prepareFreshDestinations(plan, f.runtime, '{index:2}-{name}');
 		const stored = JSON.stringify(owner.journal); await destinations.retireAndJoin(); const reopened = await f.prepare([]);
-		assert.deepEqual(reopened.journal!.graphicWatermark, graphic.intent); assert.equal(reopened.recovery[0]!.disposition, 'eligible');
+		assert.deepEqual(reopened.journal!.graphicWatermark, graphic.intent); assert.equal(reopened.recovery[0].disposition, 'eligible');
 		let reads = 0; const native = Object.defineProperty({}, 'prepareSave', { enumerable: true, get() { reads++; assert.fail('Graphic mismatch acquired native port'); } });
 		assert.throws(() => reopened.prepareRecoveryDestinations(f.plan(owner), native, []));
 		assert.throws(() => reopened.prepareRecoveryDestinations({ ...plan, graphicWatermark: { ...graphic.intent, opacity: 0.1 } }, native, []));
@@ -268,10 +268,10 @@ test('graphic image ACK survives JSON refusal and reopens to JSON-only retry wit
 		await assert.rejects(queue.start({ schemaVersion: 1, batchId: 'batch', format: 'png', filenameTemplate: '{index:2}-{name}', members: owner.prepared!.members,
 			sidecarEnabled: true, graphicWatermark: graphic.intent }));
 		assert.equal(owner.journal!.members[0]!.state, 'committed'); assert.equal(owner.journal!.members[0]!.sidecar!.state, 'started');
-		const ack = owner.journal!.members[0]!.delivery; assert.deepEqual(owner.journal!.graphicWatermark, graphic.intent);
+		const ack = owner.journal!.members[0].delivery; assert.deepEqual(owner.journal!.graphicWatermark, graphic.intent);
 		f.runtime.saveFile = save; const reopened = await f.prepare([]), retry = queueFor(f, reopened, true, ['batch:1']);
 		assert.deepEqual(reopened.journal!.graphicWatermark, graphic.intent); await retry.startRecovery(reopened.journal, ['batch:1']);
-		assert.deepEqual(reopened.journal!.members[0]!.delivery, ack); assert.equal(reopened.journal!.members[0]!.sidecar!.state, 'committed');
+		assert.deepEqual(reopened.journal!.members[0].delivery, ack); assert.equal(reopened.journal!.members[0]!.sidecar!.state, 'committed');
 		assert.equal(f.events.filter(event => event === 'graphic').length, 1); assert.equal(f.events.filter(event => event === 'encode').length, 1);
 		assert.deepEqual(f.events.filter(event => event.startsWith('native:')), ['native:01-Photo 1.png', 'native:01-Photo 1.png.lightscaper.json']); await reopened.closeAndJoin();
 	} finally { await owner.closeAndJoin(); await f.close(); }
@@ -284,7 +284,7 @@ test('legacy nonpaired preparation admits the existing reader JSON representatio
 			openJournal: options => openPhotoLibraryExportJournalSession(f.host, options), readSidecar: async request => ` ${await f.readSidecar(request)}\n` });
 		const plan = f.plan(owner), destinations = await owner.prepareFreshDestinations(plan, f.runtime, '{index:2}-{name}');
 		assert.deepEqual(Object.keys(owner.journal!), ['schemaVersion', 'kind', 'catalogId', 'revision', 'batchId', 'format', 'filenameTemplate', 'members']);
-		assert.equal(Object.hasOwn(owner.journal!.members[0]!, 'sidecar'), false); assert.equal(Object.hasOwn(owner.journal!.members[0]!.binding, 'sidecarSha256'), false);
+		assert.equal(Object.hasOwn(owner.journal!.members[0], 'sidecar'), false); assert.equal(Object.hasOwn(owner.journal!.members[0].binding, 'sidecarSha256'), false);
 		await destinations.retireAndJoin(); await owner.closeAndJoin();
 	} finally { await f.close(); }
 });
@@ -293,11 +293,11 @@ test('failed JSON preserves raster ACK and reopened reviewed retry delivers JSON
 	f.runtime.saveFile = request => { if (request.mimeType === 'application/json') throw primary; return save.call(f.runtime, request); };
 	try {
 		const queue = queueFor(f, owner), work = queue.start({ schemaVersion: 1, batchId: 'batch', format: 'png', filenameTemplate: '{index:2}-{name}', members: owner.prepared!.members, sidecarEnabled: true });
-		await assert.rejects(work); const receipt = queue.getSnapshot().members[0]!.delivery!;
+		await assert.rejects(work); const receipt = queue.getSnapshot().members[0].delivery!;
 		assert.notEqual(receipt.status, 'cancelled'); if (receipt.status !== 'cancelled') { assert.equal(receipt.sidecar!.status, 'failed'); assert.equal(receipt.sidecar!.cause, primary); }
 		assert.equal(owner.journal!.members[0]!.state, 'committed'); assert.equal(owner.journal!.members[0]!.sidecar!.state, 'started');
 		f.runtime.saveFile = save;
-		const reopened = await f.prepare([]); assert.equal(reopened.recovery[0]!.disposition, 'needs-review');
+		const reopened = await f.prepare([]); assert.equal(reopened.recovery[0].disposition, 'needs-review');
 		const retry = queueFor(f, reopened, true, ['batch:1']); await retry.startRecovery(reopened.journal, ['batch:1']);
 		assert.deepEqual(f.events.filter(event => event.startsWith('native:')), ['native:01-Photo 1.png', 'native:01-Photo 1.png.lightscaper.json']);
 		assert.equal(f.events.filter(event => event === 'encode').length, 1); assert.equal(reopened.journal!.members[0]!.sidecar!.state, 'committed'); await reopened.closeAndJoin();
@@ -316,7 +316,7 @@ for (const change of ['metadata', 'disabled-lut'] as const) test(`JSON after ack
 	};
 	try {
 		const queue = queueFor(f, owner); await assert.rejects(queue.start({ schemaVersion: 1, batchId: 'batch', format: 'png', filenameTemplate: '{index:2}-{name}', members: owner.prepared!.members, sidecarEnabled: true }));
-		assert.equal(queue.getSnapshot().members[0]!.delivery?.status, 'download-started'); assert.equal(owner.journal!.members[0]!.state, 'committed');
+		assert.equal(queue.getSnapshot().members[0].delivery?.status, 'download-started'); assert.equal(owner.journal!.members[0]!.state, 'committed');
 		assert.deepEqual(f.events.filter(event => event.startsWith('native:')), ['native:01-Photo 1.png']);
 	} finally { await owner.closeAndJoin(); await f.close(); }
 });

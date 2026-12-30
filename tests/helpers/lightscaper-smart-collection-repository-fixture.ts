@@ -43,6 +43,6 @@ export async function smartCollectionRepositoryFixtureV1(root = queryCatalogRoot
 			kind: 'photo-smart-collections-state', catalogId: 'catalog', revision: 1, collectionCount: count });
 	};
 	const mutate = (store: string, operation: (store: IDBObjectStore) => Promise<void>) => catalogTransaction(database,
-		[store], 'readwrite', stores => operation(stores[store]!));
+		[store], 'readwrite', stores => operation(stores[store]));
 	return { indexedDB, database, repository, create, context, writeOptions, seed, mutate, request };
 }

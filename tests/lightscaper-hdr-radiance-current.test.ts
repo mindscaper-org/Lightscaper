@@ -36,15 +36,15 @@ test('native word tiles retain HDR, mixed clipped channels and subword precision
 	await api.withImageHdrRadianceTileV1(tile, frames, view => {
 		borrowed = view.frame.pixels; assert.equal(view.frame.descriptor.sampleFormat, 'float32');
 		for (let x = 0; x < 3; x++) for (let c = 0; c < 3; c++) {
-			if (x !== 2) close(view.frame.pixels[x * 4 + c]!, scene[x]![c]!);
+			if (x !== 2) close(view.frame.pixels[x * 4 + c], scene[x][c]);
 			else {
 				// Quantized bracket codes are [0,1,4], [1,2,8], [1,3,12].
 				// Endpoint weights therefore give independent rational radiances
 				// [1,24/11,49/16]/65535, rather than the unquantized scene.
-				assert.equal(view.frame.pixels[x * 4 + c], Math.fround([1, 24 / 11, 49 / 16][c]! / 65535));
+				assert.equal(view.frame.pixels[x * 4 + c], Math.fround([1, 24 / 11, 49 / 16][c] / 65535));
 			}
 		}
-		assert.equal(view.frame.pixels[3], 1); assert.ok(view.frame.pixels[0]! > 1); assert.notEqual(view.frame.pixels[8], view.frame.pixels[9]);
+		assert.equal(view.frame.pixels[3], 1); assert.ok(view.frame.pixels[0] > 1); assert.notEqual(view.frame.pixels[8], view.frame.pixels[9]);
 		assert.equal(view.diagnostics.motionPixels, 0); assert.ok(view.diagnostics.referenceClippedPixels >= 2);
 	});
 	assert.ok(borrowed?.every(n => n === 0)); frames.forEach((source, i) => { assert.deepEqual(source.pixels, before[i]); });
@@ -54,13 +54,13 @@ test('reference deghost keeps one moving foreground while reconstructing a separ
 	const api = await owner(), width = 31, height = 9, exposures = [.25, 1, 4];
 	const aligned = await plan(width, height, exposures, 'reference-v1', .04), tile = api.prepareImageHdrRadianceTileV1(aligned, { x: 0, y: 0, width, height });
 	const positions = [4, 12, 20], frames = exposures.map((exposure, index) => words(width, height, (x, y) => {
-		const radiance = x >= positions[index]! && x < positions[index]! + 3 && y >= 3 && y <= 5 ? .8 : x >= 26 ? 3 : .2;
+		const radiance = x >= positions[index] && x < positions[index] + 3 && y >= 3 && y <= 5 ? .8 : x >= 26 ? 3 : .2;
 		return [code(radiance * exposure), code(radiance * exposure), code(radiance * exposure)];
 	}));
 	await api.withImageHdrRadianceTileV1(tile, frames, view => {
-		close(view.frame.pixels[(4 * width + 13) * 4]!, .8);
-		for (const x of [5, 21]) close(view.frame.pixels[(4 * width + x) * 4]!, .2);
-		close(view.frame.pixels[(4 * width + 28) * 4]!, 3); assert.ok(view.diagnostics.motionPixels > 0); assert.ok(view.diagnostics.inconsistentPixels > 0);
+		close(view.frame.pixels[(4 * width + 13) * 4], .8);
+		for (const x of [5, 21]) close(view.frame.pixels[(4 * width + x) * 4], .2);
+		close(view.frame.pixels[(4 * width + 28) * 4], 3); assert.ok(view.diagnostics.motionPixels > 0); assert.ok(view.diagnostics.inconsistentPixels > 0);
 	});
 });
 
@@ -81,7 +81,7 @@ test('motion dilation across adjacent tile boundaries equals one complete evalua
 		assert.deepEqual(left.slice(y * 24, y * 24 + 24), full.slice(y * 48, y * 48 + 24));
 		assert.deepEqual(right.slice(y * 24, y * 24 + 24), full.slice(y * 48 + 24, y * 48 + 48));
 	}
-	assert.equal(full[(3 * width + 6) * 4], Math.fround(.2)); assert.ok(full[0]! > .205);
+	assert.equal(full[(3 * width + 6) * 4], Math.fround(.2)); assert.ok(full[0] > .205);
 });
 
 test('encoded-sRGB byte windows decode before radiance weighting and remain borrowed inputs', async () => {
@@ -99,7 +99,7 @@ test('radiance mean improves deterministic static noise and endpoint fallback re
 	const api = await owner(), aligned = await plan(2, 1, [1, 1, 1]), tile = api.prepareImageHdrRadianceTileV1(aligned, { x: 0, y: 0, width: 2, height: 1 });
 	const frames = [.24, .27, .24].map(n => words(2, 1, x => x === 0 ? [code(n), code(n), code(n)] : [65535, 65535, 65535]));
 	await api.withImageHdrRadianceTileV1(tile, frames, view => {
-		assert.ok(Math.abs(view.frame.pixels[0]! - .25) < Math.abs(.27 - .25) / 5);
+		assert.ok(Math.abs(view.frame.pixels[0] - .25) < Math.abs(.27 - .25) / 5);
 		assert.equal(view.frame.pixels[4], 1); assert.equal(view.diagnostics.fallbackChannels, 3); assert.equal(view.diagnostics.unresolvedPixels, 1);
 	});
 });

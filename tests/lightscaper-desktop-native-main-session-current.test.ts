@@ -36,12 +36,12 @@ function bridge(appDataPath: string, context: TestContext, track: (work: Promise
 	};
 	host.activate(contents, event.processId, event.frameId);
  let closing: Promise<void> | undefined;
- const close = (): Promise<void> => {
+ const close = () => {
   if (closing) return closing;
   const actual = host.close(); closing = actual.finally(() => { context.signal.removeEventListener('abort', cancel); });
   void track(closing); return closing;
  };
- const cancel = (): void => { void close().catch(() => undefined); };
+ const cancel = () => { void close().catch(() => undefined); };
  context.signal.addEventListener('abort', cancel, { once: true }); if (context.signal.aborted) cancel();
 	return { host, close, transport: preload(ipc), handlers, contents, event, failures, descriptor: () => descriptor };
 }
@@ -52,7 +52,7 @@ void test('Installed Main host and private preload compose actual complete nativ
 		const session = await create({ name: 'Native complete Session', service: client, originalSourceOptions: { storage: f.storage.storage } });
 		try {
 			assert.equal((await session.readPage()).totalCount, 3);
-			assert.equal((await session.setRating(f.photos[0]!.id, 5)).rating, 5);
+			assert.equal((await session.setRating(f.photos[0].id, 5)).rating, 5);
 			assert.equal((await session.readPreview(f.photos[2]!.id, 'thumbnail')).outcome, 'ready');
 			await session.close(); await b.close(); assert.deepEqual(b.failures, []); assert.equal(f.storage.counts().stages, 0);
 		} finally { await session.close(); await b.close(); }
@@ -92,7 +92,7 @@ void test('Main host consumes actual native send admission synchronously and joi
 			try {
 				const collection = next.collectionHandoffCurrent; assert.ok(collection);
 				work = collection.withCapture({ catalogId: f.selected.catalogId, collectionId: 'manual', scope: 'catalog', expectedCatalogRevision: 2 },
-					view => view.withOriginal(f.photos[0]!.id, async file => { const bytes = new Uint8Array(await file.arrayBuffer()); bytes.fill(0); entered.release(); await release.promise; }));
+					view => view.withOriginal(f.photos[0].id, async file => { const bytes = new Uint8Array(await file.arrayBuffer()); bytes.fill(0); entered.release(); await release.promise; }));
 				void work.catch(() => undefined); await f.reached(entered.promise, work);
 				closing = b.close(); assert.equal(await remainsPending(closing), true); assert.ok(f.storage.counts().stages > 0);
 				release.release(); await assert.rejects(work); await closing; assert.equal(f.storage.counts().stages, 0);

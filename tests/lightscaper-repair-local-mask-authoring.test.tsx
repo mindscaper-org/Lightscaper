@@ -36,7 +36,7 @@ function node(kind: Kind) {
 	if (kind === 'luminance-range') return { id: 'out', kind, lower: 0.1, upper: 0.3, falloff: 0.1 };
 	return { id: 'out', kind, color: { r: 1, g: 0, b: 0 }, radius: 0.1, falloff: 0.1 };
 }
-function recipe(graph: unknown): Readonly<ImageDevelopStateV3> {
+function recipe(graph: unknown) {
 	const develop = normalizeImageDevelopStateV2({ ...defaultImageDevelopStateV2(), effects: [
 		createVideoEffect('tone-ladder-v1', { id: 'tone' }), createVideoEffect('detail-sharpen-v1', { id: 'detail', enabled: false }),
 	], masks: [graph, { ...rectangleGraph(), id: 'untouched', schemaVersion: 2, name: 'Donor' }],
@@ -70,13 +70,13 @@ for (const locale of ['en', 'de']) for (const kind of ['linear-gradient', 'radia
 			const f = controls(mounted.dom.container); await f.change(text.gradient, 'chosen');
 			const [field, value] = kind === 'linear-gradient' ? [text.endY, '0.2'] : kind === 'radial-gradient' ? [text.radiusY, '0.4']
 				: kind === 'luminance-range' ? [text.upper, '0.8'] : [text.blue, '0.3'];
-			await f.change(field!, value!); await f.click(text.apply); assert.equal(applied.length, 1); preserved(applied[0]!, initial);
-			assert.deepEqual(applied[0]!.masks.find(mask => mask.id === 'untouched'), initial.masks[1]);
-			const selected = applied[0]!.masks.find(mask => mask.id === 'chosen'); assert.ok(selected); assert.equal(selected.schemaVersion, 2);
+			await f.change(field, value); await f.click(text.apply); assert.equal(applied.length, 1); preserved(applied[0], initial);
+			assert.deepEqual(applied[0].masks.find(mask => mask.id === 'untouched'), initial.masks[1]);
+			const selected = applied[0].masks.find(mask => mask.id === 'chosen'); assert.ok(selected); assert.equal(selected.schemaVersion, 2);
 			if (selected.schemaVersion === 2) assert.equal(selected.name, 'Selected'); assert.equal(selected.outputNodeId, 'out');
 			props = { ...props }; await mounted.render(); await f.change(text.gradient, 'chosen'); await f.click(text.remove);
-			assert.equal(applied.length, 2); preserved(applied[1]!, initial); assert.deepEqual(applied[1]!.masks, [initial.masks[1]]);
-			assert.deepEqual(applied[1]!.maskBindings, [{ effectId: 'detail', maskId: 'untouched' }]); assert.equal(JSON.stringify(initial), wire);
+			assert.equal(applied.length, 2); preserved(applied[1], initial); assert.deepEqual(applied[1].masks, [initial.masks[1]]);
+			assert.deepEqual(applied[1].maskBindings, [{ effectId: 'detail', maskId: 'untouched' }]); assert.equal(JSON.stringify(initial), wire);
 		} finally { await mounted.dispose(); }
 	});
 }
@@ -110,7 +110,7 @@ for (const locale of ['en', 'de']) test(`${locale}: mounted Current manager keep
 	try {
 		const f = controls(mounted.dom.container); await f.change(text.name, 'Retained repairs'); await f.click(text.rename);
 		assert.equal(applied.length, 0); await f.click(text.remove); await f.click(text.remove); await f.click(text.apply);
-		assert.equal(applied.length, 1); preserved(applied[0]!, initial); assert.deepEqual(applied[0]!.masks, []);
+		assert.equal(applied.length, 1); preserved(applied[0], initial); assert.deepEqual(applied[0].masks, []);
 	} finally { await mounted.dispose(); }
 });
 
@@ -128,7 +128,7 @@ test('brush re-edit uses actual selected install ACK and retains Current repairs
 		mounted = await mountPhotoImportUi(() => <PhotoDevelopBrushMaskDialogV1 develop={initial as never} port={port} locale="en" isCurrent={() => true}
 			onApply={value => { applied.push(value); }} onClose={() => undefined} registerRetirement={retire => { retirements.add(retire); return () => { retirements.delete(retire); }; }} />);
 		const f = controls(mounted.dom.container); await f.change(text.mask, 'chosen'); await f.click(text.apply);
-		assert.equal(applied.length, 1); preserved(applied[0]!, initial); assert.deepEqual(applied[0]!.masks[0], initial.masks[0]);
+		assert.equal(applied.length, 1); preserved(applied[0], initial); assert.deepEqual(applied[0].masks[0], initial.masks[0]);
 		await port.source.withBytes(body.reference, bytes => { assert.deepEqual(bytes, body.bytes); });
 		const read = await session.develop.read({ schemaVersion: 3, photoId: seeded.photo.id }); assert.equal(read.revision, 0);
 	} finally { await mounted?.dispose(); await Promise.all([...retirements].map(retire => retire())); await session.close(); body.bytes.fill(0); }

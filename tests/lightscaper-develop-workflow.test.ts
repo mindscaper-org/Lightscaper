@@ -39,7 +39,7 @@ test('menu-owned workflow borrows one explicit photo/version and saves one immut
 	const receipt = await h.owner.save('White balance');
 	assert.equal(receipt?.snapshot.revision, 8); assert.equal(h.requests[0]?.expectedRevision, 7);
 	assert.equal(h.requests[0]?.command.type, 'record-develop');
-	assert.equal('versionId' in h.requests[0]!.command && h.requests[0]!.command.versionId, 'copy');
+	assert.equal('versionId' in h.requests[0].command && h.requests[0].command.versionId, 'copy');
 	assert.equal(h.refreshes, 1); assert.equal(h.owner.snapshot().dirty, false); await h.owner.close();
 });
 
@@ -84,7 +84,7 @@ test('command and complete recipe detach before held acquire without getters or 
 	const effect = createVideoEffect('tone-ladder-v1', { id: 'tone', params: { exposure: 1 } }) as VideoEffectLeaf & { params: Record<string, number> };
 	const develop = { ...snapshot().develop, effects: [effect] };
 	const command = { type: 'record-develop' as const, versionId: 'master', develop, label: 'Tone', createdAt: '2026-10-09T00:00:00.000Z' };
-	const applying = owner.apply(command); command.label = 'Mutated'; develop.effects[0]!.params.exposure = 3;
+	const applying = owner.apply(command); command.label = 'Mutated'; develop.effects[0].params.exposure = 3;
 	held.resolve(h.port); await applying;
 	assert.equal(h.requests.at(-1)?.command.type, 'record-develop');
 	const captured = h.requests.at(-1)!.command; assert.equal(captured.type === 'record-develop' && captured.label, 'Tone');

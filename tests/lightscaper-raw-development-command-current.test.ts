@@ -57,10 +57,10 @@ test('Current command detaches the complete RAW recipe before retained callers c
 	const mutable = structuredClone({ type: 'record-develop', versionId: 'version-1', develop: recipe(), label: 'Recovery', createdAt: TIME });
 	const captured = detachPhotoLibraryDevelopCommandCurrentV1(mutable); assert.equal(captured.type, 'record-develop');
 	if (captured.type !== 'record-develop' || captured.develop.processVersion !== 4) assert.fail('RAW source processing was lost.');
-	Reflect.set(mutable.develop.rawDevelopment, 'mode', 'canonical'); Reflect.set(mutable.develop.repairs.spots[0]!.source, 'x', 1);
+	Reflect.set(mutable.develop.rawDevelopment, 'mode', 'canonical'); Reflect.set(mutable.develop.repairs.spots[0].source, 'x', 1);
 	Reflect.set(mutable.develop.masks, 'length', 0);
 	assert.deepEqual(captured.develop, recipe()); assert.ok(Object.isFrozen(captured.develop.rawDevelopment));
-	assert.ok(Object.isFrozen(captured.develop.repairs.spots[0]!.source));
+	assert.ok(Object.isFrozen(captured.develop.repairs.spots[0].source));
 	let reads = 0;
 	const getter = Object.defineProperty(structuredClone(recipe()), 'rawDevelopment', { enumerable: true, get() { reads++; return recipe().rawDevelopment; } });
 	assert.throws(() => detachPhotoLibraryDevelopCommandCurrentV1({ ...mutable, develop: getter })); assert.equal(reads, 0);

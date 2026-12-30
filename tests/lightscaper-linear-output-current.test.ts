@@ -11,9 +11,9 @@ const LIMITS = { maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumByte
 function descriptor(width: number, height = 1) { return { schemaVersion: 1 as const, width, height, sampleFormat: 'float32' as const, primaries: 'srgb' as const, transfer: 'linear' as const }; }
 function frame(values: readonly number[], width = values.length / 4, height = 1) { return { descriptor: descriptor(width, height), pixels: new Float32Array(values) }; }
 function graphic(values: readonly number[], width = values.length / 4, height = 1): PixelFrameV1 { return { descriptor: { ...descriptor(width, height), sampleFormat: 'unorm8', transfer: 'srgb' }, pixels: new Uint8Array(values) }; }
-function close(actual: number, expected: number): void { assert.ok(Math.abs(actual - expected) <= 2e-7 * Math.max(1, Math.abs(expected)), `${String(actual)} != ${String(expected)}`); }
-function decode(value: number): number { return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4; }
-function byte(value: number): number { const n = Math.max(0, Math.min(1, value)); return Math.round(255 * (n <= .0031308 ? n * 12.92 : 1.055 * n ** (1 / 2.4) - .055)); }
+function close(actual: number, expected: number) { assert.ok(Math.abs(actual - expected) <= 2e-7 * Math.max(1, Math.abs(expected)), `${String(actual)} != ${String(expected)}`); }
+function decode(value: number) { return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4; }
+function byte(value: number) { const n = Math.max(0, Math.min(1, value)); return Math.round(255 * (n <= .0031308 ? n * 12.92 : 1.055 * n ** (1 / 2.4) - .055)); }
 const place = (anchor = 'middle-center', widthFraction = 1, marginPixels = 0, opacity = 1) => ({ anchor, widthFraction, marginPixels, opacity });
 async function resized(source: ReturnType<typeof frame>, sizing: unknown, quality: 'nearest' | 'bilinear') {
 	const plan = prepareLinearExportResizeV1(sizing, quality, source.descriptor, LIMITS), pixels = new Float32Array(plan.sampleCount), before = source.pixels.slice();
@@ -50,7 +50,7 @@ test('bilinear output filters linear premultiplied HDR RGB and straight alpha wi
 	const transparent = await resized(frame([100, -50, 20, 0, -.5, .25, 2, 1]), sizing, 'bilinear');
 	assert.deepEqual(transparent.pixels, new Float32Array([-.5, .25, 2, .5]));
 	const linear = await resized(frame([0, 0, 0, 1, 1, 1, 1, 1]), sizing, 'bilinear');
-	assert.deepEqual(linear.pixels, new Float32Array([.5, .5, .5, 1])); assert.equal(byte(linear.pixels[0]!), 188);
+	assert.deepEqual(linear.pixels, new Float32Array([.5, .5, .5, 1])); assert.equal(byte(linear.pixels[0]), 188);
 	// The permanent encoded-byte filter intentionally gives128 for this contrast;
 	// its coordinates are shared, while the new filter's color domain is linear.
 	const old = await withExportResizedPixelFrameV1({ frame: graphic([0, 0, 0, 255, 255, 255, 255, 255]), sizing, quality: 'bilinear' }, view => [...view.pixels], { limits: LIMITS });
@@ -60,15 +60,15 @@ test('bilinear output filters linear premultiplied HDR RGB and straight alpha wi
 test('bilinear output retains centered-contain coordinates and rounded natural sizing', async () => {
 	const output = await resized(frame([0, 0, 0, 1, 2, 2, 2, 1]), { kind: 'percentage', percentage: 150 }, 'bilinear');
 	assert.equal(output.descriptor.width, 3); assert.equal(output.descriptor.height, 2);
-	for (let y = 0; y < 2; y++) for (const [x, value] of [0, 1, 2].entries()) close(output.pixels[(y * 3 + x) * 4]!, value);
+	for (let y = 0; y < 2; y++) for (const [x, value] of [0, 1, 2].entries()) close(output.pixels[(y * 3 + x) * 4], value);
 });
 
 test('native graphic and glyph overlay uses true linear alpha-over with HDR source and independently preserved alpha', async () => {
 	const output = await marked(frame([-2, 3, .5, .25]), graphic([255, 0, 0, 128]), place('middle-center', 1, 0, .5));
-	for (const [index, value] of [-42 / 149, 191 / 149, 191 / 894, 149 / 340].entries()) close(output[index]!, value);
-	assert.ok(output[0]! < 0); assert.ok(output[1]! > 1);
+	for (const [index, value] of [-42 / 149, 191 / 149, 191 / 894, 149 / 340].entries()) close(output[index], value);
+	assert.ok(output[0] < 0); assert.ok(output[1] > 1);
 	const tinyCoverage = await marked(frame([0, 0, 0, 1, 0, 0, 0, 1]), graphic([255, 255, 255, 1, 255, 255, 255, 2]));
-	close(tinyCoverage[0]!, 1 / 255); close(tinyCoverage[4]!, 2 / 255); assert.notEqual(tinyCoverage[0], tinyCoverage[4]);
+	close(tinyCoverage[0], 1 / 255); close(tinyCoverage[4], 2 / 255); assert.notEqual(tinyCoverage[0], tinyCoverage[4]);
 });
 
 test('all nine watermark anchors and shared fractional-margin placement fit only the graphic', async () => {
@@ -85,7 +85,7 @@ test('graphic bilinear fitting decodes its RGB before premultiplied filtering an
 	const source = frame([2, -.5, .125, .25]);
 	const output = await marked(source, graphic([255, 0, 0, 0, 0, 0, 255, 255]));
 	// Half-opacity blue over alpha.25: outputalpha.625, premultRGBA[.25,-.0625,.515625,.625].
-	for (const [index, value] of [.4, -.1, .825, .625].entries()) close(output[index]!, value);
+	for (const [index, value] of [.4, -.1, .825, .625].entries()) close(output[index], value);
 	assert.deepEqual(await marked(source, graphic([255, 255, 255, 0])), source.pixels);
 	assert.deepEqual(await marked(source, graphic([255, 255, 255, 255]), place('middle-center', 1, 0, 0)), source.pixels);
 	assert.deepEqual(await marked(frame([100, -50, 2 ** -149, 0]), graphic([255, 255, 255, 0])), new Float32Array([100, -50, 2 ** -149, 0]));
@@ -95,10 +95,10 @@ test('unchanged byte owners remain a nearest/constant-graphic baseline after exp
 	const pixels = [64, 128, 192, 255, 192, 64, 128, 128], source = frame(pixels.map((value, index) => index % 4 === 3 ? value / 255 : decode(value / 255)));
 	const sizing = { kind: 'percentage', percentage: 200 }, output = await resized(source, sizing, 'nearest');
 	const old = await withExportResizedPixelFrameV1({ frame: graphic(pixels), sizing, quality: 'nearest' }, view => [...view.pixels], { limits: LIMITS });
-	for (let index = 0; index < output.pixels.length; index++) assert.equal(index % 4 === 3 ? Math.round(output.pixels[index]! * 255) : byte(output.pixels[index]!), old[index]);
+	for (let index = 0; index < output.pixels.length; index++) assert.equal(index % 4 === 3 ? Math.round(output.pixels[index] * 255) : byte(output.pixels[index]), old[index]);
 	const mark = graphic([128, 64, 192, 128]), placement = place('middle-center', 1, 0, .5), markedOutput = await marked(source, mark, placement);
 	const baseline = await withGraphicWatermarkPixelFrameV1({ frame: graphic(pixels), graphic: mark, placement }, view => [...view.pixels], { limits: LIMITS, maximumWorkingBytes: 268_435_456 });
-	for (let index = 0; index < markedOutput.length; index++) assert.ok(Math.abs((index % 4 === 3 ? Math.round(markedOutput[index]! * 255) : byte(markedOutput[index]!)) - baseline[index]!) <= 1);
+	for (let index = 0; index < markedOutput.length; index++) assert.ok(Math.abs((index % 4 === 3 ? Math.round(markedOutput[index] * 255) : byte(markedOutput[index])) - baseline[index]) <= 1);
 });
 
 test('output metadata is owned before pixels; forged plans, profile drift, padding and aliases refuse before writes', async () => {

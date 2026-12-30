@@ -27,13 +27,13 @@ export function originalGroupFixtureCurrentV1(context: TestContext) {
 		writerClose: async (): Promise<void> => undefined, abort: async (): Promise<void> => undefined,
 		remove: async (): Promise<void> => undefined, release: async (): Promise<void> => undefined,
 		receipt: (value: unknown): unknown => value, file: (value: File): unknown => value };
-	function event(value: string): void { events.push(value); for (const notify of waiters.get(value) ?? []) notify(); waiters.delete(value); }
+	function event(value: string) { events.push(value); for (const notify of waiters.get(value) ?? []) notify(); waiters.delete(value); }
 	function gate(): Gate {
 		let done!: () => void, released = false; const promise = new Promise<void>(resolve => { done = resolve; });
 		const value = { promise, isReleased: () => released, release() { released = true; done(); gates.delete(value); } };
 		gates.add(value); if (stop.signal.aborted) value.release(); return value;
 	}
-	function cancel(): void { for (const value of gates) value.release(); for (const listeners of waiters.values()) for (const notify of listeners) notify(); stop.abort(context.signal.reason); }
+	function cancel() { for (const value of gates) value.release(); for (const listeners of waiters.values()) for (const notify of listeners) notify(); stop.abort(context.signal.reason); }
 	context.signal.addEventListener('abort', cancel, { once: true }); if (context.signal.aborted) cancel();
 	async function pull(request: Readonly<Request>, offset: number, length: number): Promise<Uint8Array<ArrayBuffer>> {
 		assert.ok(length >= 1 && length <= 1024 * 1024); reading++; maximumReading = Math.max(maximumReading, reading);

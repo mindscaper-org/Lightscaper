@@ -30,7 +30,7 @@ for (const { label, manifest, load } of [
 			};
 			await assert.rejects(load(), error => error === unavailable);
 			transportFailure = false;
-			responseBytes[responseBytes.length - 1] = responseBytes[responseBytes.length - 1]! ^ 1;
+			responseBytes[responseBytes.length - 1] = responseBytes[responseBytes.length - 1] ^ 1;
 			await assert.rejects(load(), /SHA256/u);
 			responseBytes.fill(0); responseBytes = bytes.slice(0, -1);
 			await assert.rejects(load(), /truncated/u);

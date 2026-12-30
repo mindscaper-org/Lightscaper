@@ -61,7 +61,7 @@ test('mounted current hook stays inert in StrictMode then exposes actual mixed D
 		await act(async () => { await mounted.current.executeDevelop(async context => {
 			const port = await context.acquire(); assert.equal(port.schemaVersion, 2);
 			const document = await port.read({ schemaVersion: 2, photoId: f.expected.record.photo.id }, { signal: context.signal });
-			assert.equal(document.develop.processVersion, 2); assert.deepEqual(document.develop.effects, f.expected.record.photo.versions[0]!.develop.effects);
+			assert.equal(document.develop.processVersion, 2); assert.deepEqual(document.develop.effects, f.expected.record.photo.versions[0].develop.effects);
 		}); });
 		const presets = await mounted.current.readImportDevelopPresets(); assert.equal(presets.schemaVersion, 2); assert.equal(presets.revision, 29);
 		assert.equal(renderers, 0);
@@ -100,7 +100,7 @@ test('changing the renderer factory retires the selected Session and joins held 
 
 test('mounted current import preserves detached native publication after refresh failure and a retired import callback', async () => {
 	const native = mediaRestoreFixture(), media = new PhotoMediaStoreV1({ indexedDB: native.factory, locks: null, preferOpfs: false });
-	const resources = await media.getCubeLutResources(), input = photoArchiveFixture(), preset = lutArchiveFixture().row.presets[0]!;
+	const resources = await media.getCubeLutResources(), input = photoArchiveFixture(), preset = lutArchiveFixture().row.presets[0];
 	const catalog = new PhotoCatalogRepositoryV2({ indexedDB: native.factory, verifyOriginal: media.verifyOriginal,
 		verifyResources: (photo, signal) => resources.verifyPhoto(photo, signal) });
 	await catalog.createCatalog({ schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog', id: input.photo.catalogId,
@@ -116,7 +116,7 @@ test('mounted current import preserves detached native publication after refresh
 		cubeLutResources: async () => resources, verifyResources: (photo, signal) => resources.verifyPhoto(photo, signal),
 		exclusive: (id, run, signal) => locks.request(`lightscaper-photo-catalog:${id}`, { mode: 'exclusive' }, async () => { signal?.throwIfAborted(); return run(signal); }),
 		initialize: async () => { const next = await catalog.loadCatalog(root.id); assert.ok(next); return next; },
-		prepare: async function* () { preparations++; yield { ...input, outcome: 'prepared' as const, index: 0, fileName: input.photo.original.name, keywordNames: [], notices: [] }; },
+		prepare: async function* () { preparations++; yield { ...input, outcome: 'prepared', index: 0, fileName: input.photo.original.name, keywordNames: [], notices: [] }; },
 		closeResources: async () => { await catalog.close(); await media.close(); } });
 	owner.readPage = async () => { throw new Error('Refresh failed after durable import'); };
 	const entered = deferred<void>(), release = deferred<void>();

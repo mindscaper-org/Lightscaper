@@ -27,7 +27,7 @@ async function fixture(count = 1, savedMode: 'defined' | 'deleted' | null = null
 	Object.defineProperty(globalThis, 'indexedDB', { value: indexedDB, configurable: true });
 	Object.defineProperty(globalThis, 'navigator', { value: { locks: new MemoryLockManager() }, configurable: true });
 	const media = new PhotoMediaStoreV1(), catalog = new PhotoCatalogRepositoryV1({ indexedDB, verifyOriginal: media.verifyOriginal });
-	const sources = Array.from({ length: count }, (_, index) => photoArchiveFixture(index + 1)), source = sources[0]!;
+	const sources = Array.from({ length: count }, (_, index) => photoArchiveFixture(index + 1)), source = sources[0];
 	for (const selected of sources) {
 		await media.mediaRepository.writeAsset(selected.photo.original.storageKey, selected.original);
 		await media.mediaRepository.catalogOriginals.retain('catalog-1', [{ photoId: selected.photo.id, sourceId: selected.photo.original.id,

@@ -6,7 +6,7 @@ import test from 'node:test';
 import { readLightscaperNativePhotoLinkedUnavailableCurrentV1 as unavailable } from '../desktop/lightscaper-native-photo-linked-unavailable-current-v1.ts';
 import { linkedOriginalsFixtureCurrentV1 as fixture,options } from './helpers/lightscaper-native-linked-originals-integration-fixture-current.ts';
 
-async function failure(work:Promise<unknown>):Promise<unknown>{let caught:unknown,failed=false;await work.then(()=>undefined,error=>{failed=true;caught=error;});assert.equal(failed,true);return caught;}
+async function failure(work:Promise<unknown>){let caught:unknown,failed=false;await work.then(()=>undefined,error=>{failed=true;caught=error;});assert.equal(failed,true);return caught;}
 
 void test('Lightscaper linked unavailable classification admits only its private witness without reflecting forged errors or opaque reasons',options,()=>{
 	let reflected=0;const poison=new Proxy({}, {get(){reflected++;throw new Error('must not reflect');},ownKeys(){reflected++;return[];}});

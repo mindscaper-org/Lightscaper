@@ -44,7 +44,7 @@ for (const locale of ['en','de'] as const) {
 			databaseName: `clarity-author-${locale}`, verifyOriginal: async () => undefined });
 		await catalog.createCatalog(queryCatalogRootV1()); await catalog.publishPhotos('catalog',0,[queryPhotoV1()]);
 		const before = (await catalog.loadPhoto('catalog',queryPhotoV1().id))!;
-		const unexpected = async (): Promise<never> => { throw Error('Original mutation is outside Develop.'); };
+		const unexpected = async () => { throw Error('Original mutation is outside Develop.'); };
 		const session = new PhotoLibrarySessionV1({ catalog, initialize: async () => (await catalog.loadCatalog('catalog'))!,
 			closeResources: async () => undefined, exclusive: async (_id,operation,signal) => operation(signal),
 			journal: { get: async () => undefined, putIfAbsent: unexpected, deleteIfCurrent: unexpected },
@@ -101,7 +101,7 @@ for (const locale of ['en','de'] as const) {
 			await key(input,'50');await mounted.render();assert.equal(error,'');
 			const clip=view(cloneFramescaperProjectFinishing(PROFILE,project)).clips.find(row=>row.id==='video-clip')!;
 			assert.deepEqual(clip.videoEffects?.[0]?.params,{amount:50});assert.equal(clip.videoEffects?.[0]?.type,'clarity-v1');
-			const capture=frame();assert.deepEqual([...(await applyVideoExactBrowserEffectsFinishing(capture,clip.videoEffects!,new AbortController().signal)).pixels],expected);
+			const capture=frame();assert.deepEqual([...(await applyVideoExactBrowserEffectsFinishing(capture,clip.videoEffects,new AbortController().signal)).pixels],expected);
 			assert.deepEqual([...capture.pixels],source);
 		}finally{await mounted.dispose();}
 	});
@@ -120,15 +120,15 @@ for (const locale of ['en','de'] as const) test(`${locale} actual Session numeri
 			const find = () => { const input = mounted.dom.container.querySelectorAll('input').find(row => row.getAttribute('aria-label')===`${messages.shared.videoEffectExactValue}: ${messages.shared[label]}`);
 				assert.ok(input); return input; };
 			await act(async () => { reactProps(find()).onFocus?.({}); reactProps(find()).onChange?.({ currentTarget: {value:String(valid),valueAsNumber:valid} }); });
-			const lastValid = owner.snapshot().draft; assert.equal(lastValid!.effects[0]!.params[name],valid);
+			const lastValid = owner.snapshot().draft; assert.equal(lastValid!.effects[0].params[name],valid);
 			await act(async () => { reactProps(find()).onChange?.({ currentTarget: {value:String(invalid),valueAsNumber:invalid} }); });
 			assert.strictEqual(owner.snapshot().draft,lastValid); assert.equal(mounted.dom.one('[role="alert"]').textContent,
 				locale==='en' ? 'Enter valid adjustment values within their limits.' : 'Gültige Anpassungswerte innerhalb ihrer Grenzen eingeben.');
 			await act(async () => { reactProps(find()).onKeyDown?.({key:'Escape',preventDefault(){},stopPropagation(){}}); });
-			assert.deepEqual(owner.snapshot().draft!.effects[0]!.params,createVideoEffect(type,{id:'numeric'}).params);
+			assert.deepEqual(owner.snapshot().draft!.effects[0].params,createVideoEffect(type,{id:'numeric'}).params);
 			await key(find(),String(valid)); let acknowledged=false;
 			await act(async()=>{acknowledged=(await owner.save('Accepted numeric adjustment'))!==null;});assert.ok(acknowledged);
-			assert.equal((await session.develop.read({schemaVersion:1,photoId:queryPhotoV1().id})).develop.effects[0]!.params[name],valid);
+			assert.equal((await session.develop.read({schemaVersion:1,photoId:queryPhotoV1().id})).develop.effects[0].params[name],valid);
 		}
 		await act(async () => { owner.setEffects([createVideoEffect('develop-geometry-v1',{id:'numeric',params:{cropWidth:0.5}}) as VideoEffectLeaf]); });
 		const cropX=mounted.dom.container.querySelectorAll('input').find(row=>row.getAttribute('aria-label')===`${messages.shared.videoEffectExactValue}: ${messages.shared.videoEffectParamCropX}`); assert.ok(cropX);
@@ -141,7 +141,7 @@ for (const locale of ['en','de'] as const) test(`${locale} actual Session numeri
 		const rotation=()=>{const result=mounted.dom.container.querySelectorAll('input').find(row=>row.getAttribute('aria-label')===`${messages.shared.videoEffectExactValue}: ${messages.shared.videoEffectParamGeometryRotation}`);assert.ok(result);return result;};
 		await act(async()=>{reactProps(rotation()).onFocus?.({});reactProps(rotation()).onChange?.({currentTarget:{value:'20',valueAsNumber:20}});});
 		await act(async()=>{reactProps(rotation()).onKeyDown?.({key:'Escape',preventDefault(){},stopPropagation(){}});});
-		assert.equal(owner.snapshot().draft!.effects[0]!.params.flipHorizontal,1);assert.equal(owner.snapshot().draft!.effects[0]!.params.rotationDegrees,0);
+		assert.equal(owner.snapshot().draft!.effects[0].params.flipHorizontal,1);assert.equal(owner.snapshot().draft!.effects[0].params.rotationDegrees,0);
 	} finally { await fixture.close(); }
 });
 
@@ -150,7 +150,7 @@ async function mountNumericWorkspace(locale:'en'|'de') {
 	const catalog = new PhotoCatalogRepositoryV1({ indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory,
 		databaseName: `clarity-numeric-${locale}`, verifyOriginal: async () => undefined });
 	await catalog.createCatalog(queryCatalogRootV1()); await catalog.publishPhotos('catalog',0,[queryPhotoV1()]);
-	const unexpected = async (): Promise<never> => { throw Error('Original mutation is outside Develop.'); };
+	const unexpected = async () => { throw Error('Original mutation is outside Develop.'); };
 	const session = new PhotoLibrarySessionV1({ catalog, initialize: async () => (await catalog.loadCatalog('catalog'))!,
 		closeResources: async () => undefined, exclusive: async (_id,operation,signal) => operation(signal),
 		journal: { get: async () => undefined, putIfAbsent: unexpected, deleteIfCurrent: unexpected },
@@ -172,23 +172,23 @@ for(const locale of ['en','de'] as const)test(`${locale} actual Session combined
 	const escape=async(props:ReturnType<typeof reactProps>)=>{await act(async()=>{props.onKeyDown?.({key:'Escape',preventDefault(){},stopPropagation(){}});});};
 	try{
 		await act(async()=>{owner.setEffects([createVideoEffect('parametric-curves-v1',{id:'numeric',params:{masterShadows:100}})as VideoEffectLeaf]);});
-		const split=()=>input(messages.shared.videoEffectCurveShadowSplit!);
+		const split=()=>input(messages.shared.videoEffectCurveShadowSplit);
 		for(const value of [0.5,0.75])await change(split(),value);
 		assert.equal(mounted.dom.one('[role="alert"]').textContent,messages.shared.videoEffectCurveParametersInvalid);
 		await escape(reactProps(split()));assert.equal(mounted.dom.container.querySelectorAll('[role="alert"]').length,0);
-		assert.equal(owner.snapshot().draft!.effects[0]!.params.shadowSplit,0.25);assert.equal(owner.snapshot().draft!.effects[0]!.params.masterShadows,100);
+		assert.equal(owner.snapshot().draft!.effects[0].params.shadowSplit,0.25);assert.equal(owner.snapshot().draft!.effects[0].params.masterShadows,100);
 		// Native typing the already-restored .25 need not emit change; Enter alone must leave no stale refusal.
 		await act(async()=>{reactProps(split()).onFocus?.({});reactProps(split()).onKeyDown?.({key:'Enter',preventDefault(){}});});
 		assert.equal(mounted.dom.container.querySelectorAll('[role="alert"]').length,0);
 		await act(async()=>{owner.setEffects([createVideoEffect('white-balance-v1',{id:'numeric'})as VideoEffectLeaf]);});
-		await change(input(messages.shared.videoEffectParamTemperature!),20);
-		const retired=reactProps(input(messages.shared.videoEffectParamTemperature!));
+		await change(input(messages.shared.videoEffectParamTemperature),20);
+		const retired=reactProps(input(messages.shared.videoEffectParamTemperature));
 		await act(async()=>{owner.commitGesture();owner.setEffects([createVideoEffect('parametric-curves-v1',{id:'numeric',params:{masterShadows:100}})as VideoEffectLeaf]);});
 		await change(split(),0.2);await change(split(),0.5);const valid=owner.snapshot().draft;
 		await escape(retired);assert.strictEqual(owner.snapshot().draft,valid);assert.equal(mounted.dom.one('[role="alert"]').textContent,messages.shared.videoEffectCurveParametersInvalid);
 		await escape(reactProps(split()));assert.equal(mounted.dom.container.querySelectorAll('[role="alert"]').length,0);
 		await act(async()=>{assert.ok(await owner.save('Accepted curves'));});
 		const saved=await session.develop.read({schemaVersion:1,photoId:queryPhotoV1().id});
-		assert.equal(saved.develop.effects[0]!.params.shadowSplit,0.25);assert.equal(saved.develop.effects[0]!.params.masterShadows,100);
+		assert.equal(saved.develop.effects[0].params.shadowSplit,0.25);assert.equal(saved.develop.effects[0].params.masterShadows,100);
 	}finally{await fixture.close();}
 });

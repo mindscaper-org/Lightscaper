@@ -9,13 +9,13 @@ import { nativeScopeIntegrationFixtureCurrentV1 as scopeFixture } from './helper
 function invoke(method: unknown, receiver: unknown, args: unknown[]): unknown {
 	assert.equal(typeof method, 'function'); return Reflect.apply(method as (...values: unknown[]) => unknown, receiver, args);
 }
-async function refused(run: () => unknown): Promise<void> { let rejected = false; try { await run(); } catch { rejected = true; } assert.equal(rejected, true); }
+async function refused(run: () => unknown) { let rejected = false; try { await run(); } catch { rejected = true; } assert.equal(rejected, true); }
 
 void test('Native selected stop fences complete captured port families before reflecting borrowed arguments, while Original cleanup stays callable', { timeout: 15_000 }, async context => {
 	await fixture(context, async f => {
 		const c = f.components, luts = await c.resources.cubeLutResources(), brushes = await c.resources.maskRasterResources();
 		const cache = c.media.createBinaryDerivativeCache(PHOTO_PREVIEW_CACHE_PROFILE_V1);
-		const issued = await c.originalTickets.transport.open(f.requests[0]!); assert.ok(issued !== null && typeof issued === 'object' && 'id' in issued && typeof issued.id === 'string');
+		const issued = await c.originalTickets.transport.open(f.requests[0]); assert.ok(issued !== null && typeof issued === 'object' && 'id' in issued && typeof issued.id === 'string');
 		const id = issued.id; let traps = 0;
 		const poison = new Proxy({}, { get() { traps++; throw new Error('Stopped get'); }, ownKeys() { traps++; throw new Error('Stopped ownKeys'); }, getPrototypeOf() { traps++; throw new Error('Stopped prototype'); } });
 		f.lease.stop(); assert.equal(f.lease.signal.aborted, true); f.lease.stop();

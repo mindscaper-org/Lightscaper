@@ -175,7 +175,7 @@ test('Light archive cancellation waits a held write and never assembles a huge d
 		await waitForEvent(f.events, 'write-start'); stop.abort(reason); assert.equal(await remainsPending(work), true);
 		assert.equal(f.events.includes('finish'), false); assert.equal(f.deleted(), 0);
 		gate.resolve(); await assert.rejects(work, error => Object.is(error, reason));
-		assert.equal(f.writes.length, 1); assert.equal(f.writes[0]!.byteLength, 1); assert.equal(f.deleted(), 1);
+		assert.equal(f.writes.length, 1); assert.equal(f.writes[0].byteLength, 1); assert.equal(f.deleted(), 1);
 	} finally { gate.resolve(); await work.catch(() => undefined); }
 });
 

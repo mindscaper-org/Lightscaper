@@ -138,13 +138,13 @@ test('legal maximal escaped photo publishes through V2, pauses V1, and shrinking
 	await repository.publishPhotos('catalog', 0, [photo]);
 	const stored = (await repository.loadPhoto('catalog', photo.id))!, row = indexedDB.records('metadata-query', 'photoQueryRowsV2')[0];
 	assert.deepEqual(row, projectPhotoQueryRowV2(stored)); assert.ok(encodedBytes(row) > 524_288);
-	assert.equal((await repository.readQueryPageV2('catalog')).items[0]!.photoId, photo.id);
+	assert.equal((await repository.readQueryPageV2('catalog')).items[0].photoId, photo.id);
 	await assert.rejects(repository.readQueryPage('catalog'), { code: 'PHOTO_QUERY_INDEX_NOT_READY' });
 	assert.deepEqual(indexedDB.records('metadata-query', 'photoQueryBuildStates'), [{ id: 'catalog', schemaVersion: 1, ready: false, afterKey: null, indexedCount: 0 }]);
 	const shrunk = await repository.savePhoto({ ...stored, metadata: { ...stored.metadata, title: '', caption: '', creator: '', copyright: '', location: '' } }, 0);
 	assert.deepEqual(shrunk.original, photo.original); assert.deepEqual(shrunk.extractedMetadata, photo.extractedMetadata);
 	assert.equal((await repository.rebuildQueryIndexPage('catalog')).ready, true);
-	assert.equal((await repository.readQueryPage('catalog')).items[0]!.photoRevision, 1); await repository.close();
+	assert.equal((await repository.readQueryPage('catalog')).items[0].photoRevision, 1); await repository.close();
 });
 
 test('legacy overflow retains existing rows/count while other V1 failures and V2 failures roll back all photo indexes', async () => {
@@ -187,14 +187,14 @@ test('combined source and Row2 bytes stop before overflow, with one cursor sourc
 	const sourceSizes = photos.map(photo => new TextEncoder().encode(serializeLightscaperDocumentV1(photo)).byteLength);
 	const derivedSizes = photos.map(photo => encodedBytes(projectPhotoQueryRowV2(photo)));
 	let expected = 0, sourceBytes = 0, derivedBytes = 0;
-	while (sourceBytes + derivedBytes + sourceSizes[expected]! + derivedSizes[expected]! <= 8_388_608) {
-		sourceBytes += sourceSizes[expected]!; derivedBytes += derivedSizes[expected]!; expected++;
+	while (sourceBytes + derivedBytes + sourceSizes[expected] + derivedSizes[expected] <= 8_388_608) {
+		sourceBytes += sourceSizes[expected]; derivedBytes += derivedSizes[expected]; expected++;
 	}
 	assert.ok(expected < 8);
 	const first = await rebuildPhotoQueryIndexPageV2(database, 'catalog');
 	assert.equal(first.processed, expected); assert.equal(first.ready, false);
 	assert.equal(first.bytes, sourceBytes); assert.equal(first.derivedBytes, derivedBytes);
-	assert.ok(first.bytes + first.derivedBytes <= 8_388_608); assert.ok(first.bytes + first.derivedBytes + sourceSizes[expected]! + derivedSizes[expected]! > 8_388_608);
+	assert.ok(first.bytes + first.derivedBytes <= 8_388_608); assert.ok(first.bytes + first.derivedBytes + sourceSizes[expected] + derivedSizes[expected] > 8_388_608);
 	assert.ok(indexedDB.stats.cursorRequests.every((entry: { delivered: number }) => entry.delivered <= 17));
 	let ready = false; while (!ready) ready = (await repository.rebuildQueryIndexPageV2('catalog')).ready;
 	assert.equal(indexedDB.recordCount('metadata-query', 'photoQueryRowsV2'), 8); await repository.close();
@@ -239,12 +239,12 @@ test('rebuild admits canonical 2MiB aggregates before projection and refuses ove
 		if (corruption === 'root-bytes') {
 			const root = { ...queryCatalogRootV1(), revision: 1, photoCount: 1,
 				keywords: Array.from({ length: 10_000 }, (_, index) => ({ id: `keyword-${index}`, name: 'x'.repeat(256), parentId: null })) };
-			root.keywords[0] = { ...root.keywords[0]!, id: 'keyword' };
+			root.keywords[0] = { ...root.keywords[0], id: 'keyword' };
 			indexedDB.seedRecord('metadata-query', 'catalogs', root);
 		}
 		if (corruption === 'photo-bytes') {
 			const base = maximalPhoto(), effects = Array.from({ length: 96 }, (_, index) => ({ id: `effect-${index}-${'x'.repeat(100)}`, type: 'color-adjust', enabled: true, params: {} }));
-			const versions = Array.from({ length: 64 }, (_, index) => ({ ...base.versions[0]!, id: `version-${index}`,
+			const versions = Array.from({ length: 64 }, (_, index) => ({ ...base.versions[0], id: `version-${index}`,
 				kind: index === 0 ? 'master' : 'virtual-copy', develop: { ...defaultPhotoDevelopV1(), effects } }));
 			const document = normalizePhotoDocumentV1({ ...base, activeVersionId: 'version-0', versions });
 			assert.ok(encodedBytes(document) > 2_097_152);

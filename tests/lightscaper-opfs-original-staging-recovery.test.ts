@@ -130,11 +130,11 @@ test('whole-Blob metadata publication consumes its real lease in the same native
 		await media.ready(); const record = await media.mediaRepository.writeAsset('original-new', new Blob([BYTES]), { name: 'original-new.bin' });
 		assert.equal(record.storage, 'opfs'); assert.equal(record.sha256, digest(BYTES));
 		assert.equal(record.size, BYTES.byteLength);
-		assert.equal(publications.length, 1); assert.ok(publications[0]!.includes('mediaAssetStaging'));
-		assert.ok(publications[0]!.includes('catalogOriginalRoots')); assert.ok(publications[0]!.includes('settings')); assert.deepEqual(pathLeases(native), []);
+		assert.equal(publications.length, 1); assert.ok(publications[0].includes('mediaAssetStaging'));
+		assert.ok(publications[0].includes('catalogOriginalRoots')); assert.ok(publications[0].includes('settings')); assert.deepEqual(pathLeases(native), []);
 		const stored = native.raw(MEDIA.databaseName).records(MEDIA.databaseName, 'mediaAssets') as Record<string, unknown>[];
-		assert.equal(stored.length, 1); assert.equal(typeof stored[0]!.mediaContentToken, 'string');
-		assert.equal(stored[0]!.sha256, record.sha256); assert.equal(stored[0]!.path, record.path);
+		assert.equal(stored.length, 1); assert.equal(typeof stored[0].mediaContentToken, 'string');
+		assert.equal(stored[0].sha256, record.sha256); assert.equal(stored[0].path, record.path);
 		assert.ok(typeof record.path === 'string'); assert.deepEqual(fixture.files.get(record.path)?.bytes, BYTES);
 	} finally { native.observeTransactions(null); try { await media.close(); } finally { try { await fixture.dispose(); } finally { model.reset(); reset(); } } }
 });
@@ -156,7 +156,7 @@ test('a real lease-delete request failure rolls back the immutable add before jo
 		assert.deepEqual(pathLeases(native), [lease]); assert.deepEqual(fixture.file().bytes, BYTES);
 		fixture.removalRelease.resolve(); const result = await writing; assert.equal(result.ok, false);
 		if (!result.ok) assert.equal(result.error, failure);
-		assert.deepEqual(pathLeases(native), []); assert.equal(fixture.files.has(lease.path!), false);
+		assert.deepEqual(pathLeases(native), []); assert.equal(fixture.files.has(lease.path), false);
 	} finally {
 		fixture.releaseAll(); if (writing) await writing;
 		try { await media.close(); } finally { try { await fixture.dispose(); } finally { model.reset(); reset(); } }
@@ -263,7 +263,7 @@ test('a genuine lease renewal during held physical cleanup prevents stale CAS co
 		await enteredOrOutcome(context.fixture.removalEntered.promise, ready);
 		const changed = { ...prefix.lease, updatedAt: prefix.lease.updatedAt + 1, expiresAt: prefix.lease.expiresAt + 1 };
 		const database = await openDatabase(context.factory, MEDIA.databaseName);
-		try { await transact(database, 'mediaAssetStaging', 'readwrite', stores => request(stores.mediaAssetStaging!.put(changed))); }
+		try { await transact(database, 'mediaAssetStaging', 'readwrite', stores => request(stores.mediaAssetStaging.put(changed))); }
 		finally { database.close(); }
 		context.fixture.removalRelease.resolve(); const result = await ready; assert.equal(result.ok, false);
 		assert.deepEqual(pathLeases(context.native), [changed]); assert.equal(context.fixture.files.has(changed.path!), false);

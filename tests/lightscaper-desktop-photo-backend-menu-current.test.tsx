@@ -13,7 +13,7 @@ import { deferred, settle } from './helpers/async-test-control.ts';
 
 for (const locale of ['en', 'de']) void test(`${locale}: backend radios belong only to actual File menu, use keyboard selection, and await existing workspace retirement`, { timeout: 15_000 }, async context => {
  const owner = new Switch({ nativeAvailable: true }), held = deferred<void>(); let fences = 0, closes = 0;
- const cancel = (): void => { held.resolve(); }; context.signal.addEventListener('abort', cancel, { once: true });
+ const cancel = () => { held.resolve(); }; context.signal.addEventListener('abort', cancel, { once: true });
  function Workspace() {
   const app = useRef<HTMLElement>(null);
   useLightscaperDesktopLifecycle({ app, locale, isCurrent: () => true, hasPendingWork: () => false, hasOpenSurface: () => false,

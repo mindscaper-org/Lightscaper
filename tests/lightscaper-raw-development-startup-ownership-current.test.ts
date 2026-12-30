@@ -12,7 +12,7 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const EDITOR = ROOT + 'src/common/editor/';
 const PLAN = 'timeline-image-raw-encoded-plan-current-v1.ts';
 const BODY = 'timeline-image-raw-encoded-current-v1.ts';
-function dependencies(path: string): readonly string[] {
+function dependencies(path: string) {
 	return staticRelativeDependencies(transformSync(readFileSync(path, 'utf8'), { loader: 'ts', format: 'esm' }).code);
 }
 

@@ -15,7 +15,7 @@ function observe<Value>(work: Promise<Value>) {
 	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 }
 function request(f: ReturnType<typeof rawDerivedOriginalFixtureCurrentV1>) { return { binding: f.binding, body: f.body, profile: PROFILE }; }
-function retired(values: readonly ArrayBuffer[]): void { for (const buffer of values) assert.ok(new Uint8Array(buffer).every(value => value === 0)); }
+function retired(values: readonly ArrayBuffer[]) { for (const buffer of values) assert.ok(new Uint8Array(buffer).every(value => value === 0)); }
 
 test('Current derived Original lends genuine recovered Float32 only after canonical ABI 1 words and native worker retire', async () => {
 	const f = rawDerivedOriginalFixtureCurrentV1(), native = await rawDerivedOriginalNativeCurrentV1(), before = f.bytes.slice();
@@ -24,13 +24,13 @@ test('Current derived Original lends genuine recovered Float32 only after canoni
 			assert.equal(native.canonical.statistics.joined, 1); assert.equal(native.recovery.statistics.joined, 1); retired(native.words);
 			assert.deepEqual(view.frame.descriptor, { schemaVersion: 1, width: 128, height: 96, sampleFormat: 'float32', primaries: 'srgb', transfer: 'linear' });
 			assert.equal(view.profile, PROFILE); assert.equal(view.rawFlip, 0); assert.ok(view.exposureScale > 1.5 && view.exposureScale < 2.5);
-			const samples = RAW_RECOVERY_ROIS.highlights.map(roi => view.frame.pixels[(roi.y * 128 + roi.x) * 4 + 1]!);
-			assert.ok(samples[3]! - samples[0]! > 0.4); assert.ok(samples[3]! > 1.5);
+			const samples = RAW_RECOVERY_ROIS.highlights.map(roi => view.frame.pixels[(roi.y * 128 + roi.x) * 4 + 1]);
+			assert.ok(samples[3] - samples[0] > 0.4); assert.ok(samples[3] > 1.5);
 			for (let at = 3; at < view.frame.pixels.length; at += 4) assert.equal(view.frame.pixels[at], 1);
 			return 'derived-native';
 		}, native.ports);
 		assert.equal(result, 'derived-native'); retired([...native.words, ...native.floats]);
-		assert.ok(native.inputs.length === 2 && native.inputs[0] === native.inputs[1]); assert.ok(native.inputs[0]!.every(value => value === 0));
+		assert.ok(native.inputs.length === 2 && native.inputs[0] === native.inputs[1]); assert.ok(native.inputs[0].every(value => value === 0));
 		assert.ok(native.events.indexOf('canonical-retired') < native.events.indexOf('recovery-start'));
 		assert.deepEqual(new Uint8Array(await f.body.arrayBuffer()), before); assert.deepEqual(f.bytes, before);
 	} finally { await native.close(); }
@@ -135,7 +135,7 @@ test('Whole Original SHA, length and RAW signature are authenticated before eith
 		withRawFrame() { calls++; throw new Error('Unverified bytes entered canonical decode.'); },
 		withRecoveryFrame() { calls++; throw new Error('Unverified bytes entered recovery decode.'); },
 	};
-	const changed = f.bytes.slice(); changed[changed.length - 1]! ^= 1;
+	const changed = f.bytes.slice(); changed[changed.length - 1] ^= 1;
 	for (const value of [{ ...request(f), body: new Blob([changed]) }, { ...request(f), body: new Blob([f.bytes.subarray(1)]) },
 		{ ...request(f), body: new Blob([new Uint8Array(f.bytes.length)]) }]) {
 		await assert.rejects(withPhotoOriginalDerivedFrameCurrentV1(value, () => undefined, ports));
@@ -152,7 +152,7 @@ test('A canonical geometry mismatch retires real ABI 1 words and prevents recove
 	} });
 	try {
 		await assert.rejects(withPhotoOriginalDerivedFrameCurrentV1(request(f), () => { throw new Error('Mismatched canonical result published.'); }, native.ports));
-		assert.equal(native.recovery.statistics.created, 0); retired(native.words); assert.ok(native.inputs[0]!.every(value => value === 0));
+		assert.equal(native.recovery.statistics.created, 0); retired(native.words); assert.ok(native.inputs[0].every(value => value === 0));
 	} finally { await native.close(); }
 });
 
@@ -185,10 +185,10 @@ test('Derived mismatch of profile, native orientation or geometry refuses and re
 
 test('Encoded snapshot mutation between real native phases is refused before recovery', async () => {
 	const f = rawDerivedOriginalFixtureCurrentV1(), native = await rawDerivedOriginalNativeCurrentV1();
-	native.hooks.afterCanonical = async () => { native.inputs[0]![native.inputs[0]!.length - 1]! ^= 1; };
+	native.hooks.afterCanonical = async () => { native.inputs[0][native.inputs[0].length - 1] ^= 1; };
 	try {
 		await assert.rejects(withPhotoOriginalDerivedFrameCurrentV1(request(f), () => undefined, native.ports));
-		assert.equal(native.recovery.statistics.created, 0); assert.ok(native.inputs[0]!.every(value => value === 0)); retired(native.words);
+		assert.equal(native.recovery.statistics.created, 0); assert.ok(native.inputs[0].every(value => value === 0)); retired(native.words);
 	} finally { await native.close(); }
 });
 
@@ -203,7 +203,7 @@ test('Derived borrow joins a held consumer and preserves exact opaque cancellati
 		const backing = await Promise.race([entered.promise, watched.then(() => { throw new Error('Derived consumer never entered.'); })]);
 		stop.abort(reason.proxy); await Promise.resolve(); assert.equal(settled, false); assert.ok(new Uint8Array(backing).some(value => value !== 0));
 		release.resolve(); const outcome = await watched; assert.ok(!outcome.ok); assert.ok(Object.is(outcome.error, reason.proxy));
-		retired([...native.words, ...native.floats]); assert.ok(native.inputs[0]!.every(value => value === 0));
+		retired([...native.words, ...native.floats]); assert.ok(native.inputs[0].every(value => value === 0));
 	} finally { release.resolve(); await Promise.allSettled([task]); await native.close(); }
 });
 
@@ -215,7 +215,7 @@ test('Independent downstream AggregateError survives simultaneous abort and enco
 			stop.abort(primary.proxy); throw failure;
 		}, native.ports));
 		assert.ok(!outcome.ok); assert.equal(outcome.error, failure); retired([...native.words, ...native.floats]);
-		assert.ok(native.inputs[0]!.every(value => value === 0));
+		assert.ok(native.inputs[0].every(value => value === 0));
 	} finally { await native.close(); }
 });
 
@@ -228,6 +228,6 @@ test('Transferred recovered output refuses physical retirement while preserving 
 		}, native.ports));
 		assert.ok(!outcome.ok); assert.ok(outcome.error instanceof AggregateError); assert.ok(Object.is(outcome.error.errors[0], primary.proxy));
 		assert.ok(outcome.error.errors.some((value: unknown) => !Object.is(value, primary.proxy) && value instanceof TypeError));
-		assert.ok(native.inputs[0]!.every(value => value === 0)); retired(native.words);
+		assert.ok(native.inputs[0].every(value => value === 0)); retired(native.words);
 	} finally { if (transferred) new Uint8Array(transferred).fill(0); await native.close(); }
 });

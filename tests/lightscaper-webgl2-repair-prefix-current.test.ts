@@ -17,7 +17,7 @@ function fixture(width = 10, height = 5) {
 	const pixels = new Float32Array(width * height * 4); for (let at = 3; at < pixels.length; at += 4) pixels[at] = 1;
 	if (width === 10) {
 		for (let y = 1; y < 4; y++) for (let x = 0; x < 4; x++) pixels.set([-2, -2, -2, 1], (y * width + x) * 4);
-		for (const [x, y] of [[8, 2], [7, 1], [7, 3]]) pixels.set([4, 4, 4, 1], (y! * width + x!) * 4);
+		for (const [x, y] of [[8, 2], [7, 1], [7, 3]]) pixels.set([4, 4, 4, 1], (y * width + x) * 4);
 	}
 	return { descriptor: { schemaVersion: 1 as const, width, height, sampleFormat: 'float32' as const, primaries: 'srgb' as const, transfer: 'linear' as const }, pixels };
 }

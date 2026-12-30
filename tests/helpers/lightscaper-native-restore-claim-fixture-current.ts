@@ -16,25 +16,25 @@ export interface Candidate {
 }
 interface Ownership { readonly signal: AbortSignal; readonly releases: Set<() => void>; readonly owners: Set<() => Promise<void>> }
 const ownership = new AsyncLocalStorage<Ownership>();
-export function test(name: string, options: TestOptions, run: (context: TestContext) => Promise<void>): Promise<void> {
+export function test(name: string, options: TestOptions, run: (context: TestContext) => Promise<void>) {
 	return nativeTest(name, options, async context => {
 		const state: Ownership = { signal: context.signal, releases: new Set(), owners: new Set() };
-		const cancel = (): void => { for (const release of state.releases) release(); for (const close of state.owners) void close().catch(() => undefined); };
+		const cancel = () => { for (const release of state.releases) release(); for (const close of state.owners) void close().catch(() => undefined); };
 		context.signal.addEventListener('abort', cancel, { once: true });
 		try { await ownership.run(state, () => run(context)); }
 		finally { context.signal.removeEventListener('abort', cancel); cancel(); await Promise.allSettled([...state.owners].map(close => close())); }
 	});
 }
 export function deferred() {
-	const value = nativeDeferred<void>(), state = ownership.getStore(), release = (): void => { value.resolve(); };
+	const value = nativeDeferred<void>(), state = ownership.getStore(), release = () => { value.resolve(); };
 	state?.releases.add(release); void value.promise.then(() => { state?.releases.delete(release); }, () => { state?.releases.delete(release); });
 	if (state?.signal.aborted) release(); return value;
 }
-function track(owner: Readonly<{ close(): Promise<void> }>): void {
-	const close = owner.close, retire = (): Promise<void> => Reflect.apply(close, owner, []) as Promise<void>;
+function track(owner: Readonly<{ close(): Promise<void> }>) {
+	const close = owner.close, retire = () => Reflect.apply(close, owner, []);
 	const state = ownership.getStore(); state?.owners.add(retire); if (state?.signal.aborted) void retire().catch(() => undefined);
 }
-export async function fixture(run: Parameters<typeof nativeFixture>[0]): Promise<void> {
+export async function fixture(run: Parameters<typeof nativeFixture>[0]) {
 	await nativeFixture(async f => { track(f.scopes); await run(f); });
 }
 export async function begin(scopes: Scopes, catalogId = 'restored-catalog', options: unknown = {}): Promise<Candidate> {

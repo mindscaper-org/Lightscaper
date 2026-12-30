@@ -10,8 +10,8 @@ for (const mode of ['photo', 'summary', 'row1', 'row2', 'membership', 'forward',
 	void test(`Lightscaper native restore rejects actual persisted ${mode} corruption before readiness`, { timeout: 15_000 }, async context => fixture(context, async f => {
 		const r = records(), state = { schemaVersion: 1, kind: 'photo-smart-collections-state', catalogId: r.root.id, revision: 3, collectionCount: 1 };
 		const { stage, database } = await f.create(r.root, state); await fill(stage, r, true);
-		if (mode === 'photo') database.prepare("UPDATE native_photos SET document=json_set(document,'$.metadata.title','changed') WHERE photo_id=?").run(r.photos[0]!.id);
-		else if (mode === 'summary') database.prepare("UPDATE native_photos SET summary=json_set(summary,'$.fileName','changed') WHERE photo_id=?").run(r.photos[0]!.id);
+		if (mode === 'photo') database.prepare("UPDATE native_photos SET document=json_set(document,'$.metadata.title','changed') WHERE photo_id=?").run(r.photos[0].id);
+		else if (mode === 'summary') database.prepare("UPDATE native_photos SET summary=json_set(summary,'$.fileName','changed') WHERE photo_id=?").run(r.photos[0].id);
 		else if (mode === 'row1' || mode === 'row2') database.exec(`DELETE FROM native_photo_query_rows_v${mode === 'row1' ? '1' : '2'} WHERE photo_key=(SELECT photo_key FROM native_photos LIMIT 1)`);
 		else if (mode === 'membership') database.exec('DELETE FROM native_photo_memberships WHERE key=(SELECT key FROM native_photo_memberships LIMIT 1)');
 		else if (mode === 'forward') database.exec('DELETE FROM native_photo_stack_forward_members WHERE member_position=0');
@@ -44,7 +44,7 @@ void test('Lightscaper native restore actual deferred foreign-key COMMIT refusal
 void test('Lightscaper native restore opaque cancellation after final COMMIT preserves the genuine catalog finish ACK', { timeout: 15_000 }, async context => fixture(context, async f => {
 	const r = records(1), { stage } = await f.create(r.root); await stage.writePhoto(r.photos[0]);
 	const native = DatabaseSync.prototype.exec, reason = Object.freeze(Object.defineProperty({}, 'then', { get() { throw new Error('Opaque reason was inspected.'); } })); let committed = false;
-	DatabaseSync.prototype.exec = function (sql: string): void {
+	DatabaseSync.prototype.exec = function (sql) {
 		Reflect.apply(native, this, [sql]);
 		if (sql === 'COMMIT' && this.prepare('SELECT ready FROM native_photo_query_builds_v2').get()?.ready === 1) { committed = true; f.abort(reason); }
 	};

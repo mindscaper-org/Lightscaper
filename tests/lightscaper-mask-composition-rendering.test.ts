@@ -50,7 +50,7 @@ for (const { operation, coverage, gray } of OPERATIONS) test(`composed ${operati
 	// Geometry returns straight alpha and canonical zero for hidden zero-alpha RGB.
 	// Other literals encode linear-light blending followed by a horizontal flip.
 	const expected = [3, 2, 1, 0].flatMap(index => {
-		const alpha = [0, 128, 1, 255][index]!, value = alpha === 0 ? 0 : gray[index]!;
+		const alpha = [0, 128, 1, 255][index], value = alpha === 0 ? 0 : gray[index];
 		return [value, value, value, alpha];
 	});
 	assert.deepEqual(result, { pixels: expected, coverage: [...coverage].reverse() });

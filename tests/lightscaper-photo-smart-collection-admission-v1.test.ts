@@ -240,7 +240,7 @@ test('maximum legal root plus retained escaped candidate reduces audit pages and
 	f.indexedDB.seedRecord(DB, 'photoSmartCollectionStates', { schemaVersion: 1, kind: 'photo-smart-collections-state', catalogId: 'catalog', revision: 1, collectionCount: 14 });
 	const captured = await f.context(), expected = await f.writeOptions(), pages: number[] = [];
 	function observeRoot() { pages.push(0); f.indexedDB.onNextGetForStore('catalogs', observeRoot); }
-	function observeDefinition() { pages[pages.length - 1]!++; f.indexedDB.onNextGetForStore('photoSmartCollections', observeDefinition); }
+	function observeDefinition() { pages[pages.length - 1]++; f.indexedDB.onNextGetForStore('photoSmartCollections', observeDefinition); }
 	f.indexedDB.onNextGetForStore('catalogs', observeRoot); f.indexedDB.onNextGetForStore('photoSmartCollections', observeDefinition);
 	try {
 		const admitted = normalizePhotoSmartCollectionV1(candidate), retainedBytes = bytes(admitted);

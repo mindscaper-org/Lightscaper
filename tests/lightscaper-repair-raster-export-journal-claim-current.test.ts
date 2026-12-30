@@ -18,7 +18,7 @@ type Owner = PhotoRasterExportJournalOwnerV1;
 const observe = <Value>(work: Promise<Value>) => work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 
 async function plan(f: Fixture, sidecarEnabled: boolean) {
-	const photo = f.photos[0]!, request = { catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision };
+	const photo = f.photos[0], request = { catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision };
 	const binding = await readPhotoRasterExportBindingCurrentV1(request, f.readSidecar, new AbortController().signal, sidecarEnabled);
 	const batch = capturePhotoRasterExportBatchV1({ schemaVersion: 1, batchId: 'native-current-claim', format: 'png', filenameTemplate: '{name}',
 		...(sidecarEnabled ? { sidecarEnabled: true } : {}), members: [{ photoId: photo.id, versionId: photo.activeVersionId,
@@ -27,7 +27,7 @@ async function plan(f: Fixture, sidecarEnabled: boolean) {
 }
 async function prepare(f: Fixture, first: Owner, second: Owner, companion: boolean) {
 	await first.create(await plan(f, companion));
-	const member = first.current!.members[0]!;
+	const member = first.current!.members[0];
 	if (companion) {
 		await first.started(member.jobId);
 		// Establish the wire's prior raster ACK; this is a scalar-state fixture,
@@ -51,14 +51,14 @@ for (const companion of [false, true]) test(`native Current ${companion ? 'JSON 
 	try {
 		assert.ok(f.session.exportJournalCurrent);
 		const firstAccess = await f.session.exportJournalCurrent.open(), secondAccess = await f.session.exportJournalCurrent.open();
-		assert.equal(firstAccess.catalogId, f.photos[0]!.catalogId); assert.equal(secondAccess.catalogId, firstAccess.catalogId);
+		assert.equal(firstAccess.catalogId, f.photos[0].catalogId); assert.equal(secondAccess.catalogId, firstAccess.catalogId);
 		const firstReplace = firstAccess.settings.replaceIfCurrent, secondReplace = secondAccess.settings.replaceIfCurrent;
 		const firstSettings: PhotoLibraryExportJournalSettings = { ...firstAccess.settings, async replaceIfCurrent(...args) {
-			const ack = await Reflect.apply(firstReplace, firstAccess.settings, args) as boolean;
+			const ack = await Reflect.apply(firstReplace, firstAccess.settings, args);
 			if (controls.hold) { nativeACKs.push({ writer: 'first', ack }); entered.resolve(); await release.promise; } return ack;
 		} };
 		const secondSettings: PhotoLibraryExportJournalSettings = { ...secondAccess.settings, async replaceIfCurrent(...args) {
-			const ack = await Reflect.apply(secondReplace, secondAccess.settings, args) as boolean; nativeACKs.push({ writer: 'second', ack }); return ack;
+			const ack = await Reflect.apply(secondReplace, secondAccess.settings, args); nativeACKs.push({ writer: 'second', ack }); return ack;
 		} };
 		const first = new PhotoRasterExportJournalOwnerV1(firstSettings, firstAccess.catalogId), second = new PhotoRasterExportJournalOwnerV1(secondSettings, secondAccess.catalogId);
 		owners.push(first, second); const jobId = await prepare(f, first, second, companion), before = first.current!;
@@ -71,7 +71,7 @@ for (const companion of [false, true]) test(`native Current ${companion ? 'JSON 
 		const secondResult = await secondWork; release.resolve(); const firstResult = await firstWork;
 		assert.deepEqual(nativeACKs, [{ writer: 'first', ack: true }, { writer: 'second', ack: false }]);
 		const stored = await durable(secondAccess); assert.equal(stored.revision, before.revision + 1);
-		assert.equal(companion ? stored.members[0]!.sidecar!.state : stored.members[0]!.state, 'started');
+		assert.equal(companion ? stored.members[0].sidecar!.state : stored.members[0].state, 'started');
 		assertNoPixelOwner(f);
 		assert.equal(Number(firstResult.ok) + Number(secondResult.ok), 1);
 		assert.equal(firstResult.ok, true); assert.equal(secondResult.ok, false);
@@ -89,13 +89,13 @@ test('native Current lost returned CAS ACK preserves durable uncertainty without
 	try {
 		assert.ok(f.session.exportJournalCurrent); const access = await f.session.exportJournalCurrent.open(), nativeReplace = access.settings.replaceIfCurrent;
 		const settings: PhotoLibraryExportJournalSettings = { ...access.settings, async replaceIfCurrent(...args) {
-			const ack = await Reflect.apply(nativeReplace, access.settings, args) as boolean; nativeACKs.push(ack);
+			const ack = await Reflect.apply(nativeReplace, access.settings, args); nativeACKs.push(ack);
 			if (controls.loseACK) throw primary.proxy; return ack;
 		} };
 		const owner = new PhotoRasterExportJournalOwnerV1(settings, access.catalogId); owners.push(owner); await owner.create(await plan(f, false));
-		const member = owner.current!.members[0]!, before = owner.current!; controls.loseACK = true;
+		const member = owner.current!.members[0], before = owner.current!; controls.loseACK = true;
 		const result = await observe(owner.started(member.jobId)); assert.deepEqual(nativeACKs, [true]);
-		const stored = await durable(access); assert.equal(stored.revision, before.revision + 1); assert.equal(stored.members[0]!.state, 'started');
+		const stored = await durable(access); assert.equal(stored.revision, before.revision + 1); assert.equal(stored.members[0].state, 'started');
 		assertNoPixelOwner(f); assert.equal(result.ok, false);
 		if (!result.ok) { assert.ok(result.error instanceof PhotoRasterExportJournalErrorV1); assert.equal(result.error.failure.cause === primary.proxy, true); }
 		const reopened = new PhotoRasterExportJournalOwnerV1((await f.session.exportJournalCurrent.open()).settings, access.catalogId); owners.push(reopened);

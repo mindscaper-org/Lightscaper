@@ -31,9 +31,9 @@ function fixture(count = 1) {
 	const photos = new Map(Array.from({ length: count }, (_, index) => {
 		const photo = photoArchiveFixture(index + 1).photo; return [photo.id, photo] as const;
 	}));
-	const roots: CatalogOriginalRootV1[] = [...photos.values()].map(photo => makeRoot(photo.id, 'import-1'));
+	const roots = [...photos.values()].map(photo => makeRoot(photo.id, 'import-1'));
 	const calls: string[] = [];
-	const unexpected = async (): Promise<never> => { throw new Error('Unexpected mutation'); };
+	const unexpected = async () => { throw new Error('Unexpected mutation'); };
 	const originalInspection: { inspect: PhotoLibraryOriginalInspectionPortV1['inspect'] } = {
 		inspect: async binding => { calls.push(`inspect:${binding.photoId}`); return { status: 'missing', reason: 'media-row' }; },
 	};
@@ -81,7 +81,7 @@ test('normal readiness still refuses blocked promotion while opted-in inspection
 	assert.deepEqual(second.rows[0]?.binding, { catalogId: 'catalog-1', importId: 'import-1', photoId: 'photo-1',
 		sourceId: 'source-1', assetId: 'original-1', sha256: photoArchiveFixture().photo.original.contentSha256,
 		size: 3, name: 'Photo 1.png', mimeType: 'image/png' });
-	assert.equal(Object.hasOwn(second.rows[0]!.binding, 'mediaContentToken'), false);
+	assert.equal(Object.hasOwn(second.rows[0].binding, 'mediaContentToken'), false);
 	await assert.rejects(owner.readPage(), /missing at promotion/iu);
 	assert.equal(f.calls.includes('ordinary-page'), false);
 	assert.equal(f.roots.length, 1); await owner.close();
@@ -217,7 +217,7 @@ test('shape-valid oversized catalog/photo aggregates refuse before original insp
 			assert.ok(new TextEncoder().encode(JSON.stringify(root)).length > 2 * 1024 ** 2);
 			f.ports.catalog.loadCatalog = async () => root;
 		} else {
-			const photo = f.photos.get('photo-1')!, version = photo.versions[0]!;
+			const photo = f.photos.get('photo-1')!, version = photo.versions[0];
 			const develop = { ...version.develop, effects: Array.from({ length: 256 }, (_, index) => ({
 				id: `effect-${index}`, type: 'color-adjust', enabled: true, params: { brightness: 0.1 } })) };
 			const large = normalizePhotoDocumentV1({ ...photo, versions: Array.from({ length: 128 }, (_, index) => ({
@@ -302,7 +302,7 @@ test('actual separate durable databases retain blocked recovery state while opte
 		publishPhotos: async (...args) => { const saved = await catalog.publishPhotos(...args); stop.abort(); return saved; },
 	} }, { signal: stop.signal }), { name: 'AbortError' });
 	const database = await openDatabase(indexedDB, databaseName);
-	await transact(database, 'mediaAssets', 'readwrite', ({ mediaAssets }) => request(mediaAssets!.delete('original-1')));
+	await transact(database, 'mediaAssets', 'readwrite', ({ mediaAssets }) => request(mediaAssets.delete('original-1')));
 	const before = backing.records(databaseName, 'catalogOriginalRoots');
 	await catalog.close(); await media.close(); media = openMedia(); catalog = openCatalog();
 	const owner = new PhotoLibrarySessionV1({ ...managed(),

@@ -24,8 +24,8 @@ async function source(f: Fixture, index = 0, develop?: unknown) {
 async function assertCustody(f: Fixture, before: Awaited<ReturnType<Fixture['inspect']>>) {
 	const after = await f.inspect();
 	for (const [index, entry] of after.entries()) {
-		assert.deepEqual(entry.bytes, before[index]!.bytes); assert.deepEqual(entry.photo.original, before[index]!.photo.original);
-		assert.deepEqual(entry.photo.metadata, before[index]!.photo.metadata); assert.deepEqual(entry.photo.extractedMetadata, before[index]!.photo.extractedMetadata);
+		assert.deepEqual(entry.bytes, before[index].bytes); assert.deepEqual(entry.photo.original, before[index].photo.original);
+		assert.deepEqual(entry.photo.metadata, before[index].photo.metadata); assert.deepEqual(entry.photo.extractedMetadata, before[index].photo.extractedMetadata);
 	}
 }
 
@@ -48,8 +48,8 @@ test('Current Paste promotes a real legacy target, retains repair history, and r
 		await invoke(owner, 'copy', await source(f), CURRENT_SETTINGS_SELECTION);
 		const receipt = await invoke(owner, 'paste', await source(f, 1), 'Paste repairs'); assert.ok(receipt);
 		const target = await f.read(1); assert.equal(target.schemaVersion, 3); assert.equal(target.develop.processVersion, 3);
-		assert.deepEqual(target.develop, original.develop); assert.equal(target.revision, before[1]!.photo.revision + 1);
-		assert.equal((await f.inspect())[1]!.photo.schemaVersion, 3);
+		assert.deepEqual(target.develop, original.develop); assert.equal(target.revision, before[1].photo.revision + 1);
+		assert.equal((await f.inspect())[1].photo.schemaVersion, 3);
 		const rows = await f.inspect(); await invoke(owner, 'paste', await source(f, 1), 'Same repairs'); assert.deepEqual(await f.inspect(), rows);
 		assert.equal(owner.snapshot().batch?.outcomes[0]?.status, 'unchanged'); await assertCustody(f, before);
 	} finally { await owner.close(); await f.close(); }
@@ -59,10 +59,10 @@ test('Current Sync excludes the source and Quick develop changes parameters whil
 	const f = await repairSettingsFixture(), owner = workflow(f), before = await f.inspect();
 	try {
 		await invoke(owner, 'sync', await source(f), f.photos.map(photo => photo.id), CURRENT_SETTINGS_SELECTION, 'Sync repairs');
-		assert.equal(owner.snapshot().batch?.outcomes.length, 1); assert.equal(owner.snapshot().batch?.outcomes[0]?.photoId, f.photos[1]!.id);
+		assert.equal(owner.snapshot().batch?.outcomes.length, 1); assert.equal(owner.snapshot().batch?.outcomes[0]?.photoId, f.photos[1].id);
 		assert.deepEqual((await f.read(1)).develop, (await f.read()).develop); assert.deepEqual((await f.inspect())[0], before[0]);
 		const repairs = Reflect.get((await f.read(1)).develop, 'repairs');
-		await invoke(owner, 'relative', f.photos[0]!.catalogId, [f.photos[1]!.id], 'tone-ladder-v1', { exposure: .5 }, 'Quick target');
+		await invoke(owner, 'relative', f.photos[0].catalogId, [f.photos[1].id], 'tone-ladder-v1', { exposure: .5 }, 'Quick target');
 		const target = await f.read(1); assert.equal(target.develop.effects.find(effect => effect.type === 'tone-ladder-v1')?.params.exposure, .5);
 		assert.deepEqual(Reflect.get(target.develop, 'repairs'), repairs); assert.deepEqual((await f.inspect())[0], before[0]); await assertCustody(f, before);
 	} finally { await owner.close(); await f.close(); }
@@ -80,7 +80,7 @@ test('Current Auto-sync arms without writes, synchronizes a genuine source ACK, 
 			await invoke(owner, 'syncAcknowledged', await source(f), 'Auto-sync ACK');
 			assert.deepEqual((await f.read(1)).develop, ack.snapshot.develop); assert.equal(owner.snapshot().autoSync, true);
 		}
-		assert.equal((await f.read(1)).revision, before[1]!.photo.revision + 2); assert.equal(f.saved.length, 4, 'Two source ACKs and two target ACKs have no recursive synchronization.');
+		assert.equal((await f.read(1)).revision, before[1].photo.revision + 2); assert.equal(f.saved.length, 4, 'Two source ACKs and two target ACKs have no recursive synchronization.');
 		owner.clearAutoSync(); await assertCustody(f, before);
 	} finally { await owner.close(); await f.close(); }
 });
@@ -121,7 +121,7 @@ test('Current Copy Close joins the held genuine brush borrower, wipes its body, 
 test('the permanent legacy Develop and settings source still refuse a retained Photo3 before copying', async () => {
 	const f = await repairSettingsFixture(), owner = workflow(f);
 	try {
-		const before = await f.inspect(); await assert.rejects(f.session.legacyDevelop!.read({ schemaVersion: 2, photoId: f.photos[0]!.id }));
+		const before = await f.inspect(); await assert.rejects(f.session.legacyDevelop!.read({ schemaVersion: 2, photoId: f.photos[0].id }));
 		const legacy = new PhotoLibraryDevelopSettingsWorkflowV2({ execute: async () => assert.fail('Source3 cannot enter a legacy acquisition.') });
 		try { await (Reflect.apply(legacy.copy, legacy, [await source(f), FULL_SETTINGS_SELECTION]) as Promise<unknown>); assert.equal(legacy.snapshot().clipboard, null); assert.ok(legacy.snapshot().error); }
 		finally { await legacy.close(); }

@@ -30,8 +30,8 @@ test('Lightscaper two native generations and default physically isolate same cat
 		const values = [await publish(defaults, 6, 'default'), await publish(first, 1, 'first'), await publish(second, 3, 'second')];
 		assert.equal(new Set(values.map(value => value.photo.original.contentSha256)).size, 3);
 		for (const [index, components] of [defaults, first, second].entries()) {
-			assert.deepEqual(await components.catalog.loadPhoto(CATALOG, 'photo-1'), values[index]!.photo);
-			assert.deepEqual(await read(components.media, values[index]!.photo.original), values[index]!.bytes);
+			assert.deepEqual(await components.catalog.loadPhoto(CATALOG, 'photo-1'), values[index].photo);
+			assert.deepEqual(await read(components.media, values[index].photo.original), values[index].bytes);
 			assert.deepEqual(await components.settings.settingsRepository.get('same-settings-key'), { label: ['default', 'first', 'second'][index] });
 			assert.equal((await components.media.catalogOriginals.readPage({ catalogId: CATALOG, importId: null })).roots.length, 1);
 		}
@@ -41,7 +41,7 @@ test('Lightscaper two native generations and default physically isolate same cat
 		}
 		await f.scopes.close(); const reopened = await f.reopen(), resumedA = await reopened.resume(allocationA.namespaceToken), resumedB = await reopened.resume(allocationB.namespaceToken);
 		const restoredA = await reopened.openComponents(resumedA), restoredB = await reopened.openComponents(resumedB);
-		assert.deepEqual(await read(restoredA.media, values[1]!.photo.original), values[1]!.bytes); assert.deepEqual(await read(restoredB.media, values[2]!.photo.original), values[2]!.bytes);
+		assert.deepEqual(await read(restoredA.media, values[1].photo.original), values[1].bytes); assert.deepEqual(await read(restoredB.media, values[2].photo.original), values[2].bytes);
 		assert.deepEqual(await restoredA.settings.settingsRepository.get('same-settings-key'), { label: 'first' });
 		assert.deepEqual(await restoredB.settings.settingsRepository.get('same-settings-key'), { label: 'second' });
 	});
@@ -71,10 +71,10 @@ test('Lightscaper same native LUT and brush keys require independent actual inst
 		const brushA = await a.resources.maskRasterResources(), brushB = await b.resources.maskRasterResources();
 		await lutA.source.withBytes(resource.lut.reference, bytes => { assert.deepEqual(bytes, resource.lut.bytes); });
 		await assert.rejects(lutB.source.withBytes(resource.lut.reference, () => { assert.fail('Uninstalled generation must not read another scope LUT.'); }));
-		await brushA.source.withBytes(resource.brushes[0]!.reference, bytes => { assert.deepEqual(bytes, resource.brushes[0]!.bytes); });
-		await assert.rejects(brushB.source.withBytes(resource.brushes[0]!.reference, () => { assert.fail('Uninstalled generation must not read another scope brush.'); }));
+		await brushA.source.withBytes(resource.brushes[0].reference, bytes => { assert.deepEqual(bytes, resource.brushes[0].bytes); });
+		await assert.rejects(brushB.source.withBytes(resource.brushes[0].reference, () => { assert.fail('Uninstalled generation must not read another scope brush.'); }));
 		await install(b.resources, resource); await lutB.source.withBytes(resource.lut.reference, bytes => { assert.deepEqual(bytes, resource.lut.bytes); });
-		await brushB.source.withBytes(resource.brushes[0]!.reference, bytes => { assert.deepEqual(bytes, resource.brushes[0]!.bytes); });
+		await brushB.source.withBytes(resource.brushes[0].reference, bytes => { assert.deepEqual(bytes, resource.brushes[0].bytes); });
 	});
 });
 

@@ -20,7 +20,7 @@ for (const develop of [repairRecipe(), defaultImageDevelopStateV1()]) test(`actu
 
 test('genuine Source3 sender archive installs and reopens every selected brush/LUT declaration before actual Current publication', async () => {
 	const sender = await repairFrameHandoffFixture('active', true); let recipient: Awaited<ReturnType<typeof repairFrameHandoffFixture>> | undefined;
-	try { const archive = await sender.archive(), entries = await readRepairFrameEntries(archive.blob), source = (JSON.parse(new TextDecoder().decode(entries.get('project.json'))) as { sources: { id: string }[] }).sources[0]!;
+	try { const archive = await sender.archive(), entries = await readRepairFrameEntries(archive.blob), source = (JSON.parse(new TextDecoder().decode(entries.get('project.json'))) as { sources: { id: string }[] }).sources[0];
 		recipient = await repairFrameHandoffFixture('legacy'); const receipt = await recipient.receive(archive.blob, source.id);
 		const photo = await recipient.catalog.loadPhoto(receipt.catalogId, receipt.photoId); assert.ok(photo); assert.equal(photo.schemaVersion, 3);
 		assert.deepEqual(photo.versions.find(value => value.id === photo.activeVersionId)!.develop, sender.version.develop);

@@ -53,7 +53,7 @@ test('edit, undo and redo acknowledge durable CAS exactly once before publishing
 	assert.equal((await repository.readSummaryPage('catalog-1', { filter: { kind: 'keyword', id: 'keyword' } })).items[0]?.photoRevision, 5);
 	assert.deepEqual(await repository.loadPhoto('catalog-1', 'photo-1'), owner.history.present);
 	assert.deepEqual(await repository.loadPhoto('catalog-1', 'photo-2'), photos[1]);
-	assert.deepEqual(owner.history.present.original, photos[0]!.original);
+	assert.deepEqual(owner.history.present.original, photos[0].original);
 	assert.equal((await repository.loadCatalog('catalog-1'))?.revision, 1);
 	await owner.close(); await repository.close();
 });
@@ -182,7 +182,7 @@ test('virtual-copy creation, rename, activation and deletion remain undoable wit
 		{ type: 'create-virtual-copy', id: 'copy', name: 'Duplicate', createdAt: '2026-10-07T01:00:00.000Z' },
 	]) await assert.rejects(owner.execute(command));
 	assert.equal(owner.history, before);
-	assert.deepEqual(owner.history.present.original, photos[0]!.original);
+	assert.deepEqual(owner.history.present.original, photos[0].original);
 	await owner.close(); await repository.close();
 });
 
@@ -194,7 +194,7 @@ test('clipboard moves detached develop settings between photos without copying p
 	assert.equal(Object.hasOwn(clipboard, 'photoId'), false);
 	const second = await PhotoCommandOwnerV1.open(repository, 'catalog-1', 'photo-2');
 	await second.pasteDevelop(clipboard);
-	assert.deepEqual(second.history.present.original, photos[1]!.original);
+	assert.deepEqual(second.history.present.original, photos[1].original);
 	assert.equal(second.history.present.versions[0]?.develop.effects[0]?.params.brightness, 0.3);
 	await second.undo();
 	assert.equal(second.history.present.versions[0]?.develop.effects.length, 0);

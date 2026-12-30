@@ -25,7 +25,7 @@ function successor(index = 1, neutral = false) {
 	const develop = { ...defaultImageDevelopStateV1(), processVersion: 2, effects: [{ id: 'profile', type: 'cube-lut-profile-v1', enabled: false,
 		params: { lut: neutral ? null : { storageKey: `lut-sha256:${'4'.repeat(64)}`, sha256: '4'.repeat(64), byteLength: 88, size: 2,
 			domainMin: [0, 0, 0], domainMax: [1, 1, 1] } } }] };
-	let workspace = createPhotoDevelopWorkspaceV2(photo.versions[0]!.develop, { label: 'Original', createdAt: CREATED });
+	let workspace = createPhotoDevelopWorkspaceV2(photo.versions[0].develop, { label: 'Original', createdAt: CREATED });
 	workspace = commitPhotoDevelopWorkspaceV2(workspace, develop, { label: 'LUT', createdAt: CREATED });
 	workspace = { ...workspace, snapshots: [{ id: 'snapshot', name: 'Saved', createdAt: CREATED, develop: workspace.entries[1]!.develop }] };
 	workspace = selectPhotoDevelopHistoryV2(workspace, 0);

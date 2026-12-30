@@ -157,6 +157,6 @@ test('Light explicit canonical authoring refuses normalized Source1 work overflo
 	// Metadata-only refusal oracle: normalization admits the scalar source, but
 	// its oversized native body must never be requested or fabricated here.
 	const store = { loadMediaAsset() { loads++; return Promise.resolve(null); } };
-	const work = Reflect.apply(openFramescaperCurrentImageFrameSource, undefined, [store, source, undefined, undefined, 'canonical-authoring']) as Promise<FramescaperCurrentImageFrameReader>;
+	const work = Reflect.apply(openFramescaperCurrentImageFrameSource, undefined, [store, source, undefined, undefined, 'canonical-authoring']);
 	await assert.rejects(work, /512|working|byte bound/iu); assert.equal(loads, 0);
 });

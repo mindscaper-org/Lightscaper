@@ -29,7 +29,7 @@ test('Current persisted batch binds the entire saved recovery recipe4, reopens i
 			members: [{ photoId: f.saved.photoId, versionId: f.saved.versionId, expectedRevision: f.saved.revision, sourceFileName: 'Recovery.dng' }], output: RECOVERY_OUTPUT16 });
 		assert.equal(receipt.members[0]?.state, 'completed'); assert.equal(first.journal?.members[0]?.state, 'committed');
 		assert.equal(first.journal?.members[0]?.binding.recipeSha256, canonicalJsonSha256(f.saved.develop));
-		assert.deepEqual(recoveryPng16Samples(f.deliveries[0]!.bytes).samples, f.floats.map((value, index) => index % 4 === 3 ? 65535 : rasterEncodedCode(Math.fround(value * .5), 65535)));
+		assert.deepEqual(recoveryPng16Samples(f.deliveries[0].bytes).samples, f.floats.map((value, index) => index % 4 === 3 ? 65535 : rasterEncodedCode(Math.fround(value * .5), 65535)));
 		const savedOutput = structuredClone(first.journal?.output); await first.closeAndJoin(); reopened = await prepare(true);
 		assert.equal(reopened.recovery[0]?.disposition, 'already-committed'); assert.deepEqual(reopened.journal?.output, savedOutput);
 		assert.equal(reopened.journal?.output && 'bitDepth' in reopened.journal.output ? reopened.journal.output.bitDepth : null, 16);

@@ -9,7 +9,7 @@ import { PhotoLibraryDevelopSettingsWorkflowV1 } from '../src/common/editor/cont
 import { defaultImageDevelopStateV1 } from '../src/common/editor/imaging/image-develop-state-v1.ts';
 import type { PhotoDevelopResolutionV1 } from '../src/common/editor/photo-library-develop-full-resolution-port-v1.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
-import { reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { reactProps } from './helpers/react-test-dom.ts';
 
 for (const locale of ['en', 'de']) test(`${locale}: full resolution is opt-in through the existing Settings menu and cannot author catalog settings`, async () => {
 	let operations = 0, changes = 0, live = true, available = true, disabled = false;
@@ -24,7 +24,7 @@ for (const locale of ['en', 'de']) test(`${locale}: full resolution is opt-in th
 			resolution={{ value: resolution, fullAvailable: available, onChange: next => { changes++; setResolution(next); } }} />;
 	}
 	const mounted = await mountPhotoImportUi(() => <View />);
-	const button = (label: string): ReactTestElement => {
+	const button = (label: string) => {
 		const target = mounted.dom.container.querySelectorAll('button').find(node => node.textContent === label); assert.ok(target, label); return target;
 	};
 	const click = async (label: string) => { await act(async () => { reactProps(button(label)).onClick?.({}); }); };

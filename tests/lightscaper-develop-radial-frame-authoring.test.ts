@@ -30,7 +30,7 @@ test('actual Frame authoring persists a radial graph and exposes its complete sc
 	const initial = project(), command = await author(initial, request(initial));
 	const next = applyFramescaperProjectCommandFinishing(PROFILE, initial, command), saved = cloneFramescaperProjectFinishing(PROFILE, next);
 	assert.equal(graphs(initial).length, 0); assert.equal(graphs(saved).length, 1);
-	const mask = graphs(saved)[0]!;
+	const mask = graphs(saved)[0];
 	assert.deepEqual(mask.nodes, [{ id: mask.outputNodeId, kind: 'radial-gradient', center: { x: 0.5, y: 0.5 }, radius: { x: 0.5, y: 0.5 }, innerFraction: 0 }]);
 	assert.deepEqual([...evaluateVideoMaskMatteRgbaV13(mask, 5, 1)], [51, 153, 255, 153, 51]);
 	const model = createModel({ surface: 'video-mask-matte', project: saved, selectedClipId: 'video-clip', playheadSample: 0 });
@@ -40,9 +40,9 @@ test('actual Frame authoring persists a radial graph and exposes its complete sc
 
 test('radial updates preserve identities and the prior graph, and removal clears the actual attachment', async () => {
 	const initial = project(), first = applyFramescaperProjectCommandFinishing(PROFILE, initial, await author(initial, request(initial)));
-	const before = graphs(first)[0]!, wire = JSON.stringify(before);
+	const before = graphs(first)[0], wire = JSON.stringify(before);
 	const next = applyFramescaperProjectCommandFinishing(PROFILE, first, await author(first, request(first, { maskId: before.id, innerFraction: 0.5 })));
-	const mask = graphs(cloneFramescaperProjectFinishing(PROFILE, next))[0]!;
+	const mask = graphs(cloneFramescaperProjectFinishing(PROFILE, next))[0];
 	assert.equal(mask.id, before.id); assert.equal(mask.outputNodeId, before.outputNodeId);
 	assert.deepEqual([...evaluateVideoMaskMatteRgbaV13(mask, 5, 1)], [102, 255, 255, 255, 102]);
 	assert.equal(JSON.stringify(graphs(first)[0]), wire);
@@ -70,7 +70,7 @@ test('existing linear Frame drafts remain unchanged beside a newly authored radi
 	const initial = project(), linearRequest = { fence: request(initial).fence, clipId: 'video-clip', operation: 'apply', maskId: null,
 		shape: 'linear-gradient', startX: 0, startY: 0, endX: 1, endY: 0 };
 	const linear = applyFramescaperProjectCommandFinishing(PROFILE, initial, await author(initial, linearRequest));
-	const prior = graphs(linear)[0]!, next = applyFramescaperProjectCommandFinishing(PROFILE, linear, await author(linear, request(linear)));
+	const prior = graphs(linear)[0], next = applyFramescaperProjectCommandFinishing(PROFILE, linear, await author(linear, request(linear)));
 	assert.equal(graphs(next).length, 2); assert.deepEqual(graphs(next).find(mask => mask.id === prior.id), prior);
 	const model = createModel({ surface: 'video-mask-matte', project: next, selectedClipId: 'video-clip', playheadSample: 0 });
 	assert.ok(model.maskDrafts.some(draft => draft.id === prior.id && draft.shape === 'linear-gradient'));

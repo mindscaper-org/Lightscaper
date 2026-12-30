@@ -14,7 +14,7 @@ import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture
 import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
 
 function fixture(catalogId = 'catalog-first') {
-	const unexpected = async (): Promise<never> => { throw new Error('Unexpected metadata fixture mutation.'); };
+	const unexpected = async () => { throw new Error('Unexpected metadata fixture mutation.'); };
 	const snapshot: PhotoLibraryMetadataSnapshotV1 = Object.freeze({ photoId: 'photo', revision: 3,
 		metadata: photoArchiveFixture().photo.metadata, extracted: null, originalFileName: 'original.png', originalSha256: 'a'.repeat(64) });
 	const lifetime = new PhotoLibrarySessionLifetime();

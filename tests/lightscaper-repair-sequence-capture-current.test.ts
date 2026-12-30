@@ -39,8 +39,8 @@ for (const retainedPlacement of ['redo', 'snapshot', 'inactive'] as const) test(
 
 test('foreign input in the final retained recipe refuses before an earlier valid Photo borrows any body', async () => {
 	const f = await repairSequenceCurrentFixture();
-	try { const photo = f.photos[1]!, version = photo.versions.find(value => value.id === photo.activeVersionId)!, retained = version.workspace!.entries.at(-1)!.develop;
-		const graph = retained.masks[0]!, develop = normalizeImageDevelopStateCurrentV1({ ...retained,
+	try { const photo = f.photos[1], version = photo.versions.find(value => value.id === photo.activeVersionId)!, retained = version.workspace!.entries.at(-1)!.develop;
+		const graph = retained.masks[0], develop = normalizeImageDevelopStateCurrentV1({ ...retained,
 			masks: [{ ...graph, inputs: [...graph.inputs, { name: 'foreign-unused', kind: 'alpha', sourceRef: 'external-alpha-map' }] }] });
 		let changed = applyPhotoCommandCurrentV1(photo, { type: 'record-develop', versionId: version.id, develop, label: 'Foreign retained', createdAt: SETTINGS_TIME });
 		changed = applyPhotoCommandCurrentV1(changed, { type: 'select-develop-history', cursor: 0 }); f.change(changed, 1);
@@ -79,7 +79,7 @@ test('whole retained facts and canonical source work limits refuse Current captu
 		await assert.rejects(f.capture(() => assert.fail('Retained facts must be bounded.')), /capacity|budget/iu); assert.deepEqual(f.events, []);
 	} finally { await f.close(); }
 	const wide = await repairSequenceCurrentFixture();
-	try { const photo = wide.photos[0]!; wide.change({ ...photo, original: { ...photo.original, width: 8192, height: 8192 } }, 0);
+	try { const photo = wide.photos[0]; wide.change({ ...photo, original: { ...photo.original, width: 8192, height: 8192 } }, 0);
 		await assert.rejects(wide.capture(() => assert.fail('Canonical expansion must be preflighted.'))); assert.deepEqual(wide.events, []);
 	} finally { await wide.close(); }
 });

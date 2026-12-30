@@ -41,7 +41,7 @@ test('removing either saved-query native helper or its catalog fixture refuses t
 async function actualGraphs(): Promise<Readonly<{ spec: Metafile; native: Metafile }>> {
 	const source = createSourceFile(SPEC, await readFile(resolve(ROOT, SPEC), 'utf8'), ScriptTarget.Latest, true);
 	const entries: string[] = [];
-	function visit(node: Node): void {
+	function visit(node: Node) {
 		if (isNewExpression(node) && isIdentifier(node.expression) && node.expression.text === 'URL'
 			&& node.arguments?.length === 2 && isStringLiteralLike(node.arguments[0])
 			&& node.arguments[0].text.startsWith('../helpers/') && node.arguments[1].getText() === 'import.meta.url') {
@@ -54,7 +54,7 @@ async function actualGraphs(): Promise<Readonly<{ spec: Metafile; native: Metafi
 	const [spec, native] = await Promise.all([
 		build({ absWorkingDir: ROOT, entryPoints: [SPEC], bundle: true, write: false, metafile: true,
 			platform: 'node', format: 'esm', packages: 'external', logLevel: 'silent' }),
-		build({ absWorkingDir: ROOT, entryPoints: [resolve(ROOT, 'tests/browser', entries[0]!)], bundle: true,
+		build({ absWorkingDir: ROOT, entryPoints: [resolve(ROOT, 'tests/browser', entries[0])], bundle: true,
 			write: false, metafile: true, platform: 'browser', format: 'esm', external: ['module'], logLevel: 'silent' }),
 	]);
 	return { spec: spec.metafile, native: native.metafile };
@@ -85,18 +85,18 @@ async function assertAdmitted(graph: Metafile, inputs: readonly Input[]): Promis
 	assert.deepEqual(missing, [], `NIGHTLY_TEST_PAYLOAD_INPUTS is missing ${missing.join(', ')}`);
 }
 
-function stagedDestination(path: string, inputs: readonly Input[]): string | null {
+function stagedDestination(path: string, inputs: readonly Input[]) {
 	if (path.startsWith('../') || isAbsolute(path)) return null;
 	for (const input of inputs) {
 		if (input.kind === 'file') { if (path === input.source) return input.destination; continue; }
 		if (!path.startsWith(`${input.source}/`)) continue;
 		const child = path.slice(input.source.length + 1);
-		if (input.exclude?.has(child.split('/')[0]!)) continue;
+		if (input.exclude?.has(child.split('/')[0])) continue;
 		return `${input.destination}/${child}`;
 	}
 	return null;
 }
 
-function packageOf(path: string): string {
-	return path.startsWith('@') ? path.split('/').slice(0, 2).join('/') : path.split('/')[0]!;
+function packageOf(path: string) {
+	return path.startsWith('@') ? path.split('/').slice(0, 2).join('/') : path.split('/')[0];
 }

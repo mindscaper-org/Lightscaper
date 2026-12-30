@@ -41,7 +41,7 @@ for (const failure of ['signal', 'destination', 'legacy-signal', 'opaque-cleanup
 	const writable = new WritableStream<Uint8Array>({ start(controller) { destination = controller; },
 		write(bytes) { written += bytes.byteLength; } });
 	Object.defineProperty(Blob.prototype, 'arrayBuffer', { ...descriptor, value: function (this: Blob) {
-		const read = Reflect.apply(actual, this, []) as Promise<ArrayBuffer>;
+		const read = Reflect.apply(actual, this, []);
 		if (held || Reflect.apply(SIZE, this, []) !== 3) return read;
 		held = true; actualRead = read.then(async bytes => {
 			entered.resolve(); await release.promise; readRetired = true; return bytes;

@@ -30,7 +30,7 @@ test('Current backup compares fresh catalog fences without repeatedly serializin
 	const equivalent = readValidatedPhotoCatalogRootV1(structuredClone(canonical));
 	let current = equivalent, reads = 0, capturedSerializations = 0;
 	const stringify = JSON.stringify;
-	JSON.stringify = function (value: unknown, ...args: unknown[]): string {
+	JSON.stringify = function (value: unknown, ...args: unknown[]) {
 		if (value === canonical) capturedSerializations++;
 		return Reflect.apply(stringify, JSON, [value, ...args]) as string;
 	};

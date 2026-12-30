@@ -23,7 +23,7 @@ function repaired() {
 		target: { x: 0.5, y: 0.5 }, source: { x: 0.5, y: 0.5 }, radius: 0.1, feather: 0, opacity: 1 }] });
 }
 const record = () => ({ type: 'record-develop' as const, versionId: 'version-1', develop: repaired(), label: 'Repair', createdAt: TIME });
-async function enteredBeforeSettlement(work: Promise<unknown>, entered: Promise<void>): Promise<void> {
+async function enteredBeforeSettlement(work: Promise<unknown>, entered: Promise<void>) {
 	await Promise.race([entered, work.then(() => { assert.fail('The held owner settled before entering its real operation.'); }, (error: unknown) => { throw error; })]);
 }
 async function fixture() {
@@ -116,7 +116,7 @@ test('Develop3 captures mutable commands and exact host/repository receivers bef
 		const port = createPhotoLibraryDevelopSessionV3(f.host), command = structuredClone(record());
 		work.value = port.apply({ schemaVersion: 3, photoId: 'photo-1', expectedRevision: 0, command });
 		await enteredBeforeSettlement(work.value, entered.promise);
-		command.label = 'Mutated'; Reflect.set(command.develop.repairs.spots[0]!.source, 'x', 0.1);
+		command.label = 'Mutated'; Reflect.set(command.develop.repairs.spots[0].source, 'x', 0.1);
 		Reflect.set(f.host, 'edit', async () => { assert.fail('A replacement writer was acquired.'); });
 		release.resolve(); await work.value;
 		const saved = await f.repository.loadPhoto('catalog-1', 'photo-1'); assert.ok(saved);

@@ -64,7 +64,7 @@ async function run(): Promise<NativeOriginalRepairRollbackReportCurrentV1> {
 	const observed: { database?: DatabaseSync; commit: number; rollback: number; privateClose: number; completed: number; readDenied: number;
 		readFailure?: unknown; rollbackFailure?: unknown } = { commit: 0, rollback: 0, privateClose: 0, completed: 0, readDenied: 0 };
 	let report: NativeOriginalRepairRollbackReportCurrentV1 | undefined, failed = false, primary: unknown;
-	DatabaseSync.prototype.exec = function (sql: string): void {
+	DatabaseSync.prototype.exec = function (sql) {
 		if (!observed.database && sql.trim() === 'COMMIT') {
 			const location = Reflect.apply(prepare, this, ['PRAGMA database_list']).get();
 			if (location?.file === databasePath) {
@@ -87,11 +87,11 @@ async function run(): Promise<NativeOriginalRepairRollbackReportCurrentV1> {
 		try { Reflect.apply(execute, this, [sql]); }
 		catch (error) { if (this === observed.database && sql.trim() === 'ROLLBACK') observed.rollbackFailure = error; throw error; }
 	};
-	DatabaseSync.prototype.prepare = function (sql: string) {
+	DatabaseSync.prototype.prepare = function (sql) {
 		try { return Reflect.apply(prepare, this, [sql]); }
 		catch (error) { if (lostAck && this === observed.database && observed.readDenied > 0) observed.readFailure = error; throw error; }
 	};
-	DatabaseSync.prototype.close = function (): void {
+	DatabaseSync.prototype.close = function () {
 		if (this === observed.database) observed.privateClose++;
 		Reflect.apply(close, this, []);
 	};

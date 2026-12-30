@@ -80,19 +80,19 @@ export async function developPropertiesFixtureCurrentV1(count = 3) {
 		const catalog = new PhotoCatalogRepositoryCurrentV1({ indexedDB: f.native.factory, databaseName: selected.location.catalogDatabaseName,
 			verifyOriginal: media.verifyOriginal, verifyResources: (photo, signal) => verifyPhotoResourcesCurrentV1(photo, f.resources, signal) }); owned.catalog = catalog;
 		const refresh = async () => { const rows = await f.inspect(); rows.forEach((row, index) => { f.photos[index] = row.photo; }); return rows; };
-		const read = async (index = 0) => { await refresh(); return session.develop.read({ schemaVersion: 3, photoId: f.photos[index]!.id }); };
+		const read = async (index = 0) => { await refresh(); return session.develop.read({ schemaVersion: 3, photoId: f.photos[index].id }); };
 		const apply = async (command: PhotoLibraryDevelopCommandCurrentV1, index = 0) => {
 			const before = await read(index), ack = await session.develop.apply({ schemaVersion: 3, photoId: before.photoId, expectedRevision: before.revision, command });
 			await refresh(); return ack;
 		};
 		const resourceKeys = [brush.storageKey, unusedBrush.storageKey, lut.storageKey];
 		return { ...f, get session() { return session; }, resourcesForRecipe, read, apply,
-			source(index = 0, develop: ImageDevelopStateThroughV4 = f.photos[index]!.versions.find(version => version.id === f.photos[index]!.activeVersionId)!.develop) {
-				const photo = f.photos[index]!; return { schemaVersion: 3 as const, catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId, revision: photo.revision, develop };
+			source(index = 0, develop: ImageDevelopStateThroughV4 = f.photos[index].versions.find(version => version.id === f.photos[index].activeVersionId)!.develop) {
+				const photo = f.photos[index]; return { schemaVersion: 3 as const, catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId, revision: photo.revision, develop };
 			},
 			async record(develop: ImageDevelopStateThroughV4, index = 0) { const before = await read(index); return apply({ type: 'record-develop', versionId: before.versionId, develop, label: 'Generated', createdAt: GENERATED_CURRENT_TIME }, index); },
 			async reopen() { await session.close(); session = await createPhotoLibrarySessionCurrentV1(f.options); await session.readPage(); await refresh(); return session; },
-			async openCommandOwner(index = 0) { await refresh(); const photo = f.photos[index]!;
+			async openCommandOwner(index = 0) { await refresh(); const photo = f.photos[index];
 				const owner = await PhotoCommandOwnerCurrentV1.open(catalog, photo.catalogId, photo.id); commands.add(owner); return owner; },
 			async inspectCustody() {
 				const rows = await refresh(), raw = f.native.raw(selected.location.mediaDatabaseName);

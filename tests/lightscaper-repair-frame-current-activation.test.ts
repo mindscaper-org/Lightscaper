@@ -40,7 +40,7 @@ for (const placement of ['active', 'redo'] as const) {
 					assert.ok(original instanceof Blob);
 					assert.equal(original.size, photo.original.byteLength);
 					assert.equal(await digestMediaContent(original), photo.original.contentSha256);
-					assert.deepEqual(new Uint8Array(await original.arrayBuffer()), new Uint8Array(await f.records[0]!.original.arrayBuffer()));
+					assert.deepEqual(new Uint8Array(await original.arrayBuffer()), new Uint8Array(await f.records[0].original.arrayBuffer()));
 				},
 			]);
 			assert.equal(deliveries, 1);

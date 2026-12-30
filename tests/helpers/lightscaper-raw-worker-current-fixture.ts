@@ -10,7 +10,7 @@ type EventType = Parameters<LibRawWorkerPortV1['addEventListener']>[0];
 type Listener = Parameters<LibRawWorkerPortV1['addEventListener']>[1];
 let bundled: Promise<string> | undefined;
 
-function workerProgram(): Promise<string> {
+function workerProgram() {
 	if (bundled) return bundled;
 	bundled = (async () => {
 		const output = await build({ entryPoints: [fileURLToPath(new URL('../../src/common/editor/raw/libraw-worker-v1.ts', import.meta.url))],
@@ -35,7 +35,7 @@ ${script.text}`;
 export async function rawWorkerFixtureV1() {
 	const script = await workerProgram(), active = new Map<LibRawWorkerPortV1, Worker>();
 	const events: string[] = [], statistics = { created: 0, posts: 0, messages: 0, terminations: 0, joined: 0, exits: 0 };
-	function createWorker(): LibRawWorkerPortV1 {
+	function createWorker() {
 		const native = new Worker(script, { eval: true }), listeners = new Map<EventType, Set<Listener>>();
 		statistics.created++; events.push('created'); let retirement: Promise<number> | undefined;
 		const emit = (type: EventType, data?: unknown) => { for (const listener of [...listeners.get(type) ?? []]) listener({ data }); };

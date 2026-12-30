@@ -47,7 +47,7 @@ function row(database: DatabaseSync, photo: PhotoDocumentCurrentV1, version: 1 |
 	const value = database.prepare(`SELECT row_json FROM native_photo_query_rows_v${String(version)} WHERE photo_key=?`).get(photoStorageKey(photo.catalogId, photo.id));
 	return value === undefined ? undefined : JSON.parse(value.row_json as string) as unknown;
 }
-async function fixture(run: (database: DatabaseSync, path: string) => Promise<void>): Promise<void> {
+async function fixture(run: (database: DatabaseSync, path: string) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper legacy publication '))), path = join(directory, 'catalog.sqlite3');
 	const database = new DatabaseSync(path);
 	try { initialize(database); await run(database, path); } finally { database.close(); }

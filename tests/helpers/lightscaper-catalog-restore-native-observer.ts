@@ -21,7 +21,7 @@ export function observeNativeCatalogRestoreV1(prefix: string): NativeCatalogRest
 	const observer: NativeCatalogRestoreObserverV1 = { activeTransactions: 0, forbiddenRequests: 0, maximumKeyDeliveries: 0, maximumCountRequests: 0,
 		onRead: null, onReadinessComplete: null, settle: async () => { await Promise.all([...pending]); },
 		restore: () => { for (const restore of restores.reverse()) restore(); } };
-	function patch(prototype: object, name: string, replacement: (original: Method) => Method): void {
+	function patch(prototype: object, name: string, replacement: (original: Method) => Method) {
 		const descriptor = Object.getOwnPropertyDescriptor(prototype, name);
 		if (!descriptor || typeof descriptor.value !== 'function') throw new TypeError(`Missing native restore method ${name}.`);
 		Object.defineProperty(prototype, name, { ...descriptor, value: replacement(descriptor.value as Method) });
@@ -32,7 +32,7 @@ export function observeNativeCatalogRestoreV1(prefix: string): NativeCatalogRest
 		if (!database.name.startsWith(prefix)) return transaction;
 		observer.activeTransactions++; let done!: () => void, settled = false;
 		const settlement = new Promise<void>(resolve => { done = resolve; }); pending.add(settlement);
-		const finish = (): void => {
+		const finish = () => {
 			if (settled) return;
 			settled = true; observer.activeTransactions--; pending.delete(settlement); done();
 		};

@@ -86,7 +86,7 @@ for (const primaries of ['srgb', 'bt709'] as const) test(`Native ${primaries} CA
 	assert.equal(plan.scratchBytes, 0); assert.equal(plan.byteLength, 48); assert.ok(Object.isFrozen(plan));
 	await write(plan, source, target);
 	assert.deepEqual([...target], [...Float32Array.from([506 / 251, -0, 8, .5, 4, 1e-30, -2, 1, 4, -(2 ** -149), 4, 0])]);
-	assert.ok(Object.is(target[1], -0)); assert.ok(target[0]! > 2);
+	assert.ok(Object.is(target[1], -0)); assert.ok(target[0] > 2);
 	const blue = prepare(0, -100, source.descriptor, LIMITS); await write(blue, source, target);
 	assert.deepEqual([...target], [...Float32Array.from([2, -0, 1988 / 251, .5, 4, 1e-30, -2, 1, 16, -(2 ** -149), -2, 0])]);
 	assert.deepEqual(new Uint8Array(source.pixels.buffer), before);
@@ -191,7 +191,7 @@ test('equal nonzero native shifts retain the separate channel samples and alpha 
 		await write(prepare(shift, shift, source.descriptor, LIMITS), source, together);
 		await write(prepare(shift, 0, source.descriptor, LIMITS), source, red);
 		await write(prepare(0, shift, source.descriptor, LIMITS), source, blue);
-		for (let index = 2; index < red.length; index += 4) red[index] = blue[index]!;
+		for (let index = 2; index < red.length; index += 4) red[index] = blue[index];
 		assert.deepEqual(new Uint8Array(together.buffer), new Uint8Array(red.buffer));
 	}
 });

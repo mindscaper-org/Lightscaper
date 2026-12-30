@@ -37,7 +37,7 @@ after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior)
 async function fixture(count = 3, originalBytes = PNG) {
 	const native = mediaRestoreFixture(), base = photoArchiveFixture(1, originalBytes), name = `lightscaper-collection-archive-${crypto.randomUUID()}`;
 	const photos = Array.from({ length: count }, (_, index) => {
-		const version = base.photo.versions[0]!, processVersion = index === 0 ? 1 : 2;
+		const version = base.photo.versions[0], processVersion = index === 0 ? 1 : 2;
 		const develop = { ...version.develop, processVersion, effects: index === 0 ? [] : [
 			{ id: 'saved-lut', type: 'cube-lut-profile-v1', enabled: index === 1, params: { lut: LUT_REFERENCE } },
 			...(index === 1 ? [createVideoEffect('point-curves-v1', { id: 'saved-curve', params: { master: [{ x: 0, y: 1 }, { x: 1, y: 0 }] } })] : []),
@@ -82,7 +82,7 @@ async function fixture(count = 3, originalBytes = PNG) {
 	let ids = 0;
 	return { native, name, photos, media, catalog, session, binding, events, openImage,
 		request: { capture: session.collectionHandoff, binding }, deps: { openImage, createId: () => `collection-${String(++ids)}`, now: () => '2026-10-11T00:00:00.000Z' },
-		change(photo: unknown, photoId = photos[photos.length - 1]!.id) { native.raw(`${name}-catalog`).seedRecord(`${name}-catalog`, 'photos', { key: `${root.id}|${photoId}`, document: photo }); },
+		change(photo: unknown, photoId = photos[photos.length - 1].id) { native.raw(`${name}-catalog`).seedRecord(`${name}-catalog`, 'photos', { key: `${root.id}|${photoId}`, document: photo }); },
 		corruptLut() { native.raw(`${name}-media`).seedRecord(`${name}-media`, 'analysis', { key: LUT_REFERENCE.storageKey,
 			value: { schemaVersion: 1, kind: 'photo-cube-lut-body', reference: LUT_REFERENCE, bytes: new Uint8Array(LUT_BODY.length) } }); } };
 }
@@ -100,10 +100,10 @@ test('Light collection archive imports real distinct editable placements and pre
 		assert.equal(project.sources.length, 3); assert.equal(project.clips.length, 3); assert.equal(new Set(project.sources.map(source => source.id)).size, 3);
 		const imageClips = project.clips.map(clip => { if (clip.kind !== 'image') assert.fail('An actual image clip is required.'); return clip; });
 		assert.deepEqual(imageClips.map(clip => [clip.sequenceStartFrame, clip.sequenceFrameCount]), [[0, 150], [150, 150], [300, 150]]);
-		assert.deepEqual(project.tracks[0]!.clipIds, project.clips.map(clip => clip.id));
+		assert.deepEqual(project.tracks[0].clipIds, project.clips.map(clip => clip.id));
 		for (const [index, value] of project.sources.entries()) {
-			const source = normalizeFramescaperImageSourceV2(value), photo = f.photos[index]!;
-			assert.deepEqual(source.develop, photo.versions[0]!.develop); assert.equal(source.provenance.original.exactName, photo.original.name);
+			const source = normalizeFramescaperImageSourceV2(value), photo = f.photos[index];
+			assert.deepEqual(source.develop, photo.versions[0].develop); assert.equal(source.provenance.original.exactName, photo.original.name);
 			assert.equal(source.provenance.origin.schemaFamily, 'lightscaper');
 			if (source.provenance.origin.schemaFamily !== 'lightscaper') assert.fail('Actual Light provenance is required.');
 			assert.equal(source.provenance.origin.photoId, photo.id);
@@ -117,7 +117,7 @@ test('Light collection archive imports real distinct editable placements and pre
 		}
 		assert.deepEqual(new Uint8Array(await (await recipient.loadMediaAsset(LUT_REFERENCE.storageKey))!.arrayBuffer()), LUT_BODY);
 		assert.equal(JSON.stringify(await f.catalog.readSnapshot(f.binding.catalogId)), before);
-		assert.deepEqual(new Uint8Array(await (await f.media.mediaRepository.loadAsset(f.photos[0]!.original.storageKey))!.arrayBuffer()), PNG);
+		assert.deepEqual(new Uint8Array(await (await f.media.mediaRepository.loadAsset(f.photos[0].original.storageKey))!.arrayBuffer()), PNG);
 		assert.deepEqual(f.events, Array.from({ length: 3 }, () => ['open', 'decode', 'close']).flat()); assert.deepEqual([...PIXELS], [0, 0, 0, 255]);
 	} finally { await f.session.close(); await recipient.close(); }
 });
@@ -164,7 +164,7 @@ test('Light collection archive refuses complete same-revision facts drift after 
 	const openImage: OpenFramescaperBrowserNativeImageV1 = async request => { const native = await f.openImage(request);
 		return { ...native, decodeFrame: async () => { entered.resolve(); await release.promise; return native.decodeFrame(0); } }; };
 	const work = exportPhotoFramescaperCollectionHandoffArchiveV1(f.request, { ...f.deps, openImage }), refused = assert.rejects(work, /changed/iu);
-	try { await entered.promise; const photo = f.photos[2]!; f.change(normalizePhotoDocumentV1OrV2({ ...photo, metadata: { ...photo.metadata, title: 'Changed while held' } }));
+	try { await entered.promise; const photo = f.photos[2]; f.change(normalizePhotoDocumentV1OrV2({ ...photo, metadata: { ...photo.metadata, title: 'Changed while held' } }));
 		release.resolve(); await refused;
 	} finally { release.resolve(); await f.session.close(); }
 });
@@ -177,7 +177,7 @@ test('Light collection archive refuses corrupt disabled LUT and empty collection
 });
 
 test('Light collection archive refuses external mask inputs before decoding any photo', async () => {
-	const f = await fixture(2), photo = f.photos[1]!, version = photo.versions[0]!;
+	const f = await fixture(2), photo = f.photos[1], version = photo.versions[0];
 	f.change(normalizePhotoDocumentV1OrV2({ ...photo, versions: [{ ...version, develop: { ...version.develop,
 		masks: [{ schemaVersion: 1, id: 'mask', kind: 'mask', inputs: [{ name: 'Body', sourceRef: 'body', kind: 'raster' }], outputNodeId: 'raster',
 			nodes: [{ id: 'raster', kind: 'raster', inputName: 'Body', channel: 'luma' }] }],
@@ -187,7 +187,7 @@ test('Light collection archive refuses external mask inputs before decoding any 
 });
 
 test('Light collection archive retains a masked recipe and LUT and renders from the original after actual import', async () => {
-	const f = await fixture(2), photo = f.photos[1]!, version = photo.versions[0]!;
+	const f = await fixture(2), photo = f.photos[1], version = photo.versions[0];
 	const changed = normalizePhotoDocumentV1OrV2({ ...photo, versions: [{ ...version, develop: { ...version.develop,
 		masks: [{ schemaVersion: 1, id: 'mask', kind: 'mask', inputs: [], outputNodeId: 'gradient',
 			nodes: [{ id: 'gradient', kind: 'linear-gradient', start: { x: 0, y: 0 }, end: { x: 1, y: 0 } }] }],
@@ -198,7 +198,7 @@ test('Light collection archive retains a masked recipe and LUT and renders from 
 		const result = await exportPhotoFramescaperCollectionHandoffArchiveV1(f.request, f.deps);
 		const imported = await createFramescaperScapeNativeRuntime(PROFILE).importScapeProject(result.blob, recipient);
 		const project = cloneFramescaperProject(PROFILE, imported.project), source = normalizeFramescaperImageSourceV2(project.sources[1]);
-		assert.deepEqual(source.develop, changed.versions[0]!.develop);
+		assert.deepEqual(source.develop, changed.versions[0].develop);
 		const reader = await openFramescaperCurrentImageFrameSource(recipient, source, new AbortController().signal);
 		try {
 			const pixels = await reader.readFrame(0);
@@ -259,8 +259,8 @@ test('Light collection archive admits captured scalar facts and resource closure
 	for (const nested of [false, true]) {
 		const f = await fixture(1), target = f.request.capture; let getters = 0;
 		const capture: PhotoLibraryCollectionHandoffPortV1 = { async withCapture(binding, consume, options) {
-			return target.withCapture(binding, view => consume(nested ? { ...view, photos: [{ ...view.photos[0]!,
-				original: Object.defineProperty({ ...view.photos[0]!.original }, 'exactName', { enumerable: true, get() { getters++; return view.photos[0]!.original.exactName; } }) }] }
+			return target.withCapture(binding, view => consume(nested ? { ...view, photos: [{ ...view.photos[0],
+				original: Object.defineProperty({ ...view.photos[0].original }, 'exactName', { enumerable: true, get() { getters++; return view.photos[0].original.exactName; } }) }] }
 				: Object.defineProperty({ ...view }, 'photos', { enumerable: true, get() { getters++; return view.photos; } })), options);
 		} };
 		try { await assert.rejects(exportPhotoFramescaperCollectionHandoffArchiveV1({ ...f.request, capture }, f.deps)); assert.equal(getters, 0); assert.deepEqual(f.events, []); }
@@ -273,7 +273,7 @@ test('Light collection archive pins each original reader and independently joins
 	const capture: PhotoLibraryCollectionHandoffPortV1 = { async withCapture(binding, consume, options) {
 		return target.withCapture(binding, view => {
 			const mutable = { ...view, withOriginal: async <Value>(photoId: string, borrower: (body: Blob) => Value | Promise<Value>) => {
-				assert.equal(photoId, view.photos[0]!.binding.photoId); await view.withOriginal(photoId, body => { void Promise.resolve(borrower(body)); return undefined as never; }); return undefined as Value;
+				assert.equal(photoId, view.photos[0].binding.photoId); await view.withOriginal(photoId, body => { void Promise.resolve(borrower(body)); return undefined as never; }); return undefined as Value;
 			} };
 			const work = consume(mutable); mutable.withOriginal = async () => { throw Symbol('late reader'); }; return work;
 		}, options);
@@ -290,7 +290,7 @@ test('Light collection archive refuses missing original callback and inconsisten
 		const f = await fixture(1), target = f.request.capture;
 		const capture: PhotoLibraryCollectionHandoffPortV1 = { async withCapture(binding, consume, options) {
 			return target.withCapture(binding, view => consume(mode === 'no-body' ? { ...view, withOriginal: async () => undefined as never }
-				: { ...view, photos: [{ ...view.photos[0]!, binding: { ...view.photos[0]!.binding, photoId: 'foreign-photo' } }] }), options);
+				: { ...view, photos: [{ ...view.photos[0], binding: { ...view.photos[0].binding, photoId: 'foreign-photo' } }] }), options);
 		} };
 		try { await assert.rejects(exportPhotoFramescaperCollectionHandoffArchiveV1({ ...f.request, capture }, f.deps)); assert.deepEqual(f.events, []); }
 		finally { await f.session.close(); }
@@ -318,8 +318,8 @@ test('Light collection archive independently caps disabled LUT bytes and actual 
 		const f = await fixture(1), target = f.request.capture;
 		const capture: PhotoLibraryCollectionHandoffPortV1 = { async withCapture(binding, consume, options) {
 			return target.withCapture(binding, view => {
-				if (mode === 'entries') return consume({ ...view, photos: Array.from({ length: 4_095 }, () => view.photos[0]!) });
-				const photo = view.photos[0]!, facts = parsePhotoExportSidecarV1(photo.factsJson), effects = Array.from({ length: 9 }, (_, index) => {
+				if (mode === 'entries') return consume({ ...view, photos: Array.from({ length: 4_095 }, () => view.photos[0]) });
+				const photo = view.photos[0], facts = parsePhotoExportSidecarV1(photo.factsJson), effects = Array.from({ length: 9 }, (_, index) => {
 					const sha256 = index.toString(16).padStart(64, '0'); return { id: `lut-${String(index)}`, type: 'cube-lut-profile-v1', enabled: false,
 						params: { lut: { ...LUT_REFERENCE, storageKey: `lut-sha256:${sha256}`, sha256, byteLength: 16_777_216 } } };
 				});
@@ -352,7 +352,7 @@ test('Light collection archive counts repeated actual pack entries beyond the ca
 	const original = encodedPng(32 * 1024 * 1024), f = await fixture(4, original);
 	try { await assert.rejects(exportPhotoFramescaperCollectionHandoffArchiveV1(f.request, f.deps), /capacity/iu);
 		assert.deepEqual(f.events, Array.from({ length: 4 }, () => ['open', 'decode', 'close']).flat());
-		assert.equal((await f.media.mediaRepository.loadAsset(f.photos[0]!.original.storageKey))!.size, original.byteLength);
+		assert.equal((await f.media.mediaRepository.loadAsset(f.photos[0].original.storageKey))!.size, original.byteLength);
 	} finally { await f.session.close(); }
 });
 

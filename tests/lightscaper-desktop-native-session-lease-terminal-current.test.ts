@@ -12,7 +12,7 @@ void test('Actual native writer and archive terminal retirement unregisters comp
 		const release: unknown = Reflect.apply(native, this, [retire]); registered++;
 		assert.equal(typeof release, 'function', 'Actual retirement registration must return its owning unregister capability.');
 		let live = true;
-		return (): void => { if (live) { live = false; unregistered++; } Reflect.apply(release as () => void, undefined, []); };
+		return () => { if (live) { live = false; unregistered++; } Reflect.apply(release as () => void, undefined, []); };
 	} });
 	try {
 		await fixture(context, async f => {

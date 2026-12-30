@@ -11,13 +11,13 @@ import { deferred, remainsPending } from './async-test-control.ts';
 
 /** A separate isolate installs the real Blob receipt barrier before importing
  * Media, so its captured intrinsics remain the ones used by production. */
-export async function verifyNativeMediaCacheCloseCurrentV1(context: TestContext): Promise<void> {
+export async function verifyNativeMediaCacheCloseCurrentV1(context: TestContext) {
 	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-media-cache-close-'));
 	const worker = new Worker(new URL(import.meta.url), { workerData: { appDataPath }, execArgv: ['--import', import.meta.resolve('tsx')] });
 	let result: unknown, error: unknown, expired = false;
 	worker.on('message', (value: unknown) => { result = value; });
 	worker.on('error', (value: unknown) => { error = value; });
-	const abort = (): void => { worker.postMessage('release'); void worker.terminate().catch(() => undefined); };
+	const abort = () => { worker.postMessage('release'); void worker.terminate().catch(() => undefined); };
 	const deadline = setTimeout(() => { expired = true; abort(); }, 15_000);
 	context.signal.addEventListener('abort', abort, { once: true });
 	if (context.signal.aborted) abort();
@@ -33,14 +33,14 @@ export async function verifyNativeMediaCacheCloseCurrentV1(context: TestContext)
 	} finally { await rm(appDataPath, { recursive: true, force: true }); }
 }
 
-async function run(): Promise<void> {
+async function run() {
 	const data: unknown = workerData;
 	assert.ok(data && typeof data === 'object' && 'appDataPath' in data && typeof data.appDataPath === 'string');
 	const native = Blob.prototype.arrayBuffer, entered = deferred<void>(), released = deferred<void>();
 	let armed = false, held = false;
-	const release = (): void => { released.resolve(); entered.resolve(); };
+	const release = () => { released.resolve(); entered.resolve(); };
 	parentPort?.on('message', release);
-	Blob.prototype.arrayBuffer = function (): Promise<ArrayBuffer> {
+	Blob.prototype.arrayBuffer = function () {
 		const actual = native.call(this);
 		return actual.then(async buffer => { if (armed && !held) { held = true; entered.resolve(); await released.promise; } return buffer; });
 	};

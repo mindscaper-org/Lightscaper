@@ -89,7 +89,7 @@ test('Lightscaper native legacy collapsed root stack source and both projection 
 		try {
 			database.setAuthorizer((action, table) => {
 				if (!changed && action === constants.SQLITE_READ && table === 'native_photo_stacks') {
-					changed = true; const updated = normalizePhotoDocumentCurrentV1({ ...f.photos[0]!, revision: 1 }), group = normalizePhotoStackV1({ ...f.stacks[0]!, revision: 1, coverPhotoId: photoId(1) });
+					changed = true; const updated = normalizePhotoDocumentCurrentV1({ ...f.photos[0]!, revision: 1 }), group = normalizePhotoStackV1({ ...f.stacks[0], revision: 1, coverPhotoId: photoId(1) });
 					writer.exec('BEGIN IMMEDIATE'); writer.prepare('UPDATE native_photo_catalogs SET document=?,root_revision=4,index_revision=12').run(json({ ...f.root, revision: 4 })); writer.exec('UPDATE native_photo_stack_states SET revision=6');
 					writer.prepare('UPDATE native_photos SET document=?,summary=?,revision=1 WHERE photo_key=?').run(json(updated), json(photoSummary(updated)), key(0)); put(writer, projectPhotoQueryRowV1(updated)); putV2(writer, projectPhotoQueryRowV2(updated));
 					writer.prepare('UPDATE native_photo_stacks SET document=?,revision=1,cover_photo_id=? WHERE stack_key=?').run(serializePhotoStackV1(group), group.coverPhotoId, photoStorageKey(CATALOG, group.id)); writer.exec('COMMIT');

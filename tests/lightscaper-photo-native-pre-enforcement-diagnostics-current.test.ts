@@ -16,7 +16,7 @@ const TARGET = 'linux-x64' as const;
 async function fixture(context: TestContext, body: string, work: (value: {
  root: string; marker: string; release: string; retired(): number;
  start(signal?: AbortSignal, onRetired?: () => void): Promise<Prepared>;
-}) => Promise<void>): Promise<void> {
+}) => Promise<void>) {
  const root = await realpath(await mkdtemp(join(tmpdir(), 'photo-native-enforcement-diagnostic-')));
  const marker = join(root, 'entered.json'), release = join(root, 'release.json'), controller = new AbortController();
  let operation: Promise<Prepared> | undefined, retired = 0;
@@ -36,13 +36,13 @@ async function fixture(context: TestContext, body: string, work: (value: {
  } finally {
   controller.abort(new Error('Owned actual diagnostic fixture teardown.'));
   await writeFile(release, '{}\n');
-  if (operation) { const result = await Promise.allSettled([operation]); if (result[0]!.status === 'fulfilled') await result[0]!.value.close(); }
+  if (operation) { const result = await Promise.allSettled([operation]); if (result[0].status === 'fulfilled') await result[0].value.close(); }
   await rm(root, { recursive: true });
  }
 }
-async function entered(path: string, operation: Promise<unknown>): Promise<void> {
+async function entered(path: string, operation: Promise<unknown>) {
  const stopped = new AbortController();
- const marker = async (): Promise<void> => {
+ const marker = async () => {
   for (let attempt = 0; attempt < 300; attempt++) {
    try { await readFile(path); return; } catch (error) { if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error; }
    await delay(5, undefined, { signal: stopped.signal });

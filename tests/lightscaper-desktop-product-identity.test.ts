@@ -97,7 +97,7 @@ test('Lightscaper suffix registration preserves Soundscaper staged constants iso
 	assert.doesNotMatch(source, /framescaper:v1:|FRAMESCAPER_WEB_VCR_|chooseLinkedVideo|desktopVideoCodec/u);
 });
 
-function readMetadata(url: URL, productId: string | undefined): Record<string, unknown> {
+function readMetadata(url: URL, productId: string | undefined) {
 	const result = runNode(SELECT_METADATA.replace('CONSTANTS_URL', JSON.stringify(url.href)), productId);
 	assert.equal(result.status, 0, result.stderr);
 	const value: unknown = JSON.parse(result.stdout);

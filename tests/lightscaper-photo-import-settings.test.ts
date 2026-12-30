@@ -23,7 +23,7 @@ test('settings apply after extraction: omission preserves display facts while bl
 	assert.equal(updated.metadata.caption, 'Source caption'); assert.equal(updated.metadata.copyright, 'Source rights'); assert.equal(updated.metadata.location, 'Source location');
 	assert.deepEqual(updated.original, before.original); assert.deepEqual(updated.extractedMetadata, before.extractedMetadata);
 	assert.deepEqual(updated.versions, before.versions); assert.deepEqual(updated.metadata.captureTime, before.metadata.captureTime);
-	assert.deepEqual(photo, before); assert.equal(files[2]!.name, before.original.name); assert.ok(Object.isFrozen(plan));
+	assert.deepEqual(photo, before); assert.equal(files[2].name, before.original.name); assert.ok(Object.isFrozen(plan));
 });
 
 test('a plain recipe preserves source names, five authored fields and preexisting memberships', () => {

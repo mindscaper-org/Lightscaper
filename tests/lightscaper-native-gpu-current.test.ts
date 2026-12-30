@@ -11,7 +11,7 @@ interface Module {
 	planPixelFrameWebGl2CurrentV1(value: unknown): Readonly<{ gpuWorkingBytes: number; eligible: boolean }>;
 	withPixelFrameWebGl2CurrentV1<Result>(value: unknown, consume: (view: Readonly<View>) => Result | Promise<Result>): Promise<Result>;
 }
-async function owner(): Promise<Module> {
+async function owner() {
 	assert.ok(existsSync(OWNER), 'The shared native Float32 GPU owner is missing.');
 	return await import(OWNER.href) as Module;
 }

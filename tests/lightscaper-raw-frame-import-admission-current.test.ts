@@ -32,7 +32,7 @@ test('Light RAW Current archive import admits a genuine native receipt through i
 	assert.doesNotThrow(() => extension.validateImportAssets(project, manifest));
 	const admitted = validateTimelineImageCurrentArchiveAssets(framescaperProjectTimelineImageFoundationShapeAssistance(project), manifest);
 	assert.equal(admitted.images.references.length, 1);
-	assert.equal(admitted.images.references[0]!.source.schemaVersion, 1);
+	assert.equal(admitted.images.references[0].source.schemaVersion, 1);
 	assert.equal(f.calls.decoded, decoded);
 });
 

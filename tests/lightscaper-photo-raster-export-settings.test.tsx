@@ -43,7 +43,7 @@ test('the default output controls preserve the original filename and dimensions 
 		assert.equal(reactProps(m.dom.one('[data-photo-raster-export-sizing]')).value, 'original');
 		assert.equal(reactProps(m.dom.one('[data-photo-raster-export-filename-template]')).value, '{name}');
 		await act(async () => { reactProps(m.dom.one('[data-photo-png-export-save]')).onClick?.({}); assert.deepEqual(f.names, ['Export original.png']); await settle(); });
-		assert.deepEqual([decode(f.outputs[0]!).width, decode(f.outputs[0]!).height], [2, 2]);
+		assert.deepEqual([decode(f.outputs[0]).width, decode(f.outputs[0]).height], [2, 2]);
 	} finally { await m.dispose(); await f.destinations.retireAndJoin(); }
 });
 
@@ -55,7 +55,7 @@ test('a menu-opened export applies output-only sizing and a filename template be
 		await m.event('[data-photo-raster-export-resample]', 'onChange', { target: { value: 'bilinear' } });
 		await m.event('[data-photo-raster-export-filename-template]', 'onChange', { target: { value: '{name}-{index:3}' } });
 		await act(async () => { reactProps(m.dom.one('[data-photo-png-export-save]')).onClick?.({}); assert.deepEqual(f.names, ['Export original-001.png']); await settle(); });
-		assert.deepEqual(decode(f.outputs[0]!), { width: 1, height: 1, scanlines: [0, 100, 100, 0, 255] }); assert.deepEqual(f.source, before);
+		assert.deepEqual(decode(f.outputs[0]), { width: 1, height: 1, scanlines: [0, 100, 100, 0, 255] }); assert.deepEqual(f.source, before);
 	} finally { await m.dispose(); await f.destinations.retireAndJoin(); }
 });
 

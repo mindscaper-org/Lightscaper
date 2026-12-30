@@ -29,13 +29,13 @@ test('borrowed receiver/capabilities are pinned; retirement joins the held nativ
 			return { method: 'download' as const, fileName: String(request.fileName), size: 1 }; } };
 	const owner = createPhotoRasterBatchDownloadDestinations(value, runtime);
 	runtime.saveFile = async () => assert.fail('Late capability substitution');
-	const work = owner.saveFile(value.members[0]!, { bytes: new Uint8Array([1]) }), joined = owner.retireAndJoin();
-	await remainsPending(joined); assert.throws(() => owner.saveFile(value.members[1]!, {}));
+	const work = owner.saveFile(value.members[0], { bytes: new Uint8Array([1]) }), joined = owner.retireAndJoin();
+	await remainsPending(joined); assert.throws(() => owner.saveFile(value.members[1], {}));
 	held.resolve(); await work; await joined; await owner.retireAndJoin(); assert.deepEqual(calls, ['01-First.png']);
 });
 test('foreign member copies and accessor save capabilities refuse without invoking foreign getters', () => {
 	const value = plan(), service = createBrowserFileSaveService({ document: null }), owner = createPhotoRasterBatchDownloadDestinations(value, service);
-	assert.throws(() => owner.prepareSave({ ...value.members[0]! }, {})); let reads = 0;
+	assert.throws(() => owner.prepareSave({ ...value.members[0] }, {})); let reads = 0;
 	assert.throws(() => createPhotoRasterBatchDownloadDestinations(value, Object.defineProperty({ saveFile: service.saveFile }, 'prepareSave', { enumerable: true, get() { reads++; return service.prepareSave; } })));
 	assert.equal(reads, 0);
 });
@@ -50,7 +50,7 @@ test('paired targets pin JSON delivery in the same initial gesture and join its 
 			return { method: 'download' as const, fileName: String(request.fileName), size: 2 };
 		} };
 	const owner = createPhotoRasterBatchDownloadDestinations(value, runtime); runtime.saveFile = async () => assert.fail('Late JSON method substitution');
-	const work = Promise.resolve(owner.saveSidecar!(value.members[0]!, { fileName: 'wrong', mimeType: 'application/json', blob: new Blob(['{}'], { type: 'application/json' }) }));
+	const work = Promise.resolve(owner.saveSidecar!(value.members[0], { fileName: 'wrong', mimeType: 'application/json', blob: new Blob(['{}'], { type: 'application/json' }) }));
 	await entered.promise; const joined = owner.retireAndJoin(); assert.equal(await remainsPending(joined), true); held.resolve();
 	await work; await joined; assert.deepEqual(names, ['First.jpg.lightscaper.json']);
 });
@@ -58,7 +58,7 @@ test('paired targets pin JSON delivery in the same initial gesture and join its 
 test('both image and JSON target names are detached in the gesture before caller plan mutation', async () => {
 	const base = capturePhotoRasterExportBatchV1({ schemaVersion: 1, batchId: 'pair', format: 'png', filenameTemplate: '{name}', sidecarEnabled: true,
 		members: [{ photoId: 'one', versionId: 'master', expectedRevision: 2, sourceFileName: 'First.png' }] });
-	const member = { ...base.members[0]! }, value = { ...base, members: [member] }, names: string[] = [];
+	const member = { ...base.members[0] }, value = { ...base, members: [member] }, names: string[] = [];
 	const runtime = { prepareSave: () => assert.fail('JSON recovery has no picker'), saveFile: async (request: { fileName?: unknown }) => {
 		assert.equal(typeof request.fileName, 'string'); names.push(request.fileName as string); return { method: 'download' as const, fileName: request.fileName as string, size: 2 };
 	} };

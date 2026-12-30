@@ -35,7 +35,7 @@ test('history retains old capacity/no-op semantics and refuses identity, origina
 });
 
 test('history byte eviction retains present plus bounded real whole photos without reducing original facts', () => {
-	const base = photoArchiveFixture().photo, initialDevelop = base.versions[0]!.develop;
+	const base = photoArchiveFixture().photo, initialDevelop = base.versions[0].develop;
 	const develop = { ...initialDevelop, masks: [{ schemaVersion: 1, id: 'mask', kind: 'mask', inputs: [], outputNodeId: 'node',
 		nodes: [{ id: 'node', kind: 'vector-path', fillRule: 'nonzero', paths: [{ id: 'outline', closed: true,
 			points: Array.from({ length: 16_384 }, () => ({ position: { x: 0.1234567890123456, y: 0.1234567890123456 }, inHandle: null, outHandle: null })) }] }] }] };

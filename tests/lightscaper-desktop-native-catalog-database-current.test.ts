@@ -25,11 +25,11 @@ const photoRow = (photo = photoArchiveFixture().photo, changed: Record<string, u
 	photo_key: photoStorageKey(photo.catalogId, photo.id), catalog_id: photo.catalogId, photo_id: photo.id, revision: photo.revision,
 	document: serializePhotoDocumentCurrentV1(photo), summary: JSON.stringify(photoSummary(photo)), ...changed });
 const makeDatabase = () => new DatabaseSync(':memory:', { allowExtension: false, enableDoubleQuotedStringLiterals: false });
-function insertRoot(database: DatabaseSync): void {
+function insertRoot(database: DatabaseSync) {
 	const row = rootRow(); database.prepare('INSERT INTO native_photo_catalogs VALUES (?, ?, ?, ?, ?)')
 		.run(row.id, row.document, row.root_revision, row.photo_count, row.index_revision);
 }
-function insertPhoto(database: DatabaseSync): void {
+function insertPhoto(database: DatabaseSync) {
 	const row = photoRow(); database.prepare('INSERT INTO native_photos VALUES (?, ?, ?, ?, ?, ?)')
 		.run(row.photo_key, row.catalog_id, row.photo_id, row.revision, row.document, row.summary);
 }

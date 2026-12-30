@@ -136,7 +136,7 @@ test('valid saved tampering reaches provisional writes then fails its original d
 test('authenticated per-pack and physical counts bind actual delivery before publication', async () => {
 	const target = destination(), corrupt = await rewrite(await archive(), entries => {
 		editDocument(entries, document => { document.savedCollectionState = state(2);
-			(document.savedCollectionPacks as { collectionCount: number }[])[0]!.collectionCount = 2; });
+			(document.savedCollectionPacks as { collectionCount: number }[])[0].collectionCount = 2; });
 	});
 	await assert.rejects(importPhotoCatalogArchiveV3(corrupt, async () => target.stage), /count/iu);
 	assert.ok(target.events.includes('saved:saved-1')); assert.equal(target.events.at(-1), 'rollback'); assert.equal(target.saved.size, 0);

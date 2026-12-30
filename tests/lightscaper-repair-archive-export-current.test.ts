@@ -23,14 +23,14 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 // Root observed the same oracles against actual strict6 frontdoors. Current
 // subjects preserve the permanent old-profile controls below.
-const exportArchive = (...args: readonly unknown[]): ReturnType<typeof exportPhotoCatalogArchiveV7> => Reflect.apply(exportPhotoCatalogArchiveV7, undefined, args) as ReturnType<typeof exportPhotoCatalogArchiveV7>;
+const exportArchive = (...args: readonly unknown[]) => Reflect.apply(exportPhotoCatalogArchiveV7, undefined, args) as ReturnType<typeof exportPhotoCatalogArchiveV7>;
 type Stage = Readonly<{ writePhoto(photo: PhotoDocumentCurrentV1, original: AsyncIterable<Uint8Array>): Promise<void>;
 	writeStack(): Promise<void>; writeSavedCollection(): Promise<void>; writeDevelopPresets(row: PhotoDevelopPresetRowCurrentV1): Promise<void>;
 	writeLut(reference: unknown, bytes: Uint8Array<ArrayBuffer>): Promise<void>;
 	writeMaskRaster(reference: Readonly<BrushMaskResourceReferenceV1>, bytes: Uint8Array<ArrayBuffer>): Promise<void>;
 	publish(): Promise<void>; rollback(): Promise<void> }>;
 type Factory = (root: unknown, state: unknown, header: unknown, luts: unknown, masks: unknown) => Promise<Stage>;
-const importArchive = (input: Blob, factory: Factory, options: Parameters<typeof importPhotoCatalogArchiveV7>[2] = {}): Promise<unknown> => Reflect.apply(importPhotoCatalogArchiveV7, undefined, [input, factory, options]) as Promise<unknown>;
+const importArchive = (input: Blob, factory: Factory, options: Parameters<typeof importPhotoCatalogArchiveV7>[2] = {}) => Reflect.apply(importPhotoCatalogArchiveV7, undefined, [input, factory, options]) as Promise<unknown>;
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 function resource(alpha: number, width = 2, height = 1) {
 	const body = new Uint8Array([83, 67, 77, 65, 83, 75, 48, 49, width, 0, 0, 0, height, 0, 0, 0, alpha, 255 - alpha]), digest = sha(body);
@@ -38,11 +38,11 @@ function resource(alpha: number, width = 2, height = 1) {
 		sha256: digest, width, height, byteLength: body.length }); return { body, reference };
 }
 function fixture() {
-	const previous = lutArchiveFixture(), old = photoArchiveFixture(), version = old.photo.versions[0]!;
+	const previous = lutArchiveFixture(), old = photoArchiveFixture(), version = old.photo.versions[0];
 	const resources = [resource(0), resource(32, 1, 2), resource(64), resource(96, 1, 2), resource(128), resource(160, 1, 2)];
 	const develop = (index: number) => replaceImageDevelopRepairSpotsV1({ ...defaultImageDevelopStateV1(), processVersion: 2,
 		masks: [{ schemaVersion: 2, id: `brush-${index}`, name: `Retained ${index}`, kind: 'matte',
-			inputs: [{ name: 'body', kind: 'raster', sourceRef: resources[index]!.reference.storageKey }],
+			inputs: [{ name: 'body', kind: 'raster', sourceRef: resources[index].reference.storageKey }],
 			nodes: [{ id: 'out', kind: 'raster', inputName: 'body', channel: 'alpha' }], outputNodeId: 'out' }], maskBindings: [] },
 	{ schemaVersion: 1, spots: [{ id: `repair-${index}`, mode: index % 2 ? 'heal' : 'clone', enabled: false,
 		target: { x: 0.7, y: 0.5 }, source: { x: 0.2, y: 0.5 }, radius: 0.15, feather: 0.5, opacity: 0.75 }] });
@@ -52,7 +52,7 @@ function fixture() {
 	const photo = normalizePhotoDocumentCurrentV1({ ...old.photo, schemaVersion: 3, versions: [{ ...version, workspace },
 		{ ...version, id: 'inactive', kind: 'virtual-copy', name: 'Inactive', develop: develop(0) }] });
 	const painted = develop(4), presetDevelop = { ...painted, effects: previous.record.photo.versions[0]!.develop.effects,
-		masks: painted.masks.map(mask => ({ ...mask, inputs: [...mask.inputs, { name: 'unused', kind: 'alpha', sourceRef: resources[5]!.reference.storageKey }] })) };
+		masks: painted.masks.map(mask => ({ ...mask, inputs: [...mask.inputs, { name: 'unused', kind: 'alpha', sourceRef: resources[5].reference.storageKey }] })) };
 	const settings = copyImageDevelopSelectedSettingsV3({ schemaVersion: 3, develop: presetDevelop,
 		selection: { effectTypes: 'all', geometry: true, localAdjustments: true, repairs: true } });
 	const preset = createImageDevelopSelectedPresetV3({ schemaVersion: 3, id: 'preset-only-paint', name: 'Preset-only resources', settings });
@@ -120,7 +120,7 @@ test('reserved future and foreign mask input namespaces in retained Photos and p
 	const original = new Proxy({}, { get() { originalReads++; throw new Error('Original read'); }, getPrototypeOf() { originalReads++; throw new Error('Original prototype'); } });
 	const source: MaskRasterSourcePortV1 = { async withBytes() { bodies++; throw new Error('Body'); } };
 	for (const sourceRef of ['brush-mask-v2:2:1:' + 'a'.repeat(64), 'external-image']) {
-		const inactive = f.record.photo.versions[1]!, draft = { ...inactive.develop, masks: inactive.develop.masks.map(mask => ({ ...mask,
+		const inactive = f.record.photo.versions[1], draft = { ...inactive.develop, masks: inactive.develop.masks.map(mask => ({ ...mask,
 			inputs: [...mask.inputs, { name: 'unused-foreign', kind: 'alpha', sourceRef }] })) };
 		const photo = normalizePhotoDocumentCurrentV1({ ...f.record.photo, versions: [f.record.photo.versions[0]!, { ...inactive, develop: draft }] });
 		await assert.rejects(exportArchive(f.root, [{ photo, original }], [], null, [], null, undefined, source));
@@ -137,12 +137,12 @@ test('honestly rehashed Archive7 missing, extra and corrupt preset-only assets, 
 	for (const mode of ['missing', 'extra', 'body', 'encoding', 'header'] as const) {
 		const rewritten = await rewriteLutArchiveFixture(blob, files => {
 			const document = { ...structuredClone(result.document), maskRasters: [...result.document.maskRasters] }, manifest = structuredClone(result.manifest);
-			const presetOnly = document.maskRasters.find(row => row.id === f.resources[5]!.reference.storageKey)!;
+			const presetOnly = document.maskRasters.find(row => row.id === f.resources[5].reference.storageKey)!;
 			if (mode === 'missing') { document.maskRasters = document.maskRasters.filter(row => row.id !== presetOnly.id); files.delete(presetOnly.entry); manifest.assets = manifest.assets.filter(asset => asset.sourceId !== presetOnly.id); }
 			if (mode === 'extra') { const extra = resource(200), entry = `assets/masks/${extra.reference.sha256}.scmask`;
 				document.maskRasters.push({ id: extra.reference.storageKey, entry, reference: extra.reference }); files.set(entry, extra.body);
 				manifest.assets.push({ sourceId: extra.reference.storageKey, entry, kind: 'photo-mask-raster', encoding: 'lightscaper-mask-raster-v1', size: extra.body.length, sha256: sha(extra.body) }); }
-			if (mode === 'body') { const bytes = new Uint8Array(files.get(presetOnly.entry)!); bytes[16]! ^= 1; files.set(presetOnly.entry, bytes);
+			if (mode === 'body') { const bytes = new Uint8Array(files.get(presetOnly.entry)!); bytes[16] ^= 1; files.set(presetOnly.entry, bytes);
 				manifest.assets = manifest.assets.map(asset => asset.sourceId === presetOnly.id ? { ...asset, sha256: sha(bytes), size: bytes.length } : asset); }
 			if (mode === 'encoding') manifest.assets = manifest.assets.map(asset => asset.kind === 'photo-catalog-pack' ? { ...asset, encoding: 'lightscaper-photo-pack-v3' } : asset);
 			if (mode === 'header') document.developPresetPack = { ...document.developPresetPack!, revision: 32 };
@@ -158,7 +158,7 @@ test('held authenticated preset-only body joins before one-shot final source ver
 	const f = fixture(), entered = deferred<void>(), release = deferred<void>(), events: string[] = []; let held = false;
 	const source: MaskRasterSourcePortV1 = { async withBytes(reference, consume) { const row = f.resources.find(row => row.reference.storageKey === reference.storageKey)!;
 		const work = Promise.resolve(consume(new Uint8Array(row.body))); void work.catch(() => undefined);
-		if (!held && reference.storageKey === f.resources[5]!.reference.storageKey) { held = true; entered.resolve(); await release.promise; } return await work; } };
+		if (!held && reference.storageKey === f.resources[5].reference.storageKey) { held = true; entered.resolve(); await release.promise; } return await work; } };
 	const work = exportArchive(f.root, [f.record], [], null, [], f.row, lutSource, source,
 		{ writable: new WritableStream<Uint8Array>({ write() {}, close() { events.push('close'); } }), async verifySource() { events.push('verify'); } });
 	const outcome = work.then(() => ({ failed: false as const }), (error: unknown) => ({ failed: true as const, error }));
@@ -172,7 +172,7 @@ test('late final body corruption or saved-source drift aborts native destination
 	const f = fixture(); let corruptFinal = false; const counts = new Map<string, number>();
 	const source: MaskRasterSourcePortV1 = { async withBytes(reference, consume) { const row = f.resources.find(row => row.reference.storageKey === reference.storageKey)!;
 		const count = (counts.get(reference.storageKey) ?? 0) + 1; counts.set(reference.storageKey, count);
-		const bytes = new Uint8Array(row.body); if (count === 2 && reference.storageKey === f.resources[5]!.reference.storageKey) { bytes[16]! ^= 1; corruptFinal = true; }
+		const bytes = new Uint8Array(row.body); if (count === 2 && reference.storageKey === f.resources[5].reference.storageKey) { bytes[16] ^= 1; corruptFinal = true; }
 		return await consume(bytes); } };
 	for (const bodyFailure of [true, false]) { let closes = 0, aborts = 0, verifies = 0; const writable = new WritableStream<Uint8Array>({ write() {}, close() { closes++; }, abort() { aborts++; } });
 		await assert.rejects(exportArchive(f.root, [f.record], [], null, [], f.row, lutSource, bodyFailure ? source : maskSource(f),
@@ -206,7 +206,7 @@ test('Current archive serially accepts17 maximum brush bodies above16MiB without
 	const develop = replaceImageDevelopRepairSpotsV1({ ...defaultImageDevelopStateV1(), processVersion: 2, masks: [{ schemaVersion: 1, id: 'many', kind: 'mask',
 		inputs: references.map((ref, index) => ({ name: `body-${index}`, kind: 'alpha', sourceRef: ref.storageKey })),
 		nodes: [{ id: 'out', kind: 'alpha', inputName: 'body-0' }], outputNodeId: 'out' }], maskBindings: [] }, { schemaVersion: 1, spots: [] });
-	const photo = normalizePhotoDocumentCurrentV1({ ...old.photo, schemaVersion: 3, versions: [{ ...old.photo.versions[0]!, develop }] });
+	const photo = normalizePhotoDocumentCurrentV1({ ...old.photo, schemaVersion: 3, versions: [{ ...old.photo.versions[0], develop }] });
 	const row = normalizePhotoDevelopPresetRowCurrentV1({ ...f.row, presets: [] }, 'catalog-1'), calls = new Map<string, number>();
 	const source: MaskRasterSourcePortV1 = { async withBytes(reference, consume) {
 		const index = references.findIndex(ref => ref.storageKey === reference.storageKey); assert.ok(index >= 0); assert.deepEqual(reference, references[index]);

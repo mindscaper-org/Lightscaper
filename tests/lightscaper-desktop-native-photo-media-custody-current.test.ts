@@ -149,7 +149,7 @@ test('Lightscaper native custody captures real signal first and preserves opaque
 test('Lightscaper native custody successful COMMIT keeps its write ACK while later reads observe cancellation', async () => {
 	await fixture(async f => {
 		const { binding } = await publish(f), stop = new AbortController(), reason = new Error('after ACK'), original = f.db.exec;
-		f.db.exec = function (sql: string): void { original.call(f.db, sql); if (sql === 'COMMIT') stop.abort(reason); };
+		f.db.exec = function (sql) { original.call(f.db, sql); if (sql === 'COMMIT') stop.abort(reason); };
 		try { assert.equal(execute(f.db, capture('retain', ['catalog', [reference('photo', binding)]]), stop.signal), undefined); }
 		finally { f.db.exec = original; }
 		assert.equal(count(f.db), 1); assert.throws(() => execute(f.db, capture('readPage', [{ catalogId: 'catalog' }]), stop.signal), error => error === reason);

@@ -12,7 +12,7 @@ export function nativeSmartCollectionDefinitionFixtureCurrentV1(index = 0, catal
 		query: { schemaVersion: 2, kind: 'photo-catalog-query', filter: { kind: 'folder', id: 'folder' },
 			predicate: { kind: 'not', term: { kind: 'keyword', id: 'keyword' } } } });
 }
-export function insertNativeSmartCollectionFixtureCurrentV1(database: DatabaseSync, definition: PhotoSmartCollectionV1): void {
+export function insertNativeSmartCollectionFixtureCurrentV1(database: DatabaseSync, definition: PhotoSmartCollectionV1) {
 	const record = photoSmartCollectionRecordV1(definition);
 	database.prepare('INSERT INTO native_photo_smart_collections VALUES (?,?,?,?,?,?)').run(record.key, definition.catalogId, definition.id,
 		definition.revision, JSON.stringify(definition), JSON.stringify(record.referenceKeys));
@@ -25,5 +25,5 @@ export function seedNativeSmartCollectionFixtureCurrentV1(database: DatabaseSync
 	const definitions = Array.from({ length: count }, (_, index) => nativeSmartCollectionDefinitionFixtureCurrentV1(index));
 	for (const definition of definitions) insertNativeSmartCollectionFixtureCurrentV1(database, definition);
 	if (stateRevision !== null) database.prepare('INSERT INTO native_photo_smart_collection_states VALUES (?,?,?)').run(root.id, stateRevision, count);
-	return { root, definitions, key: (index: number) => photoSmartCollectionKeyV1(root.id, definitions[index]!.id) };
+	return { root, definitions, key: (index: number) => photoSmartCollectionKeyV1(root.id, definitions[index].id) };
 }

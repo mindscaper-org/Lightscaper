@@ -54,8 +54,8 @@ test('Actual CA GPU pass and FFmpeg graph preserve independent red/blue controls
 	assert.deepEqual(videoEffectPasses(createVideoEffect(TYPE, { params: { red: Number.MIN_VALUE } }))[0]?.params0, [0, 0, 1, 0],
 		'An underflowed coefficient must retain the nonzero authored control.');
 	const operations = serializeVideoEffectsToFfmpegOperations([active]); assert.deepEqual(operations, [{ kind: TYPE, effect: active }]);
-	const filters: string[] = []; appendVideoEffectOperation({ filters, inputLabel: 'input', outputLabel: 'output', operation: operations[0]!, width: 9, height: 7 });
-	assert.ok(filters[0]!.startsWith('[input]format=pix_fmts=rgba,split=')); assert.ok(filters.at(-1)!.endsWith('[output]'));
+	const filters: string[] = []; appendVideoEffectOperation({ filters, inputLabel: 'input', outputLabel: 'output', operation: operations[0], width: 9, height: 7 });
+	assert.ok(filters[0].startsWith('[input]format=pix_fmts=rgba,split=')); assert.ok(filters.at(-1)!.endsWith('[output]'));
 	assert.ok(filters.some(filter => filter.includes('alphaextract,split=2')), 'Final alpha stays separate from channel reconstruction.');
 	assert.throws(() => appendVideoEffectOperation({ filters: [], inputLabel: 'input', outputLabel: 'output',
 		operation: { kind: TYPE, effect: { ...active, params: { red: 'injected-expression', blue: 0 } } }, width: 9, height: 7 }));
@@ -64,8 +64,8 @@ test('Actual CA GPU pass and FFmpeg graph preserve independent red/blue controls
 for (const locale of ['en', 'de'] as const) {
 	const title = locale === 'de' ? 'Chromatische Aberration' : 'Chromatic aberration', red = locale === 'de' ? 'Rot' : 'Red', blue = locale === 'de' ? 'Blau' : 'Blue';
 	test(`${locale}: opted-in Current Photo Develop authors independent red/blue correction and preserves repaired Original custody`, async () => {
-		const f = await repairSettingsFixture(1), before = await f.read(), custody = (await f.inspect())[0]!;
-		const words = photoDevelopCopy(locale), unexpected = async (): Promise<never> => { throw new Error('This authoring test acquires no display or Original decoder.'); };
+		const f = await repairSettingsFixture(1), before = await f.read(), custody = (await f.inspect())[0];
+		const words = photoDevelopCopy(locale), unexpected = async () => { throw new Error('This authoring test acquires no display or Original decoder.'); };
 		const mounted = await mountPhotoImportUi(() => <PhotoDevelopWorkspaceCurrentV1 locale={locale} photoId={before.photoId} label={custody.photo.metadata.fileName}
 			generation={f.session} execute={f.execute} readPreview={async () => ({ outcome: 'missing' })} loadProxy={unexpected}
 			beforePresent={Promise.resolve()} registerRetirement={() => () => undefined} onClose={() => undefined} />);
@@ -86,7 +86,7 @@ for (const locale of ['en', 'de'] as const) {
 			const saved = await f.read(); assert.equal(saved.revision, before.revision + 1); assert.equal(saved.history.entries.length, before.history.entries.length + 1);
 			assert.deepEqual(saved.develop.effects.map(({ type, enabled, params }) => ({ type, enabled, params })), [{ type: TYPE, enabled: true, params: { red: -100, blue: 100 } }]);
 			assert.deepEqual({ ...saved.develop, effects: before.develop.effects }, before.develop);
-			const after = (await f.inspect())[0]!; assert.deepEqual(after.photo.original, custody.photo.original); assert.deepEqual(after.photo.metadata, custody.photo.metadata); assert.deepEqual(after.bytes, custody.bytes);
+			const after = (await f.inspect())[0]; assert.deepEqual(after.photo.original, custody.photo.original); assert.deepEqual(after.photo.metadata, custody.photo.metadata); assert.deepEqual(after.bytes, custody.bytes);
 		} finally { await mounted.dispose(); await f.close(); }
 	});
 

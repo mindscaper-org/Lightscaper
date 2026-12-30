@@ -53,10 +53,10 @@ test('retained Save and Cancel cannot borrow a newer acknowledged revision or a 
 	const click = async (name: string) => { await act(async () => { reactProps(button(name)).onClick?.({}); await settle(); }); };
 	try {
 		await act(async () => { await settle(); }); await click('Add adjustment');
-		const oldSave = reactProps(button('Save settings')).onClick!;
+		const oldSave = reactProps(button('Save settings')).onClick;
 		await click('Save settings'); await click('Add adjustment');
 		await act(async () => { oldSave({}); await settle(); }); assert.equal(requests.length, 1);
-		hold = true; await click('Save settings'); const oldCancel = reactProps(button('Cancel')).onClick!;
+		hold = true; await click('Save settings'); const oldCancel = reactProps(button('Cancel')).onClick;
 		held.resolve(); await act(async () => { await settle(); });
 		await click('Add adjustment'); await click('Save settings');
 		await act(async () => { oldCancel({}); }); assert.equal(stopped!.aborted, false);
@@ -91,10 +91,10 @@ test('old generation Close and name handlers cannot retire or change a replaceme
 	const mounted = await mountPhotoImportUi(() => <PhotoDevelopWorkspace locale="en" photoId="a" label="a" generation={generation} execute={execute}
 		readPreview={async () => ({ outcome: 'missing' })} beforePresent={Promise.resolve()} registerRetirement={() => () => undefined}
 		loadProxy={async () => { throw Error('No body'); }} onClose={() => { closes++; }} />);
-	const close = () => { const button = mounted.dom.container.querySelectorAll('button').find(value => value.textContent === 'Close'); assert.ok(button); return reactProps(button).onClick!; };
+	const close = () => { const button = mounted.dom.container.querySelectorAll('button').find(value => value.textContent === 'Close'); assert.ok(button); return reactProps(button).onClick; };
 	const name = () => { const input = mounted.dom.container.querySelectorAll('input').find(value => value.parentNode?.textContent.startsWith('Snapshot name')); assert.ok(input); return input; };
 	try {
-		await act(async () => { await settle(); }); const oldClose = close(), oldName = reactProps(name()).onChange!;
+		await act(async () => { await settle(); }); const oldClose = close(), oldName = reactProps(name()).onChange;
 		generation = {}; await mounted.render(); await act(async () => { await settle(); });
 		await act(async () => { oldName({ currentTarget: { value: 'Retired' } }); oldClose({}); });
 		assert.equal(closes, 0); assert.equal((reactProps(name()) as unknown as { value: string }).value, '');
@@ -139,7 +139,7 @@ test('mounted controls preview shared WB/tone/geometry without a Frame authority
 		assert.equal(requests.length, 0);
 		const save = mounted.dom.container.querySelectorAll('button').find(button => button.textContent === 'Save settings'); assert.ok(save);
 		await act(async () => { reactProps(save).onClick?.({ currentTarget: save }); await settle(); });
-		assert.equal(requests[0]?.expectedRevision, 5); const command = requests[0]!.command;
+		assert.equal(requests[0]?.expectedRevision, 5); const command = requests[0].command;
 		assert.equal(command.type, 'record-develop'); assert.equal(command.type === 'record-develop' && command.develop.effects[0]?.params.temperature, 0.25);
 		assert.equal(document.develop.effects.length, 0);
 	} finally { await mounted.dispose(); }

@@ -27,7 +27,7 @@ export async function qualifyNativeRestoreOwnershipV1(mode: string, workerPath: 
 		if (names.has(this.transaction.db.name) && ((this.name === PHOTO_CATALOG_RESTORE_OWNER_STORE_V1)
 			|| (this.name === 'settings' && typeof value === 'object' && value !== null
 				&& Reflect.get(value, 'key') === PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1))) creationModes.push(this.transaction.mode);
-		return Reflect.apply(add, this, key === undefined ? [value] : [value, key]) as IDBRequest<IDBValidKey>;
+		return Reflect.apply(add, this, key === undefined ? [value] : [value, key]);
 	};
 	IDBObjectStore.prototype.get = function(this: IDBObjectStore, key: IDBValidKey | IDBKeyRange) {
 		const reading = Reflect.apply(get, this, [key]) as IDBRequest<unknown>, databaseName = this.transaction.db.name;
@@ -72,7 +72,7 @@ export async function qualifyNativeRestoreOwnershipV1(mode: string, workerPath: 
 	}
 	async function storedOwner(database: IDBDatabase, component: PhotoLibraryRestoreOwnerComponentV1) {
 		const store = component === 'catalog' ? PHOTO_CATALOG_RESTORE_OWNER_STORE_V1 : 'settings';
-		const value = await transact(database, store, 'readonly', stores => request(stores[store]!.get(PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1))) as unknown;
+		const value = await transact(database, store, 'readonly', stores => request(stores[store].get(PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1))) as unknown;
 		return component === 'catalog' ? value : (value as { value: unknown } | undefined)?.value;
 	}
 	async function fingerprint(database: IDBDatabase) {
@@ -80,7 +80,7 @@ export async function qualifyNativeRestoreOwnershipV1(mode: string, workerPath: 
 		for (const name of [...database.objectStoreNames].sort()) {
 			hash.update(encoder.encode(name)); let after: IDBValidKey | undefined;
 			for (;;) {
-				const page = await transact(database, name, 'readonly', stores => readCursorPage(stores[name]!, {
+				const page = await transact(database, name, 'readonly', stores => readCursorPage(stores[name], {
 					limit: 64, query: after === undefined ? undefined : IDBKeyRange.lowerBound(after, true),
 					project: (value: unknown, key) => ({ key, value }),
 				}));
@@ -109,7 +109,7 @@ export async function qualifyNativeRestoreOwnershipV1(mode: string, workerPath: 
 		return { status, markersExact, creationModes, catalogStores: catalogDatabase.objectStoreNames.length,
 			catalogVersion: catalogDatabase.version, mediaVersion: mediaDatabase.version, readyRevision: ready.catalogRevision,
 			sourceTokenIndex, sourceChunkGeometry,
-			originals: await transact(mediaDatabase, 'mediaAssets', 'readonly', stores => request(stores.mediaAssets!.count())) };
+			originals: await transact(mediaDatabase, 'mediaAssets', 'readonly', stores => request(stores.mediaAssets.count())) };
 	}
 	async function collision() {
 		let existingUnchanged = true; const refusals: string[] = [];
@@ -137,19 +137,19 @@ export async function qualifyNativeRestoreOwnershipV1(mode: string, workerPath: 
 			const value = allocation(), owner = await create(value, component), database = await open(databaseName(value, component));
 			const marker = photoLibraryRestoreOwnerMarkerV1(value, component), store = component === 'catalog' ? PHOTO_CATALOG_RESTORE_OWNER_STORE_V1 : 'settings';
 			await transact(database, store, 'readwrite', async stores => {
-				if (fault === 'missing') await request(stores[store]!.delete(marker.key));
+				if (fault === 'missing') await request(stores[store].delete(marker.key));
 				else {
 					const otherToken = ['f', 'e', 'd'].map(character => character.repeat(32))
 						.find(token => token !== marker.ownerToken && token !== marker.namespaceToken)!;
 					const wrong = fault === 'future-schema' ? { ...marker, schemaVersion: 2 } : { ...marker, ownerToken: otherToken };
-					await request(stores[store]!.put(component === 'catalog' ? wrong : { key: marker.key, value: wrong }));
+					await request(stores[store].put(component === 'catalog' ? wrong : { key: marker.key, value: wrong }));
 				}
 			});
 			const before = await fingerprint(database);
 			if (await inspect(value, component) === 'foreign') refusals.push(`${component}:${fault}`);
 			if (component === 'catalog') {
 				if (!await refuses(() => (owner as PhotoCatalogRestoreStageV1).finish())) throw new Error('Counterfeit owner gained readiness.');
-				const ready = await transact(database, 'photoQueryBuildStatesV2', 'readonly', stores => request(stores.photoQueryBuildStatesV2!.get('catalog'))) as { ready: boolean };
+				const ready = await transact(database, 'photoQueryBuildStatesV2', 'readonly', stores => request(stores.photoQueryBuildStatesV2.get('catalog'))) as { ready: boolean };
 				if (ready.ready) throw new Error('Failed owner audit wrote readiness.');
 			}
 			auditDidNotRepair &&= before === await fingerprint(database);
@@ -173,13 +173,13 @@ export async function qualifyNativeRestoreOwnershipV1(mode: string, workerPath: 
 		const statuses: string[] = [], postOpenRows: number[] = []; let descriptorsExact = true;
 		for (const component of ['catalog', 'media'] as const) {
 			const value = allocation();
-			await transact(registry, 'settings', 'readwrite', stores => { stores.settings!.add({ key: value.operationId, value }); });
+			await transact(registry, 'settings', 'readwrite', stores => { stores.settings.add({ key: value.operationId, value }); });
 			await retireCreatingRealm(value, component);
-			const row = await transact(registry, 'settings', 'readonly', stores => request(stores.settings!.get(value.operationId))) as { value: unknown };
+			const row = await transact(registry, 'settings', 'readonly', stores => request(stores.settings.get(value.operationId))) as { value: unknown };
 			const recovered = normalizePhotoLibraryRestoreAllocationV1(row.value);
 			descriptorsExact &&= JSON.stringify(value) === JSON.stringify(recovered); statuses.push(await inspect(recovered, component));
 			const database = await open(databaseName(recovered, component)), store = component === 'catalog' ? 'catalogs' : 'mediaAssets';
-			postOpenRows.push(await transact(database, store, 'readonly', stores => request(stores[store]!.count())));
+			postOpenRows.push(await transact(database, store, 'readonly', stores => request(stores[store].count())));
 		}
 		return { statuses, descriptorsExact, ownerRealmsRetired: true, postOpenRows };
 	}
@@ -199,7 +199,7 @@ export async function qualifyNativeRestoreOwnershipV1(mode: string, workerPath: 
 }
 
 /** Test-only worker retires on native creation ACK before returning an owner to its caller. */
-export async function retireAtNativeRestoreCreationV1(allocation: unknown, component: PhotoLibraryRestoreOwnerComponentV1): Promise<void> {
+export async function retireAtNativeRestoreCreationV1(allocation: unknown, component: PhotoLibraryRestoreOwnerComponentV1) {
 	const value = normalizePhotoLibraryRestoreAllocationV1(allocation), physical = photoLibraryRestoreNamespacesV1(value);
 	const name = component === 'catalog' ? physical.catalogDatabaseName : physical.mediaDatabaseName;
 	const worker = globalThis as unknown as { postMessage(value: unknown): void; close(): void };

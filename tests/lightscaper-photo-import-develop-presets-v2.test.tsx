@@ -27,7 +27,7 @@ for (const locale of ['en', 'de']) test(`${locale}: current preset menu emits on
 		assert.equal(reads, 1); assert.equal(choices.length, 0);
 		await mounted.event(select, 'onChange', { currentTarget: { value: 'partial' } });
 		assert.deepEqual(choices, [{ schemaVersion: 2, catalogId: 'catalog', presetId: 'partial', expectedRevision: 7 }]);
-		assert.ok(Object.isFrozen(choices[0])); assert.deepEqual(Object.keys(choices[0]!), ['schemaVersion', 'catalogId', 'presetId', 'expectedRevision']);
+		assert.ok(Object.isFrozen(choices[0])); assert.deepEqual(Object.keys(choices[0]), ['schemaVersion', 'catalogId', 'presetId', 'expectedRevision']);
 		assert.match(mounted.dom.container.textContent, /Full LUT look/u); assert.equal(reads, 1);
 	} finally { await mounted.dispose(); }
 });

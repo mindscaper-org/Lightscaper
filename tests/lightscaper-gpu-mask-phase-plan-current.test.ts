@@ -32,8 +32,8 @@ function phase(plan: ReturnType<typeof prepare>, name: string) { const found = p
 test('4MP feather preserves old64MiB CPU admission and fits genuinely disjoint GPU/CPU graph phases', () => {
 	const f = feather(), p = prepare(f.checkpoints, f.context);
 	assert.equal(f.metadata.masks.peakWorkingBytes, 40 * MiB, 'Two cached byte nodes plus8P CPU feather scratch.');
-	assert.equal(f.context.entries[0]!.graph.graphGpuBytes, 24 * MiB + 65, 'Two R8UI banks, one R32UI bank, scalar reserve and dummy.');
-	assert.ok(40 * MiB + f.context.entries[0]!.graph.graphGpuBytes + 65536 > 64 * MiB, 'A blind CPU+GPU SUM would incorrectly decline this combination.');
+	assert.equal(f.context.entries[0].graph.graphGpuBytes, 24 * MiB + 65, 'Two R8UI banks, one R32UI bank, scalar reserve and dummy.');
+	assert.ok(40 * MiB + f.context.entries[0].graph.graphGpuBytes + 65536 > 64 * MiB, 'A blind CPU+GPU SUM would incorrectly decline this combination.');
 	assert.equal(p.legacyMaskAdmissionBytes, 40 * MiB); assert.equal(p.imageTextureBytes, 192 * MiB); assert.equal(p.referenceBytes, 128 * MiB);
 	assert.equal(p.readbackBytes, 64 * MiB); assert.equal(p.floatCaptureBytes, 64 * MiB);
 	assert.ok(p.maximumMaskComponentBytes > 40 * MiB && p.maximumMaskComponentBytes < 41 * MiB);
@@ -74,7 +74,7 @@ test('retained selected host storage is charged even before the selected checkpo
 		maskBindings: [{ effectId: 'first', maskId: 'first-mask' }, { effectId: 'tone', maskId: 'local' }] }, true);
 	const p = prepare(f.checkpoints, f.context, f.overlay), first = p.phases.find(value => value.name === 'gpu-coverage-and-blend' && value.executionIndex === 0);
 	assert.ok(first); assert.equal(f.checkpoints.selectedExecutionIndex, 1); assert.equal(p.retainedOverlayBytes, MiB);
-	assert.equal(first.maskBytes, f.context.entries[0]!.graph.graphGpuBytes + f.context.nativeReadbackBytes + f.context.stateBytes + p.receiptBytes + MiB);
+	assert.equal(first.maskBytes, f.context.entries[0].graph.graphGpuBytes + f.context.nativeReadbackBytes + f.context.stateBytes + p.receiptBytes + MiB);
 	assert.equal(phase(p, 'source-capture').maskBytes, MiB); assert.equal(phase(p, 'lut-authentication').maskBytes, MiB);
 });
 
@@ -86,7 +86,7 @@ test('serial authentication includes retained brushes from disabled/unselected b
 	const f = setup(1, 1, { ...defaultImageDevelopStateV2(), effects: [tone(), createVideoEffect('tone-ladder-v1', { id: 'off', enabled: false })],
 		masks: [graph([gradient]), unused], maskBindings: [{ effectId: 'tone', maskId: 'local' }, { effectId: 'off', maskId: 'off-graph' }] }, false, options);
 	const p = prepare(f.checkpoints, f.context); assert.equal(p.retainedBrushBytes, 2048); assert.equal(p.brushAuthBytes, 2048 + 4 * 1040 + 64);
-	assert.equal(p.retainedStorageKeys.length, 2); assert.equal(f.context.entries.length, 1); assert.equal(f.context.entries[0]!.graph.brushTextureBytes, 0); assert.equal(reads, 0);
+	assert.equal(p.retainedStorageKeys.length, 2); assert.equal(f.context.entries.length, 1); assert.equal(f.context.entries[0].graph.brushTextureBytes, 0); assert.equal(reads, 0);
 });
 
 test('one reusable brush GPU bank uses maxWidth*maxHeight, not largest single reference area', () => {
@@ -95,7 +95,7 @@ test('one reusable brush GPU bank uses maxWidth*maxHeight, not largest single re
 		nodes: [{ id: 'a', kind: 'alpha', inputName: 'p0' }, { id: 'b', kind: 'alpha', inputName: 'p1' }, { id: 'both', kind: 'boolean', operation: 'union', inputNodeIds: ['a', 'b'] }], outputNodeId: 'both' };
 	const f = setup(1, 1, { ...defaultImageDevelopStateV2(), effects: [tone()], masks: [body], maskBindings: [{ effectId: 'tone', maskId: 'local' }] }, false,
 		{ maskSource: { withBytes() { throw new Error('No body read.'); } } });
-	const p = prepare(f.checkpoints, f.context); assert.equal(f.context.entries[0]!.graph.brushTextureBytes, MiB); assert.equal(p.retainedBrushBytes, 2048);
+	const p = prepare(f.checkpoints, f.context); assert.equal(f.context.entries[0].graph.brushTextureBytes, MiB); assert.equal(p.retainedBrushBytes, 2048);
 	assert.ok(phase(p, 'gpu-coverage-and-blend').maskBytes > MiB + 2048);
 });
 

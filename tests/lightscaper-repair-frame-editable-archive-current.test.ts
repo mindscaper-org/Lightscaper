@@ -166,8 +166,8 @@ for (const failure of ['conflicting-geometry', 'combined-capacity'] as const) te
 		} }); t.after(() => store.close());
 	const refs = failure === 'conflicting-geometry' ? [`brush-mask-v1:2:1:${'b'.repeat(64)}`, `brush-mask-v1:1:2:${'b'.repeat(64)}`]
 		: Array.from({ length: 4095 }, (_, index) => `brush-mask-v1:1:1:${(index + 1).toString(16).padStart(64, '0')}`);
-	const first = withReferences(f, failure === 'conflicting-geometry' ? [refs[0]!] : refs.slice(0, 2048)),
-		second = withReferences(f, failure === 'conflicting-geometry' ? [refs[1]!] : refs.slice(2048), 'second-source');
+	const first = withReferences(f, failure === 'conflicting-geometry' ? [refs[0]] : refs.slice(0, 2048)),
+		second = withReferences(f, failure === 'conflicting-geometry' ? [refs[1]] : refs.slice(2048), 'second-source');
 	let project = applyFramescaperProjectCommand(PROFILE, f.base, { type: 'image-source/set', sourceId: first.id, expectedSource: null, source: first });
 	project = applyFramescaperProjectCommand(PROFILE, project, { type: 'image-source/set', sourceId: second.id, expectedSource: null, source: second });
 	for (const source of [first, second]) await store.writeMediaAsset(source.storageKey, new Blob([new Uint8Array(f.pack.bytes)]), { kind: 'timeline-image', encoding: 'framescaper-image-asset-v1', name: source.name, mimeType: source.mimeType });
@@ -194,7 +194,7 @@ test('Light native Source3 save cannot mint a body certificate from a substitute
 	indexedDB.seedRecord(database.name, 'mediaAssets', { ...row, blob: new Blob([malformed]) });
 	media.loadAsset = function (...args: Parameters<typeof load>) {
 		assert.equal(this, media);
-		return args[0] === f.mask.storageKey ? Promise.resolve(new Blob([f.maskBytes])) : Reflect.apply(load, media, args) as ReturnType<typeof load>;
+		return args[0] === f.mask.storageKey ? Promise.resolve(new Blob([f.maskBytes])) : Reflect.apply(load, media, args);
 	}; t.after(() => { media.loadAsset = load; });
 	const project = cloneFramescaperProject(PROFILE, initial), source = project.sources.find(value => value.kind === 'image'); assert.ok(source && source.kind === 'image' && source.schemaVersion === 3);
 	const develop = replaceImageDevelopRepairSpotsV1(source.develop, { schemaVersion: 1, spots: [] });
@@ -217,12 +217,12 @@ test('Light native Source3 body tokens are rechecked inside the actual save tran
 	const database = await nativePort.database(); assert.ok(database);
 	const row = (indexedDB.records(database.name, 'mediaAssets') as Record<string, unknown>[]).find(value => value.sourceId === f.mask.storageKey); assert.ok(row);
 	const prior = Object.getOwnPropertyDescriptor(database, 'transaction'), transaction = database.transaction; let checkpoints = 0;
-	Object.defineProperty(database, 'transaction', { configurable: true, value: function (this: IDBDatabase, names: string | string[], mode?: IDBTransactionMode, options?: IDBTransactionOptions): IDBTransaction {
+	Object.defineProperty(database, 'transaction', { configurable: true, value: function (this: IDBDatabase, names: string | string[], mode?: IDBTransactionMode, options?: IDBTransactionOptions) {
 		assert.equal(this, database); const stores = typeof names === 'string' ? [names] : names;
 		if (mode === 'readwrite' && stores.join(',') === 'projects,revisions,sources,mediaAssets,settings') {
 			checkpoints++; indexedDB.seedRecord(database.name, 'mediaAssets', { ...row, mediaContentToken: 'media-content-11111111-1111-4111-8111-111111111111' });
 		}
-		return Reflect.apply(transaction, database, [names, mode, options]) as IDBTransaction;
+		return Reflect.apply(transaction, database, [names, mode, options]);
 	} }); t.after(() => { if (prior) Object.defineProperty(database, 'transaction', prior); else Reflect.deleteProperty(database, 'transaction'); });
 	const project = cloneFramescaperProject(PROFILE, initial), source = project.sources.find(value => value.kind === 'image'); assert.ok(source && source.kind === 'image' && source.schemaVersion === 3);
 	const develop = replaceImageDevelopRepairSpotsV1(source.develop, { schemaVersion: 1, spots: [] });

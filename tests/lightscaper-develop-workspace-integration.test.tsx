@@ -22,7 +22,7 @@ for (const locale of ['en', 'de']) test(`${locale} mounted workspace writes real
 		databaseName: `workspace-${locale}`, verifyOriginal: async () => undefined });
 	await catalog.createCatalog(queryCatalogRootV1()); await catalog.publishPhotos('catalog', 0, [queryPhotoV1()]);
 	const before = (await catalog.loadPhoto('catalog', queryPhotoV1().id))!;
-	const unexpected = async (): Promise<never> => { throw new Error('No original or import mutation is admitted by Develop.'); };
+	const unexpected = async () => { throw new Error('No original or import mutation is admitted by Develop.'); };
 	const ports: PhotoLibrarySessionPortsV1 = { catalog, initialize: async () => (await catalog.loadCatalog('catalog'))!,
 		closeResources: async () => undefined, exclusive: async (_id, operation, signal) => operation(signal),
 		journal: { get: async () => undefined, putIfAbsent: unexpected, deleteIfCurrent: unexpected },

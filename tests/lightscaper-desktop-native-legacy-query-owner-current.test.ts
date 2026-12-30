@@ -15,7 +15,7 @@ import { CATALOG, photoId, seedNativeStackQueryCurrentV1 as seed } from './helpe
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 type Build = Readonly<{ processed: number; bytes: number; ready: boolean }>;
-function invoke<Arguments extends unknown[], Result>(store: Store, name: string, args: Arguments): Promise<Result> {
+function invoke<Arguments extends unknown[], Result>(store: Store, name: string, args: Arguments) {
 	const method: unknown = Reflect.get(store, name);
 	assert.equal(typeof method, 'function', `The genuinely seeded native owner must implement ${name}.`);
 	return Reflect.apply(method as (...values: Arguments) => Promise<Result>, store, args);
@@ -27,7 +27,7 @@ async function ready(store: Store): Promise<void> {
 	for (let step = 0; step < 20; step++) { const result = await rebuild(store); assert.ok(result.processed <= 16); if (result.ready) return; }
 	assert.fail('Actual bounded legacy rebuild must exhaust this fixture.');
 }
-async function fixture(run: (directory: string) => Promise<void>): Promise<void> {
+async function fixture(run: (directory: string) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper legacy owner ü ')));
 	await run(directory); await rm(directory, { recursive: true, force: false });
 }
@@ -45,7 +45,7 @@ async function seedOwner(directory: string, count = 130) {
 		}
 	} finally { database.close(); }
 }
-async function upload(store: Store, entered: ReturnType<typeof deferred<void>>, release: ReturnType<typeof deferred<void>>): Promise<void> {
+async function upload(store: Store, entered: ReturnType<typeof deferred<void>>, release: ReturnType<typeof deferred<void>>) {
 	await store.storeOriginal(nativePhotoCurrentV1(999).original, (async function* () { entered.resolve(); await release.promise; yield Uint8Array.of(1, 2, 3); })());
 }
 

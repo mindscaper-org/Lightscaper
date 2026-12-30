@@ -11,7 +11,7 @@ import { linkedSchemaFixtureCurrentV1 as fixture, LINKED_SCHEMA_OPTIONS_CURRENT_
 
 /** Every positive in this spec is a SQL constraint/storage fixture, NOT
  * authenticated linked provenance, a native file/root grant, or a Photo. */
-function mixed(db: DatabaseSync): void {
+function mixed(db: DatabaseSync) {
 	initialize(db);
 	db.prepare('INSERT INTO native_photo_original_bindings VALUES(?,?,?)').run('managed', SHA, 3);
 	identity(db, 'managed', 'managed'); asset(db, 'managed', SHA, 3);

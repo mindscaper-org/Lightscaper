@@ -18,7 +18,7 @@ async function fixture(count = 130, patch?: Parameters<typeof stackMetadataQuery
 		databaseName: f.databaseName, verifyOriginal: async () => undefined });
 	return { ...f, repository, close: async () => { await repository.close(); await f.close(); } };
 }
-async function destination(f: Fixture, selection: PhotoLibraryCullingNavigationContextV1, photoId: string, signal?: AbortSignal): Promise<Readonly<PhotoLibraryPageV1> | null> {
+async function destination(f: Fixture, selection: PhotoLibraryCullingNavigationContextV1, photoId: string, signal?: AbortSignal) {
 	const read: unknown = Reflect.get(f.repository, 'readCullingDestinationPage');
 	assert.equal(typeof read, 'function', 'the actual current repository must expose the fresh indexed destination reader');
 	return Reflect.apply(read as (...args: unknown[]) => Promise<Readonly<PhotoLibraryPageV1> | null>, f.repository,
@@ -29,9 +29,9 @@ test('plain destination uses the current scalar index and emits a usable fresh c
 	const f = await fixture();
 	try {
 		const expected = f.indexedDB.records(f.databaseName, 'summaries').map(row => (row as { photoId: string }).photoId).sort();
-		const page = await destination(f, { kind: 'plain' }, expected[64]!);
+		const page = await destination(f, { kind: 'plain' }, expected[64]);
 		assert.deepEqual(page?.rows.map(row => row.id), expected.slice(64, 128));
-		const next = await f.repository.readSummaryPage(f.root.id, { continuation: JSON.parse(page!.cursor!) as PhotoCatalogContinuationV1 });
+		const next = await f.repository.readSummaryPage(f.root.id, { continuation: JSON.parse(page.cursor!) as PhotoCatalogContinuationV1 });
 		assert.deepEqual(next.items.map(row => row.photoId), expected.slice(128));
 		assert.equal(f.indexedDB.stats.getAllRequests.length, 0); assert.equal(f.indexedDB.stats.countRequests.length, 0);
 	} finally { await f.close(); }
@@ -50,7 +50,7 @@ test('Query1 and Query2 seek inclusively in both directions after an edit invali
 			const page = await destination(f, { kind: 'query', query: selected, collapsed: false }, 'photo-65');
 			assert.equal(page?.rows[0]?.id, 'photo-65'); assert.equal(page?.rows.length, 64);
 			assert.equal(page?.rows[1]?.id, direction === 'ascending' ? 'photo-66' : 'photo-64');
-			const continuation: unknown = JSON.parse(page!.cursor!);
+			const continuation: unknown = JSON.parse(page.cursor!);
 			const next = version === 1 ? await f.repository.readQueryPage(f.root.id, { query: selected, continuation })
 				: await f.repository.readQueryPageV2(f.root.id, { query: selected, continuation });
 			assert.equal(next.items[0]?.photoId, direction === 'ascending' ? 'photo-129' : 'photo-1');
@@ -64,7 +64,7 @@ test('unknown capture bucket starts at the actual target without revisiting date
 		for (const direction of ['ascending', 'descending'] as const) {
 			const page = await destination(f, { kind: 'query', query: normalizePhotoCatalogQueryV2({ ...query,
 				sort: { field: 'capture-time', direction } }), collapsed: false }, 'photo-65');
-			assert.equal(page?.rows[0]?.id, 'photo-65'); assert.ok(page!.rows.length <= 64);
+			assert.equal(page?.rows[0]?.id, 'photo-65'); assert.ok(page.rows.length <= 64);
 		}
 	} finally { await f.close(); }
 });
@@ -77,8 +77,8 @@ test('dated and unknown capture positions keep actual bucket order for both quer
 			const selected = version === 1 ? { text: '', filter: null, sort: { field: 'capture-time' as const, direction } }
 				: normalizePhotoCatalogQueryV2({ ...query, sort: { field: 'capture-time', direction } });
 			const page = await destination(f, { kind: 'query', query: selected, collapsed: false }, photoId);
-			assert.equal(page?.rows[0]?.id, photoId); assert.ok(page!.rows.length <= 64);
-			if (photoId === 'photo-66') assert.ok(page!.rows.every(row => Number(row.id.slice(6)) % 3 === 0));
+			assert.equal(page?.rows[0]?.id, photoId); assert.ok(page.rows.length <= 64);
+			if (photoId === 'photo-66') assert.ok(page.rows.every(row => Number(row.id.slice(6)) % 3 === 0));
 		}
 	} finally { await f.close(); }
 });
@@ -103,10 +103,10 @@ test('collapsed destination admits only the current representative and retains s
 		for (const version of [1, 2] as const) {
 			const selected = version === 1 ? { text: '', filter: null, sort: query.sort } : query;
 			const page = await destination(f, { kind: 'query', query: selected, collapsed: true }, 'photo-65');
-			assert.equal(page?.rows[0]?.id, 'photo-65'); assert.ok(!page!.rows.some(row => row.id === 'photo-66'));
-			const next = version === 1 ? await f.repository.readStackQueryPage(f.root.id, { query: selected, continuation: JSON.parse(page!.cursor!) as unknown })
-				: await f.repository.readStackQueryPageV2(f.root.id, { query: selected, continuation: JSON.parse(page!.cursor!) as unknown });
-			assert.ok(next.items.every(row => !page!.rows.some(prior => prior.id === row.photoId)));
+			assert.equal(page?.rows[0]?.id, 'photo-65'); assert.ok(!page.rows.some(row => row.id === 'photo-66'));
+			const next = version === 1 ? await f.repository.readStackQueryPage(f.root.id, { query: selected, continuation: JSON.parse(page.cursor!) as unknown })
+				: await f.repository.readStackQueryPageV2(f.root.id, { query: selected, continuation: JSON.parse(page.cursor!) as unknown });
+			assert.ok(next.items.every(row => !page.rows.some(prior => prior.id === row.photoId)));
 		}
 	} finally { await f.close(); }
 });
@@ -143,7 +143,7 @@ test('a large stack proof advances in bounded phases without dropping the inclus
 	try {
 		await f.group(Array.from({ length: 130 }, (_, index) => `photo-${index + 65}`), 'photo-194');
 		const page = await destination(f, context(true), 'photo-194');
-		assert.equal(page?.rows[0]?.id, 'photo-194'); assert.ok(page!.rows.length <= 64);
+		assert.equal(page?.rows[0]?.id, 'photo-194'); assert.ok(page.rows.length <= 64);
 		assert.equal(f.indexedDB.stats.activeTransactions, 0);
 		assert.equal(f.indexedDB.stats.getAllRequests.length, 0); assert.equal(f.indexedDB.stats.countRequests.length, 0);
 	} finally { await f.close(); }
@@ -160,7 +160,7 @@ test('saved ordinary and collapsed destinations retain actual definition and iss
 			const page = await destination(f, { kind: 'saved', collectionId: 'saved', collapsed }, 'photo-65');
 			assert.equal(page?.rows[0]?.id, 'photo-65');
 			const read = collapsed ? f.repository.readSmartCollectionStackQueryPageV1 : f.repository.readSmartCollectionQueryPageV1;
-			const next = await read.call(f.repository, f.root.id, 'saved', { continuation: JSON.parse(page!.cursor!) as unknown });
+			const next = await read.call(f.repository, f.root.id, 'saved', { continuation: JSON.parse(page.cursor!) as unknown });
 			assert.equal(next.items[0]?.photoId, 'photo-129');
 		}
 	} finally { await f.close(); }

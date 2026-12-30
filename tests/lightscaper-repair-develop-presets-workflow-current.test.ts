@@ -16,7 +16,7 @@ async function source(f: Fixture, index = 0, value?: unknown) {
 		revision: document.revision, develop: value === undefined ? document.develop : normalizeImageDevelopStateThroughV4(value) };
 }
 async function list(owner: PhotoLibraryDevelopSettingsWorkflowCurrentV1, f: Fixture) {
-	const result = await owner.listPresets(f.photos[0]!.catalogId); assert.ok(result); assert.equal(result.schemaVersion, 3); return result;
+	const result = await owner.listPresets(f.photos[0].catalogId); assert.ok(result); assert.equal(result.schemaVersion, 3); return result;
 }
 async function savedBody(owner: PhotoLibraryDevelopSettingsWorkflowCurrentV1, f: Fixture) {
 	const menu = owner.snapshot().presets, cap = f.session.develop.presetsCurrent; assert.ok(menu); assert.ok(cap);
@@ -25,8 +25,8 @@ async function savedBody(owner: PhotoLibraryDevelopSettingsWorkflowCurrentV1, f:
 }
 async function custody(f: Fixture, before: Awaited<ReturnType<Fixture['inspect']>>) {
 	for (const [index, row] of (await f.inspect()).entries()) {
-		assert.deepEqual(row.bytes, before[index]!.bytes); assert.deepEqual(row.photo.original, before[index]!.photo.original);
-		assert.deepEqual(row.photo.metadata, before[index]!.photo.metadata); assert.deepEqual(row.photo.extractedMetadata, before[index]!.photo.extractedMetadata);
+		assert.deepEqual(row.bytes, before[index].bytes); assert.deepEqual(row.photo.original, before[index].photo.original);
+		assert.deepEqual(row.photo.metadata, before[index].photo.metadata); assert.deepEqual(row.photo.extractedMetadata, before[index].photo.extractedMetadata);
 	}
 }
 
@@ -36,7 +36,7 @@ test('Current preset workflow saves a complete dirty Clone and Heal draft withou
 		await list(owner, f); const original = (await f.read()).develop; assert.ok(original.processVersion === 3);
 		const dirty = normalizeImageDevelopStateThroughV4({ ...original,
 			effects: [createVideoEffectV2('tone-ladder-v1', { id: 'tone', params: { exposure: .25 } })],
-			repairs: { schemaVersion: 1, spots: [original.repairs.spots[0]!, { ...original.repairs.spots[0]!, id: 'heal', mode: 'heal' }] } });
+			repairs: { schemaVersion: 1, spots: [original.repairs.spots[0], { ...original.repairs.spots[0], id: 'heal', mode: 'heal' }] } });
 		const ack = await owner.savePreset(await source(f, 0, dirty), CURRENT_SETTINGS_SELECTION, 'Dirty repairs'); assert.ok(ack); assert.equal(ack.schemaVersion, 3);
 		const body = await savedBody(owner, f); assert.equal(body.preset.schemaVersion, 4); assert.deepEqual(body.preset.settings.develop, dirty);
 		assert.equal(owner.snapshot().presets?.presets.find(preset => preset.id === body.preset.identity.id)?.scope, 'full');
@@ -55,7 +55,7 @@ test('Current partial preset replaces only the ordered repair group through nati
 	const f = await repairSettingsFixture(), owner = workflow(f);
 	try {
 		const original = (await f.read()).develop; assert.ok(original.processVersion === 3);
-		const target = normalizeImageDevelopStateThroughV4({ ...original, repairs: { schemaVersion: 1, spots: [{ ...original.repairs.spots[0]!, id: 'target' }] },
+		const target = normalizeImageDevelopStateThroughV4({ ...original, repairs: { schemaVersion: 1, spots: [{ ...original.repairs.spots[0], id: 'target' }] },
 			effects: [createVideoEffectV2('tone-ladder-v1', { id: 'target-tone', params: { exposure: .75 } })] });
 		await f.record(target, 1); const before = await f.inspect(); await list(owner, f);
 		const selection = { effectTypes: [], geometry: false, localAdjustments: false, repairs: true, rawDevelopment: false };
@@ -64,7 +64,7 @@ test('Current partial preset replaces only the ordered repair group through nati
 		assert.deepEqual(body.preset.settings.selection, selection); assert.equal(body.preset.schemaVersion, 4);
 		const receipt = await owner.applyPreset(await source(f, 1), body.preset.identity.id, body.revision, 'Apply repairs'); assert.ok(receipt);
 		assert.equal(receipt.outcomes[0]?.status, 'applied'); const after = await f.read(1); assert.equal(after.develop.processVersion, 3);
-		assert.deepEqual(after.develop, { ...target, repairs: original.repairs }); assert.equal(after.revision, before[1]!.photo.revision + 1);
+		assert.deepEqual(after.develop, { ...target, repairs: original.repairs }); assert.equal(after.revision, before[1].photo.revision + 1);
 		const rows = await f.inspect(); await owner.applyPreset(await source(f, 1), body.preset.identity.id, body.revision, 'Same repairs');
 		assert.equal(owner.snapshot().batch?.outcomes[0]?.status, 'unchanged'); assert.deepEqual(await f.inspect(), rows);
 		const deleted = await owner.deletePreset(body.catalogId, body.preset.identity.id, body.revision); assert.ok(deleted);
@@ -101,7 +101,7 @@ test('Current stale or missing native preset bindings refuse before any target P
 		assert.equal(f.saved.length, 0); assert.deepEqual(await f.inspect(), before);
 		const current = await list(owner, f); await owner.applyPreset(await source(f, 1), 'missing', current.revision, 'Missing binding');
 		assert.equal(f.saved.length, 0); assert.deepEqual(await f.inspect(), before);
-		await assert.rejects(f.session.legacyDevelop!.read({ schemaVersion: 2, photoId: f.photos[0]!.id }));
+		await assert.rejects(f.session.legacyDevelop!.read({ schemaVersion: 2, photoId: f.photos[0].id }));
 	} finally { await owner.close(); await other.close(); await f.close(); }
 });
 
@@ -127,7 +127,7 @@ test('Current preset Apply retains a genuine late native Photo ACK through menu 
 	try {
 		await list(owner, f); assert.ok(await owner.savePreset(await source(f), CURRENT_SETTINGS_SELECTION, 'Repairs'));
 		const body = await savedBody(owner, f), before = await f.inspect();
-		f.hooks.afterSave = async photo => { if (photo.id === f.photos[1]!.id) { entered.resolve(); await release.promise; } };
+		f.hooks.afterSave = async photo => { if (photo.id === f.photos[1].id) { entered.resolve(); await release.promise; } };
 		joining.work = owner.applyPreset(await source(f, 1), body.preset.identity.id, body.revision, 'Native ACK');
 		assert.equal(await Promise.race([entered.promise.then(() => true), joining.work.then(() => false)]), true);
 		assert.equal(f.saved.length, 1); joining.closing = owner.close(); assert.equal(await remainsPending(joining.closing), true);

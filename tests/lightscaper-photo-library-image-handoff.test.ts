@@ -57,7 +57,7 @@ test('selected actual Session captures unchanged complete saved facts, encoded o
 			assert.equal(view.schemaVersion, 1); assert.ok(Object.isFrozen(view));
 			const facts = parsePhotoExportSidecarV1(view.factsJson);
 			assert.equal(facts.photoSchemaVersion, 2); assert.equal(facts.version.develop.processVersion, 2);
-			assert.equal(facts.version.develop.effects[0]!.enabled, false); assert.deepEqual(view.lutReferences, [LUT_REFERENCE]);
+			assert.equal(facts.version.develop.effects[0].enabled, false); assert.deepEqual(view.lutReferences, [LUT_REFERENCE]);
 			assert.deepEqual(view.original, { exactName: f.source.record.photo.original.name, contentSha256: f.source.record.photo.original.contentSha256,
 				byteLength: 3, mimeType: 'image/png', width: 1, height: 1, hasAlpha: false });
 			assert.deepEqual([...new Uint8Array(await view.originalBlob.arrayBuffer())], [1, 2, 3]);
@@ -109,7 +109,7 @@ test('same revision recipe or metadata mutation during a held body read refuses 
 		f.backup.loadOriginal = async (...args) => { entered.resolve(); await release.promise; return Reflect.apply(load, f.backup, args); };
 		const session = f.open(); let consumers = 0;
 		try { const work = capture(session).withCapture(f.request, () => { consumers++; }); const refused = assert.rejects(work, /changed/u);
-			await entered.promise; const photo = f.source.record.photo, version = photo.versions[0]!;
+			await entered.promise; const photo = f.source.record.photo, version = photo.versions[0];
 			f.change(normalizePhotoDocumentV2(kind === 'recipe' ? { ...photo, versions: [{ ...version, develop: { ...version.develop, effects: [] } }] }
 				: { ...photo, metadata: { ...photo.metadata, title: 'changed' } }));
 			release.resolve(); await refused; assert.equal(consumers, 0);
@@ -158,7 +158,7 @@ test('a consumer rejection keeps its opaque primary while joining an unawaited h
 });
 
 test('legacy process1 and an inactive saved version retain exact names without acquiring unused LUT authority', async () => {
-	const f = await fixture(), photo = f.source.record.photo, version = photo.versions[0]!, exactName = 'Cafe\u0301 original.PNG';
+	const f = await fixture(), photo = f.source.record.photo, version = photo.versions[0], exactName = 'Cafe\u0301 original.PNG';
 	const develop = { ...version.develop, processVersion: 1, effects: [] };
 	f.change(normalizePhotoDocumentV1OrV2({ ...photo, schemaVersion: 1, original: { ...photo.original, name: exactName },
 		versions: [{ ...version, develop }, { ...version, id: 'saved-copy', kind: 'virtual-copy', develop }] }));
@@ -175,7 +175,7 @@ test('legacy process1 and an inactive saved version retain exact names without a
 
 test('declared original and aggregate disabled-resource capacity refuses before any body acquisition', async () => {
 	for (const kind of ['original', 'resources'] as const) {
-		const f = await fixture(), photo = f.source.record.photo, version = photo.versions[0]!;
+		const f = await fixture(), photo = f.source.record.photo, version = photo.versions[0];
 		const effects = Array.from({ length: 33 }, (_, index) => {
 			const sha256 = index.toString(16).padStart(64, '0');
 			return { id: `lut-${String(index)}`, type: 'cube-lut-profile-v1', enabled: false,
@@ -196,7 +196,7 @@ test('complete facts are rechecked after a held consumer, including inactive his
 		try { const work = capture(session).withCapture(f.request, async view => { assert.ok(view.signal instanceof AbortSignal); entered.resolve(); await release.promise; });
 			const refusal = assert.rejects(work, /changed/u); await entered.promise; const photo = f.source.record.photo;
 			f.change(normalizePhotoDocumentV2(kind === 'revision' ? { ...photo, revision: 1 }
-				: { ...photo, versions: [...photo.versions, { ...photo.versions[0]!, id: 'new-saved-copy', kind: 'virtual-copy' }] }));
+				: { ...photo, versions: [...photo.versions, { ...photo.versions[0], id: 'new-saved-copy', kind: 'virtual-copy' }] }));
 			release.resolve(); await refusal;
 		} finally { release.resolve(); await session.close(); }
 	}

@@ -35,7 +35,7 @@ const PNG = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAf
 const PIXELS = Uint8Array.of(17, 31, 47, 255), IMPORT_ID = 'preview-close-import';
 const PAYLOAD = 'videoDerivatives', INVENTORY = 'videoDerivativeCacheEntries';
 
-function lockManager(): LockManager {
+function lockManager() {
 	const active = new Set<string>();
 	return { async request(name: string, _options: unknown, run: (lock: unknown) => Promise<unknown>) {
 		if (active.has(name)) return run(null);

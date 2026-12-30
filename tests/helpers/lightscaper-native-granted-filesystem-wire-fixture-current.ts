@@ -19,19 +19,19 @@ export function grantedFsTargetCurrentV1(): number {
 export function grantedFsInitCurrentV1(target = grantedFsTargetCurrentV1()): Buffer {
 	return Buffer.concat([randomBytes(32), Buffer.from([target])]);
 }
-export function grantedFsErrorCurrentV1(reply: Reply): void {
+export function grantedFsErrorCurrentV1(reply: Reply) {
 	assert.equal(reply.opcode, 255); assert.ok(reply.body.byteLength >= 10 && reply.body.byteLength <= 1034);
-	assert.ok(reply.body.readUInt16BE(0) > 0); assert.equal(reply.body[7]! & 254, 0);
+	assert.ok(reply.body.readUInt16BE(0) > 0); assert.equal(reply.body[7] & 254, 0);
 	const count = reply.body.readUInt16BE(8); assert.equal(reply.body.byteLength, 10 + count); assert.ok(count <= 1024);
 	for (const value of reply.body.subarray(10)) assert.ok(value >= 32 && value <= 126);
 }
 export async function grantedFilesystemWireFixtureCurrentV1(context: TestContext,
-	run: (peer: ReturnType<typeof peerFor>) => Promise<void>): Promise<void> {
+	run: (peer: ReturnType<typeof peerFor>) => Promise<void>) {
 	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-granted-fs-wire-'));
 	try { await withActualPeer(context, run, directory); }
 	finally { await rm(directory, { recursive: true, force: true }); }
 }
-async function withActualPeer(context: TestContext, run: (peer: ReturnType<typeof peerFor>) => Promise<void>, directory: string): Promise<void> {
+async function withActualPeer(context: TestContext, run: (peer: ReturnType<typeof peerFor>) => Promise<void>, directory: string) {
 	const binary = process.env.SCAPE_GRANTED_FILESYSTEM_TEST_BINARY ?? join(directory, process.platform === 'win32' ? 'fixture.exe' : 'fixture');
 	if (!process.env.SCAPE_GRANTED_FILESYSTEM_TEST_BINARY) assert.ok(copyNativeTestFixture({ repositoryRoot: fileURLToPath(new URL('../../', import.meta.url)),
 		kind: 'lightscaper-granted-filesystem', outputPath: binary }), 'Prepare the actual shared filesystem role artifact.');
@@ -43,7 +43,7 @@ async function withActualPeer(context: TestContext, run: (peer: ReturnType<typeo
 	const joined = new Promise<void>(resolve => { child.once('close', () => {
 		closed = true; for (const waiter of pending.splice(0)) waiter.reject(new Error('The actual native FS peer exited.')); resolve();
 	}); });
-	const kill = (): void => { if (!closed) child.kill('SIGKILL'); };
+	const kill = () => { if (!closed) child.kill('SIGKILL'); };
 	child.on('error', () => { /* Actual close remains the only child-retirement receipt. */ });
 	child.stdin.on('error', () => { /* The actual write callback and child close own rejection. */ });
 	child.stderr.on('data', (bytes: Buffer) => { stderrBytes += bytes.byteLength; if (stderrBytes > 8192) kill(); });
@@ -55,7 +55,7 @@ async function withActualPeer(context: TestContext, run: (peer: ReturnType<typeo
 				assert.equal(output.subarray(0, 4).toString(), 'SGR1'); assert.equal(output[4], 1); assert.equal(output.readUInt16BE(6), 0);
 				const length = output.readUInt32BE(12); assert.ok(length <= 1048576); if (output.length < 16 + length) break;
 				const waiter = pending.shift(); assert.ok(waiter, 'The real peer must never send an unsolicited reply.');
-				waiter.resolve(Object.freeze({ opcode: output[5]!, id: output.readUInt32BE(8), body: Buffer.from(output.subarray(16, 16 + length)) }));
+				waiter.resolve(Object.freeze({ opcode: output[5], id: output.readUInt32BE(8), body: Buffer.from(output.subarray(16, 16 + length)) }));
 				output = output.subarray(16 + length);
 			}
 		} catch (error) { for (const waiter of pending.splice(0)) waiter.reject(error); kill(); }

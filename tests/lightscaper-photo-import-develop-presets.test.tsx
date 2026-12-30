@@ -56,7 +56,7 @@ test('Reload does not silently upgrade or clear a retained scalar choice; explic
 test('a foreign fresh catalog or deleted preset preserves the archived selected choice instead of substituting another recipe', async () => {
 	let changes = 0;
 	const mounted = await mountPhotoImportUi(() => <PhotoImportDevelopPresets {...base} value={choice}
-		readPresets={async () => ({ ...snapshot, catalogId: 'other', revision: 12, presets: [snapshot.presets[1]!] })}
+		readPresets={async () => ({ ...snapshot, catalogId: 'other', revision: 12, presets: [snapshot.presets[1]] })}
 		onChange={() => { changes++; }} />);
 	try {
 		assert.equal(changes, 0); assert.match(mounted.dom.container.textContent, /full/u);
@@ -95,7 +95,7 @@ test('busy admission defers the initial list and refuses retained Choose/Reload 
 
 test('callback replacement aborts and joins the held old list before the replacement callback runs', async () => {
 	const held = deferred<PhotoLibraryDevelopPresetSnapshotV1>(); let oldSignal: AbortSignal | undefined, nextReads = 0, changes = 0;
-	const pending: boolean[] = [], next = { ...snapshot, revision: 12, presets: [{ ...snapshot.presets[0]!, name: 'Current' }] };
+	const pending: boolean[] = [], next = { ...snapshot, revision: 12, presets: [{ ...snapshot.presets[0], name: 'Current' }] };
 	const oldRead: typeof base.readPresets = async options => { oldSignal = options?.signal; return held.promise; };
 	const nextRead: typeof base.readPresets = async () => { nextReads++; return next; }; let readPresets = oldRead;
 	const mounted = await mountPhotoImportUi(() => <PhotoImportDevelopPresets {...base} readPresets={readPresets}
@@ -150,7 +150,7 @@ test('list callback and receiver are captured, source scalars detach and private
 	const mounted = await mountPhotoImportUi(() => <PhotoImportDevelopPresets {...props} />);
 	try {
 		assert.equal((receivers[0] as PhotoImportDevelopPresetsPropsV1).readPresets, props.readPresets); assert.equal(overrides, 0);
-		input.presets[0]!.name = 'Mutated'; input.revision = 22;
+		input.presets[0].name = 'Mutated'; input.revision = 22;
 		assert.match(mounted.dom.container.textContent, /Full look/u); assert.equal(mounted.dom.container.textContent.includes('Mutated'), false);
 		await mounted.event(select, 'onChange', { currentTarget: { value: 'full' } }); assert.deepEqual(changes, [choice]);
 	} finally { await mounted.dispose(); }

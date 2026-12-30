@@ -14,7 +14,7 @@ import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 
 Object.defineProperty(globalThis, 'IDBKeyRange', { value: InstrumentedKeyRange, configurable: true });
 
-function rootWithSpace(spareBytes: number): PhotoCatalogRootV1 {
+function rootWithSpace(spareBytes: number) {
 	const folders = Array.from({ length: 7_000 }, (_, index) => ({ id: `node-${String(index)}`, name: 'x', parentId: null }));
 	const root = { schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog', id: 'catalog-1', name: 'Library',
 		revision: 0, photoCount: 0, folders, keywords: [], collections: [] };

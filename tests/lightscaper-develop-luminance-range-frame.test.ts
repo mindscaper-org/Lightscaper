@@ -100,7 +100,7 @@ test('range scalars and source bytes are detached before a held earlier resource
 	const source: CubeLutSourcePortV1 = { async withBytes(_reference, consume) { entered.resolve(); await release.promise; return consume(LUT_BODY); } };
 	const work = withPhotoDevelopProxyFrameV2({ frame, develop: maskedDevelop([profile(), invert()], graph, ['invert']) }, view => [...view.frame.pixels], { source });
 	const settled = work.then(() => {}, () => {});
-	try { await Promise.race([entered.promise, work]); graph.nodes[0]!.lower = 0.9; graph.nodes[0]!.upper = 1; frame.pixels.fill(0); }
+	try { await Promise.race([entered.promise, work]); graph.nodes[0].lower = 0.9; graph.nodes[0].upper = 1; frame.pixels.fill(0); }
 	finally { release.resolve(); await settled; }
 	assert.deepEqual(await work, [255, 255, 255, 255, 255, 255, 128, 0].flatMap(alpha => [...(alpha === 0 ? [137, 0, 0] : [118, 255, 255]), alpha]));
 });

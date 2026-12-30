@@ -34,24 +34,24 @@ function prepare(f: Fixture, recovery = false) { return PhotoRasterPersistedBatc
 	readSidecar: f.readSidecar, openJournal: f.openJournal, signal: new AbortController().signal }); }
 
 test('actual Current native journal preserves nested Output2 through write, CAS transitions and reopen while legacy admission stays strict', async () => {
-	const f = await repairRasterFixture(), photo = f.photos[0]!;
+	const f = await repairRasterFixture(), photo = f.photos[0];
 	const plan = capturePhotoRasterExportBatchV1({ schemaVersion: 1, batchId: 'native-depth', format: 'png', filenameTemplate: '{name}',
 		members: [{ photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision, sourceFileName: photo.metadata.fileName }] });
-	const binding = { originalSha256: photo.original.contentSha256, recipeSha256: canonicalJsonSha256(photo.versions[0]!.develop), lutSha256: [] };
+	const binding = { originalSha256: photo.original.contentSha256, recipeSha256: canonicalJsonSha256(photo.versions[0].develop), lutSha256: [] };
 	const native = await f.openJournal(), owner = new PhotoRasterExportJournalOwnerCurrentV1(native.settings, photo.catalogId);
 	const retained = { ...createPhotoRasterExportJournalV1(plan, { catalogId: photo.catalogId, filenameTemplate: '{name}', bindings: [binding] }), output: output16() };
 	let reopened: PhotoRasterExportJournalOwnerCurrentV1 | undefined, legacy: PhotoRasterExportJournalOwnerV1 | undefined;
 	try {
 		const created = await owner.create(retained); assert.deepEqual(created.output, retained.output);
-		await owner.started(plan.members[0]!.jobId);
-		await owner.committed(plan.members[0]!.jobId, { status: 'download-started', method: 'download', fileName: plan.members[0]!.fileName, size: 123 });
+		await owner.started(plan.members[0].jobId);
+		await owner.committed(plan.members[0].jobId, { status: 'download-started', method: 'download', fileName: plan.members[0].fileName, size: 123 });
 		await owner.closeAndJoin();
 		reopened = new PhotoRasterExportJournalOwnerCurrentV1(native.settings, photo.catalogId);
 		const saved = await reopened.load(); assert.ok(saved); assert.equal(saved.schemaVersion, 1); assert.equal(saved.revision, 3);
-		assert.deepEqual(saved.output, retained.output); assert.equal(saved.members[0]!.state, 'committed'); assert.equal(saved.members[0]!.delivery!.size, 123);
+		assert.deepEqual(saved.output, retained.output); assert.equal(saved.members[0].state, 'committed'); assert.equal(saved.members[0].delivery!.size, 123);
 		assert.throws(() => normalizePhotoRasterExportJournalV1(saved));
 		legacy = new PhotoRasterExportJournalOwnerV1(native.settings, photo.catalogId); await assert.rejects(legacy.load());
-		assert.equal(f.events.length, 0); assert.equal(f.codecs.calls.opens, 0); assert.deepEqual((await f.inspect())[0]!.bytes, f.bytes);
+		assert.equal(f.events.length, 0); assert.equal(f.codecs.calls.opens, 0); assert.deepEqual((await f.inspect())[0].bytes, f.bytes);
 	} finally { await Promise.all([owner.closeAndJoin(), reopened?.closeAndJoin(), legacy?.closeAndJoin()]); await f.close(); }
 });
 
@@ -63,7 +63,7 @@ test('Current scalar Batch1 and Journal1 roundtrips preserve Output2 and refuse 
 	const journal = createPhotoRasterExportJournalCurrentV1(plan, { catalogId: 'catalog', filenameTemplate: '{name}', bindings: [binding] });
 	assert.deepEqual(normalizePhotoRasterExportJournalCurrentV1(JSON.parse(JSON.stringify(journal))), journal);
 	const current = { catalogId: 'catalog', members: [{ photoId: 'photo-1', versionId: 'main', expectedRevision: 3, binding }] };
-	assert.equal(reconcilePhotoRasterExportBatchRecoveryCurrentV1(journal, current)[0]!.disposition, 'eligible');
+	assert.equal(reconcilePhotoRasterExportBatchRecoveryCurrentV1(journal, current)[0].disposition, 'eligible');
 	assert.throws(() => capturePhotoRasterExportBatchV1(raw)); assert.throws(() => createPhotoRasterExportJournalV1(plan, { catalogId: 'catalog', filenameTemplate: '{name}', bindings: [binding] }));
 	assert.throws(() => normalizePhotoRasterExportJournalV1(journal)); assert.throws(() => reconcilePhotoRasterExportBatchRecoveryV1(journal, current));
 	for (const changed of [{ ...raw, format: 'jpeg' }, { ...raw, output: { ...raw.output, bitDepth: 12 } }, { ...raw, output: { ...raw.output, schemaVersion: 3 } }]) assert.throws(() => capturePhotoRasterExportBatchCurrentV1(changed));
@@ -90,8 +90,8 @@ test('actual Current queue persists PNG16, retains the acknowledged first member
 	try {
 		initial = new PhotoRasterExportBatchQueueCurrentV1(runtime(first)); await assert.rejects(initial.start(rawPlan(f)));
 		assert.deepEqual(first.journal!.members.map(member => member.state), ['committed', 'started']);
-		assert.equal(f.outputs.length, 1); assert.equal(f.outputs[0]!.bytes[24], 16);
-		const firstAck = first.journal!.members[0]!.delivery, firstBytes = f.outputs[0]!.bytes.slice();
+		assert.equal(f.outputs.length, 1); assert.equal(f.outputs[0].bytes[24], 16);
+		const firstAck = first.journal!.members[0].delivery, firstBytes = f.outputs[0].bytes.slice();
 		await first.closeAndJoin(); reopened = await prepare(f, true);
 		assert.deepEqual(reopened.recovery.map(entry => entry.disposition), ['already-committed', 'needs-review']);
 		assert.deepEqual(reopened.journal!.output, capturePhotoRasterExportBatchCurrentV1(rawPlan(f)).output);
@@ -99,7 +99,7 @@ test('actual Current queue persists PNG16, retains the acknowledged first member
 		const receipt = await retry.startRecovery(reopened.journal, ['depth-queue:2']);
 		assert.deepEqual(receipt.members.map(member => [member.jobId, member.index, member.state]), [['depth-queue:2', 2, 'completed']]);
 		assert.deepEqual(reopened.journal!.members.map(member => member.state), ['committed', 'committed']);
-		assert.deepEqual(reopened.journal!.members[0]!.delivery, firstAck); assert.deepEqual(f.outputs[0]!.bytes, firstBytes);
+		assert.deepEqual(reopened.journal!.members[0].delivery, firstAck); assert.deepEqual(f.outputs[0].bytes, firstBytes);
 		assert.deepEqual(f.outputs.map(row => row.name.slice(0, 3)), ['01-', '02-']); assert.ok(f.outputs.every(row => row.bytes[24] === 16));
 		assert.deepEqual(depths, [16, 16, 16]); assert.deepEqual(plans, [capturePhotoRasterExportBatchCurrentV1(rawPlan(f)).output, capturePhotoRasterExportBatchCurrentV1(rawPlan(f)).output]);
 		assert.deepEqual((await f.inspect()).map(row => row.bytes), [f.bytes, f.bytes]);
@@ -107,12 +107,12 @@ test('actual Current queue persists PNG16, retains the acknowledged first member
 });
 
 test('Current destination depth mismatch refuses before native authority and permanent legacy queue refuses Output2 before preparation', async () => {
-	const f = await repairRasterFixture(), access = await f.openJournal(), owner = new PhotoRasterExportJournalOwnerCurrentV1(access.settings, f.photos[0]!.catalogId);
+	const f = await repairRasterFixture(), access = await f.openJournal(), owner = new PhotoRasterExportJournalOwnerCurrentV1(access.settings, f.photos[0].catalogId);
 	let acquired = 0, legacy: PhotoRasterExportBatchQueue | undefined;
 	try {
-		const plan = capturePhotoRasterExportBatchCurrentV1(rawPlan(f)), photo = f.photos[0]!;
+		const plan = capturePhotoRasterExportBatchCurrentV1(rawPlan(f)), photo = f.photos[0];
 		await owner.create(createPhotoRasterExportJournalCurrentV1(plan, { catalogId: photo.catalogId, filenameTemplate: '{index:2}-{name}',
-			bindings: [{ originalSha256: photo.original.contentSha256, recipeSha256: canonicalJsonSha256(photo.versions[0]!.develop), lutSha256: [] }] }));
+			bindings: [{ originalSha256: photo.original.contentSha256, recipeSha256: canonicalJsonSha256(photo.versions[0].develop), lutSha256: [] }] }));
 		const changed = { ...plan, output: { ...plan.output!, schemaVersion: 2 as const, bitDepth: 8 as const } };
 		assert.throws(() => assertPhotoRasterJournalPlanCurrentV1(changed, owner));
 		assert.throws(() => createPhotoRasterJournalDestinationsCurrentV1(changed, owner, () => { acquired++; throw new Error('unreachable'); }));
@@ -144,7 +144,7 @@ test('Current queue pins its encoder and glyph receiver before a held destinatio
 	Object.defineProperty(runtime, 'withTextFrame', { value() { assert.fail('late glyph replacement'); } });
 	try {
 		held.resolve({ prepareSave: (_member, request) => input.prepareSave(request), saveFile: (_member, request) => input.saveFile(request), retireAndJoin: async () => {} });
-		const result = await work; assert.equal(result.members[0]!.state, 'completed'); assert.equal(glyphs, 1); assert.equal(encoded, 1);
-		assert.equal(f.outputs[0]!.bytes[24], 16); assert.deepEqual((await f.inspect())[0]!.bytes, f.bytes);
+		const result = await work; assert.equal(result.members[0].state, 'completed'); assert.equal(glyphs, 1); assert.equal(encoded, 1);
+		assert.equal(f.outputs[0].bytes[24], 16); assert.deepEqual((await f.inspect())[0].bytes, f.bytes);
 	} finally { held.resolve({ prepareSave: (_member, request) => input.prepareSave(request), saveFile: (_member, request) => input.saveFile(request), retireAndJoin: async () => {} }); await work.catch(() => undefined); await queue.cancelAndJoin(); await f.close(); }
 });

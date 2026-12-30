@@ -20,7 +20,7 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-function lockManager(): LockManager {
+function lockManager() {
 	const active = new Set<string>();
 	return { async request(name: string, _options: unknown, run: (lock: unknown) => Promise<unknown>) {
 		if (active.has(name)) return run(null);
@@ -41,8 +41,8 @@ async function fixture(withBrush: boolean) {
 	const catalog = new PhotoCatalogRepositoryV2({ indexedDB, verifyOriginal: media.verifyOriginal, verifyResources: resources.verifyPhoto });
 	assert.ok(session.exportJournal); const journal = await session.exportJournal.open();
 	const records = [photoArchiveFixture(1), photoArchiveFixture(2)];
-	const neutral = normalizePhotoDocumentV2({ ...records[0]!.photo, schemaVersion: 2, catalogId: journal.catalogId });
-	let second = normalizePhotoDocumentV2({ ...records[1]!.photo, schemaVersion: 2, catalogId: journal.catalogId });
+	const neutral = normalizePhotoDocumentV2({ ...records[0].photo, schemaVersion: 2, catalogId: journal.catalogId });
+	let second = normalizePhotoDocumentV2({ ...records[1].photo, schemaVersion: 2, catalogId: journal.catalogId });
 	if (withBrush) {
 		const develop = { ...defaultImageDevelopStateV1(), processVersion: 2, masks: [{ schemaVersion: 1, id: 'brush', kind: 'mask',
 			inputs: [{ name: 'Brush', kind: 'raster', sourceRef: input.reference.storageKey }],
@@ -91,7 +91,7 @@ test('actual selected Runtime3 and Save commit exact V6 retained brush, redo Pho
 		assert.equal(target.events[1], 'open'); assert.equal(target.events.at(-1), 'commit');
 		assert.equal(target.events.filter(event => event === 'commit').length, 1);
 		assert.equal(target.events.includes('prepared-abort'), false); assert.equal(target.events.includes('native-abort'), false);
-		assert.equal(streams.length, 1); assert.equal(streams[0]!.locked, false); assert.equal(target.controller.isPending(), false);
+		assert.equal(streams.length, 1); assert.equal(streams[0].locked, false); assert.equal(target.controller.isPending(), false);
 		const blob = new Blob(target.parts); assert.equal(saved.byteLength, blob.size); assert.ok(f.reads() > reads);
 		const brush = brushBody(); let originals = 0, masks = 0, published = 0;
 		const borrowed: Uint8Array<ArrayBuffer>[] = [];
@@ -101,7 +101,7 @@ test('actual selected Runtime3 and Save commit exact V6 retained brush, redo Pho
 			return { async writePhoto(photo, original) {
 				assert.deepEqual(photo, f.photos[originals]);
 				const chunks: Uint8Array<ArrayBuffer>[] = []; for await (const chunk of original) chunks.push(new Uint8Array(chunk));
-				assert.deepEqual(new Uint8Array(await new Blob(chunks).arrayBuffer()), new Uint8Array(await f.records[originals]!.original.arrayBuffer()));
+				assert.deepEqual(new Uint8Array(await new Blob(chunks).arrayBuffer()), new Uint8Array(await f.records[originals].original.arrayBuffer()));
 				originals++;
 			}, async writeMaskRaster(reference, bytes) { masks++; borrowed.push(bytes); assert.deepEqual(reference, brush.reference); assert.deepEqual(bytes, brush.bytes); },
 			async writeStack() {}, async writeSavedCollection() {}, async writeDevelopPresets() {}, async writeLut() {},

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readPhotoStackQueryPageV2 } from '../src/lightscaper/catalog/photo-stack-query-v2.ts';
 import { admitPhotoStackQueryPageRequestV2, readPhotoStackQueryContinuationV2, type PhotoStackQueryPageV2 } from '../src/lightscaper/catalog/photo-stack-query-types-v2.ts';
-import { normalizePhotoCatalogQueryV2, type PhotoCatalogQueryV2 } from '../src/lightscaper/catalog/photo-query-types-v2.ts';
+import { normalizePhotoCatalogQueryV2 } from '../src/lightscaper/catalog/photo-query-types-v2.ts';
 import { readPhotoQueryPageV2 } from '../src/lightscaper/catalog/photo-query-pages-v2.ts';
 import { readPhotoStackQueryPageV1 } from '../src/lightscaper/catalog/photo-stack-query-pages-v1.ts';
 import { readPhotoStackQueryContinuationV1 } from '../src/lightscaper/catalog/photo-stack-query-types-v1.ts';
@@ -15,7 +15,7 @@ const isoQuery = normalizePhotoCatalogQueryV2({ ...ordinary, predicate: { kind: 
 type Fixture = Awaited<ReturnType<typeof stackMetadataQueryFixtureV2>>;
 const ids = (count: number) => Array.from({ length: count }, (_, n) => `photo-${String(n + 1)}`);
 
-async function collect(f: Fixture, query: PhotoCatalogQueryV2 = ordinary) {
+async function collect(f: Fixture, query = ordinary) {
 	let continuation: PhotoStackQueryPageV2['continuation'] = null;
 	const found: string[] = [], pages: PhotoStackQueryPageV2[] = [];
 	do {

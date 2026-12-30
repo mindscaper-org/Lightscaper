@@ -64,7 +64,7 @@ test('proof replacement aborts and joins the held native Original before acquiri
 		withOriginalFrame={withOriginalFrame} readPreview={readPreview} loadProxy={loadProxy} beforePresent={beforePresent} registerRetirement={registerRetirement} messages={photoDevelopCopy('en')} locale="en" />);
 	try {
 		await entered.promise; softProof = { profile: 'srgb', bitDepth: 16 }; await mounted.render(); await act(async () => { await settle(); });
-		assert.equal(signals[0]!.aborted, true); assert.equal(reads, 1, 'A new proof waits for complete old borrower retirement.');
+		assert.equal(signals[0].aborted, true); assert.equal(reads, 1, 'A new proof waits for complete old borrower retirement.');
 		await act(async () => { release.resolve(); await settle(); });
 		await waitFor(async () => { await act(async () => { await settle(); }); return reads === 2; }, 'native successor proof read');
 		assert.ok(planes.every(plane => plane.every(value => value === 0)));

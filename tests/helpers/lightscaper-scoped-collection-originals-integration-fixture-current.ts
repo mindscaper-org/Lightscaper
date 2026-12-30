@@ -84,12 +84,12 @@ async function createFixture(context: TestContext, c: Readonly<ComponentsCurrent
 	assert.equal(typeof readGroup, 'function'); assert.equal(typeof closeGroup, 'function');
 	const storage = originalGroupFixtureCurrentV1(context);
 	const transport: Transport = {
-		open(value) { singles++; return Reflect.apply(actual.open, actual, [value]) as Promise<unknown>; },
-		read(value, offset, length) { return Reflect.apply(actual.read, actual, [value, offset, length]) as Promise<unknown>; },
-		close(value) { return Reflect.apply(actual.close, actual, [value]) as Promise<void>; },
-		openGroup(values) { opens++; requests.push([...values]); return Reflect.apply(openGroup!, actual, [values]) as Promise<unknown>; },
-		readGroup(value, index, offset, length) { reads.push(index); return Reflect.apply(readGroup!, actual, [value, index, offset, length]) as Promise<unknown>; },
-		async closeGroup(value) { await Reflect.apply(closeGroup!, actual, [value]); closes++; },
+		open(value) { singles++; return Reflect.apply(actual.open, actual, [value]); },
+		read(value, offset, length) { return Reflect.apply(actual.read, actual, [value, offset, length]); },
+		close(value) { return Reflect.apply(actual.close, actual, [value]); },
+		openGroup(values) { opens++; requests.push([...values]); return Reflect.apply(openGroup, actual, [values]); },
+		readGroup(value, index, offset, length) { reads.push(index); return Reflect.apply(readGroup, actual, [value, index, offset, length]); },
+		async closeGroup(value) { await Reflect.apply(closeGroup, actual, [value]); closes++; },
 	};
 	storage.hooks.file = file => { assert.ok(file instanceof File); files.push(file); return file; };
 	const source = new DesktopPhotoOriginalSourceCurrentV1(transport, { storage: storage.storage });
@@ -103,8 +103,8 @@ async function createFixture(context: TestContext, c: Readonly<ComponentsCurrent
 		// Parent scope owns the physical components. The fixture first joins this
 		// Session and its File consumers, then renderer stages, then the parent.
 		closeResources: async (): Promise<void> => undefined });
-	const release = (): void => { for (const done of gates) done(); };
-	const cancel = (): void => { release(); void session.close().catch(() => undefined); };
+	const release = () => { for (const done of gates) done(); };
+	const cancel = () => { release(); void session.close().catch(() => undefined); };
 	context.signal.addEventListener('abort', cancel, { once: true }); if (context.signal.aborted) cancel();
 	let closing: Promise<void> | undefined;
 	return { components: c, session, source, storage, files, requests, reads, photos,
@@ -114,7 +114,7 @@ async function createFixture(context: TestContext, c: Readonly<ComponentsCurrent
 				expectedCatalogRevision: root.revision, ...(kind === 'saved' ? { expectedDefinitionRevision: 0 } : {}) };
 		},
 		gate() { const gate = storage.gate(); gates.add(gate.release); return gate; },
-		async reached(barrier: Promise<void>, work: Promise<unknown>): Promise<void> {
+		async reached(barrier: Promise<void>, work: Promise<unknown>) {
 			context.signal.throwIfAborted(); await Promise.race([barrier, work.then(() => { throw new Error('Actual native collection ended before barrier.'); })]); context.signal.throwIfAborted();
 		},
 		capture<Value>(consume: (view: Readonly<PhotoLibraryCollectionHandoffViewV2>) => Value | Promise<Value>,
@@ -128,7 +128,7 @@ async function createFixture(context: TestContext, c: Readonly<ComponentsCurrent
 			if (retain) await c.media.catalogOriginals.retain(root.id, matching.map(photo => reference(photo.original, photo.id)));
 			else await c.media.catalogOriginals.release(root.id, matching.map(photo => photo.id));
 		},
-		close(): Promise<void> {
+		close() {
 			closing ??= Promise.resolve().then(async () => {
 				context.signal.removeEventListener('abort', cancel); release(); const errors: unknown[] = [];
 				try { await session.close(); } catch (error) { errors.push(error); }

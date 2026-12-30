@@ -22,11 +22,11 @@ export const nativeCullingOwnerContextsCurrentV1: readonly (readonly [string, Ph
 	['plain', { kind: 'plain' }],
 	...([1, 2] as const).flatMap(version => [false, true].map(collapsed => [
 		`Query${String(version)} ${collapsed ? 'collapsed' : 'ordinary'}`,
-		{ kind: 'query' as const, query: version === 1 ? normalizePhotoCatalogQueryV1({ sort: ratingSort })
+		{ kind: 'query', query: version === 1 ? normalizePhotoCatalogQueryV1({ sort: ratingSort })
 			: normalizePhotoCatalogQueryV2({ schemaVersion: 2, kind: 'photo-catalog-query', sort: ratingSort }), collapsed }
 	] as const)),
 	...[false, true].map(collapsed => [`saved ${collapsed ? 'collapsed' : 'ordinary'}`,
-		{ kind: 'saved' as const, collectionId: 'saved', collapsed }] as const)
+		{ kind: 'saved', collectionId: 'saved', collapsed }] as const)
 ];
 export function nativeCullingOwnerDestinationCurrentV1(store: Store, context: PhotoLibraryCullingNavigationContextV1,
 	request: Readonly<{ photoId: string; signal?: AbortSignal }>): Promise<Readonly<PhotoLibraryPageV1> | null> {
@@ -82,7 +82,7 @@ export async function nativeCullingOwnerFixtureCurrentV1(run: (value: Seeded) =>
 			const a = options.groups === 'sixty-five' ? index * 2 : count - 2, b = a + 1;
 			assert.ok(photos[a] && photos[b]);
 			await store.saveStack(normalizePhotoStackV1({ schemaVersion: 1, kind: 'photo-stack', catalogId: CATALOG,
-				id: `group-${String(index).padStart(4, '0')}`, revision: 0, photoIds: [photos[a]!.id, photos[b]!.id], coverPhotoId: photos[a]!.id }),
+				id: `group-${String(index).padStart(4, '0')}`, revision: 0, photoIds: [photos[a].id, photos[b].id], coverPhotoId: photos[a].id }),
 				null, { expectedCatalogRevision: revision, expectedStateRevision: index }); revision++;
 		}
 		await store.saveSmartCollection({ schemaVersion: 1, kind: 'photo-smart-collection', catalogId: CATALOG, id: 'saved',

@@ -10,9 +10,9 @@ test('Scoped collection authenticates distinct returned File bodies even when bo
 		let consumers = 0;
 		const outcome = await f.capture(() => { consumers++; }).then(() => ({ refused: false, error: undefined as unknown }),
 			(error: unknown) => ({ refused: true, error }));
-		assert.equal(f.calls().groups, 1); assert.equal(f.calls().closes, 1); assert.equal(f.requests[0]!.length, 2);
-		assert.equal(f.requests[0]![0]!.original.storageKey, f.requests[0]![1]!.original.storageKey);
-		assert.equal(f.requests[0]![0]!.original.contentSha256, f.requests[0]![1]!.original.contentSha256);
+		assert.equal(f.calls().groups, 1); assert.equal(f.calls().closes, 1); assert.equal(f.requests[0].length, 2);
+		assert.equal(f.requests[0][0].original.storageKey, f.requests[0][1].original.storageKey);
+		assert.equal(f.requests[0][0].original.contentSha256, f.requests[0][1].original.contentSha256);
 		assert.equal(outcome.refused, true); assert.equal(consumers, 0); assert.match(String(outcome.error), /identity|hash|SHA/iu);
 	}, { count: 2, mixed: false });
 });

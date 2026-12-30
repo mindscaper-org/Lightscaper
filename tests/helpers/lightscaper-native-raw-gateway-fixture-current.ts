@@ -14,7 +14,7 @@ export async function nativeRawGatewayFixtureCurrentV1<Value>(context:TestContex
   await f.native.close();await f.components.close();let parts:ReturnType<typeof Parts.create>|undefined,lease:Awaited<ReturnType<typeof f.scopes.openSessionLease>>|undefined,gateway:ReturnType<typeof Gateway.create>|undefined,source:Source|undefined,media:Parameters<typeof Originals.create>[0]['media']|undefined;
   let failed=false,primary:unknown,result!:Value;
   const descriptor=Object.getOwnPropertyDescriptor(Originals,'create');assert.ok(descriptor);const actual=Originals.create;
-  const observe:typeof Originals.create=options=>{const reader=Reflect.apply(actual,Originals,[options]) as ReturnType<typeof Originals.create>;media=options.media;
+  const observe:typeof Originals.create=options=>{const reader=Reflect.apply(actual,Originals,[options]);media=options.media;
    parts=Parts.create({catalog:options.catalog,originals:reader,prepare:f.prepare,scope:options.scope,unretired(){f.state.alerts++;}});return reader;};
   Object.defineProperty(Originals,'create',{...descriptor,value:observe});
   try{

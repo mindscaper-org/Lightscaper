@@ -173,14 +173,14 @@ export async function qualifyPhotoRestoredPreviewSessionCloseNativeV1(cutValue: 
 	if (primaryFailed) throw primary;
 	check(qualified !== null, 'Restored preview qualification produced no joined scalar result.'); return qualified;
 
-	function fire(at: PhotoRestoredPreviewSessionCloseCutV1): void {
+	function fire(at: PhotoRestoredPreviewSessionCloseCutV1) {
 		if (phase !== 'armed' || fired || at !== cut) return;
 		check(session !== null, 'Current selected Session must own the native cut.'); fired = true;
 		const closing = session.close(); samePromise = session.close() === closing;
 		closeTask = settle(closing).then(value => { closeSettled = true; return value; }); entered.resolve();
 	}
-	function closingWitness(): Promise<Outcome<void>> { check(closeTask !== null, 'Actual selected Close witness missing.'); return closeTask; }
-	function observeMethods(): void {
+	function closingWitness() { check(closeTask !== null, 'Actual selected Close witness missing.'); return closeTask; }
+	function observeMethods() {
 		const storePreview = PhotoPreviewCacheV1.prototype.store;
 		replace(PhotoPreviewCacheV1.prototype, 'store', async function(this: PhotoPreviewCacheV1, ...args: Parameters<typeof storePreview>) {
 			const observedPhase = phase, outcome = await settle(Reflect.apply(storePreview, this, args) as ReturnType<typeof storePreview>);
@@ -189,14 +189,14 @@ export async function qualifyPhotoRestoredPreviewSessionCloseNativeV1(cutValue: 
 		});
 		const plan = OpfsRepository.prototype.planBinaryWriter;
 		replace(OpfsRepository.prototype, 'planBinaryWriter', async function(this: OpfsRepository, ...args: Parameters<typeof plan>) {
-			const actual = await Reflect.apply(plan, this, args) as Awaited<ReturnType<typeof plan>>;
+			const actual = await Reflect.apply(plan, this, args);
 			if (args[0] === PREFIX && (phase === 'armed' || phase === 'reopen')) {
 				check(actual === null, 'Allocated preview must select its real IndexedDB fallback.'); if (phase === 'armed') jobSignal = args[1]?.signal;
 			} return actual;
 		});
 		const writer = OpfsSyncRepositoryBridge.prototype.openWriter;
 		replace(OpfsSyncRepositoryBridge.prototype, 'openWriter', async function(this: OpfsSyncRepositoryBridge, ...args: Parameters<typeof writer>) {
-			const actual = await Reflect.apply(writer, this, args) as Awaited<ReturnType<typeof writer>>;
+			const actual = await Reflect.apply(writer, this, args);
 			if (args[2].startsWith(PREFIX) && (phase === 'armed' || phase === 'reopen')) previewNativeWriterOpens++; return actual;
 		});
 		const load = MediaAssetLoadRepository.prototype.load;
@@ -204,7 +204,7 @@ export async function qualifyPhotoRestoredPreviewSessionCloseNativeV1(cutValue: 
 			if (phase === 'reopen' && args[0] === originalKey) originalReads++; return Reflect.apply(load, this, args) as ReturnType<typeof load>;
 		});
 	}
-	function replace(owner: object, key: string, value: unknown): void {
+	function replace(owner: object, key: string, value: unknown) {
 		const saved = Object.getOwnPropertyDescriptor(owner, key); check(saved !== undefined, 'Native observation descriptor missing.');
 		Object.defineProperty(owner, key, { ...saved, value }); restores.push(() => Object.defineProperty(owner, key, saved));
 	}
@@ -221,7 +221,7 @@ export async function qualifyPhotoRestoredPreviewSessionCloseNativeV1(cutValue: 
 			});
 		} : key === 'deleteDatabase' ? remove : key === 'cmp' ? cmp : undefined);
 	}
-	function observeDatabase(database: IDBDatabase): IDBDatabase {
+	function observeDatabase(database: IDBDatabase) {
 		const transaction = database.transaction.bind(database), close = database.close.bind(database);
 		let closed = false;
 		return forward(database, key => key === 'close' ? () => {
@@ -250,7 +250,7 @@ export async function qualifyPhotoRestoredPreviewSessionCloseNativeV1(cutValue: 
 			});
 		});
 	}
-	async function selection(): Promise<Readonly<PhotoLibrarySessionLocationV2>> {
+	async function selection() {
 		const anchor = new PhotoMediaStoreV1({ indexedDB: nativeFactory, locks: navigator.locks });
 		try { return await withPhotoLibraryInitializationLockV1(navigator.locks, authority => readPhotoLibrarySessionLocationV2({
 			settings: anchor.settingsRepository, initializeDefault: async () => { throw new Error('Qualification selection may not initialize a library.'); },
@@ -285,7 +285,7 @@ export async function qualifyPhotoRestoredPreviewSessionCloseNativeV1(cutValue: 
 				check(typeof token === 'string', 'Retained original content token missing.');
 				const rows: unknown[] = await request(store(stores, 'catalogOriginalRoots').getAll(undefined, 3));
 				check(rows.length === 1 && publicPage.roots.length === 1 && publicPage.afterKey === null, 'One-photo custody probe must be complete.');
-				const roots = rows.map(normalizeCatalogOriginalRoot), publicRoots = publicPage.roots.map(normalizeCatalogOriginalRoot), first = roots[0]!;
+				const roots = rows.map(normalizeCatalogOriginalRoot), publicRoots = publicPage.roots.map(normalizeCatalogOriginalRoot), first = roots[0];
 				check(same(roots, publicRoots) && first.photoId === photo.id && first.catalogId === photo.catalogId && first.assetId === photo.original.storageKey
 					&& first.sourceId === photo.original.id && first.sha256 === originalSha256 && first.size === bytes.length && first.mediaContentToken === token && first.importId === null,
 					'Actual native and public permanent original custody disagree.');
@@ -313,7 +313,7 @@ export async function qualifyPhotoRestoredPreviewSessionCloseNativeV1(cutValue: 
 			return Object.freeze({ payload: 1, inventory: 1, pair, bodySha256 });
 		}));
 	}
-	async function withDatabase<Value>(name: string, run: (database: IDBDatabase) => Promise<Value>): Promise<Value> {
+	async function withDatabase<Value>(name: string, run: (database: IDBDatabase) => Promise<Value>) {
 		const database = await openDatabase(nativeFactory, name); try { return await run(database); } finally { database.close(); }
 	}
 	function removeDatabase(name: string): Promise<void> {
@@ -322,7 +322,7 @@ export async function qualifyPhotoRestoredPreviewSessionCloseNativeV1(cutValue: 
 	}
 }
 
-function forward<Value extends object>(value: Value, replacement: (key: PropertyKey) => unknown): Value {
+function forward<Value extends object>(value: Value, replacement: (key: PropertyKey) => unknown) {
 	return new Proxy(value, { get(target, key) { const changed = replacement(key); if (changed !== undefined) return changed;
 		const actual: unknown = Reflect.get(target, key, target); return typeof actual === 'function' ? actual.bind(target) as unknown : actual; },
 		set(target, key, next: unknown) { return Reflect.set(target, key, next, target); } });
@@ -330,15 +330,15 @@ function forward<Value extends object>(value: Value, replacement: (key: Property
 function deferred() { let resolve!: () => void; const promise = new Promise<void>(done => { resolve = done; }); return { promise, resolve }; }
 function settle<Value>(work: Promise<Value>): Promise<Outcome<Value>> { return work.then(value => ({ ok: true, value }), (error: unknown) => ({ ok: false, error })); }
 function check(condition: unknown, message: string): asserts condition { if (!condition) throw new Error(message); }
-function same(first: unknown, second: unknown): boolean { return JSON.stringify(first) === JSON.stringify(second); }
-function equal(first: Uint8Array, second: Uint8Array): boolean { return first.length === second.length && first.every((value, index) => value === second[index]); }
-function store(stores: Readonly<Record<string, IDBObjectStore>>, name: string): IDBObjectStore { const value = stores[name]; check(value, 'Actual native store missing.'); return value; }
-async function digest(bytes: Uint8Array): Promise<string> {
+function same(first: unknown, second: unknown) { return JSON.stringify(first) === JSON.stringify(second); }
+function equal(first: Uint8Array, second: Uint8Array) { return first.length === second.length && first.every((value, index) => value === second[index]); }
+function store(stores: Readonly<Record<string, IDBObjectStore>>, name: string) { const value = stores[name]; check(value, 'Actual native store missing.'); return value; }
+async function digest(bytes: Uint8Array) {
 	const owned = new Uint8Array(bytes);
 	try { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', owned.buffer)), byte => byte.toString(16).padStart(2, '0')).join(''); }
 	finally { owned.fill(0); }
 }
-function notFound(error: unknown): boolean {
+function notFound(error: unknown) {
 	try { return Reflect.apply(Object.getOwnPropertyDescriptor(DOMException.prototype, 'name')!.get!, error, []) === 'NotFoundError'; }
 	catch { return false; }
 }

@@ -102,7 +102,7 @@ for (const selected of ['composed', 'brush']) test(`duplicate ${selected} locall
 		assert.ok(!initial.masks.some(mask => mask.id === duplicateId)); assert.equal(f.applied.length, 0);
 		assert.equal(f.control(f.text.mask).options.length, initial.masks.length + 1); assert.ok(f.binds().every(field => !field.checked));
 		await f.click(f.text.apply); assert.equal(f.applied.length, 1);
-		const value = f.applied[0]!.value, original = initial.masks.find(mask => mask.id === selected)!;
+		const value = f.applied[0].value, original = initial.masks.find(mask => mask.id === selected)!;
 		assert.deepEqual(value.masks.find(mask => mask.id === duplicateId), { ...original, id: duplicateId });
 		assert.deepEqual(value.masks.filter(mask => mask.id !== duplicateId), initial.masks);
 		assert.deepEqual(value.maskBindings, initial.maskBindings); assert.deepEqual(value.effects, initial.effects);
@@ -115,7 +115,7 @@ test('local checkbox bindings claim the chosen adjustment, preserve enabled stat
 	try {
 		await f.change(f.text.mask, 'composed'); await f.bind('warm', true);
 		assert.equal(f.applied.length, 0); await f.bind('detail', true);
-		await f.click(f.text.apply); const value = f.applied[0]!.value;
+		await f.click(f.text.apply); const value = f.applied[0].value;
 		assert.deepEqual(value.maskBindings, [{ effectId: 'detail', maskId: 'composed' }, { effectId: 'warm', maskId: 'composed' }]);
 		assert.deepEqual(value.effects, initial.effects); assert.deepEqual(value.masks, initial.masks); assert.equal(JSON.stringify(initial), wire);
 	} finally { await f.dispose(); }
@@ -134,7 +134,7 @@ test('overlay is explicit, uses only a selected-mask binding and is cleared when
 		assert.equal(f.control(f.text.showOverlay).hasAttribute('disabled'), true); await f.click(f.text.apply);
 		assert.equal(f.applied.pop()?.overlay, null);
 		await f.bind('warm', true); await f.change(f.text.showOverlay, true); await f.change(f.text.overlayEffect, 'warm'); await f.click(f.text.apply);
-		assert.deepEqual(f.applied[0]!.overlay, { maskId: 'linear', effectId: 'warm' });
+		assert.deepEqual(f.applied[0].overlay, { maskId: 'linear', effectId: 'warm' });
 		await f.change(f.text.mask, 'brush'); assert.equal(f.control(f.text.showOverlay).checked, false);
 	} finally { await f.dispose(); }
 });
@@ -157,7 +157,7 @@ test('remove the final graph and apply empty masks; recipes without adjustments 
 		await f.click(f.text.remove); await f.click(f.text.remove); assert.equal(f.value(f.text.mask), '');
 		assert.equal(f.control(f.text.mask).options.length, 1); assert.equal(f.button(f.text.duplicate).hasAttribute('disabled'), true); assert.equal(f.button(f.text.remove).hasAttribute('disabled'), true);
 		assert.equal(f.control(f.text.showOverlay).hasAttribute('disabled'), true); assert.ok(f.dom.container.textContent.includes(f.text.empty));
-		await f.click(f.text.apply); assert.deepEqual(f.applied[0]!.value, defaultImageDevelopStateV2()); assert.equal(f.applied[0]!.overlay, null);
+		await f.click(f.text.apply); assert.deepEqual(f.applied[0].value, defaultImageDevelopStateV2()); assert.equal(f.applied[0].overlay, null);
 		assert.equal(initial.masks.length, 1);
 	} finally { await f.dispose(); }
 });
@@ -175,7 +175,7 @@ test('handlers retained from a previous local form cannot remove, rebind or sele
 	const f = await fixture();
 	try {
 		await f.change(f.text.mask, 'linear'); const staleRemove = reactProps(f.button(f.text.remove)).onClick;
-		const staleSelect = reactProps(f.control(f.text.mask)).onChange, staleBind = reactProps(f.binds()[0]!).onChange;
+		const staleSelect = reactProps(f.control(f.text.mask)).onChange, staleBind = reactProps(f.binds()[0]).onChange;
 		await f.click(f.text.duplicate); const selected = f.value(f.text.mask), count = f.control(f.text.mask).options.length;
 		await act(async () => { staleRemove?.({}); staleSelect?.({ currentTarget: { value: 'brush' } }); staleBind?.({ currentTarget: { checked: true } }); });
 		assert.equal(f.value(f.text.mask), selected); assert.equal(f.control(f.text.mask).options.length, count); assert.ok(f.binds().every(field => !field.checked));
@@ -213,7 +213,7 @@ test('StrictMode layout replay restores live manager actions without restoring a
 		assert.equal(f.control(f.text.mask).options.length, initial.masks.length + 1);
 		const duplicateId = f.value(f.text.mask); assert.ok(!initial.masks.some(mask => mask.id === duplicateId));
 		await f.bind('warm', true); await f.click(f.text.apply); assert.equal(f.applied.length, 1);
-		assert.deepEqual(f.applied[0]!.value.maskBindings.find(binding => binding.effectId === 'warm'), { effectId: 'warm', maskId: duplicateId });
+		assert.deepEqual(f.applied[0].value.maskBindings.find(binding => binding.effectId === 'warm'), { effectId: 'warm', maskId: duplicateId });
 		const apply = reactProps(f.button(f.text.apply)).onClick, close = reactProps(f.button(f.text.close)).onClick;
 		await act(async () => { close?.({}); apply?.({}); close?.({}); });
 		assert.equal(f.closed(), 1); assert.equal(f.applied.length, 1);
@@ -235,11 +235,11 @@ for (const locale of ['en', 'de']) test(`${locale}: explicit Rename keeps a cano
 		assert.equal(Object.getOwnPropertyDescriptor(reactProps(field), 'maxLength')?.value, 256);
 		field.focus(); assert.equal(document.activeElement, field); assert.equal(f.button(names.rename).type, 'button');
 		await f.change(names.name, '  Cafe\u0301  '); assert.equal(f.applied.length, 0);
-		await f.click(f.text.apply); assert.deepEqual(f.applied[0]!.value, initial, 'Typing alone does not rename the graph.');
+		await f.click(f.text.apply); assert.deepEqual(f.applied[0].value, initial, 'Typing alone does not rename the graph.');
 		await f.click(names.rename); assert.equal(f.applied.length, 1);
 		assert.equal(f.value(names.name), 'Café');
 		assert.equal(f.control(f.text.mask).options.find(option => option.value === 'brush')!.textContent, 'Café (brush)');
-		await f.click(f.text.apply); const renamed = f.applied[1]!.value, graph = renamed.masks.find(mask => mask.id === 'brush')!;
+		await f.click(f.text.apply); const renamed = f.applied[1].value, graph = renamed.masks.find(mask => mask.id === 'brush')!;
 		assert.equal(renamed.processVersion, 2); assert.deepEqual(graph, { ...initial.masks.find(mask => mask.id === 'brush'), schemaVersion: 2, name: 'Café' });
 		assert.deepEqual(renamed.maskBindings, initial.maskBindings); assert.deepEqual(renamed.effects, initial.effects);
 		assert.deepEqual(renamed.masks.filter(mask => mask.id !== 'brush'), initial.masks.filter(mask => mask.id !== 'brush'));
@@ -256,7 +256,7 @@ test('named duplicate inherits its label unbound; blank Rename clears only the c
 		assert.equal(f.control(f.text.mask).options.find(option => option.value === copyId)!.textContent, `Sky (${copyId})`);
 		await f.change(names.name, ' \t '); await f.click(names.rename); assert.equal(f.value(names.name), '');
 		assert.equal(f.control(f.text.mask).options.find(option => option.value === copyId)!.textContent, copyId);
-		await f.click(f.text.apply); const value = f.applied[0]!.value, original = initial.masks.find(mask => mask.id === 'composed')!;
+		await f.click(f.text.apply); const value = f.applied[0].value, original = initial.masks.find(mask => mask.id === 'composed')!;
 		assert.equal(value.processVersion, 2); assert.deepEqual(value.masks.find(mask => mask.id === copyId), { ...original, id: copyId });
 		assert.deepEqual(value.masks.find(mask => mask.id === 'composed'), { ...original, schemaVersion: 2, name: 'Sky' });
 		assert.deepEqual(value.maskBindings, initial.maskBindings);
@@ -272,8 +272,8 @@ test('legacy process1 renaming explicitly upgrades to process2, while Close disc
 	const reopened = await fixture('en', initial);
 	try {
 		await reopened.change(reopened.text.mask, 'rectangle'); await reopened.change(names.name, 'Foreground'); await reopened.click(names.rename);
-		await reopened.click(reopened.text.apply); assert.equal(reopened.applied[0]!.value.processVersion, 2);
-		assert.equal(graphName(reopened.applied[0]!.value.masks.find(mask => mask.id === 'rectangle')!), 'Foreground');
+		await reopened.click(reopened.text.apply); assert.equal(reopened.applied[0].value.processVersion, 2);
+		assert.equal(graphName(reopened.applied[0].value.masks.find(mask => mask.id === 'rectangle')!), 'Foreground');
 	} finally { await reopened.dispose(); }
 });
 
@@ -287,7 +287,7 @@ test('invalid names cannot change the local graph and a corrected buffer remains
 			assert.equal(f.applied.length, 0);
 		}
 		await f.change(names.name, 'Valid name'); await f.click(names.rename); await f.click(f.text.apply);
-		assert.equal(graphName(f.applied[0]!.value.masks.find(mask => mask.id === 'linear')!), 'Valid name'); assert.deepEqual(initial, recipe());
+		assert.equal(graphName(f.applied[0].value.masks.find(mask => mask.id === 'linear')!), 'Valid name'); assert.deepEqual(initial, recipe());
 	} finally { await f.dispose(); }
 });
 

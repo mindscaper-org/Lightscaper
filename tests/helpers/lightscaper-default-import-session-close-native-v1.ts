@@ -174,24 +174,24 @@ export async function qualifyPhotoDefaultImportSessionCloseNativeV1(cutValue: un
 		return { body: index >= 1, photo: index >= 4 || index === 3 && committed,
 			staged: index === 2 && committed || index === 3 || index === 4 && !committed, retained: index >= 5 || index === 4 && committed, journal: index < 5 };
 	}
-	function fire(): void {
+	function fire() {
 		if (fired) return; check(jobSignal !== undefined, 'Native cut lacks the actual admitted import operation signal.');
 		fired = true; check(session !== null, 'Selected Session is missing at the native cut.');
 		const task = session.close(); samePromise = session.close() === task; closing = settle(task).then(value => { closeSettled = true; return value; }); entered.resolve();
 	}
-	function closingWitness(): Promise<NativeOutcomeV1<void>> { check(closing !== null, 'Selected Close was not started.'); return closing; }
-	async function intercept<Value>(at: Phase, operation: () => Promise<Value>, signal?: AbortSignal): Promise<Value> {
+	function closingWitness() { check(closing !== null, 'Selected Close was not started.'); return closing; }
+	async function intercept<Value>(at: Phase, operation: () => Promise<Value>, signal?: AbortSignal) {
 		if (mode === 'armed' && signal !== undefined) check(jobSignal !== undefined, 'Native media/custody call preceded the actual import signal witness.');
 		if (mode !== 'armed' || (at !== target && !(writerCut && at === 'original'))) return operation(); check(!targetEntered, 'Target native owner was entered more than once.'); targetEntered = true;
 		const value = await settle(operation()); ownerSettled = true; check(writerCut || complete + abort === 1, 'Native owner outcome preceded transaction completion/abort.');
 		if (boundary === 'completed-ack') { check(value.ok && complete === 1, 'Completed-ACK cut requires the real successful owner outcome.'); fire(); }
 		if (fired) { outcomeHeld = true; outcomeReady.resolve(); await release.promise; } if (!value.ok) throw value.error; return value.value;
 	}
-	function observeOwners(): void {
+	function observeOwners() {
 		const mutation = PhotoLibrarySessionLifetime.prototype.mutation;
-		replace(PhotoLibrarySessionLifetime.prototype, 'mutation', function<Result>(this: PhotoLibrarySessionLifetime, run: (signal: AbortSignal) => Promise<Result>, caller?: AbortSignal): Promise<Result> {
+		replace(PhotoLibrarySessionLifetime.prototype, 'mutation', function<Result>(this: PhotoLibrarySessionLifetime, run: (signal: AbortSignal) => Promise<Result>, caller?: AbortSignal) {
 			if (mode !== 'armed') return Reflect.apply(mutation, this, [run, caller]) as Promise<Result>;
-			const observe = (signal: AbortSignal): Promise<Result> => {
+			const observe = (signal: AbortSignal) => {
 				check(jobSignal === undefined, 'Current import entered more than one actual mutation.'); jobSignal = signal;
 				return Reflect.apply(run, undefined, [signal]) as Promise<Result>;
 			};
@@ -227,7 +227,7 @@ export async function qualifyPhotoDefaultImportSessionCloseNativeV1(cutValue: un
 		});
 		observeWorker();
 	}
-	function observeWorker(): void {
+	function observeWorker() {
 		const post = Worker.prototype.postMessage;
 		replace(Worker.prototype, 'postMessage', function(this: Worker, ...args: Parameters<typeof post>) {
 			const value: unknown = args[0];
@@ -283,7 +283,7 @@ export async function qualifyPhotoDefaultImportSessionCloseNativeV1(cutValue: un
 				let facade = facades.get(database); if (!facade) { facade = observeDatabase(database); facades.set(database, facade); } return facade; });
 		} : key === 'deleteDatabase' ? remove : key === 'cmp' ? cmp : undefined);
 	}
-	function observeDatabase(database: IDBDatabase): IDBDatabase {
+	function observeDatabase(database: IDBDatabase) {
 		const transaction = database.transaction.bind(database), close = database.close.bind(database); let closed = false;
 		return forward(database, key => key === 'close' ? () => {
 			const selectedConnection = mode === 'armed' && fired && (database.name === selection?.location.catalogDatabaseName || database.name === selection?.location.mediaDatabaseName);
@@ -304,7 +304,7 @@ export async function qualifyPhotoDefaultImportSessionCloseNativeV1(cutValue: un
 			});
 		});
 	}
-	function matchesMutation(name: string, value: unknown): boolean {
+	function matchesMutation(name: string, value: unknown) {
 		if (target === 'intent') return name === 'settings' && value !== null && typeof value === 'object' && (value as { key?: unknown }).key === photoImportIntentKeyV1(selection!.location.catalogId);
 		if (target === 'retire') return name === 'settings' && value === photoImportIntentKeyV1(selection!.location.catalogId);
 		if (value === null || typeof value !== 'object') return false;

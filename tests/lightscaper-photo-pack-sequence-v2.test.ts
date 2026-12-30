@@ -26,7 +26,7 @@ test('a held first next owns admission, refuses reentry and joins source retirem
 });
 
 test('one pack preserves admitted mixed records and identity/refusal checks with a single lookahead', async () => {
-	const old = photoArchiveFixture(), input = photoArchiveFixture(2), first = input.photo.versions[0]!;
+	const old = photoArchiveFixture(), input = photoArchiveFixture(2), first = input.photo.versions[0];
 	const current = { ...input, photo: normalizePhotoDocumentV2({ ...input.photo, schemaVersion: 2,
 		versions: [{ ...first, develop: { ...first.develop, processVersion: 2, effects: [] } }] }) };
 	let reads = 0; const source = { async *[Symbol.asyncIterator]() { for (const record of [old, current]) { reads++; yield record; } } };
@@ -45,7 +45,7 @@ test('captured native cancellation survives held next and leaves distinct retire
 	const primary = new Proxy({}, { get() { traps++; throw Error('Reason inspected'); }, getPrototypeOf() { traps++; throw Error('Prototype inspected'); } });
 	const cleanup = Object.freeze({ cleanup: true });
 	const sequence = new PhotoCatalogPackSequenceV2({ [Symbol.asyncIterator]() { return { async next() { entered.resolve(); await release.promise;
-		return { done: false as const, value: photoArchiveFixture() }; }, async return() { throw cleanup; } }; } }, new PhotoCatalogArchiveIdentityGuard(root), stop.signal);
+		return { done: false, value: photoArchiveFixture() }; }, async return() { throw cleanup; } }; } }, new PhotoCatalogArchiveIdentityGuard(root), stop.signal);
 	let failure: unknown; const work = sequence.nextPack().catch((error: unknown) => { failure = error; }); await entered.promise;
 	stop.abort(primary); assert.equal(await remainsPending(work), true); release.resolve(); await work; assert.equal(failure, primary);
 	try { await sequence.close(); } catch (error) { failure = error; } assert.equal(failure, cleanup); assert.equal(traps, 0);

@@ -54,22 +54,22 @@ export async function rawDevelopPropertiesFixture() {
 		const lut = (await session.cubeLuts.importFile(new Blob([new Uint8Array(LUT_BODY)]))).reference;
 		const resources = Object.freeze({ brush, unusedBrush, lut });
 		type Location = Awaited<ReturnType<typeof readPhotoLibrarySessionLocationV2>>['location'];
-		async function location(): Promise<Location> {
+		async function location() {
 			const anchor = new PhotoMediaStoreV1({ indexedDB: f.native.factory, locks: f.options.locks, preferOpfs: false });
 			try { await anchor.ready(); return (await readPhotoLibrarySessionLocationV2({ settings: anchor.settingsRepository,
 				initializeDefault: async () => { throw new Error('Property observation cannot initialize a namespace.'); } })).location;
 			} finally { await anchor.close(); }
 		}
-		async function owners<Result>(run: (media: PhotoMediaStoreV1, catalog: PhotoCatalogRepositoryCurrentV1, selected: Location) => Promise<Result>): Promise<Result> {
+		async function owners<Result>(run: (media: PhotoMediaStoreV1, catalog: PhotoCatalogRepositoryCurrentV1, selected: Location) => Promise<Result>) {
 			const selected = await location(), media = new PhotoMediaStoreV1({ indexedDB: f.native.factory, locks: f.options.locks,
 				databaseName: selected.mediaDatabaseName, preferOpfs: false });
 			const catalog = new PhotoCatalogRepositoryCurrentV1({ indexedDB: f.native.factory, databaseName: selected.catalogDatabaseName, verifyOriginal: media.verifyOriginal });
 			try { await media.ready(); return await run(media, catalog, selected); }
 			finally { await Promise.all([catalog.close(), media.close()]); }
 		}
-		const read = (index = 0) => session.develop.read({ schemaVersion: 3, photoId: ids[index]! });
+		const read = (index = 0) => session.develop.read({ schemaVersion: 3, photoId: ids[index] });
 		const photo = (index = 0) => owners(async (_media, catalog, selected) => {
-			const value = await catalog.loadPhoto(selected.catalogId, ids[index]!); assert.ok(value); return value;
+			const value = await catalog.loadPhoto(selected.catalogId, ids[index]); assert.ok(value); return value;
 		});
 		const apply = async (command: SelectedCommand, index = 0) => {
 			const before = await read(index); return session.develop.apply({ schemaVersion: 3, photoId: before.photoId,

@@ -104,7 +104,7 @@ for (const route of ['Blob', 'streamed'] as const) for (const kind of ['failed r
 			filesystem.releaseAll();
 		} else {
 			await filesystem.entered.promise; filesystem.removalRelease.resolve();
-			filesystem.workers[0]!.fail(new Error('Native worker transport lost.'));
+			filesystem.workers[0].fail(new Error('Native worker transport lost.'));
 		}
 		const result = await work;
 		assert.equal(result.ok, false);
@@ -112,7 +112,7 @@ for (const route of ['Blob', 'streamed'] as const) for (const kind of ['failed r
 		assert.equal(native.raw(MEDIA.databaseName).recordCount(MEDIA.databaseName, 'mediaAssets'), 0);
 		assert.ok(filesystem.path);
 		assert.equal(filesystem.files.has(filesystem.path), true);
-		assert.equal(filesystem.workers[0]!.requests.some(({ type }) => type === 'remove'), false);
+		assert.equal(filesystem.workers[0].requests.some(({ type }) => type === 'remove'), false);
 		assert.equal(filesystem.events.filter(event => event.startsWith('remove-enter:')).length, kind === 'failed removal' ? 1 : 0);
 	} finally {
 		filesystem.releaseAll(); await work;

@@ -66,9 +66,9 @@ for (const primaries of ['srgb', 'bt709'] as const) test(`Native ${primaries} De
 	const target = new Float32Array(12), plan = prepare(effect(25), source.descriptor, LIMITS);
 	assert.equal(plan.scratchBytes, 3 * 3 * 3 * 8); assert.equal(plan.byteLength, 48); assert.ok(Object.isFrozen(plan));
 	await write(plan, source, target);
-	const r = encoded(4), g = encoded(source.pixels[5]!), y = (73 * r + 183 * g) / 256;
+	const r = encoded(4), g = encoded(source.pixels[5]), y = (73 * r + 183 * g) / 256;
 	const expected = Float32Array.from([-.25, -.25, -.25, .25, decoded(r + .25 * (y - r)), decoded(g + .25 * (y - g)), decoded(r + .25 * (y - r)), .375, 1, 1, 1, 1]);
-	assert.deepEqual([...target], [...expected]); assert.ok(target[4]! > 1); assert.ok(target[0]! < 0);
+	assert.deepEqual([...target], [...expected]); assert.ok(target[4] > 1); assert.ok(target[0] < 0);
 	assert.deepEqual(new Uint8Array(source.pixels.buffer), before);
 });
 
@@ -77,10 +77,10 @@ test('Native Defringe retains a correction below encoded-byte precision instead 
 	await write(prepare(effect(), source.descriptor, LIMITS), source, target);
 	// Six neutral taps plus two aliased center taps give purpleGate3*R.
 	// All involved corrected components remain in the linear sRGB segment.
-	const r = source.pixels[4]! * 12.92, y = 73 * r / 256, weight = 3 * r;
+	const r = source.pixels[4] * 12.92, y = 73 * r / 256, weight = 3 * r;
 	assert.deepEqual([...target], [...Float32Array.from([0, 0, 0, 1, (r + weight * (y - r)) / 12.92, weight * y / 12.92,
 		(r + weight * (y - r)) / 12.92, 1, 1, 1, 1, 1])]);
-	assert.ok(target[4]! < source.pixels[4]!); assert.ok(target[5]! > 0 && target[5]! < 1 / (255 * 12.92));
+	assert.ok(target[4] < source.pixels[4]); assert.ok(target[5] > 0 && target[5] < 1 / (255 * 12.92));
 });
 
 test('Native no-op and zero-alpha centers preserve hidden HDR, negative zero, normal/subnormal precision and alpha bits', async () => {

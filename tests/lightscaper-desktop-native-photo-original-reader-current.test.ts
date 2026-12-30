@@ -14,9 +14,9 @@ test('Lightscaper native Original reader returns authenticated bounded detached 
 			const chunks: Uint8Array[] = [];
 			for (let offset = 0; offset < f.entry.bytes.length; offset += 1024 * 1024) chunks.push(await view.read(offset, Math.min(1024 * 1024, f.entry.bytes.length - offset)));
 			assert.equal(sha(Buffer.concat(chunks)), sha(f.entry.bytes));
-			chunks[0]!.fill(0); assert.equal(sha(await view.read(0, 97)), sha(f.entry.bytes.subarray(0, 97)));
+			chunks[0].fill(0); assert.equal(sha(await view.read(0, 97)), sha(f.entry.bytes.subarray(0, 97)));
 			for (const [offset, length] of [[-1, 1], [-0, 1], [0, 0], [0, 1024 * 1024 + 1], [1, f.entry.bytes.length], [0.5, 1]]) {
-				await assert.rejects(view.read(offset!, length!));
+				await assert.rejects(view.read(offset, length));
 			}
 			return 'actual consumer retired';
 		});

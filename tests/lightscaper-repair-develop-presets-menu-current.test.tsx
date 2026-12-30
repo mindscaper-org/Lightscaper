@@ -33,7 +33,7 @@ for (const locale of ['en', 'de']) for (const retainedLegacy of [false, true]) t
 	assert.equal((await f.read()).develop.processVersion, retainedLegacy ? 1 : 3);
 	function View() {
 		const settings = usePhotoDevelopSettingsCurrentV1({ generation: f.session, execute: f.execute }); state.settings = settings;
-		return <PhotoDevelopWorkspaceCurrentV1 locale={locale} label="Native preset source" photoId={f.photos[0]!.id} catalogId={f.photos[0]!.catalogId}
+		return <PhotoDevelopWorkspaceCurrentV1 locale={locale} label="Native preset source" photoId={f.photos[0].id} catalogId={f.photos[0].catalogId}
 			selectedIds={f.photos.map(photo => photo.id)} generation={f.session} execute={f.execute} settingsCurrent={settings}
 			readPreview={readPreview} loadProxy={loadProxy} beforePresent={beforePresent} registerRetirement={registerRetirement}
 			registerDemandRetirement={registerDemandRetirement} onClose={() => undefined} />;
@@ -49,8 +49,8 @@ for (const locale of ['en', 'de']) for (const retainedLegacy of [false, true]) t
 		assert.equal(mounted.dom.container.querySelectorAll('[role="dialog"]').some(node => node.getAttribute('aria-label') === text.presets), false);
 		const buttons = mounted.dom.container.querySelectorAll('button').filter(node => node.textContent === text.presets);
 		assert.equal(buttons.length, 1, 'The selected Current Settings menu must expose its real preset capability.');
-		assert.equal(buttons[0]!.closest('details')?.querySelector('summary')?.textContent, text.menu);
-		await act(async () => { reactProps(buttons[0]!).onClick?.({}); await settle(); });
+		assert.equal(buttons[0].closest('details')?.querySelector('summary')?.textContent, text.menu);
+		await act(async () => { reactProps(buttons[0]).onClick?.({}); await settle(); });
 		await waitFor(async () => { await act(async () => { await settle(); }); return !state.settings?.snapshot.busy; }, 'actual preset menu list joins');
 		const dialog = mounted.dom.container.querySelectorAll('[role="dialog"]').find(node => node.getAttribute('aria-label') === text.presets); assert.ok(dialog);
 		const repair = dialog.querySelectorAll('input').find(node => node.parentNode?.textContent === text.repairs); assert.ok(repair);
@@ -74,7 +74,7 @@ async function mountedPresets(locale = 'en') {
 	const registerDemandRetirement = (retire: () => Promise<void>) => { retirees.add(retire); return () => { retirees.delete(retire); }; };
 	function View() {
 		const settings = usePhotoDevelopSettingsCurrentV1({ generation: selection.generation, execute: f.execute }); state.settings = settings;
-		return <PhotoDevelopWorkspaceCurrentV1 locale={locale} label="Native preset source" photoId={f.photos[selection.index]!.id} catalogId={f.photos[0]!.catalogId}
+		return <PhotoDevelopWorkspaceCurrentV1 locale={locale} label="Native preset source" photoId={f.photos[selection.index].id} catalogId={f.photos[0].catalogId}
 			selectedIds={f.photos.map(photo => photo.id)} generation={selection.generation} execute={f.execute} settingsCurrent={settings}
 			readPreview={readPreview} loadProxy={loadProxy} beforePresent={beforePresent} registerRetirement={registerRetirement}
 			registerDemandRetirement={registerDemandRetirement} onClose={() => undefined} />;
@@ -82,7 +82,7 @@ async function mountedPresets(locale = 'en') {
 	const canvas = currentAppCanvasBoundary();
 	const mounted = await mountPhotoImportUi(() => <StrictMode><View /></StrictMode>).catch(async (error: unknown) => { canvas.restore(); await f.close(); throw error; });
 	const settings = () => { assert.ok(state.settings); return state.settings; };
-	const button = (name: string, scope: ReactTestElement = mounted.dom.container) => { const node = scope.querySelectorAll('button').filter(node => node.textContent === name).at(-1); assert.ok(node, name); return node; };
+	const button = (name: string, scope = mounted.dom.container) => { const node = scope.querySelectorAll('button').filter(node => node.textContent === name).at(-1); assert.ok(node, name); return node; };
 	const named = (tag: 'input' | 'select', label: string) => { const node = mounted.dom.container.querySelectorAll(tag).find(node => node.getAttribute('aria-label') === label
 		|| node.closest('label')?.childNodes.filter(child => child.nodeType === 3).map(child => child.textContent).join('').trim() === label); assert.ok(node, label); return node; };
 	const click = async (node: ReactTestElement) => { await act(async () => { reactProps(node).onClick?.({ currentTarget: node }); await settle(); }); };
@@ -122,7 +122,7 @@ for (const locale of ['en', 'de']) test(`${locale}: Current preset menu saves a 
 		const cap = ui.f.session.develop.presetsCurrent; assert.ok(cap);
 		const body = await cap.read({ schemaVersion: 3, catalogId: first.catalogId, presetId: selected.id, expectedRevision: first.revision });
 		assert.equal(body.preset.settings.develop.effects.find(effect => effect.type === 'tone-ladder-v1')?.params.exposure, .5);
-		assert.deepEqual(Reflect.get(body.preset.settings.develop, 'repairs'), Reflect.get(before[0]!.photo.versions[0]!.develop, 'repairs'));
+		assert.deepEqual(Reflect.get(body.preset.settings.develop, 'repairs'), Reflect.get(before[0].photo.versions[0].develop, 'repairs'));
 		await ui.change(ui.named('select', ui.text.choosePreset), selected.id); await ui.change(ui.named('input', ui.text.presetName), 'Renamed repairs');
 		await ui.click(ui.button(ui.text.renamePreset)); await ui.settled();
 		const renamed = ui.settings().snapshot.presets; assert.ok(renamed); assert.equal(renamed.revision, first.revision + 1);
@@ -133,7 +133,7 @@ for (const locale of ['en', 'de']) test(`${locale}: Current preset menu saves a 
 		const applied = await ui.f.inspect(); assert.deepEqual(applied[0], before[0]); assert.equal(ui.f.saved.length, 1);
 		await ui.click(ui.button(ui.text.deletePreset)); await ui.settled();
 		assert.deepEqual(await ui.f.row(), { schemaVersion: 4, kind: 'photo-develop-presets', catalogId: first.catalogId, revision: 3, presets: [] });
-		for (const [index, row] of (await ui.f.inspect()).entries()) { assert.deepEqual(row.photo.original, before[index]!.photo.original); assert.deepEqual(row.bytes, before[index]!.bytes); }
+		for (const [index, row] of (await ui.f.inspect()).entries()) { assert.deepEqual(row.photo.original, before[index].photo.original); assert.deepEqual(row.bytes, before[index].bytes); }
 	} finally { await ui.dispose(); }
 });
 
@@ -157,7 +157,7 @@ test('Current preset Apply joins genuine preview retirement, excludes repeated c
 	const prototype = PhotoLibraryDevelopPresentationCurrentV1.prototype, descriptor = Object.getOwnPropertyDescriptor(prototype, 'pause'), pause = prototype.pause;
 	const hold = { armed: false, used: false, waiting: false, acknowledged: false }, joining: { closing?: Promise<void> } = {};
 	Object.defineProperty(prototype, 'pause', { configurable: true, value: function (this: PhotoLibraryDevelopPresentationCurrentV1): Promise<void> {
-		assert.ok(this instanceof PhotoLibraryDevelopPresentationCurrentV1); const actual = Reflect.apply(pause, this, []) as Promise<void>;
+		assert.ok(this instanceof PhotoLibraryDevelopPresentationCurrentV1); const actual = Reflect.apply(pause, this, []);
 		if (!hold.armed || hold.used) return actual; hold.used = true;
 		return actual.then(async () => { hold.waiting = true; await pauseRelease.promise; });
 	} });
@@ -166,15 +166,15 @@ test('Current preset Apply joins genuine preview retirement, excludes repeated c
 		const selected = ui.settings().snapshot.presets?.presets[0]; assert.ok(selected);
 		await ui.click(ui.button(ui.text.close, ui.dialog())); await ui.select(1); await ui.open(); await ui.change(ui.named('select', ui.text.choosePreset), selected.id);
 		const before = await ui.f.inspect(), apply = ui.button(ui.text.applyPreset), retained = reactProps(apply).onClick;
-		ui.f.hooks.afterSave = async photo => { if (photo.id === ui.f.photos[1]!.id) { hold.acknowledged = true; await ackRelease.promise; } };
+		ui.f.hooks.afterSave = async photo => { if (photo.id === ui.f.photos[1].id) { hold.acknowledged = true; await ackRelease.promise; } };
 		hold.armed = true; await ui.click(apply); await waitFor(async () => { await act(async () => { await settle(); }); return hold.waiting; }, 'genuine Current preset preview retirement');
 		assert.equal(ui.f.saved.length, 0); assert.deepEqual(await ui.f.inspect(), before);
 		await act(async () => { retained?.({}); await settle(); }); assert.equal(ui.f.saved.length, 0);
 		pauseRelease.resolve(); await waitFor(async () => { await act(async () => { await settle(); }); return hold.acknowledged; }, 'genuine native preset target ACK');
 		assert.equal(ui.f.saved.length, 1); const committed = await ui.f.inspect();
-		assert.deepEqual(committed[0], before[0]); assert.deepEqual(committed[1]!.photo, ui.f.saved[0]);
-		assert.deepEqual(committed[1]!.photo.versions[0]!.develop, before[0]!.photo.versions[0]!.develop);
-		for (const [index, row] of committed.entries()) { assert.deepEqual(row.photo.original, before[index]!.photo.original); assert.deepEqual(row.bytes, before[index]!.bytes); }
+		assert.deepEqual(committed[0], before[0]); assert.deepEqual(committed[1].photo, ui.f.saved[0]);
+		assert.deepEqual(committed[1].photo.versions[0].develop, before[0].photo.versions[0].develop);
+		for (const [index, row] of committed.entries()) { assert.deepEqual(row.photo.original, before[index].photo.original); assert.deepEqual(row.bytes, before[index].bytes); }
 		joining.closing = ui.dispose(); assert.equal(ui.dispose(), joining.closing); assert.equal(await remainsPending(joining.closing), true);
 		ackRelease.resolve(); await joining.closing; assert.equal(ui.settings().owner.snapshot().batch, null);
 		assert.equal(ui.f.saved.length, 1, 'The genuine durable ACK remains recorded exactly once after Close joins.');

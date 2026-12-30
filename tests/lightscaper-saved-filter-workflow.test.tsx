@@ -17,7 +17,7 @@ const step = (collectionId = 'saved', mode: 'ordinary' | 'collapsed' = 'ordinary
 });
 function fixture() {
 	const base = createImportTestPort(), calls: Parameters<PhotoLibrarySavedCollectionPortV1['readQueryStep']>[0][] = [];
-	const unexpected = async (): Promise<never> => { throw new Error('Navigation must not load authoring authority.'); };
+	const unexpected = async () => { throw new Error('Navigation must not load authoring authority.'); };
 	const savedCollections: PhotoLibrarySavedCollectionPortV1 = { readPage: unexpected, readSnapshot: unexpected, apply: unexpected,
 		readQueryStep: async request => { calls.push(request); return step(request.collectionId, request.mode); } };
 	base.readPage = async () => page;

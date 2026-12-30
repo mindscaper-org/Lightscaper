@@ -55,7 +55,7 @@ test('replacing the pure codec loader retires old menu/context demands, joins ca
 	let reads = 0, closes = 0, signal: AbortSignal | undefined;
 	const snapshot: PhotoLibrarySavedCollectionSnapshotV1 = { collectionId: null, definition: null,
 		context: { catalogId: 'catalog', catalogRevision: 0, indexRevision: 0, collectionStateRevision: 0, collectionCount: 0 } };
-	const unexpected = async (): Promise<never> => { throw new Error('No authoring or query expected.'); };
+	const unexpected = async () => { throw new Error('No authoring or query expected.'); };
 	const savedCollections: PhotoLibrarySavedCollectionPortV1 = { apply: unexpected, readQueryStep: unexpected,
 		readPage: async () => ({ items: [], cursor: null }), readSnapshot: request => {
 			reads++; signal = request.signal; return reads === 1 ? held.promise : Promise.resolve(snapshot);

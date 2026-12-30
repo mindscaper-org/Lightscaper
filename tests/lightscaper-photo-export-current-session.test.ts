@@ -35,7 +35,7 @@ Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: In
 after(() => { if (priorRange) Object.defineProperty(globalThis, 'IDBKeyRange', priorRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
 const TIME = '2026-10-12T00:00:00.000Z';
 const observe = <Value>(work: Promise<Value>) => work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-function current(session: PhotoLibrarySessionCurrentV1): CurrentExportSession {
+function current(session: PhotoLibrarySessionCurrentV1) {
 	assert.equal(typeof (session as Partial<CurrentExportSession>).readExportSidecarCurrent, 'function');
 	assert.ok((session as Partial<CurrentExportSession>).exportJournalCurrent);
 	return session as CurrentExportSession;
@@ -52,8 +52,8 @@ async function fixture(active: 'repair' | 'legacy1' | 'legacy2' = 'legacy1', leg
 		const unused = await withPreparedBrushMaskResourceV1({ width: 1, height: 1, alpha: Uint8Array.of(137) }, value => ({ reference: value.reference, bytes: value.bytes.slice() }));
 		await brushes.put(brush.reference, brush.bytes); await brushes.put(unused.reference, unused.bytes);
 		const lut = (await luts.importFile(new Blob(['LUT_3D_SIZE 2\n0 0 0\n0 0 1\n0 1 0\n0 1 1\n1 0 0\n1 0 1\n1 1 0\n1 1 1\n']))).reference;
-		const input = photoArchiveFixture(), original = input.original, base = input.photo.versions[0]!;
-		const legacy2 = normalizePhotoDocumentV2({ ...input.photo, schemaVersion: 2, versions: [{ ...base, develop: { ...base.develop, processVersion: 2 } }] }).versions[0]!.develop;
+		const input = photoArchiveFixture(), original = input.original, base = input.photo.versions[0];
+		const legacy2 = normalizePhotoDocumentV2({ ...input.photo, schemaVersion: 2, versions: [{ ...base, develop: { ...base.develop, processVersion: 2 } }] }).versions[0].develop;
 		const repair = replaceImageDevelopRepairSpotsV1({ ...base.develop, processVersion: 2,
 			effects: [{ id: 'retained-profile', type: 'cube-lut-profile-v1', enabled: false, params: { lut } }],
 			masks: [{ schemaVersion: 2, id: 'brush', name: 'Retained matte', kind: 'matte', inputs: [
@@ -99,7 +99,7 @@ async function fixture(active: 'repair' | 'legacy1' | 'legacy2' = 'legacy1', leg
 		const binding = { catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision };
 		const session = new PhotoLibrarySessionCurrentV1(ports);
 		async function removeBody(key: string) { const db = await request(native.factory.open(mediaName));
-			try { await transact(db, 'analysis', 'readwrite', stores => request(stores.analysis!.delete(key))); } finally { db.close(); } }
+			try { await transact(db, 'analysis', 'readwrite', stores => request(stores.analysis.delete(key))); } finally { db.close(); } }
 		return { native, media, catalog, photo, repair, legacy2, brush, unused, lut, hooks, calls, settings, nativeSettings, ports, session, binding, removeBody };
 	} catch (error) { await Promise.allSettled([media.close(), ...(cleanup.catalog ? [cleanup.catalog.close()] : [])]); throw error; }
 }
@@ -110,8 +110,8 @@ for (const active of ['repair', 'legacy1', 'legacy2'] as const) test(`Current Se
 		const expected = { schemaFamily: 'lightscaper', schemaVersion: 2, kind: 'photo-export-sidecar', photoSchemaVersion: 3,
 			binding: { catalogId: f.photo.catalogId, photoId: f.photo.id, revision: f.photo.revision, activeVersionId: f.photo.activeVersionId },
 			original: { fileName: f.photo.original.name, contentSha256: f.photo.original.contentSha256, byteLength: f.photo.original.byteLength },
-			version: { id: f.photo.versions[0]!.id, kind: f.photo.versions[0]!.kind, name: f.photo.versions[0]!.name,
-				createdAt: f.photo.versions[0]!.createdAt, develop: f.photo.versions[0]!.develop }, metadata: f.photo.metadata, extractedMetadata: f.photo.extractedMetadata };
+			version: { id: f.photo.versions[0].id, kind: f.photo.versions[0].kind, name: f.photo.versions[0].name,
+				createdAt: f.photo.versions[0].createdAt, develop: f.photo.versions[0].develop }, metadata: f.photo.metadata, extractedMetadata: f.photo.extractedMetadata };
 		assert.deepEqual(JSON.parse(text), expected); assert.throws(() => parsePhotoExportSidecarV1(text));
 		assert.deepEqual(await f.catalog.loadPhoto(f.photo.catalogId, f.photo.id), before); assert.equal(f.calls.originals, 0);
 	} finally { await f.session.close(); }
@@ -251,10 +251,10 @@ for (const active of ['repair', 'legacy1', 'legacy2'] as const) test(`strict Sid
 	try {
 		const expected = createPhotoExportSidecarV2(f.photo, f.binding), input = structuredClone(expected), admitted = normalizePhotoExportSidecarV2(input);
 		assert.equal(admitted.schemaVersion, 2); assert.equal(admitted.photoSchemaVersion, 3);
-		assert.deepEqual(admitted.version.develop, f.photo.versions[0]!.develop);
+		assert.deepEqual(admitted.version.develop, f.photo.versions[0].develop);
 		assert.ok(Object.isFrozen(admitted)); assert.ok(Object.isFrozen(admitted.binding)); assert.ok(Object.isFrozen(admitted.version.develop));
 		Reflect.set(input.version, 'name', 'Caller changed');
-		if (input.version.develop.processVersion === 3) Reflect.set(input.version.develop.repairs.spots[0]!.target, 'x', 0.9);
+		if (input.version.develop.processVersion === 3) Reflect.set(input.version.develop.repairs.spots[0].target, 'x', 0.9);
 		assert.deepEqual(admitted, expected);
 		const text = serializePhotoExportSidecarV2(admitted);
 		assert.deepEqual(parsePhotoExportSidecarV2(text), expected); assert.equal(serializePhotoExportSidecarV2(parsePhotoExportSidecarV2(text)), text);

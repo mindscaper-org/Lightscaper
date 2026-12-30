@@ -8,7 +8,7 @@ import { deferred, settle } from './helpers/async-test-control.ts';
 import { createImportTestPort, mountImportWorkflow } from './helpers/photo-import-workflow-fixture.tsx';
 
 const file = new File(['x'], '東京 é source.png');
-const imported = Object.freeze({ index: 0, fileName: file.name, photoId: 'photo', status: 'imported' as const,
+const imported = Object.freeze({ index: 0, fileName: file.name, photoId: 'photo', status: 'imported',
 	reusedOriginal: false, message: null, hasMetadataNotices: false });
 const settings: PhotoLibraryImportSettingsV1 = { rename: null, metadata: { title: '' }, keywordIds: [] };
 

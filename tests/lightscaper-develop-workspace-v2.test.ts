@@ -60,7 +60,7 @@ test('branching releases abandoned redo but retains a LUT snapshot and restores 
 test('workspace2 owns detached LUT reference values and keeps explicit neutral recipes', () => {
 	const raw = develop();
 	const workspace = createPhotoDevelopWorkspaceV2(raw, step('LUT'));
-	raw.effects[0]!.params.lut.domainMin[0] = -1;
+	raw.effects[0].params.lut.domainMin[0] = -1;
 	assert.deepEqual(workspace.entries[0]?.develop.effects[0]?.params.lut, reference());
 	assert.ok(Object.isFrozen(workspace.entries[0]?.develop.effects[0]?.params.lut));
 	const neutral = { ...develop(), effects: [{ id: 'profile', type: 'cube-lut-profile-v1', enabled: true, params: { lut: null } }] };

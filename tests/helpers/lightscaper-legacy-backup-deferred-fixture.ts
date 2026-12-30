@@ -25,7 +25,7 @@ async function openFixture(context: TestContext) {
 	const base = await smartCollectionAuditFixtureV1(1), stop = new AbortController();
 	const signal = AbortSignal.any([context.signal, stop.signal]);
 	const gates = new Set<() => void>(), pending = new Set<Promise<unknown>>();
-	const release = (): void => { for (const run of gates) run(); };
+	const release = () => { for (const run of gates) run(); };
 	signal.addEventListener('abort', release);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const owners: (() => Promise<void>)[] = [];
@@ -44,7 +44,7 @@ async function openFixture(context: TestContext) {
 		}
 		let root = await catalog.publishPhotos(base.root.id, base.root.revision, sources.map(source => source.photo));
 		const stack = normalizePhotoStackV1({ schemaVersion: 1, kind: 'photo-stack', catalogId: root.id, id: 'stack', revision: 0,
-			photoIds: sources.map(source => source.photo.id), coverPhotoId: sources[0]!.photo.id });
+			photoIds: sources.map(source => source.photo.id), coverPhotoId: sources[0].photo.id });
 		await catalog.saveStack(stack, null, { expectedCatalogRevision: root.revision, expectedStateRevision: 0 });
 		const current = await catalog.loadCatalog(root.id); assert.ok(current); root = current;
 		const preset = normalizePhotoDevelopPresetRowV1({ ...developPresetArchiveRow(7, 1), catalogId: root.id }, root.id);
@@ -107,7 +107,7 @@ async function openFixture(context: TestContext) {
 	}
 }
 export type LegacyBackupFixture = Awaited<ReturnType<typeof openFixture>>;
-export async function legacyBackupFixture(context: TestContext, run: (fixture: LegacyBackupFixture) => Promise<void>): Promise<void> {
+export async function legacyBackupFixture(context: TestContext, run: (fixture: LegacyBackupFixture) => Promise<void>) {
 	const f = await openFixture(context); let failed = false, primary: unknown, cleanupFailed = false, cleanup: unknown;
 	try { await run(f); } catch (error) { failed = true; primary = error; }
 	try { await f.close(); } catch (error) { cleanupFailed = true; cleanup = error; }

@@ -41,7 +41,7 @@ test('metadata Session exposes actual scalar query and explicit bounded rebuild 
 		assert.equal(f.calls.initialize, 0);
 		const page = await f.owner.readQueryStepV2({ query });
 		assert.equal(page.totalCount, 2); assert.equal(page.rows.length, 2); assert.equal(page.cursor, null);
-		assert.deepEqual(Object.keys(page.rows[0]!).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
+		assert.deepEqual(Object.keys(page.rows[0]).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
 		assert.deepEqual(await f.owner.rebuildQueryStepV2(), { processed: 0, readBytes: 0, writtenBytes: 0, ready: true });
 		assert.equal(f.calls.initialize, 1);
 	} finally { await f.owner.close(); }
@@ -105,7 +105,7 @@ test('collapsed metadata Session binds the actual repository and chooses a match
 		const filtered = await f.owner.readStackQueryStepV2({ query: criteria });
 		assert.deepEqual(filtered.rows.map(row => row.id), [queryPhotoV1(1).id]);
 		assert.equal(filtered.cursor, null); assert.equal(filtered.totalCount, 2);
-		assert.deepEqual(Object.keys(filtered.rows[0]!).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
+		assert.deepEqual(Object.keys(filtered.rows[0]).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
 		assert.equal(f.calls.initialize, 1);
 	} finally { await f.owner.close(); }
 });

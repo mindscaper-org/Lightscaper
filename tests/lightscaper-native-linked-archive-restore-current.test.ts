@@ -19,8 +19,8 @@ void test('Native portable linked archive restores declared managed copies, exac
 	const source = await archive(context), originalSha = await blobSha(source.blob, context.signal);
 	const admitted = await read(source.blob, context.signal);
 	assert.equal(admitted.photos.length, 2); assert.ok(admitted.photos.every(photo => photo.original.retention === 'linked'));
-	assert.notEqual(admitted.photos[0]!.original.storageKey, admitted.photos[1]!.original.storageKey);
-	assert.equal(admitted.bodies[0]!.sha256, admitted.bodies[1]!.sha256);
+	assert.notEqual(admitted.photos[0].original.storageKey, admitted.photos[1].original.storageKey);
+	assert.equal(admitted.bodies[0].sha256, admitted.bodies[1].sha256);
 	assert.equal(sha(admitted.photos), sha(source.photos)); assert.ok(admitted.luts > 0); assert.ok(admitted.masks > 0);
 	await target(context, async f => {
 		let expired = false;
@@ -57,7 +57,7 @@ void test('Native portable linked archive restores declared managed copies, exac
 					assert.equal(database.prepare('SELECT count(*) AS n FROM native_photo_original_bindings').get()!.n, 2);
 				} finally { database.close(); }
 				await assert.rejects(lstat(join(library, 'native-photo-linked-grants.sqlite3')), { code: 'ENOENT' });
-				const photo = await c.catalog.loadPhoto(source.root.id, source.photos[0]!.id); assert.ok(photo);
+				const photo = await c.catalog.loadPhoto(source.root.id, source.photos[0].id); assert.ok(photo);
 				const edited = await c.catalog.savePhoto(normalizePhotoDocumentCurrentV1({ ...photo,
 					metadata: { ...photo.metadata, caption: 'Managed destination edit after restore' } }), photo.revision, { signal: f.signal });
 				const lut = await c.resources.cubeLutResources(), masks = await c.resources.maskRasterResources();

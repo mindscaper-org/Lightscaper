@@ -20,7 +20,7 @@ function graph(nodes: readonly unknown[], outputNodeId: string) {
 test('radial admission detaches and freezes the exact retained center, radii and inner fraction', () => {
 	const input = radial(), saved = normalizeVideoMaskMatteGraphV1(input);
 	assert.deepEqual(saved, input); assertDeepFrozen(saved); assert.notEqual(saved.nodes[0], input.nodes[0]);
-	input.nodes[0]!.center.x = 0; input.nodes[0]!.radius.y = 1; input.nodes[0]!.innerFraction = 0.5;
+	input.nodes[0].center.x = 0; input.nodes[0].radius.y = 1; input.nodes[0].innerFraction = 0.5;
 	assert.deepEqual(saved.nodes[0], { id: 'radial', kind: 'radial-gradient', center: { x: 0.5, y: 0.5 }, radius: { x: 0.5, y: 0.5 }, innerFraction: 0 });
 	assert.deepEqual(normalizeVideoMaskMatteGraphV1(saved), saved);
 });
@@ -40,13 +40,13 @@ test('inner plateau, exact ellipse edge and out-of-frame centers clamp coverage 
 });
 
 test('radial inversion and existing boolean graphs retain independent byte-coverage semantics', () => {
-	const node = radial().nodes[0]!, inverse = { id: 'inverse', kind: 'invert', inputNodeId: 'radial' };
+	const node = radial().nodes[0], inverse = { id: 'inverse', kind: 'invert', inputNodeId: 'radial' };
 	assert.deepEqual([...evaluateVideoMaskMatteRgbaV13(graph([node, inverse], 'inverse'), 5, 1)], [204, 102, 0, 102, 204]);
 	for (const [operation, expected] of [['union', [204, 153, 255, 153, 204]], ['intersect', [51, 102, 0, 102, 51]]] as const) {
 		assert.deepEqual([...evaluateVideoMaskMatteRgbaV13(graph([node, inverse,
 			{ id: 'output', kind: 'boolean', operation, inputNodeIds: ['radial', 'inverse'] }], 'output'), 5, 1)], expected);
 	}
-	assert.deepEqual([...evaluateVideoMaskMatteRgbaV13(graph([node, rectangleGraph().nodes[0]!,
+	assert.deepEqual([...evaluateVideoMaskMatteRgbaV13(graph([node, rectangleGraph().nodes[0],
 		{ id: 'output', kind: 'boolean', operation: 'subtract', inputNodeIds: ['radial', 'shape'] }], 'output'), 5, 1)], [51, 153, 0, 0, 0]);
 });
 
@@ -55,13 +55,13 @@ test('radial coordinates and mandatory falloff refuse noncanonical, zero-radius 
 		['center', [NaN, Infinity, -Infinity, -0, 1_000_001, -1_000_001, '0', null]],
 		['radius', [0, -0, -1, NaN, Infinity, 1_000_001, '0.5', null]],
 	] as const) for (const value of values) for (const axis of ['x', 'y']) {
-		const input = radial(); Object.assign(input.nodes[0]![field], { [axis]: value });
+		const input = radial(); Object.assign(input.nodes[0][field], { [axis]: value });
 		assert.throws(() => normalizeVideoMaskMatteGraphV1(input));
 	}
 	for (const value of [-0, -0.1, 1, 1.1, NaN, Infinity, '0', null, undefined]) {
-		const input = radial(); Object.assign(input.nodes[0]!, { innerFraction: value }); assert.throws(() => normalizeVideoMaskMatteGraphV1(input));
+		const input = radial(); Object.assign(input.nodes[0], { innerFraction: value }); assert.throws(() => normalizeVideoMaskMatteGraphV1(input));
 	}
-	const missing = radial(); Reflect.deleteProperty(missing.nodes[0]!, 'innerFraction'); assert.throws(() => normalizeVideoMaskMatteGraphV1(missing));
+	const missing = radial(); Reflect.deleteProperty(missing.nodes[0], 'innerFraction'); assert.throws(() => normalizeVideoMaskMatteGraphV1(missing));
 	const boundary = radial({ x: -1_000_000, y: 1_000_000 }, { x: 1_000_000, y: Number.MIN_VALUE }, 0.999999);
 	assert.deepEqual(normalizeVideoMaskMatteGraphV1(boundary), boundary);
 });
@@ -69,13 +69,13 @@ test('radial coordinates and mandatory falloff refuse noncanonical, zero-radius 
 test('radial closed own-data records reject extras, inherited coordinates and accessors without invoking them', () => {
 	let getters = 0;
 	for (const mutate of [
-		(input: ReturnType<typeof radial>) => Object.assign(input.nodes[0]!, { future: true }),
-		(input: ReturnType<typeof radial>) => Object.assign(input.nodes[0]!.center, { z: 0 }),
-		(input: ReturnType<typeof radial>) => Object.assign(input.nodes[0]!.radius, { z: 0 }),
-		(input: ReturnType<typeof radial>) => Object.assign(input.nodes[0]!, { radius: Object.create({ x: 0.5, y: 0.5 }) as object }),
-		(input: ReturnType<typeof radial>) => Object.defineProperty(input.nodes[0]!, 'innerFraction', { enumerable: true, get() { getters++; return 0; } }),
-		(input: ReturnType<typeof radial>) => Object.defineProperty(input.nodes[0]!.radius, 'x', { enumerable: true, get() { getters++; return 0.5; } }),
-		(input: ReturnType<typeof radial>) => Object.defineProperty(input.nodes[0]!.center, 'y', { enumerable: true, get() { getters++; return 0.5; } }),
+		(input: ReturnType<typeof radial>) => Object.assign(input.nodes[0], { future: true }),
+		(input: ReturnType<typeof radial>) => Object.assign(input.nodes[0].center, { z: 0 }),
+		(input: ReturnType<typeof radial>) => Object.assign(input.nodes[0].radius, { z: 0 }),
+		(input: ReturnType<typeof radial>) => Object.assign(input.nodes[0], { radius: Object.create({ x: 0.5, y: 0.5 }) as object }),
+		(input: ReturnType<typeof radial>) => Object.defineProperty(input.nodes[0], 'innerFraction', { enumerable: true, get() { getters++; return 0; } }),
+		(input: ReturnType<typeof radial>) => Object.defineProperty(input.nodes[0].radius, 'x', { enumerable: true, get() { getters++; return 0.5; } }),
+		(input: ReturnType<typeof radial>) => Object.defineProperty(input.nodes[0].center, 'y', { enumerable: true, get() { getters++; return 0.5; } }),
 	]) { const input = radial(); mutate(input); assert.throws(() => normalizeVideoMaskMatteGraphV1(input)); }
 	assert.equal(getters, 0);
 });

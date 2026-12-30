@@ -8,7 +8,7 @@ import { defaultPhotoDevelopV1, normalizePhotoDevelopV1 } from '../src/lightscap
 import { copyPhotoDevelopSettingsV1, mergePhotoDevelopSettingsV1, normalizePhotoDevelopSettingsPacketV1,
 	adjustPhotoDevelopSettingsV1 } from '../src/lightscaper/controller/photo-develop-settings-v1.ts';
 
-const effect = (id: string, type: string, params: Record<string, number> = {}): VideoEffectLeaf =>
+const effect = (id: string, type: string, params: Record<string, number> = {}) =>
 	createVideoEffect(type, { id, params }) as VideoEffectLeaf;
 const all = { effectTypes: 'all' as const, geometry: true, localAdjustments: true };
 const globals = { effectTypes: 'all' as const, geometry: false, localAdjustments: false };
@@ -65,7 +65,7 @@ test('Partial local copy remaps colliding masks and effect bindings without dona
 	const packet = copyPhotoDevelopSettingsV1({ schemaVersion: 1, develop: source, selection: { ...all, effectTypes: ['tone-ladder-v1'] } });
 	const result = mergePhotoDevelopSettingsV1({ schemaVersion: 1, target, settings: packet });
 	assert.equal(result.effects.length, 2); assert.equal(result.masks.length, 2);
-	const copied = result.effects[1]!, binding = result.maskBindings.find(entry => entry.effectId === copied.id)!;
+	const copied = result.effects[1], binding = result.maskBindings.find(entry => entry.effectId === copied.id)!;
 	assert.notEqual(copied.id, 'same'); assert.notEqual(binding.maskId, 'same-mask');
 	assert.deepEqual(result.masks.find(entry => entry.id === 'same-mask'), target.masks[0]);
 	assert.deepEqual(result.masks.find(entry => entry.id === binding.maskId)?.nodes, source.masks[0]?.nodes);

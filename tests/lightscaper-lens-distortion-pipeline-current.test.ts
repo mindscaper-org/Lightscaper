@@ -136,7 +136,7 @@ test('Current projection joins held delivery, preserves opaque cancellation, wip
 		maskBindings: [{ maskId: 'local', effectId: 'tone' }] }, 3, 1, PHOTO_DEVELOP_LINEAR_LIMITS_V1.render, { maskId: 'local', effectId: 'tone' });
 	const stop = new AbortController(), reason = Proxy.revocable({}, {}); reason.revoke();
 	const entered = deferred<void>(), release = deferred<void>(); let delivered: Uint8Array | undefined;
-	const work = withProjectedImageDevelopMaskCoverageCurrentV1(prepared.plan.bindings[0]!, source, async view => {
+	const work = withProjectedImageDevelopMaskCoverageCurrentV1(prepared.plan.bindings[0], source, async view => {
 		delivered = view.coverage; assert.deepEqual([...delivered], [38, 128, 187]); entered.resolve(); await release.promise;
 	}, PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1, stop.signal);
 	const observed = work.then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
@@ -161,7 +161,7 @@ test('distorted Current byte/native renders still authenticate unused native bru
 			} };
 			await createPhotoDevelopRenderRuntimeCurrentV1({ maskSource }).withFullResolution({ frame: gray(native ? [.125, .25, .5] : [32, 64, 128], native), develop, signal: signal() }, () => undefined);
 			assert.equal(reads, 1); assert.deepEqual(resource.bytes, before);
-			const damaged = resource.bytes.slice(); damaged[damaged.length - 1]! ^= 1;
+			const damaged = resource.bytes.slice(); damaged[damaged.length - 1] ^= 1;
 			const corrupt: MaskRasterSourcePortV1 = { withBytes: (_reference, consume) => Promise.resolve(consume(damaged)) };
 			await assert.rejects(createPhotoDevelopRenderRuntimeCurrentV1({ maskSource: corrupt }).withFullResolution({ frame: gray(native ? [.125, .25, .5] : [32, 64, 128], native), develop, signal: signal() }, () => assert.fail('Corrupt retained declaration delivered pixels.')));
 			damaged.fill(0);
@@ -175,7 +175,7 @@ test('Current projected coverage preserves a primary failure alongside physical 
 		maskBindings: [{ maskId: 'local', effectId: 'tone' }] });
 	const prepared = prepareImageDevelopBrushMasksCurrentV1(develop, 3, 1, PHOTO_DEVELOP_LINEAR_LIMITS_V1.render, { maskId: 'local', effectId: 'tone' });
 	const input = Uint8Array.of(43, 128, 213), before = input.slice(), primary = Symbol('projected consumer');
-	await assert.rejects(withProjectedImageDevelopMaskCoverageCurrentV1(prepared.plan.bindings[0]!, input, view => {
+	await assert.rejects(withProjectedImageDevelopMaskCoverageCurrentV1(prepared.plan.bindings[0], input, view => {
 		const backing = view.coverage.buffer; structuredClone(backing, { transfer: [backing] }); throw primary;
 	}, PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1), (error: unknown) => {
 		assert.ok(error instanceof AggregateError); assert.equal(error.cause, primary); assert.equal(error.errors[0], primary);
@@ -190,7 +190,7 @@ test('Current standalone projection refuses a padded coverage backing instead of
 	const prepared = prepareImageDevelopBrushMasksCurrentV1(develop, 3, 1, PHOTO_DEVELOP_LINEAR_LIMITS_V1.render, { maskId: 'local', effectId: 'tone' });
 	const backing = Uint8Array.of(9, 9, 43, 128, 213, 9, 9, 9), input = backing.subarray(2, 5), before = backing.slice();
 	let delivered = false;
-	await assert.rejects(withProjectedImageDevelopMaskCoverageCurrentV1(prepared.plan.bindings[0]!, input, () => { delivered = true; },
+	await assert.rejects(withProjectedImageDevelopMaskCoverageCurrentV1(prepared.plan.bindings[0], input, () => { delivered = true; },
 		PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1), /dedicated|physical|backing|span/u);
 	assert.equal(delivered, false); assert.deepEqual(backing, before);
 });
@@ -225,7 +225,7 @@ test('fixed byte composition rejects an unsupported mode before acquiring source
 	assert.equal(reads, 0);
 });
 
-function exposeByte(value: number): number {
+function exposeByte(value: number) {
 	const encoded = value / 255, linear = encoded <= .04045 ? encoded / 12.92 : ((encoded + .055) / 1.055) ** 2.4;
 	const doubled = Math.min(1, linear * 2); return Math.round(255 * (doubled <= .0031308 ? doubled * 12.92 : 1.055 * doubled ** (1 / 2.4) - .055));
 }

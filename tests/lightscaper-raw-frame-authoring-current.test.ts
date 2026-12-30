@@ -14,7 +14,7 @@ import { videoPreviewAuthoringPausedV1 } from '../src/common/editor/controller/c
 import { createRawFrameFixtureCurrentV1 } from './helpers/lightscaper-raw-frame-current-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
-function display(value: number): number {
+function display(value: number) {
 	value = Math.max(0, Math.min(1, value)); return Math.round(255 * (value <= .0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - .055));
 }
 function clone(develop: unknown) {
@@ -48,7 +48,7 @@ test('actual Source4 selected Session retains native Original identity on no-op 
 		try {
 			await session.withOriginalFrame(frame => { assert.equal(frame.descriptor.sampleFormat, 'unorm16'); assert.equal(frame.descriptor.transfer, 'linear'); assert.deepEqual([...frame.pixels], f.native.words); assert.equal(f.workers.active(), 0); });
 			const develop = clone(session.develop); session.apply(develop); assert.equal(owner.commands.length, 1); assert.equal(owner.history().undoStack.length, 1);
-			const source = owner.controller.project.sources[0]!; assert.ok(source.kind === 'image' && source.schemaVersion === 4);
+			const source = owner.controller.project.sources[0]; assert.ok(source.kind === 'image' && source.schemaVersion === 4);
 			assert.deepEqual(source.raw, f.source.raw); assert.deepEqual(source.original, f.source.original); assert.deepEqual(source.canonical, f.source.canonical);
 			for (const key of ['storageKey', 'contentSha256', 'assetByteLength', 'conversionReceiptSha256'] as const) assert.equal(source[key], f.source[key]);
 			assert.equal(source.develop.processVersion, 3); assert.deepEqual(source.develop, develop); assert.equal(source.provenance.origin.schemaFamily, 'framescaper');
@@ -73,7 +73,7 @@ test('Source4 native draft renders local Clone and gradient-covered exposure wit
 			const expected: number[] = [], coverage: number[] = [];
 			for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
 				const donorX = x === 24 && y === 24 ? 8 : x; coverage.push(x >= 16 ? 255 : 0);
-				for (let c = 0; c < 3; c++) expected.push(display(Math.fround(Math.fround(f.native.words[(y * 32 + donorX) * 4 + c]! / 65535) * (x >= 16 ? 2 : 1))));
+				for (let c = 0; c < 3; c++) expected.push(display(Math.fround(Math.fround(f.native.words[(y * 32 + donorX) * 4 + c] / 65535) * (x >= 16 ? 2 : 1))));
 				expected.push(255);
 			}
 			assert.deepEqual(observed, { pixels: expected, coverage, samples: 1024 }); assert.equal(owner.commands.length, 0);
@@ -99,7 +99,7 @@ test('Source4 temporary brush draft authenticates an unused genuine body, preser
 				const expected: number[] = [], coverage: number[] = [];
 				for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
 					const fromX = 31 - x, donorX = fromX === 24 && y === 24 ? 8 : fromX; coverage.push(fromX >= 16 ? 255 : 0);
-					for (let c = 0; c < 3; c++) expected.push(display(Math.fround(Math.fround(f.native.words[(y * 32 + donorX) * 4 + c]! / 65535) * (fromX >= 16 ? 2 : 1)))); expected.push(255);
+					for (let c = 0; c < 3; c++) expected.push(display(Math.fround(Math.fround(f.native.words[(y * 32 + donorX) * 4 + c] / 65535) * (fromX >= 16 ? 2 : 1)))); expected.push(255);
 				}
 				assert.deepEqual(observed, { pixels: expected, coverage }); assert.ok(owner.calls.includes(unused.reference.storageKey)); assert.ok(!owner.calls.includes(body.reference.storageKey));
 				assert.equal(owner.commands.length, 0); assert.deepEqual(owner.controller.project.sources, [f.source]);

@@ -21,7 +21,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 type Fixture = Awaited<ReturnType<typeof repairPresetsFixture>>;
 const OPTIONS = { concurrency: false, timeout: 30_000 };
-const FULL = Object.freeze({ effectTypes: 'all' as const, geometry: true, localAdjustments: true, repairs: true, rawDevelopment: true });
+const FULL = Object.freeze({ effectTypes: 'all', geometry: true, localAdjustments: true, repairs: true, rawDevelopment: true });
 const FILE_BYTES = rawRecoveryDngFixtureV1({ orientation: 6 }).bytes;
 function digest(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
 function files(count = 1) { return Array.from({ length: count }, (_, index) => new File([FILE_BYTES], `Recovery ${String(index + 1)}.DNG`, { type: 'image/png', lastModified: 0 })); }
@@ -36,7 +36,7 @@ async function savePreset(f: Fixture, brush = false) {
 	const base = retained ? brushSettingsRecipe(retained.reference) : f.source().develop;
 	assert.equal(base.processVersion, 3);
 	const draft = normalizeImageDevelopStateV4({ ...base, processVersion: 4, rawDevelopment: { schemaVersion: 1, mode: 'recovery' } });
-	const photo = f.photos[0]!, settings = f.session.develop.settingsCurrent, presets = f.session.develop.presetsCurrent; assert.ok(settings && presets);
+	const photo = f.photos[0], settings = f.session.develop.settingsCurrent, presets = f.session.develop.presetsCurrent; assert.ok(settings && presets);
 	const packet = await settings.copySelected({ schemaVersion: 3, catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId,
 		revision: photo.revision, develop: draft, selection: FULL });
 	assert.equal(packet.schemaVersion, 4);
@@ -144,7 +144,7 @@ test('Current preset4 row drift after the first genuine RAW publication ACK reta
 		const publish = PhotoCatalogRepositoryCurrentV1.prototype.publishPhotos, acknowledged: PhotoLibraryImportItemV1[] = [];
 		let changed = false, reopened: Awaited<ReturnType<Fixture['reopen']>> | undefined;
 		Object.defineProperty(PhotoCatalogRepositoryCurrentV1.prototype, 'publishPhotos', { configurable: true, value: async function (this: PhotoCatalogRepositoryCurrentV1, ...args: Parameters<typeof publish>) {
-			const result = await Reflect.apply(publish, this, args) as Awaited<ReturnType<typeof publish>>;
+			const result = await Reflect.apply(publish, this, args);
 			if (args[0] === f.root.id && !changed) { changed = true; const row = await f.row() as Record<string, unknown>; await f.writeRow({ ...row, revision: 2 }); }
 			return result;
 		} });

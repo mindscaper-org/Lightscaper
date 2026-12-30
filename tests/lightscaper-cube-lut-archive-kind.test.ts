@@ -37,5 +37,5 @@ test('an additional kind cannot smuggle Photo LUT custody into either foreign fa
 
 test('registered Photo LUT kind cannot be registered twice or duplicated in ZIP entries', async () => {
 	const f = fixture('lightscaper'); await assert.rejects(readScapeArchiveEnvelope(f.entries, {}, undefined, [PHOTO_CUBE_LUT_ASSET_KIND]), /duplicate/iu);
-	await assert.rejects(readScapeArchiveEnvelope([...f.entries, f.entries[2]!]), /duplicate/iu); assert.equal(f.bodyReads(), 0);
+	await assert.rejects(readScapeArchiveEnvelope([...f.entries, f.entries[2]]), /duplicate/iu); assert.equal(f.bodyReads(), 0);
 });

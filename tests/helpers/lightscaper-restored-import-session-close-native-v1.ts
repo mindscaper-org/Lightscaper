@@ -76,7 +76,7 @@ export async function qualifyPhotoRestoredImportSessionCloseNativeV1(cutValue: u
 		check((await donorSession.readPage()).totalCount === 0, 'Actual default donor catalog must begin empty.');
 		const seeded = await donorSession.importFiles([new File([priorBytes], 'restored-import-prior.png', { type: 'image/png', lastModified: 0 })]);
 		const priorIdValue = seeded[0]?.photoId; check(seeded.length === 1 && seeded[0]?.status === 'imported' && typeof priorIdValue === 'string', 'Actual ordinary donor import must acknowledge one Photo.');
-		const priorId: string = priorIdValue;
+		const priorId = priorIdValue;
 		const donorSelection = await readRestoredImportSelectionNativeV1(nativeFactory);
 		check(donorSelection.allocation === null && donorSelection.pointer.schemaVersion === 1, 'Donor must use the real default profile.');
 		const lut = (await donorSession.cubeLuts.importFile(new Blob([CUBE], { type: 'text/plain' }))).reference;
@@ -102,7 +102,7 @@ export async function qualifyPhotoRestoredImportSessionCloseNativeV1(cutValue: u
 			&& importSettings.presets.length === 1 && same(importSettings.presets[0]?.settings, SETTINGS), 'Actual selected preset/settings readers differ from saved public setup.');
 		mode = 'armed'; importing = settle(session.developImport.importFiles([new File([currentBytes], 'restored-import-current.png', { type: 'image/png', lastModified: 0 })], {
 			schemaVersion: 2, developPreset: { schemaVersion: 2, catalogId: selection.location.catalogId, presetId: preset.identity.id, expectedRevision: choices.revision },
-			settings: importSettings.presets[0]!.settings, onAcknowledged: item => { acknowledgements.push(item); } }));
+			settings: importSettings.presets[0].settings, onAcknowledged: item => { acknowledgements.push(item); } }));
 		await Promise.race([entered.promise, importing.then(result => { if (!fired) { if (!result.ok) throw result.error; throw new Error('Actual import settled before its declared cut.'); } })]);
 		await Promise.race([outcomeReady.promise, importing.then(value => { if (!outcomeHeld) { if (!value.ok) throw value.error; throw new Error('Actual import returned without the held native outcome witness.'); } })]);
 		check(fired && complete + abort === 1, 'Held owner outcome must follow one genuine native transaction terminal.');
@@ -169,55 +169,55 @@ export async function qualifyPhotoRestoredImportSessionCloseNativeV1(cutValue: u
 		return { body: index >= 1, photo: index >= 4 || index === 3 && committed,
 			staged: index === 2 && committed || index === 3 || index === 4 && !committed, retained: index >= 5 || index === 4 && committed, journal: index < 5 };
 	}
-	function fire(): void {
+	function fire() {
 		if (fired) return; fired = true; check(session !== null, 'Selected Session is missing at the native cut.');
 		const task = session.close(); samePromise = session.close() === task; closing = settle(task).then(value => { closeSettled = true; return value; }); entered.resolve();
 	}
-	function closingWitness(): Promise<NativeOutcomeV1<void>> { check(closing !== null, 'Selected Close was not started.'); return closing; }
-	async function intercept<Value>(at: Phase, operation: () => Promise<Value>, signal?: AbortSignal): Promise<Value> {
+	function closingWitness() { check(closing !== null, 'Selected Close was not started.'); return closing; }
+	async function intercept<Value>(at: Phase, operation: () => Promise<Value>, signal?: AbortSignal) {
 		if (mode === 'armed' && signal !== undefined) jobSignal = signal;
 		if (mode !== 'armed' || at !== target) return operation(); check(!targetEntered, 'Target native owner was entered more than once.'); targetEntered = true;
 		const value = await settle(operation()); check(complete + abort === 1, 'Native owner outcome preceded transaction completion/abort.');
 		if (boundary === 'completed-ack') { check(value.ok && complete === 1, 'Completed-ACK cut requires the real successful owner outcome.'); fire(); }
 		if (fired) { outcomeHeld = true; outcomeReady.resolve(); await release.promise; } if (!value.ok) throw value.error; return value.value;
 	}
-	function observeOwners(): void {
+	function observeOwners() {
 		const intent = KeyValueRepository.prototype.putIfAbsent;
 		replace(KeyValueRepository.prototype, 'putIfAbsent', function(this: KeyValueRepository, ...args: Parameters<typeof intent>) {
-			return isJournal(args[0]) ? intercept('intent', () => Reflect.apply(intent, this, args) as ReturnType<typeof intent>) : Reflect.apply(intent, this, args) as ReturnType<typeof intent>;
+			return isJournal(args[0]) ? intercept('intent', () => Reflect.apply(intent, this, args) as ReturnType<typeof intent>) : Reflect.apply(intent, this, args);
 		});
 		const retire = KeyValueRepository.prototype.deleteIfCurrent;
 		replace(KeyValueRepository.prototype, 'deleteIfCurrent', function(this: KeyValueRepository, ...args: Parameters<typeof retire>) {
-			return isJournal(args[0]) ? intercept('retire', () => Reflect.apply(retire, this, args) as ReturnType<typeof retire>) : Reflect.apply(retire, this, args) as ReturnType<typeof retire>;
+			return isJournal(args[0]) ? intercept('retire', () => Reflect.apply(retire, this, args) as ReturnType<typeof retire>) : Reflect.apply(retire, this, args);
 		});
 		const original = MediaRepository.prototype.writeAsset;
 		replace(MediaRepository.prototype, 'writeAsset', function(this: MediaRepository, ...args: Parameters<typeof original>) {
 			if (mode === 'armed' && args[2]?.name === 'restored-import-current.png') { currentKey = args[0]; return intercept('original', () => Reflect.apply(original, this, args) as ReturnType<typeof original>, args[3]?.signal); }
-			return Reflect.apply(original, this, args) as ReturnType<typeof original>;
+			return Reflect.apply(original, this, args);
 		});
 		const stage = MediaCatalogOriginalRepositoryV1.prototype.stage;
 		replace(MediaCatalogOriginalRepositoryV1.prototype, 'stage', function(this: MediaCatalogOriginalRepositoryV1, ...args: Parameters<typeof stage>) {
 			if (isCatalog(args[0])) { const references = catalogOriginalReferences(args[2]); check(references.length === 1 && references[0] !== undefined, 'Actual current stage must carry one complete original reference.'); currentReference = references[0]; }
-			return isCatalog(args[0]) ? intercept('stage', () => Reflect.apply(stage, this, args) as ReturnType<typeof stage>, args[3]?.signal) : Reflect.apply(stage, this, args) as ReturnType<typeof stage>;
+			return isCatalog(args[0]) ? intercept('stage', () => Reflect.apply(stage, this, args) as ReturnType<typeof stage>, args[3]?.signal) : Reflect.apply(stage, this, args);
 		});
 		const publish = PhotoCatalogRepositoryKernelV2.prototype.publishPhotos;
 		replace(PhotoCatalogRepositoryKernelV2.prototype, 'publishPhotos', function(this: PhotoCatalogRepositoryKernelV2, ...args: Parameters<typeof publish>) {
 			if (isCatalog(args[0])) { check(args[2].length === 1, 'Current publication must contain one actual prepared Photo.'); publishedCandidate = normalizePhotoDocumentV1OrV2(args[2][0]);
 				return intercept('publish', () => Reflect.apply(publish, this, args) as ReturnType<typeof publish>, args[3]?.signal); }
-			return Reflect.apply(publish, this, args) as ReturnType<typeof publish>;
+			return Reflect.apply(publish, this, args);
 		});
 		const promote = MediaCatalogOriginalRepositoryV1.prototype.promote;
 		replace(MediaCatalogOriginalRepositoryV1.prototype, 'promote', function(this: MediaCatalogOriginalRepositoryV1, ...args: Parameters<typeof promote>) {
-			return isCatalog(args[0]) ? intercept('promote', () => Reflect.apply(promote, this, args) as ReturnType<typeof promote>, args[3]?.signal) : Reflect.apply(promote, this, args) as ReturnType<typeof promote>;
+			return isCatalog(args[0]) ? intercept('promote', () => Reflect.apply(promote, this, args) as ReturnType<typeof promote>, args[3]?.signal) : Reflect.apply(promote, this, args);
 		});
 		const writer = OpfsSyncRepositoryBridge.prototype.openWriter;
 		replace(OpfsSyncRepositoryBridge.prototype, 'openWriter', function(this: OpfsSyncRepositoryBridge, ...args: Parameters<typeof writer>) {
 			if (mode === 'armed') allocatedOriginalNativeWriterOpens++; return Reflect.apply(writer, this, args) as ReturnType<typeof writer>;
 		});
 	}
-	function isCatalog(value: string): boolean { return mode === 'armed' && value === selection?.location.catalogId; }
-	function isJournal(value: string): boolean { return selection !== null && isCatalog(selection.location.catalogId) && value === photoImportIntentKeyV1(selection.location.catalogId); }
-	function replace(owner: object, key: string, value: unknown): void { const previous = Object.getOwnPropertyDescriptor(owner, key); check(previous !== undefined, 'Native observation descriptor missing.');
+	function isCatalog(value: string) { return mode === 'armed' && value === selection?.location.catalogId; }
+	function isJournal(value: string) { return selection !== null && isCatalog(selection.location.catalogId) && value === photoImportIntentKeyV1(selection.location.catalogId); }
+	function replace(owner: object, key: string, value: unknown) { const previous = Object.getOwnPropertyDescriptor(owner, key); check(previous !== undefined, 'Native observation descriptor missing.');
 		Object.defineProperty(owner, key, { ...previous, value }); restores.push(() => Object.defineProperty(owner, key, previous)); }
 	function observeFactory(native: IDBFactory): IDBFactory {
 		const open = native.open.bind(native), remove = native.deleteDatabase.bind(native), cmp = native.cmp.bind(native), facades = new WeakMap<IDBDatabase, IDBDatabase>();
@@ -227,7 +227,7 @@ export async function qualifyPhotoRestoredImportSessionCloseNativeV1(cutValue: u
 				let facade = facades.get(database); if (!facade) { facade = observeDatabase(database); facades.set(database, facade); } return facade; });
 		} : key === 'deleteDatabase' ? remove : key === 'cmp' ? cmp : undefined);
 	}
-	function observeDatabase(database: IDBDatabase): IDBDatabase {
+	function observeDatabase(database: IDBDatabase) {
 		const transaction = database.transaction.bind(database), close = database.close.bind(database); let closed = false;
 		return forward(database, key => key === 'close' ? () => {
 			const selectedConnection = mode === 'armed' && fired && (database.name === selection?.location.catalogDatabaseName || database.name === selection?.location.mediaDatabaseName);
@@ -248,7 +248,7 @@ export async function qualifyPhotoRestoredImportSessionCloseNativeV1(cutValue: u
 			});
 		});
 	}
-	function matchesMutation(name: string, value: unknown): boolean {
+	function matchesMutation(name: string, value: unknown) {
 		if (target === 'intent') return name === 'settings' && value !== null && typeof value === 'object' && (value as { key?: unknown }).key === photoImportIntentKeyV1(selection!.location.catalogId);
 		if (target === 'retire') return name === 'settings' && value === photoImportIntentKeyV1(selection!.location.catalogId);
 		if (value === null || typeof value !== 'object') return false;
@@ -268,11 +268,11 @@ function donorProof(before: RestoredImportSnapshotV1, after: RestoredImportSnaps
 	const proof = priorProof(before, after); return { catalogExact: before.catalogJson === after.catalogJson, photoExact: proof.photoExact, originalMetadataExact: proof.metadataExact,
 		originalRecordExact: proof.recordExact, custodyExact: proof.custodyExact, bytesExact: proof.bytesExact, cacheExact: before.cacheJson === after.cacheJson };
 }
-function forward<Value extends object>(value: Value, replacement: (key: PropertyKey) => unknown): Value {
+function forward<Value extends object>(value: Value, replacement: (key: PropertyKey) => unknown) {
 	return new Proxy(value, { get(target, key) { const changed = replacement(key); if (changed !== undefined) return changed;
 		const actual: unknown = Reflect.get(target, key, target); return typeof actual === 'function' ? actual.bind(target) as unknown : actual; },
 		set(target, key, next: unknown) { return Reflect.set(target, key, next, target); } });
 }
 function deferred() { let resolve!: () => void; const promise = new Promise<void>(accept => { resolve = accept; }); return { promise, resolve }; }
-function decode(base64: string): Uint8Array<ArrayBuffer> { return Uint8Array.from(atob(base64), value => value.charCodeAt(0)); }
-function notFound(error: unknown): boolean { try { return Reflect.apply(Object.getOwnPropertyDescriptor(DOMException.prototype, 'name')!.get!, error, []) === 'NotFoundError'; } catch { return false; } }
+function decode(base64: string) { return Uint8Array.from(atob(base64), value => value.charCodeAt(0)); }
+function notFound(error: unknown) { try { return Reflect.apply(Object.getOwnPropertyDescriptor(DOMException.prototype, 'name')!.get!, error, []) === 'NotFoundError'; } catch { return false; } }

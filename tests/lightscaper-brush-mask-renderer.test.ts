@@ -23,11 +23,11 @@ function graph(sourceRef: string, raster = false) {
 			{ id: 'painted', kind: 'alpha', inputName: 'paint' }], outputNodeId: 'painted' };
 }
 function invert() { return createVideoEffect('point-curves-v1', { id: 'invert', params: { master: [{ x: 0, y: 1 }, { x: 1, y: 0 }] } }); }
-function render<Result>(request: unknown, consume: (view: Readonly<PhotoDevelopFrameViewV1>) => Result | Promise<Result>, maskSource?: MaskRasterSourcePortV1): Promise<Result> {
-	return Reflect.apply(withPhotoDevelopProxyFrameV2, undefined, [request, consume, maskSource ? { maskSource } : {}]) as Promise<Result>;
+function render<Result>(request: unknown, consume: (view: Readonly<PhotoDevelopFrameViewV1>) => Result | Promise<Result>, maskSource?: MaskRasterSourcePortV1) {
+	return Reflect.apply(withPhotoDevelopProxyFrameV2, undefined, [request, consume, maskSource ? { maskSource } : {}]);
 }
-function overlay<Result>(request: unknown, consume: (view: Readonly<ImageDevelopMaskOverlayViewV1>) => Result | Promise<Result>, maskSource: MaskRasterSourcePortV1): Promise<Result> {
-	return Reflect.apply(withImageDevelopMaskOverlayV1, undefined, [request, consume, PHOTO_DEVELOP_PROXY_LIMITS_V1, { maskSource }]) as Promise<Result>;
+function overlay<Result>(request: unknown, consume: (view: Readonly<ImageDevelopMaskOverlayViewV1>) => Result | Promise<Result>, maskSource: MaskRasterSourcePortV1) {
+	return Reflect.apply(withImageDevelopMaskOverlayV1, undefined, [request, consume, PHOTO_DEVELOP_PROXY_LIMITS_V1, { maskSource }]);
 }
 function mixedGraph(sourceRef: string) {
 	return { ...graph(sourceRef), nodes: [{ id: 'painted', kind: 'alpha', inputName: 'paint' },
@@ -76,7 +76,7 @@ test('standalone overlay explicitly authenticates brush and projects selected co
 	const maskSource: MaskRasterSourcePortV1 = { async withBytes(_reference, consume) { reads++; return consume(body.bytes); } };
 	const request = { develop, source: { width: 3, height: 1 }, maskId: 'mask', effectId: 'invert' };
 	const consume = (view: Readonly<ImageDevelopMaskOverlayViewV1>) => { borrowed = view.coverage; return [...view.coverage]; };
-	const work = Reflect.apply(withImageDevelopMaskOverlayV1, undefined, [request, consume, PHOTO_DEVELOP_PROXY_LIMITS_V1, { maskSource }]) as Promise<number[]>;
+	const work = Reflect.apply(withImageDevelopMaskOverlayV1, undefined, [request, consume, PHOTO_DEVELOP_PROXY_LIMITS_V1, { maskSource }]);
 	assert.deepEqual(await work, [255, 0, 0]); assert.equal(reads, 1); assert.ok(borrowed?.every(value => value === 0));
 });
 
@@ -128,7 +128,7 @@ test('standalone mixed overlay snapshots exact currentFrame before a held source
 	const maskSource: MaskRasterSourcePortV1 = { async withBytes(_reference, consume) { entered.resolve(); await release.promise; return consume(body.bytes); } };
 	const work = overlay({ develop, source: { width: 1, height: 1 }, currentFrame, maskId: 'mask', effectId: 'invert' }, view => [...view.coverage], maskSource);
 	const settled = work.then(() => {}, () => {});
-	try { await Promise.race([entered.promise, work]); currentFrame.pixels.fill(0); rawGraph.inputs[0]!.sourceRef = 'brush-mask-v2:1:1:future'; }
+	try { await Promise.race([entered.promise, work]); currentFrame.pixels.fill(0); rawGraph.inputs[0].sourceRef = 'brush-mask-v2:1:1:future'; }
 	finally { release.resolve(); await settled; }
 	assert.deepEqual(await work, [255]); assert.deepEqual([...currentFrame.pixels], [0, 0, 0, 0]);
 });
@@ -174,7 +174,7 @@ test('actual Photo source pixels and complete recipe detach before the first hel
 	const maskSource: MaskRasterSourcePortV1 = { async withBytes(_reference, consume) { entered.resolve(); await release.promise; return consume(body.bytes); } };
 	const work = render({ frame, develop: maskedDevelop([invert()], rawGraph) }, view => [...view.frame.pixels], maskSource);
 	const settled = work.then(() => {}, () => {});
-	try { await Promise.race([entered.promise, work]); frame.pixels.fill(0); rawGraph.inputs[0]!.sourceRef = 'brush-mask-v2:1:1:future'; }
+	try { await Promise.race([entered.promise, work]); frame.pixels.fill(0); rawGraph.inputs[0].sourceRef = 'brush-mask-v2:1:1:future'; }
 	finally { release.resolve(); await settled; }
 	assert.deepEqual(await work, [0, 255, 255, 128]); assert.deepEqual([...frame.pixels], [0, 0, 0, 0]);
 });

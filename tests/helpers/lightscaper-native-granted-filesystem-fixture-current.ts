@@ -16,11 +16,11 @@ import { registerLightscaperNativeOriginalPhysicalNamespaceCurrentV1 as register
 export const GRANTED_FS_OP = Object.freeze({ init: 1, rootOpen: 2, rootClose: 3, fileOpen: 4, read: 5, fileClose: 6,
 	scanOpen: 7, next: 8, scanClose: 9, shutdown: 10 });
 export function grantedFsPathCurrentV1(value: string | Buffer) {
-	return Object.freeze({ encoding: process.platform === 'win32' ? 'windows-utf16le' as const : 'posix-bytes' as const,
+	return Object.freeze({ encoding: process.platform === 'win32' ? 'windows-utf16le' : 'posix-bytes',
 		bytes: new Uint8Array(typeof value === 'string' ? Buffer.from(value, process.platform === 'win32' ? 'utf16le' : 'utf8') : value) });
 }
-export function grantedFsHashCurrentV1(value: Uint8Array): string { return createHash('sha256').update(value).digest('hex'); }
-export function grantedFsComponentKeyCurrentV1(value: Readonly<{ encoding: string; bytes: Uint8Array }>): string {
+export function grantedFsHashCurrentV1(value: Uint8Array) { return createHash('sha256').update(value).digest('hex'); }
+export function grantedFsComponentKeyCurrentV1(value: Readonly<{ encoding: string; bytes: Uint8Array }>) {
 	return `${value.encoding}:${Buffer.from(value.bytes).toString('hex')}`;
 }
 
@@ -47,7 +47,7 @@ function actualNative(binary: string, directoryFault: boolean): Native {
 			while (input.length >= 16) {
 				assert.equal(input.subarray(0, 4).toString(), 'SGR1'); const length = input.readUInt32BE(12);
 				assert.ok(length <= 262144); if (input.length < 16 + length) break;
-				const op = input[5]!; if (holdOpcode === op) { held = []; holdOpcode = undefined; } counts.set(op, (counts.get(op) ?? 0) + 1); input = input.subarray(16 + length);
+				const op = input[5]; if (holdOpcode === op) { held = []; holdOpcode = undefined; } counts.set(op, (counts.get(op) ?? 0) + 1); input = input.subarray(16 + length);
 			}
 		}
 		return Reflect.apply(write, this, args) as boolean;
@@ -57,7 +57,7 @@ function actualNative(binary: string, directoryFault: boolean): Native {
 			output = Buffer.concat([output, args[0]]); assert.ok(output.byteLength <= 2 * 1048576);
 			while (output.length >= 16) {
 				assert.equal(output.subarray(0, 4).toString(), 'SGR1'); const length = output.readUInt32BE(12); assert.ok(length <= 1048576);
-				if (output.length < 16 + length) break; const opcode = output[5]!;
+				if (output.length < 16 + length) break; const opcode = output[5];
 				maxima.set(opcode, Math.max(maxima.get(opcode) ?? 0, length)); output = output.subarray(16 + length);
 			}
 		}
@@ -72,7 +72,7 @@ function actualNative(binary: string, directoryFault: boolean): Native {
 		assert.equal(held, undefined); assert.equal(holdOpcode, undefined);
 		if (opcode === undefined) held = []; else holdOpcode = opcode; heldBytes = 0;
 		const entered = new Promise<void>(resolve => { signalEntered = resolve; }); let released = false;
-		return Object.freeze({ entered, release(): void {
+		return Object.freeze({ entered, release() {
 			if (released) return; released = true; const chunks = held ?? []; held = undefined; holdOpcode = undefined; heldBytes = 0; signalEntered = undefined;
 			for (const bytes of chunks) Reflect.apply(emit, child.stdout, ['data', bytes]);
 		} });
@@ -88,7 +88,7 @@ export async function nativeGrantedFilesystemFixtureCurrentV1(context: TestConte
 	const gates: Array<Readonly<{ release(): void }>> = [], holds: Array<Readonly<{ release(): void }>> = [];
 	let timer: ReturnType<typeof setTimeout> | undefined, expectedCleanup: unknown, hasExpectedCleanup = false;
 	const abortFailures: unknown[] = [], failures: unknown[] = []; let failed = false, primary: unknown;
-	const stop = (): void => {
+	const stop = () => {
 		for (const action of [...gates.map(gate => () => { gate.release(); }), () => { role?.stop(); }, () => { native?.child.kill('SIGKILL'); }]) {
 			try { action(); } catch (error) { abortFailures.push(error); }
 		}
@@ -135,8 +135,8 @@ function fixtureFor(role: ActualRole, native: Native, namespace: ReturnType<type
 		count: (opcode: number): number => native.counts.get(opcode) ?? 0,
 		hold: (opcode?: number) => { const gate = native.hold(opcode); gates.push(gate); return gate; },
 		bookIo: () => { const hold = namespace.read(); holds.push(hold); return hold; },
-		track: <Value>(work: Promise<Value>): Promise<Value> => { owned.add(work); void work.then(() => { owned.delete(work); }, () => { owned.delete(work); }); return work; },
-		join: async (): Promise<void> => { await Promise.allSettled([...owned]); },
+		track: <Value>(work: Promise<Value>) => { owned.add(work); void work.then(() => { owned.delete(work); }, () => { owned.delete(work); }); return work; },
+		join: async () => { await Promise.allSettled([...owned]); },
 		expectCleanup, mediaDatabasePath: join(directory, 'app-data', 'Lightscaper', 'project-library', 'v1', 'native-photo-originals.sqlite3'),
 	});
 }

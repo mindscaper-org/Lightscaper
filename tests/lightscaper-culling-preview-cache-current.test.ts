@@ -51,7 +51,7 @@ test('Light Current camera culling cache uses actual paired storage and preserve
 	assert.equal(f.indexedDB.recordCount(f.name, 'videoDerivatives'), 1);
 	assert.equal(f.indexedDB.recordCount(f.name, 'videoDerivativeCacheEntries'), 1);
 	assert.equal(f.indexedDB.recordCount(f.name, 'mediaAssets'), 1);
-	const identity = f.identities[0]!; assert.equal(identity.kind, PHOTO_PREVIEW_CACHE_PROFILE_V1.kind);
+	const identity = f.identities[0]; assert.equal(identity.kind, PHOTO_PREVIEW_CACHE_PROFILE_V1.kind);
 	assert.ok(identity.key.startsWith(PHOTO_PREVIEW_CACHE_PROFILE_V1.keyPrefix));
 	assert.equal(identity.originalSha256, sha256); assert.equal(identity.originalByteLength, original.byteLength);
 	assert.equal(identity.sourceId, binding.storageKey); assert.deepEqual(JSON.parse(identity.metadata), plan());

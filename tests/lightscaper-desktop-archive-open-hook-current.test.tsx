@@ -107,11 +107,11 @@ test('Lightscaper external dialog mutations wake queued admission without a kern
 	let disposed = false;
 	try {
 		assert.ok(current); await act(async () => { await settle(); }); assert.equal(takes, 0);
-		safe = true; await act(async () => { observers[0]!.wake(); await settle(); });
+		safe = true; await act(async () => { observers[0].wake(); await settle(); });
 		assert.equal(takes, 1); assert.equal(presents, 1); assert.equal(current.file, file);
 		await mounted.dispose(); disposed = true; await current.retireAndJoin();
-		assert.equal(observers[0]!.disconnected, true); assert.equal(deletes, 1);
-		observers[0]!.wake(); await settle(); assert.equal(takes, 1); assert.deepEqual(errors, []);
+		assert.equal(observers[0].disconnected, true); assert.equal(deletes, 1);
+		observers[0].wake(); await settle(); assert.equal(takes, 1); assert.deepEqual(errors, []);
 	} finally {
 		if (!disposed) { await mounted.dispose(); await current?.retireAndJoin(); }
 		if (prior) Object.defineProperty(globalThis, 'MutationObserver', prior); else Reflect.deleteProperty(globalThis, 'MutationObserver');

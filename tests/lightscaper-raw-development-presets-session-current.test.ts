@@ -24,7 +24,7 @@ function recipe(f: Fixture) {
 	return normalizeImageDevelopStateV4({ ...old, processVersion: 4, repairs: old.processVersion === 3 ? old.repairs : { schemaVersion: 1, spots: [] },
 		rawDevelopment: { schemaVersion: 1, mode: 'recovery' } });
 }
-function preset(f: Fixture, id = 'raw-recovery', develop = recipe(f), selection: ImageDevelopSelectionV4 = FULL) {
+function preset(f: Fixture, id = 'raw-recovery', develop = recipe(f), selection = FULL) {
 	const settings = copyImageDevelopSelectedSettingsV4({ schemaVersion: 4, develop, selection });
 	return child(f).create({ schemaVersion: 3, id, name: `Saved ${id}`, settings });
 }
@@ -82,7 +82,7 @@ test('native Current preset4 retains complete brush/LUT closure, advertises part
 		const { develop } = await resourceRecipe(f), before = await f.inspect(), value = preset(f, 'resources', develop);
 		await write(f, value); const saved = await child(f).read({ schemaVersion: 3, catalogId: f.root.id, presetId: value.identity.id, expectedRevision: 1 });
 		assert.deepEqual(saved.preset.settings.develop, develop); assert.deepEqual(await f.inspect(), before);
-		assert.equal((await child(f).list({ schemaVersion: 3, catalogId: f.root.id })).presets[0]!.scope, 'full');
+		assert.equal((await child(f).list({ schemaVersion: 3, catalogId: f.root.id })).presets[0].scope, 'full');
 		await write(f, preset(f, 'without-source', develop, { ...FULL, rawDevelopment: false }), 1);
 		const menu = await child(f).list({ schemaVersion: 3, catalogId: f.root.id });
 		assert.equal(menu.presets.find(value => value.id === 'without-source')!.scope, 'partial');
@@ -144,7 +144,7 @@ test('Current preset4 Close joins held native brush authentication and publishes
 		pending.work = write(f, value); void pending.work.catch(() => undefined);
 		assert.equal(await Promise.race([entered.promise.then(() => true), pending.work.then(() => false, () => false)]), true);
 		pending.closing = f.session.close(); assert.equal(f.session.close(), pending.closing); assert.equal(await remainsPending(pending.closing), true);
-		assert.equal(f.writes.length, 0); assert.ok(f.borrowed[0]!.some(byte => byte !== 0));
+		assert.equal(f.writes.length, 0); assert.ok(f.borrowed[0].some(byte => byte !== 0));
 		release.resolve(); await assert.rejects(pending.work); await pending.closing;
 		assert.equal(await f.row(), undefined); assert.ok(f.borrowed.every(bytes => bytes.every(byte => byte === 0)));
 	} finally { release.resolve(); await pending.work?.catch(() => undefined); await pending.closing?.catch(() => undefined); await f.close(); }

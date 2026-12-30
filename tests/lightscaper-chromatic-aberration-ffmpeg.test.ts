@@ -34,7 +34,7 @@ test('Lightscaper chromatic correction actual FFmpeg and Frame CPU paths preserv
 
 test('Lightscaper chromatic export matches exact rational per-channel alpha arithmetic across signed, fractional and zero controls', async () => {
 	const width = 9, source = Uint8Array.from({ length: width * 7 * 4 }, (_, i) => {
-		const pixel = Math.floor(i / 4); return (pixel === 0 ? [193, 71, 109, 0] : [pixel * 31 % 256, pixel * 17 % 256, pixel * 53 % 256, pixel * 41 % 256])[i % 4]!;
+		const pixel = Math.floor(i / 4); return (pixel === 0 ? [193, 71, 109, 0] : [pixel * 31 % 256, pixel * 17 % 256, pixel * 53 % 256, pixel * 41 % 256])[i % 4];
 	}), before = source.slice();
 	for (const [red, blue] of [[100, -100], [-100, 100], [37.125, -22.5], [0, 100], [-100, 0]] as const) {
 		const effect = correction(red, blue), expected = rational(source, width, red, blue);
@@ -59,7 +59,7 @@ test('Lightscaper tiny nonzero controls reconstruct transparent support even whe
 
 test('Lightscaper authoritative CPU and FFmpeg retain tiny channel motion through transparent edge and diagonal support', async () => {
 	for (const count of [3, 9]) {
-		const source = Uint8Array.from({ length: count * 4 }, (_, i) => [47, 31, 7, 0][i % 4]!);
+		const source = Uint8Array.from({ length: count * 4 }, (_, i) => [47, 31, 7, 0][i % 4]);
 		source.set([255, 11, 70, 255], Math.floor(count / 2) * 4);
 		const expected = [...source].map((value, index) => index % 4 === 0 ? 255 : value);
 		for (const amount of [-1e-12, -1e-20]) {
@@ -74,7 +74,7 @@ test('Lightscaper authoritative CPU and FFmpeg retain tiny channel motion throug
 // Independently derived rational source-index coordinates: dx/dy are doubled
 // center displacements; amount is represented in eighths for this corpus.
 // Each R/B channel normalizes its own alpha-weighted support. G/A stay exact.
-function rational(source: Uint8Array, width: number, red: number, blue: number): number[] {
+function rational(source: Uint8Array, width: number, red: number, blue: number) {
 	const height = source.length / (width * 4), d = BigInt(20_000 * 8 * (width * width + height * height));
 	const floor = (n: bigint) => n >= 0n ? n / d : -((-n + d - 1n) / d);
 	const round = (n: bigint, denominator: bigint) => Number((2n * n + denominator) / (2n * denominator));
@@ -87,15 +87,15 @@ function rational(source: Uint8Array, width: number, red: number, blue: number):
 		let alpha = 0n, color = 0n;
 		for (let yy = 0; yy <= 1; yy++) for (let xx = 0; xx <= 1; xx++) {
 			const px = Number(ix) + xx, py = Number(iy) + yy; if (px < 0 || px >= width || py < 0 || py >= height) continue;
-			const offset = (py * width + px) * 4, a = BigInt(source[offset + 3]!) * (xx ? fx : d - fx) * (yy ? fy : d - fy);
-			alpha += a; color += BigInt(source[offset + channel]!) * a;
+			const offset = (py * width + px) * 4, a = BigInt(source[offset + 3]) * (xx ? fx : d - fx) * (yy ? fy : d - fy);
+			alpha += a; color += BigInt(source[offset + channel]) * a;
 		}
 		result[(y * width + x) * 4 + channel] = alpha === 0n ? 0 : round(color, alpha);
 	}
 	return result;
 }
 
-function execute(source: Uint8Array, width: number, effects: readonly unknown[]): number[] {
+function execute(source: Uint8Array, width: number, effects: readonly unknown[]) {
 	const filters: string[] = [], logs: string[] = []; let label = '0:v';
 	for (const [index, operation] of serializeVideoEffectsToFfmpegOperations(effects).entries()) {
 		const next = `chroma_${String(index)}`; appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width, height: source.length / (4 * width) }); label = next;

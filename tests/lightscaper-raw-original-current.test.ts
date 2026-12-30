@@ -83,11 +83,11 @@ test('Current OriginalSession lends native linear word pixels from its genuine r
 		const result = await session.port.withFrame(session.request, view => {
 			assert.equal(view.frame.descriptor.sampleFormat, 'unorm16'); assert.equal(view.frame.descriptor.transfer, 'linear');
 			assert.ok(view.frame.pixels instanceof Uint16Array); assert.equal(view.frame.pixels.length, 32 * 32 * 4);
-			const low = view.frame.pixels[(8 * 32 + 8) * 4]!, high = view.frame.pixels[(8 * 32 + 24) * 4]!;
+			const low = view.frame.pixels[(8 * 32 + 8) * 4], high = view.frame.pixels[(8 * 32 + 24) * 4];
 			assert.ok(high > low); assert.equal(Math.floor(high / 257), Math.floor(low / 257)); return 'native-original';
 		});
 		assert.equal(result, 'native-original'); assert.equal(session.calls.bodies, 1); assert.equal(session.calls.reads, 5);
-		assert.equal(native.calls.raw, 1); assert.ok(new Uint8Array(native.captured[0]!).every(byte => byte === 0));
+		assert.equal(native.calls.raw, 1); assert.ok(new Uint8Array(native.captured[0]).every(byte => byte === 0));
 		assert.deepEqual(new Uint8Array(await f.body.arrayBuffer()), f.bytes);
 	} finally { await native.close(); }
 });
@@ -152,7 +152,7 @@ test('Current Original rejects a real native decoded geometry mismatch before de
 	const f = retainedRaw(), native = await nativePorts(); let consumed = false;
 	try {
 		await assert.rejects(withPhotoOriginalFrameCurrentV1({ binding: { ...binding(f), width: 31 }, body: f.body }, async () => { consumed = true; }, native.ports), /geometry/u);
-		assert.equal(consumed, false); assert.equal(native.calls.raw, 1); assert.ok(new Uint8Array(native.captured[0]!).every(byte => byte === 0));
+		assert.equal(consumed, false); assert.equal(native.calls.raw, 1); assert.ok(new Uint8Array(native.captured[0]).every(byte => byte === 0));
 		assert.deepEqual(new Uint8Array(await f.body.arrayBuffer()), f.bytes);
 	} finally { await native.close(); }
 });
@@ -181,7 +181,7 @@ test('Current Original rechecks the retained full Photo revision after a real na
 		await assert.rejects(session.port.withFrame(session.request, () => {
 			session.replace(normalizePhotoDocumentCurrentV1({ ...f.photo, revision: f.photo.revision + 1 })); return 'stale';
 		}), PhotoCatalogRevisionConflictError);
-		assert.ok(new Uint8Array(native.captured[0]!).every(byte => byte === 0)); assert.equal(native.workers.active(), 0);
+		assert.ok(new Uint8Array(native.captured[0]).every(byte => byte === 0)); assert.equal(native.workers.active(), 0);
 	} finally { await native.close(); }
 });
 
@@ -231,7 +231,7 @@ test('Current disposable preview uses actual RAW decoding once, preserves its na
 		regenerate: (value, consume) => withPhotoPreviewOriginalFrameCurrentV1(value, consume, native.ports),
 		cache: { load: async plan => rows.get(normalizePhotoPreviewPlanV1(plan).key) ?? null, store: async value => {
 			const preview = value as Readonly<PreparedPhotoPreviewV1>; assert.ok(preview.body instanceof Blob);
-			rows.set(preview.key, preview); return { outcome: 'stored' as const };
+			rows.set(preview.key, preview); return { outcome: 'stored' };
 		}, trim: async () => ({ removedEntries: 0, removedBytes: 0, more: false }) } });
 	try {
 		const request = { photoId: f.photo.id, tier: 'thumbnail' }, first = await scheduler.request(request), second = await scheduler.request(request);

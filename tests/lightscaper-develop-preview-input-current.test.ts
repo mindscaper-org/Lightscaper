@@ -12,7 +12,7 @@ import type { PhotoLibraryPreviewOutcomeV1 } from '../src/common/editor/photo-li
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 const options = { concurrency: false, timeout: 15000 };
 function fixture() {
- const pixels = Uint8Array.from({ length: 4 * 3 * 4 }, (_, i) => [16, 32, 48, 255][i % 4]!);
+ const pixels = Uint8Array.from({ length: 4 * 3 * 4 }, (_, i) => [16, 32, 48, 255][i % 4]);
  const descriptor = { schemaVersion: 1 as const, width: 4, height: 3, sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const };
  const body = new Blob([pixels]), hash = createHash('sha256').update(pixels).digest('hex');
  const result: PhotoLibraryPreviewOutcomeV1 = { outcome: 'ready', cache: 'hit', notices: [], preview: { photoId: 'photo', tier: 'fit-screen', descriptor, byteLength: pixels.length, outputSha256: hash, body } };

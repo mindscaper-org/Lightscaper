@@ -65,7 +65,7 @@ test('ordinary Source5 save refuses immutable HDR receipt changes before any nat
 });
 
 test('Source5 creation rejects a corrupted retained body without publishing project state', async t => {
-	const f = await hdrFrameFixtureCurrentV1(), bytes = new Uint8Array(f.pack.bytes); bytes[bytes.length - 1]! ^= 1;
+	const f = await hdrFrameFixtureCurrentV1(), bytes = new Uint8Array(f.pack.bytes); bytes[bytes.length - 1] ^= 1;
 	const store = createFramescaperProjectStore(PROFILE, { indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false }); t.after(() => store.close());
 	await store.writeMediaAsset(f.source.storageKey, new Blob([bytes]), { kind: 'timeline-image', encoding: 'framescaper-image-asset-v1', name: f.source.name, mimeType: f.source.mimeType });
 	await assert.rejects(store.createScapeProjectIfAbsent(f.project()), /digest|SHA|authority/iu); assert.equal(await store.loadProject('hdr-project'), null);

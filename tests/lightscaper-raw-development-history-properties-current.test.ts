@@ -40,9 +40,9 @@ test('seed2026102701 generated mixed Process1 through4 branches and snapshots re
 		workspace = commitPhotoDevelopWorkspaceCurrentV1(workspace, branch, step('Branch'));
 		expected = same(expected[cursor], branch) ? expected : [...expected.slice(0, cursor + 1), branch];
 		assert.deepEqual(workspace.entries.map(entry => entry.develop), expected);
-		assert.deepEqual(workspace.snapshots[0]!.develop, snapshot);
+		assert.deepEqual(workspace.snapshots[0].develop, snapshot);
 		workspace = restorePhotoDevelopSnapshotCurrentV1(workspace, { snapshotId: 'saved', ...step('Restore') });
-		assert.deepEqual(workspace.entries[workspace.cursor]!.develop, snapshot);
+		assert.deepEqual(workspace.entries[workspace.cursor].develop, snapshot);
 		assert.equal(workspace.schemaVersion, 4);
 		assert.deepEqual(parsePhotoDevelopWorkspaceCurrentV1(serializePhotoDevelopWorkspaceCurrentV1(workspace)), workspace);
 		assert.ok(captured.includes('"mode":"canonical"') && captured.includes('"mode":"headroom"') && captured.includes('"mode":"recovery"'));
@@ -56,7 +56,7 @@ test('seed2026102702 actual owned RAW Current4 history persists mixed branches a
 		try {
 			const index = await f.addRaw(), initial = await f.photo(index), custody = await f.custody();
 			const active = () => f.photo(index).then(photo => photo.versions.find(version => version.id === photo.activeVersionId)!);
-			let expected = [initial.versions[0]!.develop];
+			let expected = [initial.versions[0].develop];
 			for (const process of [1, 2, 3] as const) {
 				const recipe = rawPropertyRecipe(spec, f.resources, process); await f.record(recipe, index);
 				visited.process[process]++;
@@ -74,7 +74,7 @@ test('seed2026102702 actual owned RAW Current4 history persists mixed branches a
 			await f.apply({ type: 'select-develop-history', cursor: 1 }, index);
 			await f.reopen(); const selected = await active();
 			assert.deepEqual(selected.develop, expected[1]); assert.deepEqual(selected.workspace!.entries.map(entry => entry.develop), expected);
-			assert.deepEqual(selected.workspace!.snapshots[0]!.develop, snapshot);
+			assert.deepEqual(selected.workspace!.snapshots[0].develop, snapshot);
 			assert.equal(selected.workspace!.schemaVersion, 4);
 			const branch = rawPropertyRecipe(spec, f.resources, 2); await f.record(branch, index, 'Legacy branch');
 			expected = [...expected.slice(0, 2), branch];

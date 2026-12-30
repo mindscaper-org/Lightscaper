@@ -130,7 +130,7 @@ export async function repairRasterFixture(recipe: unknown = repairRecipe(), pixe
 			await run({ signal, acquire: async () => actual.develop, isCurrent: () => true, refresh: () => actual.readPage() }); return 'completed'; };
 		const runtime = createPhotoDevelopRenderRuntimeV3({ source: actual.cubeLuts.source, maskSource: actual.maskRasterSource });
 		const current = actual as typeof actual & { readExportSidecarCurrent?: ReadPhotoExportSidecar; exportJournalCurrent?: Readonly<PhotoLibraryExportJournalPort> };
-		const readSidecar: ReadPhotoExportSidecar = (request, options) => Reflect.apply(current.readExportSidecarCurrent ?? actual.readExportSidecar!, actual, [request, options]) as Promise<string>;
+		const readSidecar: ReadPhotoExportSidecar = (request, options) => Reflect.apply(current.readExportSidecarCurrent ?? actual.readExportSidecar, actual, [request, options]);
 		const openJournal: PhotoLibraryExportJournalPort['open'] = options => {
 			const port = current.exportJournalCurrent ?? actual.exportJournal!; return Reflect.apply(port.open, port, [options]) as ReturnType<PhotoLibraryExportJournalPort['open']>;
 		};
@@ -138,11 +138,11 @@ export async function repairRasterFixture(recipe: unknown = repairRecipe(), pixe
 			consume: (view: Readonly<PhotoLibraryDevelopOriginalFrameV1>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) => {
 			events.push('original');
 			const result = await (Reflect.apply(actual.develop.original!.withFrame, actual.develop.original,
-				[bound, async (view: Readonly<PhotoLibraryDevelopOriginalFrameV1>) => { borrowed.push(view.frame.pixels); return consume(view); }, options]) as Promise<Result>);
+				[bound, async (view) => { borrowed.push(view.frame.pixels); return consume(view); }, options]) as Promise<Result>);
 			events.push('original-settled'); return result;
 		};
 		const request = (format: 'png' | 'jpeg' = 'png', index = 0): RepairRasterRequest => {
-			const photo = photos[index]!;
+			const photo = photos[index];
 			return { photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision, fileName: `Photo-${index + 1}`, fileTypeDescription: format,
 				execute, withOriginalFrame,
 				loadRenderer: async () => runtime, encode: async (frame, options) => { events.push('encode'); const bytes = format === 'png' ? await encodePixelFramePngV1(frame, options)
@@ -162,10 +162,10 @@ export async function repairRasterFixture(recipe: unknown = repairRecipe(), pixe
 			async installBrush(alpha: readonly number[] = [255, 0, 0]) { return withPreparedBrushMaskResourceV1({ width: alpha.length, height: 1, alpha: Uint8Array.from(alpha) },
 				async body => actual.develop.maskRasters!.install(body.reference, body.bytes)); },
 			async changeRecipe(develop: unknown, index = 0) {
-				const photo = photos[index]!, snapshot = await actual.develop.read({ schemaVersion: 3, photoId: photo.id });
+				const photo = photos[index], snapshot = await actual.develop.read({ schemaVersion: 3, photoId: photo.id });
 				const ack = await actual.develop.apply({ schemaVersion: 3, photoId: photo.id, expectedRevision: snapshot.revision,
 					command: { type: 'record-develop', versionId: snapshot.versionId, develop: normalizeImageDevelopStateCurrentV1(develop), label: 'Export recipe', createdAt: '2026-10-12T00:00:00.000Z' } });
-				const observed = await inspect(); photos[index] = observed[index]!.photo; return ack;
+				const observed = await inspect(); photos[index] = observed[index].photo; return ack;
 			},
 			async close() { try { await actual.close(); } finally { codecs.restore(); } },
 		};

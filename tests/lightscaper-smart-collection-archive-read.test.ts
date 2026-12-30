@@ -168,7 +168,7 @@ test('maximum-root escaped recipes keep every native audit page under8MiB and64 
 		}
 		f.indexedDB.seedRecord(DB, 'photoSmartCollectionStates', state(recipes));
 		function observeRoot() { pages.push(0); f.indexedDB.onNextGetForStore('catalogs', observeRoot); }
-		function observeDefinition() { pages[pages.length - 1]!++; f.indexedDB.onNextGetForStore('photoSmartCollections', observeDefinition); }
+		function observeDefinition() { pages[pages.length - 1]++; f.indexedDB.onNextGetForStore('photoSmartCollections', observeDefinition); }
 		f.indexedDB.onNextGetForStore('catalogs', observeRoot); f.indexedDB.onNextGetForStore('photoSmartCollections', observeDefinition);
 		const source = await capturePhotoSmartCollectionArchiveV1(f.database, 'catalog');
 		assert.equal(pages.reduce((sum, count) => sum + count, 0), recipes); assert.ok(Math.max(...pages) < 10);

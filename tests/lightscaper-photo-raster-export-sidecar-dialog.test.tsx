@@ -17,7 +17,7 @@ import { deferred, settle, waitFor } from './helpers/async-test-control.ts';
 function fixture() {
 	const destinations = new PhotoExportDestinations(), saves: string[] = [], codecSource = Uint8Array.of(29, 101, 197, 255);
 	const photo = normalizePhotoDocumentV2({ ...photoArchiveFixture().photo, schemaVersion: 2,
-		versions: [{ ...photoArchiveFixture().photo.versions[0]!, develop: defaultImageDevelopStateV2() }] });
+		versions: [{ ...photoArchiveFixture().photo.versions[0], develop: defaultImageDevelopStateV2() }] });
 	let captures = 0, reads = 0, failed = false, renders = 0, pickers = 0;
 	const props: PhotoPngExportDialogProps = { locale: 'en', photoId: photo.id, fileName: 'Original.jpg', preparationFailed: false,
 		execute: async (action, signal) => { assert.ok(signal); await action({ signal, isCurrent: () => true, refresh: async () => undefined,

@@ -53,7 +53,7 @@ test('real stack query Session returns only neutral scalar representatives throu
 		const page = await f.owner.readStackQueryStep({ query });
 		assert.equal(page.catalogName, 'Query library'); assert.equal(page.totalCount, 4); assert.equal(page.cursor, null);
 		assert.deepEqual(page.rows.map(row => row.id), ['photo-2', 'photo-3']);
-		assert.deepEqual(Object.keys(page.rows[0]!).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
+		assert.deepEqual(Object.keys(page.rows[0]).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
 		assert.ok(Object.isFrozen(page)); assert.ok(Object.isFrozen(page.rows)); assert.ok(Object.isFrozen(page.rows[0]));
 		assert.ok(page.scanned <= 64); assert.equal(f.calls.initialize, 1);
 	} finally { await f.owner.close(); }
@@ -128,8 +128,8 @@ test('hostile and foreign repository responses refuse before neutral rows are pu
 	try {
 		await assert.rejects(f.owner.readStackQueryStep({ query }), /data property/iu); assert.equal(getters, 0);
 		f.repository.readStackQueryPage = async (...args) => {
-			const page = await read(...args); return { ...page, items: [{ ...page.items[0]!, catalogId: 'foreign',
-				key: photoStorageKey('foreign', page.items[0]!.photoId) }] };
+			const page = await read(...args); return { ...page, items: [{ ...page.items[0], catalogId: 'foreign',
+				key: photoStorageKey('foreign', page.items[0].photoId) }] };
 		};
 		await assert.rejects(f.owner.readStackQueryStep({ query }), /another catalog/iu);
 	} finally { await f.owner.close(); }

@@ -38,7 +38,7 @@ test('Lightscaper defringe actual pinned FFmpeg and Frame CPU suppress purple an
 
 test('Lightscaper defringe actual delivery matches an independent source-multiplicity oracle across controls and alpha support', async () => {
 	const width = 7, height = 5, source = Uint8Array.from({ length: width * height * 4 }, (_, i) => {
-		const pixel = Math.floor(i / 4); return (pixel === 0 ? [193, 71, 109, 0] : [pixel * 31 % 256, pixel * 17 % 256, pixel * 53 % 256, pixel * 41 % 256])[i % 4]!;
+		const pixel = Math.floor(i / 4); return (pixel === 0 ? [193, 71, 109, 0] : [pixel * 31 % 256, pixel * 17 % 256, pixel * 53 % 256, pixel * 41 % 256])[i % 4];
 	}), before = source.slice();
 	for (const [purple, green, threshold] of [[100, 100, 0], [100, 0, 25], [0, 100, 12.5], [37.5, 62.5, 10.25]] as const) {
 		const effect = defringe(purple, green, threshold), expected = independentDefringeEncoded([...source].map(value => value / 255), width, purple, green, threshold).map(value => Math.round(255 * value));
@@ -52,7 +52,7 @@ test('Lightscaper defringe actual delivery matches an independent source-multipl
 	assert.deepEqual(source, before);
 });
 
-function execute(source: Uint8Array, width: number, effects: readonly unknown[]): number[] {
+function execute(source: Uint8Array, width: number, effects: readonly unknown[]) {
 	const filters: string[] = [], logs: string[] = []; let label = '0:v';
 	for (const [index, operation] of serializeVideoEffectsToFfmpegOperations(effects).entries()) {
 		const next = `defringe_${String(index)}`; appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width, height: source.length / (4 * width) }); label = next;

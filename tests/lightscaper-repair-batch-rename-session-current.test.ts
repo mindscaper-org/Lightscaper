@@ -48,7 +48,7 @@ async function retainedWork(f: Fixture) {
 test('selected repaired Photo3 enters the named Current session batch rename scalar selection', async () => {
 	const f = await repairSettingsFixture(1);
 	try {
-		const before = await f.inspect(), photo = before[0]!.photo;
+		const before = await f.inspect(), photo = before[0].photo;
 		assert.equal(photo.schemaVersion, 3);
 		const snapshot = await child(f.session).readBatchRenameSelection([photo.id]);
 		assert.deepEqual(snapshot, { schemaVersion: 1, catalogId: photo.catalogId,
@@ -60,14 +60,14 @@ test('selected repaired Photo3 enters the named Current session batch rename sca
 test('inherited batch rename read, apply and inverse remain permanently strict for genuine Photo3', async () => {
 	const f = await repairSettingsFixture(1);
 	try {
-		const before = await f.inspect(), photo = before[0]!.photo, cap = child(f.session);
+		const before = await f.inspect(), photo = before[0].photo, cap = child(f.session);
 		await assert.rejects(f.session.readBatchRenameSelection([photo.id]), /Unsupported photo document version/u);
 		const plan = cap.planBatchRename({ schemaVersion: 1, catalogId: photo.catalogId, selection: [scalar(photo)], rename });
-		const refused = await f.session.renamePhotos(plan); assert.equal(refused.items[0]!.status, 'failed'); assert.equal(refused.undo, null);
+		const refused = await f.session.renamePhotos(plan); assert.equal(refused.items[0].status, 'failed'); assert.equal(refused.undo, null);
 		assert.equal(f.saved.length, 0); assert.deepEqual(await f.inspect(), before);
-		const renamedAck = await cap.renamePhotos(plan); assert.equal(renamedAck.items[0]!.status, 'renamed'); assert.ok(renamedAck.undo);
+		const renamedAck = await cap.renamePhotos(plan); assert.equal(renamedAck.items[0].status, 'renamed'); assert.ok(renamedAck.undo);
 		const changed = await f.inspect(), inverse = await f.session.undoBatchRename(renamedAck.undo);
-		assert.equal(inverse.items[0]!.status, 'failed'); assert.deepEqual(inverse.undo, renamedAck.undo);
+		assert.equal(inverse.items[0].status, 'failed'); assert.deepEqual(inverse.undo, renamedAck.undo);
 		assert.equal(f.saved.length, 1); assert.deepEqual(await f.inspect(), changed);
 	} finally { await f.close(); }
 });
@@ -76,17 +76,17 @@ test('native Current rename and guarded undo preserve inactive repairs, redo, sn
 	const f = await repairPresetsFixture(); let reopened: Awaited<ReturnType<Fixture['reopen']>> | undefined;
 	try {
 		const resources = await retainedWork(f), bodies = await resources.bodies(), before = await f.inspect(); f.saved.splice(0);
-		const cap = child(f.session), order = [before[1]!.photo, before[0]!.photo], snapshot = await cap.readBatchRenameSelection(order.map(photo => photo.id));
-		assert.deepEqual(snapshot, { schemaVersion: 1, catalogId: before[0]!.photo.catalogId, selection: order.map(scalar) });
+		const cap = child(f.session), order = [before[1].photo, before[0].photo], snapshot = await cap.readBatchRenameSelection(order.map(photo => photo.id));
+		assert.deepEqual(snapshot, { schemaVersion: 1, catalogId: before[0].photo.catalogId, selection: order.map(scalar) });
 		const plan = cap.planBatchRename({ ...snapshot, rename }); assert.equal(plan.schemaVersion, 1); assert.equal(plan.kind, 'photo-batch-rename');
 		assert.deepEqual(plan.items.map(item => ({ index: item.index, photoId: item.photoId, fileName: item.fileName })), [
-			{ index: 0, photoId: before[1]!.photo.id, fileName: 'Photo 2-07.png' }, { index: 1, photoId: before[0]!.photo.id, fileName: 'Photo 1-08.png' }]);
+			{ index: 0, photoId: before[1].photo.id, fileName: 'Photo 2-07.png' }, { index: 1, photoId: before[0].photo.id, fileName: 'Photo 1-08.png' }]);
 		assert.deepEqual(await f.inspect(), before); assert.equal(f.saved.length, 0);
 		const receipt = await cap.renamePhotos(plan); assert.equal(receipt.schemaVersion, 1); assert.equal(receipt.action, 'rename'); assert.equal(receipt.completion, 'finished');
 		assert.deepEqual(receipt.items.map(item => item.status), ['renamed', 'renamed']); assert.ok(receipt.undo);
 		assert.deepEqual(receipt.undo, { schemaVersion: 1, kind: 'photo-batch-rename-undo', catalogId: snapshot.catalogId,
 			items: order.map((photo, index) => ({ index, photoId: photo.id, expectedRevision: photo.revision + 1,
-				fileName: plan.items[index]!.fileName, previousDisplayName: photo.metadata.fileName })) });
+				fileName: plan.items[index].fileName, previousDisplayName: photo.metadata.fileName })) });
 		const after = await f.inspect(); assert.deepEqual(after[0]!.photo, renamed(before[0]!.photo, 'Photo 1-08.png'));
 		assert.deepEqual(after[1]!.photo, renamed(before[1]!.photo, 'Photo 2-07.png')); assert.deepEqual(after.map(row => row.bytes), before.map(row => row.bytes));
 		assert.deepEqual(await resources.bodies(), bodies); assert.ok(f.borrowed.every(bytes => bytes.every(byte => byte === 0)));
@@ -94,7 +94,7 @@ test('native Current rename and guarded undo preserve inactive repairs, redo, sn
 		assert.deepEqual(freshSelection.selection.map(row => row.fileName), ['Photo 2-07.png', 'Photo 1-08.png']);
 		assert.equal((await reopened.rebuildQueryStepV2()).ready, true);
 		const indexed = await reopened.readQueryStepV2({ query: normalizePhotoCatalogQueryV2({ schemaVersion: 2, kind: 'photo-catalog-query', text: 'Photo 1-08.png' }) });
-		assert.deepEqual(indexed.rows.map(row => row.id), [before[0]!.photo.id]);
+		assert.deepEqual(indexed.rows.map(row => row.id), [before[0].photo.id]);
 		const restored = await fresh.undoBatchRename(receipt.undo); assert.equal(restored.completion, 'finished'); assert.equal(restored.undo, null);
 		assert.deepEqual(restored.items.map(row => row.status), ['restored', 'restored']);
 		const final = await f.inspect(); assert.deepEqual(final[0]!.photo, renamed(before[0]!.photo, before[0]!.photo.metadata.fileName, before[0]!.photo.revision + 2));
@@ -118,7 +118,7 @@ test('native mixed Photo1, Photo2 and repaired Photo3 rename and undo retain eac
 		const final = await f.inspect(); for (let index = 0; index < before.length; index++) {
 			assert.deepEqual(final[index], renamed(before[index]!, before[index]!.metadata.fileName, before[index]!.revision + 2));
 			const body = await f.media.mediaRepository.loadAsset(before[index]!.original.storageKey); assert.ok(body);
-			assert.deepEqual(new Uint8Array(await body.arrayBuffer()), new Uint8Array(await f.records[index]!.original.arrayBuffer()));
+			assert.deepEqual(new Uint8Array(await body.arrayBuffer()), new Uint8Array(await f.records[index].original.arrayBuffer()));
 		}
 		assert.deepEqual(await f.media.mediaRepository.catalogOriginals.readPage({ catalogId: f.root.id }), roots);
 	} finally { await f.close(); }
@@ -138,13 +138,13 @@ test('stale planned slots and stale guarded inverses keep their actual selection
 	const f = await repairSettingsFixture(3);
 	try {
 		const cap = child(f.session), before = await f.inspect(), snapshot = await cap.readBatchRenameSelection(f.photos.map(photo => photo.id)), plan = cap.planBatchRename({ ...snapshot, rename });
-		await f.session.applyMetadata(before[0]!.photo.id, before[0]!.photo.revision, { title: 'Changed after preview' });
+		await f.session.applyMetadata(before[0].photo.id, before[0].photo.revision, { title: 'Changed after preview' });
 		const receipt = await cap.renamePhotos(plan); assert.equal(receipt.completion, 'finished'); assert.deepEqual(receipt.items.map(row => row.status), ['failed', 'renamed', 'renamed']);
 		assert.deepEqual(receipt.items.map(row => row.index), [0, 1, 2]); assert.ok(receipt.undo); assert.deepEqual(receipt.undo.items.map(row => row.index), [1, 2]);
-		const renamedRows = await f.inspect(); await f.session.applyMetadata(renamedRows[1]!.photo.id, renamedRows[1]!.photo.revision, { caption: 'Changed after rename' });
+		const renamedRows = await f.inspect(); await f.session.applyMetadata(renamedRows[1].photo.id, renamedRows[1].photo.revision, { caption: 'Changed after rename' });
 		const retained = await f.inspect(), inverse = await cap.undoBatchRename(receipt.undo);
 		assert.deepEqual(inverse.items.map(row => ({ index: row.index, status: row.status })), [{ index: 1, status: 'failed' }, { index: 2, status: 'restored' }]);
-		assert.deepEqual(inverse.undo, { ...receipt.undo, items: [receipt.undo.items[0]!] });
+		assert.deepEqual(inverse.undo, { ...receipt.undo, items: [receipt.undo.items[0]] });
 		const after = await f.inspect(); assert.deepEqual(after[0], retained[0]); assert.deepEqual(after[1], retained[1]);
 		assert.deepEqual(after[2]!.photo, renamed(retained[2]!.photo, before[2]!.photo.metadata.fileName));
 		assert.deepEqual(after.map(row => row.bytes), before.map(row => row.bytes));
@@ -167,7 +167,7 @@ test('a native ACK held across opaque cancellation remains in the partial receip
 		const after = await f.inspect(); assert.deepEqual(after[0]!.photo, renamed(before[0]!.photo, 'Photo 1-07.png')); assert.deepEqual(after[1], before[1]);
 		assert.deepEqual(after.map(row => row.bytes), before.map(row => row.bytes));
 		f.hooks.afterSave = async () => undefined; reopened = await f.reopen(); const inverse = await child(reopened).undoBatchRename(receipt.undo);
-		assert.equal(inverse.undo, null); assert.equal(inverse.items[0]!.status, 'restored');
+		assert.equal(inverse.undo, null); assert.equal(inverse.items[0].status, 'restored');
 		assert.deepEqual((await f.inspect())[0]!.photo, renamed(before[0]!.photo, before[0]!.photo.metadata.fileName, before[0]!.photo.revision + 2));
 	} finally { release.resolve(); await work?.catch(() => undefined); await closing?.catch(() => undefined); await reopened?.close(); await f.close(); }
 });
@@ -175,7 +175,7 @@ test('a native ACK held across opaque cancellation remains in the partial receip
 test('Current pre-aborted scalar operations preserve an opaque native reason and perform no native write', async () => {
 	const f = await repairSettingsFixture(1);
 	try {
-		const cap = child(f.session), before = await f.inspect(), photo = before[0]!.photo, stop = new AbortController(), opaque = Proxy.revocable({}, {}); opaque.revoke();
+		const cap = child(f.session), before = await f.inspect(), photo = before[0].photo, stop = new AbortController(), opaque = Proxy.revocable({}, {}); opaque.revoke();
 		const snapshot = await cap.readBatchRenameSelection([photo.id]), plan = cap.planBatchRename({ ...snapshot, rename }); stop.abort(opaque.proxy);
 		for (const run of [() => cap.readBatchRenameSelection([photo.id], { signal: stop.signal }), () => cap.renamePhotos(plan, { signal: stop.signal })]) {
 			const outcome = await run().then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
@@ -188,9 +188,9 @@ test('Current pre-aborted scalar operations preserve an opaque native reason and
 test('Current native save refuses a corrupted disabled retained LUT without changing the Photo or Original', async () => {
 	const f = await repairPresetsFixture(1);
 	try {
-		await retainedWork(f); const cap = child(f.session), snapshot = await cap.readBatchRenameSelection([f.photos[0]!.id]);
+		await retainedWork(f); const cap = child(f.session), snapshot = await cap.readBatchRenameSelection([f.photos[0].id]);
 		await f.corruptResource(LUT_REFERENCE.storageKey); const before = await f.inspect(); f.saved.splice(0);
-		const receipt = await cap.renamePhotos(cap.planBatchRename({ ...snapshot, rename })); assert.equal(receipt.items[0]!.status, 'failed'); assert.equal(receipt.undo, null);
+		const receipt = await cap.renamePhotos(cap.planBatchRename({ ...snapshot, rename })); assert.equal(receipt.items[0].status, 'failed'); assert.equal(receipt.undo, null);
 		assert.equal(f.saved.length, 0); assert.deepEqual(await f.inspect(), before); assert.ok(f.borrowed.every(bytes => bytes.every(byte => byte === 0)));
 	} finally { await f.close(); }
 });

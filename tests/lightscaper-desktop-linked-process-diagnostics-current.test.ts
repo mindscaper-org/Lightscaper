@@ -6,7 +6,7 @@ import type { LightscaperManagedProcessReceiptCurrentV1 as Receipt } from '../sc
 
 const options = { timeout: 10_000, skip: process.platform === 'win32' ? 'Actual POSIX owner refuses Windows; separate native Job tests own that platform.' : false };
 
-function diagnostic(receipt: Receipt): Record<string, unknown> {
+function diagnostic(receipt: Receipt) {
 	const format: unknown = Reflect.get(owner, 'lightscaperManagedProcessDiagnosticCurrentV1');
 	assert.equal(typeof format, 'function', 'The actual process owner must expose its bounded failure diagnostic.');
 	if (typeof format !== 'function') throw new Error('Missing actual process diagnostic formatter.');
@@ -16,7 +16,7 @@ function diagnostic(receipt: Receipt): Record<string, unknown> {
 	const value: unknown = JSON.parse(encoded);
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Record<string, unknown>;
 }
-function sameActualRetirement(value: Record<string, unknown>, receipt: Receipt): void {
+function sameActualRetirement(value: Record<string, unknown>, receipt: Receipt) {
 	for (const field of ['processId', 'exitCode', 'signal', 'expired', 'readersRetired', 'forcedGroupRetirement', 'unretiredOwnedGroupId'] as const) {
 		assert.equal(value[field], receipt[field], `Actual ${field} must not be reclassified.`);
 	}

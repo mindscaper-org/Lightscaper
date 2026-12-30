@@ -52,7 +52,7 @@ void test('Lightscaper same-SHA genuine native locators retain distinct assets a
 
 void test('Lightscaper native input changed after its actual initial SHA cannot publish a matching-looking scalar prefix', options, async context => {
 	await fixture(context, async f => {
-		const entry = await f.prepare(), wrong = entry.bytes.slice(); wrong[wrong.length-1] = wrong[wrong.length-1]! ^ 1; await writeFile(entry.file,wrong); wrong.fill(0);
+		const entry = await f.prepare(), wrong = entry.bytes.slice(); wrong[wrong.length-1] = wrong[wrong.length-1] ^ 1; await writeFile(entry.file,wrong); wrong.fill(0);
 		await assert.rejects(f.linked.publishInput(entry.input, { catalogId: CATALOG, importId: IMPORT, photoId: entry.photo.id, original: entry.photo.original, metadata: {} }));
 		const peer = f.peer(); try { assert.deepEqual(counts(peer), [0,0,0,0,0]); } finally { peer.close(); }
 	});

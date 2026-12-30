@@ -188,7 +188,7 @@ test('empty/duplicate/oversized scalar views never create fits or interactive pa
 		let fits = 0; const initial = props({ renderFitScreen: () => { fits++; return null; } });
 		const mounted = await mount({ ...initial, ...(change === 'empty' ? { snapshot: null }
 			: change === 'duplicate' ? { snapshot: { ...initial.snapshot!, candidateId: 'photo-0' } }
-				: { rows: Array.from({ length: 65 }, (_, index) => ({ ...rows[0]!, id: String(index) })) }) });
+				: { rows: Array.from({ length: 65 }, (_, index) => ({ ...rows[0], id: String(index) })) }) });
 		try { assert.equal(fits, 0); assert.equal(mounted.dom.container.querySelectorAll('[data-compare-side]').length, 0);
 			assert.equal(reactProps(mounted.dom.one('[data-compare-swap]')).disabled, true);
 		} finally { await mounted.dispose(); }
@@ -226,7 +226,7 @@ test('candidate navigation respects no-wrap boundaries while skipping the refere
 
 test('one pending cull independently locks edits and a 64-row page still renders only the pair', async () => {
 	let actions = 0; const initial = props({ onPromote: () => { actions++; } });
-	const many = Array.from({ length: 64 }, (_, index) => ({ ...rows[0]!, id: `photo-${String(index)}` }));
+	const many = Array.from({ length: 64 }, (_, index) => ({ ...rows[0], id: `photo-${String(index)}` }));
 	const mounted = await mount({ ...initial, rows: many, snapshot: { ...initial.snapshot!, photoIds: many.map(row => row.id), pendingPhotoId: 'photo-0' },
 		previewTargets: [{ photoId: 'photo-0', status: 'pending', error: null }, { photoId: 'photo-2', status: 'pending', error: null }] });
 	try {

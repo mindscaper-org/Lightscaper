@@ -15,9 +15,9 @@ function request() { return { schemaVersion: 1, referenceIndex: 1, alignment: 'w
 
 test('HDR scalar admission owns complete canonical input metadata and explicit exposure controls', async () => {
 	const api = await owner(), value = request(), plan = api.prepareImageHdrMergeV1(value);
-	value.inputs[0]!.exposureMultiplier = 8; value.deghost.threshold = .9;
-	assert.equal(plan.inputs[0]!.exposureMultiplier, .25); assert.equal(plan.referenceIndex, 1); assert.equal(plan.deghost.threshold, .05);
-	assert.ok(Object.isFrozen(plan)); assert.ok(Object.isFrozen(plan.inputs)); assert.ok(Object.isFrozen(plan.inputs[0]!.descriptor));
+	value.inputs[0].exposureMultiplier = 8; value.deghost.threshold = .9;
+	assert.equal(plan.inputs[0].exposureMultiplier, .25); assert.equal(plan.referenceIndex, 1); assert.equal(plan.deghost.threshold, .05);
+	assert.ok(Object.isFrozen(plan)); assert.ok(Object.isFrozen(plan.inputs)); assert.ok(Object.isFrozen(plan.inputs[0].descriptor));
 	assert.ok(plan.maximumTileWorkingBytes <= 16 * 1024 * 1024); assert.ok(plan.maximumAlignmentWorkingBytes <= 96 * 1024 * 1024);
 	assert.equal(api.prepareImageHdrMergeV1({ ...request(), inputs: request().inputs.map(input => ({ ...input, descriptor: descriptor(64, 48, 'unorm8', 'srgb') })) }).inputs.length, 3);
 });
@@ -46,7 +46,7 @@ test('actual translated rectangles define one reference-space common intersectio
 	const aligned = api.finalizeImageHdrMergeV1(plan, [{ x: 7, y: -4, error: .01, support: 1000 }, { x: 0, y: 0, error: 0, support: 3072 }, { x: -3, y: 2, error: .02, support: 900 }]);
 	assert.deepEqual(aligned.output, { x: 7, y: 2, width: 54, height: 42 });
 	assert.deepEqual(aligned.descriptor, { schemaVersion: 1, width: 54, height: 42, sampleFormat: 'float32', primaries: 'srgb', transfer: 'linear' });
-	assert.equal(aligned.offsets[0]!.x, 7); assert.equal(aligned.offsets[2]!.y, 2);
+	assert.equal(aligned.offsets[0].x, 7); assert.equal(aligned.offsets[2].y, 2);
 	assert.throws(() => api.finalizeImageHdrMergeV1({ ...plan }, aligned.offsets), /own|prepared|authentic/iu);
 	for (const offsets of [[], [{ x: 129, y: 0, error: 0, support: 2 }, ...aligned.offsets.slice(1)],
 		[aligned.offsets[0], { x: 1, y: 0, error: 0, support: 2 }, aligned.offsets[2]],

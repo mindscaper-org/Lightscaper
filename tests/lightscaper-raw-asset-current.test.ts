@@ -8,12 +8,12 @@ import { assertLibRawMemoryV1, compilePinnedLibRawModuleV1, loadLibRawModuleV1 }
 
 const artifact = () => readFile(new URL('../runtime-assets/libraw/0.22.2/libraw.wasm', import.meta.url)).then(bytes => new Uint8Array(bytes));
 const header = [0, 97, 115, 109, 1, 0, 0, 0];
-const leb = (value: number): number[] => {
+const leb = (value: number) => {
 	const bytes: number[] = [];
 	do { const byte = value % 128; value = Math.floor(value / 128); bytes.push(byte | (value ? 128 : 0)); } while (value);
 	return bytes;
 };
-function memory(flags = 1, minimum = 512, maximum = 8192): number[] {
+function memory(flags = 1, minimum = 512, maximum = 8192) {
 	const body = [1, flags, ...leb(minimum), ...(flags & 1 ? leb(maximum) : [])];
 	return [5, ...leb(body.length), ...body];
 }
@@ -32,7 +32,7 @@ test('LibRaw compiler rejects truncation, extension and same-size byte substitut
 	const bytes = await artifact();
 	await assert.rejects(compilePinnedLibRawModuleV1(bytes.subarray(1)), /length/u);
 	await assert.rejects(compilePinnedLibRawModuleV1(new Uint8Array(bytes.length + 1)), /length/u);
-	bytes[bytes.length - 1] = bytes[bytes.length - 1]! ^ 1;
+	bytes[bytes.length - 1] = bytes[bytes.length - 1] ^ 1;
 	await assert.rejects(compilePinnedLibRawModuleV1(bytes), /SHA256/u);
 });
 

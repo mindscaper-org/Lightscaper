@@ -113,7 +113,7 @@ test('replacement read callbacks abort and fence a held old inventory and unmoun
 	let oldSignal: AbortSignal | undefined, nextSignal: AbortSignal | undefined, nextReads = 0;
 	const oldRead: typeof base.readPresets = async options => { oldSignal = options?.signal; return held.promise; };
 	const nextRead: typeof base.readPresets = async options => { nextSignal = options?.signal;
-		return ++nextReads === 1 ? { revision: 2, presets: [{ ...snapshot.presets[0]!, id: 'current', name: 'Current' }] } : currentHeld.promise; };
+		return ++nextReads === 1 ? { revision: 2, presets: [{ ...snapshot.presets[0], id: 'current', name: 'Current' }] } : currentHeld.promise; };
 	let readPresets = oldRead;
 	const mounted = await mountPhotoImportUi(() => <PhotoImportPresetControls {...base} readPresets={readPresets} />);
 	try {

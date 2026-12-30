@@ -38,7 +38,7 @@ const SETTINGS = { rename: { template: 'received-{sequence}.{extension}', sequen
 	metadata: { title: 'Default import', caption: 'Joined current ownership', creator: 'Node storage fixture' }, keywordIds: [] };
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
-function locks(): LockManager {
+function locks() {
 	const active = new Set<string>();
 	return { async request(name: string, _options: unknown, run: (lock: unknown) => Promise<unknown>) {
 		if (active.has(name)) return run(null);
@@ -92,7 +92,7 @@ async function fixture(native: ReturnType<typeof mediaRestoreFixture>, lockPort:
 	try {
 		assert.equal((await setup.readPage()).totalCount, 0);
 		const receipt = await setup.importFiles([new File([DONOR], 'prior.png', { type: 'image/png', lastModified: 0 })]);
-		assert.equal(receipt.length, 1); assert.equal(receipt[0]?.status, 'imported'); assert.equal(typeof receipt[0]?.photoId, 'string'); donorId = receipt[0]!.photoId!;
+		assert.equal(receipt.length, 1); assert.equal(receipt[0]?.status, 'imported'); assert.equal(typeof receipt[0]?.photoId, 'string'); donorId = receipt[0].photoId!;
 		const stored = native.raw(DEFAULT_CATALOG).records(DEFAULT_CATALOG, 'photos') as unknown[]; assert.equal(stored.length, 1);
 		catalogId = readStoredPhotoV1OrV2(stored[0]).catalogId;
 		const lut = (await setup.cubeLuts.importFile(new Blob([LUT_BODY], { type: 'text/plain' }))).reference; assert.deepEqual(lut, LUT_REFERENCE);
@@ -171,29 +171,29 @@ async function heldImport(mode: Mode) {
 		try {
 			const original = MediaRepository.prototype.writeAsset;
 			replace(MediaRepository.prototype, 'writeAsset', async function(this: MediaRepository, ...args: Parameters<typeof original>) {
-				const value = await Reflect.apply(original, this, args) as Awaited<ReturnType<typeof original>>;
+				const value = await Reflect.apply(original, this, args);
 				if (args[2]?.name === 'new-selected.png') { currentKey = args[0]; assert.equal(value.storage, 'opfs'); assert.equal(typeof value.path, 'string'); await hold('original'); } return value;
 			});
 			const stage = MediaCatalogOriginalRepositoryV1.prototype.stage;
 			replace(MediaCatalogOriginalRepositoryV1.prototype, 'stage', async function(this: MediaCatalogOriginalRepositoryV1, ...args: Parameters<typeof stage>) {
-				const value = await Reflect.apply(stage, this, args) as Awaited<ReturnType<typeof stage>>;
+				const value = await Reflect.apply(stage, this, args);
 				if (args[0] === f.catalogId) { const references = catalogOriginalReferences(args[2]); assert.equal(references.length, 1);
-					assert.equal(references[0]?.assetId, currentKey); candidateId = references[0]!.photoId; await hold('stage'); } return value;
+					assert.equal(references[0]?.assetId, currentKey); candidateId = references[0].photoId; await hold('stage'); } return value;
 			});
 			const publish = PhotoCatalogRepositoryKernelV2.prototype.publishPhotos;
 			replace(PhotoCatalogRepositoryKernelV2.prototype, 'publishPhotos', async function(this: PhotoCatalogRepositoryKernelV2, ...args: Parameters<typeof publish>) {
-				const value = await Reflect.apply(publish, this, args) as Awaited<ReturnType<typeof publish>>;
+				const value = await Reflect.apply(publish, this, args);
 				if (args[0] === f.catalogId) { assert.equal(args[2].length, 1); const photo = normalizePhotoDocumentV1OrV2(args[2][0]);
 					assert.equal(photo.id, candidateId); await hold('publish'); } return value;
 			});
 			const retire = KeyValueRepository.prototype.deleteIfCurrent;
 			replace(KeyValueRepository.prototype, 'deleteIfCurrent', async function(this: KeyValueRepository, ...args: Parameters<typeof retire>) {
-				const value = await Reflect.apply(retire, this, args) as Awaited<ReturnType<typeof retire>>;
+				const value = await Reflect.apply(retire, this, args);
 				if (args[0] === f.intentKey) { assert.equal(value, true); await hold('retire'); } return value;
 			});
 			const closeMedia = PhotoMediaStoreV1.prototype.close, closeCatalog = PhotoCatalogRepositoryKernelV2.prototype.close;
-			replace(PhotoMediaStoreV1.prototype, 'close', function(this: PhotoMediaStoreV1) { mediaCloses++; return Reflect.apply(closeMedia, this, []) as Promise<void>; });
-			replace(PhotoCatalogRepositoryKernelV2.prototype, 'close', function(this: PhotoCatalogRepositoryKernelV2) { catalogCloses++; return Reflect.apply(closeCatalog, this, []) as Promise<void>; });
+			replace(PhotoMediaStoreV1.prototype, 'close', function(this: PhotoMediaStoreV1) { mediaCloses++; return Reflect.apply(closeMedia, this, []); });
+			replace(PhotoCatalogRepositoryKernelV2.prototype, 'close', function(this: PhotoCatalogRepositoryKernelV2) { catalogCloses++; return Reflect.apply(closeCatalog, this, []); });
 			session = await createPhotoLibrarySessionV3(f.options);
 			const choices = await session.developImport.listPresets(), settings = await session.readImportPresets(); assert.equal(choices.presets[0]?.id, 'preset');
 			assert.deepEqual(settings.presets[0]?.settings, SETTINGS); mediaCloses = 0; catalogCloses = 0;

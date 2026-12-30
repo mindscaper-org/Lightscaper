@@ -15,7 +15,7 @@ import { rawDngFixtureV1 } from './helpers/lightscaper-raw-dng-current-fixture.t
 import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fixture.ts';
 
 let compiled: Promise<WebAssembly.Module> | undefined;
-function moduleBytes(): Promise<WebAssembly.Module> {
+function moduleBytes() {
 	compiled ??= readFile(new URL('../runtime-assets/libraw/0.22.2/libraw.wasm', import.meta.url))
 		.then(bytes => compilePinnedLibRawModuleV1(new Uint8Array(bytes)));
 	return compiled;
@@ -77,7 +77,7 @@ function frame(labels: readonly number[] = [1]): PixelFrameV1 {
 }
 /** Only marker/EXIF structure is modeled here. No Node JPEG entropy decoder is
  * claimed: actual browser codec qualification belongs to the browser witness. */
-function jpeg(orientation = 1): Uint8Array<ArrayBuffer> {
+function jpeg(orientation = 1) {
 	const exif = new Uint8Array(32), view = new DataView(exif.buffer);
 	exif.set([69, 120, 105, 102, 0, 0, 73, 73, 42, 0]); view.setUint32(10, 8, true); view.setUint16(14, 1, true);
 	view.setUint16(16, 274, true); view.setUint16(18, 3, true); view.setUint32(20, 1, true); view.setUint16(24, orientation, true);

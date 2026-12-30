@@ -57,16 +57,16 @@ export async function readOriginalProcessCrashSnapshotNativeV1(identity: Origina
 		&& inventory.some(row => row.name === MEDIA.databaseName && row.version === EDITOR_STORAGE_DATABASE_VERSION), 'Crash fixture requires exactly its two existing default databases.');
 	const catalog = await readRows(CATALOG, PHOTO_CATALOG_DATABASE_VERSION, PHOTO_CATALOG_STORES);
 	const raw = await readRows(MEDIA.databaseName, EDITOR_STORAGE_DATABASE_VERSION, MEDIA_STORES);
-	const documents = catalog.photos!; check(documents.length === 1, 'Crash fixture must retain exactly its acknowledged donor Photo.');
+	const documents = catalog.photos; check(documents.length === 1, 'Crash fixture must retain exactly its acknowledged donor Photo.');
 	const donor = normalizePhotoDocumentV1OrV2(readStoredPhotoV1OrV2(documents[0]));
 	check(donor.id === identity.donorPhotoId && donor.catalogId === identity.catalogId && donor.schemaVersion === 1
 		&& donor.versions[0]?.develop.processVersion === 1, 'Actual full donor identity/recipe changed.');
 	check(same(catalog.summaries, [photoSummary(donor)]) && same(catalog.photoQueryRows, [projectPhotoQueryRowV1(donor)])
 		&& same(catalog.photoQueryRowsV2, [projectPhotoQueryRowV2(donor)])
-		&& exactRows(catalog.memberships!, photoMemberships(donor)), 'Native complete donor projections differ from its full Photo.');
-	const assets = raw.mediaAssets! as StorageRecord[];
+		&& exactRows(catalog.memberships, photoMemberships(donor)), 'Native complete donor projections differ from its full Photo.');
+	const assets = raw.mediaAssets as StorageRecord[];
 	check(assets.length === 2, 'Only acknowledged donor and completed unrooted original metadata may exist.');
-	const roots = raw.catalogOriginalRoots!.map(normalizeCatalogOriginalRoot);
+	const roots = raw.catalogOriginalRoots.map(normalizeCatalogOriginalRoot);
 	check(roots.length === 1 && roots[0]?.photoId === donor.id && roots[0].importId === null
 		&& roots[0].assetId === donor.original.storageKey && roots[0].sourceId === donor.original.id
 		&& roots[0].sha256 === donor.original.contentSha256 && roots[0].size === donor.original.byteLength,
@@ -74,18 +74,18 @@ export async function readOriginalProcessCrashSnapshotNativeV1(identity: Origina
 	for (const record of assets) check((record.catalogRootCount ?? 0) === roots.filter(root => root.assetId === record.sourceId).length,
 		'Native original root count differs from actual custody.');
 	for (const name of ['sources', 'sourceChunks', 'mediaAssetChunks', 'videoDerivatives', 'videoDerivativeCacheEntries'])
-		check(raw[name]!.length === 0, 'Crash fixture has unexpected binary source/cache rows.');
+		check(raw[name].length === 0, 'Crash fixture has unexpected binary source/cache rows.');
 	const directory = await (await navigator.storage.getDirectory()).getDirectoryHandle(MEDIA.opfsDirectoryName);
 	const retainedDonor = await original(donor.original.storageKey, 'donor');
 	check(retainedDonor.file.sha256 === donor.original.contentSha256, 'Donor Photo digest differs from literal native file.');
 	const unrooted = await original(identity.unrootedSourceId, 'unrooted');
 	check(unrooted.custodyJson === '[]', 'The separately completed original must remain unrooted.');
 	const currentFile = await file(identity.currentPath, 'current');
-	const leases = raw.mediaAssetStaging!.filter(row => field(row, 'kind') === 'lease');
-	check(leases.length <= 1 && raw.mediaAssetStaging!.length === leases.length + 1, 'Crash prefix exceeds its exact state/lease inventory.');
-	const state = raw.mediaAssetStaging!.find(row => field(row, 'kind') === 'state');
+	const leases = raw.mediaAssetStaging.filter(row => field(row, 'kind') === 'lease');
+	check(leases.length <= 1 && raw.mediaAssetStaging.length === leases.length + 1, 'Crash prefix exceeds its exact state/lease inventory.');
+	const state = raw.mediaAssetStaging.find(row => field(row, 'kind') === 'state');
 	check(same(state, { key: 'state', kind: 'state', generation: 'initial' }), 'Crash staging generation changed unexpectedly.');
-	const settings = raw.settings! as Record<string, unknown>[];
+	const settings = raw.settings as Record<string, unknown>[];
 	const pointerRow = settings.find(row => row.key === PHOTO_LIBRARY_CATALOG_POINTER_KEY_V1); check(pointerRow !== undefined, 'Actual default pointer is missing.');
 	const pointer = readPhotoLibraryLocationPointerV2(pointerRow.value);
 	check(pointer.schemaVersion === 1 && pointer.catalogId === identity.catalogId, 'Crash profile must retain its actual default pointer.');
@@ -97,7 +97,7 @@ export async function readOriginalProcessCrashSnapshotNativeV1(identity: Origina
 	if (leases.length) {
 		const lease = leases[0]!; check(field(lease, 'sourceId') === identity.currentSourceId && field(lease, 'path') === identity.currentPath,
 			'Actual orphan lease differs from the captured current writer.');
-		const binding = bindings[0]!; check(binding.key === bindingPrefix + String(field(lease, 'leaseId')), 'Witness key differs from its actual lease.');
+		const binding = bindings[0]; check(binding.key === bindingPrefix + String(field(lease, 'leaseId')), 'Witness key differs from its actual lease.');
 		const value = binding.value; check(value !== null && typeof value === 'object', 'Directory witness value is missing.');
 		check(exactKeys(value, ['schemaVersion', 'kind', 'leaseId', 'sourceId', 'path', 'directoryHandle'])
 			&& field(value, 'schemaVersion') === 1 && field(value, 'kind') === 'media-asset-opfs-directory-binding'
@@ -208,9 +208,9 @@ function field(value: unknown, key: string): unknown {
 	check(value !== null && typeof value === 'object', 'Native scalar row is missing.');
 	const descriptor = Object.getOwnPropertyDescriptor(value, key); return descriptor && 'value' in descriptor ? descriptor.value as unknown : undefined;
 }
-function exactKeys(value: object, keys: readonly string[]): boolean { return same(Object.keys(value).sort(), [...keys].sort()); }
-function exactRows(actual: readonly unknown[], expected: readonly unknown[]): boolean {
+function exactKeys(value: object, keys: readonly string[]) { return same(Object.keys(value).sort(), [...keys].sort()); }
+function exactRows(actual: readonly unknown[], expected: readonly unknown[]) {
 	const sort = (rows: readonly unknown[]) => [...rows].sort((a, b) => String(field(a, 'key')).localeCompare(String(field(b, 'key'))));
 	return same(sort(actual), sort(expected));
 }
-function nativeNotFound(value: unknown): boolean { try { return Reflect.apply(exceptionName, value, []) === 'NotFoundError'; } catch { return false; } }
+function nativeNotFound(value: unknown) { try { return Reflect.apply(exceptionName, value, []) === 'NotFoundError'; } catch { return false; } }

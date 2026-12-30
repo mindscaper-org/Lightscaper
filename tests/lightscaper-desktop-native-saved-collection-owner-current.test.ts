@@ -20,15 +20,15 @@ const state = (revision = 0, collectionCount = 0) => ({ schemaVersion: 1, kind: 
 const methods = ['loadSmartCollection', 'readSmartCollectionState', 'readSmartCollectionPage', 'readSmartCollectionSnapshotV1',
 	'saveSmartCollection', 'deleteSmartCollection', 'readSmartCollectionQueryPageV1', 'readSmartCollectionStackQueryPageV1',
 	'readSmartCollectionArchiveContextV1', 'captureSmartCollectionArchiveV1'] as const;
-function invoke(store: Store, methodName: string, args: unknown[]): Promise<unknown> {
+function invoke(store: Store, methodName: string, args: unknown[]) {
 	const method: unknown = Reflect.get(store, methodName);
 	assert.equal(typeof method, 'function', `The actual newly created native SQLite library must implement ${methodName}.`);
 	return Reflect.apply(method as (...values: unknown[]) => Promise<unknown>, store, args);
 }
-async function create(store: Store): Promise<unknown> {
+async function create(store: Store) {
 	return await invoke(store, 'saveSmartCollection', [definition(), null, { expectedCatalogRevision: 0, expectedIndexRevision: 0, expectedStateRevision: 0 }]);
 }
-async function fixture(run: (store: Store) => Promise<void>): Promise<void> {
+async function fixture(run: (store: Store) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper saved owner RED ü ')));
 	const store = await Store.open({ appDataPath: directory });
 	try { await store.createCatalog(root()); await run(store); }

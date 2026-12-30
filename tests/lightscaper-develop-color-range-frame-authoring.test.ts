@@ -29,7 +29,7 @@ async function author(value: unknown, input: unknown) {
 
 test('actual Frame prepare/apply/clone retains a color-range node and complete scalar draft without raster storage', async () => {
 	const initial = project(), next = applyFramescaperProjectCommandFinishing(PROFILE, initial, await author(initial, request(initial)));
-	const saved = cloneFramescaperProjectFinishing(PROFILE, next), mask = graphs(saved)[0]!;
+	const saved = cloneFramescaperProjectFinishing(PROFILE, next), mask = graphs(saved)[0];
 	assert.deepEqual(graphs(initial), []);
 	assert.deepEqual(mask.nodes, [{ id: mask.outputNodeId, kind: 'color-range', color: { r: 1, g: 0, b: 0 }, radius: 0, falloff: 1 }]);
 	const frame = rgbaFrame([255, 0, 0, 255, 0, 0, 255, 255]);
@@ -40,12 +40,12 @@ test('actual Frame prepare/apply/clone retains a color-range node and complete s
 });
 
 test('color range update preserves retained matte identity and prior saved recipe, then removal clears the actual attachment', async () => {
-	const initial = project(), first = applyFramescaperProjectCommandFinishing(PROFILE, initial, await author(initial, request(initial))), firstMask = graphs(first)[0]!;
+	const initial = project(), first = applyFramescaperProjectCommandFinishing(PROFILE, initial, await author(initial, request(initial))), firstMask = graphs(first)[0];
 	const matte = applyFramescaperProjectCommandFinishing(PROFILE, first, { type: 'video-mask-matte/set', maskMatteId: firstMask.id,
 		expectedMaskMatte: firstMask, maskMatte: { ...firstMask, kind: 'matte' } });
-	const before = graphs(matte)[0]!, wire = JSON.stringify(before);
+	const before = graphs(matte)[0], wire = JSON.stringify(before);
 	const updated = applyFramescaperProjectCommandFinishing(PROFILE, matte, await author(matte, request(matte, { maskId: before.id, red: 0, green: 0, blue: 0, radius: 1, falloff: 0 })));
-	const mask = graphs(cloneFramescaperProjectFinishing(PROFILE, updated))[0]!;
+	const mask = graphs(cloneFramescaperProjectFinishing(PROFILE, updated))[0];
 	assert.equal(mask.kind, 'matte'); assert.equal(mask.id, before.id); assert.equal(mask.outputNodeId, before.outputNodeId);
 	assert.deepEqual(mask.nodes, [{ id: before.outputNodeId, kind: 'color-range', color: { r: 0, g: 0, b: 0 }, radius: 1, falloff: 0 }]);
 	assert.equal(JSON.stringify(graphs(matte)[0]), wire);
@@ -68,7 +68,7 @@ test('Frame color scalar admission refuses invalid/accessor fractions and stale 
 });
 
 test('updating a retained multi-node matte keeps its actual output ID rather than the first sorted internal node', async () => {
-	const initial = project(), first = applyFramescaperProjectCommandFinishing(PROFILE, initial, await author(initial, request(initial))), firstMask = graphs(first)[0]!;
+	const initial = project(), first = applyFramescaperProjectCommandFinishing(PROFILE, initial, await author(initial, request(initial))), firstMask = graphs(first)[0];
 	const retained = normalizeVideoMaskMatteGraphV1({ ...firstMask, kind: 'matte', outputNodeId: 'z', nodes: [
 		{ id: 'a', kind: 'vector-shape', shape: 'rectangle', x: 0, y: 0, width: 1, height: 1 },
 		{ id: 'z', kind: 'color-range', color: { r: 1, g: 0, b: 0 }, radius: 0, falloff: 1 },
@@ -77,7 +77,7 @@ test('updating a retained multi-node matte keeps its actual output ID rather tha
 		expectedMaskMatte: firstMask, maskMatte: retained });
 	const wire = JSON.stringify(graphs(matte));
 	const updated = applyFramescaperProjectCommandFinishing(PROFILE, matte, await author(matte, request(matte, { maskId: retained.id, red: 0, green: 0, blue: 0, radius: 1, falloff: 0 })));
-	const mask = graphs(updated)[0]!;
+	const mask = graphs(updated)[0];
 	assert.equal(mask.id, retained.id); assert.equal(mask.kind, 'matte'); assert.equal(mask.outputNodeId, 'z');
 	assert.deepEqual(mask, { ...retained, nodes: [
 		{ id: 'a', kind: 'vector-shape', shape: 'rectangle', x: 0, y: 0, width: 1, height: 1 },

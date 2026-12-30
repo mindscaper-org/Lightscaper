@@ -108,7 +108,7 @@ test('planner uses true effect input geometry and charges retained alpha, four b
 		maskBindings: [{ effectId: 'tone', maskId: 'mask' }, { effectId: 'after', maskId: 'mask' }] };
 	const selected = prepareImageDevelopBrushMasksV1(develop, 4, 1, LIMITS, { maskId: 'mask', effectId: 'tone' });
 	assert.deepEqual(selected.plan.bindings.map(binding => [binding.width, binding.height]), [[4, 1], [2, 1]]);
-	assert.equal(selected.plan.bindings[0]!.suffixGeometry.length, 1);
+	assert.equal(selected.plan.bindings[0].suffixGeometry.length, 1);
 	assert.ok(selected.peakWorkingBytes >= scalar.peakWorkingBytes + 4 * 13 + 2);
 	assert.throws(() => prepareImageDevelopBrushMasksV1(recipe(graph), 65_536, 1_024, LIMITS), /64 MiB|working.*budget/iu);
 	let reads = 0;
@@ -186,7 +186,7 @@ test('yielded scoped graph observes its native scope cancellation with absent or
 		const parent = withMaskRasterSourceScopeV1([body.reference], new Set([body.reference.storageKey]), source(body), async scope => {
 			const work = withVideoMaskMatteBrushScopeV1({ graph, width: 1_024, height: 128,
 				...(independent ? { signal: requestStop.signal } : {}) }, () => { delivered++; }, scope);
-			child = work.then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
+			child = work.then(() => ({ ok: true }), (error: unknown) => ({ ok: false, error }));
 			await Promise.resolve(); assert.equal(delivered, 0); stop.abort(revoked.proxy); await child;
 		}, stop.signal);
 		const parentResult = await parent.then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
@@ -208,7 +208,7 @@ test('scoped consumer joins before native scope cancellation rejects independent
 				...(independent ? { signal: requestStop.signal } : {}) }, async coverage => {
 				borrowed = coverage; entered.resolve(); await release.promise;
 			}, scope);
-			child = work.then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error })); await child;
+			child = work.then(() => ({ ok: true }), (error: unknown) => ({ ok: false, error })); await child;
 		}, stop.signal);
 		const outcome = parent.then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
 		try {
@@ -232,7 +232,7 @@ test('parent scope joins an ignored admitted evaluator before retiring alpha or 
 		const work = withVideoMaskMatteBrushScopeV1({ graph, width: 1_024, height: 128 }, async coverage => {
 			borrowed = coverage; entered.resolve(); await release.promise;
 		}, scope);
-		child = work.then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
+		child = work.then(() => ({ ok: true }), (error: unknown) => ({ ok: false, error }));
 		return 'parent consumer returned';
 	});
 	const outcome = parent.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));

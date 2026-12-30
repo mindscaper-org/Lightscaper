@@ -19,7 +19,7 @@ function nativeRow(photo: PhotoDocumentCurrentV1 = current, changes: Record<stri
 		photo_revision: row.photoRevision, row_json: JSON.stringify(row), file_name_key: lightscaperNativeQueryFileNameKeyCurrentV1(row.fileNameSort),
 		capture_bucket: row.captureBucket, capture_sort: row.captureSort, rating_sort: row.ratingSort, ...changes };
 }
-function withDatabase(operation: (database: DatabaseSync) => void): void {
+function withDatabase(operation: (database: DatabaseSync) => void) {
 	const database = new DatabaseSync(':memory:', { allowExtension: false, enableDoubleQuotedStringLiterals: false });
 	try {
 		initializeLightscaperNativeCatalogDatabaseCurrentV1(database); const root = nativeCatalogRootCurrentV1();
@@ -27,7 +27,7 @@ function withDatabase(operation: (database: DatabaseSync) => void): void {
 		operation(database);
 	} finally { if (database.isTransaction) database.exec('ROLLBACK'); database.close(); }
 }
-function seedPhoto(database: DatabaseSync, photo: PhotoDocumentCurrentV1 = current): void {
+function seedPhoto(database: DatabaseSync, photo = current) {
 	database.prepare(`INSERT INTO native_photos VALUES (?,?,?,?,?,?) ON CONFLICT(photo_key) DO UPDATE SET
 		revision=excluded.revision,document=excluded.document,summary=excluded.summary`).run(photoStorageKey(photo.catalogId, photo.id), photo.catalogId,
 		photo.id, photo.revision, serializePhotoDocumentCurrentV1(photo), JSON.stringify(photoSummary(photo)));

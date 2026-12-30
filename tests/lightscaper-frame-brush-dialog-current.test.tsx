@@ -36,7 +36,7 @@ function canvasBoundary() {
 		putImageData(value: Image) { plane(this.canvas).pixels = [...value.data]; } }
 	class Canvas { get width() { return plane(this).width; } set width(value: number) { plane(this).width = value; plane(this).pixels = []; }
 		get height() { return plane(this).height; } set height(value: number) { plane(this).height = value; plane(this).pixels = []; } getContext() { return new Context(this); } }
-	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index]!, { configurable: true, value });
+	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return { planes, restore() { for (const [index, key] of keys.entries()) { const descriptor = prior[index]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } } };
 }
 // The Canvas/native-callback boundary is modeled. Real replay/resource hashing,
@@ -78,7 +78,7 @@ async function fixture(locale = 'en', strict = false, initial = recipe(), seeded
 		const version = closeVersion;
 		const element = <FramescaperImageBrushMaskEditorV1 port={port} develop={develop} locale={locale} disabled={disabled} withBrushDraftFrame={render}
 			isCurrent={() => current} onApply={function(this: FramescaperImageBrushMaskEditorPropsV1, value) { assert.equal(this, props); applied.push(value); }}
-			onClose={function(this: FramescaperImageBrushMaskEditorPropsV1) { assert.equal(this, props); closes++; closeCalls[version] = closeCalls[version]! + 1; }}
+			onClose={function(this: FramescaperImageBrushMaskEditorPropsV1) { assert.equal(this, props); closes++; closeCalls[version] = closeCalls[version] + 1; }}
 			registerRetirement={retire => { retired.add(retire); return () => { retired.delete(retire); }; }} />;
 		props = element.props; return strict ? <StrictMode>{element}</StrictMode> : element;
 	}).catch((error: unknown) => { painting.restore(); throw error; });
@@ -94,7 +94,7 @@ async function fixture(locale = 'en', strict = false, initial = recipe(), seeded
 	const binding = () => mounted.dom.container.querySelectorAll('input').find(node => node.getAttribute('aria-label')?.startsWith(`${text.bind}: `))!;
 	const enabled = () => mounted.dom.container.querySelectorAll('input').find(node => node.getAttribute('aria-label')?.startsWith(`${text.effectEnabled}: `))!;
 	const grid = async () => { await ready(); await change(text.width, '2'); await change(text.height, '1'); await click(text.create); await ready();
-		for (const [label, value] of [[text.radius, '.25'], [text.hardness, '1'], [text.opacity, '1'], [text.x, '.75'], [text.y, '.5']]) await change(label!, value!); };
+		for (const [label, value] of [[text.radius, '.25'], [text.hardness, '1'], [text.opacity, '1'], [text.x, '.75'], [text.y, '.5']]) await change(label, value); };
 	return { ...mounted, painting, bodies, backings, applied, initial, text, modes, port, render, control, change, button, click, ready, published, dismissed, grid, binding, enabled,
 		renderEntered, renderRelease, installEntered, installRelease, calls: () => calls, installs: () => installs, closes: () => closes, renderReached: () => renderReached,
 		holdRender() { holdRender = true; }, holdInstall() { holdInstall = true; }, failNext(value: unknown) { failure = { value }; }, wrongProject() { receiptProjectId = 'other-frame-project'; },
@@ -120,8 +120,8 @@ for (const locale of ['en', 'de']) test(`${locale}: Frame brush keyboard paint/e
 		await f.change(f.modes.displayMode, 'grayscale'); await f.ready(); assert.deepEqual(f.painting.planes.get(overlay)?.pixels, [255, 255, 255, 255, 0, 0, 0, 255]);
 		assert.equal(f.installs(), 0); assert.equal(f.bodies.size, 0); assert.equal(f.applied.length, 0);
 		await f.click(f.text.apply); await f.published();
-		assert.equal(f.installs(), 1); assert.equal(f.applied[0]!.processVersion, 3); if (f.applied[0]!.processVersion === 3 && f.initial.processVersion === 3) assert.deepEqual(f.applied[0]!.repairs, f.initial.repairs);
-		assert.equal(Object.hasOwn(f.applied[0]!, 'maskOverlay'), false); assert.equal(Object.hasOwn(f.applied[0]!, 'displayMode'), false);
+		assert.equal(f.installs(), 1); assert.equal(f.applied[0]!.processVersion, 3); if (f.applied[0].processVersion === 3 && f.initial.processVersion === 3) assert.deepEqual(f.applied[0].repairs, f.initial.repairs);
+		assert.equal(Object.hasOwn(f.applied[0], 'maskOverlay'), false); assert.equal(Object.hasOwn(f.applied[0], 'displayMode'), false);
 		assert.ok(f.backings.every(bytes => bytes.every(byte => byte === 0)));
 	} finally { await f.dispose(); }
 });
@@ -137,7 +137,7 @@ test('Frame brush Apply joins a held actual preview before acquiring the native 
 test('Frame brush Close joins a held durable native ACK, preserves its body and suppresses retained recipe publication', async () => {
 	const f = await fixture();
 	try { await f.grid(); await f.change(f.binding().getAttribute('aria-label')!, true); await f.ready(); await f.click(f.text.stamp); await f.ready(); f.holdInstall();
-		const retained = reactProps(f.button(f.text.apply)).onClick!; await f.click(f.text.apply); await f.installEntered.promise; await f.click(f.text.close);
+		const retained = reactProps(f.button(f.text.apply)).onClick; await f.click(f.text.apply); await f.installEntered.promise; await f.click(f.text.close);
 		assert.equal(f.closes(), 0); assert.equal(f.bodies.size, 1); const joined = Promise.allSettled(f.retirements().map(retire => retire())); assert.equal(await remainsPending(joined), true);
 		await act(async () => { retained({}); await settle(); }); await act(async () => { f.installRelease.resolve(); await joined; await settle(); }); await f.dismissed();
 		assert.equal(f.applied.length, 0); assert.equal(f.installs(), 1); assert.ok(f.backings.every(bytes => bytes.every(byte => byte === 0)));
@@ -169,14 +169,14 @@ for (const nodeKind of ['alpha', 'raster'] as const) test(`Frame re-edit preserv
 	const initial = normalizeImageDevelopStateCurrentV1({ ...recipe(), masks: [graph], maskBindings: [{ effectId: 'tone', maskId: graph.id }] }), f = await fixture('en', false, initial, [prepared]);
 	try { await f.ready(); await f.change(f.text.mask, graph.id); await f.ready();
 		assert.equal(f.control(f.text.width).hasAttribute('disabled'), true); const before = f.bodies.get(prepared.reference.storageKey)!.slice();
-		for (const [label, value] of [[f.text.mode, 'erase'], [f.text.radius, '.25'], [f.text.hardness, '1'], [f.text.opacity, '.5'], [f.text.x, '.75'], [f.text.y, '.5']]) await f.change(label!, value!);
+		for (const [label, value] of [[f.text.mode, 'erase'], [f.text.radius, '.25'], [f.text.hardness, '1'], [f.text.opacity, '.5'], [f.text.x, '.75'], [f.text.y, '.5']]) await f.change(label, value);
 		await f.click(f.text.stamp); await f.ready(); await f.click(f.text.apply); await f.published();
 		const authored = f.applied[0]!.masks.find(mask => mask.id === graph.id)!;
 		assert.equal(authored.schemaVersion, 2); if (authored.schemaVersion === 2) assert.equal(authored.name, graph.name);
-		assert.equal(authored.kind, graph.kind); assert.equal(authored.outputNodeId, graph.outputNodeId); assert.deepEqual(authored.nodes, initial.masks[0]!.nodes);
-		assert.equal(authored.inputs[0]!.name, graph.inputs[0]!.name); assert.equal(authored.inputs[0]!.kind, nodeKind);
-		assert.notEqual(authored.inputs[0]!.sourceRef, prepared.reference.storageKey); assert.deepEqual(f.bodies.get(prepared.reference.storageKey), before);
-		const reference = normalizeBrushMaskResourceReferenceV1(authored.inputs[0]!.sourceRef);
+		assert.equal(authored.kind, graph.kind); assert.equal(authored.outputNodeId, graph.outputNodeId); assert.deepEqual(authored.nodes, initial.masks[0].nodes);
+		assert.equal(authored.inputs[0].name, graph.inputs[0].name); assert.equal(authored.inputs[0].kind, nodeKind);
+		assert.notEqual(authored.inputs[0].sourceRef, prepared.reference.storageKey); assert.deepEqual(f.bodies.get(prepared.reference.storageKey), before);
+		const reference = normalizeBrushMaskResourceReferenceV1(authored.inputs[0].sourceRef);
 		assert.deepEqual(await f.port.source.withBytes(reference, bytes => withBrushMaskResourceV1({ reference, bytes }, resource => [...resource.alpha])), [0, 127]);
 	} finally { prepared.bytes.fill(0); await f.dispose(); }
 });
@@ -192,7 +192,7 @@ test('Frame pointer painting uses the grid rectangle and discards cancelled gest
 		assert.equal(captured, false); assert.equal(f.installs(), 0);
 		const before = f.calls(); await act(async () => { reactProps(canvas).onPointerDown?.(event); reactProps(canvas).onPointerMove?.(event); reactProps(canvas).onPointerUp?.(event); await settle(); });
 		await f.ready(before + 1); assert.equal(captured, false); assert.equal(f.installs(), 0); await f.click(f.text.apply);
-		await f.published(); const source = f.applied[0]!.masks[0]!.inputs[0]!.sourceRef;
+		await f.published(); const source = f.applied[0]!.masks[0].inputs[0].sourceRef;
 		const reference = normalizeBrushMaskResourceReferenceV1(source);
 		assert.deepEqual(await f.port.source.withBytes(reference, bytes => withBrushMaskResourceV1({ reference, bytes }, resource => [...resource.alpha])), [0, 255]);
 	} finally { await f.dispose(); }
@@ -201,7 +201,7 @@ test('Frame pointer painting uses the grid rectangle and discards cancelled gest
 test('Frame brush refuses another project ACK and retained handlers after source replacement before publishing', async () => {
 	const f = await fixture();
 	try { await f.grid(); await f.change(f.binding().getAttribute('aria-label')!, true); await f.ready();
-		const retained = reactProps(f.button(f.text.apply)).onClick!; await f.replace(recipe()); await f.ready(); await act(async () => { retained({}); await settle(); });
+		const retained = reactProps(f.button(f.text.apply)).onClick; await f.replace(recipe()); await f.ready(); await act(async () => { retained({}); await settle(); });
 		assert.equal(f.installs(), 0); await f.change(f.binding().getAttribute('aria-label')!, false); await f.change(f.binding().getAttribute('aria-label')!, true); await f.ready(); f.wrongProject(); await f.click(f.text.apply);
 		await waitFor(async () => { await act(async () => { await settle(); }); return f.dom.find('[role="alert"]') !== null; }, 'Frame brush ACK owner refusal');
 		assert.equal(f.applied.length, 0); assert.equal(f.installs(), 1); await f.click(f.text.close); await f.dismissed();

@@ -16,7 +16,7 @@ import {
 const REPOSITORY = fileURLToPath(new URL('../', import.meta.url));
 const PREFIX = 'libraw/0.22.2/';
 async function temporary() { return await mkdtemp(join(tmpdir(), 'lightscaper-desktop-raw-')); }
-async function copySources(root: string): Promise<void> {
+async function copySources(root: string) {
 	const copied = new Set<string>();
 	for (const file of DESKTOP_LIGHTSCAPER_RAW_FILES_CURRENT_V1) {
 		if (copied.has(file.source)) continue;
@@ -26,7 +26,7 @@ async function copySources(root: string): Promise<void> {
 		await copyFile(join(REPOSITORY, file.source), destination);
 	}
 }
-async function exists(path: string): Promise<boolean> {
+async function exists(path: string) {
 	try { await lstat(path); return true; } catch (error) {
 		if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return false;
 		throw error;
@@ -74,7 +74,7 @@ for (const [kind, relative] of [
 		const target = join(source, relative);
 		if (kind === 'missing ABI1') await rm(target);
 		else if (kind === 'changed ABI2') {
-			const bytes = await readFile(target); bytes[bytes.length - 1] = bytes[bytes.length - 1]! ^ 1; await writeFile(target, bytes);
+			const bytes = await readFile(target); bytes[bytes.length - 1] = bytes[bytes.length - 1] ^ 1; await writeFile(target, bytes);
 		} else await writeFile(target, 'changed');
 		await assert.rejects(stageDesktopLightscaperRawRuntimeCurrentV1({ repositoryRoot: source, runtimeRoot }));
 		assert.equal(await exists(runtimeRoot), false);

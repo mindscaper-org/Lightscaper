@@ -16,48 +16,48 @@ const YS = [0, 1, 2, 3, 4, 5, 6, 7, HEIGHT - 2, HEIGHT - 1];
 
 // These exact rational calculations are independent of the renderer, its scalar
 // kernels, its LUT/resize code and the reference helper's literal class tables.
-function floor(n: bigint, d: bigint): bigint { return n >= 0n ? n / d : -((-n + d - 1n) / d); }
-function clampByte(n: bigint): bigint { return n < 0n ? 0n : n > 255n ? 255n : n; }
-function bound(n: number, extent: number): number { return Math.max(0, Math.min(extent - 1, n)); }
-function source(x: number, y: number): bigint {
-	return GRAY[(Math.floor(bound(x, WIDTH) / 2) + Math.floor(bound(y, HEIGHT) / 2)) % 3]!;
+function floor(n: bigint, d: bigint) { return n >= 0n ? n / d : -((-n + d - 1n) / d); }
+function clampByte(n: bigint) { return n < 0n ? 0n : n > 255n ? 255n : n; }
+function bound(n: number, extent: number) { return Math.max(0, Math.min(extent - 1, n)); }
+function source(x: number, y: number) {
+	return GRAY[(Math.floor(bound(x, WIDTH) / 2) + Math.floor(bound(y, HEIGHT) / 2)) % 3];
 }
-function transmission(dark: bigint): bigint { return 256n - dark * 95n * 243n / 65280n; }
-function haze(gray: bigint, dark: bigint): bigint {
+function transmission(dark: bigint) { return 256n - dark * 95n * 243n / 65280n; }
+function haze(gray: bigint, dark: bigint) {
 	const t = transmission(dark); return clampByte(255n + floor(2n * (gray - 255n) * 256n + t, 2n * t));
 }
-function dehaze(x: number, y: number): bigint {
+function dehaze(x: number, y: number) {
 	x = bound(x, WIDTH); y = bound(y, HEIGHT); let dark = 255n;
 	for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
 		const gray = source(x + dx, y + dy); if (gray < dark) dark = gray;
 	}
 	return haze(source(x, y), dark);
 }
-function binomial(read: (x: number, y: number) => bigint, x: number, y: number): bigint {
+function binomial(read: (x: number, y: number) => bigint, x: number, y: number) {
 	let sum = 0n;
 	for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
 		sum += BigInt((dx === 0 ? 2 : 1) * (dy === 0 ? 2 : 1)) * read(bound(x + dx, WIDTH), bound(y + dy, HEIGHT));
 	}
 	return sum;
 }
-function sharpen(read: (x: number, y: number) => bigint, x: number, y: number): bigint {
+function sharpen(read: (x: number, y: number) => bigint, x: number, y: number) {
 	x = bound(x, WIDTH); y = bound(y, HEIGHT);
 	const gray = read(x, y), blur = (binomial(read, x, y) + 8n) / 16n;
 	return clampByte(gray + floor((gray - blur) * 128n + 128n, 256n));
 }
-function exact(x: number, y: number, stage: DevelopFullResolutionReferenceStageV1): number {
+function exact(x: number, y: number, stage: DevelopFullResolutionReferenceStageV1) {
 	return Number(stage === 'before' ? source(x, y) : stage === 'dehaze' ? dehaze(x, y) : sharpen(dehaze, x, y));
 }
-function axisClass(n: number, extent: number): number { return n < 2 ? n : n >= extent - 2 ? 8 + n - (extent - 2) : 2 + (n - 2) % 6; }
-function independentTable(stage: DevelopFullResolutionReferenceStageV1): number[][] {
+function axisClass(n: number, extent: number) { return n < 2 ? n : n >= extent - 2 ? 8 + n - (extent - 2) : 2 + (n - 2) % 6; }
+function independentTable(stage: DevelopFullResolutionReferenceStageV1) {
 	return YS.map(y => XS.map(x => exact(x, y, stage)));
 }
 function independentFrame(stage: DevelopFullResolutionReferenceStageV1) {
 	const table = independentTable(stage), pixels = new Uint8Array(BYTES), bins = new Array<number>(256).fill(0);
 	for (let y = 0; y < HEIGHT; y++) {
-		const row = table[axisClass(y, HEIGHT)]!;
+		const row = table[axisClass(y, HEIGHT)];
 		for (let x = 0; x < WIDTH; x++) {
-			const gray = row[axisClass(x, WIDTH)]!, offset = 4 * (y * WIDTH + x);
+			const gray = row[axisClass(x, WIDTH)], offset = 4 * (y * WIDTH + x);
 			pixels[offset] = gray; pixels[offset + 1] = gray; pixels[offset + 2] = gray; pixels[offset + 3] = 255; bins[gray]!++;
 		}
 	}
@@ -92,7 +92,7 @@ test('all100 full-resolution border and six-phase classes are independently enum
 
 test('full spatial rendering differs from applying the same recipe to the nearest fit-screen proxy', () => {
 	assert.equal(developProxyReferenceByteV1(2, 1, 50), 0); assert.equal(developFullResolutionReferenceByteV1(4, 2, 'sharpen50'), 2);
-	assert.deepEqual([[4, 2], [5, 2], [4, 3], [5, 3]].map(([x, y]) => exact(x!, y!, 'sharpen50')), [2, 10, 10, 12]);
+	assert.deepEqual([[4, 2], [5, 2], [4, 3], [5, 3]].map(([x, y]) => exact(x, y, 'sharpen50')), [2, 10, 10, 12]);
 	assert.equal(developProxyReferenceByteV1(2047, 0, 'dehaze'), 91); assert.equal(developFullResolutionReferenceByteV1(4095, 0, 'dehaze'), 75);
 	assert.equal(developProxyReferenceByteV1(0, 1535, 'dehaze'), 155); assert.equal(developFullResolutionReferenceByteV1(0, 3071, 'dehaze'), 133);
 });
@@ -144,7 +144,7 @@ test('full validator rejects reversed stage order, blur truncation and single-ch
 
 test('full reference refuses foreign stages, invalid coordinates, wrong extents and detached planes', () => {
 	for (const stage of [50, 37.125, '50', 'after', NaN, undefined]) assert.throws(() => developFullResolutionReferenceFactsV1(stage as DevelopFullResolutionReferenceStageV1), /stage/u);
-	for (const [x, y] of [[-1, 0], [4096, 0], [0, 3072], [0.5, 1], [1, Infinity]]) assert.throws(() => developFullResolutionReferenceByteV1(x!, y!, 'sharpen50'), /coordinate/u);
+	for (const [x, y] of [[-1, 0], [4096, 0], [0, 3072], [0.5, 1], [1, Infinity]]) assert.throws(() => developFullResolutionReferenceByteV1(x, y, 'sharpen50'), /coordinate/u);
 	assert.throws(() => validateDevelopFullResolutionRgbaV1(new Uint8Array(16), 'before'), /extent/u);
 	const detached = new Uint8Array(BYTES); structuredClone(detached.buffer, { transfer: [detached.buffer] });
 	assert.throws(() => validateDevelopFullResolutionRgbaV1(detached, 'before'), /extent/u);

@@ -6,12 +6,12 @@ import { createHash } from 'node:crypto';
 import { captureDesktopPhotoCloneCurrentV1 as encode, readDesktopPhotoCloneCurrentV1 as decode } from '../src/lightscaper/desktop-photo-clone-current-v1.ts';
 import { nativeSessionProtocolFixtureCurrentV1 as fixture, channels } from './helpers/lightscaper-native-session-protocol-integration-fixture-current.ts';
 const options = { timeout: 15_000 };
-const sha = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 function handle(value: unknown): unknown { assert.ok(value && typeof value === 'object'); return Reflect.get(value, 'handle'); }
 
 void test('Actual Main streamed asset writer publishes real Original bytes and detached portable metadata', options, async context => {
 	await fixture(context, async f => {
-		const metadata = await encode({ name: 'Wire actual.dng', mimeType: f.photos[0]!.original.mimeType, custom: { title: 'Native writer' }, stamp: 17n });
+		const metadata = await encode({ name: 'Wire actual.dng', mimeType: f.photos[0].original.mimeType, custom: { title: 'Native writer' }, stamp: 17n });
 		const receipt = await f.call(channels.upload, { operation: 'asset-begin', assetId: 'wire-asset', metadata, expectedBytes: f.raw.byteLength, expectedSha256: sha(f.raw) });
 		const upload = handle(receipt);
 		try {

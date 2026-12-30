@@ -29,25 +29,25 @@ class TransportWorker implements LibRawWorkerPortV2 {
 	retired = false;
 	terminations = 0;
 	constructor(held = false) { if (!held) this.retirement.resolve(); }
-	addEventListener(type: EventName, listener: Listener): void {
+	addEventListener(type: EventName, listener: Listener) {
 		const group = this.listeners.get(type) ?? new Set<Listener>(); group.add(listener); this.listeners.set(type, group);
 	}
-	removeEventListener(type: EventName, listener: Listener): void { this.listeners.get(type)?.delete(listener); }
-	postMessage(message: unknown, transfer: Transferable[]): void {
+	removeEventListener(type: EventName, listener: Listener) { this.listeners.get(type)?.delete(listener); }
+	postMessage(message: unknown, transfer: Transferable[]) {
 		const delivered: unknown = structuredClone(message, { transfer }); this.request = delivered;
 		assert.ok(typeof delivered === 'object' && delivered !== null);
 		const bytes: unknown = Object.getOwnPropertyDescriptor(delivered, 'bytes')?.value;
 		assert.ok(bytes instanceof Uint8Array); this.input = bytes; this.posted.resolve();
 	}
-	async terminate(): Promise<void> {
+	async terminate() {
 		this.terminations++; this.retiring.resolve(); await this.retirement.promise; this.input?.fill(0); this.retired = true;
 	}
-	reply(value: unknown): void { for (const listener of this.listeners.get('message') ?? []) listener({ data: value }); }
+	reply(value: unknown) { for (const listener of this.listeners.get('message') ?? []) listener({ data: value }); }
 }
 function options(worker: TransportWorker): Readonly<LibRawRuntimeOptionsV2> {
 	return { loadModule: async () => MODULE, createWorker: () => worker };
 }
-function response(profile: RawRecoveryProfileV2 = PROFILE) {
+function response(profile = PROFILE) {
 	const pixels = new Float32Array(16 * 16 * 4);
 	for (let index = 0; index < pixels.length; index += 4) pixels.set([-0.25, 1.5, 2 ** -25, 1], index);
 	return { schemaVersion: 2, kind: 'recovery', profile, rawFlip: 6, exposureScale: 2,

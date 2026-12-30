@@ -46,7 +46,7 @@ test('actual registered Photo proxy matches literal Grain pixels, every histogra
 	}
 });
 
-function crc32(bytes:Uint8Array):number{
+function crc32(bytes:Uint8Array){
 	let value=0xffffffff;for(const byte of bytes){value^=byte;for(let bit=0;bit<8;bit++)value=(value>>>1)^(value&1?0xedb88320:0);}return(value^0xffffffff)>>>0;
 }
 

@@ -9,7 +9,7 @@ void test('Native restore abort joins held real producer next and return before 
 	await fixture(context, async f => {
 		const next = f.gate(), returned = f.gate(); let visits = 0;
 		const source: AsyncIterable<Uint8Array> = { [Symbol.asyncIterator]() { return {
-			async next() { visits++; await next.hold(); return { done: false, value: f.values[0]! }; },
+			async next() { visits++; await next.hold(); return { done: false, value: f.values[0] }; },
 			async return() { await returned.hold(); return { done: true, value: undefined }; },
 		}; } };
 		const work = f.writeOriginal(0, source), outcome = work.then(() => ({ failed: false, error: undefined as unknown }), (error: unknown) => ({ failed: true, error }));
@@ -36,10 +36,10 @@ void test('Native restore close joins actual held FileHandle.write and physical 
 
 void test('Native restore refuses concurrent child writes without cancelling accepted actual stream work', { timeout: 15_000 }, async context => {
 	await fixture(context, async f => {
-		const hold = f.gate(); const source: AsyncIterable<Uint8Array> = { async *[Symbol.asyncIterator]() { await hold.hold(); yield f.values[0]!; } };
+		const hold = f.gate(); const source: AsyncIterable<Uint8Array> = { async *[Symbol.asyncIterator]() { await hold.hold(); yield f.values[0]; } };
 		const first = f.writeOriginal(0, source); void first.catch(() => undefined);
 		try { await f.reached(hold.entered, first); await assert.rejects(f.writeOriginal(1), /pending|busy|active/iu);
-			assert.equal(await remainsPending(first), true); hold.release(); assert.equal((await first).assetId, f.photos[0]!.original.storageKey);
+			assert.equal(await remainsPending(first), true); hold.release(); assert.equal((await first).assetId, f.photos[0].original.storageKey);
 		} finally { hold.release(); await Promise.allSettled([first]); }
 	});
 });

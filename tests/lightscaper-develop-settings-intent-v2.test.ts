@@ -12,7 +12,7 @@ test('the current settings source closes schema2 identity and full refs before a
 	const recipe = JSON.parse(JSON.stringify(currentRecipe())) as ReturnType<typeof currentRecipe>;
 	const input = { schemaVersion: 2, catalogId: 'catalog', photoId: 'photo', versionId: 'master', revision: 7, develop: recipe };
 	const detached = detachPhotoDevelopSettingsSourceV2(input);
-	input.catalogId = 'changed'; Reflect.set(recipe.effects[0]!.params.lut as object, 'storageKey', 'changed');
+	input.catalogId = 'changed'; Reflect.set(recipe.effects[0].params.lut as object, 'storageKey', 'changed');
 	assert.equal(detached.schemaVersion, 2); assert.equal(detached.catalogId, 'catalog'); assert.deepEqual(detached.develop, currentRecipe());
 	assert.throws(() => detachPhotoDevelopSettingsSourceV2({ ...input, schemaVersion: 1 }));
 	assert.throws(() => detachPhotoDevelopSettingsSourceV2({ ...input, schemaVersion: 3 }));

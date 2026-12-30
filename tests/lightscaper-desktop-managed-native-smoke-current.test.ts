@@ -11,9 +11,9 @@ import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 as paths, lightscape
 
 const nonce = 'a'.repeat(32);
 void test('Managed native smoke captures actual issued lease, complete Photo/body/custody and genuine bounded mailbox delivery', { timeout: 15_000 }, async context => {
- const observer = install(), mailbox = new Mailbox(nonce), cancel = (): void => { mailbox.retire(); }; context.signal.addEventListener('abort', cancel, { once: true });
+ const observer = install(), mailbox = new Mailbox(nonce), cancel = () => { mailbox.retire(); }; context.signal.addEventListener('abort', cancel, { once: true });
  try { await fixture(context, async f => {
-  const files = f.photos.map(photo => ({ name: photo.metadata.fileName, mimeType: photo.original.mimeType!, base64: Buffer.from(f.bytes).toString('base64'), byteLength: f.bytes.byteLength, sha256: sha(f.bytes) }));
+  const files = f.photos.map(photo => ({ name: photo.metadata.fileName, mimeType: photo.original.mimeType, base64: Buffer.from(f.bytes).toString('base64'), byteLength: f.bytes.byteLength, sha256: sha(f.bytes) }));
   const ids = f.photos.map(photo => photo.id), held = mailbox.request(ids); void held.catch(() => undefined); const request = mailbox.take(); assert.ok(request);
   assert.deepEqual(request.photoIds, ids); assert.equal(request.id, 1); await assert.rejects(mailbox.request(ids), /pending/iu);
   const report = await observer.read(ids, files); mailbox.deliver(request.id, report); const received = await held;
@@ -26,10 +26,10 @@ void test('Managed native smoke captures actual issued lease, complete Photo/bod
 void test('Managed native observer refuses genuine corrupt native body and mismatched fixture without browser storage fallback', { timeout: 15_000 }, async context => {
  const observer = install();
  try { await fixture(context, async f => {
-  const files = f.photos.map(photo => ({ name: photo.metadata.fileName, mimeType: photo.original.mimeType!, base64: Buffer.from(f.bytes).toString('base64'), byteLength: f.bytes.byteLength, sha256: sha(f.bytes) })), ids = f.photos.map(photo => photo.id);
+  const files = f.photos.map(photo => ({ name: photo.metadata.fileName, mimeType: photo.original.mimeType, base64: Buffer.from(f.bytes).toString('base64'), byteLength: f.bytes.byteLength, sha256: sha(f.bytes) })), ids = f.photos.map(photo => photo.id);
   await assert.rejects(observer.read(ids, files.map(file => ({ ...file, sha256: '0'.repeat(64) }))));
   const corrupted = f.bytes.slice(); corrupted[corrupted.length - 1] = corrupted.at(-1)! ^ 1;
-  try { await writeFile(bodyPath(paths(f.directory), files[0]!.sha256), corrupted); await assert.rejects(observer.read(ids, files)); }
+  try { await writeFile(bodyPath(paths(f.directory), files[0].sha256), corrupted); await assert.rejects(observer.read(ids, files)); }
   finally { corrupted.fill(0); }
  }); } finally { await observer.close(); }
 });

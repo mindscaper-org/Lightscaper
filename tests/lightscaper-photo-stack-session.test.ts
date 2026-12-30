@@ -77,7 +77,7 @@ test('real repository session creates and edits one stack through scalar snapsho
 	const snapshot = await f.owner.readStackSnapshot('photo-0'); assert.deepEqual(snapshot.stack, created.stack);
 	const names = await f.owner.readStackMembers(binding(snapshot), ['photo-1', 'photo-0']);
 	assert.deepEqual(names.rows.map(row => row.photoId), ['photo-1', 'photo-0']);
-	assert.deepEqual(Object.keys(names.rows[0]!).sort(), ['fileName', 'photoId', 'photoRevision']);
+	assert.deepEqual(Object.keys(names.rows[0]).sort(), ['fileName', 'photoId', 'photoRevision']);
 	const summaries = await f.owner.readStackSummaryPage(); assert.equal(summaries.rows.length, 1); assert.equal(summaries.cursor, null);
 	const edited = await f.owner.applyStack({ schemaVersion: 1, type: 'update', catalogId: 'catalog-1', expectedCatalogRevision: 2,
 		expectedStateRevision: 1, id: 'stack-1', expectedStackRevision: 0, photoIds: ['photo-1', 'photo-0'], coverPhotoId: 'photo-1' });
@@ -191,7 +191,7 @@ test('scalar reads detect concurrent index/grouping changes instead of returning
 	let changed = false;
 	f.ports.stacks = { ...stackMethods(f.repository), readStackMembershipPage: async (...args) => {
 		const result = await f.repository.readStackMembershipPage(...args);
-		if (!changed) { changed = true; await f.repository.savePhoto({ ...f.photos[0]!, rating: 5 }, 0); }
+		if (!changed) { changed = true; await f.repository.savePhoto({ ...f.photos[0], rating: 5 }, 0); }
 		return result;
 	} };
 	await assert.rejects(f.owner.readStackMemberships(['photo-0']), /revision|changed/iu);

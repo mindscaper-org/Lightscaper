@@ -77,7 +77,7 @@ test('replacement owners join held reads, detach the recipe before waiting and f
 		beforePresent={beforePresent} registerRetirement={registerRetirement} messages={photoDevelopCopy('en')} locale="en" />);
 	try {
 		await act(async () => { await settle(); }); await mounted.event('select', 'onChange', { currentTarget: { value: 'split' } });
-		const oldMode = reactProps(mounted.dom.one('select')).onChange!, oldDivider = reactProps(mounted.dom.one('input')).onChange!;
+		const oldMode = reactProps(mounted.dom.one('select')).onChange, oldDivider = reactProps(mounted.dom.one('input')).onChange;
 		photoId = 'second'; const mutable = recipe(); develop = mutable;
 		readPreview = async id => { calls.push(id); seen.push(mutable.effects[0]!.enabled); return { outcome: 'missing' }; };
 		await mounted.render(); mutable.effects[0]!.enabled = false;
@@ -95,7 +95,7 @@ test('StrictMode replay and unmount join the held generation before retirement c
 		beforePresent={beforePresent} registerRetirement={registerRetirement} messages={photoDevelopCopy('en')} locale="en" /></StrictMode>);
 	try {
 		await act(async () => { await settle(); }); assert.equal(reads, 1);
-		const oldHandler = reactProps(mounted.dom.one('select')).onChange!; await mounted.dispose();
+		const oldHandler = reactProps(mounted.dom.one('select')).onChange; await mounted.dispose();
 		const retiring = Promise.all(retirees.map(retire => retire())); assert.equal(await remainsPending(retiring), true);
 		oldHandler({ currentTarget: { value: 'split' } }); held.resolve({ outcome: 'missing' }); await retiring; assert.equal(reads, 1);
 	} finally { held.resolve({ outcome: 'missing' }); restore(); }
@@ -138,7 +138,7 @@ test('late LUT cleanup failure blocks a replacement UI owner and its retirement 
 		beforePresent={beforePresent} registerRetirement={registerRetirement} messages={photoDevelopCopy('en')} locale="en" />);
 	try {
 		await entered.promise; readPreview = async () => { reads++; return { outcome: 'missing' }; }; await mounted.render();
-		const retiring = retirees[0]!(); const joined = retiring.then(() => assert.fail('Cleanup fulfilled'), (error: unknown) => { assert.ok(error instanceof AggregateError); assert.equal(error.errors.length, 2); assert.ok(error.errors.every((value: unknown) => Object.is(value, failure))); });
+		const retiring = retirees[0](); const joined = retiring.then(() => assert.fail('Cleanup fulfilled'), (error: unknown) => { assert.ok(error instanceof AggregateError); assert.equal(error.errors.length, 2); assert.ok(error.errors.every((value: unknown) => Object.is(value, failure))); });
 		assert.equal(await remainsPending(retiring), true); assert.equal(reads, 1); release.resolve(); await joined;
 		await act(async () => { await settle(); }); assert.equal(reads, 1); assert.ok(bytes.every(byte => byte === 0));
 		assert.equal(mounted.dom.one('[role="alert"]').textContent, photoDevelopCopy('en').previewFailed);
@@ -149,7 +149,7 @@ test('late LUT cleanup failure blocks a replacement UI owner and its retirement 
 test('mounted preview callbacks retain the actual props receiver without function metadata reads', async () => {
 	const restore = canvasRetirement(), retirees: (() => Promise<void>)[] = [];
 	let expected: Readonly<import('../src/common/editor/ui/lightscaper/PhotoDevelopPreviewV2.tsx').PhotoDevelopPreviewPropsV2> | undefined, calls = 0, traps = 0;
-	const readPreview: PixelPreviewPresentationReaderV1 = new Proxy(async function (this: unknown) { assert.equal(this, expected); calls++; return { outcome: 'missing' as const }; },
+	const readPreview: PixelPreviewPresentationReaderV1 = new Proxy(async function (this: unknown) { assert.equal(this, expected); calls++; return { outcome: 'missing' }; },
 		{ get() { traps++; throw Error('Callback metadata read'); } });
 	const props = { photoId: 'photo', develop: recipe(), readPreview, loadProxy: async () => createPhotoDevelopRenderRuntimeV2(), beforePresent: Promise.resolve(),
 		registerRetirement: (retire: () => Promise<void>) => { retirees.push(retire); return () => undefined; }, messages: photoDevelopCopy('en'), locale: 'en' };
@@ -207,8 +207,8 @@ test('suspending an actual brush render cancels and joins the held body scope be
 		suspended = true; await mounted.render(); await act(async () => { await settle(); });
 		assert.equal(state.signal?.aborted, true, 'Suspension must cancel the actual current resource scope.');
 		const joined = Promise.all(retirees.map(retire => retire())); assert.equal(await remainsPending(joined), true);
-		assert.equal(reads, 1); assert.equal(resources, 1); assert.deepEqual([...state.bodies[0]!], [...encoded.bytes]);
-		release.resolve(); await joined; await act(async () => { await settle(); }); assert.deepEqual(painted, [[...pixels]], 'Cancelled After must not paint.'); assert.ok(state.bodies[0]!.every(value => value === 0));
+		assert.equal(reads, 1); assert.equal(resources, 1); assert.deepEqual([...state.bodies[0]], [...encoded.bytes]);
+		release.resolve(); await joined; await act(async () => { await settle(); }); assert.deepEqual(painted, [[...pixels]], 'Cancelled After must not paint.'); assert.ok(state.bodies[0].every(value => value === 0));
 		await mounted.render(); await act(async () => { await settle(); }); assert.equal(reads, 1);
 		suspended = false; await mounted.render(); await act(async () => { await settle(); });
 		assert.equal(reads, 2); assert.equal(resources, 2); assert.deepEqual(painted.slice(1), [[...pixels], [188, 188, 188, 127, 255, 255, 255, 255, 188, 188, 188, 255, 255, 255, 255, 255]]);
@@ -218,7 +218,7 @@ test('suspending an actual brush render cancels and joins the held body scope be
 
 test('Workspace joins its held preview owner before acquiring the opt-in brush capability', async () => {
 	const restore = canvasRetirement(), fixture = await currentDevelopFixture(1), held = deferred<Awaited<ReturnType<PixelPreviewPresentationReaderV1>>>();
-	const photo = fixture.photos[0]!; let acquisitions = 0, reads = 0;
+	const photo = fixture.photos[0]; let acquisitions = 0, reads = 0;
 	const execute: ExecutePhotoDevelopV2 = async (run, signal) => { assert.ok(signal); await run({ signal, isCurrent: () => true,
 		acquire: async () => { acquisitions++; return fixture.develop; }, refresh: async () => undefined }); };
 	const readPreview: PixelPreviewPresentationReaderV1 = async () => { reads++; return held.promise; };

@@ -24,7 +24,7 @@ async function fixture(count = 1, stacked = false, withPresetSettings = true) {
 	const suffix = crypto.randomUUID();
 	const media = new PhotoMediaStoreV1({ indexedDB, databaseName: `lightscaper-backup-session-${suffix}`, preferOpfs: false, locks: null });
 	const catalog = new PhotoCatalogRepositoryV1({ indexedDB, databaseName: `lightscaper-backup-session-catalog-${suffix}`, verifyOriginal: media.verifyOriginal });
-	const sources = Array.from({ length: count }, (_, index) => photoArchiveFixture(index + 1)), source = sources[0]!;
+	const sources = Array.from({ length: count }, (_, index) => photoArchiveFixture(index + 1)), source = sources[0];
 	for (const selected of sources) {
 		await media.mediaRepository.writeAsset(selected.photo.original.storageKey, selected.original);
 		await media.mediaRepository.catalogOriginals.retain(selected.photo.catalogId, [{ photoId: selected.photo.id, sourceId: selected.photo.original.id,
@@ -171,7 +171,7 @@ test('Session captures borrowed method identities and receivers before a held or
 	assert.ok(f.ports.backup); const backup = f.ports.backup, catalog = f.catalog;
 	assert.ok(f.ports.developPresetSettings); const presets = f.ports.developPresetSettings;
 	const reads = new Map<string, number>(), restore: Array<() => void> = [];
-	function bindWitness<Args extends unknown[], Result>(owner: object, key: string, original: (...args: Args) => Result): void {
+	function bindWitness<Args extends unknown[], Result>(owner: object, key: string, original: (...args: Args) => Result) {
 		const descriptor = Object.getOwnPropertyDescriptor(owner, key);
 		Object.defineProperty(owner, key, { configurable: true, writable: true, value: function (this: unknown, ...args: Args) {
 			assert.equal(this, owner); reads.set(key, (reads.get(key) ?? 0) + 1); return original.apply(owner, args);

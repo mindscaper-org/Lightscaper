@@ -15,7 +15,7 @@ import { photoSmartCollectionSummaryV1 } from '../src/lightscaper/catalog/photo-
 import { seedNativeSmartCollectionFixtureCurrentV1 as seed } from './helpers/lightscaper-native-smart-collection-fixture-current.ts';
 
 const makeDatabase = () => new DatabaseSync(':memory:', { allowExtension: false });
-function scalarsOnly(db: DatabaseSync): void {
+function scalarsOnly(db: DatabaseSync) {
 	db.setAuthorizer((action, table, column) => action === constants.SQLITE_READ && table === 'native_photo_smart_collections'
 		&& (column === 'document' || column === 'reference_keys') ? constants.SQLITE_DENY : constants.SQLITE_OK);
 }
@@ -73,7 +73,7 @@ test('Lightscaper native saved selected recipe summary and root/index/state shar
 	const directory = await mkdtemp(join(tmpdir(), 'lightscaper saved snapshot ')); let reader: DatabaseSync | undefined, writer: DatabaseSync | undefined;
 	try {
 		const path = join(directory, 'catalog.sqlite3'); reader = new DatabaseSync(path); reader.exec('PRAGMA journal_mode=WAL'); initialize(reader);
-		const f = seed(reader, 1); writer = new DatabaseSync(path); initialize(writer); const next = { ...f.definitions[0]!, revision: 3, name: 'Competing name' }; let fired = false;
+		const f = seed(reader, 1); writer = new DatabaseSync(path); initialize(writer); const next = { ...f.definitions[0], revision: 3, name: 'Competing name' }; let fired = false;
 		reader.setAuthorizer((action, table, column) => {
 			if (!fired && action === constants.SQLITE_READ && table === 'native_photo_smart_collections' && column === 'document') {
 				fired = true; writer!.exec('BEGIN IMMEDIATE');
@@ -86,9 +86,9 @@ test('Lightscaper native saved selected recipe summary and root/index/state shar
 			}
 			return constants.SQLITE_OK;
 		});
-		const old = snapshot(reader, 'catalog', f.definitions[0]!.id); reader.setAuthorizer(null);
+		const old = snapshot(reader, 'catalog', f.definitions[0].id); reader.setAuthorizer(null);
 		assert.equal(fired, true); assert.deepEqual(old.definition, f.definitions[0]); assert.equal(old.context.catalogRevision, 3); assert.equal(old.context.collectionStateRevision, 7);
-		const fresh = snapshot(reader, 'catalog', f.definitions[0]!.id); assert.deepEqual(fresh.definition, next);
+		const fresh = snapshot(reader, 'catalog', f.definitions[0].id); assert.deepEqual(fresh.definition, next);
 		assert.equal(fresh.context.catalogRevision, 4); assert.equal(fresh.context.indexRevision, 12); assert.equal(fresh.context.collectionStateRevision, 8);
 	} finally { if (reader?.isOpen) { reader.setAuthorizer(null); reader.close(); } writer?.close(); await rm(directory, { recursive: true, force: false }); }
 });

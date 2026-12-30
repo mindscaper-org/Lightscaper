@@ -34,7 +34,7 @@ class ReadOwnershipFixture {
 	#held = false;
 	failure: unknown;
 	constructor(readonly hold: HoldKind = 'file') { this.seed(SHARED, ORIGINAL); this.seed(OTHER, MASK); }
-	seed(path: string, bytes: Uint8Array): void {
+	seed(path: string, bytes: Uint8Array) {
 		this.files.set(path, { bytes: new Uint8Array(bytes), accesses: 0, closes: 0, live: 0, snapshots: 0 });
 	}
 	readonly directory = {
@@ -75,10 +75,10 @@ class ReadOwnershipFixture {
 		},
 		removeEntry: (path: string) => { this.files.delete(path); return Promise.resolve(); },
 	};
-	assertUnlocked(file: ControlledFile): void {
+	assertUnlocked(file: ControlledFile) {
 		if (file.live || file.snapshots) throw new DOMException('Controlled overlapping OPFS read ownership.', 'NoModificationAllowedError');
 	}
-	async pause(kind: HoldKind, path: string): Promise<boolean> {
+	async pause(kind: HoldKind, path: string) {
 		if (kind !== this.hold || path !== SHARED || this.#held) return false;
 		this.#held = true; this.entered.resolve(); await this.release.promise; return true;
 	}
@@ -97,21 +97,21 @@ class ReadOwnershipFixture {
 
 function snapshot(id: string, path = SHARED): Record<string, unknown> { return { id, type: 'snapshot', operationId: 'media-asset-chunk-read', path }; }
 function read(id: string, path = SHARED): Record<string, unknown> { return { id, type: 'read', operationId: 'derivative-payload-read', path, offset: 0, length: path === SHARED ? ORIGINAL.length : MASK.length }; }
-function success(outcome: Outcome): Record<string, unknown> { if (!outcome.ok) throw outcome.error; return outcome.value; }
-async function entered(fixture: ReadOwnershipFixture, work: Work): Promise<void> {
+function success(outcome: Outcome) { if (!outcome.ok) throw outcome.error; return outcome.value; }
+async function entered(fixture: ReadOwnershipFixture, work: Work) {
 	await Promise.race([fixture.entered.promise, work.then(value => { success(value); assert.fail('Real request settled before its controlled native boundary.'); })]);
 }
-async function pending(work: Work): Promise<void> {
+async function pending(work: Work) {
 	await settle(2); if (!await remainsPending(work)) { success(await work); assert.fail('A same-path request bypassed the held native read owner.'); }
 }
-async function completeWhileHeld(work: Work): Promise<Record<string, unknown>> {
+async function completeWhileHeld(work: Work) {
 	await settle(2); assert.equal(await remainsPending(work), false, 'An independent operation was blocked by another path.'); return success(await work);
 }
-async function blobBytes(value: Record<string, unknown>): Promise<number[]> {
+async function blobBytes(value: Record<string, unknown>) {
 	assert.ok(value.file instanceof Blob); return [...new Uint8Array(await value.file.arrayBuffer())];
 }
-function readBytes(value: Record<string, unknown>): number[] { assert.ok(value.bytes instanceof ArrayBuffer); return [...new Uint8Array(value.bytes)]; }
-function preserved(fixture: ReadOwnershipFixture): void { assert.deepEqual(fixture.files.get(SHARED)?.bytes, ORIGINAL); assert.deepEqual(fixture.files.get(OTHER)?.bytes, MASK); }
+function readBytes(value: Record<string, unknown>) { assert.ok(value.bytes instanceof ArrayBuffer); return [...new Uint8Array(value.bytes)]; }
+function preserved(fixture: ReadOwnershipFixture) { assert.deepEqual(fixture.files.get(SHARED)?.bytes, ORIGINAL); assert.deepEqual(fixture.files.get(OTHER)?.bytes, MASK); }
 
 for (const next of ['snapshot', 'read'] as const) test(`Light repaired-source OPFS snapshot owns getFile through another same-path ${next}`, OPTIONS, async () => {
 	const fixture = new ReadOwnershipFixture(); await fixture.ready(); const first = fixture.start(snapshot('first'));

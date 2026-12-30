@@ -43,7 +43,7 @@ test('Authenticated header/count/foreign/future/digest corruption refuses and ne
 		assert.equal(target.events.includes('presets'), false); assert.equal(target.events.at(-1), 'rollback'); assert.equal(target.photos.size, 0);
 	}
 	const source = await rewriteStackArchive(await archive(), entries => {
-		const bytes = entries.get('assets/develop-presets-v1.bin')!; bytes[bytes.length - 1]! ^= 1;
+		const bytes = entries.get('assets/develop-presets-v1.bin')!; bytes[bytes.length - 1] ^= 1;
 	});
 	const target = destination(); await assert.rejects(importPhotoCatalogArchiveV4(source, async () => target.stage));
 	assert.equal(target.events.includes('publish'), false); assert.equal(target.row, null);

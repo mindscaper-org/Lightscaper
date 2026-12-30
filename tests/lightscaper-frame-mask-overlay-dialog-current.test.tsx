@@ -109,8 +109,8 @@ test('Frame composition previews its complete local graph then joins held render
 		assert.equal(f.applied.length, 0); assert.equal(f.initial.masks.find(mask => mask.id === 'range')!.nodes.length, 1);
 		await f.click(f.text.apply); assert.equal(f.applied.length, 0); f.release.resolve();
 		await waitFor(() => f.applied.length === 1, 'Frame Apply waits for its actual renderer');
-		assert.equal(f.applied[0]!.masks.find(mask => mask.id === 'range')!.nodes.length, 3); assert.equal(Object.hasOwn(f.applied[0]!, 'maskOverlay'), false);
-		assert.equal(Object.hasOwn(f.applied[0]!, 'displayMode'), false); assert.deepEqual(f.applied[0]!.geometry, f.initial.geometry);
+		assert.equal(f.applied[0].masks.find(mask => mask.id === 'range')!.nodes.length, 3); assert.equal(Object.hasOwn(f.applied[0], 'maskOverlay'), false);
+		assert.equal(Object.hasOwn(f.applied[0], 'displayMode'), false); assert.deepEqual(f.applied[0].geometry, f.initial.geometry);
 		assert.equal(f.backings.every(bytes => bytes.every(byte => byte === 0)), true);
 	} finally { await f.dispose(); }
 });

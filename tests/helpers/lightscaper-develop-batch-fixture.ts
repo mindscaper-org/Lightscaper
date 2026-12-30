@@ -18,7 +18,7 @@ export async function developBatchFixture() {
 	const photos = Array.from({ length: 3 }, (_, index) => queryPhotoV1(index));
 	await repository.publishPhotos('catalog', 0, photos);
 	const calls = { initialize: 0, locks: 0, close: 0 };
-	const fail = async (): Promise<never> => { throw new Error('Unexpected media operation'); };
+	const fail = async () => { throw new Error('Unexpected media operation'); };
 	const ports: { -readonly [Key in keyof PhotoLibrarySessionPortsV1]: PhotoLibrarySessionPortsV1[Key] } = {
 		catalog: repository, initialize: async () => { calls.initialize++; return (await repository.loadCatalog('catalog'))!; },
 		closeResources: async () => { calls.close++; },

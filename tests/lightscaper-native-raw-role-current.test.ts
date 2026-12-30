@@ -7,10 +7,10 @@ import { rawRecoveryDngFixtureV1 } from './helpers/lightscaper-raw-recovery-dng-
 import { nativeRawNeutralOracleCurrentV1, nativeRawRecoveryOracleCurrentV1 } from './helpers/lightscaper-native-raw-engine-fixture-current.ts';
 import { nativeRawRoleFixtureCurrentV1 as fixture, rawRoleHashCurrentV1 as hash } from './helpers/lightscaper-native-raw-role-fixture-current.ts';
 
-function dng(): Uint8Array<ArrayBuffer> { const value = rawDngFixtureV1(); value.sensor.fill(0); return value.bytes; }
-function recovery(): Uint8Array<ArrayBuffer> { const value = rawRecoveryDngFixtureV1(); value.sensor.fill(0); return value.bytes; }
-function padded(): Uint8Array<ArrayBuffer> { const bytes = dng(), result = new Uint8Array(1024 * 1024 + bytes.byteLength); result.set(bytes); bytes.fill(0); return result; }
-async function exact(work: Promise<unknown>, expected: unknown): Promise<void> {
+function dng() { const value = rawDngFixtureV1(); value.sensor.fill(0); return value.bytes; }
+function recovery() { const value = rawRecoveryDngFixtureV1(); value.sensor.fill(0); return value.bytes; }
+function padded() { const bytes = dng(), result = new Uint8Array(1024 * 1024 + bytes.byteLength); result.set(bytes); bytes.fill(0); return result; }
+async function exact(work: Promise<unknown>, expected: unknown) {
  await work.then(() => { assert.fail('The actual owned operation must reject.'); }, (reason: unknown) => { assert.equal(reason, expected); });
 }
 
@@ -20,7 +20,7 @@ void test('Lightscaper native RAW role authenticates actual file chunks, returns
   let expected: Awaited<ReturnType<typeof nativeRawNeutralOracleCurrentV1>> | undefined, bytes = new Uint8Array();
   try {
    expected = await nativeRawNeutralOracleCurrentV1(input); bytes = new Uint8Array(expected.frame.pixels.byteLength);
-   const view = new DataView(bytes.buffer); for (let index = 0; index < expected.frame.pixels.length; index++) view.setUint16(index * 2, expected.frame.pixels[index]!, true);
+   const view = new DataView(bytes.buffer); for (let index = 0; index < expected.frame.pixels.length; index++) view.setUint16(index * 2, expected.frame.pixels[index], true);
    await f.track(owner.withDecoded(f.request(), output => {
     assert.equal(f.activeChildren(), 0, 'Actual child and stdio must retire before pixels escape to a consumer.');
     assert.equal(output.engine, 'lightscaper-libraw-native'); assert.equal(output.engineVersion, 1); assert.equal(output.upstream, '0.22.2');
@@ -44,7 +44,7 @@ for (const profile of ['linear-headroom-v1', 'highlight-recovery-v1'] as const) 
      assert.equal(output.rawFlip, reference.rawFlip); assert.ok(Math.abs(output.exposureScale - reference.exposureScale) <= 1e-12);
      const bytes = new DataView(output.bytes.buffer, output.bytes.byteOffset, output.bytes.byteLength); let maximum = 0;
      assert.equal(output.bytes.byteLength, reference.frame.pixels.byteLength);
-     for (let index = 0; index < reference.frame.pixels.length; index++) maximum = Math.max(maximum, Math.abs(bytes.getFloat32(index * 4, true) - reference.frame.pixels[index]!));
+     for (let index = 0; index < reference.frame.pixels.length; index++) maximum = Math.max(maximum, Math.abs(bytes.getFloat32(index * 4, true) - reference.frame.pixels[index]));
      assert.ok(maximum <= 2e-6, `Native role Float32 maximum difference ${maximum}.`); assert.equal(output.contentSha256, hash(output.bytes)); assert.equal(f.activeChildren(), 0);
     }));
    } finally { input.fill(0); expected?.frame.pixels.fill(0); }

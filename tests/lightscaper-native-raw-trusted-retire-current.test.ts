@@ -4,7 +4,7 @@ import { setImmediate } from 'node:timers/promises';
 import test from 'node:test';
 import { nativeRawRoleFixtureCurrentV1 as fixture } from './helpers/lightscaper-native-raw-role-fixture-current.ts';
 import { rawDngFixtureV1 } from './helpers/lightscaper-raw-dng-current-fixture.ts';
-function input(): Uint8Array<ArrayBuffer> { const value = rawDngFixtureV1(); value.sensor.fill(0); return value.bytes; }
+function input() { const value = rawDngFixtureV1(); value.sensor.fill(0); return value.bytes; }
 void test('RAW forced retirement delegates once to the actual trusted owner and retains job until held close joins', { timeout: 15000, concurrency: false }, async context => {
  await fixture(context, input(), async f => {
   const entered = f.gate(), releaseRead = f.gate(), retiring = f.gate(), releaseRetire = f.gate();

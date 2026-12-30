@@ -13,7 +13,7 @@ import { reactProps } from './helpers/react-test-dom.ts';
 
 for (const locale of ['en', 'de'] as const) {
 	test(`${locale}: Current mounted numeric controls retain rapid crop, rotation and flip through native Save`, async () => {
-		const f = await fixture(locale), before = await f.native.read(), original = (await f.native.inspect())[0]!;
+		const f = await fixture(locale), before = await f.native.read(), original = (await f.native.inspect())[0];
 		try {
 			const crop = reactProps(f.number('videoEffectParamCropY')), rotation = reactProps(f.number('videoEffectParamGeometryRotation')),
 				flip = reactProps(f.select('videoEffectParamFlipHorizontal'));
@@ -41,7 +41,7 @@ for (const locale of ['en', 'de'] as const) {
 			assert.equal(saved.history.entries.length, before.history.entries.length + 1);
 			assert.equal(saved.history.cursor, saved.history.entries.length - 1);
 			assert.deepEqual(saved.develop, { ...before.develop, effects: [expected] });
-			const custody = (await f.native.inspect())[0]!;
+			const custody = (await f.native.inspect())[0];
 			assert.deepEqual(custody.photo.original, original.photo.original);
 			assert.deepEqual(custody.photo.metadata, original.photo.metadata);
 			assert.deepEqual(custody.bytes, original.bytes);
@@ -51,7 +51,7 @@ for (const locale of ['en', 'de'] as const) {
 	test(`${locale}: disabling a Current effect refuses its retained same-render numeric and select callbacks`, async () => {
 		const f = await fixture(locale), before = await f.native.read(), custody = await f.native.inspect();
 		try {
-			const original = f.owner.snapshot().draft!.effects[0]!, checkbox = reactProps(f.checkbox()),
+			const original = f.owner.snapshot().draft!.effects[0], checkbox = reactProps(f.checkbox()),
 				numeric = reactProps(f.number('videoEffectParamGeometryRotation')), flip = reactProps(f.select('videoEffectParamFlipHorizontal'));
 			await act(async () => {
 				checkbox.onChange?.({ currentTarget: { checked: false } });
@@ -84,7 +84,7 @@ for (const locale of ['en', 'de'] as const) {
 				flip.onChange?.({ currentTarget: { value: '1' } });
 			});
 			assert.strictEqual(f.owner.snapshot().draft, external, 'Only edits published by these mounted controls may advance their handoff.');
-			assert.equal(f.owner.snapshot().draft!.effects[0]!.type, 'white-balance-v1');
+			assert.equal(f.owner.snapshot().draft!.effects[0].type, 'white-balance-v1');
 			assert.deepEqual(await f.native.read(), before);
 		} finally { await f.close(); }
 	});
@@ -101,8 +101,8 @@ for (const locale of ['en', 'de'] as const) {
 				accepted = f.owner.snapshot().draft;
 				rotation.onFocus?.({}); rotation.onChange?.({ currentTarget: { value: '181', valueAsNumber: 181 } });
 			});
-			assert.equal(accepted!.effects[0]!.params.cropY, .5);
-			assert.equal(accepted!.effects[0]!.params.rotationDegrees, 0);
+			assert.equal(accepted!.effects[0].params.cropY, .5);
+			assert.equal(accepted!.effects[0].params.rotationDegrees, 0);
 			assert.strictEqual(f.owner.snapshot().draft, accepted, 'Invalid rotation cannot replace the accepted crop draft.');
 			assert.ok(f.dom.find('[role="alert"]'), 'The invalid rotation must report a validation refusal first.');
 			// The parent has now committed its accepted crop; Escape belongs to
@@ -122,7 +122,7 @@ function enter(props: ReturnType<typeof reactProps>) {
 
 async function fixture(locale: 'en' | 'de') {
 	const native = await repairSettingsFixture(1), owner = new PhotoLibraryDevelopWorkflowCurrentV1({ execute: native.execute });
-	await owner.open(native.photos[0]!.id);
+	await owner.open(native.photos[0].id);
 	owner.setEffects([createVideoEffectV2('develop-geometry-v1', { id: 'geometry', params: { cropX: .5, cropWidth: .5, cropHeight: .25 } })]);
 	const messages = photoDevelopCopy(locale);
 	function Harness() {

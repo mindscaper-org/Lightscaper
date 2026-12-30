@@ -14,11 +14,11 @@ function fixture() {
 		fileName: 'Summer', fileTypeDescription: 'JPEG image', prepareSave(request) {
 			events.push('picker'); assert.equal(request.mimeType, 'image/jpeg'); assert.equal(request.suggestedName, 'Summer.jpg');
 			assert.deepEqual(request.types, [{ description: 'JPEG image', accept: { 'image/jpeg': ['.jpg'] } }]);
-			return { mode: 'blob', target: { browserDownload: true }, fileName: request.suggestedName! };
+			return { mode: 'blob', target: { browserDownload: true }, fileName: request.suggestedName };
 		}, saveFile: async request => {
 			events.push('download'); assert.equal(request.mimeType, 'image/jpeg'); assert.equal(request.blob?.type, 'image/jpeg'); assert.ok(typeof request.suggestedName === 'string');
-			assert.deepEqual(new Uint8Array(await request.blob!.arrayBuffer()), new Uint8Array([255, 216, 1, 255, 217]));
-			return { method: 'download', fileName: request.suggestedName!, size: request.blob!.size };
+			assert.deepEqual(new Uint8Array(await request.blob.arrayBuffer()), new Uint8Array([255, 216, 1, 255, 217]));
+			return { method: 'download', fileName: request.suggestedName, size: request.blob.size };
 		}, execute: async (action, signal) => {
 			assert.ok(signal); await action({ signal, isCurrent: () => true, refresh: async () => undefined,
 				acquire: async () => ({ schemaVersion: 2, read: async () => ({ schemaVersion: 2, catalogId: 'catalog', photoId: 'photo', revision: 3,

@@ -29,7 +29,7 @@ test('named graph admission detaches the complete graph while preserving IDs, ma
 	assert.equal(result.inputs.find(value => value.name === 'Unused')?.sourceRef, 'external-unused-source');
 	assert.equal(Object.isFrozen(result), true); assert.equal(Object.isFrozen(result.nodes), true);
 	assert.equal(Object.isFrozen(result.inputs[0]), true); assert.deepEqual(input, before);
-	input.nodes[1]!.id = 'changed'; input.inputs[0]!.sourceRef = 'changed';
+	input.nodes[1].id = 'changed'; input.inputs[0].sourceRef = 'changed';
 	assert.deepEqual(result, { ...legacy, schemaVersion: 2, name: 'Sky' });
 });
 

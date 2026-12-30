@@ -20,14 +20,14 @@ function store(): PhotoRasterExportJournalSettingsV1 & { value: unknown } {
 }
 test('durable scalar journal detaches state, stable names and ordered original/LUT bindings', () => {
 	const value = fixture(), roundTrip = normalizePhotoRasterExportJournalV1(JSON.parse(JSON.stringify(value)));
-	assert.deepEqual(roundTrip, value); assert.ok(Object.isFrozen(value.members)); assert.ok(Object.isFrozen(value.members[0]!.binding.lutSha256));
+	assert.deepEqual(roundTrip, value); assert.ok(Object.isFrozen(value.members)); assert.ok(Object.isFrozen(value.members[0].binding.lutSha256));
 	assert.deepEqual(value.members.map(member => [member.jobId, member.index, member.fileName, member.state]), [['batch:1', 1, '01-One.png', 'pending'], ['batch:2', 2, '02-Two.png', 'pending']]);
 });
 test('closed journal refuses capabilities, accessors, dishonest ACKs and derived filename/index changes', () => {
 	const value = fixture(); let reads = 0;
 	const malformed: unknown[] = [ { ...value, destination: new Blob() }, { ...value, members: [{ ...value.members[0], index: 2 }, value.members[1]] },
 		{ ...value, members: [{ ...value.members[0], fileName: 'other.png' }, value.members[1]] }, { ...value, members: [{ ...value.members[0], state: 'committed', delivery: null }, value.members[1]] },
-		{ ...value, members: [{ ...value.members[0], binding: { ...value.members[0]!.binding, lutSha256: ['BAD'] } }, value.members[1]] },
+		{ ...value, members: [{ ...value.members[0], binding: { ...value.members[0].binding, lutSha256: ['BAD'] } }, value.members[1]] },
 		Object.defineProperty({ ...value }, 'catalogId', { enumerable: true, get() { reads++; return 'catalog'; } }) ];
 	for (const input of malformed) assert.throws(() => normalizePhotoRasterExportJournalV1(input)); assert.equal(reads, 0);
 });
@@ -37,7 +37,7 @@ test('reopened journals retain started uncertainty and committed download initia
 	await owner.started('batch:2'); await owner.closeAndJoin();
 	const reopened = new PhotoRasterExportJournalOwnerV1(settings, 'catalog'), value = await reopened.load();
 	assert.deepEqual(value?.members.map(member => member.state), ['committed', 'started']);
-	assert.equal(value?.members[0]!.delivery?.status, 'download-started'); await assert.rejects(reopened.started('batch:2'));
+	assert.equal(value?.members[0].delivery?.status, 'download-started'); await assert.rejects(reopened.started('batch:2'));
 	await reopened.started('batch:2', true); await reopened.closeAndJoin();
 });
 test('lost insert and replacement acknowledgements reconcile only exact native readback', async () => {
@@ -85,7 +85,7 @@ test('same maintained settings CAS repository reopens acknowledged rows; foreign
 test('dense member/resource bounds and UTF-8 journal capacity reject without truncating scalar intent', () => {
 	const value = fixture();
 	for (const input of [ { ...value, revision: -0 }, { ...value, revision: Number.MAX_SAFE_INTEGER + 1 }, { ...value, members: new Array(2) },
-		{ ...value, members: [{ ...value.members[0], binding: { ...value.members[0]!.binding, lutSha256: new Array(65).fill('a'.repeat(64)) } }, value.members[1]] } ]) assert.throws(() => normalizePhotoRasterExportJournalV1(input));
+		{ ...value, members: [{ ...value.members[0], binding: { ...value.members[0].binding, lutSha256: new Array(65).fill('a'.repeat(64)) } }, value.members[1]] } ]) assert.throws(() => normalizePhotoRasterExportJournalV1(input));
 	const plan = capturePhotoRasterExportBatchV1({ schemaVersion: 1, batchId: 'maximum', format: 'png', filenameTemplate: '{index}-{name}',
 		members: Array.from({ length: 256 }, (_, index) => ({ photoId: `photo${index}`, versionId: 'master', expectedRevision: 1, sourceFileName: 'Original.png' })) });
 	assert.throws(() => createPhotoRasterExportJournalV1(plan, { catalogId: 'catalog', filenameTemplate: '{index}-{name}',
@@ -130,8 +130,8 @@ test('two explicit replacement writers cannot erase the winning new pending queu
 
 test('paired journal records a separately bounded JSON companion and keeps legacy bytes unchanged', () => {
 	const old = fixture(), paired = fixture(true);
-	assert.equal(Object.hasOwn(old, 'sidecarEnabled'), false); assert.equal(Object.hasOwn(old.members[0]!, 'sidecar'), false);
-	assert.equal(paired.sidecarEnabled, true); assert.deepEqual(paired.members[0]!.sidecar, { state: 'pending', delivery: null });
+	assert.equal(Object.hasOwn(old, 'sidecarEnabled'), false); assert.equal(Object.hasOwn(old.members[0], 'sidecar'), false);
+	assert.equal(paired.sidecarEnabled, true); assert.deepEqual(paired.members[0].sidecar, { state: 'pending', delivery: null });
 	assert.deepEqual(normalizePhotoRasterExportJournalV1(JSON.parse(JSON.stringify(paired))), paired);
 	assert.throws(() => normalizePhotoRasterExportJournalV1({ ...paired, members: paired.members.map(member => ({ ...member, binding: { originalSha256: member.binding.originalSha256, recipeSha256: member.binding.recipeSha256, lutSha256: member.binding.lutSha256 } })) }));
 });
@@ -148,7 +148,7 @@ test('companion intent and ACK are separate durable transitions with exact full 
 	await assert.rejects(owner.sidecarStarted('batch:1')); await owner.started('batch:1');
 	await owner.committed('batch:1', { status: 'download-started', method: 'download', fileName: '01-One.png', size: 4 }); await owner.sidecarStarted('batch:1');
 	assert.equal(owner.current!.members[0]!.sidecar!.state, 'started'); await assert.rejects(owner.sidecarStarted('batch:1'));
-	for (const ack of [{ status: 'download-started', method: 'download', mediaType: 'application/json' as const, fileName: '01-One.lightscaper.json', size: 4 }, { status: 'download-started', method: 'download', mediaType: 'application/json' as const, fileName: '01-One.png.lightscaper.json', size: 2_097_153 }] as const) assert.throws(() => owner.sidecarCommitted('batch:1', ack));
-	await owner.sidecarCommitted('batch:1', { status: 'download-started', method: 'download', mediaType: 'application/json' as const, fileName: '01-One.png.lightscaper.json', size: 4 });
+	for (const ack of [{ status: 'download-started', method: 'download', mediaType: 'application/json', fileName: '01-One.lightscaper.json', size: 4 }, { status: 'download-started', method: 'download', mediaType: 'application/json', fileName: '01-One.png.lightscaper.json', size: 2_097_153 }] as const) assert.throws(() => owner.sidecarCommitted('batch:1', ack));
+	await owner.sidecarCommitted('batch:1', { status: 'download-started', method: 'download', mediaType: 'application/json', fileName: '01-One.png.lightscaper.json', size: 4 });
 	assert.deepEqual(owner.current!.members[0]!.sidecar, { state: 'committed', delivery: { status: 'download-started', method: 'download', mediaType: 'application/json' as const, fileName: '01-One.png.lightscaper.json', size: 4 } }); await owner.closeAndJoin();
 });

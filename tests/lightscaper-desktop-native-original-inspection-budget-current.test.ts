@@ -49,7 +49,7 @@ void test('Lightscaper native held inspection pins the actual asset across indep
 void test('Lightscaper native inspection close failure preserves both causes, pin and read capacity until restart', options, async t => {
 	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-inspection-quarantine-'));
 	let worker: Worker | undefined, received: Partial<NativeInspectionQuarantineReportCurrentV1> | undefined, workerFailed: unknown, exited = false;
-	const abort = (): void => { if (worker && !exited) void worker.terminate().catch(() => undefined); };
+	const abort = () => { if (worker && !exited) void worker.terminate().catch(() => undefined); };
 	t.signal.addEventListener('abort', abort, { once: true });
 	try {
 		worker = new Worker(new URL('./helpers/lightscaper-native-inspection-quarantine-current.ts', import.meta.url), {

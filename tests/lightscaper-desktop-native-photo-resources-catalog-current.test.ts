@@ -52,7 +52,7 @@ for (const family of ['lut', 'brush'] as const) for (const failure of ['missing'
 	test(`Lightscaper genuine native ${family} ${failure} in inactive snapshot refuses import before Photo summary query or index publication`, async () => {
 		await fixture(async f => {
 			for (const bundle of f.bundles) await install(f.resources, bundle);
-			await f.store.storeOriginal(f.photo.original, originalBytes()); const body = family === 'lut' ? f.bundles[5]!.lut : f.bundles[5]!.brushes[1]!;
+			await f.store.storeOriginal(f.photo.original, originalBytes()); const body = family === 'lut' ? f.bundles[5].lut : f.bundles[5].brushes[1];
 			if (failure === 'missing') f.bodies.prepare('DELETE FROM native_photo_resources WHERE storage_key=?').run(body.reference.storageKey);
 			else f.bodies.prepare('UPDATE native_photo_resources SET body=? WHERE storage_key=?').run(new Uint8Array(body.bytes.byteLength), body.reference.storageKey);
 			const before = footprint(f.catalog); await assert.rejects(f.store.publishPhotos(CATALOG, 0, [f.photo]));
@@ -67,8 +67,8 @@ for (const family of ['lut', 'brush'] as const) for (const failure of ['missing'
 			await f.store.storeOriginal(f.photo.original, originalBytes()); await f.store.storeOriginal(plain.original, originalBytes());
 			await f.store.publishPhotos(CATALOG, 0, [f.photo, plain]);
 			const paths = deriveLightscaperNativePhotoOriginalPathsCurrentV1(f.directory);
-			await rm(lightscaperNativePhotoOriginalBodyPathCurrentV1(paths, f.photo.original.contentSha256!));
-			const body = family === 'lut' ? f.bundles[5]!.lut : f.bundles[5]!.brushes[1]!;
+			await rm(lightscaperNativePhotoOriginalBodyPathCurrentV1(paths, f.photo.original.contentSha256));
+			const body = family === 'lut' ? f.bundles[5].lut : f.bundles[5].brushes[1];
 			if (failure === 'missing') f.bodies.prepare('DELETE FROM native_photo_resources WHERE storage_key=?').run(body.reference.storageKey);
 			else f.bodies.prepare('UPDATE native_photo_resources SET body=? WHERE storage_key=?').run(new Uint8Array(body.bytes.byteLength), body.reference.storageKey);
 			const before = footprint(f.catalog), edited = normalizePhotoDocumentCurrentV1({ ...f.photo, rating: 5 });
@@ -85,7 +85,7 @@ test('Lightscaper full native resource authentication permits metadata edit with
 	await fixture(async f => {
 		for (const bundle of f.bundles) await install(f.resources, bundle);
 		await f.store.storeOriginal(f.photo.original, originalBytes()); await f.store.publishPhotos(CATALOG, 0, [f.photo]);
-		await rm(lightscaperNativePhotoOriginalBodyPathCurrentV1(deriveLightscaperNativePhotoOriginalPathsCurrentV1(f.directory), f.photo.original.contentSha256!));
+		await rm(lightscaperNativePhotoOriginalBodyPathCurrentV1(deriveLightscaperNativePhotoOriginalPathsCurrentV1(f.directory), f.photo.original.contentSha256));
 		const saved = await f.store.savePhoto({ ...f.photo, rating: 5 }, 0);
 		assert.equal(saved.revision, 1); assert.equal(saved.schemaVersion, 3); assert.deepEqual(saved.original, f.photo.original);
 		assert.deepEqual(saved.versions, f.photo.versions); await verifyPhotoResourcesCurrentV1(saved, f.resources);

@@ -38,7 +38,7 @@ function develop(index = 1, resources = false) {
 		target: { x: 0.75, y: 0.5 }, source: { x: 0.25, y: 0.5 }, radius: 0.1, feather: 0.2, opacity: 0.5 }] });
 }
 function photo(index = 1, resources = false, resourceOffset = 0) {
-	const original = photoArchiveFixture(index).photo, master = original.versions[0]!;
+	const original = photoArchiveFixture(index).photo, master = original.versions[0];
 	return { ...original, schemaVersion: 3 as const, versions: [{ ...master,
 		workspace: { schemaVersion: 3, kind: 'photo-develop-workspace', entries: [
 			{ label: 'Original', createdAt: CREATED, develop: master.develop },
@@ -231,7 +231,7 @@ test('current resource collection refuses schema2 smuggling and honors reentrant
 
 test('current resource collection enforces the existing combined LUT and brush reference capacity atomically', () => {
 	const collector = createPhotoResourceReachabilityCurrentV1(), maximum = PHOTO_CUBE_LUT_CLOSURE_LIMITS_V1.maximumReferences;
-	const original = photoArchiveFixture().photo, master = original.versions[0]!;
+	const original = photoArchiveFixture().photo, master = original.versions[0];
 	const packet = (index: number) => ({ ...original, schemaVersion: 3,
 		versions: [{ ...master, develop: develop(index * 1000, true) }] });
 	const admitted = Math.floor(maximum / 3);

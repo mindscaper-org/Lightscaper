@@ -93,7 +93,7 @@ test('the Double oracle remains independent of its rounded upload bank', async (
 		const rgb = { red: 0, green: 0, blue: 0 }, upload = new Float32Array(32);
 		resources.writeChannels(pass, .5, .5, .5, rgb); assert.equal(rgb.red, endpoint); assert.equal(rgb.green, .25); assert.equal(rgb.blue, .5);
 		resources.writeUpload(pass, upload); assert.equal(upload[0], 1); assert.equal(upload[4], -1);
-		assert.equal(upload[0]! + (upload[4]! - upload[0]!) * .5, 0, 'Rounded upload is an invalid normative oracle.');
+		assert.equal(upload[0] + (upload[4] - upload[0]) * .5, 0, 'Rounded upload is an invalid normative oracle.');
 		upload.fill(73); resources.writeChannels(pass, .5, .5, .5, rgb); assert.equal(rgb.red, endpoint);
 	});
 });

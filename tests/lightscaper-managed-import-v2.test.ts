@@ -53,7 +53,7 @@ test('nonnull disabled and redo/snapshot resource closure requires the captured 
 		assert.equal(results[0]?.status, 'failed'); assert.equal(await f.catalog.loadPhoto('catalog-1', current.photo.id), null);
 		const absent = await importManagedPhotosV2('catalog-1', [current], f.ports);
 		assert.equal(absent[0]?.status, 'failed'); assert.equal((await f.catalog.loadCatalog('catalog-1'))?.photoCount, 0);
-		const version = current.photo.versions[0]!, legacy = photoArchiveFixture().photo.versions[0]!;
+		const version = current.photo.versions[0], legacy = photoArchiveFixture().photo.versions[0];
 		const photo = normalizePhotoDocumentV1OrV2({ ...current.photo, versions: [{ ...version, develop: legacy.develop,
 			workspace: { schemaVersion: 2, kind: 'photo-develop-workspace', cursor: 0,
 				entries: [legacy.develop, version.develop].map(develop => ({ label: 'State', createdAt: version.createdAt, develop })),

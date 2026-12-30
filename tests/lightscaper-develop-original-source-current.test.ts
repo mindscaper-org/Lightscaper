@@ -18,7 +18,7 @@ const owners = [[1, (host: FixtureHost) => createPhotoLibraryDevelopOriginalSess
 	[2, (host: FixtureHost) => createPhotoLibraryDevelopOriginalSessionV2({ ...host,
 		repository: { async loadPhoto() { return normalizePhotoDocumentV1OrV2(await host.repository.loadPhoto()); } } })],
 	[3, (host: FixtureHost) => createPhotoLibraryDevelopOriginalSessionCurrentV1(host)]] as const;
-async function reached(barrier: Promise<void>, work: Promise<unknown>): Promise<void> {
+async function reached(barrier: Promise<void>, work: Promise<unknown>) {
 	await Promise.race([barrier, work.then(() => { throw new Error('Operation ended before the required ownership barrier.'); })]);
 }
 for (const [schema, create] of owners) test(`Photo${schema} canonical Develop source-only lease joins real RAW, consumer and decoder retirement`, { timeout: 15_000 }, async context => {

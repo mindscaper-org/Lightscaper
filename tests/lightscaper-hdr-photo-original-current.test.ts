@@ -33,7 +33,7 @@ const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest(
 
 /** Independent wire fixture: no production HDR parser, encoder or merge engine
  * constructs this retained body or supplies the expected native samples. */
-function hdrBody(): Uint8Array<ArrayBuffer> {
+function hdrBody() {
 	const inputs = [1, 4].map((exposureMultiplier, index) => ({ product: 'lightscaper', ownerId: 'source-catalog', sourceId: `source-${index}`,
 		revision: 0, original: { fileName: `Bracket-${index}.dng`, mimeType: 'image/x-adobe-dng', sha256: (index ? 'b' : 'a').repeat(64),
 			byteLength: 1024, width: 2, height: 1 }, profile: 'linear-srgb16', exposureMultiplier,
@@ -48,9 +48,9 @@ function hdrBody(): Uint8Array<ArrayBuffer> {
 	const metadata = new TextEncoder().encode(canonical(provenance)), payloadOffset = (64 + metadata.length + 3) & ~3;
 	const bytes = new Uint8Array(payloadOffset + RGB.byteLength), view = new DataView(bytes.buffer);
 	bytes.set(new TextEncoder().encode('LSCHDRF1'));
-	for (const [offset, value] of [[8, 64], [12, 1], [16, 2], [20, 1], [24, metadata.length], [28, RGB.byteLength]]) view.setUint32(offset!, value!, true);
+	for (const [offset, value] of [[8, 64], [12, 1], [16, 2], [20, 1], [24, metadata.length], [28, RGB.byteLength]]) view.setUint32(offset, value, true);
 	bytes.set(createHash('sha256').update(metadata).digest(), 32); bytes.set(metadata, 64);
-	for (let index = 0; index < RGB.length; index++) view.setFloat32(payloadOffset + index * 4, RGB[index]!, true);
+	for (let index = 0; index < RGB.length; index++) view.setFloat32(payloadOffset + index * 4, RGB[index], true);
 	return bytes;
 }
 
@@ -200,7 +200,7 @@ test('HDR scalar capacity and malformed capability admission precede intrinsic B
 });
 
 test('HDR owner verifies whole encoded authority and header geometry before lending pixels', async () => {
-	const f = directHdr(), changed = f.bytes.slice(); changed[changed.length - 1]! ^= 1;
+	const f = directHdr(), changed = f.bytes.slice(); changed[changed.length - 1] ^= 1;
 	let calls = 0, deliveries = 0;
 	const ports: PhotoOriginalFramePortsCurrentV1 = { withHdrFrame(request, consume) { calls++; return withDecodedImageHdrOriginalV1(request, consume); } };
 	for (const body of [new Blob([changed]), new Blob([f.bytes.subarray(1)])]) {

@@ -24,7 +24,7 @@ test('tiny menu labels share honest eager copy; full guidance has an exact nonre
 	}
 	const group = chunkGroups.find(value => value.name === 'lightscaper-photo-framescaper-handoff-copy'); assert.ok(group);
 	assert.equal(group.priority, 98); assert.equal(group.minSize, 0); assert.equal(group.maxSize, 400_000); assert.equal(group.includeDependenciesRecursively, false);
-	const audit: Readonly<Record<string, string>> = EDITOR_COPY_AUDIT_INVENTORY;
+	const audit = EDITOR_COPY_AUDIT_INVENTORY;
 	for (const [key, text] of Object.entries(photoFramescaperHandoffCopy('en'))) assert.equal(audit[`ui.photoFramescaperHandoff.${key}`], text);
 	assert.equal(EDITOR_COPY_AUDIT_INVENTORY['ui.photoFramescaperHandoffMenu.download'], photoFramescaperHandoffMenuLabel('en'));
 	for (const [key, text] of Object.entries(photoFramescaperReceiveCopy('en'))) assert.equal(audit[`ui.photoFramescaperReceive.${key}`], text);

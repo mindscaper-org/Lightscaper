@@ -183,8 +183,8 @@ test('manifest family/version, omissions, extra assets and source identity misma
 	const document = normalizePhotoCatalogArchiveV3(archive());
 	for (const change of [(value: ScapeManifest) => { value.project.schemaFamily = 'soundscaper'; },
 		(value: ScapeManifest) => { value.project.schemaVersion = 2; }, (value: ScapeManifest) => { value.assets.pop(); },
-		(value: ScapeManifest) => { value.assets.push({ ...value.assets[0]!, sourceId: 'extra' }); },
-		(value: ScapeManifest) => { value.assets[2]!.sourceId = 'different'; }]) {
+		(value: ScapeManifest) => { value.assets.push({ ...value.assets[0], sourceId: 'extra' }); },
+		(value: ScapeManifest) => { value.assets[2].sourceId = 'different'; }]) {
 		const value = manifest(document); change(value);
 		assert.throws(() => assertPhotoCatalogPackManifestV3(document, value), /schema|count|descriptor/iu);
 	}
@@ -192,11 +192,11 @@ test('manifest family/version, omissions, extra assets and source identity misma
 
 test('saved manifest entry, kind, encoding and 8MiB byte ceiling are authenticated', () => {
 	const document = normalizePhotoCatalogArchiveV3(archive());
-	const boundary = manifest(document); boundary.assets[2]!.size = 8 * 1024 * 1024;
+	const boundary = manifest(document); boundary.assets[2].size = 8 * 1024 * 1024;
 	assert.doesNotThrow(() => assertPhotoCatalogPackManifestV3(document, boundary));
 	for (const change of [{ entry: 'assets/saved-collection-pack-000002.bin' }, { kind: 'photo-catalog-pack' },
 		{ encoding: 'lightscaper-smart-collection-pack-v2' }, { size: 8 * 1024 * 1024 + 1 }]) {
-		const value = manifest(document); Object.assign(value.assets[2]!, change);
+		const value = manifest(document); Object.assign(value.assets[2], change);
 		assert.throws(() => assertPhotoCatalogPackManifestV3(document, value), /descriptor/iu);
 	}
 });
@@ -204,7 +204,7 @@ test('saved manifest entry, kind, encoding and 8MiB byte ceiling are authenticat
 test('existing photo and stack manifest checks remain authoritative', () => {
 	const document = normalizePhotoCatalogArchiveV3(archive());
 	for (const index of [0, 1]) {
-		const value = manifest(document); value.assets[index]!.encoding = 'unsupported';
+		const value = manifest(document); value.assets[index].encoding = 'unsupported';
 		assert.throws(() => assertPhotoCatalogPackManifestV3(document, value), /descriptor/iu);
 	}
 });

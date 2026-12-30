@@ -55,7 +55,7 @@ test('process3 retains complete named and resource-bearing process2 metadata wit
 	assert.deepEqual(result.repairs.spots.map(value => value.id), ['first', 'second']);
 	assert.equal(Object.isFrozen(result.repairs.spots[0]?.source), true);
 	assert.equal(Object.isFrozen(result.masks[0]?.inputs), true); assert.deepEqual(input, before);
-	input.repairs.spots[0]!.source.x = 0.9; input.masks[0]!.name = 'Changed'; input.masks[0]!.inputs[0]!.sourceRef = 'changed';
+	input.repairs.spots[0].source.x = 0.9; input.masks[0].name = 'Changed'; input.masks[0].inputs[0].sourceRef = 'changed';
 	assert.deepEqual(result, { ...legacy, processVersion: 3, repairs: before.repairs });
 });
 
@@ -142,7 +142,7 @@ test('only explicit repair replacement promotes process1 or process2 and preserv
 		const result = replaceImageDevelopRepairSpotsV1(value, repairs);
 		assert.deepEqual(result, { ...before, processVersion: 3, repairs });
 		assert.deepEqual(value, before); assert.equal(Object.isFrozen(result.repairs.spots[0]), true);
-		repairs.spots[0]!.target.x = 0.1; assert.equal(result.repairs.spots[0]?.target.x, 0.7);
+		repairs.spots[0].target.x = 0.1; assert.equal(result.repairs.spots[0]?.target.x, 0.7);
 		assert.equal(normalizeImageDevelopStateCurrentV1(value).processVersion, value.processVersion);
 	}
 });

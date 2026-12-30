@@ -58,8 +58,8 @@ test('geometry/lens suffix retains every warp, incoming extents and byte store b
 test('disabled geometry and neutral lens are absent from suffix while explicit identity geometry remains a real draw', () => {
 	const owner = checkpoint([createVideoEffect('develop-geometry-v1', { id: 'disabled', enabled: false }),
 		createVideoEffect('lens-distortion-v1', { id: 'neutral', params: { amount: 0 } }), geometry('identity', {})]);
-	const plan = read(prepare(owner)); assert.equal(plan.steps.length, 1); assert.equal(plan.steps[0]!.kind, 'geometry');
-	assert.ok(plan.steps[0]!.kind === 'geometry' && plan.steps[0]!.geometry.integerPermutation);
+	const plan = read(prepare(owner)); assert.equal(plan.steps.length, 1); assert.equal(plan.steps[0].kind, 'geometry');
+	assert.ok(plan.steps[0].kind === 'geometry' && plan.steps[0].geometry.integerPermutation);
 	assert.equal(plan.projectionTextureBytes, 6); assert.equal(plan.retainedHostBytes, 3);
 });
 

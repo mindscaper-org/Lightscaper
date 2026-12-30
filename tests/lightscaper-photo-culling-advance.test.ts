@@ -11,7 +11,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 const ids = (start: number, count: number) => Array.from({ length: count }, (_, offset) => `photo-${start + offset}`);
 function page(photoIds: readonly string[]): PhotoLibraryPageV1 {
 	return Object.freeze({ catalogName: 'Library', totalCount: 80, cursor: null, rows: Object.freeze(photoIds.map(id => Object.freeze({
-		id, fileName: `${id}.png`, width: 1, height: 1, rating: 0, flag: 'unflagged' as const, colorLabel: 'none' as const }))) });
+		id, fileName: `${id}.png`, width: 1, height: 1, rating: 0, flag: 'unflagged', colorLabel: 'none' }))) });
 }
 function setup(photoIds = ids(0, 64), selectedId = photoIds.at(-1)!) {
 	const initial = page(photoIds), selection = new PhotoLibrarySelectionV1();

@@ -90,13 +90,13 @@ void test('Lightscaper native ticket read capacity refuses unbounded queueing an
 			await holdRead(f.appDataPath, async gate => {
 				const reads: Promise<unknown>[] = []; let reflected = false;
 				try {
-					const first = f.server.transport.read(tickets[0]!, 0, 127); void first.catch(() => undefined); reads.push(first); await gate.entered;
+					const first = f.server.transport.read(tickets[0], 0, 127); void first.catch(() => undefined); reads.push(first); await gate.entered;
 					for (const ticket of tickets.slice(1, 4)) { const work = f.server.transport.read(ticket, 0, 127); void work.catch(() => undefined); reads.push(work); }
-					const value = new Proxy(tickets[4]!, { ownKeys() { reflected = true; throw new Error('Busy read reflected input.'); } });
+					const value = new Proxy(tickets[4], { ownKeys() { reflected = true; throw new Error('Busy read reflected input.'); } });
 					await assert.rejects(f.server.transport.read(value, 0, 1)); assert.equal(reflected, false);
-					await assert.rejects(f.server.transport.read(tickets[0]!, 0, 1));
+					await assert.rejects(f.server.transport.read(tickets[0], 0, 1));
 					gate.release(); const values = await Promise.all(reads); assert.equal(values.length, 4);
-					assert.ok(await f.server.transport.read(tickets[4]!, 0, 1) instanceof Uint8Array);
+					assert.ok(await f.server.transport.read(tickets[4], 0, 1) instanceof Uint8Array);
 				} finally { gate.release(); await Promise.allSettled(reads); }
 			});
 		} finally { await Promise.all(tickets.map(ticket => f.server.transport.close({ id: ticket.id }))); }

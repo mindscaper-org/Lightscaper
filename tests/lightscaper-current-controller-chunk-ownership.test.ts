@@ -45,7 +45,7 @@ function runtime(path: string): string {
 	}
 	return result;
 }
-function local(path: string): string { return relative(ROOT, path).split(sep).join('/'); }
+function local(path: string) { return relative(ROOT, path).split(sep).join('/'); }
 interface Reached { readonly path: string; readonly via: string | null; readonly why: string }
 /** Pay the Current controller/scalar boundary; other dependencies retain their actual static edges. */
 function paidClosure(entry: string): ReadonlyMap<string, Reached> {

@@ -44,19 +44,19 @@ test('Light archive source inspection lists authenticated scalar choices without
 	const choices = await inspectPhotoFramescaperHandoffSourcesV1({ archive: f.archive });
 	assert.equal(choices.schemaVersion, 1); assert.equal(choices.projectId, 'choice-1'); assert.equal(choices.projectRevision, 1);
 	assert.equal(typeof choices.title, 'string'); assert.equal(choices.unsupportedImageCount, 0);
-	assert.deepEqual(choices.sources, [{ sourceId: f.sourceId, name: f.photo.versions[0]!.name, originalName: f.photo.original.name,
+	assert.deepEqual(choices.sources, [{ sourceId: f.sourceId, name: f.photo.versions[0].name, originalName: f.photo.original.name,
 		processVersion: 1, width: 1, height: 1, versionKind: 'master' }]);
 	assert.ok(Object.isFrozen(choices)); assert.ok(Object.isFrozen(choices.sources)); assert.ok(Object.isFrozen(choices.sources[0]));
-	assert.equal(Object.hasOwn(choices, 'originalBlob'), false); assert.equal(Object.hasOwn(choices.sources[0]!, 'develop'), false);
+	assert.equal(Object.hasOwn(choices, 'originalBlob'), false); assert.equal(Object.hasOwn(choices.sources[0], 'develop'), false);
 	assert.deepEqual(new Uint8Array(await f.archive.arrayBuffer()), before);
 });
 
 test('Light source choices do not grant body authenticity; selected receive still rejects a corrupt pack', async () => {
 	const f = await fixture(), archive = await rewriteLutArchiveFixture(f.archive, files => {
 		const key = [...files.keys()].find(name => name.includes('/image/'))!; const bytes = files.get(key)!;
-		bytes[bytes.length - 1] = bytes[bytes.length - 1]! ^ 1;
+		bytes[bytes.length - 1] = bytes[bytes.length - 1] ^ 1;
 	});
-	assert.equal((await inspectPhotoFramescaperHandoffSourcesV1({ archive })).sources[0]!.sourceId, f.sourceId);
+	assert.equal((await inspectPhotoFramescaperHandoffSourcesV1({ archive })).sources[0].sourceId, f.sourceId);
 	await assert.rejects(withPhotoFramescaperHandoffReadV1({ archive, sourceId: f.sourceId }, () => undefined), /SHA|digest|verification/iu);
 });
 
@@ -77,13 +77,13 @@ test('Light source inspection authenticates project digest and declared inventor
 test('Light source inspection offers ordinary Source1 with actual image clip context and only stored original spelling', async () => {
 	const f = await fixture(); let clipId = '', sequenceId = '', sequenceName = '';
 	const archive = await editProject(f.archive, project => {
-		const source = (project.sources as Record<string, unknown>[])[0]!;
+		const source = (project.sources as Record<string, unknown>[])[0];
 		source.schemaVersion = 1; delete source.develop; delete source.developed; delete source.provenance;
-		const clip = (project.clips as Record<string, unknown>[])[0]!, sequence = (project.sequences as Record<string, unknown>[])[0]!;
+		const clip = (project.clips as Record<string, unknown>[])[0], sequence = (project.sequences as Record<string, unknown>[])[0];
 		clipId = clip.id as string; sequenceId = sequence.id as string; sequenceName = sequence.name as string;
 	});
 	const result = await inspectPhotoFramescaperHandoffSourcesV1({ archive });
-	assert.deepEqual(result.sources, [{ sourceId: f.sourceId, name: f.photo.versions[0]!.name, originalName: f.photo.original.name.normalize('NFC'),
+	assert.deepEqual(result.sources, [{ sourceId: f.sourceId, name: f.photo.versions[0].name, originalName: f.photo.original.name.normalize('NFC'),
 		processVersion: 1, width: 1, height: 1, imageClips: [{ clipId, sequenceId, sequenceName, scope: 'timeline' }] }]);
 	assert.equal(result.unsupportedImageCount, 0);
 });
@@ -91,16 +91,16 @@ test('Light source inspection offers ordinary Source1 with actual image clip con
 test('Light ordinary source inspection distinguishes actual timeline and bin choices without picking a placement', async () => {
 	const f = await fixture(); let firstClip = '', sequenceId = '', sequenceName = '';
 	const archive = await editProject(f.archive, project => {
-		const source = (project.sources as Record<string, unknown>[])[0]!, clip = (project.clips as Record<string, unknown>[])[0]!;
+		const source = (project.sources as Record<string, unknown>[])[0], clip = (project.clips as Record<string, unknown>[])[0];
 		source.schemaVersion = 1; delete source.develop; delete source.developed; delete source.provenance;
-		const sequence = (project.sequences as Record<string, unknown>[])[0]!;
+		const sequence = (project.sequences as Record<string, unknown>[])[0];
 		firstClip = clip.id as string; sequenceId = clip.sequenceId as string; sequenceName = sequence.name as string;
 		(project.projectBin as { clips: unknown[] }).clips.push({ ...clip, id: 'real-bin-clip', sourceStartTicks: '1000000' });
 	});
 	const choices = await inspectPhotoFramescaperHandoffSourcesV1({ archive });
-	assert.deepEqual(choices.sources[0]!.imageClips, [{ clipId: firstClip, sequenceId, sequenceName, scope: 'timeline' },
+	assert.deepEqual(choices.sources[0].imageClips, [{ clipId: firstClip, sequenceId, sequenceName, scope: 'timeline' },
 		{ clipId: 'real-bin-clip', sequenceId, sequenceName, scope: 'bin' }]);
-	assert.ok(Object.isFrozen(choices.sources[0]!.imageClips)); assert.ok(choices.sources[0]!.imageClips!.every(Object.isFrozen));
+	assert.ok(Object.isFrozen(choices.sources[0].imageClips)); assert.ok(choices.sources[0].imageClips.every(Object.isFrozen));
 	assert.equal(Object.hasOwn(choices, 'selectedClipId'), false);
 });
 
@@ -108,13 +108,13 @@ test('Light ordinary source inspection leaves source-only images unavailable and
 	const f = await fixture();
 	for (const bin of [false, true]) {
 		const archive = await editProject(f.archive, project => {
-			const source = (project.sources as Record<string, unknown>[])[0]!;
+			const source = (project.sources as Record<string, unknown>[])[0];
 			source.schemaVersion = 1; delete source.develop; delete source.developed; delete source.provenance;
 			if (bin) (project.projectBin as { clips: unknown[] }).clips.push(...project.clips as unknown[]);
 			project.clips = []; for (const track of project.tracks as { clipIds: string[] }[]) track.clipIds = [];
 		});
 		const result = await inspectPhotoFramescaperHandoffSourcesV1({ archive });
-		if (bin) { assert.equal(result.unsupportedImageCount, 0); assert.equal(result.sources[0]!.imageClips![0]!.scope, 'bin'); }
+		if (bin) { assert.equal(result.unsupportedImageCount, 0); assert.equal(result.sources[0].imageClips![0].scope, 'bin'); }
 		else { assert.deepEqual(result.sources, []); assert.equal(result.unsupportedImageCount, 1); }
 	}
 });
@@ -123,11 +123,11 @@ test('Light ordinary source inspection counts unsupported static declarations an
 	const f = await fixture();
 	for (const invalid of ['animation', 'format', 'sequence', 'source'] as const) {
 		const archive = await editProject(f.archive, project => {
-			const source = (project.sources as Record<string, unknown>[])[0]!;
+			const source = (project.sources as Record<string, unknown>[])[0];
 			source.schemaVersion = 1; delete source.develop; delete source.developed; delete source.provenance;
 			if (invalid === 'animation') (source.canonical as Record<string, unknown>).frameCount = 2;
 			else if (invalid === 'format') (source.original as Record<string, unknown>).recognizedFormat = 'tiff';
-			else (project.clips as Record<string, unknown>[])[0]![invalid === 'sequence' ? 'sequenceId' : 'sourceId'] = 'missing';
+			else (project.clips as Record<string, unknown>[])[0][invalid === 'sequence' ? 'sequenceId' : 'sourceId'] = 'missing';
 		});
 		if (invalid === 'sequence' || invalid === 'source') await assert.rejects(inspectPhotoFramescaperHandoffSourcesV1({ archive }));
 		else { const result = await inspectPhotoFramescaperHandoffSourcesV1({ archive }); assert.deepEqual(result.sources, []); assert.equal(result.unsupportedImageCount, 1); }
@@ -136,7 +136,7 @@ test('Light ordinary source inspection counts unsupported static declarations an
 
 test('Light source inspection retains two distinct choices in project order without selecting either', async () => {
 	const f = await fixture(), archive = await editProject(f.archive, (project, files) => {
-		const sources = project.sources as Record<string, unknown>[], first = sources[0]!;
+		const sources = project.sources as Record<string, unknown>[], first = sources[0];
 		sources.push({ ...structuredClone(first), id: 'second-image', storageKey: 'second-image', name: 'Second saved recipe' });
 		const manifest = JSON.parse(new TextDecoder().decode(files.get('manifest.json'))) as { assets: Array<{ kind: string; sourceId: string; entry: string }> };
 		const pack = manifest.assets.find(row => row.kind === 'framescaper-image-asset')!;
@@ -145,7 +145,7 @@ test('Light source inspection retains two distinct choices in project order with
 		files.set('manifest.json', new TextEncoder().encode(JSON.stringify(manifest)));
 	});
 	const result = await inspectPhotoFramescaperHandoffSourcesV1({ archive });
-	assert.deepEqual(result.sources.map(source => [source.sourceId, source.name]), [[f.sourceId, f.photo.versions[0]!.name], ['second-image', 'Second saved recipe']]);
+	assert.deepEqual(result.sources.map(source => [source.sourceId, source.name]), [[f.sourceId, f.photo.versions[0].name], ['second-image', 'Second saved recipe']]);
 	assert.equal(Object.hasOwn(result, 'selectedSourceId'), false); assert.equal(result.unsupportedImageCount, 0);
 });
 
@@ -169,7 +169,7 @@ test('Light source inspection refuses future project and future source schemas',
 	for (const target of ['project', 'source'] as const) {
 		const archive = await editProject(f.archive, project => {
 			if (target === 'project') project.schemaVersion = 999;
-			else (project.sources as Record<string, unknown>[])[0]!.schemaVersion = 3;
+			else (project.sources as Record<string, unknown>[])[0].schemaVersion = 3;
 		});
 		await assert.rejects(inspectPhotoFramescaperHandoffSourcesV1({ archive }));
 	}
@@ -181,7 +181,7 @@ test('Light source inspection pins genuine immutable Blob and private signal bef
 	request.archive = new Blob();
 	Object.defineProperty(f.archive, 'size', { get() { shadows++; throw Symbol('late Blob shadow'); } });
 	Object.defineProperty(stop.signal, 'aborted', { get() { shadows++; throw Symbol('late signal shadow'); } });
-	assert.equal((await result).sources[0]!.sourceId, f.sourceId); assert.equal(shadows, 0);
+	assert.equal((await result).sources[0].sourceId, f.sourceId); assert.equal(shadows, 0);
 });
 
 test('Light source inspection rejects request getters, inherited fields, forged Blob and foreign signals before I/O', async () => {

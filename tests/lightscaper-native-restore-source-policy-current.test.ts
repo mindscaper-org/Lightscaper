@@ -8,7 +8,7 @@ import { normalizePhotoDocumentCurrentV1 } from '../src/lightscaper/catalog/phot
 import { canonicalPhotoDocumentJsonV1 } from '../src/lightscaper/catalog/photo-document-json-v1.ts';
 import { scopePhotoCurrentV1 } from './helpers/lightscaper-native-library-scope-integration-fixture-current.ts';
 
-const digest = (value: unknown): string => createHash('sha256').update(canonicalPhotoDocumentJsonV1(value)).digest('hex');
+const digest = (value: unknown) => createHash('sha256').update(canonicalPhotoDocumentJsonV1(value)).digest('hex');
 for (const retention of ['linked', 'managed'] as const) void test(`Native restore policy v1 preserves ${retention} archived identity and binds both full Original descriptors`, () => {
 	const seed = scopePhotoCurrentV1().photo, input = normalizePhotoDocumentCurrentV1({ ...seed, original: { ...seed.original, retention } });
 	const before = digest(input), result = capture(input);

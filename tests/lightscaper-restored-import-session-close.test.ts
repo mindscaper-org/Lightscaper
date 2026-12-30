@@ -38,7 +38,7 @@ const DONOR = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
 const SELECTED = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'));
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
-function locks(): LockManager {
+function locks() {
 	const active = new Set<string>();
 	return { async request(name: string, _options: unknown, run: (lock: unknown) => Promise<unknown>) {
 		if (active.has(name)) return run(null);
@@ -161,12 +161,12 @@ async function heldImport(mode: Mode) {
 		try {
 			const stage = MediaCatalogOriginalRepositoryV1.prototype.stage;
 			replace(MediaCatalogOriginalRepositoryV1.prototype, 'stage', async function(this: MediaCatalogOriginalRepositoryV1, ...args: Parameters<typeof stage>) {
-				const value = await Reflect.apply(stage, this, args) as Awaited<ReturnType<typeof stage>>;
-				if (args[0] === f.catalogId) { candidateId = catalogOriginalReferences(args[2])[0]!.photoId; await hold('stage'); } return value;
+				const value = await Reflect.apply(stage, this, args);
+				if (args[0] === f.catalogId) { candidateId = catalogOriginalReferences(args[2])[0].photoId; await hold('stage'); } return value;
 			});
 			const publish = PhotoCatalogRepositoryKernelV2.prototype.publishPhotos;
 			replace(PhotoCatalogRepositoryKernelV2.prototype, 'publishPhotos', async function(this: PhotoCatalogRepositoryKernelV2, ...args: Parameters<typeof publish>) {
-				const value = await Reflect.apply(publish, this, args) as Awaited<ReturnType<typeof publish>>;
+				const value = await Reflect.apply(publish, this, args);
 				if (args[0] === f.catalogId) {
 					assert.equal(args[2].length, 1); const candidate = normalizePhotoDocumentV1OrV2(args[2][0]);
 					assert.equal(candidate.id, candidateId); await hold('publish');
@@ -174,12 +174,12 @@ async function heldImport(mode: Mode) {
 			});
 			const retire = KeyValueRepository.prototype.deleteIfCurrent;
 			replace(KeyValueRepository.prototype, 'deleteIfCurrent', async function(this: KeyValueRepository, ...args: Parameters<typeof retire>) {
-				const value = await Reflect.apply(retire, this, args) as Awaited<ReturnType<typeof retire>>;
+				const value = await Reflect.apply(retire, this, args);
 				if (args[0] === f.intentKey) { assert.equal(value, true); await hold('retire'); } return value;
 			});
 			const closeMedia = PhotoMediaStoreV1.prototype.close, closeCatalog = PhotoCatalogRepositoryKernelV2.prototype.close;
-			replace(PhotoMediaStoreV1.prototype, 'close', function(this: PhotoMediaStoreV1) { mediaCloses++; return Reflect.apply(closeMedia, this, []) as Promise<void>; });
-			replace(PhotoCatalogRepositoryKernelV2.prototype, 'close', function(this: PhotoCatalogRepositoryKernelV2) { catalogCloses++; return Reflect.apply(closeCatalog, this, []) as Promise<void>; });
+			replace(PhotoMediaStoreV1.prototype, 'close', function(this: PhotoMediaStoreV1) { mediaCloses++; return Reflect.apply(closeMedia, this, []); });
+			replace(PhotoCatalogRepositoryKernelV2.prototype, 'close', function(this: PhotoCatalogRepositoryKernelV2) { catalogCloses++; return Reflect.apply(closeCatalog, this, []); });
 			session = await createPhotoLibrarySessionV3(f.options);
 			const choices = await session.developImport.listPresets(); assert.equal(choices.revision, f.row.revision); assert.equal(choices.presets[0]?.id, 'preset');
 			mediaCloses = 0; catalogCloses = 0;
@@ -221,7 +221,7 @@ async function heldImport(mode: Mode) {
 			if (!published) assert.equal(imported, null);
 			else { assert.ok(imported); const photo = normalizePhotoDocumentV1OrV2(imported);
 				assert.equal(photo.schemaVersion, 2); assert.equal(photo.original.contentSha256, sha(SELECTED)); assert.equal(photo.original.name, 'new-selected.png');
-				assert.deepEqual(photo.versions[0]!.develop, f.row.presets[0]!.settings.develop);
+				assert.deepEqual(photo.versions[0].develop, f.row.presets[0]!.settings.develop);
 				assert.equal(photo.versions[0]!.develop.effects[0]?.enabled, false); await reader.media.verifyOriginal(photo.original);
 			}
 		} finally { await reader.close(); }

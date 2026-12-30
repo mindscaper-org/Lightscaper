@@ -34,10 +34,10 @@ function uint16Frame(values: readonly number[], primaries: 'srgb' | 'bt709' = 's
 	return { descriptor: { schemaVersion: 1, width: values.length / 4, height: 1, sampleFormat: 'unorm16', primaries, transfer: 'linear' }, pixels: Uint16Array.from(values) };
 }
 function request(frame: PixelFrameV1, develop = recipe(), signal = new AbortController().signal): PhotoLibraryDevelopFrameRequestV3 { return { frame, develop, signal }; }
-function floatValues(values: readonly number[]): number[] { return [...Float32Array.from(values)]; }
+function floatValues(values: readonly number[]) { return [...Float32Array.from(values)]; }
 function rawBytes(frame: Readonly<PixelFrameV1>): Uint8Array { return new Uint8Array(frame.pixels.buffer, frame.pixels.byteOffset, frame.pixels.byteLength); }
 function outcome<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
-async function enteredBeforeSettlement(work: Promise<unknown>, entered: Promise<void>): Promise<void> {
+async function enteredBeforeSettlement(work: Promise<unknown>, entered: Promise<void>) {
 	await Promise.race([entered, work.then(() => { assert.fail('The real factory operation settled before entering the consumer.'); }, (error: unknown) => { throw error; })]);
 }
 

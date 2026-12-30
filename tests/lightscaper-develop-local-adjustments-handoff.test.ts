@@ -16,7 +16,7 @@ const PNG = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1
 const TIME = '2026-10-11T08:00:00.000Z';
 
 for (const gradient of [false, true]) test(`Light ${gradient ? 'gradient' : 'legacy shape'} local recipe survives actual editable archive and fresh receive`, async () => {
-	const base = photoArchiveFixture(1, PNG), version = base.photo.versions[0]!;
+	const base = photoArchiveFixture(1, PNG), version = base.photo.versions[0];
 	const node = gradient
 		? { id: 'node', kind: 'linear-gradient', start: { x: 0, y: 0 }, end: { x: 1, y: 0 } }
 		: { id: 'node', kind: 'vector-shape', shape: 'rectangle', x: 0, y: 0, width: 1, height: 1 };
@@ -41,7 +41,7 @@ for (const gradient of [false, true]) test(`Light ${gradient ? 'gradient' : 'leg
 		} });
 	const choices = await inspectPhotoFramescaperHandoffSourcesV1({ archive: result.blob });
 	assert.equal(choices.unsupportedImageCount, 0); assert.equal(choices.sources.length, 1);
-	await withPhotoFramescaperHandoffReadV1({ archive: result.blob, sourceId: choices.sources[0]!.sourceId }, async view => {
+	await withPhotoFramescaperHandoffReadV1({ archive: result.blob, sourceId: choices.sources[0].sourceId }, async view => {
 		assert.deepEqual(view.source.develop, photo.versions[0]!.develop);
 		assert.deepEqual(new Uint8Array(await view.originalBlob.arrayBuffer()), PNG);
 		const received = createPhotoFramescaperHandoffPhotoV1({ source: view.source, createdAt: TIME,

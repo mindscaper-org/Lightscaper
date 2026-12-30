@@ -20,7 +20,7 @@ import { encodePhotoDevelopPresetPackCurrentV1, readPhotoDevelopPresetPackCurren
 import { GENERATED_CURRENT_TIME, generatedDevelopSpecCurrentV1, generatedDevelopCurrentV1,
 	developPropertiesFixtureCurrentV1 } from './helpers/lightscaper-develop-properties-current-fixture.ts';
 
-const FULL = Object.freeze({ effectTypes: 'all' as const, geometry: true, localAdjustments: true, repairs: true });
+const FULL = Object.freeze({ effectTypes: 'all', geometry: true, localAdjustments: true, repairs: true });
 const TYPES = ['white-balance-v1', 'tone-ladder-v1', 'chroma-v1', 'cube-lut-profile-v1'] as const;
 const partials: fc.Arbitrary<ImageDevelopSelectionV3> = fc.record({ effectTypes: fc.uniqueArray(fc.constantFrom(...TYPES), { maxLength: TYPES.length }),
 	geometry: fc.boolean(), localAdjustments: fc.boolean(), repairs: fc.boolean() });
@@ -31,7 +31,7 @@ const semantic = (effect: VideoEffectLeafV2) => ({ type: effect.type, enabled: e
 
 /** Contract oracle: local adjustments form one complete group independent of
  * the unbound effect-type picker. No allocator, merger or normalizer is used. */
-function donated(state: Readonly<ImageDevelopStateThroughV4>, selection: ImageDevelopSelectionV3, effect: VideoEffectLeafV2): boolean {
+function donated(state: Readonly<ImageDevelopStateThroughV4>, selection: ImageDevelopSelectionV3, effect: VideoEffectLeafV2) {
 	return state.maskBindings.some(binding => binding.effectId === effect.id) ? selection.localAdjustments
 		: selection.effectTypes === 'all' || selection.effectTypes.includes(effect.type);
 }
@@ -68,7 +68,7 @@ function assertApplied(target: Readonly<ImageDevelopStateV3>, packet: Readonly<I
 		assert.ok(result.effects.some(effect => effect.id === binding.effectId)); assert.ok(result.masks.some(mask => mask.id === binding.maskId));
 	}
 }
-async function encoded(value: unknown, catalogId: string, current = false): Promise<Uint8Array<ArrayBuffer>> {
+async function encoded(value: unknown, catalogId: string, current = false) {
 	const chunks: Uint8Array[] = []; let length = 0;
 	for await (const chunk of (current ? encodePhotoDevelopPresetPackCurrentV1 : encodePhotoDevelopPresetPackV3)(value, catalogId)) { chunks.push(chunk); length += chunk.byteLength; }
 	const bytes = new Uint8Array(length); let offset = 0; for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; } return bytes;
@@ -100,7 +100,7 @@ test('seeded Current3 preset packs import full and partial recipes through split
 		const bytes = await encoded(row, row.catalogId), imported = await readPhotoDevelopPresetPackV3(fragmented(bytes, revision), row.catalogId);
 		assert.deepEqual(imported, row); assert.equal(imported.schemaVersion, 3); assert.deepEqual(await encoded(imported, row.catalogId), bytes);
 		const mutable = { ...row, presets: row.presets.map(preset => ({ ...preset, identity: { ...preset.identity } })) };
-		const detached = encodePhotoDevelopPresetPackV3(mutable, row.catalogId); mutable.presets[0]!.identity.name = 'Changed after admission';
+		const detached = encodePhotoDevelopPresetPackV3(mutable, row.catalogId); mutable.presets[0].identity.name = 'Changed after admission';
 		assert.deepEqual(await readPhotoDevelopPresetPackV3(detached, row.catalogId), row);
 	}), { seed: 2026101502, numRuns: 24, endOnFailure: true });
 });
@@ -113,7 +113,7 @@ test('seeded local-only repaired presets remap a colliding local effect while pr
 		const applied = applyImageDevelopPresetCurrentV1({ schemaVersion: 3, target, preset: parseImageDevelopPresetCurrentV1(serializeImageDevelopPresetCurrentV1(preset)) });
 		assertApplied(target, packet, applied);
 		assert.equal(applied.effects.length, target.effects.length + 1); assert.deepEqual(applied.effects.find(effect => effect.id === 'local-tone'), target.effects.find(effect => effect.id === 'local-tone'));
-		assert.notEqual(applied.maskBindings[0]!.effectId, 'local-tone'); assert.equal(applied.maskBindings[0]!.maskId, 'composed');
+		assert.notEqual(applied.maskBindings[0].effectId, 'local-tone'); assert.equal(applied.maskBindings[0].maskId, 'composed');
 		assert.deepEqual(applyImageDevelopPresetCurrentV1({ schemaVersion: 3, target: applied, preset }), applied);
 	}), { seed: 2026101505, numRuns: 32 });
 });
@@ -122,8 +122,8 @@ test('seeded repaired preset JSON refuses future, open and malformed repair meta
 	fc.assert(fc.property(generatedDevelopSpecCurrentV1, fc.constantFrom('future', 'field', 'coordinate', 'duplicate'), (spec, mutation) => {
 		const source = generatedDevelopCurrentV1(spec), packet = copyImageDevelopSettingsV3({ schemaVersion: 3, develop: source, selection: FULL });
 		const preset = createImageDevelopPresetV3({ schemaVersion: 3, id: 'closed-current', name: spec.name, settings: packet });
-		const first = source.repairs.spots[0]!;
-		const repairs = { ...source.repairs, spots: mutation === 'duplicate' ? [first, { ...source.repairs.spots[1]!, id: first.id }]
+		const first = source.repairs.spots[0];
+		const repairs = { ...source.repairs, spots: mutation === 'duplicate' ? [first, { ...source.repairs.spots[1], id: first.id }]
 			: [{ ...first, ...(mutation === 'field' ? { pressure: .5 } : mutation === 'coordinate' ? { target: { x: 1.125, y: .5 } } : {}) }, ...source.repairs.spots.slice(1)] };
 		const settings = { ...packet, develop: { ...packet.develop, repairs, ...(mutation === 'future' ? { processVersion: 5 } : {}) } };
 		const forged = { ...preset, settings, identity: { ...preset.identity, authoredStateSha256: sha(settings) } };
@@ -178,7 +178,7 @@ test('seeded actual Current preset rows authenticate genuine retained LUT and br
 			const batch = { schemaVersion: 3 as const, catalogId: f.root.id, targets: [{ photoId: prior.photoId, versionId: prior.versionId, expectedRevision: prior.revision }],
 				action: { kind: 'preset' as const, presetId: preset.identity.id, expectedPresetRevision: saved.snapshot.revision }, label: 'Generated Current preset', createdAt: GENERATED_CURRENT_TIME };
 			const receipt = await currentSettings.applyBatch(batch); assert.equal(receipt.completion, 'finished'); assert.deepEqual(receipt.notices, []);
-			assert.ok(['applied', 'unchanged'].includes(receipt.outcomes[0]!.status));
+			assert.ok(['applied', 'unchanged'].includes(receipt.outcomes[0].status));
 			const applied = await f.read(1); assertApplied(prior.develop, packet, applied.develop);
 			const repeated = await currentSettings.applyBatch({ ...batch, targets: [{ ...batch.targets[0]!, expectedRevision: applied.revision }] });
 			assert.equal(repeated.outcomes[0]?.status, 'unchanged'); assert.equal(repeated.outcomes[0]?.revision, applied.revision); assert.equal(repeated.outcomes[0]?.historyCursor, applied.history.cursor);

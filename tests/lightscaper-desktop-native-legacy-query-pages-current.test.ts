@@ -16,10 +16,10 @@ import { projectPhotoQueryRowV1 } from '../src/lightscaper/catalog/photo-query-c
 import { projectPhotoQueryRowV2 } from '../src/lightscaper/catalog/photo-query-index-v2.ts';
 import { writeNativeStackQueryRowCurrentV1 } from './helpers/lightscaper-native-stack-query-fixture-current.ts';
 
-function compare(a: PhotoQueryRowV1, b: PhotoQueryRowV1, q: PhotoCatalogQueryV1): number {
+function compare(a: PhotoQueryRowV1, b: PhotoQueryRowV1, q: PhotoCatalogQueryV1) {
 	if (q.sort.field === 'capture-time' && a.captureBucket !== b.captureBucket) return a.captureBucket - b.captureBucket;
 	const x = photoQueryRowKeyV1(a, q.sort.field), y = photoQueryRowKeyV1(b, q.sort.field);
-	for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return (x[i]! < y[i]! ? -1 : 1) * (q.sort.direction === 'ascending' ? 1 : -1);
+	for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return (x[i] < y[i] ? -1 : 1) * (q.sort.direction === 'ascending' ? 1 : -1);
 	return 0;
 }
 

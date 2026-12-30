@@ -23,7 +23,7 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 const TIME = '2026-10-11T00:00:00.000Z';
 
-function locks(): LockManager {
+function locks() {
 	const active = new Set<string>();
 	return { async request(name: string, _options: unknown, run: (lock: unknown) => Promise<unknown>) {
 		if (active.has(name)) return run(null);
@@ -68,7 +68,7 @@ async function seed(restored: boolean) {
 	try {
 		const owner = await PhotoCommandOwnerCurrentV1.open(current, photo.catalogId, photo.id);
 		try {
-			const repair = replaceImageDevelopRepairSpotsV1(photo.versions[0]!.develop, { schemaVersion: 1, spots: [{ id: 'retained-clone',
+			const repair = replaceImageDevelopRepairSpotsV1(photo.versions[0].develop, { schemaVersion: 1, spots: [{ id: 'retained-clone',
 				mode: 'clone', enabled: true, target: { x: 0.5, y: 0.5 }, source: { x: 0, y: 0 }, radius: 0.25, feather: 0, opacity: 1 }] });
 			await owner.execute({ type: 'record-develop', versionId: 'version-1', develop: repair, label: 'Repair', createdAt: TIME });
 			await owner.execute({ type: 'save-develop-snapshot', versionId: 'version-1', id: 'repair-snapshot', name: 'Repair', createdAt: TIME });
@@ -100,7 +100,7 @@ for (const restored of [false, true]) test(`selected ${restored ? 'allocated' : 
 		savedRevision = copy.snapshot.revision;
 		await assert.rejects(session.develop.apply({ schemaVersion: 3, photoId: f.photo.id, expectedRevision: metadata.revision,
 			command: { type: 'activate-version', versionId: 'version-1' } }), { code: 'PHOTO_REVISION_CONFLICT' });
-		await assert.rejects(session.readExportSidecar!({ catalogId: f.location.catalogId, photoId: f.photo.id,
+		await assert.rejects(session.readExportSidecar({ catalogId: f.location.catalogId, photoId: f.photo.id,
 			versionId: 'repair-copy', expectedRevision: savedRevision }, { signal: new AbortController().signal }));
 	} finally { await session.close(); }
 	const reopened = await createPhotoLibrarySessionCurrentV1(f.options);

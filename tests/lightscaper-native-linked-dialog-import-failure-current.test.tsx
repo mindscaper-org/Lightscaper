@@ -18,16 +18,16 @@ void test('Linked dialog displays actual per-file Current refusal while retainin
  // Observe the exact original owning promise before the complete factory captures
  // its method. No acknowledgement, result, decoder or body verifier is replaced.
  Object.defineProperty(Kernel.prototype,'importFiles',{...descriptor,value:function(this:Kernel,...args:Parameters<Kernel['importFiles']>):ReturnType<Kernel['importFiles']>{
-  const actual=Reflect.apply(original,this,args) as ReturnType<Kernel['importFiles']>;void actual.then(items=>{observed.push(...items);},()=>undefined);return actual;
+  const actual=Reflect.apply(original,this,args);void actual.then(items=>{observed.push(...items);},()=>undefined);return actual;
  }});
  let session:Session|undefined,mounted:Awaited<ReturnType<typeof mountPhotoImportUi>>|undefined,commands:Commands|undefined,unregister:()=>void=()=>undefined;const accepted=new Set<Promise<unknown>>(),retirements=new Set<()=>Promise<void>>();let closed=false;
- const join=async():Promise<void>=>{await settle();while(accepted.size){await Promise.allSettled([...accepted]);await settle();}};
+ const join=async()=>{await settle();while(accepted.size){await Promise.allSettled([...accepted]);await settle();}};
  try{
   session=(await f.open()).session;const currentSession=session;
   commands=new Commands({async resolveSession(value){assert.equal(value,currentSession);const runtime=linked(value);assert.ok(runtime);return runtime;},async revoke(){assert.fail('No revoke belongs to import failure visibility.');}});
   unregister=commands.register(action=>{const actual=(async()=>{await action({signal:context.signal,acquire:async()=>currentSession,isCurrent:()=>!context.signal.aborted,refresh:async()=>{await currentSession.readPage();}});return 'completed';})();accepted.add(actual);void actual.then(()=>{accepted.delete(actual);},()=>{accepted.delete(actual);});return actual;},close=>{retirements.add(close);return()=>{retirements.delete(close);};});
   const owner=commands;mounted=await mountPhotoImportUi(()=> <Dialog locale="en" commands={owner} onClose={()=>{closed=true;}}/>);const view=mounted;
-  const event=async(selector:string,handler:string,value:unknown={}):Promise<void>=>{await act(async()=>{reactProps(view.dom.one(selector))[handler]?.(value);await join();});};
+  const event=async(selector:string,handler:string,value:unknown={})=>{await act(async()=>{reactProps(view.dom.one(selector))[handler]?.(value);await join();});};
   await waitFor(async()=>{await act(async()=>{await join();});return !reactProps(view.dom.one('[data-photo-linked-choose]')).disabled;},'real initial grant read');
   await event('[data-photo-linked-choose]','onClick');
   const entries=view.dom.container.querySelectorAll('[data-photo-linked-entry]');assert.equal(entries.length,2);assert.deepEqual(entries.map(node=>(node.closest('label')?.textContent??'').trim()).sort(),['Workflow native.DNG','photo.bin'].sort());

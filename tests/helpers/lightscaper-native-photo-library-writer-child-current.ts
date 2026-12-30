@@ -6,7 +6,7 @@ export interface NativeLibraryWriterPacketCurrentV1 { readonly status: 'held' | 
 
 const root = process.argv[2];
 if (!root || !process.send || !process.disconnect) throw new Error('Native writer child requires its private root and IPC parent.');
-const send = (packet: NativeLibraryWriterPacketCurrentV1): void => { process.send!(packet); };
+const send = (packet: NativeLibraryWriterPacketCurrentV1) => { process.send!(packet); };
 try {
 	const guard = await acquire(root); send({ status: 'held' });
 	process.on('message', message => {
@@ -16,5 +16,5 @@ try {
 		});
 	});
 } catch (error) {
-	send({ status: 'failed', message: error instanceof Error ? error.message : 'Native guard acquire failed.' }); process.exitCode = 1; process.disconnect!();
+	send({ status: 'failed', message: error instanceof Error ? error.message : 'Native guard acquire failed.' }); process.exitCode = 1; process.disconnect();
 }

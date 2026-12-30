@@ -41,7 +41,7 @@ for (const locale of ['en', 'de']) test(`${locale}: Current collection handoff r
 		assert.equal(firstPage.items.length, 64);
 		assert.ok(firstPage.cursor);
 		assert.equal((await saved.readPage({ cursor: firstPage.cursor })).items.length, 1);
-		const selection = firstPage.items[0]!;
+		const selection = firstPage.items[0];
 		const createSession = async () => {
 			const session = await createPhotoLibrarySessionCurrentV1(options);
 			sessions.push(session);
@@ -105,7 +105,7 @@ for (const locale of ['en', 'de']) test(`${locale}: Current collection handoff r
 
 			await mounted.event(next, 'onClick');
 			await seen(() => mounted.dom.find(choices)?.querySelectorAll('option').length === 3, 'two filters on rebuilt continuation page');
-			const chosen = currentLast.items[1]!;
+			const chosen = currentLast.items[1];
 			assert.equal(blocked(), true);
 			assert.deepEqual(pickerNames, []);
 			await choose(choices, chosen.id);

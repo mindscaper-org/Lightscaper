@@ -23,7 +23,7 @@ function develop(index = 1, enabled = false) {
 }
 function entry(value: unknown) { return { label: 'Recorded state', createdAt: CREATED, develop: value }; }
 function completePhoto() {
-	const { photo } = photoArchiveFixture(), original = photo.versions[0]!;
+	const { photo } = photoArchiveFixture(), original = photo.versions[0];
 	return { ...photo, schemaVersion: 2, versions: [{ ...original,
 		workspace: { schemaVersion: 2, kind: 'photo-develop-workspace', cursor: 0,
 			entries: [entry(original.develop), entry(develop(1)), entry(develop(2, true))],
@@ -45,9 +45,9 @@ test('full admitted traversal retains inactive versions, disabled references, re
 	assert.equal(serializePhotoDocumentV1OrV2(raw), bytes);
 	const copied = develop(4), original = photoArchiveFixture().photo;
 	closure.addPhoto({ ...original, schemaVersion: 2, versions: [{ ...original.versions[0], develop: copied }] });
-	copied.effects[0]!.params.lut.domainMin[0] = -1;
+	copied.effects[0].params.lut.domainMin[0] = -1;
 	const refs = closure.finish(); assert.deepEqual(refs, Array.from({ length: 8 }, (_, index) => reference(index + 1)));
-	assert.equal(Object.isFrozen(refs), true); assert.equal(Object.isFrozen(refs[0]!.domainMin), true);
+	assert.equal(Object.isFrozen(refs), true); assert.equal(Object.isFrozen(refs[0].domainMin), true);
 	assert.equal(closure.finish(), refs);
 	assert.throws(() => closure.addPhoto(photoArchiveFixture().photo), /sealed/iu);
 	assert.throws(() => closure.addPreset(preset(9)), /sealed/iu);
@@ -79,8 +79,8 @@ test('complete owning admission refuses future, incoherent, structural and acces
 test('conflicting complete reference geometry anywhere in one photo is refused atomically', () => {
 	const closure = createPhotoCubeLutReachabilityV1(); closure.addPreset(preset(20));
 	for (const index of [1, 20]) {
-		const raw = completePhoto(), conflicting = develop(index); conflicting.effects[0]!.params.lut.size = 3;
-		raw.versions[1]!.workspace.snapshots[0]!.develop = conflicting;
+		const raw = completePhoto(), conflicting = develop(index); conflicting.effects[0].params.lut.size = 3;
+		raw.versions[1].workspace.snapshots[0].develop = conflicting;
 		assert.throws(() => closure.addPhoto(raw), /conflict/iu);
 	}
 	assert.deepEqual(closure.finish(), [reference(20)]);
@@ -102,7 +102,7 @@ test('the shared entry capacity refuses a whole excess preset without partially 
 	function group(start: number, count: number) {
 		return createImageDevelopPresetV2({ schemaVersion: 2, id: `group-${String(start)}`, name: 'Group',
 			settings: copyImageDevelopSettingsV2({ schemaVersion: 2, selection: all,
-				develop: { ...develop(), effects: Array.from({ length: count }, (_, index) => develop(start + index).effects[0]!) } }) });
+				develop: { ...develop(), effects: Array.from({ length: count }, (_, index) => develop(start + index).effects[0]) } }) });
 	}
 	for (let start = 1; start <= 4094; start += 256) closure.addPreset(group(start, Math.min(256, 4095 - start)));
 	closure.addPreset(preset(1)); assert.throws(() => closure.addPreset(group(4095, 2)), /capacity/iu);

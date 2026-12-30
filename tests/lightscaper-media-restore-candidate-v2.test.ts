@@ -17,8 +17,8 @@ Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: In
 after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
 const resources = () => [{ id: LUT_REFERENCE.storageKey, entry: `assets/luts/${LUT_REFERENCE.sha256}.cube`, reference: LUT_REFERENCE }];
 function photo() {
-	const source = mediaRestorePhoto(), develop = lutArchiveFixture().record.photo.versions[0]!.develop;
-	return normalizePhotoDocumentV2({ ...source, schemaVersion: 2, versions: [{ ...source.versions[0]!, develop }] });
+	const source = mediaRestorePhoto(), develop = lutArchiveFixture().record.photo.versions[0].develop;
+	return normalizePhotoDocumentV2({ ...source, schemaVersion: 2, versions: [{ ...source.versions[0], develop }] });
 }
 const options = (f: ReturnType<typeof mediaRestoreFixture>, signal?: AbortSignal) => ({ indexedDB: f.factory,
 	allocation: mediaRestoreAllocation(), root: mediaRestoreRoot(1), signal,
@@ -82,11 +82,11 @@ test('sealed completion authenticates complete reachable declarations, exact LUT
 });
 
 test('disabled redo and snapshot references require custody even when the current Photo state is legacy', async () => {
-	const f = mediaRestoreFixture(), source = mediaRestorePhoto(), current = source.versions[0]!.develop, lut = photo().versions[0]!.develop;
-	const document = normalizePhotoDocumentV2({ ...source, schemaVersion: 2, versions: [{ ...source.versions[0]!, develop: current, workspace: {
-		schemaVersion: 2, kind: 'photo-develop-workspace', entries: [{ label: 'Initial', createdAt: source.versions[0]!.createdAt, develop: current },
-			{ label: 'LUT', createdAt: source.versions[0]!.createdAt, develop: lut }], cursor: 0,
-		snapshots: [{ id: 'saved', name: 'LUT snapshot', createdAt: source.versions[0]!.createdAt, develop: lut }],
+	const f = mediaRestoreFixture(), source = mediaRestorePhoto(), current = source.versions[0].develop, lut = photo().versions[0].develop;
+	const document = normalizePhotoDocumentV2({ ...source, schemaVersion: 2, versions: [{ ...source.versions[0], develop: current, workspace: {
+		schemaVersion: 2, kind: 'photo-develop-workspace', entries: [{ label: 'Initial', createdAt: source.versions[0].createdAt, develop: current },
+			{ label: 'LUT', createdAt: source.versions[0].createdAt, develop: lut }], cursor: 0,
+		snapshots: [{ id: 'saved', name: 'LUT snapshot', createdAt: source.versions[0].createdAt, develop: lut }],
 	} }] });
 	const candidate = await createPhotoMediaRestoreCandidateV2({ ...options(f), developPresets: null }), stage = await catalog(f, document);
 	try {
@@ -131,7 +131,7 @@ test('the final native five-store ACK survives an exact opaque late abort withou
 test('media abort reentry shares one rollback join and retains the namespace until its single deletion ACK', async () => {
 	const f = mediaRestoreFixture(), remove = f.factory.deleteDatabase, deletion = deferred<void>(), deleted = deferred<void>();
 	f.factory.deleteDatabase = (...args) => {
-		const result = Reflect.apply(remove, f.factory, args) as IDBOpenDBRequest; let handler: IDBOpenDBRequest['onsuccess'] = null;
+		const result = Reflect.apply(remove, f.factory, args); let handler: IDBOpenDBRequest['onsuccess'] = null;
 		Object.defineProperty(result, 'onsuccess', { configurable: true, set(value: IDBOpenDBRequest['onsuccess']) { handler = value; },
 			get() { return (event: Event) => { deleted.resolve(); void deletion.promise.then(() => { if (handler) Reflect.apply(handler, result, [event]); }); }; } });
 		return result;
@@ -164,9 +164,9 @@ test('malformed native LUT metadata still retires the complete owned point-read 
 			if (mode !== 'readonly' || typeof stores === 'string' || ![...stores].includes('analysis')) return;
 			const objectStore = transaction.objectStore;
 			transaction.objectStore = name => {
-				const store = Reflect.apply(objectStore, transaction, [name]) as IDBObjectStore; if (name !== 'analysis') return store;
+				const store = Reflect.apply(objectStore, transaction, [name]); if (name !== 'analysis') return store;
 				const get = store.get; store.get = key => {
-					const result = Reflect.apply(get, store, [key]) as IDBRequest; let value: unknown;
+					const result = Reflect.apply(get, store, [key]); let value: unknown;
 					Object.defineProperty(result, 'result', { configurable: true, get() { return value; }, set(next: unknown) {
 						value = next; captured.push((next as { value: { bytes: Uint8Array } }).value.bytes);
 					} }); return result;

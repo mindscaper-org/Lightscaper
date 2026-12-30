@@ -31,7 +31,7 @@ test('current command owner retains durable CAS/no-op/failure and monotonic undo
 
 const TIME = '2026-10-09T00:00:00.000Z';
 function recipe(lut: unknown = { storageKey: `lut-sha256:${'4'.repeat(64)}`, sha256: '4'.repeat(64), byteLength: 88, size: 2, domainMin: [0, 0, 0], domainMax: [1, 1, 1] }) {
-	return { ...photoArchiveFixture().photo.versions[0]!.develop, processVersion: 2, effects: [{ id: 'profile', type: 'cube-lut-profile-v1', enabled: false, params: { lut } }] };
+	return { ...photoArchiveFixture().photo.versions[0].develop, processVersion: 2, effects: [{ id: 'profile', type: 'cube-lut-profile-v1', enabled: false, params: { lut } }] };
 }
 
 test('durable process2 promotion, global undo/redo, copy/paste and snapshots keep original bytes and aggregate2 on reopen', async () => {

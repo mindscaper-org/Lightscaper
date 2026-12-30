@@ -19,7 +19,7 @@ import { settle, waitFor } from './helpers/async-test-control.ts';
 for (const locale of ['en', 'de']) test(`${locale} mounted menus synchronize actual Session versions, Auto-sync each source ACK, quick-develop, and persist full/partial presets`, async () => {
 	const f = await developBatchFixture(), messages = photoDevelopCopy(locale), text = photoDevelopSettingsCopy(locale);
 	f.ports.settings = new KeyValueRepository({ memory: getMemoryDatabase(`settings-ui-${crypto.randomUUID()}`), database: async () => null }, 'settings');
-	const session = new PhotoLibrarySessionV1(f.ports), photoId = f.photos[0]!.id;
+	const session = new PhotoLibrarySessionV1(f.ports), photoId = f.photos[0].id;
 	const execute: ExecutePhotoDevelopV1 = async (run, signal) => { await run({ signal: signal!, acquire: async () => session.develop, isCurrent: () => true, refresh: async () => undefined }); };
 	let settings!: ReturnType<typeof usePhotoDevelopSettings>;
 	function View() {
@@ -55,10 +55,10 @@ for (const locale of ['en', 'de']) test(`${locale} mounted menus synchronize act
 		assert.equal((await read()).develop.effects.find(effect => effect.type === 'tone-ladder-v1'), undefined, 'Full Paste restores the copied settings group.');
 		await click(button(text.quick)); await change(named('input', text.delta), '0.5'); await click(button(text.applyQuick));
 		await click(button(text.close)); await click(button(text.presets)); await change(named('input', text.presetName), 'Full'); await click(button(text.savePreset));
-		const full = settings.snapshot.presets!.presets[0]!; assert.equal(full.scope, 'full');
+		const full = settings.snapshot.presets!.presets[0]; assert.equal(full.scope, 'full');
 		const checkbox = (label: string) => { const found = mounted.dom.container.querySelectorAll('input').find(value => value.parentNode?.textContent === label); assert.ok(found, label); return found; };
 		await act(async () => { reactProps(checkbox(text.all)).onChange?.({ currentTarget: { checked: false } }); });
-		await act(async () => { reactProps(checkbox(messages.shared.videoEffectWhiteBalance!)).onChange?.({ currentTarget: { checked: true } });
+		await act(async () => { reactProps(checkbox(messages.shared.videoEffectWhiteBalance)).onChange?.({ currentTarget: { checked: true } });
 			reactProps(checkbox(text.geometry)).onChange?.({ currentTarget: { checked: false } }); });
 		await act(async () => { reactProps(checkbox(text.local)).onChange?.({ currentTarget: { checked: false } }); });
 		await change(named('input', text.presetName), 'WB'); await click(button(text.savePreset));

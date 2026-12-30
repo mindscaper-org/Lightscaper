@@ -135,7 +135,7 @@ test('Current row4 and streaming pack retain complete selected recipes without w
 	assert.equal(row.schemaVersion, 4); assert.deepEqual(row.presets[0], preset); assert.throws(() => normalizePhotoDevelopPresetRowV3(row, CATALOG));
 	assert.throws(() => encodePhotoDevelopPresetPackV3(row, CATALOG));
 	const mutable = structuredClone(row), stream = encodePhotoDevelopPresetPackCurrentV1(mutable, CATALOG);
-	const captured = mutable.presets[0]!; if (captured.settings.develop.processVersion !== 4) assert.fail('Expected process4.');
+	const captured = mutable.presets[0]; if (captured.settings.develop.processVersion !== 4) assert.fail('Expected process4.');
 	// Keep caller edits distinct from the synchronously captured pack metadata.
 	Reflect.set(captured.settings.develop.rawDevelopment, 'mode', 'headroom');
 	const bytes = await collect(stream); assert.deepEqual(await readPhotoDevelopPresetPackCurrentV1(chunks(bytes), CATALOG), row);

@@ -15,13 +15,13 @@ function pe(machine = 0x8664): Buffer {
 	bytes.write('PE\0\0', 64, 'binary'); bytes.writeUInt16LE(machine, 68); bytes.writeUInt16LE(0x20b, 88);
 	return bytes;
 }
-function digest(bytes: Buffer): string { return createHash('sha256').update(bytes).digest('hex'); }
+function digest(bytes: Buffer) { return createHash('sha256').update(bytes).digest('hex'); }
 
 test('Lightscaper Windows helper target admits each actual Windows host independently', () => {
 	assert.equal(lightscaperWindowsJobTargetCurrentV1('win32', 'x64'), 'win-x64');
 	assert.equal(lightscaperWindowsJobTargetCurrentV1('win32', 'arm64'), 'win-arm64');
 	for (const [platform, architecture] of [['linux', 'x64'], ['darwin', 'arm64'], ['win32', 'ia32']]) {
-		assert.throws(() => lightscaperWindowsJobTargetCurrentV1(platform!, architecture!));
+		assert.throws(() => lightscaperWindowsJobTargetCurrentV1(platform, architecture));
 	}
 });
 

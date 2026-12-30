@@ -33,7 +33,7 @@ function membershipRows(database: DatabaseSync) {
 
 for (const [name, context] of contexts) test(`Lightscaper native culling ${name} refreshes an actual attribute commit with a fresh inclusive resumable cursor`, async () => {
 	await fixture(async ({ store, database, photos, root, indexRevision }) => {
-		const chosen = photos[0]!, oldPage = await indexedPage(store, context); assert.ok(oldPage.continuation);
+		const chosen = photos[0], oldPage = await indexedPage(store, context); assert.ok(oldPage.continuation);
 		const membershipsBefore = membershipRows(database), preserved = snapshot(database, unchanged), beforeRoot = database.prepare('SELECT * FROM native_photo_catalogs WHERE id=?').get(CATALOG); assert.ok(beforeRoot);
 		const saved = await store.savePhoto({ ...chosen, rating: 2, flag: 'pick', colorLabel: 'purple' }, chosen.revision);
 		assert.equal(saved.revision, chosen.revision + 1); assert.equal(saved.schemaVersion, chosen.schemaVersion);
@@ -75,10 +75,10 @@ test('Lightscaper native culling captures mutable criteria and point before a he
 			upload = store.storeOriginal(extra.original, (async function* () { entered.resolve(); await release.promise; yield Uint8Array.of(1, 2, 3); })());
 			await entered.promise;
 			const context = { kind: 'query' as const, query: { ...normalizePhotoCatalogQueryV1(), filter: null as { kind: 'rating'; value: number } | null }, collapsed: false };
-			const request = { photoId: photos[0]!.id }; reading = destination(store, context, request);
+			const request = { photoId: photos[0].id }; reading = destination(store, context, request);
 			context.query.filter = { kind: 'rating', value: 5 }; request.photoId = 'changed-after-capture';
 			assert.equal(await remainsPending(reading), true); release.resolve(); await upload;
-			const page = await reading; assert.ok(page); assert.equal(page.rows[0]?.id, photos[0]!.id); assert.equal(page.rows.length, photos.length);
+			const page = await reading; assert.ok(page); assert.equal(page.rows[0]?.id, photos[0].id); assert.equal(page.rows.length, photos.length);
 		} finally { release.resolve(); await Promise.allSettled([upload, reading]); }
 	}, { count: 4 });
 });
@@ -92,15 +92,15 @@ test('Lightscaper native culling keeps an opaque queued caller abort and joins h
 		try {
 			const extra = nativePhotoCurrentV1(998);
 			upload = store.storeOriginal(extra.original, (async function* () { entered.resolve(); await release.promise; yield Uint8Array.of(1, 2, 3); })()); await entered.promise;
-			reading = destination(store, { kind: 'plain' }, { photoId: photos[0]!.id, signal: stop.signal });
+			reading = destination(store, { kind: 'plain' }, { photoId: photos[0].id, signal: stop.signal });
 			// Manual rejection observer: Node assert.rejects may reflect arbitrary thrown then/prototype properties.
 			observed = reading.then(() => assert.fail('Cancelled queued native culling read acknowledged.'), (error: unknown) => { caught = error; });
 			stop.abort(reason); closing = store.close(); assert.equal(store.close(), closing);
 			assert.equal(await remainsPending(reading), true); assert.equal(await remainsPending(closing), true);
-			await assert.rejects(store.loadPhoto(CATALOG, photos[0]!.id), { code: 'CATALOG_CLOSED' });
+			await assert.rejects(store.loadPhoto(CATALOG, photos[0].id), { code: 'CATALOG_CLOSED' });
 			release.resolve(); await upload; await observed; assert.ok(caught === reason); assert.equal(traps, 0); await closing;
 			const reopened = await Store.open({ appDataPath: directory });
-			try { assert.deepEqual(await reopened.loadPhoto(CATALOG, photos[0]!.id), photos[0]); assert.equal((await reopened.readSnapshot(CATALOG))?.indexRevision, indexRevision); }
+			try { assert.deepEqual(await reopened.loadPhoto(CATALOG, photos[0].id), photos[0]); assert.equal((await reopened.readSnapshot(CATALOG))?.indexRevision, indexRevision); }
 			finally { await reopened.close(); }
 		} finally { release.resolve(); await Promise.allSettled([upload, reading, observed, closing]); }
 	}, { count: 4 });
@@ -111,7 +111,7 @@ test('Lightscaper native culling shutdown joins an actual65-stack count phase an
 		const original = DatabaseSync.prototype.exec, entered = deferred<void>(), probe = deferred<void>();
 		const readers = new WeakSet<DatabaseSync>(); let commits = 0, scheduled = false, readSettled = false, closeSettled = false;
 		let reading: ReturnType<typeof destination> | undefined, refused: Promise<void> | undefined, closing: Promise<void> | undefined;
-		DatabaseSync.prototype.exec = function (sql: string): void {
+		DatabaseSync.prototype.exec = function (sql) {
 			Reflect.apply(original, this, [sql]); if (sql === 'BEGIN') readers.add(this);
 			if (sql === 'COMMIT' && readers.has(this)) {
 				readers.delete(this);
@@ -125,7 +125,7 @@ test('Lightscaper native culling shutdown joins an actual65-stack count phase an
 		};
 		try {
 			const context: PhotoLibraryCullingNavigationContextV1 = { kind: 'query', query: normalizePhotoCatalogQueryV1(), collapsed: true };
-			reading = destination(store, context, { photoId: photos[0]!.id });
+			reading = destination(store, context, { photoId: photos[0].id });
 			void reading.then(() => { readSettled = true; }, () => { readSettled = true; });
 			refused = assert.rejects(reading, { code: 'CATALOG_CLOSED' });
 			await Promise.race([entered.promise, reading.then(() => { throw Error('Large native grouping skipped its required yielding phase.'); }, (error: unknown) => { throw error; })]);
@@ -140,20 +140,20 @@ test('Lightscaper native culling shutdown joins an actual65-stack count phase an
 test('Lightscaper native culling read refusal after actual edit COMMIT cannot erase its durable ACK across reentrant close', async () => {
 	await fixture(async ({ store, directory, photos, root, indexRevision }) => {
 		const original = DatabaseSync.prototype.exec, writers = new WeakSet<DatabaseSync>(); let closing: Promise<void> | undefined, committed = false;
-		DatabaseSync.prototype.exec = function (sql: string): void {
+		DatabaseSync.prototype.exec = function (sql) {
 			const completing = sql === 'COMMIT' && writers.has(this); Reflect.apply(original, this, [sql]);
 			if (sql === 'BEGIN IMMEDIATE') writers.add(this);
 			if (completing) { committed = true; writers.delete(this); closing = store.close(); }
 		};
 		try {
-			const selected = photos[0]!, saved = await store.savePhoto({ ...selected, rating: 5, flag: 'pick', colorLabel: 'green' }, selected.revision);
+			const selected = photos[0], saved = await store.savePhoto({ ...selected, rating: 5, flag: 'pick', colorLabel: 'green' }, selected.revision);
 			assert.equal(committed, true); assert.ok(closing); assert.equal(saved.revision, 1); assert.equal(saved.rating, 5); await closing;
 			await assert.rejects(async () => destination(store, { kind: 'plain' }, { photoId: selected.id }), { code: 'CATALOG_CLOSED' });
 		} finally { DatabaseSync.prototype.exec = original; await closing; }
 		const reopened = await Store.open({ appDataPath: directory });
 		try {
-			const stored = await reopened.loadPhoto(CATALOG, photos[0]!.id); assert.ok(stored); assert.equal(stored.rating, 5); assert.equal(stored.revision, 1);
-			assert.deepEqual(stored.original, photos[0]!.original); assert.deepEqual(stored.versions, photos[0]!.versions);
+			const stored = await reopened.loadPhoto(CATALOG, photos[0].id); assert.ok(stored); assert.equal(stored.rating, 5); assert.equal(stored.revision, 1);
+			assert.deepEqual(stored.original, photos[0].original); assert.deepEqual(stored.versions, photos[0].versions);
 			assert.deepEqual(await reopened.loadCatalog(CATALOG), root); assert.equal((await reopened.readSnapshot(CATALOG))?.indexRevision, indexRevision + 1);
 			assert.deepEqual(await reopened.readOriginal(CATALOG, stored.id, 0, 3), Uint8Array.of(1, 2, 3));
 		} finally { await reopened.close(); }

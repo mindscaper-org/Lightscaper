@@ -25,7 +25,7 @@ export type { Lease };
 
 type Selected = Awaited<ReturnType<Scopes['openSelected']>>;
 type Local = Readonly<{ close(): Promise<void> }>;
-export const sessionLeaseShaCurrentV1 = (value: unknown): string => {
+export const sessionLeaseShaCurrentV1 = (value: unknown) => {
 	assert.ok(value instanceof Uint8Array, 'Hash only actual native bytes.'); return createHash('sha256').update(value).digest('hex');
 };
 /** Reflection follows actual selected Catalog, body, Root1 and resource writes.
@@ -41,7 +41,7 @@ export async function nativeSessionLeaseFixtureCurrentV1(context: TestContext,
 	run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>): Promise<void> {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper selected session lease ')));
 	let scopes: Scopes | undefined, fixture: Awaited<ReturnType<typeof createFixture>> | undefined, failed = false, primary: unknown;
-	const cancel = (): void => { fixture?.release(); if (scopes) void scopes.close().catch(() => undefined); };
+	const cancel = () => { fixture?.release(); if (scopes) void scopes.close().catch(() => undefined); };
 	context.signal.addEventListener('abort', cancel, { once: true }); if (context.signal.aborted) cancel();
 	try {
 		scopes = await Scopes.open({ appDataPath: directory }); const selected = await scopes.openSelected({ name: 'Native selected lease' });
@@ -52,7 +52,7 @@ export async function nativeSessionLeaseFixtureCurrentV1(context: TestContext,
 			const entry = scopePhotoCurrentV1(), rich = scopeResourcePhotoCurrentV1(Array.from({ length: 6 }, () => resource));
 			const photos = [0, 1].map(index => normalizePhotoDocumentCurrentV1({ ...rich, catalogId: selected.catalogId, id: `lease-photo-${index}`,
 				original: { ...entry.photo.original, id: `lease-original-${index}`, storageKey: 'lease-asset' }, metadata: entry.photo.metadata }));
-			await seed.media.writeAsset('lease-asset', entry.blob, { name: photos[0]!.original.name, mimeType: entry.blob.type });
+			await seed.media.writeAsset('lease-asset', entry.blob, { name: photos[0].original.name, mimeType: entry.blob.type });
 			await seed.media.catalogOriginals.retain(selected.catalogId, photos.map(photo => reference(photo.original, photo.id)));
 			const root = await seed.catalog.loadCatalog(selected.catalogId); assert.ok(root);
 			await seed.catalog.publishPhotos(root.id, root.revision, photos); await seed.close(); seeded = true;
@@ -72,7 +72,7 @@ async function createFixture(context: TestContext, directory: string, scopes: Sc
 	const storage = originalGroupFixtureCurrentV1(context), lifetime = new PhotoLibrarySessionLifetime(), gates = new Set<() => void>(), events: string[] = [];
 	const active = new Set<Promise<unknown>>(); let source: DesktopPhotoOriginalSourceCurrentV1 | undefined, session: PhotoLibrarySessionCurrentV1 | undefined;
 	let localClosing: Promise<void> | undefined, localCloses = 0, closing: Promise<void> | undefined;
-	const local = { close(): Promise<void> {
+	const local = { close() {
 		assert.equal(this, local); if (localClosing) return localClosing; localCloses++; events.push('local-close');
 		localClosing = Promise.resolve().then(async () => {
 			const results = await Promise.allSettled([lifetime.close(async () => undefined), ...(session ? [session.close()] : [])]);
@@ -90,28 +90,28 @@ async function createFixture(context: TestContext, directory: string, scopes: Sc
 	const c = lease.components;
 	try { source = new DesktopPhotoOriginalSourceCurrentV1(c.originalTickets.transport, { storage: storage.storage }); }
 	catch (primary) {
-		const errors: unknown[] = [primary];
+		const errors = [primary];
 		for (const owner of [storage, lease]) { try { await owner.close(); } catch (error) { errors.push(error); } }
 		if (errors.length > 1) throw new AggregateError(errors, 'Actual Source construction and lease retirement failed.', { cause: primary }); throw primary;
 	}
 	const actualSource = source;
 	const requests = photos.map(photo => Object.freeze({ catalogId: photo.catalogId, photoId: photo.id, original: photo.original }));
-	const release = (): void => { for (const done of gates) done(); };
-	const track = <Result>(work: Promise<Result>): Promise<Result> => {
+	const release = () => { for (const done of gates) done(); };
+	const track = <Result>(work: Promise<Result>) => {
 		active.add(work); void work.then(() => { active.delete(work); }, () => { active.delete(work); }); return work;
 	};
 	return { directory, scopes, selected, lease, components: c, local, lifetime, source: actualSource, storage, requests, photos, bytes, resource, events,
 		counts: () => ({ localCloses }), release,
 		gate() { const gate = storage.gate(); gates.add(gate.release); return gate; },
-		async reached(barrier: Promise<void>, work: Promise<unknown>): Promise<void> {
+		async reached(barrier: Promise<void>, work: Promise<unknown>) {
 			context.signal.throwIfAborted(); await Promise.race([barrier, work.then(() => { throw new Error('Actual consumer ended before required barrier.'); })]); context.signal.throwIfAborted();
 		},
-		withOriginal<Result>(consume: (body: Blob, signal: AbortSignal) => Result | Promise<Result>, grouped = false): Promise<Result> {
+		withOriginal<Result>(consume: (body: Blob, signal: AbortSignal) => Result | Promise<Result>, grouped = false) {
 			return track(lifetime.operation(signal => grouped
-				? withPhotoLibraryOriginalGroupCurrentV1(actualSource, requests, bodies => consume(bodies[0]!, signal), signal)
-				: withPhotoLibraryOriginalCurrentV1(actualSource, requests[0]!, body => consume(body, signal), signal), lease.signal));
+				? withPhotoLibraryOriginalGroupCurrentV1(actualSource, requests, bodies => consume(bodies[0], signal), signal)
+				: withPhotoLibraryOriginalCurrentV1(actualSource, requests[0], body => consume(body, signal), signal), lease.signal));
 		},
-		operation<Result>(run: (signal: AbortSignal) => Promise<Result>): Promise<Result> { return track(lifetime.operation(run, lease.signal)); },
+		operation<Result>(run: (signal: AbortSignal) => Promise<Result>) { return track(lifetime.operation(run, lease.signal)); },
 		createSession(): PhotoLibrarySessionCurrentV1 {
 			assert.equal(session, undefined);
 			session = new PhotoLibrarySessionCurrentV1({ catalog: c.catalog, stacks: c.catalog, smartCollections: c.catalog,
@@ -136,8 +136,8 @@ async function createFixture(context: TestContext, directory: string, scopes: Sc
 		},
 		close(): Promise<void> {
 			closing ??= Promise.resolve().then(async () => {
-				release(); const results = await Promise.allSettled([Reflect.apply(actualLocalClose, local, []) as Promise<void>, ...active]);
-				const first = results[0], errors: unknown[] = first?.status === 'rejected' ? [first.reason as unknown] : [];
+				release(); const results = await Promise.allSettled([Reflect.apply(actualLocalClose, local, []), ...active]);
+				const first = results[0], errors = first?.status === 'rejected' ? [first.reason as unknown] : [];
 				for (const owner of [actualSource, storage, lease]) { try { await owner.close(); } catch (error) { errors.push(error); } }
 				if (errors.length) throw new AggregateError(errors, 'Actual native Session lease fixture retirement failed.');
 			}); return closing;

@@ -42,7 +42,7 @@ interface OwnerModule {
 	bindFramescaperImageHdrMergeCurrentV1(options: unknown): void;
 	framescaperImageHdrMergeForCurrentV1(controller: object): Readonly<{ open(options?: Readonly<{ signal?: AbortSignal }>): Promise<MergeSession> }> | null;
 }
-async function owner(): Promise<OwnerModule> {
+async function owner() {
 	assert.ok(existsSync(OWNER), 'The Current Frame HDR selection/merge owner is missing.');
 	return await import(OWNER.href) as OwnerModule;
 }
@@ -102,7 +102,7 @@ async function harness(module: OwnerModule, sources: readonly Readonly<Framescap
 }
 
 const decode = (n: number) => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4;
-function fused(a: number, b: number): number {
+function fused(a: number, b: number) {
 	const wa = Math.min(a, 1 - a), wb = Math.min(b, 1 - b);
 	return Math.fround(wa + wb ? (wa * a + wb * b * 4) / (wa + wb) : Math.max(a, b * 4));
 }
@@ -119,7 +119,7 @@ test('Frame still Originals create a fresh native HDR Source5 in ProjectBin with
 		assert.deepEqual(session.selection.inputs.map(value => value.key), ['bracket-clip-0', 'bracket-clip-1']);
 		assert.equal(f.reads.length, 0, 'Selection capture is scalar, without loading pixel bodies.');
 		const ack = await session.merge(OPTIONS); assert.equal(ack.projectId, before.id); assert.equal(ack.revision, before.revision + 1);
-		assert.equal(f.publications.length, 1); const published = f.publications[0]!, source = published.project.sources.find(value => value.id === ack.sourceId);
+		assert.equal(f.publications.length, 1); const published = f.publications[0], source = published.project.sources.find(value => value.id === ack.sourceId);
 		assert.ok(source?.kind === 'image' && source.schemaVersion === 5); assert.deepEqual(source.develop, defaultImageDevelopStateV1());
 		assert.deepEqual(published.project.clips, before.clips); assert.deepEqual(published.project.sources.filter(value => value.id !== source.id), before.sources);
 		assert.equal(published.project.projectBin.clips.find(value => value.id === ack.clipId)?.sourceId, source.id);
@@ -128,7 +128,7 @@ test('Frame still Originals create a fresh native HDR Source5 in ProjectBin with
 		try {
 			await reader.withCanonicalFrame(frame => {
 				const values = Array.from(inputs[0]!.pixels, (_, index) => index % 4 === 3 ? 1 : fused(decode(inputs[0]!.pixels[index]! / 255), decode(inputs[1]!.pixels[index]! / 255)));
-				assert.deepEqual([...frame.pixels], values); assert.ok(frame.pixels[0]! > 1, 'The generated Original must retain reconstructed scene radiance above one.');
+				assert.deepEqual([...frame.pixels], values); assert.ok(frame.pixels[0] > 1, 'The generated Original must retain reconstructed scene radiance above one.');
 			});
 			const bytes = await reader.readOriginal();
 			try { await withDecodedImageHdrOriginalV1({ bytes }, view => {
@@ -252,7 +252,7 @@ test('Frame RAW brackets use pinned ABI1 canonical words while saved recovery, c
 		});
 		const f = await harness(module, inputs, new Map(inputs.map(value => [value.id, raw.body]))), before = structuredClone(f.controller.project), session = await f.runtime.open();
 		try {
-			const ack = await session.merge(OPTIONS), result = f.publications[0]!, source = result.project.sources.find(value => value.id === ack.sourceId);
+			const ack = await session.merge(OPTIONS), result = f.publications[0], source = result.project.sources.find(value => value.id === ack.sourceId);
 			assert.ok(source?.kind === 'image' && source.schemaVersion === 5); assert.deepEqual(source.developed, { width: 32, height: 32 });
 			const { openFramescaperCurrentImageFrameSource } = await import('../src/framescaper/timeline-image-current-frame-source.ts');
 			const reader = await openFramescaperCurrentImageFrameSource({ loadMediaAsset: async () => new Blob([result.bytes]) }, source);

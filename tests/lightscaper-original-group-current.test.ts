@@ -50,7 +50,7 @@ void test('Original group detaches every Photo authority before yielding, includ
 		const { acquirePhotoLibraryOriginalGroupCurrentV1: acquire } = await groupModule();
 		const work = f.track(acquire(capture(owner), input, f.stop.signal));
 		await Promise.race([entered.promise, work.then(() => { assert.fail('No acquisition receipt.'); })]); context.signal.throwIfAborted();
-		input.reverse(); Reflect.set(input[0]!.original, 'name', 'Replacement'); release.open(); const lease = await work;
+		input.reverse(); Reflect.set(input[0].original, 'name', 'Replacement'); release.open(); const lease = await work;
 		assert.equal(retained?.[0]?.photoId, request(1).photoId); assert.equal(retained?.[1]?.photoId, request(2).photoId);
 		assert.equal(retained?.[1]?.original.name, request(2).original.name); assert.ok(Object.isFrozen(retained?.[1]?.original));
 		assert.equal(lease.bodies.length, 2); await lease.close();

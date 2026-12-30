@@ -10,13 +10,13 @@ import { normalizeFramescaperImageSourceV3 } from '../src/common/editor/timeline
 import { normalizeFramescaperImageSourceV2 } from '../src/common/editor/timeline-image-model-v2.ts';
 import { normalizeImageDevelopStateCurrentV1 } from '../src/common/editor/imaging/image-develop-state-current-v1.ts';
 import { replaceImageDevelopRepairSpotsV1 } from '../src/common/editor/imaging/image-develop-repair-commands-v1.ts';
-import { cloneFramescaperProject, validateFramescaperProject, type FramescaperProject } from '../src/framescaper/editor-project.ts';
+import { cloneFramescaperProject, validateFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { createFramescaperProjectHistory, executeFramescaperProjectCommand, undoFramescaperProjectCommand, redoFramescaperProjectCommand } from '../src/framescaper/editor-project-history.ts';
 import { editableImageFixture, PROFILE } from './helpers/framescaper-editable-image-current-fixture.ts';
 
 const IDENTITY: PhotoFramescaperCollectionHandoffProjectIdentityV1 = Object.freeze({ projectId: 'sequence-project', sequenceId: 'sequence', trackId: 'images',
 	clipIds: Object.freeze(['clip-repaired', 'clip-painted', 'clip-legacy']), name: 'Current ordered photos', now: '2026-10-13T00:00:00.000Z' });
-async function currentProject(sources: unknown, identity: PhotoFramescaperCollectionHandoffProjectIdentityV1 = IDENTITY): Promise<FramescaperProject> {
+async function currentProject(sources: unknown, identity = IDENTITY) {
 	return createPhotoFramescaperCollectionHandoffProjectCurrentV1(sources, identity);
 }
 
@@ -49,7 +49,7 @@ test('Light Current sequence preserves mixed Source3 repairs, truthful Photo2 pa
 	assert.deepEqual(project.sources.map(source => source.schemaVersion), [3, 3, 2]);
 	assert.deepEqual(project.sources.map(source => source.kind === 'image' ? source.develop.processVersion : null), [3, 2, 2]);
 	assert.equal(input[0].original.sha256, input[1].original.sha256); assert.equal(input[1].original.sha256, input[2].original.sha256);
-	assert.deepEqual(project.tracks[0]!.clipIds, IDENTITY.clipIds);
+	assert.deepEqual(project.tracks[0].clipIds, IDENTITY.clipIds);
 	assert.deepEqual(project.clips.map(clip => clip.kind === 'image' ? [clip.sourceId, clip.sequenceStartFrame, clip.sequenceFrameCount] : null),
 		[['source-repaired', 0, 30], ['source-painted', 30, 30], ['source-legacy', 60, 30]]);
 	assert.equal(project.primarySequenceId, IDENTITY.sequenceId); assert.deepEqual(project.projectBin.clips, []);
@@ -68,21 +68,21 @@ test('Light Current sequence keeps retained Photo3 provenance when selected reci
 
 test('Light Current sequence retains exact fractional duration ceiling and identity failures before assembly', async () => {
 	const input = sources().map((source, index) => {
-		const durationTicks = ['50000', '1000000', '1'][index]!;
+		const durationTicks = ['50000', '1000000', '1'][index];
 		return source.schemaVersion === 3 ? normalizeFramescaperImageSourceV3({ ...source, canonical: { ...source.canonical, durationTicks } })
 			: normalizeFramescaperImageSourceV2({ ...source, canonical: { ...source.canonical, durationTicks } });
 	});
 	const project = await currentProject(input);
 	assert.deepEqual(project.clips.map(clip => clip.kind === 'image' ? [clip.sequenceStartFrame, clip.sequenceFrameCount] : null), [[0, 2], [2, 30], [32, 1]]);
 	await assert.rejects(currentProject(input, { ...IDENTITY, clipIds: ['same', 'same', 'last'] }), /distinct|collision/iu);
-	await assert.rejects(currentProject(input, { ...IDENTITY, projectId: input[0]!.id }), /distinct|collision/iu);
+	await assert.rejects(currentProject(input, { ...IDENTITY, projectId: input[0].id }), /distinct|collision/iu);
 });
 
 test('Light Current sequence true image-source commands and undo redo retain full repairs and declared resources', async () => {
-	const input = sources(), project = await currentProject(input), expected = project.sources[0]!, replacement = { ...input[0], name: 'A real sequence edit' };
+	const input = sources(), project = await currentProject(input), expected = project.sources[0], replacement = { ...input[0], name: 'A real sequence edit' };
 	const command = { type: 'image-source/set' as const, sourceId: expected.id, expectedSource: expected, source: replacement };
 	const history = executeFramescaperProjectCommand(PROFILE, createFramescaperProjectHistory(PROFILE, project), command);
-	assert.equal(history.present.sources[0]!.name, replacement.name);
+	assert.equal(history.present.sources[0].name, replacement.name);
 	assert.deepEqual(undoFramescaperProjectCommand(PROFILE, history).present.sources, project.sources);
 	const redone = redoFramescaperProjectCommand(PROFILE, undoFramescaperProjectCommand(PROFILE, history)).present;
 	assert.equal(redone.revision, history.present.revision + 2);

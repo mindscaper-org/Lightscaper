@@ -44,7 +44,7 @@ async function fixture() {
 	};
 	return { repository, raw, databaseName, seed, lifetime, actual, hooks, execute, close: () => lifetime.close(() => repository.close()) };
 }
-async function enteredBeforeSettlement(work: Promise<unknown>, entered: Promise<void>): Promise<void> {
+async function enteredBeforeSettlement(work: Promise<unknown>, entered: Promise<void>) {
 	await Promise.race([entered, work.then(() => assert.fail('The held workflow settled before entering its actual capability.'), (error: unknown) => { throw error; })]);
 }
 

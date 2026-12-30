@@ -85,7 +85,7 @@ test('private CPU Defringe stays continuous, handles supported aliases and prese
 test('private CPU optical plan uses stage-local sqrt2 and direct native gains with exact zero/hidden bypass', async () => {
 	const source = frame([2, -1, .001, .5, 0, -0, 4, 1, -2, 3, 1e-30, .25, 47, -19, 8, 0], 2, 2);
 	const result = await render(source, effect('optical-vignette-v1', { amount: 100 })), expected = source.pixels.slice();
-	for (let i = 0; i < 12; i++) if (i % 4 !== 3 && expected[i] !== 0) expected[i] = expected[i]! * Math.SQRT2;
+	for (let i = 0; i < 12; i++) if (i % 4 !== 3 && expected[i] !== 0) expected[i] = expected[i] * Math.SQRT2;
 	assert.deepEqual(bits(result.target), bits(expected));
 	const line = await render(frame([2, -1, .001, 1, 2, -1, .001, 1, 2, -1, .001, 1]), effect('optical-vignette-v1', { amount: 100 }));
 	assert.equal(line.target[0], Math.fround(2 * 2 ** .8)); assert.equal(line.target[4], 2);

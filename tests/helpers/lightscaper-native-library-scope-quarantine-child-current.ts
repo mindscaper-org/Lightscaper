@@ -13,13 +13,13 @@ const send = process.send.bind(process), release = new Promise<void>(accept => {
 const post = (value: Record<string, unknown>): Promise<void> => new Promise((accept, refuse) => { send(value, error => { if (error) refuse(error); else accept(); }); });
 let owner: Scopes | undefined, injected = false, componentFailed = false, closeFailed = false, traps = 0, initializationFailed = false;
 const refused: boolean[] = [];
-async function rejects(run: () => unknown): Promise<boolean> { try { await run(); return false; } catch { return true; } }
+async function rejects(run: () => unknown) { try { await run(); return false; } catch { return true; } }
 try {
 	owner = await Scopes.open({ appDataPath: directory }); const scope = await owner.allocate('catalog-1'), allocation = owner.describe(scope);
 	if (!allocation) throw new Error('A real created allocation is required.');
 	const components = await owner.openComponents(scope), path = resourcePaths(scopeAppDataCurrentV1(directory, allocation.namespaceToken)).databasePath;
 	const nativeClose = DatabaseSync.prototype.close, nativePrepare = DatabaseSync.prototype.prepare;
-	DatabaseSync.prototype.close = function (): void {
+	DatabaseSync.prototype.close = function () {
 		const row = Reflect.apply(nativePrepare, this, ['PRAGMA database_list']).get(), isResource = typeof row?.file === 'string' && resolve(row.file) === resolve(path);
 		Reflect.apply(nativeClose, this, []);
 		if (isResource && !injected) { injected = true; throw new Error('Injected only AFTER actual native resource database close.'); }

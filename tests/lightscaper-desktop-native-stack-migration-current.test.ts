@@ -35,7 +35,7 @@ function seed(database: DatabaseSync, withQuery: boolean): void {
 		database.prepare('INSERT INTO native_photo_query_builds_v2 VALUES (?,?,?,?)').run('empty', 1, null, 0);
 	}
 }
-function assertZeroStates(database: DatabaseSync): void {
+function assertZeroStates(database: DatabaseSync) {
 	assert.deepEqual(database.prepare('SELECT catalog_id,revision,stack_count FROM native_photo_stack_states ORDER BY catalog_id').all().map(row => ({ ...row })), [
 		{ catalog_id: 'catalog', revision: 0, stack_count: 0 }, { catalog_id: 'empty', revision: 0, stack_count: 0 }]);
 	for (const table of ['native_photo_stacks', 'native_photo_stack_forward_members', 'native_photo_stack_memberships']) {

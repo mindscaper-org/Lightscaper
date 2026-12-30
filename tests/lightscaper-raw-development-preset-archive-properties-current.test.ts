@@ -71,7 +71,7 @@ test('seed2026102704 actual RAW Current4 native presets and Archive8 retain gene
 		radius: 1, feather: 2, opacity: 4, mode: 'clone', enabled: true, flip: false, rotation: 90, operation: 'subtract', inverted: false, name: 'RAW é' } };
 	const examples: [RawPropertySpec, RawPropertySpec, ImageDevelopSelectionV4, 1 | 2 | 3 | 4][] = RAW_PROPERTY_MODES.map((mode, index) =>
 		[{ ...fixed, mode }, { ...fixed, mode: mode === 'headroom' ? 'recovery' : 'headroom' },
-			{ effectTypes: ['tone-ladder-v1'], geometry: true, localAdjustments: index !== 0, repairs: index === 2, rawDevelopment: index !== 1 }, ([1, 3, 4] as const)[index]!]);
+			{ effectTypes: ['tone-ladder-v1'], geometry: true, localAdjustments: index !== 0, repairs: index === 2, rawDevelopment: index !== 1 }, ([1, 3, 4] as const)[index]]);
 	const visited = { cases: 0, sourceModes: { canonical: 0, headroom: 0, recovery: 0 }, selectedRaw: 0, retainedRaw: 0, targetProcesses: new Set<number>(), joined: 0 };
 	await fc.assert(fc.asyncProperty(rawPropertySpec, rawPropertySpec, selections, fc.constantFrom(1, 2, 3, 4), async (source, destination, selection, process) => {
 		const f = await rawDevelopPropertiesFixture();
@@ -99,7 +99,7 @@ test('seed2026102704 actual RAW Current4 native presets and Archive8 retain gene
 			const applied = await selectedSettings.applyBatch(batch); assert.equal(applied.completion, 'finished'); assert.deepEqual(applied.notices, []);
 			const result = await f.read(targetIndex); assertDonation(donor, target, selection, result.develop);
 			const repeated = await selectedSettings.applyBatch({ ...batch, targets: [{ ...batch.targets[0]!, expectedRevision: result.revision }] });
-			assert.equal(repeated.outcomes[0]!.status, 'unchanged'); assert.equal((await f.read(targetIndex)).revision, result.revision);
+			assert.equal(repeated.outcomes[0].status, 'unchanged'); assert.equal((await f.read(targetIndex)).revision, result.revision);
 			await f.apply({ type: 'save-develop-snapshot', id: 'retained-raw', name: 'Retained RAW', createdAt: RAW_PROPERTY_TIME });
 			await f.apply({ type: 'select-develop-history', cursor: 0 });
 			const inactive = await f.photo(); assert.equal(inactive.versions[0]!.develop.processVersion, 1);

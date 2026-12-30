@@ -32,7 +32,7 @@ test('Preset menus use scalar revisions and selected bodies survive Session reop
 		const read = await f.presets.read({ schemaVersion: 1, catalogId: 'catalog', presetId: 'preset', expectedRevision: 1 });
 		assert.deepEqual(read.preset, f.preset); assert.equal(read.revision, 1);
 		assert.deepEqual(f.presets.parse(f.presets.serialize(read.preset)), read.preset);
-		const photo = await f.base.repository.loadPhoto('catalog', f.base.photos[0]!.id);
+		const photo = await f.base.repository.loadPhoto('catalog', f.base.photos[0].id);
 		assert.deepEqual(photo, f.base.photos[0]); assert.equal((await f.base.repository.loadCatalog('catalog'))?.revision, 1);
 		await f.owner.close();
 		const reopened = new PhotoLibrarySessionV1(f.base.ports);
@@ -87,7 +87,7 @@ test('A preset request detaches before held initialization and borrows the same 
 		const saving = f.presets.write(request); await entered.promise;
 		if (request.command.type !== 'save') throw new Error('Expected save');
 		Reflect.set(request.command.preset.identity, 'name', 'Changed after admission');
-		await assert.rejects(f.owner.develop.apply({ schemaVersion: 1, photoId: f.base.photos[0]!.id, expectedRevision: 0,
+		await assert.rejects(f.owner.develop.apply({ schemaVersion: 1, photoId: f.base.photos[0].id, expectedRevision: 0,
 			command: { type: 'record-develop', versionId: 'master', develop: defaultPhotoDevelopV1(), label: 'Concurrent', createdAt: developBatchTime } }), { message: 'A photo library change is already pending.' });
 		initialization.resolve();
 		assert.equal((await saving).snapshot.presets[0]?.name, 'Evening'); assert.equal(f.base.calls.locks, 2); // Initial recovery, then this one writer.
@@ -120,13 +120,13 @@ test('A saved partial body applies through the existing revision-fenced photo hi
 		const saved = await f.presets.write({ schemaVersion: 1, catalogId: 'catalog', command: { type: 'save', expectedRevision: 0, preset } });
 		assert.equal(saved.snapshot.presets[0]?.scope, 'partial');
 		const body = await f.presets.read({ schemaVersion: 1, catalogId: 'catalog', presetId: 'partial', expectedRevision: 1 });
-		const target = await f.owner.develop.read({ schemaVersion: 1, photoId: f.base.photos[0]!.id, versionId: 'master' });
+		const target = await f.owner.develop.read({ schemaVersion: 1, photoId: f.base.photos[0].id, versionId: 'master' });
 		const develop = f.base.settings.merge({ schemaVersion: 1, target: target.develop, settings: body.preset.settings });
 		const applied = await f.owner.develop.apply({ schemaVersion: 1, photoId: target.photoId, expectedRevision: target.revision,
 			command: { type: 'record-develop', versionId: 'master', develop, label: 'Lift preset', createdAt: developBatchTime } });
 		assert.equal(applied.snapshot.develop.effects[0]?.params.exposure, 2); assert.equal(applied.snapshot.history.cursor, 1);
 		const photo = (await f.base.repository.loadPhoto('catalog', target.photoId))!;
-		assert.deepEqual(photo.original, f.base.photos[0]!.original); assert.deepEqual(photo.metadata, f.base.photos[0]!.metadata);
+		assert.deepEqual(photo.original, f.base.photos[0].original); assert.deepEqual(photo.metadata, f.base.photos[0].metadata);
 	} finally { await f.close(); }
 });
 

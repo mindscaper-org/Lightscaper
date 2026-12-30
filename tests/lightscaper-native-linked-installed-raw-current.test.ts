@@ -38,7 +38,7 @@ void test('Actual installed native FS and isolated RAW services compose through 
 			return main.dispatch(channel, documentOwner, payload);
 		} });
 	let session: Awaited<ReturnType<typeof createSession>> | undefined;
-	const cancel = (): void => { main.stop(documentOwner); if (session) void session.close().catch(() => undefined); };
+	const cancel = () => { main.stop(documentOwner); if (session) void session.close().catch(() => undefined); };
 	f.scope.signal.addEventListener('abort', cancel, { once: true });
 	try {
 		session = f.own(await f.track(createSession({ name: 'Actual installed linked RAW', service, signal: f.scope.signal, originalSourceOptions: { storage: storage.storage } })));
@@ -64,7 +64,7 @@ void test('Actual installed native FS and isolated RAW services compose through 
 			const observed = await f.track(components.originals.withOriginal({ catalogId: selected.catalogId, photoId, original: stored.original }, async view => {
 				const digest = createHash('sha256');
 				for (let offset = 0; offset < stored.original.byteLength; offset += 1048576) {
-					const length = Math.min(1048576, stored.original.byteLength - offset), bytes: Uint8Array = await view.read(offset, length);
+					const length = Math.min(1048576, stored.original.byteLength - offset), bytes = await view.read(offset, length);
 					try { assert.equal(bytes.byteLength, length); digest.update(bytes); } finally { bytes.fill(0); }
 				}
 				return digest.digest('hex');

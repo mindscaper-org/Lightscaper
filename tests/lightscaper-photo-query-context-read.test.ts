@@ -24,7 +24,7 @@ function observe(f: Fixture, options: Readonly<{ holdRequest?: string; holdCompl
 	const transaction = f.database.transaction, entered = deferred<void>(), release = deferred<void>();
 	const completed = deferred<void>(), releaseCompletion = deferred<void>();
 	const queued: string[] = [], profiles: { names: string[]; mode: IDBTransactionMode | undefined }[] = [];
-	const unhandled: unknown[] = [], onUnhandled = (reason: unknown): void => { unhandled.push(reason); };
+	const unhandled: unknown[] = [], onUnhandled = (reason: unknown) => { unhandled.push(reason); };
 	process.on('unhandledRejection', onUnhandled);
 	f.database.transaction = ((names: string | readonly string[], mode?: IDBTransactionMode) => {
 		profiles.push({ names: typeof names === 'string' ? [names] : [...names], mode });
@@ -33,12 +33,12 @@ function observe(f: Fixture, options: Readonly<{ holdRequest?: string; holdCompl
 			let callback: IDBTransaction['oncomplete'] = null;
 			Object.defineProperty(current, name, { configurable: true,
 				set(value: IDBTransaction['oncomplete']) { callback = value; },
-				get() { return (event: Event): void => { completed.resolve(); void releaseCompletion.promise.then(() => { callback?.call(current, event); }); }; },
+				get() { return (event: Event) => { completed.resolve(); void releaseCompletion.promise.then(() => { callback?.call(current, event); }); }; },
 			});
 		}
 		current.objectStore = name => {
 			const store = objectStore(name), get = store.get.bind(store);
-			store.get = ((key: IDBValidKey | IDBKeyRange) => {
+			store.get = ((key) => {
 				queued.push(name);
 				if (options.throwGet === name) throw options.failure;
 				const reading: IDBRequest<unknown> = get(key);
@@ -46,7 +46,7 @@ function observe(f: Fixture, options: Readonly<{ holdRequest?: string; holdCompl
 					let callback: IDBRequest<unknown>['onsuccess'] = null;
 					Object.defineProperty(reading, eventName, { configurable: true,
 						set(value: IDBRequest<unknown>['onsuccess']) { callback = value; },
-						get() { return (event: Event): void => { entered.resolve(); void release.promise.then(() => { callback?.call(reading, event); }); }; },
+						get() { return (event: Event) => { entered.resolve(); void release.promise.then(() => { callback?.call(reading, event); }); }; },
 					});
 				}
 				return reading;

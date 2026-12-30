@@ -19,7 +19,7 @@ const CREATED = '2026-10-11T00:00:00.000Z';
 const POSITIONS = ['active', 'inactive', 'history', 'redo', 'snapshot', 'unbound', 'unused', 'alpha'] as const;
 type Position = typeof POSITIONS[number];
 function brushPhoto(position: Position, index = 1, sourceRef = BRUSH) {
-	const record = photoArchiveFixture(index), master = record.photo.versions[0]!;
+	const record = photoArchiveFixture(index), master = record.photo.versions[0];
 	const graph = { schemaVersion: 1, id: 'brush', kind: 'matte',
 		inputs: [{ name: 'Brush', sourceRef, kind: position === 'alpha' ? 'alpha' : 'raster' }],
 		nodes: position === 'unused' ? [{ id: 'output', kind: 'linear-gradient', start: { x: 0, y: 0 }, end: { x: 1, y: 0 } }]
@@ -41,7 +41,7 @@ function brushPhoto(position: Position, index = 1, sourceRef = BRUSH) {
 	return { photo: normalizePhotoDocumentV2({ ...record.photo, schemaVersion: 2, versions }), original: record.original };
 }
 function scalarRecord() {
-	const f = lutArchiveFixture(), version = f.record.photo.versions[0]!;
+	const f = lutArchiveFixture(), version = f.record.photo.versions[0];
 	const nodes = [
 		{ id: 'output', kind: 'linear-gradient', start: { x: 0, y: 0 }, end: { x: 1, y: 0 } },
 		{ id: 'output', kind: 'radial-gradient', center: { x: 0.5, y: 0.5 }, radius: { x: 0.5, y: 0.5 }, innerFraction: 0 },
@@ -52,7 +52,7 @@ function scalarRecord() {
 		develop: { ...version.develop, masks: nodes.map((node, index) => ({ schemaVersion: 1, id: `scalar-${String(index)}`,
 			kind: 'mask', inputs: [], nodes: [node], outputNodeId: 'output' })) } }] }) };
 }
-async function collect(source: AsyncIterable<Uint8Array>): Promise<Uint8Array<ArrayBuffer>> {
+async function collect(source: AsyncIterable<Uint8Array>) {
 	const parts: Uint8Array<ArrayBuffer>[] = [];
 	for await (const bytes of source) parts.push(new Uint8Array(bytes));
 	const result = new Uint8Array(parts.reduce((total, part) => total + part.byteLength, 0)); let offset = 0;
@@ -229,9 +229,9 @@ async function rewrittenBrushArchive() {
 	const exported = await exportPhotoCatalogArchiveV5(root, records, [], null, [], f.row, bodySource);
 	assert.ok(exported.blob); assert.equal(exported.document.packs.length, 1);
 	const photo = brushPhoto('snapshot', 2).photo;
-	const packBytes = manualPack([{ photo: records[0]!.photo, bytes: new Uint8Array([1, 2, 3]) }, { photo, bytes: new Uint8Array([1, 2, 3]) }]);
+	const packBytes = manualPack([{ photo: records[0].photo, bytes: new Uint8Array([1, 2, 3]) }, { photo, bytes: new Uint8Array([1, 2, 3]) }]);
 	const blob = await rewriteLutArchiveFixture(exported.blob, files => {
-		const document = structuredClone(exported.document), manifest = structuredClone(exported.manifest), pack = document.packs[0]!;
+		const document = structuredClone(exported.document), manifest = structuredClone(exported.manifest), pack = document.packs[0];
 		files.set(pack.entry, packBytes);
 		manifest.assets = manifest.assets.map(asset => asset.sourceId === pack.id ? { ...asset, size: packBytes.byteLength, sha256: sha(packBytes) } : asset);
 		const project = new TextEncoder().encode(JSON.stringify(document)); files.set('project.json', project);

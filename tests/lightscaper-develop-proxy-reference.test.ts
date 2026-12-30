@@ -17,29 +17,29 @@ const INTERIOR = [[13,91,170],[0,91,185],[0,91,200],[0,91,215],[0,91,230]];
 
 // Exact signed floor and rational ties toward +infinity. No production effect,
 // resize, PNG parser, histogram or hashing code supplies these expected values.
-function floor(n: bigint, d: bigint): bigint { return n >= 0n ? n / d : -((-n + d - 1n) / d); }
-function mod3(n: number): number { return ((n % 3) + 3) % 3; }
-function clamp(n: bigint): number { return Number(n < 0n ? 0n : n > 255n ? 255n : n); }
-function haze(gray: bigint, dark: bigint): number {
+function floor(n: bigint, d: bigint) { return n >= 0n ? n / d : -((-n + d - 1n) / d); }
+function mod3(n: number) { return ((n % 3) + 3) % 3; }
+function clamp(n: bigint) { return Number(n < 0n ? 0n : n > 255n ? 255n : n); }
+function haze(gray: bigint, dark: bigint) {
 	const gain = 95n, transmission = 256n - dark * gain * 243n / 65280n;
 	return clamp(255n + floor(2n * (gray - 255n) * 256n + transmission, 2n * transmission));
 }
-function classSum(row: number, column: number, phase: number): bigint {
+function classSum(row: number, column: number, phase: number) {
 	let sum = 0n;
 	for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
 		const x = column === 0 ? Math.max(0, dx) : column === 2 ? Math.min(0, dx) : dx;
 		const y = row === 0 ? Math.max(0, dy) : row === 2 ? Math.min(0, dy) : dy;
 		const weight = BigInt((dx === 0 ? 2 : 1) * (dy === 0 ? 2 : 1));
-		sum += weight * DEHAZED[mod3(phase + x + y)]!;
+		sum += weight * DEHAZED[mod3(phase + x + y)];
 	}
 	return sum;
 }
-function independentTable(stage: DevelopProxyReferenceStageV1): number[][] {
+function independentTable(stage: DevelopProxyReferenceStageV1) {
 	return SUMS.map((_, kind) => [0, 1, 2].map(phase => {
 		if (stage === 'before') return Number(GRAY[phase]);
 		if (stage === 'dehaze') return Number(DEHAZED[phase]);
 		const sum = classSum(Math.floor(kind / 3), kind % 3, phase), blur = (sum + 8n) / 16n;
-		const gray = DEHAZED[phase]!, gain = BigInt(stage * 256 / 100);
+		const gray = DEHAZED[phase], gain = BigInt(stage * 256 / 100);
 		return clamp(gray + floor((gray - blur) * gain + 128n, 256n));
 	}));
 }
@@ -47,7 +47,7 @@ function independentFrame(stage: DevelopProxyReferenceStageV1) {
 	const table = independentTable(stage), pixels = new Uint8Array(2048 * 1536 * 4), bins = new Array<number>(256).fill(0);
 	for (let y = 0; y < 1536; y++) for (let x = 0; x < 2048; x++) {
 		const row = y === 0 ? 0 : y === 1535 ? 2 : 1, column = x === 0 ? 0 : x === 2047 ? 2 : 1;
-		const gray = table[row * 3 + column]![mod3(x + y)]!, offset = 4 * (y * 2048 + x);
+		const gray = table[row * 3 + column][mod3(x + y)], offset = 4 * (y * 2048 + x);
 		pixels.set([gray, gray, gray, 255], offset); bins[gray]!++;
 	}
 	return { pixels, bins, sha256: createHash('sha256').update(pixels).digest('hex') };
@@ -73,17 +73,17 @@ test('proxy pattern dimensions, nearest phase and fractional Dehaze transmission
 test('every replicated border class has an independent exact binomial sum and signed amount result', () => {
 	assert.deepEqual(DEVELOP_PROXY_BLUR_SUMS_V1, SUMS);
 	for (let row = 0; row < 3; row++) for (let column = 0; column < 3; column++) for (let phase = 0; phase < 3; phase++) {
-		assert.equal(classSum(row, column, phase), BigInt(SUMS[row * 3 + column]![phase]!));
+		assert.equal(classSum(row, column, phase), BigInt(SUMS[row * 3 + column][phase]));
 	}
 	for (const [index, amount] of AMOUNTS.entries()) {
 		assert.deepEqual(independentTable(amount)[4], INTERIOR[index]);
 		for (const x of [0, 1, 2, 3, 2046, 2047]) for (const y of [0, 1, 2, 3, 1534, 1535]) {
 			const row = y === 0 ? 0 : y === 1535 ? 2 : 1, column = x === 0 ? 0 : x === 2047 ? 2 : 1;
-			assert.equal(developProxyReferenceByteV1(x, y, amount), independentTable(amount)[row * 3 + column]![mod3(x + y)]);
+			assert.equal(developProxyReferenceByteV1(x, y, amount), independentTable(amount)[row * 3 + column][mod3(x + y)]);
 		}
 		const witnesses = developProxyReferenceWitnessesV1(amount);
-		assert.deepEqual(witnesses.map(point => point.rgba), [[INTERIOR[index]![0], INTERIOR[index]![0], INTERIOR[index]![0], 255],
-			[INTERIOR[index]![2], INTERIOR[index]![2], INTERIOR[index]![2], 255]]);
+		assert.deepEqual(witnesses.map(point => point.rgba), [[INTERIOR[index][0], INTERIOR[index][0], INTERIOR[index][0], 255],
+			[INTERIOR[index][2], INTERIOR[index][2], INTERIOR[index][2], 255]]);
 	}
 });
 
@@ -113,8 +113,8 @@ test('validator exposes wrong stage order, stale final amount and one-byte corru
 		const sharpenSource = (x: number, y: number) => {
 			let sum = 0n;
 			for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) sum += BigInt((dx === 0 ? 2 : 1) * (dy === 0 ? 2 : 1))
-				* GRAY[mod3(Math.max(0, Math.min(2047, x + dx)) + Math.max(0, Math.min(1535, y + dy)))]!;
-			const center = GRAY[mod3(x + y)]!; return clamp(center + floor((center - (sum + 8n) / 16n) * 128n + 128n, 256n));
+				* GRAY[mod3(Math.max(0, Math.min(2047, x + dx)) + Math.max(0, Math.min(1535, y + dy)))];
+			const center = GRAY[mod3(x + y)]; return clamp(center + floor((center - (sum + 8n) / 16n) * 128n + 128n, 256n));
 		};
 		let dark = 255;
 		for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) dark = Math.min(dark, sharpenSource(2 + dx, 1 + dy));
@@ -131,7 +131,7 @@ test('validator exposes wrong stage order, stale final amount and one-byte corru
 
 test('reference refuses foreign amounts, coordinates, extents and detached byte planes', () => {
 	for (const stage of [0, 37.125, 200, NaN, '50', 'after', undefined]) assert.throws(() => developProxyReferenceFactsV1(stage as DevelopProxyReferenceStageV1), /stage/u);
-	for (const [x, y] of [[-1, 0], [2048, 0], [0, 1536], [0.5, 1], [1, Infinity]]) assert.throws(() => developProxyReferenceByteV1(x!, y!, 50), /coordinate/u);
+	for (const [x, y] of [[-1, 0], [2048, 0], [0, 1536], [0.5, 1], [1, Infinity]]) assert.throws(() => developProxyReferenceByteV1(x, y, 50), /coordinate/u);
 	assert.throws(() => validateDevelopProxyRgbaV1(new Uint8Array(16), 50), /extent/u);
 	const detached = new Uint8Array(2048 * 1536 * 4); structuredClone(detached.buffer, { transfer: [detached.buffer] });
 	assert.throws(() => validateDevelopProxyRgbaV1(detached, 50), /extent/u);
@@ -158,7 +158,7 @@ test('lossless source PNG authenticates every original block, CRC, geometry and 
 			for (let y = 0; y < 3072; y++) {
 				const row = raw.subarray(y * (4096 * 4 + 1) + 1, (y + 1) * (4096 * 4 + 1)); assert.equal(raw[y * (4096 * 4 + 1)], 0); sourceHash.update(row);
 				for (let x = 0; x < 4096; x++) {
-					const phase = mod3(Math.floor(x / 2) + Math.floor(y / 2)), gray = Number(GRAY[phase]); counts[phase]!++;
+					const phase = mod3(Math.floor(x / 2) + Math.floor(y / 2)), gray = Number(GRAY[phase]); counts[phase]++;
 					if (row[x * 4] !== gray || row[x * 4 + 1] !== gray || row[x * 4 + 2] !== gray || row[x * 4 + 3] !== 255) mismatches++;
 				}
 			}
@@ -167,6 +167,6 @@ test('lossless source PNG authenticates every original block, CRC, geometry and 
 	} finally { fixture.bytes.fill(0); }
 });
 
-function crc32(bytes: Uint8Array): number {
+function crc32(bytes: Uint8Array) {
 	let value = 0xffffffff; for (const byte of bytes) { value ^= byte; for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ (value & 1 ? 0xedb88320 : 0); } return (value ^ 0xffffffff) >>> 0;
 }

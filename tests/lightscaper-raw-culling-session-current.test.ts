@@ -20,7 +20,7 @@ import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fix
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 type Fixture = Awaited<ReturnType<typeof repairSettingsFixture>>;
-function digest(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+function digest(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
 function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
 
 /** Inspect only genuine selected catalog/media state. The instrumented native
@@ -147,7 +147,7 @@ test('Actual selected Current Session RAW culling fallback warms separate native
 		assert.deepEqual(after.metadata, before.metadata); assert.deepEqual(after.roots, before.roots); assert.deepEqual(after.caches, both.caches);
 		assert.deepEqual(after.nativeOriginal, before.nativeOriginal);
 	} catch (error) { primary = { error }; }
-	const failures: unknown[] = primary ? [primary.error] : [];
+	const failures = primary ? [primary.error] : [];
 	const remember = (error: unknown) => { if (!failures.some(value => Object.is(value, error))) failures.push(error); };
 	release.resolve(undefined);
 	for (const result of await Promise.allSettled([pending, closing])) if (result.status === 'rejected') remember(result.reason);

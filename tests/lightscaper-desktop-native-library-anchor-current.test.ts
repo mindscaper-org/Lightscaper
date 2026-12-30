@@ -14,11 +14,11 @@ const prior = () => ({ schemaVersion: 1, kind: 'native-photo-library-selection',
 const next = () => ({ ...prior(), selectionToken: '2'.repeat(32), namespaceToken: NAMESPACE });
 const history = () => ({ schemaVersion: 1, kind: 'native-photo-library-restore-commit', previous: prior(), replacement: next() });
 type Pair = (expected: unknown, replacement: unknown, key: string, value: unknown, admission?: (allowed: true) => void) => Promise<boolean>;
-function entry(owner: Settings, key: string): Promise<KeyValueEntry> {
+function entry(owner: Settings, key: string) {
 	const read: unknown = Reflect.get(owner, 'readLibraryAnchorEntryCurrentV1'); assert.equal(typeof read, 'function');
 	return Reflect.apply(read as (key: string) => Promise<KeyValueEntry>, owner, [key]);
 }
-function pair(owner: Settings, expected = prior(), replacement = next(), key = HISTORY, value: unknown = history(), admission?: (allowed: true) => void): Promise<boolean> {
+function pair(owner: Settings, expected = prior(), replacement = next(), key = HISTORY, value: unknown = history(), admission?: (allowed: true) => void) {
 	const publish: unknown = Reflect.get(owner, 'publishLibrarySelectionCurrentV1'); assert.equal(typeof publish, 'function');
 	return Reflect.apply(publish as Pair, owner, [expected, replacement, key, value, admission]);
 }

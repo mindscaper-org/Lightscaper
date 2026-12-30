@@ -41,7 +41,7 @@ test('Lightscaper simultaneous dequeues grant one descriptor and finish joins on
 	const [one, two] = await Promise.all([f.coordinator.takeArchive(owner), f.coordinator.takeArchive(owner)]);
 	assert.equal(one?.id, 'a'.repeat(64)); assert.equal(two, null); assert.equal(f.registrations.length, 1);
 	assert.equal(f.coordinator.enqueuePath(first), 'duplicate');
-	const retiring = f.coordinator.finishArchive(owner, { id: one!.id });
+	const retiring = f.coordinator.finishArchive(owner, { id: one.id });
 	assert.equal(await f.coordinator.takeArchive(owner), null);
 	finish.resolve(true); await retiring;
 	assert.equal((await f.coordinator.takeArchive(owner))?.name, 'first.liscape'); assert.equal(f.registrations.length, 2);

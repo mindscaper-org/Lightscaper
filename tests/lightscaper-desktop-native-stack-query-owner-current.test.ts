@@ -22,7 +22,7 @@ function read(store: Store, options: PhotoStackQueryPageRequestV2 = {}): Promise
 	assert.equal(typeof method, 'function', 'The actual seeded native catalog owner must expose readStackQueryPageV2.');
 	return Reflect.apply(method as (catalogId: string, options: PhotoStackQueryPageRequestV2) => Promise<PhotoStackQueryPageV2>, store, [CATALOG, options]);
 }
-async function fixture(run: (directory: string) => Promise<void>): Promise<void> {
+async function fixture(run: (directory: string) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native collapsed owner ü ')));
 	// A failed retirement retains only this owned fixture until the test process joins.
 	await run(directory); await rm(directory, { recursive: true, force: false });

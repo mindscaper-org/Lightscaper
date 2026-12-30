@@ -106,8 +106,8 @@ void test('Optional RAW capability capture accepts actual prototype methods and 
  let calls = 0;
  class Source {
   readonly marker = 'actual local capability';
-  withFrame() { assert.equal(this.marker, 'actual local capability'); calls++; return Promise.resolve(Object.freeze({ outcome: 'web-fallback' as const, reason: 'native-unavailable' as const })); }
-  withPreview() { assert.equal(this.marker, 'actual local capability'); calls++; return Promise.resolve(Object.freeze({ outcome: 'web-fallback' as const, reason: 'native-unavailable' as const })); }
+  withFrame() { assert.equal(this.marker, 'actual local capability'); calls++; return Promise.resolve(Object.freeze({ outcome: 'web-fallback', reason: 'native-unavailable' })); }
+  withPreview() { assert.equal(this.marker, 'actual local capability'); calls++; return Promise.resolve(Object.freeze({ outcome: 'web-fallback', reason: 'native-unavailable' })); }
  }
  const source = new Source(), captured = capturePhotoLibraryRawSourceCurrentV1(source), old = Source.prototype.withFrame; assert.ok(captured);
  try {

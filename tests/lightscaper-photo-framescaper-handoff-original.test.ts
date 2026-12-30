@@ -14,7 +14,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { iptcText, jpegFixture, jpegSegment, joinBytes, numberEntry, photoshopIptc, tiffFixture } from './helpers/image-metadata-fixtures.ts';
 
 const WHITE = Uint8Array.of(255, 255, 255, 255), BLACK = Uint8Array.of(0, 0, 0, 255);
-function digest(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+function digest(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
 function chunk(type: string, body: Uint8Array): Buffer {
 	const value = Buffer.alloc(body.length + 12); value.writeUInt32BE(body.length); value.write(type, 4, 'ascii'); value.set(body, 8);
 	value.writeUInt32BE(crc32(value.subarray(4, value.length - 4)), value.length - 4); return value;
@@ -156,7 +156,7 @@ test('Light return original preserves opaque native failure and distinct cleanup
 			decodeFrame: async () => { Object.setPrototypeOf(request.bytes, null); throw primary; }, close() { closed++; throw cleanup; } };
 	};
 	await assert.rejects(preparePhotoFramescaperHandoffOriginalV1(f, { openImage }), error => error instanceof AggregateError && error.cause === primary && error.errors[0] === primary && error.errors[1] === cleanup);
-	assert.equal(reflections, 0); assert.equal(closed, 1); assert.ok(retained); assert.ok(Uint8Array.prototype.every.call(retained, (value: number) => value === 0));
+	assert.equal(reflections, 0); assert.equal(closed, 1); assert.ok(retained); assert.ok(Uint8Array.prototype.every.call(retained, (value) => value === 0));
 });
 
 test('Light return original preserves opaque acquisition failure after native detaches owned input storage', async () => {

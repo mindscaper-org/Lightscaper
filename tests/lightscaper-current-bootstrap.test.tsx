@@ -102,5 +102,5 @@ test('current Photo1/2/3/native selected-namespace observer is an exact packaged
 	const output = await build({ stdin: { resolveDir: new URL('../tests/helpers/', import.meta.url).pathname, contents:
 		`export { readResidentPhotoLibraryCurrent } from './lightscaper-current-app-fixture.tsx';` }, bundle: true, write: false, format: 'esm', platform: 'browser', metafile: true });
 	for (const owner of ['src/lightscaper/catalog/photo-catalog-repository-current-v1.ts', 'src/lightscaper/catalog/photo-document-current-v1.ts', 'src/lightscaper/storage/photo-media-resource-verification-current-v1.ts', 'src/lightscaper/storage/photo-library-location-reader-v2.ts']) assert.ok(Object.hasOwn(output.metafile.inputs, owner), owner);
-	assert.match(output.outputFiles[0]!.text, /readResidentPhotoLibraryCurrent/u);
+	assert.match(output.outputFiles[0].text, /readResidentPhotoLibraryCurrent/u);
 });

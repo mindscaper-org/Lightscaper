@@ -8,7 +8,7 @@ import { normalizeVideoVisualPresetV1 } from '../src/common/editor/video-visual-
 import { defaultImageDevelopStateV1 } from '../src/common/editor/imaging/image-develop-state-v1.ts';
 import { defaultImageDevelopStateV2 } from '../src/common/editor/imaging/image-develop-state-v2.ts';
 import { replaceImageDevelopRepairSpotsV1 } from '../src/common/editor/imaging/image-develop-repair-commands-v1.ts';
-import type { ImageDevelopSelectionV3, ImageDevelopSettingsPacketV3 } from '../src/common/editor/imaging/image-develop-settings-contract-v3.ts';
+import type { ImageDevelopSelectionV3 } from '../src/common/editor/imaging/image-develop-settings-contract-v3.ts';
 import { copyImageDevelopSettingsV3 } from '../src/common/editor/imaging/image-develop-settings-v3.ts';
 import { copyImageDevelopSelectedSettingsV3 } from '../src/common/editor/imaging/image-develop-settings-selected-v3.ts';
 import { copyImageDevelopSettingsV1 } from '../src/common/editor/imaging/image-develop-settings-v1.ts';
@@ -48,11 +48,11 @@ function develop(brush = false) {
 			byteLength: 88, size: 2, domainMin: [0, 0, 0], domainMax: [1, 1, 1] } } }], masks: brush ? [gradient, painted] : [gradient],
 		maskBindings: [{ effectId: 'tone', maskId: 'local' }] }, { schemaVersion: 1, spots: [spot('clone'), spot('heal', 'heal')] });
 }
-function packet(brush = false, selection: ImageDevelopSelectionV3 = FULL) {
+function packet(brush = false, selection = FULL) {
 	const value = { schemaVersion: 3, develop: develop(brush), selection };
 	return brush ? copyImageDevelopSelectedSettingsV3(value) : copyImageDevelopSettingsV3(value);
 }
-function literal(settings: ImageDevelopSettingsPacketV3 = packet(), id = 'repair'): Preset3 {
+function literal(settings = packet(), id = 'repair'): Preset3 {
 	return { schemaVersion: 3, kind: 'image-develop-preset', settings,
 		identity: normalizeVideoVisualPresetV1({ schemaVersion: 1, kind: 'video-preset', id, name: 'Repairs', modelKind: 'adjustment-layer', authoredStateSha256: digest(settings) }) };
 }

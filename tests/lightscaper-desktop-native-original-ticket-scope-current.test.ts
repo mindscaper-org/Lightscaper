@@ -44,7 +44,7 @@ test('Lightscaper component retirement quiesces an idle real writer while joinin
 		assert.ok(components.originalTickets); const transport = components.originalTickets.transport, ticket = readTicket(await transport.open(value.request), value.request);
 		await holdRead(appData(f.directory, allocation.namespaceToken), async gate => {
 			const incoming = writerInput(994, 1024), writer = await components.media.beginAssetWrite(incoming.original.storageKey, incoming.metadata, incoming.options);
-			const cancel = (): void => { gate.release(); void writer.abort().catch(() => undefined); void components.close().catch(() => undefined); };
+			const cancel = () => { gate.release(); void writer.abort().catch(() => undefined); void components.close().catch(() => undefined); };
 			context.signal.addEventListener('abort', cancel, { once: true });
 			let reading: Promise<unknown> | undefined, closing: Promise<void> | undefined;
 			try {

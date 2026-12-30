@@ -18,7 +18,7 @@ void test('Rejected native chunk checks length before allocation and never calls
 for (const kind of ['lut-put', 'lut-file', 'cache'] as const) void test(`Actual ${kind} keeps complete declared body debt through held native upload opening and retirement`, { timeout: 15_000 }, async context => {
  const actual = Calls.prototype.reserve; let liveBytes = 0;
  Calls.prototype.reserve = function(this: Calls, byteLength: number) {
-  const release = Reflect.apply(actual, this, [byteLength]) as () => void; liveBytes += byteLength; let live = true;
+  const release = Reflect.apply(actual, this, [byteLength]); liveBytes += byteLength; let live = true;
   return () => { release(); if (live) { live = false; liveBytes -= byteLength; } };
  };
  try { await fixture(context, async f => {
@@ -27,9 +27,9 @@ for (const kind of ['lut-put', 'lut-file', 'cache'] as const) void test(`Actual 
   f.hooks.reply = async (channel, payload) => { const op = operation(payload); if (!held && channel.endsWith(':upload') && op === (kind === 'cache' ? 'cache-begin' : kind === 'lut-put' ? 'resource-begin' : 'resource-file-begin')) { held = true; entered.release(); await release.promise; } };
   let work: Promise<unknown>;
   if (kind === 'cache') {
-   const original = f.photos[2]!.original, body = Uint8Array.of(3, 5, 7, 9);
+   const original = f.photos[2].original, body = Uint8Array.of(3, 5, 7, 9);
    const identity = { schemaVersion: 1, kind: PHOTO_PREVIEW_CACHE_PROFILE_V1.kind, key: `${PHOTO_PREVIEW_CACHE_PROFILE_V1.keyPrefix}bounded-client-proof`, sourceId: original.storageKey,
-    originalSha256: original.contentSha256!, originalByteLength: original.byteLength, recipeId: 'bounded-client-proof', recipeVersion: 1, byteLength: body.byteLength, metadata: '{}' };
+    originalSha256: original.contentSha256, originalByteLength: original.byteLength, recipeId: 'bounded-client-proof', recipeVersion: 1, byteLength: body.byteLength, metadata: '{}' };
    work = f.components.media.createBinaryDerivativeCache(PHOTO_PREVIEW_CACHE_PROFILE_V1).store(identity, new Blob([body]), sha(body), context.signal);
   } else { const lut = await f.components.resources.cubeLutResources(); work = kind === 'lut-put' ? lut.put(f.resource.lut.reference, f.resource.lut.bytes) : lut.importFile(new File([f.resource.lut.bytes], 'Actual.cube')); }
   void work.catch(() => undefined);

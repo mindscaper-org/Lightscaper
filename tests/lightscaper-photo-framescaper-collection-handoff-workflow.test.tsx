@@ -134,7 +134,7 @@ test('Light final currentness detects same-revision saved recipe changes after a
 	try {
 		const prepared = await f.read().captureCollectionHandoff().prepare({ scope: 'catalog', collectionId: 'manual' }, signal());
 		await prepared.target.capture.withCapture(prepared.target.binding, () => 'archive');
-		const photo = f.photos[0]!, version = photo.versions[0]!;
+		const photo = f.photos[0], version = photo.versions[0];
 		f.change(normalizePhotoDocumentV2({ ...photo, versions: [{ ...version, develop: { ...version.develop,
 			effects: version.develop.effects.map(effect => ({ ...effect, enabled: !effect.enabled })) } }] }), photo.id);
 		await assert.rejects(prepared.target.checkCurrent(signal()), /changed/iu);
@@ -161,7 +161,7 @@ test('Light final witness includes the real index revision while the catalog roo
 	try {
 		const captured = f.read().captureCollectionHandoff(), prepared = await captured.prepare({ scope: 'catalog', collectionId: 'manual' }, signal());
 		const before = await prepared.target.capture.withCapture(prepared.target.binding, view => view.collection);
-		const photo = f.photos[0]!; await f.catalog.savePhoto(normalizePhotoDocumentV2({ ...photo, rating: 3 }), photo.revision);
+		const photo = f.photos[0]; await f.catalog.savePhoto(normalizePhotoDocumentV2({ ...photo, rating: 3 }), photo.revision);
 		assert.equal((await f.catalog.loadCatalog(f.root.id))!.revision, before.catalogRevision);
 		const next = await captured.prepare({ scope: 'catalog', collectionId: 'manual' }, signal());
 		const after = await next.target.capture.withCapture(next.target.binding, view => view.collection);

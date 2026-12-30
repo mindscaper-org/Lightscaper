@@ -81,10 +81,10 @@ test('dialog save preparation loads capacity without loading ZIP, catalog docume
 	assert.ok(seen.has(editor + 'scape-export-estimate.ts'));
 });
 
-function runtimeDependencies(path: string): readonly string[] {
+function runtimeDependencies(path: string) {
 	return staticRelativeDependencies(transformSync(readFileSync(path, 'utf8'), { loader: path.endsWith('.ts') ? 'ts' : 'js', format: 'esm' }).code);
 }
-function assertGroup(owner: string): void {
+function assertGroup(owner: string) {
 	const group = chunkGroups.find(candidate => candidate.name === owner); assert.ok(group);
 	assert.equal(group.minSize, 0); assert.equal(group.maxSize, 400_000); assert.equal(group.includeDependenciesRecursively, false);
 	// Existing Soundscaper/Framescaper boot domains already consume these owners;

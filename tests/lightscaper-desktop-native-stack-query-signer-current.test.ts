@@ -20,7 +20,7 @@ function progress(changed: Partial<Unsigned> = {}): Unsigned {
 }
 const pending = (): Unsigned => progress({ afterKey: ['catalog', 'photo-1'], pending: { photoId: 'photo-1', stackId: 'stack-1', stackRevision: 4, nextMember: 63 } });
 const auditing = (): Unsigned => progress({ stackAudit: { afterKey: 'catalog|stack-64', count: 64 } });
-function withDatabase(run: (database: DatabaseSync) => void): void {
+function withDatabase(run: (database: DatabaseSync) => void) {
 	const database = new DatabaseSync(':memory:', { allowExtension: false, enableDoubleQuotedStringLiterals: false });
 	try { run(database); } finally { retire(database); database.close(); }
 }

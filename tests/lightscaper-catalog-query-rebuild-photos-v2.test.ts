@@ -65,7 +65,7 @@ test('corrupt later-page source and native progress failure roll back only the c
 	for (const profile of [1, 2] as const) {
 		const f = await seeded(20); const first = profile === 1 ? await rebuild(f.database, 'catalog', 1) : await rebuild(f.database, 'catalog', 2);
 		assert.equal(first.processed, 16); const previous = f.raw.records(DATABASE, buildStore(profile));
-		const photo = f.photos[18]!;
+		const photo = f.photos[18];
 		f.raw.seedRecord(DATABASE, 'photos', { key: `catalog|${photo.id}`, document: { ...photo, schemaVersion: 3 } });
 		await assert.rejects(profile === 1 ? rebuild(f.database, 'catalog', 1) : rebuild(f.database, 'catalog', 2));
 		assert.equal(f.raw.recordCount(DATABASE, rowStore(profile)), 16); assert.deepEqual(f.raw.records(DATABASE, buildStore(profile)), previous);
@@ -104,7 +104,7 @@ test('opaque native cancellation retains prior progress and leaves no active tra
 });
 
 test('legacy current-source budget includes complete successor document and its derived row', async () => {
-	const f = await seeded(1), photo = f.photos[0]!;
+	const f = await seeded(1), photo = f.photos[0];
 	const page = await rebuild(f.database, 'catalog', 1);
 	assert.equal(page.bytes, new TextEncoder().encode(serializePhotoDocumentV1OrV2(photo)).byteLength
 		+ new TextEncoder().encode(JSON.stringify(projectPhotoQueryRowV1(photo))).byteLength); f.database.close();
@@ -116,14 +116,14 @@ test('combined successor/source row budget stops before the next legal rich phot
 			id: `effect-${index}-${'x'.repeat(100)}`, type: 'color-adjust', enabled: true, params: {} }));
 		const rich = f.photos.map(photo => normalizePhotoDocumentV2({ ...photo, schemaVersion: 2,
 			activeVersionId: 'version-0', versions: Array.from({ length: 64 }, (_, index) => ({ ...base.versions[0],
-				id: `version-${index}`, kind: index === 0 ? 'master' : 'virtual-copy', develop: { ...base.versions[0]!.develop,
+				id: `version-${index}`, kind: index === 0 ? 'master' : 'virtual-copy', develop: { ...base.versions[0].develop,
 					effects: [...base.versions[0]!.develop.effects, ...effects] } })) }));
 		for (const photo of rich) f.raw.seedRecord(DATABASE, 'photos', { key: `catalog|${photo.id}`, document: photo });
 		const source = rich.map(photo => new TextEncoder().encode(serializePhotoDocumentV1OrV2(photo)).byteLength);
 		const derived = rich.map(photo => new TextEncoder().encode(JSON.stringify(profile === 1 ? projectPhotoQueryRowV1(photo) : projectPhotoQueryRowV2(photo))).byteLength);
 		let expected = 0, total = 0;
-		while (expected < rich.length && total + source[expected]! + derived[expected]! <= 8_388_608) {
-			total += source[expected]! + derived[expected]!; expected++;
+		while (expected < rich.length && total + source[expected] + derived[expected] <= 8_388_608) {
+			total += source[expected] + derived[expected]; expected++;
 		}
 		assert.ok(expected > 0 && expected < rich.length);
 		const page = profile === 1 ? await rebuild(f.database, 'catalog', 1) : await rebuild(f.database, 'catalog', 2);

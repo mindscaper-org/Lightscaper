@@ -19,7 +19,7 @@ function observed<Value>(task: Promise<Value>) { return task.then(value => ({ ok
 async function reached(task: Promise<unknown>, entered: Promise<void>) {
 	await Promise.race([entered, task.then(() => assert.fail('Optical vignette settled before its consumer.'), (error: unknown) => { throw error; })]);
 }
-function encodedByte(value: number, multiplier: number): number {
+function encodedByte(value: number, multiplier: number) {
 	const code = value / 255, linear = (code <= .04045 ? code / 12.92 : ((code + .055) / 1.055) ** 2.4) * multiplier;
 	const encoded = linear <= .0031308 ? linear * 12.92 : 1.055 * linear ** (1 / 2.4) - .055;
 	return Math.round(255 * Math.min(1, Math.max(0, encoded)));
@@ -51,7 +51,7 @@ test('Byte optical vignette multiplies decoded light, keeps center/alpha exact a
 test('Byte optical sqrt2, identity, alpha-zero hidden color and black preservation use exact branches', async () => {
 	const source = { descriptor: { ...BYTE, width: 2, height: 2 }, pixels: Uint8Array.from([64, 32, 16, 255, 47, 19, 8, 0, 0, 0, 0, 7, 128, 64, 32, 128]) };
 	const expected = [...source.pixels];
-	for (const index of [0, 12]) for (let channel = 0; channel < 3; channel++) expected[index + channel] = encodedByte(source.pixels[index + channel]!, Math.SQRT2);
+	for (const index of [0, 12]) for (let channel = 0; channel < 3; channel++) expected[index + channel] = encodedByte(source.pixels[index + channel], Math.SQRT2);
 	assert.deepEqual(await borrow({ frame: source, effect: effect() }, frame => [...frame.pixels], { limits: LIMITS }), expected);
 	for (const selected of [effect(0), effect(-0), effect(100, false)]) {
 		assert.deepEqual(await borrow({ frame: source, effect: selected }, frame => [...frame.pixels], { limits: LIMITS }), [...source.pixels]);
@@ -69,11 +69,11 @@ for (const primaries of ['srgb', 'bt709'] as const) test(`Native optical ${prima
 		await write(plan, source, target);
 		const expected = source.pixels.slice(), multiplier = 2 ** (amount / 200);
 		for (const index of [0, 4, 8]) for (let channel = 0; channel < 3; channel++) {
-			const sample = source.pixels[index + channel]!; expected[index + channel] = sample === 0 ? sample : Math.fround(sample * multiplier);
+			const sample = source.pixels[index + channel]; expected[index + channel] = sample === 0 ? sample : Math.fround(sample * multiplier);
 		}
 		assert.deepEqual(new Uint8Array(target.buffer), new Uint8Array(expected.buffer));
 		assert.ok(Object.is(target[5], -0)); assert.deepEqual(new Uint8Array(source.pixels.buffer), before);
-		if (amount > 0) { assert.ok(target[0]! > 2); assert.ok(target[1]! < -1); }
+		if (amount > 0) { assert.ok(target[0] > 2); assert.ok(target[1] < -1); }
 	}
 });
 
@@ -85,9 +85,9 @@ test('Native optical gain1/disabled/zero channels retain negative-zero, tiny and
 		assert.deepEqual(new Uint8Array(target.buffer), before);
 	}
 	const target = new Float32Array(12); await write(prepare(effect(), source.descriptor, LIMITS), source, target);
-	for (const index of [0, 2]) for (let channel = 0; channel < 3; channel++) assert.ok(Object.is(target[index * 4 + channel], Math.fround(source.pixels[index * 4 + channel]! * 2 ** .8)));
+	for (const index of [0, 2]) for (let channel = 0; channel < 3; channel++) assert.ok(Object.is(target[index * 4 + channel], Math.fround(source.pixels[index * 4 + channel] * 2 ** .8)));
 	for (let channel = 0; channel < 4; channel++) assert.ok(Object.is(target[4 + channel], source.pixels[4 + channel]));
-	assert.equal(target[2], 2 * 2 ** -149); assert.ok(target[0]! > source.pixels[0]!);
+	assert.equal(target[2], 2 * 2 ** -149); assert.ok(target[0] > source.pixels[0]);
 	assert.deepEqual(new Uint8Array(source.pixels.buffer), before);
 	const center = floats([3.4028234663852886e38, -0, 2 ** -149, 1]), identity = new Float32Array(4);
 	await write(prepare(effect(), center.descriptor, LIMITS), center, identity);

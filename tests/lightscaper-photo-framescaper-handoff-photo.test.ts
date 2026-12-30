@@ -85,7 +85,7 @@ test('Light exact 512-character decomposed original stays independent of bounded
 		provenance: { ...f.source.provenance, original: { ...f.source.provenance.original, exactName } } };
 	const photo = createPhotoFramescaperHandoffPhotoV1({ ...f.request, source });
 	assert.equal(photo.original.name, exactName); assert.equal(photo.original.name.length, 512);
-	assert.equal(photo.metadata.fileName, 'Metadata display.png'); assert.equal(photo.versions[0]!.name, '😀'.repeat(128));
+	assert.equal(photo.metadata.fileName, 'Metadata display.png'); assert.equal(photo.versions[0].name, '😀'.repeat(128));
 	assert.equal(parsePhotoDocumentV1OrV2(serializePhotoDocumentV1OrV2(photo)).original.name, exactName);
 });
 
@@ -104,7 +104,7 @@ test('Light supplied authored and extracted facts remain separate, including nul
 	const metadata = { ...f.request.metadata, cameraMake: 'Authored camera', orientation: 1 };
 	const extractedMetadata = { ...f.request.extractedMetadata, exif }, photo = createPhotoFramescaperHandoffPhotoV1({ ...f.request, metadata, extractedMetadata });
 	assert.deepEqual(photo.metadata, metadata); assert.deepEqual(photo.extractedMetadata, extractedMetadata);
-	assert.ok(Object.isFrozen(photo.extractedMetadata!.exif));
+	assert.ok(Object.isFrozen(photo.extractedMetadata.exif));
 	assert.equal(createPhotoFramescaperHandoffPhotoV1({ ...f.request, extractedMetadata: null }).extractedMetadata, null);
 });
 
@@ -132,7 +132,7 @@ test('Light virtual-copy allocation is required only for a selected virtual copy
 test('Light natural geometry must match base crop/rotation followed by enabled stack geometry', () => {
 	const f = fixture();
 	assert.throws(() => createPhotoFramescaperHandoffPhotoV1({ ...f.request, source: { ...f.source, developed: { width: 2, height: 2 } } }), /natural|geometry/iu);
-	assert.deepEqual(createPhotoFramescaperHandoffPhotoV1(f.request).versions[0]!.develop, f.source.develop);
+	assert.deepEqual(createPhotoFramescaperHandoffPhotoV1(f.request).versions[0].develop, f.source.develop);
 });
 
 test('Light disabled conflicting LUT references refuse rather than disappear from the recipe', () => {

@@ -30,7 +30,7 @@ function savedPort(): PhotoLibrarySavedCollectionPortV1 {
 			: command.type === 'delete' ? { ...ack, outcome: 'deleted', summary: null } : ack };
 }
 function session(savedCollections?: PhotoLibrarySavedCollectionPortV1): PhotoLibrarySessionPortV1 {
-	const unexpected = async (): Promise<never> => { throw new Error('Unexpected Session operation.'); };
+	const unexpected = async () => { throw new Error('Unexpected Session operation.'); };
 	return { savedCollections, readPage: unexpected, readQueryStep: unexpected, rebuildQueryStep: unexpected,
 		readQueryStepV2: unexpected, readStackQueryStepV2: unexpected, rebuildQueryStepV2: unexpected,
 		readStackQueryStep: unexpected, readStackMemberships: unexpected, readStackSnapshot: unexpected, readStackMembers: unexpected,
@@ -56,7 +56,7 @@ async function mount(saved: PhotoLibrarySavedCollectionPortV1 = savedPort()) {
 			try {
 				await action({ signal, isCurrent: () => live && hostGeneration === admittedHost,
 					acquire: async () => { acquisitions++; return sources.acquire(); }, selectedCollectionId: () => selected,
-					retireSavedSelection: (collectionId: string) => {
+					retireSavedSelection: (collectionId) => {
 						if (live && hostGeneration === admittedHost && selected === collectionId) { retirements.push(collectionId); sources.retire(collectionId); }
 					},
 					refresh: async () => { refreshes++; return sources.refresh(); }, activate: async selection => {
@@ -103,7 +103,7 @@ test('summary paging replaces at most64 detached rows and a loaded recipe is ret
 	try {
 		await act(async () => { await mounted.filters.readPage(); });
 		assert.equal(mounted.filters.page?.items.length, 64); assert.equal(mounted.filters.page?.cursor, 'next-page');
-		rows[0]!.name = 'Changed after return'; assert.equal(mounted.filters.page?.items[0]?.name, 'Filter 0');
+		rows[0].name = 'Changed after return'; assert.equal(mounted.filters.page?.items[0]?.name, 'Filter 0');
 		await act(async () => { const loaded = await mounted.filters.readSnapshot('saved'); assert.equal(loaded?.definition?.queryJson, queryJson); });
 		assert.equal(snapshots, 1); assert.deepEqual(mounted.filters.loaded, { collectionId: 'saved', context, definition: { id: 'saved', revision: 2, name: 'Full recipe' } });
 		assert.doesNotMatch(JSON.stringify(mounted.filters), /queryJson|photo-catalog-query/u);

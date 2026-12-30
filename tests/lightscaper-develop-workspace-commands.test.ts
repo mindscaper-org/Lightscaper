@@ -29,10 +29,10 @@ test('legacy photo bytes omit workspace until an explicit develop history or sna
 	const { photo } = photoArchiveFixture();
 	assert.equal(serializeLightscaperDocumentV1(photo).includes('workspace'), false);
 	const legacy = applyPhotoCommandV1(photo, { type: 'set-develop', develop: settings(1) });
-	assert.equal(Object.hasOwn(legacy.versions[0]!, 'workspace'), false);
+	assert.equal(Object.hasOwn(legacy.versions[0], 'workspace'), false);
 	const edited = applyPhotoCommandV1(photo, edit(1));
 	assert.equal(edited.versions.length, 1);
-	assert.equal(edited.versions[0]!.workspace?.entries.length, 2);
+	assert.equal(edited.versions[0].workspace?.entries.length, 2);
 	assert.deepEqual(edited.original, photo.original);
 	assert.deepEqual(edited.extractedMetadata, photo.extractedMetadata);
 	assert.deepEqual(parseLightscaperDocumentV1(serializeLightscaperDocumentV1(edited)), edited);
@@ -44,22 +44,22 @@ test('history and snapshots belong to one version and are never virtual copies o
 	photo = applyPhotoCommandV1(photo, edit(2));
 	photo = applyPhotoCommandV1(photo, { type: 'create-virtual-copy', id: 'copy', name: 'Alternate', createdAt: CREATED });
 	assert.equal(photo.versions.length, 2);
-	assert.equal(Object.hasOwn(photo.versions[1]!, 'workspace'), false);
+	assert.equal(Object.hasOwn(photo.versions[1], 'workspace'), false);
 	photo = applyPhotoCommandV1(photo, edit(-1));
-	assert.equal(photo.versions[0]!.workspace?.snapshots.length, 1);
-	assert.equal(photo.versions[1]!.workspace?.snapshots.length, 0);
+	assert.equal(photo.versions[0].workspace?.snapshots.length, 1);
+	assert.equal(photo.versions[1].workspace?.snapshots.length, 0);
 	photo = applyPhotoCommandV1(photo, { type: 'restore-develop-snapshot', versionId: 'version-1', snapshotId: 'snapshot',
 		label: 'Restore Bright', createdAt: CREATED });
 	assert.equal(photo.activeVersionId, 'copy');
-	assert.equal(photo.versions[0]!.develop.effects[0]!.params.exposure, 1);
-	assert.equal(photo.versions[1]!.develop.effects[0]!.params.exposure, -1);
+	assert.equal(photo.versions[0].develop.effects[0].params.exposure, 1);
+	assert.equal(photo.versions[1].develop.effects[0].params.exposure, -1);
 	photo = applyPhotoCommandV1(photo, { type: 'select-develop-history', versionId: 'version-1', cursor: 0 });
-	assert.equal(photo.versions[0]!.develop.effects.length, 0);
+	assert.equal(photo.versions[0].develop.effects.length, 0);
 	assert.equal(photo.versions[0]!.workspace?.snapshots[0]!.develop.effects[0]!.params.exposure, 1);
 	photo = applyPhotoCommandV1(photo, { type: 'set-develop', versionId: 'version-1', develop: settings(3) });
 	assert.equal(photo.versions[0]!.workspace?.entries.length, 2);
-	assert.equal(photo.versions[0]!.workspace?.entries[1]!.develop.effects[0]!.params.exposure, 3);
-	assert.equal(photo.versions[0]!.workspace?.entries[1]!.createdAt, null);
+	assert.equal(photo.versions[0].workspace?.entries[1].develop.effects[0].params.exposure, 3);
+	assert.equal(photo.versions[0].workspace?.entries[1].createdAt, null);
 	assert.throws(() => normalizePhotoDocumentV1({ ...photo, versions: [{ ...photo.versions[0], develop: settings(-2) }, photo.versions[1]] }), /history|settings/iu);
 });
 
@@ -85,9 +85,9 @@ test('per-version history survives durable reopen while a failed snapshot public
 		const reopened = await PhotoCommandOwnerV1.open(repository, 'catalog-1', initial.id);
 		try {
 			assert.deepEqual(reopened.history.present, before.present);
-			assert.equal(reopened.history.present.versions[0]!.workspace?.entries.length, 3);
-			assert.equal(reopened.history.present.versions[0]!.workspace?.cursor, 1);
-			assert.equal(reopened.history.present.versions[0]!.workspace?.snapshots.length, 1);
+			assert.equal(reopened.history.present.versions[0].workspace?.entries.length, 3);
+			assert.equal(reopened.history.present.versions[0].workspace?.cursor, 1);
+			assert.equal(reopened.history.present.versions[0].workspace?.snapshots.length, 1);
 			assert.deepEqual(reopened.history.present.original, initial.original);
 		} finally { await reopened.close(); }
 	} finally { await owner.close(); await repository.close(); }

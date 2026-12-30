@@ -71,10 +71,10 @@ for (const locale of ['en', 'de']) test(`${locale}: actual Frame owner routes So
 			}
 			await click(ui, text.add); assert.equal(owner.commands.length, 0); await click(ui, text.apply);
 			await waitForView(() => closes === 1, 'native repair Apply joins before dismissal');
-			assert.equal(owner.commands.length, 1); const source = owner.controller.project.sources[0]!; assert.ok(source.kind === 'image' && source.schemaVersion === 4);
+			assert.equal(owner.commands.length, 1); const source = owner.controller.project.sources[0]; assert.ok(source.kind === 'image' && source.schemaVersion === 4);
 			assert.equal(source.develop.processVersion, 3); assert.deepEqual(source.raw, f.source.raw); assert.deepEqual(source.original, f.source.original);
 			if (source.develop.processVersion !== 3) assert.fail('Native repaired recipe must remain process3.');
-			assert.equal(source.develop.repairs.spots[0]!.mode, 'clone'); assert.equal(source.provenance.origin.schemaFamily, 'framescaper');
+			assert.equal(source.develop.repairs.spots[0].mode, 'clone'); assert.equal(source.provenance.origin.schemaFamily, 'framescaper');
 			assert.equal(source.contentSha256, f.source.contentSha256); assert.equal(videoPreviewAuthoringPausedV1(owner.controller), false);
 			assert.deepEqual(new Uint8Array(await f.body.arrayBuffer()), f.pack.bytes);
 		} finally { await ui.dispose(); }

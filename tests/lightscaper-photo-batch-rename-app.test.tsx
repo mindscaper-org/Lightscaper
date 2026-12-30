@@ -18,7 +18,7 @@ const selection = Object.freeze([
 	Object.freeze({ photoId: 'a', expectedRevision: 1, fileName: '東京 e\u0301.PNG' }),
 	Object.freeze({ photoId: 'b', expectedRevision: 3, fileName: 'Second.JPG' }),
 ]);
-const snapshot = Object.freeze({ schemaVersion: 1 as const, catalogId: 'catalog', selection });
+const snapshot = Object.freeze({ schemaVersion: 1, catalogId: 'catalog', selection });
 function page(names: readonly string[] = selection.map(item => item.fileName)): PhotoLibraryPageV1 {
 	return { catalogName: 'Library', totalCount: 2, cursor: null, rows: selection.map((item, index) => ({
 		id: item.photoId, fileName: names[index]!, width: 1, height: 1, rating: 0, flag: 'unflagged', colorLabel: 'none',
@@ -148,7 +148,7 @@ async function mount(initial: CreatePhotoLibrarySessionV1) {
 		return <LightscaperApp locale="en" createSession={factory} />;
 	});
 	const flush = async (work: () => void = () => undefined) => { await act(async () => { work(); await settle(); }); };
-	const button = (text: string): ReactTestElement => {
+	const button = (text: string) => {
 		const value = mounted.dom.container.querySelectorAll('button').find(node => node.textContent === text);
 		assert.ok(value, `Missing actual App action ${text}`); return value;
 	};

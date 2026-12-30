@@ -92,7 +92,7 @@ test('current admitted demand blocks command reflection reentry and captures rep
 	} });
 	const work = owner.execute(authored), outcome = observe(work);
 	try {
-		await Promise.race([entered.promise, work]); raw.develop.repairs.spots[0]!.source.x = 0.9; raw.develop.repairs.spots[0]!.opacity = 0;
+		await Promise.race([entered.promise, work]); raw.develop.repairs.spots[0].source.x = 0.9; raw.develop.repairs.spots[0].opacity = 0;
 		assert.equal(await remainsPending(work), true); release.resolve(); const saved = await work;
 		assert.deepEqual(saved.versions[0]?.develop, recipe());
 		const refusal = await nested.work; assert.ok(refusal && typeof refusal === 'object' && 'error' in refusal);

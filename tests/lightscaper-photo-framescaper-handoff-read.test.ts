@@ -18,7 +18,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 const PNG = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'));
 async function fixture(processVersion: 1 | 2 = 2, enabled = false) {
-	const base = photoArchiveFixture(1, PNG), version = base.photo.versions[0]!;
+	const base = photoArchiveFixture(1, PNG), version = base.photo.versions[0];
 	const photo = normalizePhotoDocumentV1OrV2({ ...base.photo, schemaVersion: processVersion, original: { ...base.photo.original, name: 'e\u0301.png' },
 		versions: [{ ...version, develop: { ...version.develop, processVersion,
 			effects: processVersion === 2 ? [{ id: 'saved-lut', type: 'cube-lut-profile-v1', enabled, params: { lut: LUT_REFERENCE } }] : [] } }] });
@@ -60,7 +60,7 @@ for (const [processVersion, enabled] of [[1, false], [2, false], [2, true]] as c
 for (const kind of ['pack', 'disabled-lut'] as const) test(`Light reverse reader refuses corrupt ${kind} body before consumer`, async () => {
 	const f = await fixture(); let consumers = 0;
 	const archive = await rewriteLutArchiveFixture(f.archive, files => { const name = [...files.keys()].find(key => kind === 'pack' ? key.includes('/image/') : key.includes('/lut/'));
-		assert.ok(name); const bytes = files.get(name)!; bytes[bytes.length - 1] = bytes[bytes.length - 1]! ^ 1; });
+		assert.ok(name); const bytes = files.get(name)!; bytes[bytes.length - 1] = bytes[bytes.length - 1] ^ 1; });
 	await assert.rejects(withPhotoFramescaperHandoffReadV1({ archive, sourceId: f.sourceId }, () => { consumers++; }), /SHA|digest|verification/iu);
 	assert.equal(consumers, 0);
 });
@@ -76,7 +76,7 @@ async function projectEdit(archive: Blob, edit: (project: Record<string, unknown
 async function ordinaryFixture(hint: string | null = null) {
 	const f = await fixture(1); let clipId = '', sequenceId = '', projectId = '', revision = 0;
 	const archive = await projectEdit(f.archive, project => {
-		const source = (project.sources as Record<string, unknown>[])[0]!, clip = (project.clips as Record<string, unknown>[])[0]!;
+		const source = (project.sources as Record<string, unknown>[])[0], clip = (project.clips as Record<string, unknown>[])[0];
 		source.schemaVersion = 1; delete source.develop; delete source.developed; delete source.provenance;
 		(source.original as Record<string, unknown>).mimeType = hint;
 		clipId = clip.id as string; sequenceId = clip.sequenceId as string; projectId = project.id as string; revision = project.revision as number;
@@ -102,7 +102,7 @@ test('Light ordinary Source1 reader authenticates the unchanged pack before neut
 test('Light ordinary reader requires explicit context and binds each real timeline/bin placement without choosing the first', async () => {
 	const f = await ordinaryFixture('application/octet-stream');
 	const archive = await projectEdit(f.archive, project => {
-		const clip = (project.clips as Record<string, unknown>[])[0]!;
+		const clip = (project.clips as Record<string, unknown>[])[0];
 		(project.projectBin as { clips: unknown[] }).clips.push({ ...clip, id: 'actual-bin-placement', sourceStartTicks: '1000000' });
 	});
 	await assert.rejects(withPhotoFramescaperHandoffReadV1({ archive, sourceId: f.sourceId }, () => assert.fail('No implicit placement.')), /explicit.*clip/iu);
@@ -123,7 +123,7 @@ test('Light ordinary reader refuses source-only, stale, wrong-source and invalid
 	await assert.rejects(withPhotoFramescaperHandoffReadV1({ archive: sourceOnly, sourceId: f.sourceId, imageClipId: f.clipId }, () => { consumers++; }), /clip/iu);
 	await assert.rejects(withPhotoFramescaperHandoffReadV1({ archive: f.archive, sourceId: f.sourceId, imageClipId: 'stale-clip' }, () => { consumers++; }), /clip/iu);
 	for (const field of ['sourceId', 'sequenceId'] as const) {
-		const archive = await projectEdit(f.archive, project => { (project.clips as Record<string, unknown>[])[0]![field] = 'missing-owner'; });
+		const archive = await projectEdit(f.archive, project => { (project.clips as Record<string, unknown>[])[0][field] = 'missing-owner'; });
 		await assert.rejects(withPhotoFramescaperHandoffReadV1({ archive, sourceId: f.sourceId, imageClipId: f.clipId }, () => { consumers++; }));
 	}
 	assert.equal(consumers, 0);
@@ -141,10 +141,10 @@ test('Light ordinary reader refuses duplicated timeline/bin clip IDs in actual c
 test('Light ordinary reader authenticates pack bytes and retains downstream signature verification before native authority', async () => {
 	const f = await ordinaryFixture(); let consumers = 0, opens = 0;
 	const corrupt = await rewriteLutArchiveFixture(f.archive, files => { const name = [...files.keys()].find(key => key.includes('/image/'))!;
-		const bytes = files.get(name)!; bytes[bytes.length - 1] = bytes[bytes.length - 1]! ^ 1; });
+		const bytes = files.get(name)!; bytes[bytes.length - 1] = bytes[bytes.length - 1] ^ 1; });
 	await assert.rejects(withPhotoFramescaperHandoffReadV1({ archive: corrupt, sourceId: f.sourceId, imageClipId: f.clipId }, () => { consumers++; }), /SHA|digest|verification/iu);
 	const mislabeled = await projectEdit(f.archive, project => {
-		((project.sources as { original: Record<string, unknown> }[])[0]!.original).recognizedFormat = 'jpeg';
+		((project.sources as { original: Record<string, unknown> }[])[0].original).recognizedFormat = 'jpeg';
 	});
 	await withPhotoFramescaperHandoffReadV1({ archive: mislabeled, sourceId: f.sourceId, imageClipId: f.clipId }, async view => {
 		assert.equal(view.source.original.mimeType, 'image/jpeg');
@@ -175,7 +175,7 @@ for (const kind of ['future-project', 'future-source', 'legacy-source', 'nonstat
 	const f = await fixture(1); let consumers = 0;
 	const archive = await projectEdit(f.archive, project => {
 		if (kind === 'future-project') { project.schemaVersion = 999; return; }
-		const source = (project.sources as Record<string, unknown>[])[0]!;
+		const source = (project.sources as Record<string, unknown>[])[0];
 		if (kind === 'nonstatic-source') (source.canonical as Record<string, unknown>).frameCount = 2;
 		else { source.schemaVersion = kind === 'future-source' ? 3 : 1;
 			if (kind === 'legacy-source') { delete source.develop; delete source.developed; delete source.provenance; } }
@@ -241,7 +241,7 @@ test('Light reverse reader refuses input bounds, getters, inherited request and 
 test('Light reverse reader preserves an admitted self-contained mask and its saved binding', async () => {
 	const f = await fixture(); let consumers = 0;
 	const archive = await projectEdit(f.archive, project => {
-		const source = (project.sources as Record<string, unknown>[])[0]!, develop = source.develop as Record<string, unknown>;
+		const source = (project.sources as Record<string, unknown>[])[0], develop = source.develop as Record<string, unknown>;
 		develop.masks = [{ schemaVersion: 1, id: 'mask', kind: 'mask', inputs: [], outputNodeId: 'rectangle',
 			nodes: [{ id: 'rectangle', kind: 'vector-shape', shape: 'rectangle', x: 0, y: 0, width: 1, height: 1 }] }];
 		develop.maskBindings = [{ effectId: 'saved-lut', maskId: 'mask' }];

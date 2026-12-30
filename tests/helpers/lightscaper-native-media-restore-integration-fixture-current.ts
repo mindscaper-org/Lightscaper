@@ -33,7 +33,7 @@ export type MediaRestoreFixtureOptionsCurrentV1 = Readonly<{ preset?: 'full' | '
 /** Real guarded fresh generation and claims; only the input record/byte
  * producer is a fixture. All body/resource/preset proofs use actual owners. */
 export async function nativeMediaRestoreFixtureCurrentV1(context: TestContext,
-	run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>, options: MediaRestoreFixtureOptionsCurrentV1 = {}): Promise<void> {
+	run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>, options: MediaRestoreFixtureOptionsCurrentV1 = {}) {
 	await nativeScopeIntegrationFixtureCurrentV1(async native => {
 		const input = await records(options), candidate = await native.scopes.beginRestore(input.root.id);
 		const appDataPath = scopeAppDataCurrentV1(native.directory, candidate.allocation.namespaceToken);
@@ -64,7 +64,7 @@ async function records(options: MediaRestoreFixtureOptionsCurrentV1) {
 		original: { ...first.photo.original, id: `restored-source-${index}`, name: `Restored ${index}.dng`, storageKey: index < 2 ? 'restore-shared' : 'restore-other',
 			contentSha256: mediaRestoreShaCurrentV1(body), byteLength: body.length } }));
 	const root = normalizePhotoCatalogRootV1({ ...scopeCatalogRootCurrentV1(), revision: 17, photoCount: photos.length });
-	const presetMode = options.preset ?? 'full', presetBundle = bundles[6]!, selected = rich.versions[0]!.develop;
+	const presetMode = options.preset ?? 'full', presetBundle = bundles[6], selected = rich.versions[0].develop;
 	assert.equal(selected.processVersion, 4);
 	const develop = normalizeImageDevelopStateV4({ ...selected,
 		effects: [{ id: 'preset-lut', type: 'cube-lut-profile-v1', enabled: false, params: { lut: presetBundle.lut.reference } }],
@@ -83,35 +83,35 @@ function createFixture(context: TestContext, appDataPath: string, input: Awaited
 	catalog: Awaited<ReturnType<typeof createCatalog>>, media: Awaited<ReturnType<typeof createMedia>>) {
 	const releases = new Set<() => void>(), active = new Set<Promise<unknown>>(), extraOwners = new Set<Readonly<{ close(): Promise<void> }>>();
 	let closing: Promise<void> | undefined;
-	const cancel = (): void => { for (const release of releases) release(); void candidate.close().catch(() => undefined); };
+	const cancel = () => { for (const release of releases) release(); void candidate.close().catch(() => undefined); };
 	context.signal.addEventListener('abort', cancel, { once: true }); if (context.signal.aborted) cancel();
-	function track<Value>(work: Promise<Value>): Promise<Value> { active.add(work); void work.then(() => { active.delete(work); }, () => { active.delete(work); }); return work; }
+	function track<Value>(work: Promise<Value>) { active.add(work); void work.then(() => { active.delete(work); }, () => { active.delete(work); }); return work; }
 	return { ...input, candidate, catalog, media, appDataPath,
 		paths: { originals: originalPaths(appDataPath), resources: resourcePaths(appDataPath), settings: settingsPaths(appDataPath) },
 		consumed: [] as string[],
 		chunks(index: number, change?: (bytes: Uint8Array<ArrayBuffer>) => Uint8Array<ArrayBuffer>): AsyncIterable<Uint8Array<ArrayBuffer>> {
-			const bytes = change ? change(input.values[index]!.slice()) : input.values[index]!;
-			const photo = input.photos[index]!, consumed = this.consumed;
+			const bytes = change ? change(input.values[index].slice()) : input.values[index];
+			const photo = input.photos[index], consumed = this.consumed;
 			return { async *[Symbol.asyncIterator]() { for (let offset = 0; offset < bytes.length; offset += 4 * 1024 * 1024) yield bytes.subarray(offset, offset + 4 * 1024 * 1024); consumed.push(photo.id); } };
 		},
-		writeOriginal(index: number, source?: AsyncIterable<Uint8Array>) { return track(media.writeOriginal(input.photos[index]!, source ?? this.chunks(index))); },
-		async writePhotos(): Promise<void> { for (const [index, photo] of input.photos.entries()) { await this.writeOriginal(index); await catalog.writePhoto(photo); } },
-		async writeResources(): Promise<void> {
+		writeOriginal(index: number, source?: AsyncIterable<Uint8Array>) { return track(media.writeOriginal(input.photos[index], source ?? this.chunks(index))); },
+		async writePhotos() { for (const [index, photo] of input.photos.entries()) { await this.writeOriginal(index); await catalog.writePhoto(photo); } },
+		async writeResources() {
 			if (input.row !== null) await media.writeDevelopPresets(input.row);
 			for (const bundle of input.bundles) await media.writeLut(bundle.lut.reference, bundle.lut.bytes);
 			for (const bundle of input.bundles) for (const body of bundle.brushes) await media.writeMaskRaster(body.reference, body.bytes);
 		},
 		finish() { return track(media.finish(catalog)); },
-		gate() { const entered = deferred<void>(), leave = deferred<void>(); const release = (): void => { entered.resolve(); leave.resolve(); };
+		gate() { const entered = deferred<void>(), leave = deferred<void>(); const release = () => { entered.resolve(); leave.resolve(); };
 			releases.add(release); return { entered: entered.promise, release, async hold() { entered.resolve(); await leave.promise; } }; },
-		async reached(barrier: Promise<void>, work: Promise<unknown>): Promise<void> {
+		async reached(barrier: Promise<void>, work: Promise<unknown>) {
 			context.signal.throwIfAborted(); await Promise.race([barrier, work.then(() => { throw new Error('Restore ended before its actual lifetime barrier.'); })]); context.signal.throwIfAborted();
 		},
-		async holdWrite<Result>(run: (control: Readonly<{ entered: Promise<void>; release(): void }>) => Promise<Result>): Promise<Result> {
+		async holdWrite<Result>(run: (control: Readonly<{ entered: Promise<void>; release(): void }>) => Promise<Result>) {
 			return holdScopeNativeFileWriteCurrentV1(appDataPath, async control => { releases.add(control.release);
 				try { return await run(control); } finally { control.release(); releases.delete(control.release); } });
 		},
-		sql(which: 'originals' | 'resources' | 'settings', run: (db: DatabaseSync) => void): void {
+		sql(which: 'originals' | 'resources' | 'settings', run: (db: DatabaseSync) => void) {
 			const path = which === 'originals' ? originalPaths(appDataPath) : which === 'resources' ? resourcePaths(appDataPath) : settingsPaths(appDataPath);
 			const db = new DatabaseSync(path.databasePath); let failed = false, primary: unknown;
 			try { run(db); } catch (error) { failed = true; primary = error; }
@@ -125,7 +125,7 @@ function createFixture(context: TestContext, appDataPath: string, input: Awaited
 			const catalog = await Catalog.open({ appDataPath, verifyResources: (photo, signal) => verifyPhotoResourcesCurrentV1(photo, resources, signal) }); extraOwners.add(catalog);
 			return { resources, media, settings, catalog };
 		},
-		close(): Promise<void> {
+		close() {
 			closing ??= Promise.resolve().then(async () => {
 				context.signal.removeEventListener('abort', cancel); for (const release of releases) release(); const failures: unknown[] = [];
 				try { await candidate.close(); } catch (error) { failures.push(error); } await Promise.allSettled([...active]);

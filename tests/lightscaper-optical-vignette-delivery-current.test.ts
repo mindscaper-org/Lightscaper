@@ -59,13 +59,13 @@ test('Current byte PNG export executes manual optical vignette through its actua
 		} }) };
 		const receipt = await Reflect.apply(owner.start, owner, [request]) as Awaited<ReturnType<typeof owner.start>>;
 		assert.equal(receipt.status, 'download-started'); assert.equal(renders, 1); assert.equal(f.outputs.length, 1);
-		const decoded = decodePng(f.outputs[0]!.bytes);
+		const decoded = decodePng(f.outputs[0].bytes);
 		try { assert.deepEqual([decoded.width, decoded.height], [3, 1]); assert.deepEqual([...decoded.pixels], EXPECTED); }
 		finally { decoded.pixels.fill(0); }
 		assert.equal(f.codecs.calls.opens, 1); assert.equal(f.codecs.calls.closes, 1);
 		assert.ok(f.events.indexOf('download') > f.events.indexOf('original-settled'));
 		assert.ok(f.borrowed.every(pixels => pixels.every(value => value === 0))); assert.ok(f.encoded.every(bytes => bytes.every(value => value === 0)));
-		assert.deepEqual(await f.inspect(), before); assert.deepEqual(before[0]!.bytes, f.bytes);
+		assert.deepEqual(await f.inspect(), before); assert.deepEqual(before[0].bytes, f.bytes);
 	} finally { await owner.cancelAndJoin(); await f.close(); }
 });
 
@@ -102,7 +102,7 @@ test('RAW Photo handoff retains native receipt, exact Original and unchanged opt
 		const seed = photoArchiveFixture(1, f.original).photo;
 		const photo = normalizePhotoDocumentCurrentV1({ ...seed, schemaVersion: 3,
 			original: { ...seed.original, name: 'Native precision.dng', mimeType: 'image/x-adobe-dng', width: 32, height: 32 },
-			versions: [{ ...seed.versions[0]!, develop }] });
+			versions: [{ ...seed.versions[0], develop }] });
 		const factsJson = serializePhotoExportSidecarCurrentV1(createPhotoExportSidecarCurrentV1(photo,
 			{ catalogId: photo.catalogId, photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision }));
 		const handoff = await decodePhotoImageHandoffSourceCurrentV1({ factsJson, originalBlob: f.originalBlob, signal: new AbortController().signal,
@@ -140,7 +140,7 @@ test('RAW Photo handoff retains native receipt, exact Original and unchanged opt
 });
 
 test('Actual Current optical vignette evaluates the declared native proxy lattice while Full retains natural coordinates', OPTIONS, async () => {
-	const width = 4096, pixels = Float32Array.from({ length: width * 4 }, (_, i) => [.25, .125, -0, 1][i % 4]!);
+	const width = 4096, pixels = Float32Array.from({ length: width * 4 }, (_, i) => [.25, .125, -0, 1][i % 4]);
 	const source = { descriptor: { schemaVersion: 1 as const, width, height: 1, sampleFormat: 'float32' as const, primaries: 'srgb' as const, transfer: 'linear' as const }, pixels };
 	const before = pixels.slice(), runtime = createPhotoDevelopRenderRuntimeCurrentV1(), develop = recipe();
 	let retired: Float32Array<ArrayBuffer> | undefined;
@@ -165,11 +165,11 @@ test('Actual Current optical vignette evaluates the declared native proxy lattic
 
 /** Decode actual words to the admitted Float32 plane, multiply with an
  * independently derived exponential-distance field, then encode final bytes. */
-function opticalRawOracle(words: readonly number[], width: number, amount: number): Uint8Array<ArrayBuffer> {
+function opticalRawOracle(words: readonly number[], width: number, amount: number) {
 	const linear = Float32Array.from(words, word => word / 65535), corrected = independentOpticalNative(linear, width, amount), output = new Uint8Array(words.length);
 	try {
 		for (let i = 0; i < output.length; i++) {
-			const sample = Math.max(0, Math.min(1, corrected[i]!));
+			const sample = Math.max(0, Math.min(1, corrected[i]));
 			output[i] = Math.round(255 * (i % 4 === 3 ? sample : opticalReferenceEncode(sample)));
 		}
 		return output;

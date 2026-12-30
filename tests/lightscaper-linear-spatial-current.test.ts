@@ -13,10 +13,10 @@ import { withPostCropVignettePixelFrameV1 } from '../src/common/editor/imaging/p
 const LIMITS = { maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumBytes: 268_435_456 };
 const effect = (type: string, params: Record<string, unknown> = {}, enabled = true) => ({ id: type, type, enabled, params });
 function descriptor(width: number, height = 1) { return { schemaVersion: 1 as const, width, height, sampleFormat: 'float32' as const, primaries: 'srgb' as const, transfer: 'linear' as const }; }
-function decode(value: number): number { const n = Math.abs(value); return Math.sign(value) * (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4); }
-function encode(value: number): number { const n = Math.abs(value); return Math.sign(value) * (n <= 0.0031308 ? n * 12.92 : 1.055 * n ** (1 / 2.4) - 0.055); }
-function close(actual: number, expected: number): void { assert.ok(Math.abs(actual - expected) <= 2e-6 * Math.max(1, Math.abs(expected)), `${String(actual)} != ${String(expected)}`); }
-function gray(values: readonly number[]): Float32Array<ArrayBuffer> { return new Float32Array(values.flatMap(value => [decode(value), decode(value), decode(value), 1])); }
+function decode(value: number) { const n = Math.abs(value); return Math.sign(value) * (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4); }
+function encode(value: number) { const n = Math.abs(value); return Math.sign(value) * (n <= 0.0031308 ? n * 12.92 : 1.055 * n ** (1 / 2.4) - 0.055); }
+function close(actual: number, expected: number) { assert.ok(Math.abs(actual - expected) <= 2e-6 * Math.max(1, Math.abs(expected)), `${String(actual)} != ${String(expected)}`); }
+function gray(values: readonly number[]) { return new Float32Array(values.flatMap(value => [decode(value), decode(value), decode(value), 1])); }
 async function run(type: string, params: Record<string, unknown>, source: Float32Array<ArrayBuffer>, width = source.length / 4, height = 1) {
 	const plan = prepareLinearSpatialEffectV1(effect(type, params), descriptor(width, height));
 	const target = new Float32Array(source.length), before = source.slice();
@@ -26,9 +26,9 @@ async function run(type: string, params: Record<string, unknown>, source: Float3
 
 test('native detail sharpening reads an immutable alpha-weighted binomial neighborhood and keeps signed overshoot', async () => {
 	const output = await run('detail-sharpen-v1', { amount: 100 }, gray([0.25, 0.5, 0.75]));
-	for (const [index, value] of [0.1875, 0.5, 0.8125].entries()) close(output[index * 4]!, decode(value));
+	for (const [index, value] of [0.1875, 0.5, 0.8125].entries()) close(output[index * 4], decode(value));
 	const overshoot = await run('detail-sharpen-v1', { amount: 200 }, gray([0, 1, 0]));
-	close(overshoot[4]!, decode(2)); assert.ok(overshoot[4]! > 1); assert.ok(overshoot[0]! < 0);
+	close(overshoot[4], decode(2)); assert.ok(overshoot[4] > 1); assert.ok(overshoot[0] < 0);
 	const threshold = await run('detail-sharpen-v1', { amount: 200, threshold: 255 }, gray([0.25, 0.5, 0.75]));
 	assert.deepEqual(threshold, gray([0.25, 0.5, 0.75]));
 	const alphaWeighted = await run('detail-sharpen-v1', { amount: 200 }, new Float32Array([100, -1, 0, 0, 0, 0, 1, 1]));
@@ -39,22 +39,22 @@ test('clarity and texture use their distinct complete seven and three/five-tap n
 	const seven = Array<number>(49).fill(0.25); seven[24] = 0.5;
 	const clarity = await run('clarity-v1', { amount: 100 }, gray(seven), 7, 7);
 	// Center binomial weight400 of4096; the bounded midpoint gate is one.
-	close(clarity[24 * 4]!, decode(0.7255859375));
+	close(clarity[24 * 4], decode(0.7255859375));
 	const five = Array<number>(25).fill(0.25); five[12] = 0.5;
 	const texture = await run('texture-v1', { amount: 100 }, gray(five), 5, 5);
 	// Fine=.3125, coarse=.28515625. Preserve the authored coarse-edge gate /256.
 	const gate = 1 - 4 * 255 * (0.5 - 0.28515625) / 256;
-	close(texture[12 * 4]!, decode(0.5 + 0.02734375 * gate));
+	close(texture[12 * 4], decode(0.5 + 0.02734375 * gate));
 	assert.notEqual(texture[12 * 4], clarity[24 * 4]);
 });
 
 test('noise reduction implements bilateral luma and separately controlled blended chroma neighborhoods', async () => {
 	const luma = await run('noise-reduction-v1', { luminance: 100, luminanceDetail: 0 }, gray([0.25, 0.5, 0.75]));
-	close(luma[0]!, decode(0.3125)); close(luma[4]!, decode(0.5)); close(luma[8]!, decode(0.6875));
+	close(luma[0], decode(0.3125)); close(luma[4], decode(0.5)); close(luma[8], decode(0.6875));
 	const color = new Float32Array([1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1]);
 	const output = await run('noise-reduction-v1', { color: 100, colorDetail: 0, colorSmoothness: 0 }, color);
 	// Original green Y=.5; the3x3 chroma mean is Co0/Cg.25.
-	close(output[4]!, decode(0.375)); close(output[5]!, decode(0.625)); close(output[6]!, decode(0.375));
+	close(output[4], decode(0.375)); close(output[5], decode(0.625)); close(output[6], decode(0.375));
 	const protectedOutput = await run('noise-reduction-v1', { luminance: 100, luminanceDetail: 100, luminanceContrast: 100 }, gray([0, 1, 0]));
 	assert.equal(protectedOutput[4], 1);
 });
@@ -62,26 +62,26 @@ test('noise reduction implements bilateral luma and separately controlled blende
 test('dehaze retains the native dark-channel/transmission formula and signed fog blend without gamut clipping', async () => {
 	const clear = await run('dehaze-v1', { amount: 100 }, gray([0.5]));
 	// Transmission=1-.5*243/256=269/512, output=1-.5/transmission.
-	close(clear[0]!, decode(13 / 269));
+	close(clear[0], decode(13 / 269));
 	const fog = await run('dehaze-v1', { amount: -100 }, new Float32Array([decode(-2), decode(2), decode(0.5), 0.375]));
-	close(fog[0]!, decode(-0.5)); close(fog[1]!, decode(1.5)); close(fog[2]!, decode(0.75)); assert.equal(fog[3], 0.375);
+	close(fog[0], decode(-0.5)); close(fog[1], decode(1.5)); close(fog[2], decode(0.75)); assert.equal(fog[3], 0.375);
 });
 
 test('vignette is tied to current natural pixel centers and keeps highlight protection and true floating RGB', async () => {
 	const source = gray([0.25, 0.75]);
 	const light = await run('post-crop-vignette-v1', { amount: 50, midpoint: 0, feather: 0 }, source);
-	close(light[0]!, decode(0.625)); close(light[4]!, decode(0.875));
+	close(light[0], decode(0.625)); close(light[4], decode(0.875));
 	const protectedOutput = await run('post-crop-vignette-v1', { amount: -100, midpoint: 0, feather: 0, highlights: 100 }, new Float32Array([decode(-0.5), decode(2), 0.25, 1, decode(-0.5), decode(2), 0.25, 1]));
 	// Both natural width2 centers have full coverage, but the HDR maximum fully protects them.
-	close(protectedOutput[0]!, decode(-0.5)); close(protectedOutput[1]!, decode(2));
+	close(protectedOutput[0], decode(-0.5)); close(protectedOutput[1], decode(2));
 });
 
 test('ordered spatial stages use the incoming stage rather than a retained original neighborhood', async () => {
 	const values = Array<number>(49).fill(0.25); values[24] = 0.5; const source = gray(values);
 	const clarityThenFog = await run('dehaze-v1', { amount: -100 }, await run('clarity-v1', { amount: 100 }, source, 7, 7), 7, 7);
 	const fogThenClarity = await run('clarity-v1', { amount: 100 }, await run('dehaze-v1', { amount: -100 }, source, 7, 7), 7, 7);
-	close(clarityThenFog[96]!, decode(0.86279296875));
-	close(fogThenClarity[96]!, decode(0.75 + 0.11279296875 * (127.5 / 254)));
+	close(clarityThenFog[96], decode(0.86279296875));
+	close(fogThenClarity[96], decode(0.75 + 0.11279296875 * (127.5 / 254)));
 	assert.notEqual(clarityThenFog[96], fogThenClarity[96]);
 });
 
@@ -120,7 +120,7 @@ test('continuous spatial stages compare to unchanged byte owners on bounded uncl
 	for (const [type, params, owner, tolerance] of cases) {
 		const output = await run(type, params, source, 5, 5);
 		const baseline = await owner({ frame: { descriptor: { ...descriptor(5, 5), sampleFormat: 'unorm8', transfer: 'srgb' }, pixels: new Uint8Array(values) }, effect: effect(type, params) }, frame => [...frame.pixels], { limits: LIMITS });
-		for (let index = 0; index < output.length; index++) if (index % 4 !== 3) assert.ok(Math.abs(Math.floor(encode(output[index]!) * 255 + 0.5) - baseline[index]!) <= tolerance, `${type} sample${String(index)}`);
+		for (let index = 0; index < output.length; index++) if (index % 4 !== 3) assert.ok(Math.abs(Math.floor(encode(output[index]) * 255 + 0.5) - baseline[index]) <= tolerance, `${type} sample${String(index)}`);
 	}
 });
 

@@ -58,14 +58,14 @@ function createFixture(context: TestContext, base: Awaited<ReturnType<typeof rep
 		// below before closing that actual repository owner.
 		closeResources: async (): Promise<void> => undefined }; Reflect.deleteProperty(ports, 'backup');
 	const session = new PhotoLibrarySessionCurrentV1(ports), sessions = new Set([session]);
-	const release = (): void => { for (const done of releases) done(); };
-	const abort = (): void => { release(); for (const owner of sessions) void owner.close().catch(() => undefined); };
+	const release = () => { for (const done of releases) done(); };
+	const abort = () => { release(); for (const owner of sessions) void owner.close().catch(() => undefined); };
 	context.signal.addEventListener('abort', abort, { once: true }); if (context.signal.aborted) abort();
 	let closing: Promise<void> | undefined;
 	return { base, ports, session, originalSource, hooks, requests,
 		calls: () => ({ groups, closes, individuals }),
-		registerSession(owner: PhotoLibrarySessionCurrentV1): void { sessions.add(owner); if (context.signal.aborted) void owner.close().catch(() => undefined); },
-		gate() { const entered = deferred<void>(), retired = deferred<void>(); const done = (): void => { entered.resolve(); retired.resolve(); };
+		registerSession(owner: PhotoLibrarySessionCurrentV1) { sessions.add(owner); if (context.signal.aborted) void owner.close().catch(() => undefined); },
+		gate() { const entered = deferred<void>(), retired = deferred<void>(); const done = () => { entered.resolve(); retired.resolve(); };
 			releases.add(done); return { entered: entered.promise, release: () => { retired.resolve(); },
 				async hold() { entered.resolve(); await retired.promise; } }; },
 		async reached(barrier: Promise<void>, work: Promise<unknown>) {
@@ -76,7 +76,7 @@ function createFixture(context: TestContext, base: Awaited<ReturnType<typeof rep
 			assert.ok(session.collectionHandoffCurrent); const work = session.collectionHandoffCurrent.withCapture(binding, consume, options); active.add(work);
 			void work.then(() => { active.delete(work); }, () => { active.delete(work); }); return work;
 		},
-		close(): Promise<void> {
+		close() {
 			closing ??= Promise.resolve().then(async () => {
 				context.signal.removeEventListener('abort', abort); release();
 				const cleanup: unknown[] = [];
@@ -87,7 +87,7 @@ function createFixture(context: TestContext, base: Awaited<ReturnType<typeof rep
 		},
 	};
 }
-export async function collectionExactFailureCurrentV1(work: Promise<unknown>, expected: unknown): Promise<void> {
+export async function collectionExactFailureCurrentV1(work: Promise<unknown>, expected: unknown) {
 	const outcome = await work.then(() => ({ failed: false, error: undefined as unknown }), (error: unknown) => ({ failed: true, error }));
 	assert.equal(outcome.failed, true); assert.equal(Object.is(outcome.error, expected), true);
 }

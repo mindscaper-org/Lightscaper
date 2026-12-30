@@ -29,7 +29,7 @@ function recipe() {
 // This controlled Node host verifies scalar persistence and ownership. Native browser
 // tests separately authenticate the installed immutable brush body and rendered pixels.
 async function workspace(locale: keyof typeof words, withSettings: boolean, seeded = true) {
-	const fixture = await currentDevelopFixture(1), photoId = fixture.photos[0]!.id;
+	const fixture = await currentDevelopFixture(1), photoId = fixture.photos[0].id;
 	if (seeded) {
 		const initial = await fixture.develop.read({ schemaVersion: 2, photoId });
 		await fixture.develop.apply({ schemaVersion: 2, photoId, expectedRevision: initial.revision,
@@ -42,7 +42,7 @@ async function workspace(locale: keyof typeof words, withSettings: boolean, seed
 	const settingsOwner = new PhotoLibraryDevelopSettingsWorkflowV2({ execute });
 	const settings = withSettings ? { owner: settingsOwner, drain: () => settingsOwner.cancel(), snapshot: settingsOwner.snapshot() } : undefined;
 	const readPreview = async () => ({ outcome: 'missing' as const });
-	const loadProxy = async (): Promise<never> => { throw Error('Missing preview has no decoder'); };
+	const loadProxy = async () => { throw Error('Missing preview has no decoder'); };
 	const beforePresent = Promise.resolve(), registerRetirement = () => () => undefined;
 	let generation: unknown = fixture;
 	const mounted = await mountPhotoImportUi(() => <PhotoDevelopWorkspaceV2 locale={locale} photoId={photoId} label="Photo"
@@ -100,7 +100,7 @@ for (const retirement of ['close', 'owner'] as const) test(`retained manager App
 	const f = await workspace('en', true), text = words.en, develop = photoDevelopCopy('en');
 	try {
 		await f.open(); await f.select('brush'); await f.click(f.button(text.duplicate));
-		const staleApply = reactProps(f.button(text.apply)).onClick!;
+		const staleApply = reactProps(f.button(text.apply)).onClick;
 		if (retirement === 'close') await f.click(f.button(text.close)); else await f.replaceOwner();
 		await act(async () => { staleApply({}); await settle(); });
 		assert.equal(f.button(develop.save).hasAttribute('disabled'), true);
@@ -118,7 +118,7 @@ test('a retained manager Apply cannot overwrite a same-turn edit from the actual
 	const f = await workspace('en', true), text = words.en, develop = photoDevelopCopy('en');
 	try {
 		await f.open(); await f.select('brush'); await f.click(f.button(text.duplicate));
-		const staleApply = reactProps(f.button(text.apply)).onClick!, add = reactProps(f.button(develop.add)).onClick!;
+		const staleApply = reactProps(f.button(text.apply)).onClick, add = reactProps(f.button(develop.add)).onClick;
 		await act(async () => { add({}); staleApply({}); await settle(); });
 		await f.click(f.button(develop.save));
 		const current = await f.fixture.develop.read({ schemaVersion: 2, photoId: f.photoId });

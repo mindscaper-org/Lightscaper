@@ -64,7 +64,7 @@ test('Current preset, Batch1, Journal1 and reviewed recovery retain the exact ex
 	assert.equal(journal.schemaVersion, 1); assert.deepEqual(journal.output, output());
 	assert.deepEqual(normalizePhotoRasterExportJournalCurrentV1(JSON.parse(JSON.stringify(journal))), journal);
 	assert.equal(reconcilePhotoRasterExportBatchRecoveryCurrentV1(journal, { catalogId: 'catalog', members: [
-		{ photoId: 'photo', versionId: 'main', expectedRevision: 3, binding } ] })[0]!.disposition, 'eligible');
+		{ photoId: 'photo', versionId: 'main', expectedRevision: 3, binding } ] })[0].disposition, 'eligible');
 	assert.throws(() => capturePhotoRasterExportBatchV1(rawPlan())); assert.throws(() => normalizePhotoRasterExportJournalV1(journal));
 });
 
@@ -89,20 +89,20 @@ test('actual Current Session persists and reopens Output3 presets with exact Ori
 });
 
 test('actual Current native journal retains Output3 across ACK transitions, reopen and recovery destination binding', async () => {
-	const f = await repairRasterFixture(), photo = f.photos[0]!;
+	const f = await repairRasterFixture(), photo = f.photos[0];
 	const plan = capturePhotoRasterExportBatchCurrentV1({ ...rawPlan(), members: [{ photoId: photo.id, versionId: photo.activeVersionId,
 		expectedRevision: photo.revision, sourceFileName: photo.metadata.fileName }] });
-	const binding = { originalSha256: photo.original.contentSha256, recipeSha256: canonicalJsonSha256(photo.versions[0]!.develop), lutSha256: [] };
+	const binding = { originalSha256: photo.original.contentSha256, recipeSha256: canonicalJsonSha256(photo.versions[0].develop), lutSha256: [] };
 	const native = await f.openJournal(), owner = new PhotoRasterExportJournalOwnerCurrentV1(native.settings, photo.catalogId);
 	let reopened: PhotoRasterExportJournalOwnerCurrentV1 | undefined, legacy: PhotoRasterExportJournalOwnerV1 | undefined, acquired = 0;
 	try {
 		const before = await f.inspect();
 		await owner.create(createPhotoRasterExportJournalCurrentV1(plan, { catalogId: photo.catalogId, filenameTemplate: '{name}', bindings: [binding] }));
-		await owner.started(plan.members[0]!.jobId);
-		await owner.committed(plan.members[0]!.jobId, { status: 'download-started', method: 'download', fileName: plan.members[0]!.fileName, size: 123 });
+		await owner.started(plan.members[0].jobId);
+		await owner.committed(plan.members[0].jobId, { status: 'download-started', method: 'download', fileName: plan.members[0].fileName, size: 123 });
 		await owner.closeAndJoin(); reopened = new PhotoRasterExportJournalOwnerCurrentV1(native.settings, photo.catalogId);
 		const saved = await reopened.load(); assert.ok(saved); assert.equal(saved.revision, 3); assert.deepEqual(saved.output, output());
-		assert.equal(saved.members[0]!.state, 'committed'); assert.equal(saved.members[0]!.delivery!.size, 123);
+		assert.equal(saved.members[0].state, 'committed'); assert.equal(saved.members[0].delivery!.size, 123);
 		assertPhotoRasterJournalPlanCurrentV1(plan, reopened);
 		const changed = capturePhotoRasterExportBatchCurrentV1({ ...rawPlan(), output: output('srgb'), members: [{ photoId: photo.id,
 			versionId: photo.activeVersionId, expectedRevision: photo.revision, sourceFileName: photo.metadata.fileName }] });

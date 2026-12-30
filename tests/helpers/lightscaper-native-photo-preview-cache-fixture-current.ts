@@ -27,8 +27,8 @@ export async function nativePreviewCacheFixtureCurrentV1(context: TestContext, r
 	const owners: Cache[] = [], work = new Set<Promise<unknown>>(), releases = new Set<() => void>();
 	let media: Media | undefined, db: DatabaseSync | undefined, source: DatabaseSync | undefined;
 	read = null; let failed = false, primary: unknown;
-	Blob.prototype.arrayBuffer = async function () { const result = await Reflect.apply(BYTES, this, []) as ArrayBuffer; await read?.(this); return result; };
-	const cancel = (): void => { for (const release of releases) release(); for (const owner of owners) void owner.close().catch(() => undefined); };
+	Blob.prototype.arrayBuffer = async function () { const result = await Reflect.apply(BYTES, this, []); await read?.(this); return result; };
+	const cancel = () => { for (const release of releases) release(); for (const owner of owners) void owner.close().catch(() => undefined); };
 	context.signal.addEventListener('abort', cancel, { once: true });
 	try {
 		const { LightscaperNativePhotoMediaCurrentV1: MediaOwner } = await import('../../desktop/lightscaper-native-photo-media-current-v1.ts');
@@ -38,10 +38,10 @@ export async function nativePreviewCacheFixtureCurrentV1(context: TestContext, r
 		source = new DatabaseSync(deriveLightscaperNativePhotoOriginalPathsCurrentV1(appDataPath).databasePath);
 		const imported: unknown = await import(new URL(`../../desktop/lightscaper-native-photo-preview-cache-current-v1.ts?fixture=${randomUUID()}`, import.meta.url).href);
 		const Owner = (imported as typeof import('../../desktop/lightscaper-native-photo-preview-cache-current-v1.ts')).LightscaperNativePhotoPreviewCacheCurrentV1;
-		const open = async (): Promise<Cache> => { const owner = await Owner.open({ appDataPath }); owners.push(owner); if (context.signal.aborted) await owner.close(); return owner; };
+		const open = async () => { const owner = await Owner.open({ appDataPath }); owners.push(owner); if (context.signal.aborted) await owner.close(); return owner; };
 		const owner = await open(), cachePath = join(appDataPath, 'Lightscaper', 'project-library', 'v1', 'native-photo-preview-cache.sqlite3');
 		db = new DatabaseSync(cachePath); db.exec('PRAGMA foreign_keys=ON');
-		const track = <T>(pending: Promise<T>): Promise<T> => { work.add(pending); void pending.then(() => { work.delete(pending); }, () => { work.delete(pending); }); return pending; };
+		const track = <T>(pending: Promise<T>) => { work.add(pending); void pending.then(() => { work.delete(pending); }, () => { work.delete(pending); }); return pending; };
 		await run({ appDataPath, cachePath, owner, media, db, source, open,
 			identity: (name, size) => ({ schemaVersion: 1, kind: 'photo-preview-cache', key: `photo-preview-sha256:${name}`, sourceId: 'asset',
 				originalSha256: nativePreviewDigestCurrentV1('actual retained native Original'), originalByteLength: original.size,

@@ -23,7 +23,7 @@ import {
 import { clonePhotoDevelopV1, defaultPhotoDevelopV1, normalizePhotoDevelopV1 } from '../src/lightscaper/catalog/develop-state.ts';
 import { matchesPhotoQueryV1 } from '../src/lightscaper/catalog/smart-query.ts';
 import { validatePhotoCatalogReferencesV1 } from '../src/lightscaper/catalog/photo-document.ts';
-import type { PhotoCatalogRootV1, PhotoDocumentV1 } from '../src/lightscaper/catalog/types.ts';
+import type { PhotoDocumentV1 } from '../src/lightscaper/catalog/types.ts';
 
 function develop() {
 	return {
@@ -70,16 +70,16 @@ function photo() {
 	};
 }
 
-function normalizedPhoto(): PhotoDocumentV1 {
+function normalizedPhoto() {
 	const value = validateLightscaperDocumentV1(photo());
 	assert.equal(value.kind, 'photo');
-	return value as PhotoDocumentV1;
+	return value;
 }
 
-function normalizedRoot(): PhotoCatalogRootV1 {
+function normalizedRoot() {
 	const value = validateLightscaperDocumentV1(root());
 	assert.equal(value.kind, 'photo-catalog');
-	return value as PhotoCatalogRootV1;
+	return value;
 }
 
 test('photo originals preserve exact decomposed filenames through validation, cloning and serialization', () => {
@@ -224,8 +224,8 @@ test('photo versions retain immutable original digests and shared masks are boun
 	assert.throws(() => normalizePhotoDevelopV1({ ...masked, maskBindings: [{ effectId: 'missing', maskId: 'mask-1' }] }), /missing/iu);
 	assert.throws(() => normalizePhotoDevelopV1({ ...develop(), geometry: { ...develop().geometry, crop: { x: 0.9, y: 0, width: 0.2, height: 1 } } }), /crop/iu);
 	const detached = clonePhotoDevelopV1(masked);
-	mask.nodes[0]!.width = 0.5;
-	masked.effects[0]!.params.brightness = 0.9;
+	mask.nodes[0].width = 0.5;
+	masked.effects[0].params.brightness = 0.9;
 	assert.equal(detached.masks[0]?.nodes[0]?.kind === 'vector-shape' && detached.masks[0].nodes[0].width, 1);
 	assert.equal(detached.effects[0]?.params.brightness, 0.1);
 	assert.equal(Object.isFrozen(detached.effects[0]?.params), true);
@@ -305,7 +305,7 @@ test('original still references retain raw MIME and large dimensions independent
 	assert.equal(validated.original.width, 65_536);
 	assert.equal(Object.hasOwn(validated.original, 'sampleFormat'), false);
 	assert.throws(() => validateLightscaperDocumentV1({ ...raw, original: { ...raw.original, contentSha256: 'bad' } }), /digest/iu);
-	const removedDevelop = { ...validated, versions: [{ ...validated.versions[0]!, develop: defaultPhotoDevelopV1() }] };
+	const removedDevelop = { ...validated, versions: [{ ...validated.versions[0], develop: defaultPhotoDevelopV1() }] };
 	const restored = commitPhotoHistoryV1(createPhotoHistoryV1(validated), removedDevelop);
 	assert.deepEqual(restored.present.original, validated.original);
 });
@@ -333,7 +333,7 @@ test('property: metadata, ratings, geometry and effect parameters survive determ
 			const fixture = photo();
 			fixture.rating = rating;
 			fixture.metadata.title = title;
-			fixture.versions[0]!.develop.effects[0]!.params.brightness = brightness;
+			fixture.versions[0].develop.effects[0].params.brightness = brightness;
 			const document = validateLightscaperDocumentV1(fixture);
 			const encoded = serializeLightscaperDocumentV1(document);
 			assert.equal(serializeLightscaperDocumentV1(parseLightscaperDocumentV1(encoded)), encoded);
@@ -351,7 +351,7 @@ test('property: hierarchical roots round-trip and detect back edges regardless o
 		const encoded = serializeLightscaperDocumentV1(fixture);
 		assert.equal(serializeLightscaperDocumentV1(parseLightscaperDocumentV1(encoded)), encoded);
 		assert.equal(serializeLightscaperDocumentV1({ ...fixture, folders: [...nodes].reverse() }), encoded);
-		nodes[0]!.parentId = `node-${String(count - 1)}`;
+		nodes[0].parentId = `node-${String(count - 1)}`;
 		assert.throws(() => validateLightscaperDocumentV1(fixture), /cycle/iu);
 	}), { numRuns: 100, seed: 52 });
 });

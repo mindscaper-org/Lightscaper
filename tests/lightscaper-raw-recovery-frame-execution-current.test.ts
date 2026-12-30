@@ -31,7 +31,7 @@ function recipe(mode: 'canonical' | 'headroom' | 'recovery' = 'recovery', extras
 	return normalizeImageDevelopStateV4({ ...defaultImageDevelopStateV2(), processVersion: 4, repairs: { schemaVersion: 1, spots: [] },
 		rawDevelopment: { schemaVersion: 1, mode }, ...extras });
 }
-function display(value: number): number {
+function display(value: number) {
 	value = Math.max(0, Math.min(1, value)); return Math.round(255 * (value <= .0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - .055));
 }
 function sourceFor(f: Awaited<ReturnType<typeof rawDerivedFrameFixtureCurrentV1>>, develop = recipe()) {
@@ -48,7 +48,7 @@ async function expected(f: Awaited<ReturnType<typeof rawDerivedFrameFixtureCurre
 /** The real public defaults remain selected. Only browser Worker transport and
  * the two pinned external binary fetches are adapted for Node; no decoder,
  * Original reader, Session, renderer, or source-processing policy is replaced. */
-async function nativeDefaults<Result>(f: Awaited<ReturnType<typeof rawDerivedFrameFixtureCurrentV1>>, consume: () => Promise<Result>): Promise<Result> {
+async function nativeDefaults<Result>(f: Awaited<ReturnType<typeof rawDerivedFrameFixtureCurrentV1>>, consume: () => Promise<Result>) {
 	const saved = ['Worker', 'fetch'].map(key => Object.getOwnPropertyDescriptor(globalThis, key));
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: function (_url: URL, options: WorkerOptions) {
 		return options.name === 'lightscaper-libraw-recovery' ? f.native.recovery.createWorker() : f.native.canonical.createWorker();
@@ -60,7 +60,7 @@ async function nativeDefaults<Result>(f: Awaited<ReturnType<typeof rawDerivedFra
 	} });
 	try { return await consume(); } finally {
 		for (const [index, key] of ['Worker', 'fetch'].entries()) {
-			if (saved[index]) Object.defineProperty(globalThis, key, saved[index]!); else Reflect.deleteProperty(globalThis, key);
+			if (saved[index]) Object.defineProperty(globalThis, key, saved[index]); else Reflect.deleteProperty(globalThis, key);
 		}
 		await f.close();
 	}
@@ -129,7 +129,7 @@ test('Current Frame draft captures recovery with Clone, masked exposure and crop
 			const observed = await work, pixels: number[] = [], coverage: number[] = [];
 			for (let y = 24; y < 72; y++) for (let x = 32; x < 96; x++) {
 				const donor = x === 72 && y === 40 ? 12 : x; coverage.push(x >= 64 ? 255 : 0);
-				for (let channel = 0; channel < 3; channel++) pixels.push(display(Math.fround(reference[(y * 128 + donor) * 4 + channel]! * (x >= 64 ? .5 : 1))));
+				for (let channel = 0; channel < 3; channel++) pixels.push(display(Math.fround(reference[(y * 128 + donor) * 4 + channel] * (x >= 64 ? .5 : 1))));
 				pixels.push(255);
 			}
 			assert.deepEqual(observed, { width: 64, height: 48, pixels, coverage }); assert.equal(owner.commands.length, 0);

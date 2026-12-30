@@ -85,7 +85,7 @@ test('smart collection results evaluate current root predicates and change after
 	const smart = normalizePhotoCatalogQueryV1({ filter: { kind: 'collection', id: 'smart' } });
 	const expected = Array.from({ length: 80 }, (_, index) => queryPhotoV1(index)).filter((photo) => photo.rating >= 4 && photo.keywordIds.length > 0).map((photo) => photo.id);
 	assert.deepEqual((await collect(repository, smart)).ids, expected);
-	const photo = (await repository.loadPhoto('catalog', expected[0]!))!;
+	const photo = (await repository.loadPhoto('catalog', expected[0]))!;
 	await repository.savePhoto({ ...photo, flag: 'reject' }, photo.revision);
 	assert.deepEqual((await collect(repository, smart)).ids, expected.slice(1));
 	const root = (await repository.loadCatalog('catalog'))!;
@@ -104,8 +104,8 @@ test('closed query and continuation boundaries refuse hostile getters, tampering
 	const { repository } = fixture(); await fill(repository, 65);
 	const first = await repository.readQueryPage('catalog', { query: query() }); assert.ok(first.continuation);
 	await assert.rejects(repository.readQueryPage('catalog', { query: query('rating'), continuation: first.continuation }), /continuation/iu);
-	await assert.rejects(repository.readQueryPage('catalog', { query: query(), continuation: { ...first.continuation!, schemaVersion: 2 } }), /future|version/iu);
-	await assert.rejects(repository.readQueryPage('catalog', { query: query(), continuation: { ...first.continuation!, afterKey: ['other', 'x', 'photo-1'] } }), /continuation|catalog/iu);
+	await assert.rejects(repository.readQueryPage('catalog', { query: query(), continuation: { ...first.continuation, schemaVersion: 2 } }), /future|version/iu);
+	await assert.rejects(repository.readQueryPage('catalog', { query: query(), continuation: { ...first.continuation, afterKey: ['other', 'x', 'photo-1'] } }), /continuation|catalog/iu);
 	const changed = (await repository.loadPhoto('catalog', queryPhotoV1().id))!;
 	await repository.savePhoto({ ...changed, rating: 5 }, changed.revision);
 	await assert.rejects(repository.readQueryPage('catalog', { query: query(), continuation: first.continuation }), { code: 'CATALOG_REVISION_CONFLICT' });
@@ -121,7 +121,7 @@ test('query index publication and edits roll back atomically on write failure an
 	await repository.publishPhotos('catalog', 0, [queryPhotoV1()]);
 	indexedDB.failNextPutForStore('photoQueryRows', new Error('query edit failed'));
 	await assert.rejects(repository.savePhoto({ ...queryPhotoV1(), rating: 5 }, 0), /edit failed/u);
-	assert.equal((await repository.readQueryPage('catalog')).items[0]!.rating, 0);
+	assert.equal((await repository.readQueryPage('catalog')).items[0].rating, 0);
 	const cancel = new AbortController(); indexedDB.onNextGetForStore('catalogStates', () => cancel.abort());
 	await assert.rejects(repository.savePhoto({ ...queryPhotoV1(), rating: 4 }, 0, { signal: cancel.signal }), { name: 'AbortError' });
 	assert.equal(indexedDB.stats.activeTransactions, 0); await repository.close();
@@ -139,7 +139,7 @@ test('maximal valid Unicode filename folding emits a reusable bounded continuati
 	assert.equal(first.continuation!.afterKey![1], fileName.toLowerCase());
 	assert.ok(new TextEncoder().encode(JSON.stringify(first.continuation)).byteLength <= 2_048);
 	const second = await repository.readQueryPage('catalog', { query: query(), continuation: first.continuation });
-	assert.equal(second.items.length, 1); assert.equal(second.items[0]!.photoId, queryPhotoV1(64).id); await repository.close();
+	assert.equal(second.items.length, 1); assert.equal(second.items[0].photoId, queryPhotoV1(64).id); await repository.close();
 });
 
 test('100,000 indexed query references keep bounded delivery and never read aggregates', { timeout: 60_000 }, async () => {
@@ -152,9 +152,9 @@ test('100,000 indexed query references keep bounded delivery and never read aggr
 		indexedDB.seedRecord('query-test', 'summaries', photoSummary(photo));
 	}
 	const first = await repository.readQueryPage('catalog', { query: query() });
-	assert.equal(first.items.length, 64); assert.equal(first.items[0]!.photoId, 'photo-099999');
+	assert.equal(first.items.length, 64); assert.equal(first.items[0].photoId, 'photo-099999');
 	const next = await repository.readQueryPage('catalog', { query: query(), continuation: first.continuation });
-	assert.equal(next.items[0]!.photoId, 'photo-099935');
+	assert.equal(next.items[0].photoId, 'photo-099935');
 	assert.equal(indexedDB.stats.getAllRequests.length, 0);
 	assert.equal(indexedDB.stats.getRequests.some((entry: { store: string }) => entry.store === 'photos'), false);
 	assert.ok(indexedDB.stats.cursorRequests.every((entry: { delivered: number }) => entry.delivered <= 64));

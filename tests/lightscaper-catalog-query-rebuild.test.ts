@@ -83,7 +83,7 @@ test('row/progress write failure and cancellation roll back one rebuild step wit
 test('rebuild source-byte budget stops before the next large photo and does not retain document pages', async () => {
 	const seed = queryPhotoV1();
 	const effects = Array.from({ length: 96 }, (_, index) => ({ id: `effect-${index}-${'x'.repeat(100)}`, type: 'color-adjust', enabled: true, params: {} }));
-	const versions = Array.from({ length: 64 }, (_, index) => ({ ...seed.versions[0]!, id: `version-${index}`, kind: index === 0 ? 'master' : 'virtual-copy',
+	const versions = Array.from({ length: 64 }, (_, index) => ({ ...seed.versions[0], id: `version-${index}`, kind: index === 0 ? 'master' : 'virtual-copy',
 		develop: { ...defaultPhotoDevelopV1(), effects } }));
 	const photos = Array.from({ length: 8 }, (_, index) => normalizePhotoDocumentV1({ ...queryPhotoV1(index), activeVersionId: 'version-0', versions }));
 	const { repository, indexedDB } = await legacy(photos);
@@ -112,7 +112,7 @@ test('query and rebuild reject shape-valid roots above the canonical 2 MiB budge
 	await repository.loadCatalog('catalog');
 	const root = { ...queryCatalogRootV1(), revision: 1, photoCount: 0,
 		keywords: Array.from({ length: 10_000 }, (_, index) => ({ id: `keyword-${index}`, name: 'x'.repeat(256), parentId: null })) };
-	root.keywords[0] = { ...root.keywords[0]!, id: 'keyword' };
+	root.keywords[0] = { ...root.keywords[0], id: 'keyword' };
 	indexedDB.seedRecord('legacy-query', 'catalogs', root); indexedDB.seedRecord('legacy-query', 'catalogStates', indexState(root, 1));
 	const before = indexedDB.stats.cursorRequests.length;
 	await assert.rejects(repository.readQueryPage('catalog'), /byte budget/iu);

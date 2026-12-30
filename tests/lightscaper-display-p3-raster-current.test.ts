@@ -17,9 +17,9 @@ function expectedP3(red: number, green: number, blue: number, maximum: number) {
 		7918 / 409605 * red + 87881 / 737289 * green + 1001167 / 1053270 * blue,
 	];
 	const linear = [
-		446124 / 178915 * xyz[0]! - 333277 / 357830 * xyz[1]! - 72051 / 178915 * xyz[2]!,
-		-14852 / 17905 * xyz[0]! + 63121 / 35810 * xyz[1]! + 423 / 17905 * xyz[2]!,
-		11844 / 330415 * xyz[0]! - 50337 / 660830 * xyz[1]! + 316169 / 330415 * xyz[2]!,
+		446124 / 178915 * xyz[0] - 333277 / 357830 * xyz[1] - 72051 / 178915 * xyz[2],
+		-14852 / 17905 * xyz[0] + 63121 / 35810 * xyz[1] + 423 / 17905 * xyz[2],
+		11844 / 330415 * xyz[0] - 50337 / 660830 * xyz[1] + 316169 / 330415 * xyz[2],
 	];
 	return linear.map(value => {
 		const unit = Math.max(0, Math.min(1, value));
@@ -54,12 +54,12 @@ for (const bitDepth of [8, 16] as const) for (const metadataScope of ['strip', '
 					return encodePhotoPngCurrentV1(frame, options);
 				} });
 			assert.equal(receipt.status, 'download-started'); assert.equal(codecInput, 'float32');
-			assert.equal(f.deliveries.length, 1); const delivered = f.deliveries[0]!;
+			assert.equal(f.deliveries.length, 1); const delivered = f.deliveries[0];
 			const png = (bitDepth === 8 ? recoveryPng8Samples : recoveryPng16Samples)(delivered.bytes);
 			const maximum = bitDepth === 8 ? 255 : 65535, expected: number[] = [];
 			for (let index = 0; index < f.floats.length; index += 4) {
-				expected.push(...expectedP3(Math.fround(f.floats[index]! * .5), Math.fround(f.floats[index + 1]! * .5),
-					Math.fround(f.floats[index + 2]! * .5), maximum), maximum);
+				expected.push(...expectedP3(Math.fround(f.floats[index] * .5), Math.fround(f.floats[index + 1] * .5),
+					Math.fround(f.floats[index + 2] * .5), maximum), maximum);
 			}
 			assert.deepEqual(png.samples, expected);
 			const color = chunks(delivered.bytes), names = color.map(value => value.type);
@@ -101,11 +101,11 @@ test('P3 PNG8 retains byte Develop and converts only after repair, resize and ou
 				} });
 		}
 		assert.deepEqual(sources, ['unorm8', 'unorm8']); assert.deepEqual(stages[0], stages[1]);
-		const srgb = recoveryPng8Samples(f.outputs[0]!.bytes), p3 = recoveryPng8Samples(f.outputs[1]!.bytes);
+		const srgb = recoveryPng8Samples(f.outputs[0].bytes), p3 = recoveryPng8Samples(f.outputs[1].bytes);
 		assert.deepEqual(srgb.samples, stages[0]); const expected: number[] = [];
 		const decode = (code: number) => code / 255 <= .04045 ? code / 255 / 12.92 : ((code / 255 + .055) / 1.055) ** 2.4;
-		for (let index = 0; index < srgb.samples.length; index += 4) expected.push(...expectedP3(decode(srgb.samples[index]!),
-			decode(srgb.samples[index + 1]!), decode(srgb.samples[index + 2]!), 255), srgb.samples[index + 3]!);
+		for (let index = 0; index < srgb.samples.length; index += 4) expected.push(...expectedP3(decode(srgb.samples[index]),
+			decode(srgb.samples[index + 1]), decode(srgb.samples[index + 2]), 255), srgb.samples[index + 3]);
 		assert.deepEqual(p3.samples, expected); assert.notDeepEqual(p3.samples, srgb.samples);
 		assert.deepEqual(await f.inspect(), before);
 	} finally { await owner.cancelAndJoin(); await f.close(); }

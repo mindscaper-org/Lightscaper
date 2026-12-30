@@ -373,7 +373,7 @@ function observeDatabase(database: IDBDatabase, cut: NativeCut): IDBDatabase {
 	});
 }
 
-function forwardNative<Value extends object>(target: Value, replace: (key: string | symbol) => unknown): Value {
+function forwardNative<Value extends object>(target: Value, replace: (key: string | symbol) => unknown) {
 	return new Proxy(target, {
 		get(native, key) {
 			const replacement = replace(key); if (replacement !== undefined) return replacement;
@@ -385,7 +385,7 @@ function forwardNative<Value extends object>(target: Value, replace: (key: strin
 	});
 }
 
-function fire(cut: NativeCut, kind: PhotoPreviewPersistenceCutV1): void {
+function fire(cut: NativeCut, kind: PhotoPreviewPersistenceCutV1) {
 	if (!cut.armed || cut.fired || cut.kind !== kind) return;
 	cut.fired = true; cut.stop.abort(cut.reason);
 }
@@ -414,21 +414,21 @@ async function readStoredPair(database: IDBDatabase, key: string) {
 	const pair = await readPair(database, key); if (!pair) throw new Error('Native fixture requires an acknowledged pair.'); return pair;
 }
 
-function requiredStore(stores: Readonly<Record<string, IDBObjectStore>>, name: string): IDBObjectStore {
+function requiredStore(stores: Readonly<Record<string, IDBObjectStore>>, name: string) {
 	const store = stores[name]; if (!store) throw new Error('Native fixture transaction omitted its required store.'); return store;
 }
-function requiredPath(path: string | null): string { if (!path) throw new Error('Native fixture requires a real OPFS path.'); return path; }
-async function pathExists(directory: FileSystemDirectoryHandle, path: string): Promise<boolean> {
+function requiredPath(path: string | null) { if (!path) throw new Error('Native fixture requires a real OPFS path.'); return path; }
+async function pathExists(directory: FileSystemDirectoryHandle, path: string) {
 	try { await directory.getFileHandle(path); return true; }
 	catch (error) { if (error instanceof DOMException && error.name === 'NotFoundError') return false; throw error; }
 }
-async function fileDigest(directory: FileSystemDirectoryHandle, path: string): Promise<string> {
+async function fileDigest(directory: FileSystemDirectoryHandle, path: string) {
 	return digest(new Uint8Array(await (await (await directory.getFileHandle(path)).getFile()).arrayBuffer()));
 }
-async function digest(bytes: Uint8Array): Promise<string> {
+async function digest(bytes: Uint8Array) {
 	return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes.slice()))].map(value => value.toString(16).padStart(2, '0')).join('');
 }
-function equal(left: Uint8Array, right: Uint8Array): boolean { return left.length === right.length && left.every((value, index) => value === right[index]); }
+function equal(left: Uint8Array, right: Uint8Array) { return left.length === right.length && left.every((value, index) => value === right[index]); }
 function removeDatabase(name: string): Promise<void> {
 	return new Promise((resolve, reject) => { const opening = indexedDB.deleteDatabase(name);
 		opening.onsuccess = () => { resolve(); }; opening.onerror = () => { reject(opening.error); }; });

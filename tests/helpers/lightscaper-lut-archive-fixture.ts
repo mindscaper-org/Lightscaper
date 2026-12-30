@@ -14,7 +14,7 @@ const sha256 = createHash('sha256').update(LUT_BODY).digest('hex');
 export const LUT_REFERENCE = Object.freeze({ storageKey: `lut-sha256:${sha256}`, sha256, byteLength: LUT_BODY.length, size: 2,
 	domainMin: Object.freeze([0, 0, 0] as const), domainMax: Object.freeze([1, 1, 1] as const) });
 export function lutArchiveFixture() {
-	const record = photoArchiveFixture(), version = record.photo.versions[0]!;
+	const record = photoArchiveFixture(), version = record.photo.versions[0];
 	const develop = { ...version.develop, processVersion: 2, effects: [{ id: 'lut', type: 'cube-lut-profile-v1', enabled: false, params: { lut: LUT_REFERENCE } }] };
 	const photo = normalizePhotoDocumentV2({ ...record.photo, schemaVersion: 2, versions: [{ ...version, develop }] });
 	const preset = createImageDevelopPresetV2({ schemaVersion: 2, id: 'preset', name: 'LUT', settings: copyImageDevelopSettingsV2({

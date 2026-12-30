@@ -37,7 +37,7 @@ async function currentDatabase(factory: IDBFactory): Promise<IDBDatabase> {
 function holdOpen(factory: IDBFactory) {
 	const entered = deferred<void>(), release = deferred<void>(), open = factory.open.bind(factory);
 	let held = false;
-	factory.open = ((name: string, version?: number) => {
+	factory.open = ((name, version?: number) => {
 		const opening = open(name, version);
 		if (!held) {
 			held = true; let success: IDBOpenDBRequest['onsuccess'] = null;
@@ -48,7 +48,7 @@ function holdOpen(factory: IDBFactory) {
 				}; } });
 		}
 		return opening;
-	}) as IDBFactory['open'];
+	});
 	return { entered: entered.promise, release: () => { release.resolve(); }, restore: () => { factory.open = open; } };
 }
 function holdCompletion(database: IDBDatabase, match: (stores: readonly string[]) => boolean, onComplete?: () => void) {
@@ -132,7 +132,7 @@ test('a native AbortError outside the external reason retains legacy cleanup cla
 test('null native cancellation during the upgrade event is retained before any schema creation', async () => {
 	const f = fixture(), stop = new AbortController(), open = f.factory.open.bind(f.factory);
 	let created = 0, failure: unknown;
-	f.factory.open = ((name: string, version?: number) => {
+	f.factory.open = ((name, version?: number) => {
 		const opening = open(name, version); let upgrade: IDBOpenDBRequest['onupgradeneeded'] = null;
 		Object.defineProperty(opening, 'onupgradeneeded', { configurable: true,
 			set(value: IDBOpenDBRequest['onupgradeneeded']) { upgrade = value; }, get() { return (event: IDBVersionChangeEvent) => {
@@ -142,7 +142,7 @@ test('null native cancellation during the upgrade event is retained before any s
 				}) as IDBDatabase['createObjectStore'];
 				stop.abort(null); upgrade?.call(opening, event);
 			}; } }); return opening;
-	}) as IDBFactory['open'];
+	});
 	try {
 		await createPhotoCatalogRestoreStageV1({ indexedDB: f.factory, databaseName: DATABASE,
 			root: savedArchiveRootV3(0), savedState: null, signal: stop.signal }).catch((error: unknown) => { failure = error; });

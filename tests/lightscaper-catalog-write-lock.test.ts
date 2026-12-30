@@ -25,7 +25,7 @@ function browserLocks() {
 	} };
 }
 
-async function withNavigator<Result>(value: unknown, operation: () => Promise<Result>): Promise<Result> {
+async function withNavigator<Result>(value: unknown, operation: () => Promise<Result>) {
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', { configurable: true, value });
 	try { return await operation(); }

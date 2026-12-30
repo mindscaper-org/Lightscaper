@@ -99,8 +99,8 @@ test('the real import-preset copy route retains visual labels without canonical 
 	}
 	const kernel = runtimeSource(resolve(ROOT, 'src/common/editor/ui/lightscaper/internal/PhotoImportDialogKernelV1.tsx'));
 	assert.ok(staticRelativeDependencies(kernel).includes('../../../../i18n/lightscaper-develop-settings-copy.ts'));
-	const reached = copyClosure(DEVELOP[1]!);
-	assert.ok(reached.has(DEVELOP[0]!)); assert.ok(reached.has(VISUAL));
+	const reached = copyClosure(DEVELOP[1]);
+	assert.ok(reached.has(DEVELOP[0])); assert.ok(reached.has(VISUAL));
 	assert.ok(reached.has(GERMAN_VISUAL));
 	for (const path of reached) assert.doesNotMatch(path, /\/i18n\/(?:canonical-extras[^/]*|catalogs|runtime|editor-copy-inventory)\./u);
 	assert.deepEqual(staticRelativeDependencies(runtimeSource(resolve(ROOT, VISUAL))), []);
@@ -307,12 +307,12 @@ void test('Photo cold byte planning pays only exact scalar ports and archive val
 	}
 });
 
-function assertLazyEntry(source: string, name: string): void {
+function assertLazyEntry(source: string, name: string) {
 	assert.ok(dynamicRelativeImports(source).includes(name), name);
 	assert.ok(!staticRelativeDependencies(source).includes(name), name);
 }
 
-function runtimeSource(path: string): string {
+function runtimeSource(path: string) {
 	return transformSync(readFileSync(path, 'utf8'), { loader: path.endsWith('.tsx') ? 'tsx' : path.endsWith('.ts') ? 'ts' : path.endsWith('.jsx') ? 'jsx' : path.endsWith('.json') ? 'json' : 'js', format: 'esm' }).code;
 }
 

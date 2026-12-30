@@ -28,7 +28,7 @@ function opaque() {
 	const reason = new Proxy({}, { get() { traps++; throw new Error('opaque get'); }, getPrototypeOf() { traps++; throw new Error('opaque prototype'); } });
 	return { reason, traps: () => traps };
 }
-async function exactFailure(work: Promise<unknown>, reason: unknown): Promise<void> {
+async function exactFailure(work: Promise<unknown>, reason: unknown) {
 	await work.then(() => assert.fail('Expected refusal'), error => { assert.equal(error, reason); });
 }
 async function fixture(native: boolean) {

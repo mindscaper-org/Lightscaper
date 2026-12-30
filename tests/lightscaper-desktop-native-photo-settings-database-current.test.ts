@@ -13,7 +13,7 @@ import { deriveLightscaperNativePhotoSettingsPathsCurrentV1 as paths,
 const APPLICATION = 0x4c535354;
 const objects = (db: DatabaseSync) => db.prepare("SELECT type,name,sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY type,name").all();
 const pragma = (db: DatabaseSync, name: string) => db.prepare(`PRAGMA ${name}`).get()?.[name];
-async function fixture(run: (path: string) => Promise<void>): Promise<void> {
+async function fixture(run: (path: string) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native settings schema ü ')));
 	await run(join(directory, 'settings.sqlite3')); await rm(directory, { recursive: true, force: false });
 }
@@ -117,7 +117,7 @@ test('Lightscaper native settings initialization never commandeers an existing t
 test('Lightscaper native settings initialization rolls back actual denied CREATE and retains its independent rollback failure', () => {
 	const db = new DatabaseSync(':memory:'), original = db.exec, cleanup = new Error('Injected after actual rollback');
 	db.setAuthorizer(action => action === constants.SQLITE_CREATE_TABLE ? constants.SQLITE_DENY : constants.SQLITE_OK);
-	db.exec = function (sql: string): void { original.call(db, sql); if (sql === 'ROLLBACK') throw cleanup; };
+	db.exec = function (sql) { original.call(db, sql); if (sql === 'ROLLBACK') throw cleanup; };
 	try {
 		let failure: unknown; try { initialize(db); } catch (error) { failure = error; }
 		assert.ok(failure instanceof AggregateError); assert.equal(failure.errors.length, 2); assert.equal(failure.errors[1], cleanup);

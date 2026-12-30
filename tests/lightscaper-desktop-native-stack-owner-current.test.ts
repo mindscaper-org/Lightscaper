@@ -25,12 +25,12 @@ const stack = () => normalizePhotoStackV1({ schemaVersion: 1, kind: 'photo-stack
 	revision: 0, photoIds: [photo(2).id, photo(1).id], coverPhotoId: photo(2).id });
 const options = (catalog: number, state: number) => ({ expectedCatalogRevision: catalog, expectedStateRevision: state });
 async function* bytes() { yield Uint8Array.of(1, 2, 3); }
-async function seed(store: Store): Promise<void> {
+async function seed(store: Store) {
 	await store.createCatalog(root()); const values = [photo(1), photo(2), photo(3)];
 	for (const value of values) await store.storeOriginal(value.original, bytes());
 	await store.publishPhotos(root().id, 0, values);
 }
-async function fixture(run: (directory: string) => Promise<void>): Promise<void> {
+async function fixture(run: (directory: string) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native stack owner ü ')));
 	// A failed retirement keeps diagnostics until the complete process has joined.
 	await run(directory); await rm(directory, { recursive: true, force: false });

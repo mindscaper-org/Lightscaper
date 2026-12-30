@@ -12,9 +12,9 @@ async function shaders(): Promise<Shaders> {
 	const modules = await Promise.all(names.map(async name => {
 		const value: unknown = await import(new URL(name, BASE).href); return value as Readonly<Record<string, unknown>>;
 	}));
-	const strings = [modules[0]!.PIXEL_FRAME_WEBGL2_GLOBAL_FUNCTIONS_CURRENT_V1, modules[0]!.PIXEL_FRAME_WEBGL2_GLOBAL_FRAGMENT_CURRENT_V1,
-		modules[1]!.PIXEL_FRAME_WEBGL2_CHROMA_FUNCTIONS_CURRENT_V1, modules[2]!.PIXEL_FRAME_WEBGL2_CURVES_FUNCTIONS_CURRENT_V1,
-		modules[3]!.PIXEL_FRAME_WEBGL2_COLOR_FRAGMENT_CURRENT_V1];
+	const strings = [modules[0].PIXEL_FRAME_WEBGL2_GLOBAL_FUNCTIONS_CURRENT_V1, modules[0].PIXEL_FRAME_WEBGL2_GLOBAL_FRAGMENT_CURRENT_V1,
+		modules[1].PIXEL_FRAME_WEBGL2_CHROMA_FUNCTIONS_CURRENT_V1, modules[2].PIXEL_FRAME_WEBGL2_CURVES_FUNCTIONS_CURRENT_V1,
+		modules[3].PIXEL_FRAME_WEBGL2_COLOR_FRAGMENT_CURRENT_V1];
 	for (const value of strings) assert.equal(typeof value, 'string');
 	return { global: strings[0] as string, old: strings[1] as string, chroma: strings[2] as string, curves: strings[3] as string, fragment: strings[4] as string };
 }
@@ -129,7 +129,7 @@ test('color fragment fits the conservative fragment-uniform ledger and pure help
 	assert.equal(vectors, 142); assert.ok(vectors <= 144); assert.ok(vectors <= 224);
 	for (const name of ['chroma', 'curves', 'color']) {
 		const source = await readFile(new URL(`pixel-frame-webgl2-${name}-glsl-current-v1.ts`, BASE), 'utf8');
-		for (const dependency of source.matchAll(/from\s+['"]([^'"]+)['"]/gu)) assert.match(dependency[1]!, /^\.\/pixel-frame-webgl2-/u);
+		for (const dependency of source.matchAll(/from\s+['"]([^'"]+)['"]/gu)) assert.match(dependency[1], /^\.\/pixel-frame-webgl2-/u);
 		assert.doesNotMatch(source, /document\.|OffscreenCanvas|WebGL2RenderingContext|video-preview|video-.*gpu|apply.*Pixel/u);
 	}
 });

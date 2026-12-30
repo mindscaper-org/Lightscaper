@@ -62,8 +62,8 @@ for (const row of CASES) test(`Current saved RAW ${row.id} mask has independent 
 		const saved = acknowledged.snapshot, custody = await f.inspectCurrentCustody(), metadata = await f.session.readMetadata(saved.photoId);
 		assert.deepEqual(saved.develop, develop); assert.equal(saved.revision, f.saved.revision + 1);
 		assert.deepEqual(saved.develop.maskBindings, [{ effectId: 'exposure', maskId: 'edge' }]);
-		assert.deepEqual(custody.photo.original, f.custodies[0]!.photo.original); assert.deepEqual(custody.bytes, f.raw);
-		assert.deepEqual(custody.roots, f.custodies[0]!.roots); assert.deepEqual(custody.assets, f.custodies[0]!.assets);
+		assert.deepEqual(custody.photo.original, f.custodies[0].photo.original); assert.deepEqual(custody.bytes, f.raw);
+		assert.deepEqual(custody.roots, f.custodies[0].roots); assert.deepEqual(custody.assets, f.custodies[0].assets);
 		assert.deepEqual(metadata.metadata, f.metadata.metadata); assert.deepEqual(metadata.extracted, f.metadata.extracted);
 		const coverage = Uint8Array.from({ length: WIDTH * HEIGHT }, (_, index) => row.coverage(index % WIDTH, Math.floor(index / WIDTH)));
 		// Hard, aligned rectangles and the zero brush give literal endpoints.
@@ -92,8 +92,8 @@ for (const row of CASES) test(`Current saved RAW ${row.id} mask has independent 
 				const bytes = await encodePhotoPngCurrentV1(frame, options); f.encoded.push(bytes); return bytes;
 			} });
 		assert.ok(receipt.status !== 'cancelled'); assert.equal(receipt.status, 'download-started'); assert.equal(f.deliveries.length, 1);
-		assert.deepEqual([receipt.width, receipt.height], [WIDTH, HEIGHT]); assert.equal(receipt.byteLength, f.deliveries[0]!.bytes.length);
-		inspectRasterPng(f.deliveries[0]!.bytes, WIDTH, HEIGHT, TARGET, false, target);
+		assert.deepEqual([receipt.width, receipt.height], [WIDTH, HEIGHT]); assert.equal(receipt.byteLength, f.deliveries[0].bytes.length);
+		inspectRasterPng(f.deliveries[0].bytes, WIDTH, HEIGHT, TARGET, false, target);
 		assert.deepEqual(await f.inspectCurrentCustody(), custody); assert.deepEqual(await f.session.readMetadata(saved.photoId), metadata);
 		assert.deepEqual(await f.session.develop.read({ schemaVersion: 3, photoId: saved.photoId }), saved);
 		assert.deepEqual(await readInstalled(), installed.bytes); assert.equal(row.brush ? graphReads >= 2 : graphReads === 0, true);

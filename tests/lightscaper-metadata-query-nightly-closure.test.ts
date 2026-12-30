@@ -87,9 +87,9 @@ async function readActualClosures(): Promise<Readonly<{ spec: Closure; observer:
 	return { spec: closureOf(spec.metafile), observer: closureOf(observer.metafile), storage: closureOf(storage.metafile) };
 }
 
-function visitSource(path: string, contents: string, callback: (node: Node) => void): void {
+function visitSource(path: string, contents: string, callback: (node: Node) => void) {
 	const source = createSourceFile(path, contents, ScriptTarget.Latest, true);
-	function visit(node: Node): void { callback(node); forEachChild(node, visit); }
+	function visit(node: Node) { callback(node); forEachChild(node, visit); }
 	visit(source);
 }
 
@@ -133,7 +133,7 @@ async function assertAdmitted(closure: Closure, inputs: readonly PayloadInput[])
 	assert.deepEqual(missing, [], `NIGHTLY_TEST_PAYLOAD_INPUTS is missing ${missing.join(', ')}`);
 }
 
-function stagedDestination(path: string, inputs: readonly PayloadInput[]): string | null {
+function stagedDestination(path: string, inputs: readonly PayloadInput[]) {
 	if (path.startsWith('../') || isAbsolute(path)) return null;
 	for (const input of inputs) {
 		if (input.kind === 'file') { if (path === input.source) return input.destination; continue; }
@@ -145,7 +145,7 @@ function stagedDestination(path: string, inputs: readonly PayloadInput[]): strin
 	return null;
 }
 
-function packageOf(specifier: string): string {
+function packageOf(specifier: string) {
 	const segments = specifier.split('/');
 	return specifier.startsWith('@') ? segments.slice(0, 2).join('/') : segments[0];
 }

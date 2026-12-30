@@ -31,7 +31,7 @@ test('scalar query pages preserve global ordering, bounded cursors and original-
 		const first = await readPhotoLibraryQueryStepV1(repository, 'catalog', { query });
 		assert.equal(first.rows.length, 64); assert.equal(first.scanned, 64); assert.equal(first.totalCount, 80);
 		assert.equal(first.rows[0]?.id, queryPhotoV1(79).id);
-		assert.deepEqual(Object.keys(first.rows[0]!).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
+		assert.deepEqual(Object.keys(first.rows[0]).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
 		assert.ok(first.cursor && new TextEncoder().encode(first.cursor).byteLength <= 2_048);
 		const second = await readPhotoLibraryQueryStepV1(repository, 'catalog', { query, cursor: first.cursor });
 		assert.equal(second.rows.length, 16); assert.equal(second.cursor, null);
@@ -125,9 +125,9 @@ test('opening a large folder picker shares the repository-admitted root across t
 	await repository.saveCatalog({ ...queryCatalogRootV1(), folders }, 0);
 	const encode = TextEncoder.prototype.encode;
 	let rootChecks = 0;
-	TextEncoder.prototype.encode = function (input?: string): Uint8Array<ArrayBuffer> {
+	TextEncoder.prototype.encode = function (input?: string) {
 		if (input?.includes('"kind":"photo-catalog"')) rootChecks++;
-		return Reflect.apply(encode, this, [input]) as Uint8Array<ArrayBuffer>;
+		return Reflect.apply(encode, this, [input]);
 	};
 	try {
 		const page = await readPhotoLibraryDefinitionPageV1(repository, 'catalog', { kind: 'folder', selectedId: 'folder-2999' });

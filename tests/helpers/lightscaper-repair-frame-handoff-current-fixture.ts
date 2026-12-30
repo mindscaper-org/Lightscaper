@@ -47,7 +47,7 @@ function nativePngBoundary() {
 	}
 	const createImageBitmap = async (body: Blob) => { const image = decodePng(new Uint8Array(await Blob.prototype.arrayBuffer.call(body))), bitmap = {
 		width: image.width, height: image.height, close() { image.pixels.fill(0); } }; bitmaps.set(bitmap, image.pixels); return bitmap; };
-	for (const [index, value] of [undefined, createImageBitmap, Canvas].entries()) Object.defineProperty(globalThis, keys[index]!, { configurable: true, value });
+	for (const [index, value] of [undefined, createImageBitmap, Canvas].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return () => { for (const [index, key] of keys.entries()) { const descriptor = saved[index];
 		if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } };
 }
@@ -67,7 +67,7 @@ export async function repairFrameHandoffFixture(placement: 'active' | 'redo' | '
 				await masks.put(body.reference, body.bytes); references.push(body.reference); bodies.set(body.reference.storageKey, body.bytes.slice());
 			});
 			await luts.put(LUT_REFERENCE, LUT_BODY); bodies.set(LUT_REFERENCE.storageKey, new Uint8Array(LUT_BODY));
-			const before = actual.records[0]!.photo, version = before.versions.find(value => value.id === before.activeVersionId)!;
+			const before = actual.records[0].photo, version = before.versions.find(value => value.id === before.activeVersionId)!;
 			const develop = normalizeImageDevelopStateCurrentV1({ ...version.develop, processVersion: 3, repairs: repairRecipe().repairs, effects: [profile(false)], masks: [{ schemaVersion: 2, name: 'Retained paint', id: 'painted', kind: 'matte',
 				inputs: references.map((reference, index) => ({ name: `alpha-${index}`, kind: 'alpha', sourceRef: reference.storageKey })),
 				nodes: [{ id: 'alpha', kind: 'alpha', inputName: 'alpha-0' }], outputNodeId: 'alpha' }], maskBindings: [] });
@@ -75,9 +75,9 @@ export async function repairFrameHandoffFixture(placement: 'active' | 'redo' | '
 			if (placement === 'redo') photo = applyPhotoCommandCurrentV1(photo, { type: 'select-develop-history', cursor: 0 });
 			if (placement === 'snapshot') { photo = applyPhotoCommandCurrentV1(photo, { type: 'save-develop-snapshot', id: 'resource-snapshot', name: 'Resource snapshot', createdAt: SETTINGS_TIME });
 				photo = applyPhotoCommandCurrentV1(photo, { type: 'select-develop-history', cursor: 0 }); }
-			actual.records[0]!.photo = await actual.catalog.savePhoto(photo, before.revision); actual.events.splice(0); actual.borrowed.splice(0);
+			actual.records[0].photo = await actual.catalog.savePhoto(photo, before.revision); actual.events.splice(0); actual.borrowed.splice(0);
 		}
-		const photo = actual.records[0]!.photo, version = photo.versions.find(value => value.id === photo.activeVersionId)!;
+		const photo = actual.records[0].photo, version = photo.versions.find(value => value.id === photo.activeVersionId)!;
 		const binding = { catalogId: photo.catalogId, photoId: photo.id, versionId: version.id, expectedRevision: photo.revision };
 		const hooks: { nativeDecode?: () => Promise<void>; nativeClose?: () => void } = {};
 		const openImage: OpenFramescaperBrowserNativeImageV1 = async function (this: unknown, request) {
@@ -87,7 +87,7 @@ export async function repairFrameHandoffFixture(placement: 'active' | 'redo' | '
 				close() { actual.events.push('native-close'); value.pixels.fill(0); hooks.nativeClose?.(); } };
 		};
 		let nextId = 0;
-		const dependencies: { openImage: OpenFramescaperBrowserNativeImageV1; createId: () => string; now: () => string } = { openImage, createId: () => `handoff-${++nextId}`, now: () => SETTINGS_TIME };
+		const dependencies = { openImage, createId: () => `handoff-${++nextId}`, now: () => SETTINGS_TIME };
 		return { ...actual, photo, version, binding, references, bodies, nativeHooks: hooks, dependencies,
 			async capture<Value>(consume: (view: Readonly<RepairImageCaptureView>) => Value | Promise<Value>, options: { signal?: AbortSignal } = {}, request: unknown = binding): Promise<Value> {
 				const port = actual.session.imageHandoffCurrent; assert.ok(port);
@@ -95,10 +95,10 @@ export async function repairFrameHandoffFixture(placement: 'active' | 'redo' | '
 			},
 			async archive(signal?: AbortSignal) {
 				const capture = actual.session.imageHandoffCurrent; assert.ok(capture);
-				return Reflect.apply(exportPhotoFramescaperHandoffArchiveCurrentV1, undefined, [{ capture, binding, ...(signal ? { signal } : {}) }, dependencies]) as ReturnType<typeof exportPhotoFramescaperHandoffArchiveCurrentV1>;
+				return Reflect.apply(exportPhotoFramescaperHandoffArchiveCurrentV1, undefined, [{ capture, binding, ...(signal ? { signal } : {}) }, dependencies]);
 			},
-			async read<Value>(archive: Blob, sourceId: string, consume: (view: Readonly<RepairImageReadView>) => Value | Promise<Value>, signal?: AbortSignal): Promise<Value> {
-				return Reflect.apply(withPhotoFramescaperHandoffReadCurrentV1, undefined, [{ archive, sourceId, ...(signal ? { signal } : {}) }, consume]) as Promise<Value>;
+			async read<Value>(archive: Blob, sourceId: string, consume: (view: Readonly<RepairImageReadView>) => Value | Promise<Value>, signal?: AbortSignal) {
+				return Reflect.apply(withPhotoFramescaperHandoffReadCurrentV1, undefined, [{ archive, sourceId, ...(signal ? { signal } : {}) }, consume]);
 			},
 			async receive(archive: Blob, sourceId: string, signal?: AbortSignal): Promise<Readonly<RepairImageReceipt>> {
 				const port = actual.session.imageReceiveCurrent; assert.ok(port);
@@ -127,12 +127,12 @@ export async function literalRepairSourceArchive(develop: unknown) {
 	const f = await repairFrameHandoffFixture('legacy');
 	try { const result = await f.archive(); let sourceId = '';
 		const archive = await rewriteRepairFrameArchive(result.blob, project => {
-			const source = (project.sources as Record<string, unknown>[])[0]!; sourceId = source.id as string;
+			const source = (project.sources as Record<string, unknown>[])[0]; sourceId = source.id as string;
 			const normalized = normalizeImageDevelopStateCurrentV1(develop), provenance = source.provenance as Record<string, unknown>;
 			source.schemaVersion = 3; source.develop = normalized; source.provenance = { ...provenance, schemaVersion: 2,
 				origin: { ...(provenance.origin as object), schemaVersion: 3 }, developSha256: sha256(JSON.stringify(normalized)) };
 		});
-		return { archive, sourceId, original: new Uint8Array(await f.records[0]!.original.arrayBuffer()), pixels: Uint8Array.from(ORIGINAL) };
+		return { archive, sourceId, original: new Uint8Array(await f.records[0].original.arrayBuffer()), pixels: Uint8Array.from(ORIGINAL) };
 	} finally { await f.close(); }
 }
 

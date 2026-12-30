@@ -15,8 +15,8 @@ void test('Native selected local cleanup failure fences the manager and retains 
 	const child = fork(fileURLToPath(new URL('./helpers/lightscaper-native-session-lease-quarantine-child-current.ts', import.meta.url)), [directory],
 		{ execPath: process.execPath, execArgv: ['--import', import.meta.resolve('tsx')], stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
 	child.stdout?.resume(); let stderr = '', ready!: (value: unknown) => void, terminal: Partial<NativeSessionLeaseQuarantineTerminalCurrentV1> | undefined;
-	const readiness = new Promise<unknown>(resolve => { ready = resolve; }); let childError: unknown, expired = false;
-	const record = (error: unknown): void => { if (childError === undefined) childError = error; };
+	const readiness = new Promise(resolve => { ready = resolve; }); let childError: unknown, expired = false;
+	const record = (error: unknown) => { if (childError === undefined) childError = error; };
 	child.stderr?.on('data', (bytes: Buffer) => { if (stderr.length < 16_384) stderr += bytes.toString().slice(0, 16_384 - stderr.length); });
 	child.on('message', (value: unknown) => {
 		if (value !== null && typeof value === 'object' && 'phase' in value) {
@@ -24,7 +24,7 @@ void test('Native selected local cleanup failure fences the manager and retains 
 			else if (value.phase === 'terminal') terminal = value as Partial<NativeSessionLeaseQuarantineTerminalCurrentV1>;
 		}
 	});
-	const kill = (): void => {
+	const kill = () => {
 		expired = true; try { if (!child.kill('SIGKILL')) record(new Error('Owned selected lease child could not be signaled.')); } catch (error) { record(error); }
 	};
 	const deadline = setTimeout(kill, 15_000); context.signal.addEventListener('abort', kill, { once: true });

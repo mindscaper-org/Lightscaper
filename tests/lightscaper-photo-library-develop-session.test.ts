@@ -54,7 +54,7 @@ test('Develop Session reads detached active settings and scalar history without 
 		const snapshot = await f.owner.develop.read(read);
 		assert.deepEqual(Object.keys(snapshot).sort(), ['activeVersionId', 'catalogId', 'develop', 'history', 'photoId', 'revision', 'schemaVersion', 'snapshots', 'versionId', 'versions']);
 		assert.equal(snapshot.catalogId, 'catalog'); assert.equal(snapshot.photoId, photoId); assert.equal(snapshot.versionId, 'master'); assert.equal(snapshot.revision, 0);
-		assert.deepEqual(snapshot.develop, before!.versions[0]!.develop);
+		assert.deepEqual(snapshot.develop, before!.versions[0].develop);
 		assert.deepEqual(snapshot.history, { cursor: 0, entries: [{ index: 0, label: 'Initial settings', createdAt: '2026-01-01T00:00:00.000Z' }] });
 		assert.deepEqual(snapshot.snapshots, []); assert.ok(Object.isFrozen(snapshot.develop.effects));
 		assert.deepEqual(await f.repository.loadPhoto('catalog', photoId), before);
@@ -90,7 +90,7 @@ test('Develop Session virtual copies have independent history and explicit versi
 		await f.apply(0, record());
 		let snapshot = await f.apply(1, { type: 'create-virtual-copy', id: 'copy', name: 'Alternative', createdAt: time, sourceVersionId: 'master' });
 		assert.equal(snapshot.activeVersionId, 'copy'); assert.equal(snapshot.versionId, 'copy'); assert.equal(snapshot.history.entries.length, 1);
-		snapshot = await f.apply(2, { type: 'record-develop', versionId: 'copy', develop: queryPhotoV1().versions[0]!.develop, label: 'Reset', createdAt: time });
+		snapshot = await f.apply(2, { type: 'record-develop', versionId: 'copy', develop: queryPhotoV1().versions[0].develop, label: 'Reset', createdAt: time });
 		assert.equal(snapshot.history.entries.length, 2); assert.equal(snapshot.develop.effects.length, 0);
 		const master = await f.owner.develop.read({ ...read, versionId: 'master' });
 		assert.equal(master.activeVersionId, 'copy'); assert.equal(master.versionId, 'master'); assert.equal(master.develop.effects[0]?.params.exposure, 1);

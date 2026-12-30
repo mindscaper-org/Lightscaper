@@ -37,7 +37,7 @@ type SelectedFactory = (source: Readonly<CubeLutSourcePortV1>, maskSource?: Read
 function outcome<Value>(operation: Promise<Value>) {
 	return operation.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 }
-function selectedSource(session: PhotoLibrarySessionPortV2): Readonly<MaskRasterSourcePortV1> {
+function selectedSource(session: PhotoLibrarySessionPortV2) {
 	const value: unknown = Reflect.get(session, 'maskRasterSource');
 	assert.ok(typeof value === 'object' && value !== null);
 	const method = Object.getOwnPropertyDescriptor(value, 'withBytes');
@@ -131,7 +131,7 @@ test('selected slot captures real source receiver before a held factory yields a
 	let calls = 0, reflections = 0;
 	const forwarding: MaskRasterSourcePortV1 = { withBytes<Result>(reference: Parameters<MaskRasterSourcePortV1['withBytes']>[0],
 		consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) {
-		assert.equal(this, forwarding); calls++; return Reflect.apply(nativeMethod, actual, [reference, consume, options]) as Promise<Result>;
+		assert.equal(this, forwarding); calls++; return Reflect.apply(nativeMethod, actual, [reference, consume, options]);
 	} };
 	forwarding.withBytes = new Proxy(forwarding.withBytes, { get() { reflections++; throw Error('Function metadata reflected'); } });
 	Object.defineProperty(f.session, 'maskRasterSource', { ...originalProperty, value: forwarding });

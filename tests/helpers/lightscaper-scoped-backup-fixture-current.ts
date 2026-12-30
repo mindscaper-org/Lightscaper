@@ -25,8 +25,8 @@ export async function scopedBackupFixtureCurrentV1(current = false) {
 		scopes = await Scopes.open({ appDataPath: directory });
 		const scope = await scopes.openDefault(), components = await scopes.openComponents(scope);
 		const seed = photoArchiveFixture().photo, bytes = Uint8Array.of(1, 2, 3);
-		const photo = current ? normalizePhotoDocumentCurrentV1({ ...seed, schemaVersion: 3, versions: [{ ...seed.versions[0]!,
-			develop: normalizeImageDevelopStateV4({ ...seed.versions[0]!.develop, processVersion: 4,
+		const photo = current ? normalizePhotoDocumentCurrentV1({ ...seed, schemaVersion: 3, versions: [{ ...seed.versions[0],
+			develop: normalizeImageDevelopStateV4({ ...seed.versions[0].develop, processVersion: 4,
 				rawDevelopment: { schemaVersion: 1, mode: 'canonical' }, repairs: { schemaVersion: 1, spots: [] } }) }] }) : seed;
 		await components.catalog.createCatalog(normalizePhotoCatalogRootV1({ schemaFamily: 'lightscaper', schemaVersion: 1,
 			kind: 'photo-catalog', id: photo.catalogId, name: 'Scoped retained backup', revision: 0, photoCount: 0, folders: [], keywords: [], collections: [] }));
@@ -48,7 +48,7 @@ export async function scopedBackupFixtureCurrentV1(current = false) {
 		let closing: Promise<void> | undefined;
 		return { photo, body, bytes, catalog, legacyCatalog, source, ports, legacyPorts,
 			calls: () => ({ acquired, closed, fallbacks }), failClose(error: unknown) { closeFailed = true; closeFailure = error; },
-			close(): Promise<void> { closing ??= (async () => { await scopes!.close(); await rm(directory, { recursive: true, force: false }); })(); return closing; } };
+			close() { closing ??= (async () => { await scopes!.close(); await rm(directory, { recursive: true, force: false }); })(); return closing; } };
 	} catch (primary) {
 		try { await scopes?.close(); } catch (cleanup) { throw new AggregateError([primary, cleanup], 'Scoped backup fixture setup/retirement failed; files retained.', { cause: cleanup }); }
 		await rm(directory, { recursive: true, force: false }); throw primary;

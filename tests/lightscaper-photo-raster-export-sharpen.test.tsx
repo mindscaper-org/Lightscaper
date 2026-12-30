@@ -45,7 +45,7 @@ test('optional sharpening starts off and Save captures its parameters synchronou
 		await m.event('[data-photo-raster-export-resample]', 'onChange', { target: { value: 'nearest' } });
 		await m.event('[data-photo-raster-export-sharpen]', 'onChange', { target: { checked: true } });
 		await act(async () => { reactProps(m.dom.one('[data-photo-png-export-save]')).onClick?.({}); assert.deepEqual(f.names, ['Export original.png']); await settle(); });
-		assert.deepEqual(rgba(f.outputs[0]!), [10, 10, 10, 255, 190, 190, 190, 255]);
+		assert.deepEqual(rgba(f.outputs[0]), [10, 10, 10, 255, 190, 190, 190, 255]);
 	} finally { await m.dispose(); await f.destinations.retireAndJoin(); }
 });
 
@@ -57,6 +57,6 @@ test('invalid sharpening parameters show a recoverable settings alert before the
 		await m.event('[data-photo-raster-export-sharpen-amount]', 'onChange', { target: { value: '100' } });
 		await m.event('[data-photo-raster-export-sharpen-threshold]', 'onChange', { target: { value: '1.5' } }); await m.event('[data-photo-png-export-save]', 'onClick'); assert.deepEqual(f.names, []);
 		await m.event('[data-photo-raster-export-sharpen-threshold]', 'onChange', { target: { value: '0' } }); await m.event('[data-photo-png-export-save]', 'onClick');
-		await act(async () => { await settle(); }); assert.deepEqual(f.names, ['Export original.png']); assert.deepEqual(rgba(f.outputs[0]!), [25, 25, 25, 255, 100, 100, 100, 255, 160, 160, 160, 255, 235, 235, 235, 255]);
+		await act(async () => { await settle(); }); assert.deepEqual(f.names, ['Export original.png']); assert.deepEqual(rgba(f.outputs[0]), [25, 25, 25, 255, 100, 100, 100, 255, 160, 160, 160, 255, 235, 235, 235, 255]);
 	} finally { await m.dispose(); await f.destinations.retireAndJoin(); }
 });

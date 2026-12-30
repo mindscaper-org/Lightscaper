@@ -15,7 +15,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 
-function lockManager(): LockManager {
+function lockManager() {
 	const active = new Set<string>();
 	return { async request(name: string, _options: unknown, run: (lock: unknown) => Promise<unknown>) {
 		if (active.has(name)) return run(null);

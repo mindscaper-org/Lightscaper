@@ -34,7 +34,7 @@ test('actual current workflow promotes only resource edits and keeps aggregate2 
 		await f.owner.apply({ type: 'create-virtual-copy', sourceVersionId: initial.versionId, id: 'copy', name: 'Copy', createdAt: CURRENT_TIME });
 		await f.owner.open('photo-1', 'copy'); assert.equal(f.owner.snapshot().draft?.processVersion, 2);
 		const stored = await f.repository.loadPhoto('catalog-1', 'photo-1'); assert.ok(stored);
-		assert.deepEqual(stored.original, f.photos[0]!.original); assert.deepEqual(stored.extractedMetadata, f.photos[0]!.extractedMetadata);
+		assert.deepEqual(stored.original, f.photos[0].original); assert.deepEqual(stored.extractedMetadata, f.photos[0].extractedMetadata);
 	} finally { await f.owner.close(); await f.close(); }
 });
 
@@ -203,7 +203,7 @@ test('current complete command and domains detach before held acquisition while 
 		await owner.open('photo-1'); holding = true; const document = owner.snapshot().document!;
 		const develop = JSON.parse(JSON.stringify(currentRecipe())) as ReturnType<typeof currentRecipe>;
 		const command = { type: 'record-develop' as const, versionId: document.versionId, develop, label: 'Captured', createdAt: CURRENT_TIME };
-		const work = owner.apply(command); command.label = 'Changed'; Reflect.set(develop.effects[0]!.params.lut as object, 'storageKey', 'changed');
+		const work = owner.apply(command); command.label = 'Changed'; Reflect.set(develop.effects[0].params.lut as object, 'storageKey', 'changed');
 		await owner.open('another'); assert.equal(acquired, 2); held.resolve(f.develop); await work;
 		assert.deepEqual(owner.snapshot().document?.develop, currentRecipe()); assert.equal(owner.snapshot().document?.history.entries.at(-1)?.label, 'Captured');
 	} finally { held.resolve(f.develop); await owner.close(); await f.owner.close(); await f.close(); }

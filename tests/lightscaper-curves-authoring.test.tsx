@@ -37,7 +37,7 @@ for (const locale of ['en', 'de']) for (const type of ['point-curves-v1', 'param
 			databaseName: `curves-${locale}-${type}`, verifyOriginal: async () => undefined });
 		await catalog.createCatalog(queryCatalogRootV1()); await catalog.publishPhotos('catalog', 0, [queryPhotoV1()]);
 		const before = (await catalog.loadPhoto('catalog', queryPhotoV1().id))!;
-		const unexpected = async (): Promise<never> => { throw Error('No original mutation is authorized.'); };
+		const unexpected = async () => { throw Error('No original mutation is authorized.'); };
 		const ports: PhotoLibrarySessionPortsV1 = { catalog, initialize: async () => (await catalog.loadCatalog('catalog'))!,
 			closeResources: async () => undefined, exclusive: async (_id, operation, signal) => operation(signal),
 			journal: { get: async () => undefined, putIfAbsent: unexpected, deleteIfCurrent: unexpected },
@@ -72,7 +72,7 @@ for (const locale of ['en', 'de']) for (const type of ['point-curves-v1', 'param
 				await change(split, '0.25');
 				assert.equal(mounted.dom.one('[data-photo-develop-effects]').querySelector('[role="alert"]'), null);
 				const old = mounted.dom.container.querySelectorAll('input').find(row => row.getAttribute('aria-label') === split)!;
-				const retained = reactProps(old).onChange!;
+				const retained = reactProps(old).onChange;
 				await change(split, '0.1');
 				const midtone = `${messages.shared.videoEffectExactValue}: ${messages.shared.videoEffectCurveMidtoneSplit}`;
 				await change(midtone, '0.2');
@@ -128,7 +128,7 @@ test('actual Frames opted-in effect rack edits structured points through the own
 		const clip = view(cloneFramescaperProjectFinishing(PROFILE, project)).clips.find(row => row.id === 'video-clip')!;
 		assert.deepEqual(clip.videoEffects?.[0]?.params.master, [{ x: 0, y: 1 }, { x: 1, y: 0 }]);
 		assert.deepEqual([...(await applyVideoExactBrowserEffectsFinishing({ width: 1, height: 1, pixels: new Uint8Array([0, 32, 64, 1]) },
-			clip.videoEffects!, new AbortController().signal)).pixels], [255, 223, 191, 1]);
+			clip.videoEffects, new AbortController().signal)).pixels], [255, 223, 191, 1]);
 	} finally { await mounted.dispose(); }
 });
 
@@ -139,9 +139,9 @@ for (const replacement of ['tone-ladder-v1', 'point-curves-v1']) test(`held Phot
 		messages={messages} disabled={false} isCurrent={() => true} />);
 	try {
 		const input = mounted.dom.container.querySelectorAll('input').find(row => row.getAttribute('aria-label') === 'Master: Output 1'); assert.ok(input);
-		const retained = reactProps(input).onChange!;
+		const retained = reactProps(input).onChange;
 		const add = mounted.dom.container.querySelectorAll('button').find(row => row.getAttribute('aria-label') === 'Add point: Master'); assert.ok(add);
-		const retainedAdd = reactProps(add).onClick!;
+		const retainedAdd = reactProps(add).onClick;
 		h.owner.setEffects([createVideoEffect(replacement, { id: 'same', params: replacement === 'tone-ladder-v1'
 			? { exposure: 1 } : { master: [{ x: 0, y: 0.25 }, { x: 1, y: 0.75 }] } }) as VideoEffectLeaf]);
 		const expected = h.owner.snapshot().draft;
@@ -160,7 +160,7 @@ for (const action of ['addition', 'removal']) test(`a committed Photo point ${ac
 		const label = action === 'addition' ? 'Add point: Master' : 'Remove point: Master 2';
 		const button = mounted.dom.container.querySelectorAll('button').find(row => row.getAttribute('aria-label') === label); assert.ok(button);
 		await act(async () => { reactProps(button).onClick?.({}); }); await mounted.render();
-		const committed = h.owner.snapshot().draft, points = committed!.effects[0]!.params.master; assert.ok(points && typeof points !== 'number');
+		const committed = h.owner.snapshot().draft, points = committed!.effects[0].params.master; assert.ok(points && typeof points !== 'number');
 		assert.equal(points.length, action === 'addition' ? 3 : 2);
 		const input = () => { const value = mounted.dom.container.querySelectorAll('input').find(row => row.getAttribute('aria-label') === 'Master: Output 1'); assert.ok(value); return value; };
 		await act(async () => { reactProps(input()).onFocus?.({}); reactProps(input()).onChange?.({ currentTarget: { value: '0.25', valueAsNumber: 0.25 } }); });
@@ -174,7 +174,7 @@ async function photoWorkflowFixture() {
 	const catalog = new PhotoCatalogRepositoryV1({ indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory,
 		databaseName: 'held-curve-ui', verifyOriginal: async () => undefined });
 	await catalog.createCatalog(queryCatalogRootV1()); await catalog.publishPhotos('catalog', 0, [queryPhotoV1()]);
-	const unexpected = async (): Promise<never> => { throw Error('No original mutation is authorized.'); };
+	const unexpected = async () => { throw Error('No original mutation is authorized.'); };
 	const session = new PhotoLibrarySessionV1({ catalog, initialize: async () => (await catalog.loadCatalog('catalog'))!,
 		closeResources: async () => undefined, exclusive: async (_id, operation, signal) => operation(signal),
 		journal: { get: async () => undefined, putIfAbsent: unexpected, deleteIfCurrent: unexpected },

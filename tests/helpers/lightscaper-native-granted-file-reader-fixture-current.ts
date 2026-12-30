@@ -13,11 +13,11 @@ import { copyNativeTestFixture } from '../../scripts/lib/node-native-test-fixtur
 export const GRANTED_READER_ERROR = Object.freeze({ invalidPath: 1, rootIdentity: 2, notRegular: 3,
 	changed: 4, range: 5, closed: 6, io: 7, link: 8, unsupported: 9 });
 export type GrantedFileIdentityCurrentV1 = Readonly<{ volume: string; object: string }>;
-export function nativeGrantedPathHexCurrentV1(value: string | Buffer): string {
+export function nativeGrantedPathHexCurrentV1(value: string | Buffer) {
 	const bytes = typeof value === 'string' ? Buffer.from(value, process.platform === 'win32' ? 'utf16le' : 'utf8') : value;
 	return bytes.length ? bytes.toString('hex') : '-';
 }
-export function grantedReaderHashCurrentV1(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+export function grantedReaderHashCurrentV1(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
 
 class Peer {
 	readonly child: ChildProcessWithoutNullStreams;
@@ -50,7 +50,7 @@ class Peer {
 			this.child.stdin.write(`${command}\n`, error => { if (error) this.#fail(error); });
 		});
 	}
-	cancel(reason: unknown): void { this.#fail(reason); if (!this.#exited) this.child.kill('SIGKILL'); }
+	cancel(reason: unknown) { this.#fail(reason); if (!this.#exited) this.child.kill('SIGKILL'); }
 	close(): Promise<void> {
 		if (this.#closing) return this.#closing;
 		this.#closing = (async () => {
@@ -64,7 +64,7 @@ class Peer {
 			if (normal) assert.equal(outcome.code, 0);
 		})(); return this.#closing;
 	}
-	#fail(error: unknown): void { if (!this.#failed) { this.#failed = true; this.#failure = error; }
+	#fail(error: unknown) { if (!this.#failed) { this.#failed = true; this.#failure = error; }
 		const pending = this.#pending; this.#pending = undefined; pending?.reject(this.#failure); }
 }
 
@@ -96,7 +96,7 @@ function fixtureFor(peer: Peer, directory: string, root: string, outside: string
 	const capture = async (path: string, expected?: GrantedFileIdentityCurrentV1): Promise<GrantedFileIdentityCurrentV1> => {
 		const line = await peer.request(`ROOT ${nativeGrantedPathHexCurrentV1(path)} ${expected ? Buffer.from(expected.volume).toString('hex') : '-'} ${expected ? Buffer.from(expected.object).toString('hex') : '-'}`);
 		assert.match(line, /^ROOT [a-f0-9]+ [a-f0-9]+$/u);
-		const [, volume, object] = line.split(' '); return Object.freeze({ volume: Buffer.from(volume!, 'hex').toString(), object: Buffer.from(object!, 'hex').toString() });
+		const [, volume, object] = line.split(' '); return Object.freeze({ volume: Buffer.from(volume, 'hex').toString(), object: Buffer.from(object, 'hex').toString() });
 	};
 	return Object.freeze({ directory, root, outside, bytes, foreign, capture,
 		request: (command: string) => peer.request(command),

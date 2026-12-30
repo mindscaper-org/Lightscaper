@@ -16,7 +16,7 @@ import { settle, waitFor } from './helpers/async-test-control.ts';
 
 const SURFACE = new URL('../src/common/editor/ui/dialogs/FramescaperImageHdrMergeOwnerSurfaceCurrentV1.tsx', import.meta.url);
 interface Props { readonly controller: object; readonly locale: string; readonly disabled: boolean; readonly onClose: () => void }
-async function surface(): Promise<React.ComponentType<Props>> {
+async function surface() {
 	assert.ok(existsSync(SURFACE), 'The menu-owned Frame HDR dialog surface is missing.');
 	return (await import(SURFACE.href) as { default: React.ComponentType<Props> }).default;
 }

@@ -139,7 +139,7 @@ test('65 stored bindings retain one shared asset and cross bounded binding/root 
 	} finally { await candidate.rollback(); await catalog.rollback(); }
 });
 
-function onNativeCompletion(transaction: IDBTransaction, complete: () => void): void {
+function onNativeCompletion(transaction: IDBTransaction, complete: () => void) {
 	let handler: IDBTransaction['oncomplete'] = null;
 	Object.defineProperty(transaction, 'oncomplete', { configurable: true, set(value: IDBTransaction['oncomplete']) { handler = value; },
 		get() { return (event: Event) => { handler?.call(transaction, event); complete(); }; } });
@@ -242,7 +242,7 @@ test('cleanup failure remains distinct from exact opaque source cancellation and
 	const reason = new Proxy({}, { get() { throw new Error('reason inspected'); }, getPrototypeOf() { throw new Error('reason reflected'); } });
 	let failure: unknown;
 	const work = candidate.writeOriginal(mediaRestorePhoto(), { [Symbol.asyncIterator]() { return {
-		async next() { entered.resolve(); await release.promise; return { done: false as const, value: new Uint8Array([1, 2, 3]) }; },
+		async next() { entered.resolve(); await release.promise; return { done: false, value: new Uint8Array([1, 2, 3]) }; },
 		async return() { returned.resolve(); await returnRelease.promise; throw cleanup; },
 	}; } }).catch((error: unknown) => { failure = error; });
 	await entered.promise; stop.abort(reason); const removal = candidate.rollback(); release.resolve(); await returned.promise;

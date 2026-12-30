@@ -38,7 +38,7 @@ test('Current forward decode binds generated HDR Original to Source5 and reverse
 		ownership: { photoId: 'returned-hdr', originalId: 'returned-original', storageKey: 'returned-storage', masterVersionId: 'returned-master' },
 		createdAt: HDR_FRAME_TIME, metadata: f.photo.metadata, extractedMetadata: f.photo.extractedMetadata });
 	assert.equal(photo.schemaVersion, 3); assert.equal(photo.original.mimeType, 'image/x-lightscaper-hdr');
-	assert.equal(photo.original.contentSha256, f.source.original.sha256); assert.deepEqual(photo.versions[0]!.develop, f.source.develop);
+	assert.equal(photo.original.contentSha256, f.source.original.sha256); assert.deepEqual(photo.versions[0].develop, f.source.develop);
 });
 
 test('Current reverse proves a real HDR Original just above64MiB without widening the permanent raster metadata reader', { timeout: 90_000 }, async t => {
@@ -58,7 +58,7 @@ test('Current reverse proves a real HDR Original just above64MiB without widenin
 		bytes = new Uint8Array(payloadOffset + payloadBytes); cache = new Uint8Array(width * height * 4);
 		const header = new DataView(bytes.buffer);
 		bytes.set(new TextEncoder().encode('LSCHDRF1')); bytes.set(metadata, 64);
-		for (const [offset, value] of [[8, 64], [12, 1], [16, width], [20, height], [24, metadata.length], [28, payloadBytes]]) header.setUint32(offset!, value!, true);
+		for (const [offset, value] of [[8, 64], [12, 1], [16, width], [20, height], [24, metadata.length], [28, payloadBytes]]) header.setUint32(offset, value, true);
 		bytes.set(Uint8Array.from(Buffer.from(hdrFrameDigest(metadata), 'hex')), 32);
 		for (let at = 3; at < cache.length; at += 4) cache[at] = 255;
 		const hdr = { ...f.hdr, descriptor: { ...f.descriptor, width, height }, pixelsSha256: hdrFrameDigest(bytes.subarray(payloadOffset)), metadataSha256: hdrFrameDigest(metadata) };

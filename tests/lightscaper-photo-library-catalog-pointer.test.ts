@@ -53,7 +53,7 @@ function serialExclusive(): PhotoCatalogImportExclusiveV1 {
 		assert.equal(key, PHOTO_LIBRARY_INITIALIZATION_LOCK_ID_V1);
 		const previous = tail;
 		let release!: () => void;
-		tail = new Promise<void>((resolve) => { release = resolve; });
+		tail = new Promise((resolve) => { release = resolve; });
 		await previous;
 		try { return await operation(signal); } finally { release(); }
 	};
@@ -229,7 +229,7 @@ test('a refused pointer CAS with no durable winner fails without replacing any s
 	assert.equal(f.roots.size, 1);
 });
 
-async function withNavigator<Result>(value: unknown, operation: () => Promise<Result>): Promise<Result> {
+async function withNavigator<Result>(value: unknown, operation: () => Promise<Result>) {
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', { configurable: true, value });
 	try { return await operation(); }

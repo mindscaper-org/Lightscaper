@@ -25,7 +25,7 @@ void test('Lightscaper native Original ticket read requires the exact issued Ori
 		try {
 			for (const value of [{ ...ticket, original: { ...ticket.original, name: 'Different identity.dng' } },
 				{ ...ticket, unexpected: true }, { ...ticket, id: 'F'.repeat(64) }, { id: ticket.id }]) await assert.rejects(transport.read(value as typeof ticket, 0, 1));
-			for (const [offset, length] of [[-0, 1], [-1, 1], [0, 0], [0, 1_048_577], [0.5, 1], [f.entry.bytes.length, 1]]) await assert.rejects(transport.read(ticket, offset!, length!));
+			for (const [offset, length] of [[-0, 1], [-1, 1], [0, 0], [0, 1_048_577], [0.5, 1], [f.entry.bytes.length, 1]]) await assert.rejects(transport.read(ticket, offset, length));
 			const bytes = await transport.read(ticket, 1, 7); assert.ok(bytes instanceof Uint8Array); assert.equal(sha(bytes), sha(f.entry.bytes.subarray(1, 8)));
 		} finally { await transport.close({ id: ticket.id }); }
 	});
@@ -88,7 +88,7 @@ void test('Lightscaper native Original ticket idle callbacks do not retain the f
 		const tickets: Readonly<Ticket>[] = [];
 		try { for (let index = 0; index < 8; index++) tickets.push(readTicket(await f.server.transport.open(f.request), f.request));
 			assert.equal(new Set(tickets.map(ticket => ticket.id)).size, 8);
-			const bytes = await f.server.transport.read(tickets[7]!, 0, 1); assert.ok(bytes instanceof Uint8Array);
+			const bytes = await f.server.transport.read(tickets[7], 0, 1); assert.ok(bytes instanceof Uint8Array);
 		} finally { await Promise.all(tickets.map(ticket => f.server.transport.close({ id: ticket.id }))); }
 	});
 });

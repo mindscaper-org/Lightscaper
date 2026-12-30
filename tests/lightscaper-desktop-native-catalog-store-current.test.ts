@@ -19,7 +19,7 @@ const root = () => normalizePhotoCatalogRootV1({ schemaFamily: 'lightscaper', sc
 	id: 'catalog-1', name: 'Native library', revision: 0, photoCount: 0, folders: [], keywords: [], collections: [] });
 const photo = (index = 1) => normalizePhotoDocumentCurrentV1({ ...photoArchiveFixture(index).photo, schemaVersion: 3 });
 async function* bytes() { yield Uint8Array.of(1, 2, 3); }
-async function fixture(run: (directory: string) => Promise<void>): Promise<void> {
+async function fixture(run: (directory: string) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native owner ü ')));
 	// A failed retirement retains diagnostics until the outer process has joined.
 	await run(directory); await rm(directory, { recursive: true, force: false });

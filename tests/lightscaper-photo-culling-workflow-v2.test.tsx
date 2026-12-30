@@ -360,12 +360,12 @@ test('actual rating-sorted auto-off edit keeps the selected eligible Photo when 
 		assert.equal(mounted.current.page?.rows[0]?.id, 'actual-064'); assert.equal(mounted.current.page?.rows[0]?.rating, 5);
 		assert.equal(mounted.selection.snapshot.focusedId, 'actual-064'); assert.deepEqual(mounted.selection.snapshot.selectedIds, ['actual-064']);
 		assert.equal(receipt?.outcome === 'saved' ? receipt.page : undefined, mounted.current.page); assert.ok(mounted.current.page?.cursor);
-		assert.equal((await f.catalog.loadPhoto(f.photos[0]!.catalogId, 'actual-064'))?.revision, 1);
+		assert.equal((await f.catalog.loadPhoto(f.photos[0].catalogId, 'actual-064'))?.revision, 1);
 	} finally { await mounted.dispose(); }
 });
 
 test('actual saved query retires the old witness when its referenced catalog smart predicate changes across ACK', async () => {
-	const f = await actualFixture(), catalogId = f.photos[0]!.catalogId, root = await f.catalog.loadCatalog(catalogId); assert.ok(root);
+	const f = await actualFixture(), catalogId = f.photos[0].catalogId, root = await f.catalog.loadCatalog(catalogId); assert.ok(root);
 	await f.catalog.saveCatalog({ ...root, collections: [{ id: 'root-smart', name: 'Root smart', kind: 'smart', query: { kind: 'rating', minimum: 0, maximum: 5 } }] }, root.revision);
 	const initial = await f.catalog.readSmartCollectionSnapshotV1(catalogId, null);
 	await f.catalog.saveSmartCollection({ schemaVersion: 1, kind: 'photo-smart-collection', catalogId, id: 'saved', revision: 0, name: 'Saved root predicate',
@@ -415,8 +415,8 @@ test('actual selected Session edits and freshly pages eighty stored Photos witho
 		await act(async () => { mounted.selection.select('actual-063'); mounted.selection.focus('actual-063');
 			await mounted.selection.cull('actual-063', (signal, advance) => mounted.current.setRating('actual-063', 5, { signal, ...(advance ? { advance } : {}) })); });
 		assert.equal(mounted.selection.snapshot.focusedId, 'actual-064'); assert.equal(mounted.current.page?.rows[0]?.id, 'actual-064');
-		const edited = await f.catalog.loadPhoto(f.photos[63]!.catalogId, 'actual-063'); assert.ok(edited);
-		assert.equal(edited.rating, 5); assert.equal(edited.revision, 1); assert.deepEqual(edited.original, f.photos[63]!.original); assert.deepEqual(edited.versions, f.photos[63]!.versions);
+		const edited = await f.catalog.loadPhoto(f.photos[63].catalogId, 'actual-063'); assert.ok(edited);
+		assert.equal(edited.rating, 5); assert.equal(edited.revision, 1); assert.deepEqual(edited.original, f.photos[63].original); assert.deepEqual(edited.versions, f.photos[63].versions);
 	} finally { await mounted.dispose(); }
 });
 

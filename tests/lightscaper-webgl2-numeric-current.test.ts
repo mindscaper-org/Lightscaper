@@ -16,22 +16,22 @@ async function api() {
 	return { ...numeric, passes: globals.preparePixelFrameWebGl2GlobalsCurrentV1([{ id: 'warm', type: 'white-balance-v1', enabled: true, params: { temperature: 100 } }]) };
 }
 const check = () => undefined;
-function shifted(value: number, ulps: number): number {
-	const slot = Float32Array.of(value), word = new Uint32Array(slot.buffer); word[0]! += ulps; return slot[0]!;
+function shifted(value: number, ulps: number) {
+	const slot = Float32Array.of(value), word = new Uint32Array(slot.buffer); word[0] += ulps; return slot[0];
 }
 
 test('native color comparison has a bounded ULP contract with exact alpha, unchanged channels and signed zero', async () => {
 	const owner = await api(), source = Float32Array.of(.125, .25, .5, -0), expected = Float32Array.of(.25, .25, .25, -0);
 	assert.equal(await owner.validatePixelFrameWebGl2ColorReadbackCurrentV1(source, expected, owner.passes, check), true);
 	for (const sign of [1, -1]) {
-		const input = source.slice(), result = expected.slice(); input[0]! *= sign; result[0]! *= sign;
-		result[0] = shifted(result[0]!, 8);
+		const input = source.slice(), result = expected.slice(); input[0] *= sign; result[0] *= sign;
+		result[0] = shifted(result[0], 8);
 		assert.equal(await owner.validatePixelFrameWebGl2ColorReadbackCurrentV1(input, result, owner.passes, check), true);
-		result[0] = shifted(expected[0]! * sign, 9);
+		result[0] = shifted(expected[0] * sign, 9);
 		assert.equal(await owner.validatePixelFrameWebGl2ColorReadbackCurrentV1(input, result, owner.passes, check), false);
 	}
 	for (const at of [1, 3]) {
-		const result = expected.slice(); result[at] = at === 3 ? 0 : shifted(result[at]!, 1);
+		const result = expected.slice(); result[at] = at === 3 ? 0 : shifted(result[at], 1);
 		assert.equal(await owner.validatePixelFrameWebGl2ColorReadbackCurrentV1(source, result, owner.passes, check), false);
 	}
 	for (const value of [2 ** -50, 1, 2 ** 50, 2 ** 127]) for (const ulps of [-8, 8]) {
@@ -47,13 +47,13 @@ test('native tiny normals, subnormals and exactly unchanged planes cannot disapp
 	for (const value of [1e-30, 2 ** -149, -(2 ** -126)]) {
 		const source = Float32Array.of(value, value, value, .375), expected = Float32Array.of(Math.fround(value * 2), value, Math.fround(value * .5), .375);
 		assert.equal(await owner.validatePixelFrameWebGl2ColorReadbackCurrentV1(source, expected, owner.passes, check), true);
-		const changed = expected.slice(); changed[0] = shifted(changed[0]!, 1);
+		const changed = expected.slice(); changed[0] = shifted(changed[0], 1);
 		assert.equal(await owner.validatePixelFrameWebGl2ColorReadbackCurrentV1(source, changed, owner.passes, check), false);
 		changed[0] = 0;
 		assert.equal(await owner.validatePixelFrameWebGl2ColorReadbackCurrentV1(source, changed, owner.passes, check), false);
 	}
 	const source = Float32Array.of(-0, .10000000149011612, .10000000894069672, 0), changed = source.slice();
-	changed[1] = shifted(changed[1]!, 1);
+	changed[1] = shifted(changed[1], 1);
 	assert.equal(await owner.validatePixelFrameWebGl2ColorReadbackCurrentV1(source, source.slice(), [], check), true);
 	assert.equal(await owner.validatePixelFrameWebGl2ColorReadbackCurrentV1(source, changed, [], check), false);
 });

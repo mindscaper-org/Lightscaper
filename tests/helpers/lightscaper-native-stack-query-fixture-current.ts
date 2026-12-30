@@ -27,10 +27,10 @@ export interface NativeStackQuerySeedOptionsCurrentV1 {
 	readonly groups?: readonly NativeStackQueryGroupCurrentV1[];
 	readonly patch?: (photo: PhotoDocumentCurrentV1, index: number) => PhotoDocumentCurrentV1;
 }
-export function stackQueryCurrentV1(change: Readonly<Record<string, unknown>> = {}): PhotoCatalogQueryV2 {
+export function stackQueryCurrentV1(change: Readonly<Record<string, unknown>> = {}) {
 	return normalizePhotoCatalogQueryV2({ schemaVersion: 2, kind: 'photo-catalog-query', ...change });
 }
-export async function nativeStackQueryFixtureCurrentV1(run: (database: DatabaseSync, path: string) => void | Promise<void>): Promise<void> {
+export async function nativeStackQueryFixtureCurrentV1(run: (database: DatabaseSync, path: string) => void | Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native collapsed query ü '))), path = join(directory, 'catalog.sqlite3');
 	const database = new DatabaseSync(path, { allowExtension: false });
 	try { initializeLightscaperNativeCatalogDatabaseCurrentV1(database); database.exec('PRAGMA journal_mode=WAL'); await run(database, path); }
@@ -70,13 +70,13 @@ export function seedNativeStackQueryCurrentV1(database: DatabaseSync, count = 13
 	} catch (error) { if (database.isTransaction) database.exec('ROLLBACK'); throw error; }
 	return { root, photos, rows, stacks };
 }
-export function writeNativeStackQueryRowCurrentV1(database: DatabaseSync, row: PhotoQueryRowV2): void {
+export function writeNativeStackQueryRowCurrentV1(database: DatabaseSync, row: PhotoQueryRowV2) {
 	database.prepare(`INSERT INTO native_photo_query_rows_v2(photo_key,catalog_id,photo_id,photo_revision,row_json,file_name_key,capture_bucket,capture_sort,rating_sort)
 		VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(photo_key) DO UPDATE SET photo_revision=excluded.photo_revision,row_json=excluded.row_json,
 		file_name_key=excluded.file_name_key,capture_bucket=excluded.capture_bucket,capture_sort=excluded.capture_sort,rating_sort=excluded.rating_sort`)
 		.run(row.key, row.catalogId, row.photoId, row.photoRevision, json(row), lightscaperNativeQueryFileNameKeyCurrentV1(row.fileNameSort), row.captureBucket, row.captureSort, row.ratingSort);
 }
-export function compareNativeStackQueryRowsCurrentV1(left: PhotoQueryRowV2, right: PhotoQueryRowV2, query: PhotoCatalogQueryV2): number {
+export function compareNativeStackQueryRowsCurrentV1(left: PhotoQueryRowV2, right: PhotoQueryRowV2, query: PhotoCatalogQueryV2) {
 	const { field, direction } = query.sort, factor = direction === 'ascending' ? 1 : -1;
 	if (field === 'capture-time' && left.captureBucket !== right.captureBucket) return left.captureBucket - right.captureBucket;
 	const a = field === 'file-name' ? left.fileNameSort : field === 'capture-time' ? left.captureSort : left.photoId;
@@ -107,7 +107,7 @@ export function collectNativeStackQueryCurrentV1(database: DatabaseSync, query: 
 	} while (continuation);
 	return { ids, pages };
 }
-export function forbidNativeStackQueryAggregatesCurrentV1(database: DatabaseSync): void {
+export function forbidNativeStackQueryAggregatesCurrentV1(database: DatabaseSync) {
 	database.setAuthorizer((action, table, column) => {
 		if (action === constants.SQLITE_READ && table === 'native_photos' && column === 'document') return constants.SQLITE_DENY;
 		if (action === constants.SQLITE_FUNCTION && column?.toLowerCase() === 'count') return constants.SQLITE_DENY;
@@ -123,7 +123,7 @@ export function observeNativeStackQueryReadsCurrentV1(database: DatabaseSync) {
 		const [sql] = parameters, statement = original.apply(database, parameters);
 		const queryRows = /\bFROM\s+native_photo_query_rows_v2\b/iu.test(sql), stackKeys = /\bFROM\s+native_photo_stacks\b/iu.test(sql) && !/\bdocument\b/iu.test(sql);
 		if (!queryRows && !stackKeys) return statement;
-		const record = (row: Record<string, SQLOutputValue> | undefined): void => {
+		const record = (row: Record<string, SQLOutputValue> | undefined) => {
 			if (row === undefined) return;
 			if (queryRows && typeof row.photo_id === 'string') delivered.push(row.photo_id);
 			else if (stackKeys && typeof row.stack_key === 'string') audited++;

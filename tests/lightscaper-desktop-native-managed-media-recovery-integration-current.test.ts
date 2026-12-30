@@ -19,7 +19,7 @@ async function stage(owner: Owners, entry: Entry, importId: string) {
 	await owner.media.writeAsset(entry.photo.original.storageKey, entry.original, { name: entry.photo.original.name, mimeType: entry.photo.original.mimeType });
 	await owner.media.catalogOriginals.stage(CATALOG, importId, [reference(entry.photo.original, entry.photo.id)]);
 	const page = await owner.media.catalogOriginals.readPage({ catalogId: CATALOG, importId });
-	assert.equal(page.roots.length, 1); return page.roots[0]!;
+	assert.equal(page.roots.length, 1); return page.roots[0];
 }
 
 test('Lightscaper actual Current post-ACK cancellation retains published staged custody and intent until real reopened recovery promotes it', async () => {
@@ -58,7 +58,7 @@ test('Lightscaper real recovery releases a staged missing Photo and allows atomi
 		assert.equal(await reopened.media.getAssetMetadata(entry.photo.original.storageKey), null); await assert.rejects(reopened.media.verifyOriginal(entry.photo.original));
 		await reopened.media.writeAsset(entry.photo.original.storageKey, entry.original, { name: entry.photo.original.name, mimeType: entry.photo.original.mimeType });
 		await reopened.media.catalogOriginals.retain(CATALOG, [reference(entry.photo.original, entry.photo.id)]);
-		const current = (await reopened.media.catalogOriginals.readPage({ catalogId: CATALOG, importId: null })).roots[0]!;
+		const current = (await reopened.media.catalogOriginals.readPage({ catalogId: CATALOG, importId: null })).roots[0];
 		assert.notEqual(current.mediaContentToken, before.mediaContentToken); assert.deepEqual(await read(reopened.media, entry.photo.original), entry.bytes);
 	});
 });
@@ -96,7 +96,7 @@ test('Lightscaper genuine missing unused retained brush refuses recovery of an a
 		const data = await inputs(); await data.install(f); const entry = data.entries[3], root = await stage(f, entry, 'resource-recovery');
 		await f.catalog.publishPhotos(CATALOG, 0, [entry.photo]);
 		const database = new DatabaseSync(f.resourceDatabasePath);
-		try { database.prepare('DELETE FROM native_photo_resources WHERE storage_key=?').run(data.bundles[5]!.brushes[1]!.reference.storageKey); }
+		try { database.prepare('DELETE FROM native_photo_resources WHERE storage_key=?').run(data.bundles[5].brushes[1].reference.storageKey); }
 		finally { database.close(); }
 		await assert.rejects(recover(CATALOG, f.ports));
 		assert.deepEqual((await f.media.catalogOriginals.readPage({ catalogId: CATALOG, importId: 'resource-recovery' })).roots, [root]);

@@ -21,7 +21,7 @@ for (const locale of ['en', 'de']) test(`${locale}: actual Current Develop opens
 	const registerRetirement = (retire: () => Promise<void>) => { retirements.add(retire); return () => { retirements.delete(retire); }; };
 	function View() {
 		const settings = usePhotoDevelopSettingsCurrentV1({ generation, execute: f.execute });
-		return <PhotoDevelopWorkspaceCurrentV1 locale={locale} photoId={f.photos[0]!.id} catalogId={f.photos[0]!.catalogId}
+		return <PhotoDevelopWorkspaceCurrentV1 locale={locale} photoId={f.photos[0].id} catalogId={f.photos[0].catalogId}
 			label="Selected photo" generation={generation} execute={f.execute} readPreview={readPreview} loadProxy={loadProxy}
 			settingsCurrent={settings} beforePresent={beforePresent} registerRetirement={registerRetirement} onClose={() => undefined} />;
 	}
@@ -33,7 +33,7 @@ for (const locale of ['en', 'de']) test(`${locale}: actual Current Develop opens
 		const button = mounted.dom.container.querySelectorAll('button').find(node => node.textContent === label); assert.ok(button, 'Soft proof must be reachable through the existing Settings menu.');
 		assert.equal(button.closest('details')?.querySelector('summary')?.textContent, locale === 'de' ? 'Einstellungen' : 'Settings');
 		assert.equal(mounted.dom.container.querySelectorAll('[role="dialog"]').some(node => node.getAttribute('aria-label') === title), false);
-		const staleProof = reactProps(button).onClick!, masks = photoDevelopMaskManagementCopy(locale);
+		const staleProof = reactProps(button).onClick, masks = photoDevelopMaskManagementCopy(locale);
 		const manage = mounted.dom.container.querySelectorAll('button').find(node => node.textContent === masks.menu); assert.ok(manage);
 		await act(async () => { reactProps(manage).onClick?.({}); await settle(); });
 		await waitFor(async () => { await act(async () => { await settle(); }); return mounted.dom.find('[data-photo-develop-mask-manager]') !== null; }, 'existing mask modal');
@@ -85,14 +85,14 @@ test('retained soft-proof dialog handlers cannot apply after presentation replac
 	const mounted = await mountPhotoImportUi(() => <PhotoDevelopSoftProofDialogCurrentV1 locale="en" disabled={disabled}
 		isCurrent={() => live} onApply={() => { applications++; }} onClose={() => { closes++; }} />);
 	try {
-		const stale = reactProps(mounted.dom.one('[data-photo-develop-soft-proof-apply]')).onClick!;
+		const stale = reactProps(mounted.dom.one('[data-photo-develop-soft-proof-apply]')).onClick;
 		disabled = true; await mounted.render();
 		await act(async () => { stale({}); reactProps(mounted.dom.one('[data-photo-develop-soft-proof-apply]')).onClick?.({}); await settle(); }); assert.equal(applications, 0);
 		const close = mounted.dom.container.querySelectorAll('button').find(node => node.textContent === 'Close'); assert.ok(close);
 		await act(async () => { reactProps(close).onClick?.({}); }); assert.equal(closes, 1, 'Close remains available while presentation controls are disabled.');
 		disabled = false; await mounted.render(); live = false;
 		await act(async () => { reactProps(mounted.dom.one('[data-photo-develop-soft-proof-apply]')).onClick?.({}); await settle(); }); assert.equal(applications, 0);
-		live = true; const retired = reactProps(mounted.dom.one('[data-photo-develop-soft-proof-apply]')).onClick!;
+		live = true; const retired = reactProps(mounted.dom.one('[data-photo-develop-soft-proof-apply]')).onClick;
 		await mounted.dispose(); disposed = true; retired({}); assert.equal(applications, 0, 'Unmount retires retained handlers even if a caller still reports current.');
 	} finally { if (!disposed) await mounted.dispose(); }
 });

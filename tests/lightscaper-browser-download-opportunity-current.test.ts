@@ -19,7 +19,7 @@ class PresentationDocument extends EventTarget {
 	readonly clicked: string[] = [];
 	constructor(hidden: boolean, readonly onClick?: () => void) { super(); this.#visibility = hidden ? 'hidden' : 'visible'; }
 	get visibilityState(): DocumentVisibilityState { return this.#visibility; }
-	visibility(hidden: boolean): void { this.#visibility = hidden ? 'hidden' : 'visible'; this.dispatchEvent(new Event('visibilitychange')); }
+	visibility(hidden: boolean) { this.#visibility = hidden ? 'hidden' : 'visible'; this.dispatchEvent(new Event('visibilitychange')); }
 	createElement(_tag: 'a') {
 		const publish = (name: string) => { this.clicked.push(name); this.onClick?.(); };
 		return { href: '', download: '', hidden: false, click() { publish(this.download); }, remove() {} };
@@ -52,7 +52,7 @@ function fixture({ hidden = false, desktop = false, presentation = true, onClick
 		setTimeout(callback, delay) { assert.equal(delay, 30_000, 'Only the existing Blob-URL retirement timer is permitted.'); timers.push(callback); },
 	});
 	return { service, scope, document, frames, cancelled, timers, writes, pickers: () => pickers,
-		frame() { assert.equal(frames.size, 1); const [id, callback] = [...frames.entries()][0]!; frames.delete(id); callback(0); },
+		frame() { assert.equal(frames.size, 1); const [id, callback] = [...frames.entries()][0]; frames.delete(id); callback(0); },
 		clean(signal?: AbortSignal) { assert.equal(frames.size, 0); assert.equal(getEventListeners(document, 'visibilitychange').length, 0);
 			if (signal) assert.equal(getEventListeners(signal, 'abort').length, 0); } };
 }
@@ -140,7 +140,7 @@ test('Light browser preserves the activating-turn FSA picker and direct writes w
 	const target = await f.scope.showSaveFilePicker!({ suggestedName: 'Photo.png', excludeAcceptAllOption: false });
 	assert.deepEqual(await f.service.saveFile({ purpose: 'media', target, blob: new Blob(['PNG']) }),
 		{ method: 'file-system-access', fileName: 'Chosen.png', size: 3 });
-	assert.equal(await f.writes[0]!.text(), 'PNG'); assert.deepEqual(f.document.clicked, []); f.clean();
+	assert.equal(await f.writes[0].text(), 'PNG'); assert.deepEqual(f.document.clicked, []); f.clean();
 });
 
 test('Light desktop native download dialogs retain their existing delivery path even when browser presentation APIs exist', async () => {

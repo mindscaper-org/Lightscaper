@@ -30,17 +30,17 @@ test('bounded batches keep one retained original and deterministic photo/master 
 	const source = template(), first = createLargeLibraryPhotoBatchV1(source, 0), last = createLargeLibraryPhotoBatchV1(source, 19_992);
 	assert.equal(first.length, 16); assert.equal(last.length, 8);
 	assert.deepEqual(first, createLargeLibraryPhotoBatchV1(source, 0));
-	assert.equal(first[0]!.id, largeLibraryPhotoIdV1(0)); assert.equal(last.at(-1)!.id, largeLibraryPhotoIdV1(19_999));
-	assert.equal(first[0]!.metadata.fileName, 'Photo-20000.png'); assert.equal(last.at(-1)!.metadata.fileName, 'Photo-00001.png');
+	assert.equal(first[0].id, largeLibraryPhotoIdV1(0)); assert.equal(last.at(-1)!.id, largeLibraryPhotoIdV1(19_999));
+	assert.equal(first[0].metadata.fileName, 'Photo-20000.png'); assert.equal(last.at(-1)!.metadata.fileName, 'Photo-00001.png');
 	assert.equal(last.at(-1)!.metadata.title, SPEC.sparseSearchText);
-	assert.equal(first[0]!.metadata.title.includes(SPEC.sparseSearchText), false);
-	assert.deepEqual(first[0]!.keywordIds, ['landscape']); assert.deepEqual(first[1]!.keywordIds, []);
-	assert.deepEqual(first[0]!.collectionIds, ['manual']); assert.deepEqual(first[1]!.collectionIds, []);
-	assert.equal(first[0]!.metadata.captureTime, null); assert.deepEqual(first[1]!.metadata.captureTime, { local: '2026-09-02T12:00:00.000', offsetMinutes: null });
+	assert.equal(first[0].metadata.title.includes(SPEC.sparseSearchText), false);
+	assert.deepEqual(first[0].keywordIds, ['landscape']); assert.deepEqual(first[1].keywordIds, []);
+	assert.deepEqual(first[0].collectionIds, ['manual']); assert.deepEqual(first[1].collectionIds, []);
+	assert.equal(first[0].metadata.captureTime, null); assert.deepEqual(first[1].metadata.captureTime, { local: '2026-09-02T12:00:00.000', offsetMinutes: null });
 	for (const photo of [...first, ...last]) {
 		assert.deepEqual(photo.original, source.original); assert.deepEqual(photo.extractedMetadata, source.extractedMetadata);
-		assert.deepEqual(photo.versions[0]!.develop, source.versions[0]!.develop);
-		assert.equal(photo.activeVersionId, photo.versions[0]!.id); assert.equal(photo.catalogId, source.catalogId);
+		assert.deepEqual(photo.versions[0].develop, source.versions[0].develop);
+		assert.equal(photo.activeVersionId, photo.versions[0].id); assert.equal(photo.catalogId, source.catalogId);
 		assert.equal(photo.revision, 0); assert.ok(Object.isFrozen(photo));
 	}
 	assert.deepEqual(template(), source);

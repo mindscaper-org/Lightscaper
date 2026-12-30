@@ -48,11 +48,11 @@ test('empty repair state and the complete64-spot boundary admit while duplicate 
 test('canonical repair numbers retain scalar endpoints and convert negative zero without accepting nonfinite values', () => {
 	const result = normalizeImageDevelopRepairSpotsV1(repairs([spot({ target: { x: -0, y: 1 }, source: { x: 1, y: -0 },
 		radius: 1, feather: -0, opacity: -0 })]));
-	const value = result.spots[0]!;
+	const value = result.spots[0];
 	assert.deepEqual(value.target, { x: 0, y: 1 }); assert.deepEqual(value.source, { x: 1, y: 0 });
 	assert.equal(Object.is(value.target.x, -0), false); assert.equal(Object.is(value.source.y, -0), false);
 	assert.equal(Object.is(value.feather, -0), false); assert.equal(Object.is(value.opacity, -0), false);
-	assert.equal(normalizeImageDevelopRepairSpotsV1(repairs([spot({ radius: Number.MIN_VALUE })])).spots[0]!.radius, Number.MIN_VALUE);
+	assert.equal(normalizeImageDevelopRepairSpotsV1(repairs([spot({ radius: Number.MIN_VALUE })])).spots[0].radius, Number.MIN_VALUE);
 	for (const field of ['radius', 'feather', 'opacity']) for (const scalar of [NaN, Infinity, -Infinity]) {
 		assert.throws(() => normalizeImageDevelopRepairSpotsV1(repairs([{ ...spot(), [field]: scalar }])));
 	}
@@ -79,7 +79,7 @@ test('closed repair records reject future, missing, inherited and extra fields w
 	const radius = spot(); Object.defineProperty(radius, 'radius', { enumerable: true, get() { calls++; return 0.1; } });
 	const coordinate = { x: 0, get y() { calls++; return 0.5; } };
 	const coercion = { valueOf() { calls++; return 0.1; }, toString() { calls++; return 'clone'; } };
-	const candidates: unknown[] = [
+	const candidates = [
 		{ ...repairs(), schemaVersion: 2 }, { ...repairs(), bytes: new Uint8Array(1) }, { schemaVersion: 1 },
 		Object.create(repairs()) as unknown, { ...repairs(), [Symbol('unknown')]: true },
 		{ schemaVersion: 1, get spots() { calls++; return [spot()]; } },
@@ -110,29 +110,29 @@ test('the Clone planner uses original pixel centers, shorter-side radius and an 
 	assert.equal(result.cloneVisits, 2); assert.equal(result.healRelaxations, 0); assert.equal(result.maximumScratchBytes, 0);
 	assert.equal(result.kernelWorkingBytes, 400); assert.equal(result.stageWorkingBytes, 800);
 	assert.equal(Object.isFrozen(result), true); assert.equal(Object.isFrozen(result.spots), true);
-	assert.equal(Object.isFrozen(result.spots[0]), true); assert.equal(Object.isFrozen(result.spots[0]!.rectangle), true);
-	assert.equal(Object.isFrozen(result.spots[0]!.target), true); assert.equal(Object.isFrozen(result.spots[0]!.sourceDelta), true);
+	assert.equal(Object.isFrozen(result.spots[0]), true); assert.equal(Object.isFrozen(result.spots[0].rectangle), true);
+	assert.equal(Object.isFrozen(result.spots[0].target), true); assert.equal(Object.isFrozen(result.spots[0].sourceDelta), true);
 });
 
 test('Heal planning includes its actual clipped one-pixel halo and charges64 sweeps and all scratch planes', () => {
 	const input = repairs([spot({ mode: 'heal' })]), before = structuredClone(input);
 	const result = planImageDevelopRepairSpotsV1(input, 10, 5);
 	assert.deepEqual(result.repairs, before);
-	assert.deepEqual(result.spots[0]!.rectangle, { x: 6, y: 2, width: 2, height: 1 });
-	assert.deepEqual(result.spots[0]!.halo, { x: 5, y: 1, width: 4, height: 3 });
+	assert.deepEqual(result.spots[0].rectangle, { x: 6, y: 2, width: 2, height: 1 });
+	assert.deepEqual(result.spots[0].halo, { x: 5, y: 1, width: 4, height: 3 });
 	assert.equal(result.cloneVisits, 0); assert.equal(result.healRelaxations, 768);
 	assert.equal(result.maximumScratchBytes, 5356); assert.equal(result.kernelWorkingBytes, 5756); assert.equal(result.stageWorkingBytes, 6156);
-	assert.equal(Object.isFrozen(result.spots[0]!.halo), true); assert.equal(Object.isFrozen(result.repairs), true);
+	assert.equal(Object.isFrozen(result.spots[0].halo), true); assert.equal(Object.isFrozen(result.repairs), true);
 	assert.deepEqual(input, before);
 });
 
 test('clipped image-edge rectangles and the inclusive circle-center boundary have exact deterministic planning', () => {
 	const edge = planImageDevelopRepairSpotsV1(repairs([spot({ mode: 'heal', target: { x: 0, y: 0 }, radius: 0.5 })]), 8, 4);
-	assert.deepEqual(edge.spots[0]!.rectangle, { x: 0, y: 0, width: 2, height: 2 });
-	assert.deepEqual(edge.spots[0]!.halo, { x: 0, y: 0, width: 3, height: 3 });
+	assert.deepEqual(edge.spots[0].rectangle, { x: 0, y: 0, width: 2, height: 2 });
+	assert.deepEqual(edge.spots[0].halo, { x: 0, y: 0, width: 3, height: 3 });
 	assert.equal(edge.healRelaxations, 576); assert.equal(edge.maximumScratchBytes, 5041);
 	const exact = planImageDevelopRepairSpotsV1(repairs([spot({ target: { x: 0.5, y: 0.5 }, radius: 0.125 })]), 8, 4);
-	assert.deepEqual(exact.spots[0]!.rectangle, { x: 3, y: 1, width: 2, height: 2 });
+	assert.deepEqual(exact.spots[0].rectangle, { x: 3, y: 1, width: 2, height: 2 });
 	assert.equal(exact.cloneVisits, 4);
 });
 
@@ -140,7 +140,7 @@ test('serial repair planning sums work but reserves only the largest live Heal s
 	const input = repairs([spot({ mode: 'heal', id: 'a' }), spot({ mode: 'heal', id: 'b', radius: 0.05 }), spot({ id: 'c' })]);
 	const result = planImageDevelopRepairSpotsV1(input, 10, 5);
 	assert.equal(result.spots.length, 3); assert.deepEqual(result.spots.map(value => value.spot.id), ['a', 'b', 'c']);
-	assert.equal(result.spots[1]!.rectangle.width, 0); assert.equal(result.spots[1]!.halo, null);
+	assert.equal(result.spots[1].rectangle.width, 0); assert.equal(result.spots[1].halo, null);
 	assert.equal(result.healRelaxations, 768); assert.equal(result.cloneVisits, 2);
 	assert.equal(result.maximumScratchBytes, 5356); assert.equal(result.kernelWorkingBytes, 5756); assert.equal(result.stageWorkingBytes, 6156);
 });
@@ -148,7 +148,7 @@ test('serial repair planning sums work but reserves only the largest live Heal s
 test('disabled and opacity-zero definitions remain validated and retained without charging physical work', () => {
 	const result = planImageDevelopRepairSpotsV1(repairs([spot({ mode: 'heal', enabled: false, radius: 1 }),
 		spot({ id: 'zero', mode: 'heal', opacity: 0, radius: 1 })]), 4096, 4096);
-	assert.equal(result.repairs.spots.length, 2); assert.equal(result.spots[0]!.rectangle.width, 4096);
+	assert.equal(result.repairs.spots.length, 2); assert.equal(result.spots[0].rectangle.width, 4096);
 	assert.equal(result.cloneVisits, 0); assert.equal(result.healRelaxations, 0); assert.equal(result.maximumScratchBytes, 0);
 	assert.equal(result.kernelWorkingBytes, 134217728); assert.equal(result.stageWorkingBytes, 268435456);
 	assert.throws(() => planImageDevelopRepairSpotsV1(repairs([{ ...spot(), enabled: false, radius: 0 }]), 4096, 4096));
@@ -157,8 +157,8 @@ test('disabled and opacity-zero definitions remain validated and retained withou
 test('one exact512-square Heal halo reaches the work boundary while another active patch or larger halo refuses', () => {
 	const bounded = spot({ mode: 'heal', target: { x: 0.5, y: 0.5 }, radius: 0.249 });
 	const result = planImageDevelopRepairSpotsV1(repairs([bounded]), 1024, 1024);
-	assert.deepEqual(result.spots[0]!.rectangle, { x: 257, y: 257, width: 510, height: 510 });
-	assert.deepEqual(result.spots[0]!.halo, { x: 256, y: 256, width: 512, height: 512 });
+	assert.deepEqual(result.spots[0].rectangle, { x: 257, y: 257, width: 510, height: 510 });
+	assert.deepEqual(result.spots[0].halo, { x: 256, y: 256, width: 512, height: 512 });
 	assert.equal(result.healRelaxations, 16777216); assert.equal(result.maximumScratchBytes, 27529216);
 	assert.equal(result.kernelWorkingBytes, 35917824); assert.equal(result.stageWorkingBytes, 44306432);
 	assert.throws(() => planImageDevelopRepairSpotsV1(repairs([bounded, { ...bounded, id: 'overflow' }]), 1024, 1024), RangeError);

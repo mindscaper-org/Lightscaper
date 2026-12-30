@@ -169,7 +169,7 @@ test('closed brush reference/options and native pre-abort refuse before database
 test('selected-port resource facade permits installation alongside a held render and Close joins every borrower', async () => {
 	const f = await fixture(true), input = resource(), entered = deferred<void>(), release = deferred<void>(); let accepting = true, starts = 0;
 	const pending = new Set<Promise<unknown>>();
-	const own = <Result,>(operation: () => Promise<Result>): Promise<Result> => {
+	const own = <Result,>(operation: () => Promise<Result>) => {
 		starts++; let resolve!: (value: Result | PromiseLike<Result>) => void, reject!: (reason: unknown) => void;
 		const work = new Promise<Result>((accept, refuse) => { resolve = accept; reject = refuse; }); pending.add(work);
 		void work.then(() => { pending.delete(work); }, () => { pending.delete(work); });

@@ -46,7 +46,7 @@ test('actual runtime keeps disabled bound LUT neutral while authenticating brush
 	let brushReads = 0, lutReads = 0;
 	const maskSource: MaskRasterSourcePortV1 = { async withBytes(_reference, consume) { brushReads++; return consume(body.bytes); } };
 	const source = { async withBytes() { lutReads++; throw Error('Disabled LUT body acquired'); } };
-	const runtime = Reflect.apply(createPhotoDevelopRenderRuntimeV2, undefined, [{ maskSource, source }]) as Readonly<PhotoLibraryDevelopProxyRuntimeV2>;
+	const runtime = Reflect.apply(createPhotoDevelopRenderRuntimeV2, undefined, [{ maskSource, source }]);
 	const graph = { schemaVersion: 1, id: 'mask', kind: 'mask', inputs: [{ name: 'paint', kind: 'alpha', sourceRef: body.reference.storageKey }],
 		nodes: [{ id: 'painted', kind: 'alpha', inputName: 'paint' }], outputNodeId: 'painted' };
 	const develop = normalizeImageDevelopStateV1OrV2(maskedDevelop([profile(false)], graph));

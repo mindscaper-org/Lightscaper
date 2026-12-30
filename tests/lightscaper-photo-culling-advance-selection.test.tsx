@@ -13,7 +13,7 @@ interface Advance { readonly successorIds: readonly string[]; isCurrent(): boole
 const ids = Array.from({ length: 64 }, (_, index) => `photo-${index}`);
 const page = (photoIds: readonly string[]): PhotoLibraryPageV1 => Object.freeze({ catalogName: 'Library', totalCount: 80,
 	rows: Object.freeze(photoIds.map(id => Object.freeze({ id, fileName: `${id}.png`, width: 1, height: 1,
-		rating: 0, flag: 'unflagged' as const, colorLabel: 'none' as const }))), cursor: null });
+		rating: 0, flag: 'unflagged', colorLabel: 'none' }))), cursor: null });
 const initial = page(ids);
 const options = { photoIds: ids, generation: Object.freeze({ library: 'first' }), pageIdentity: initial,
 	autoAdvance: true, queryIdentity: Object.freeze({ query: 'first' }) };

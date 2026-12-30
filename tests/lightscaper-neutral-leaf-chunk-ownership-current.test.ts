@@ -55,6 +55,6 @@ for (const [name, owner, expectedDependencies] of LEAVES) {
 	});
 }
 
-function dependencies(path: string): readonly string[] {
+function dependencies(path: string) {
 	return staticRelativeDependencies(transformSync(readFileSync(path, 'utf8'), { loader: 'ts', format: 'esm' }).code);
 }

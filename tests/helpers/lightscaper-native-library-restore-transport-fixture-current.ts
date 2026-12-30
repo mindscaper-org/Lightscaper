@@ -19,7 +19,7 @@ export async function nativeRestoreTransportFixtureCurrentV1(context: TestContex
 }
 async function make(base: Parameters<Parameters<typeof target>[1]>[0], context: TestContext) {
 	const service = new Service(base.scopes, base.directory), owner = Object.freeze({}), tasks = new Set<Promise<unknown>>();
-	const stop = (): void => { void service.closeAll().catch(() => undefined); }; context.signal.addEventListener('abort', stop, { once: true });
+	const stop = () => { void service.closeAll().catch(() => undefined); }; context.signal.addEventListener('abort', stop, { once: true });
 	const directory = join(base.directory, 'Lightscaper', 'project-library', 'v1', 'native-photo-library-restore-staging');
 	const invoke = (channel: string, packet: unknown): Promise<unknown> => {
 	if (channel === CHANNELS.begin) return service.begin(owner, packet);

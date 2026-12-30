@@ -137,7 +137,7 @@ test('actual dialog saves current scalars, reopens its selected Session, applies
 		}
 		await m.event('[data-photo-export-preset-name]', 'onChange', { currentTarget: { value: 'Print' } }); await m.event('[data-photo-export-preset-save]', 'onClick');
 		await waitFor(async () => { await flush(); return m.dom.find('[data-photo-export-preset-message]')?.textContent.includes('saved') === true; }, 'actual CAS save acknowledgment');
-		const first = await f.session.exportPresets!.open(), listed = await first.list({ schemaVersion: 1 }), id = listed.presets[0]!.id;
+		const first = await f.session.exportPresets!.open(), listed = await first.list({ schemaVersion: 1 }), id = listed.presets[0].id;
 		assert.deepEqual((await first.read({ schemaVersion: 1, presetId: id, expectedRevision: listed.revision })).preset, { ...RECIPE, id });
 		await m.dispose(); await f.reopen(); m = await mountPhotoImportUi(() => <PhotoRasterExportSurface {...f.props} />); await ready(m);
 		assert.equal(reactProps(m.dom.one('[data-photo-raster-export-sizing]')).value, 'original'); // Reload never silently applies a preset.
@@ -222,7 +222,7 @@ test('batch Apply captures the sidecar preference without reading bodies or acqu
 });
 
 test('reopened image ACK with pending JSON restores its companion and permits discard/recovery without completed replacement', async () => {
-	const f = await fixture(), photo = f.photos[0]!, version = photo.versions[0]!;
+	const f = await fixture(), photo = f.photos[0], version = photo.versions[0];
 	const plan = capturePhotoRasterExportBatchV1({ schemaVersion: 1, batchId: 'paired-retained', format: 'png', filenameTemplate: 'Retained-{name}', sidecarEnabled: true,
 		members: [{ photoId: photo.id, versionId: version.id, expectedRevision: photo.revision, sourceFileName: 'Current.png' }] });
 	const sidecar = await f.session.readExportSidecar({ catalogId: photo.catalogId, photoId: photo.id, versionId: version.id, expectedRevision: photo.revision });
@@ -244,7 +244,7 @@ test('reopened image ACK with pending JSON restores its companion and permits di
 });
 
 for (const completed of [false, true]) test(`retained ${completed ? 'committed replacement' : 'pending recovery'} recipe ${completed ? 'can' : 'cannot'} be overwritten by Apply`, async () => {
-	const f = await fixture(), photo = f.photos[0]!, version = photo.versions[0]!, port = await f.session.exportPresets!.open();
+	const f = await fixture(), photo = f.photos[0], version = photo.versions[0], port = await f.session.exportPresets!.open();
 	await port.write({ schemaVersion: 1, command: { type: 'save', expectedRevision: 0, preset: RECIPE } });
 	const plan = capturePhotoRasterExportBatchV1({ schemaVersion: 1, batchId: 'retained', format: 'png', filenameTemplate: 'Retained-{name}', members: [
 		{ photoId: photo.id, versionId: version.id, expectedRevision: photo.revision, sourceFileName: 'Current.png' }] });

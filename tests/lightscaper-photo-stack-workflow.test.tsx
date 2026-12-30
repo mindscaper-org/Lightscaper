@@ -134,7 +134,7 @@ test('hidden or stale-snapshot grouping commands and member bindings refuse befo
 
 for (const interrupted of ['late-abort', 'post-publication-error'] as const) test(`page-before-ACK ${interrupted} retains the saved grouping receipt and paused notice`, async () => {
 	const owner = port();
-	const mounted = await mount(owner, async (): Promise<void> => {
+	const mounted = await mount(owner, async () => {
 		assert.ok(mounted); await mounted.replace('page');
 		if (interrupted === 'late-abort') mounted.cancel(); else throw new Error('Post-publication refresh failed');
 	});

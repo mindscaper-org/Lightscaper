@@ -9,14 +9,14 @@ const spot = () => ({ id: 'heal', mode: 'heal' as const, enabled: true, target: 
 const recipe = () => ({ schemaVersion: 1, spots: [spot()] });
 test('GPU repair prefix detaches closed controls and enrolls only its actual private identity', () => {
 	const input = recipe(), plan = prepare(input, descriptor); input.spots[0]!.source.x = .7; input.spots.length = 0;
-	assert.equal(read(plan), plan); assert.equal(plan.spots[0]!.sourceDelta.x, -5); assert.ok(Object.isFrozen(plan.spots[0]!.spot.source));
+	assert.equal(read(plan), plan); assert.equal(plan.spots[0].sourceDelta.x, -5); assert.ok(Object.isFrozen(plan.spots[0].spot.source));
 	const hostile = Proxy.revocable({}, {}); hostile.revoke(); assert.equal(isPrepared(hostile.proxy), false);
 	assert.throws(() => read(hostile.proxy), TypeError); assert.throws(() => read({ ...plan }), TypeError);
 	let reflected = false; const accessor = Object.defineProperty(spot(), 'radius', { get() { reflected = true; return .15; } });
 	assert.throws(() => prepare({ schemaVersion: 1, spots: [accessor] }, descriptor)); assert.equal(reflected, false);
 });
 test('GPU repair prefix retains raw activity and fixed native CPU/GPU phase fees', () => {
-	const definition = recipe(), plan = prepare(definition, descriptor), halo = plan.spots[0]!.halo!;
+	const definition = recipe(), plan = prepare(definition, descriptor), halo = plan.spots[0].halo!;
 	assert.equal(plan.scratchBytes, halo.width * halo.height * 105 + 4096); assert.equal(plan.gpuHaloBytes, halo.width * halo.height * 129);
 	const bytes = working(plan); assert.equal(bytes.gpuBytes, plan.frameBytes * 6 + plan.gpuHaloBytes + 4096);
 	assert.equal(bytes.referenceBytes, plan.frameBytes * 8 + plan.scratchBytes + 4096); assert.equal(bytes.eligible, true);
@@ -35,7 +35,7 @@ test('GPU repair preparation preserves complete serial work bounds before execut
 test('GPU repair reference remains the real Double coupled Poisson authority and requires private identity', async () => {
 	const pixels = new Float32Array(10 * 5 * 4); for (let at = 3; at < pixels.length; at += 4) pixels[at] = 1;
 	for (let y = 1; y < 4; y++) for (let x = 0; x < 4; x++) pixels.set([-2, -2, -2, 1], (y * 10 + x) * 4);
-	for (const [x, y] of [[8, 2], [7, 1], [7, 3]]) pixels.set([4, 4, 4, 1], (y! * 10 + x!) * 4);
+	for (const [x, y] of [[8, 2], [7, 1], [7, 3]]) pixels.set([4, 4, 4, 1], (y * 10 + x) * 4);
 	const source = { descriptor, pixels }, before = pixels.slice(), plan = prepare(recipe(), descriptor);
 	const target = new Float32Array(pixels.length).fill(17), scratch = new Uint8Array(plan.scratchBytes);
 	try {

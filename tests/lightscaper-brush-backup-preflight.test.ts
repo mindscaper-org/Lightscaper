@@ -28,7 +28,7 @@ function brush(enabled = false, bound = false) {
 function photo(index: number, placement?: Placement): Photo {
 	const source = photoArchiveFixture(index).photo, id = `photo-${String(index).padStart(4, '0')}`;
 	const original = { ...source.original, id: `source-${String(index).padStart(4, '0')}` };
-	const master = source.versions[0]!;
+	const master = source.versions[0];
 	if (!placement) return normalizePhotoDocumentV1OrV2({ ...source, id, original });
 	const develop = brush(placement === 'active', placement === 'active' || placement === 'disabled');
 	const version = placement === 'inactive' ? master : placement === 'redo' || placement === 'snapshot' ? {
@@ -154,7 +154,7 @@ test('preflight captures all methods and receivers before a held snapshot withou
 test('malformed full Photo accessor refuses during preflight without invoking the accessor or acquiring originals', async () => {
 	const f = fixture(); let getterReads = 0;
 	const malformed = { ...f.photos[1]! }; Object.defineProperty(malformed, 'versions', { enumerable: true, get() { getterReads++; throw new Error('Accessor read'); } });
-	f.ports.catalog.loadPhoto = async (_catalogId, photoId) => photoId === f.photos[1]!.id ? malformed : f.photos[0]!;
+	f.ports.catalog.loadPhoto = async (_catalogId, photoId) => photoId === f.photos[1].id ? malformed : f.photos[0];
 	await assert.rejects(capturePhotoLibraryBackupSourceV2(f.root.id, f.ports), TypeError);
 	assert.equal(getterReads, 0); assert.equal(f.originals(), 0);
 });

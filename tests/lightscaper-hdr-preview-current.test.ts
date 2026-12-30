@@ -32,7 +32,7 @@ function expectedPreview(width: number, height: number): Uint8Array {
 	for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
 		const from = (Math.floor(y * HEIGHT / height) * WIDTH + Math.floor(x * WIDTH / width)) * 4, to = (y * width + x) * 4;
 		for (let channel = 0; channel < 3; channel++) {
-			const linear = Math.max(0, Math.min(1, source[from + channel]!));
+			const linear = Math.max(0, Math.min(1, source[from + channel]));
 			output[to + channel] = Math.round(255 * (linear <= .0031308 ? linear * 12.92 : 1.055 * linear ** (1 / 2.4) - .055));
 		}
 		output[to + 3] = 255;
@@ -131,7 +131,7 @@ function capturePreparationPlanes() {
 	const descriptor = Object.getOwnPropertyDescriptor(RepairPixelFrameLifetimeV1.prototype, 'bytes')!, bytes = RepairPixelFrameLifetimeV1.prototype.bytes;
 	const owned: Uint8Array<ArrayBuffer>[] = [];
 	Object.defineProperty(RepairPixelFrameLifetimeV1.prototype, 'bytes', { configurable: true, value: function (this: RepairPixelFrameLifetimeV1, length: number) {
-		const plane = Reflect.apply(bytes, this, [length]) as Uint8Array<ArrayBuffer>; owned.push(plane); return plane;
+		const plane = Reflect.apply(bytes, this, [length]); owned.push(plane); return plane;
 	} });
 	return { owned, restore: () => { Object.defineProperty(RepairPixelFrameLifetimeV1.prototype, 'bytes', descriptor); } };
 }

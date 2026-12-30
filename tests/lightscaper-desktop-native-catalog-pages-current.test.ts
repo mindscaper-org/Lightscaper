@@ -16,7 +16,7 @@ import { photoMemberships, photoStorageKey, photoSummary } from '../src/lightsca
 import type { PhotoCatalogContinuationV1, PhotoCatalogFilterV1 } from '../src/lightscaper/catalog/repository-types.ts';
 import { nativeCatalogRootCurrentV1 as queryCatalogRootV1, nativePhotoCurrentV1 as queryPhotoV1 } from './helpers/lightscaper-native-catalog-fixture-current.ts';
 
-async function fixture(run: (database: DatabaseSync, path: string) => Promise<void> | void): Promise<void> {
+async function fixture(run: (database: DatabaseSync, path: string) => Promise<void> | void) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native pages ü '))), path = join(directory, 'catalog.sqlite3');
 	const database = new DatabaseSync(path, { allowExtension: false });
 	try { initializeLightscaperNativeCatalogDatabaseCurrentV1(database); database.exec('PRAGMA journal_mode=WAL'); await run(database, path); }
@@ -40,7 +40,7 @@ function seed(database: DatabaseSync, count = 130, catalogId = 'catalog') {
 	}
 	return root;
 }
-function collect(database: DatabaseSync, filter?: PhotoCatalogFilterV1): string[] {
+function collect(database: DatabaseSync, filter?: PhotoCatalogFilterV1) {
 	const result: string[] = []; let continuation: PhotoCatalogContinuationV1 | null = null;
 	do {
 		const page = readLightscaperNativeCatalogSummaryPageCurrentV1(database, 'catalog', { ...(filter ? { filter } : {}), continuation });
@@ -75,7 +75,7 @@ test('Lightscaper native summary pages use global key order and SQLite refuses a
 		assert.deepEqual(collect(database), ids(130)); assert.equal(denied, 0);
 		const page = readLightscaperNativeCatalogSummaryPageCurrentV1(database, 'catalog');
 		assert.equal(page.items.length, 64); assert.equal(Object.isFrozen(page), true); assert.equal(Object.isFrozen(page.items), true);
-		assert.equal(Object.hasOwn(page.items[0]!, 'versions'), false); assert.equal(database.isTransaction, false);
+		assert.equal(Object.hasOwn(page.items[0], 'versions'), false); assert.equal(database.isTransaction, false);
 	});
 });
 

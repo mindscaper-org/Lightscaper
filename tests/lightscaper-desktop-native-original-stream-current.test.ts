@@ -11,7 +11,7 @@ import { nativeStreamFixtureCurrentV1 as fixture, streamBindingCurrentV1 as bind
 	probeNativeStreamFilesCurrentV1 as probeFiles, opaqueStreamFailureCurrentV1 as opaque,
 	exactStreamFailureCurrentV1 as exactFailure } from './helpers/lightscaper-native-original-stream-fixture-current.ts';
 
-function absent(db: Parameters<typeof consume>[1]): void { assert.equal(db.prepare('SELECT storage_key FROM native_photo_original_bindings').get(), undefined); }
+function absent(db: Parameters<typeof consume>[1]) { assert.equal(db.prepare('SELECT storage_key FROM native_photo_original_bindings').get(), undefined); }
 
 test('Lightscaper native stream publishes actual four-MiB emissions as one-MiB physical writes and a genuine one-use proof', async () => {
 	await fixture(async f => {

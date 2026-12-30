@@ -32,7 +32,7 @@ function bytes(): PixelFrameV1 {
 }
 function raw(frame: Readonly<PixelFrameV1>): Uint8Array<ArrayBuffer> { return new Uint8Array(frame.pixels.buffer, frame.pixels.byteOffset, frame.pixels.byteLength); }
 function request(frame: PixelFrameV1, sharpen = false, signal = new AbortController().signal) { return { frame, develop: recipe(sharpen), signal }; }
-function decoded(value: number): number {
+function decoded(value: number) {
 	const magnitude = Math.abs(value);
 	return Math.sign(value) * (magnitude <= .04045 ? magnitude / 12.92 : ((magnitude + .055) / 1.055) ** 2.4);
 }
@@ -71,7 +71,7 @@ test('Native Current proxy sharpening uses proxy neighborhoods before processing
 		for (let channel = 0; channel < 3; channel++) assert.equal(proxy[x * 4 + channel], Math.fround(decoded(encoded)));
 		assert.equal(proxy[x * 4 + 3], 1);
 	}
-	assert.ok(proxy[8]! < 0); assert.ok(proxy[4]! > 1); assert.ok(backing?.every(value => value === 0));
+	assert.ok(proxy[8] < 0); assert.ok(proxy[4] > 1); assert.ok(backing?.every(value => value === 0));
 	const full = await runtime.withFullResolution(request(frame, true), view => { assert.equal(view.frame.descriptor.width, WIDTH); return [...view.frame.pixels]; });
 	// Full source is0,1,1,0. Every dark source pixel has blur1/4 and every
 	// light pixel blur3/4, including replicated borders: sharpened encoded

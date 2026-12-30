@@ -17,7 +17,7 @@ function lut() {
 	return { bytes: new TextEncoder().encode(text), reference: { storageKey: `lut-sha256:${parsed.sha256}`, sha256: parsed.sha256,
 		byteLength: parsed.byteLength, size: parsed.size, domainMin: parsed.domainMin, domainMax: parsed.domainMax } };
 }
-async function fixture(run: (database: DatabaseSync) => Promise<void>): Promise<void> {
+async function fixture(run: (database: DatabaseSync) => Promise<void>) {
 	const directory = await mkdtemp(join(tmpdir(), 'lightscaper native resource records ')), database = new DatabaseSync(join(directory, 'resources.sqlite3'));
 	try { initialize(database); await run(database); } finally { database.close(); }
 	await rm(directory, { recursive: true, force: false });

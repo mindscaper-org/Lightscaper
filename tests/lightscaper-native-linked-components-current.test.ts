@@ -12,10 +12,10 @@ import { normalizePhotoDocumentCurrentV1 as photo } from '../src/lightscaper/cat
 import { readDesktopPhotoOriginalTicketCurrentV1 as ticket } from '../src/lightscaper/desktop-photo-original-contract-current-v1.ts';
 const options={timeout:15000,concurrency:false};
 type Native=Parameters<Parameters<typeof native>[1]>[0];
-async function withScopes(context:TestContext,base:Native,run:(scopes:Scopes)=>Promise<void>,linked=true):Promise<void>{
+async function withScopes(context:TestContext,base:Native,run:(scopes:Scopes)=>Promise<void>,linked=true){
  const children=new Map<ChildProcessWithoutNullStreams,Promise<void>>(),binary=base.native.child.spawnargs[0];assert.ok(binary);let scopes:Scopes|undefined,failed=false,primary:unknown;const errors:unknown[]=[];
  const kill=()=>{for(const child of children.keys())if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');};const timer=setTimeout(kill,13500);context.signal.addEventListener('abort',kill,{once:true});
- try{scopes=await Scopes.open({appDataPath:join(base.directory,'app-data'),...(linked?{services:{startGrantedFilesystem(){const child=spawn(binary,[],{stdio:['pipe','pipe','pipe'],windowsHide:true});children.set(child,new Promise<void>(resolve=>{child.once('close',()=>{resolve();});}));return child;},chooseLinkedRoot:async()=>({path:path(base.rootPath),displayName:'Actual selected folder'})}}:{})});await run(scopes);}
+ try{scopes=await Scopes.open({appDataPath:join(base.directory,'app-data'),...(linked?{services:{startGrantedFilesystem(){const child=spawn(binary,[],{stdio:['pipe','pipe','pipe'],windowsHide:true});children.set(child,new Promise(resolve=>{child.once('close',()=>{resolve();});}));return child;},chooseLinkedRoot:async()=>({path:path(base.rootPath),displayName:'Actual selected folder'})}}:{})});await run(scopes);}
  catch(error){failed=true;primary=error;}
  try{await scopes?.close();}catch(error){errors.push(error);}for(const child of children.keys())if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');await Promise.all(children.values());clearTimeout(timer);context.signal.removeEventListener('abort',kill);
  if(errors.length)throw new AggregateError([...(failed?[primary]:[]),...errors],'Selected components did not join actual native FS roles.',{cause:errors[0]});if(failed)throw primary;

@@ -124,7 +124,7 @@ function after(samples: readonly number[], full = false) {
 	const result: number[] = [];
 	for (let y = 0; y < 96; y++) for (let x = 0; x < 128; x++) {
 		const donor = x === 72 && y === 40 ? 12 : x;
-		for (let c = 0; c < 3; c++) result.push(code(Math.fround(samples[(y * 128 + donor) * 4 + c]! * (full || x >= 64 ? .5 : 1)))); result.push(255);
+		for (let c = 0; c < 3; c++) result.push(code(Math.fround(samples[(y * 128 + donor) * 4 + c] * (full || x >= 64 ? .5 : 1)))); result.push(255);
 	} return result;
 }
 
@@ -141,9 +141,9 @@ for (const locale of ['en', 'de']) test(`${locale}: actual Frame recovery4 repai
 		assert.equal(f.commands.length, 0); assert.deepEqual(f.controller.project.sources, [f.source]); await ui.dispose(); ui = await mount();
 		await waitFor(() => ui!.dom.container.querySelectorAll('[data-photo-repair-original]').some(node => node.getAttribute('data-state') === 'ready'), 'reopened recovery4 repairs');
 		await change(ui, text.sourceY, '.25'); await click(ui, text.apply); await waitFor(() => closed === 2, 'changed repair Apply native retirement');
-		assert.equal(f.commands.length, 1); const saved = f.controller.project.sources[0]!; assert.ok(saved.kind === 'image' && saved.schemaVersion === 4);
+		assert.equal(f.commands.length, 1); const saved = f.controller.project.sources[0]; assert.ok(saved.kind === 'image' && saved.schemaVersion === 4);
 		assert.equal(saved.develop.processVersion, 4); if (saved.develop.processVersion !== 4) assert.fail('The Frame RAW group was discarded.');
-		assert.deepEqual(saved.develop.rawDevelopment, f.develop.rawDevelopment); assert.equal(saved.develop.repairs.spots.length, 1); assert.equal(saved.develop.repairs.spots[0]!.source.y, .25);
+		assert.deepEqual(saved.develop.rawDevelopment, f.develop.rawDevelopment); assert.equal(saved.develop.repairs.spots.length, 1); assert.equal(saved.develop.repairs.spots[0].source.y, .25);
 		assert.deepEqual(saved.raw, f.raw); assert.deepEqual(saved.original, f.source.original); assert.deepEqual(saved.develop.effects, f.develop.effects);
 		f.undo(); assert.deepEqual(f.controller.project.sources, [f.source]); f.redo(); assert.deepEqual(f.controller.project.sources, [saved]);
 		assert.equal(videoPreviewAuthoringPausedV1(f.controller), false); await f.custody();

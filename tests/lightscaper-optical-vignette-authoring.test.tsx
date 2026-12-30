@@ -53,8 +53,8 @@ test('Actual optical GPU and FFmpeg routes retain fractional Amount and independ
 	const passes = videoEffectPasses(active); assert.equal(passes.length, 1); assert.equal(passes[0]?.code, EFFECT_CODES[TYPE]);
 	assert.ok(EFFECT_CODES[TYPE] < EFFECT_PROGRAM_COUNT); assert.deepEqual(passes[0]?.params0, [.37125, 0, 0, 0]);
 	const operations = serializeVideoEffectsToFfmpegOperations([active]); assert.deepEqual(operations, [{ kind: TYPE, effect: active }]);
-	const filters: string[] = []; appendVideoEffectOperation({ filters, inputLabel: 'input', outputLabel: 'output', operation: operations[0]!, width: 9, height: 7 });
-	assert.ok(filters[0]!.startsWith('[input]format=pix_fmts=rgba,split=')); assert.ok(filters.at(-1)!.endsWith('[output]'));
+	const filters: string[] = []; appendVideoEffectOperation({ filters, inputLabel: 'input', outputLabel: 'output', operation: operations[0], width: 9, height: 7 });
+	assert.ok(filters[0].startsWith('[input]format=pix_fmts=rgba,split=')); assert.ok(filters.at(-1)!.endsWith('[output]'));
 	assert.ok(filters.some(filter => filter.includes('alphaextract,split=2')), 'Output alpha stays independent from RGB planar conversion.');
 	assert.throws(() => appendVideoEffectOperation({ filters: [], inputLabel: 'input', outputLabel: 'output',
 		operation: { kind: TYPE, effect: { ...active, params: { amount: 'injected-expression' } } }, width: 9, height: 7 }));
@@ -63,8 +63,8 @@ test('Actual optical GPU and FFmpeg routes retain fractional Amount and independ
 for (const locale of ['en', 'de'] as const) {
 	const title = locale === 'de' ? 'Optische Vignette' : 'Optical vignette', amount = locale === 'de' ? 'Stärke' : 'Amount';
 	test(`${locale}: opted-in Current Photo Develop authors optical vignette and preserves repaired Original custody`, async () => {
-		const f = await repairSettingsFixture(1), before = await f.read(), custody = (await f.inspect())[0]!;
-		const words = photoDevelopCopy(locale), unexpected = async (): Promise<never> => { throw new Error('This authoring test acquires no display or Original decoder.'); };
+		const f = await repairSettingsFixture(1), before = await f.read(), custody = (await f.inspect())[0];
+		const words = photoDevelopCopy(locale), unexpected = async () => { throw new Error('This authoring test acquires no display or Original decoder.'); };
 		const mounted = await mountPhotoImportUi(() => <PhotoDevelopWorkspaceCurrentV1 locale={locale} photoId={before.photoId} label={custody.photo.metadata.fileName}
 			generation={f.session} execute={f.execute} readPreview={async () => ({ outcome: 'missing' })} loadProxy={unexpected}
 			beforePresent={Promise.resolve()} registerRetirement={() => () => undefined} onClose={() => undefined} />);
@@ -83,7 +83,7 @@ for (const locale of ['en', 'de'] as const) {
 			const saved = await f.read(); assert.equal(saved.revision, before.revision + 1); assert.equal(saved.history.entries.length, before.history.entries.length + 1);
 			assert.deepEqual(saved.develop.effects.map(({ type, enabled, params }) => ({ type, enabled, params })), [{ type: TYPE, enabled: true, params: { amount: 100 } }]);
 			assert.deepEqual({ ...saved.develop, effects: before.develop.effects }, before.develop);
-			const after = (await f.inspect())[0]!; assert.deepEqual(after.photo.original, custody.photo.original); assert.deepEqual(after.photo.metadata, custody.photo.metadata); assert.deepEqual(after.bytes, custody.bytes);
+			const after = (await f.inspect())[0]; assert.deepEqual(after.photo.original, custody.photo.original); assert.deepEqual(after.photo.metadata, custody.photo.metadata); assert.deepEqual(after.bytes, custody.bytes);
 		} finally { await mounted.dispose(); await f.close(); }
 	});
 

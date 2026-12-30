@@ -11,7 +11,7 @@ for (const kind of ['manual', 'smart', 'saved'] as const) test(`Native ${kind} c
 		await f.capture(async view => {
 			const ids = f.photos.map(photo => photo.id); if (kind === 'saved') ids.reverse();
 			assert.deepEqual(view.photos.map(photo => photo.binding.photoId), ids);
-			assert.deepEqual(f.requests[0]!.map(request => request.photoId), ids);
+			assert.deepEqual(f.requests[0].map(request => request.photoId), ids);
 			assert.equal(f.counts().opens, 1); assert.equal(f.counts().singles, 0); assert.equal(f.counts().closes, 0);
 			assert.equal(f.files.length, 2); assert.ok(f.files.every(file => file instanceof File));
 			assert.equal(new Set(f.reads).size, 6, 'Every same-key/digest alias is read through its own native Photo authority.');
@@ -28,8 +28,8 @@ test('Native collection holds each locator pin after root release and retires it
 	await fixture(context, async f => {
 		const keys = [...new Set(f.photos.map(photo => photo.original.storageKey))];
 		await f.capture(async view => {
-			await view.withOriginal(view.photos[0]!.binding.photoId, async body => {
-				assert.equal(sha(new Uint8Array(await body.arrayBuffer())), view.photos[0]!.original.contentSha256);
+			await view.withOriginal(view.photos[0].binding.photoId, async body => {
+				assert.equal(sha(new Uint8Array(await body.arrayBuffer())), view.photos[0].original.contentSha256);
 			});
 			for (const key of keys) {
 				await f.roots(key, false);
@@ -44,7 +44,7 @@ test('Native collection holds each locator pin after root release and retires it
 
 for (const failure of ['same-key-root', 'different-key-body'] as const) test(`Native complete collection refuses missing later ${failure} without delivering a prefix`, { timeout: 15_000 }, async context => {
 	await fixture(context, async f => {
-		const selected = f.photos[failure === 'same-key-root' ? 2 : 3]!;
+		const selected = f.photos[failure === 'same-key-root' ? 2 : 3];
 		await f.components.media.catalogOriginals.release(selected.catalogId, [selected.id]);
 		if (failure === 'different-key-body') await f.components.media.deleteAsset(selected.original.storageKey);
 		let delivered = 0;
@@ -61,9 +61,9 @@ for (const kind of ['original', 'lut', 'brush'] as const) test(`Native collectio
 	await fixture(context, async f => {
 		const entered = f.gate(), release = f.gate(); let child: Promise<unknown> | undefined;
 		const work = f.capture(view => {
-			const hold = async (bytes: Uint8Array): Promise<void> => { assert.ok(bytes.byteLength); entered.release(); await release.promise; };
-			child = kind === 'original' ? view.withOriginal(view.photos[0]!.binding.photoId, async body => { await hold(new Uint8Array(await body.arrayBuffer())); })
-				: kind === 'lut' ? view.withLutBytes(view.lutReferences[0]!, hold) : view.withMaskRasterBytes(view.maskRasterReferences[0]!, hold);
+			const hold = async (bytes: Uint8Array) => { assert.ok(bytes.byteLength); entered.release(); await release.promise; };
+			child = kind === 'original' ? view.withOriginal(view.photos[0].binding.photoId, async body => { await hold(new Uint8Array(await body.arrayBuffer())); })
+				: kind === 'lut' ? view.withLutBytes(view.lutReferences[0], hold) : view.withMaskRasterBytes(view.maskRasterReferences[0], hold);
 			void child.catch(() => undefined); return 'outer returned';
 		}, { signal: context.signal });
 		try { await f.reached(entered.promise, work); assert.equal(f.counts().closes, 0); assert.equal(f.counts().stages, 2);
@@ -76,7 +76,7 @@ for (const kind of ['original', 'lut', 'brush'] as const) test(`Native collectio
 test('Native collection final full Photo/index fence refuses an actual catalog edit before group cleanup completes', { timeout: 15_000 }, async context => {
 	await fixture(context, async f => {
 		await assert.rejects(f.capture(async () => {
-			assert.equal(f.counts().closes, 0); const photo = f.photos[0]!;
+			assert.equal(f.counts().closes, 0); const photo = f.photos[0];
 			await f.components.catalog.savePhoto(normalizePhotoDocumentCurrentV1({ ...photo, metadata: { ...photo.metadata, caption: 'Changed while exporting' } }), photo.revision);
 		}), /changed|revision|conflict/iu);
 		assert.equal(f.counts().closes, 1); assert.equal(f.counts().stages, 0);

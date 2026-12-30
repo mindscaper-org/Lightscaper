@@ -39,7 +39,7 @@ async function run(metadata: ReturnType<typeof prepareMetadata>, source: Float32
 	const plan = preparedPlan, owner = new CountingOwner(0, 2 * plan.maximumFrameBytes), before = source.slice();
 	const output = await withReceipts(plan, async receipts => {
 		for (const c of plan.executedCheckpoints) await capture(receipts, c, extent(c), (top, rows, target) => {
-			target.set(coverages[c.executionIndex!]!.subarray(top * c.width, (top + rows) * c.width));
+			target.set(coverages[c.executionIndex!].subarray(top * c.width, (top + rows) * c.width));
 		});
 		if (overlay) await captureOverlay(receipts, plan.executedCheckpoints[plan.selectedExecutionIndex!], extent(plan.finalDescriptor), (top, rows, target) => {
 			target.set(overlay.subarray(top * plan.finalDescriptor.width, (top + rows) * plan.finalDescriptor.width));
@@ -102,8 +102,8 @@ test('bound color → authenticated Double LUT keeps each candidate F32 boundary
 		assert.equal(live, false, 'Source borrower retires before retained Double table is used.');
 		const output = await run(metadata, source.pixels, [Uint8Array.of(128), Uint8Array.of(128)], undefined, resources, plan);
 		const first = [.125, .25, .375].map(value => Math.fround(value + 128 / 255 * value));
-		const expected = [Math.fround(first[0]! + 128 / 255 * (first[2]! - first[0]!)), first[1]!,
-			Math.fround(first[2]! + 128 / 255 * (first[0]! - first[2]!)), .5];
+		const expected = [Math.fround(first[0] + 128 / 255 * (first[2] - first[0])), first[1],
+			Math.fround(first[2] + 128 / 255 * (first[0] - first[2])), .5];
 		assert.equal(output.matched, true); assert.deepEqual([...output.pixels], expected); assert.equal(output.allocations, 3);
 	}); assert.equal(reads, 1);
 });
@@ -162,20 +162,20 @@ test('all declared brush bodies authenticate and retire serially before any GPU/
 			assert.equal(this, port); assert.equal(active, false); active = true; events.push(`read:${reference.storageKey}`);
 			const body = bodies.find(body => body.reference.storageKey === reference.storageKey); assert.ok(body);
 			const bytes = body.bytes.slice(); borrowed.push(bytes);
-			if (fault === 'unbound-corrupt' && body === bodies[1]) bytes[16] = bytes[16]! ^ 1;
+			if (fault === 'unbound-corrupt' && body === bodies[1]) bytes[16] = bytes[16] ^ 1;
 			try { const result = await consume(bytes); if (fault === 'source-cleanup') throw reason.proxy; return result; }
 			finally { bytes.fill(0); active = false; events.push(`retired:${reference.storageKey}`); }
 		} };
 		const source = frame(1, 1, [.125, .25, .5, 1]);
 		const develop = recipe([createVideoEffect('tone-ladder-v1', { id: 'tone', params: { exposure: 1 } })], ['tone']);
-		const graph = develop.masks[0]!;
+		const graph = develop.masks[0];
 		const capturedDevelop = { ...develop, masks: [
-			{ ...graph, inputs: [{ name: 'unused-bound-input', sourceRef: bodies[0]!.reference.storageKey, kind: 'alpha' }] },
-			{ ...graph, id: 'entirely-unbound', inputs: [{ name: 'unused-unbound-input', sourceRef: bodies[1]!.reference.storageKey, kind: 'alpha' }] } ] };
+			{ ...graph, inputs: [{ name: 'unused-bound-input', sourceRef: bodies[0].reference.storageKey, kind: 'alpha' }] },
+			{ ...graph, id: 'entirely-unbound', inputs: [{ name: 'unused-unbound-input', sourceRef: bodies[1].reference.storageKey, kind: 'alpha' }] } ] };
 		const metadata = prepareMetadata({ frame: source, develop: capturedDevelop }, PROFILE, { maskSource: port });
 		const outcome = await withMaskRasterSourceScopeV1(metadata.masks.references, metadata.masks.retainedStorageKeys, port, async scope => {
 			consumed++; assert.equal(active, false); assert.equal(events.length, 4);
-			assert.ok(events[0]!.startsWith('read:') && events[1]!.startsWith('retired:') && events[2]!.startsWith('read:') && events[3]!.startsWith('retired:'));
+			assert.ok(events[0].startsWith('read:') && events[1].startsWith('retired:') && events[2].startsWith('read:') && events[3].startsWith('retired:'));
 			return run(metadata, source.pixels, [Uint8Array.of(128)], undefined, undefined, undefined, scope);
 		}).then(result => ({ result }), (error: unknown) => ({ error }));
 		assert.ok(borrowed.every(bytes => bytes.every(byte => byte === 0)));
@@ -190,7 +190,7 @@ test('whole native masked validator requires byte proof even when the final imag
 	const source = frame(1, 1, [.25, .25, .25, .375]);
 	const develop = recipe([createVideoEffect('tone-ladder-v1', { id: 'tone', params: { exposure: 1 } })], ['tone'],
 		{ id: 'range', kind: 'luminance-range', lower: .3, upper: .6, falloff: 0 });
-	const p = preparePlan(prepareMetadata({ frame: source, develop }, PROFILE, {})), c = p.executedCheckpoints[0]!;
+	const p = preparePlan(prepareMetadata({ frame: source, develop }, PROFILE, {})), c = p.executedCheckpoints[0];
 	for (const q of [0, 1]) {
 		const matched = await withReceipts(p, async receipts => {
 			await capture(receipts, c, extent(c), (_top, _rows, target) => { target[0] = q; }); seal(receipts);

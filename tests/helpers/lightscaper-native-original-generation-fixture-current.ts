@@ -17,7 +17,7 @@ import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 as paths,
 import { deferred } from './async-test-control.ts';
 export { assert, consume, retire, readHead, switchHead, Store };
 export const GENERATION_OPTIONS_CURRENT_V1 = { concurrency: false, timeout: 15_000 };
-export function digestCurrentV1(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+export function digestCurrentV1(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
 export async function* generationChunksCurrentV1(bytes: Uint8Array): AsyncGenerator<Uint8Array> {
 	for (let offset = 0; offset < bytes.byteLength; offset += 1024 * 1024) yield bytes.subarray(offset, Math.min(bytes.byteLength, offset + 1024 * 1024));
 }
@@ -28,10 +28,10 @@ export async function nativeOriginalGenerationFixtureCurrentV1(context: TestCont
 	hold<T>(run: (gate: Readonly<{ entered: Promise<void>; release(): void }>) => Promise<T>): Promise<T>;
 	}>) => Promise<void>): Promise<void> {
 	const stop = new AbortController(), active = new Set<Promise<unknown>>(), leases = new Set<Lease>(), releases = new Set<() => void>();
-	const cancel = (): void => { for (const release of releases) release(); stop.abort(context.signal.reason); };
+	const cancel = () => { for (const release of releases) release(); stop.abort(context.signal.reason); };
 	context.signal.addEventListener('abort', cancel, { once: true });
 	let appDataPath: string | undefined, store: Store | undefined, db: DatabaseSync | undefined, failed = false, primary: unknown;
-	const track = <T>(work: Promise<T>): Promise<T> => { active.add(work); void work.then(() => active.delete(work), () => active.delete(work)); return work; };
+	const track = <T>(work: Promise<T>) => { active.add(work); void work.then(() => active.delete(work), () => active.delete(work)); return work; };
 	try {
 	 appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-original-generations-'));
 	 store = await Store.open({ appDataPath }); const actual = store;
@@ -43,19 +43,19 @@ export async function nativeOriginalGenerationFixtureCurrentV1(context: TestCont
 	 if (context.signal.aborted) cancel(); context.signal.throwIfAborted();
 	 await run({ appDataPath, store, db, bytes, binding, path, signal: stop.signal, track,
 	  lease: (): Lease => { const lease = actual.acquireBindingRead(binding); leases.add(lease); return lease; },
-	  repair: async (): Promise<void> => {
+	  repair: async () => {
 	   const expectedHead = readHead(database, binding);
 	   const proof = await actual.prepareRepairBinding(binding, generationChunksCurrentV1(bytes), { signal: stop.signal, expectedHead });
 	   try { database.exec('BEGIN IMMEDIATE'); const captured = consume(proof, database); switchHead(database, captured.binding, captured.expectedHead, captured.locatorId); database.exec('COMMIT'); }
 	   catch (error) { if (database.isTransaction) database.exec('ROLLBACK'); throw error; }
 	   finally { retire(proof); }
 	  },
-	  hold: async <T>(consumeHeld: (gate: Readonly<{ entered: Promise<void>; release(): void }>) => Promise<T>): Promise<T> => {
+	  hold: async <T>(consumeHeld: (gate: Readonly<{ entered: Promise<void>; release(): void }>) => Promise<T>) => {
 	   const witness = await open(path, 'r'), stamp = await witness.stat({ bigint: true });
 	   const prototype = Object.getPrototypeOf(witness) as object, descriptor = Object.getOwnPropertyDescriptor(prototype, 'read');
 	   assert.ok(descriptor && typeof descriptor.value === 'function'); const native = descriptor.value as FileHandle['read']; await witness.close();
 	   const entered = deferred<void>(), released = deferred<void>(); let held = false;
-	   const release = (): void => { entered.resolve(); released.resolve(); }; releases.add(release);
+	   const release = () => { entered.resolve(); released.resolve(); }; releases.add(release);
 	   Object.defineProperty(prototype, 'read', { ...descriptor, value: function (this: FileHandle, ...args: unknown[]) {
 	    const receipt = Reflect.apply(native, this, args) as ReturnType<FileHandle['read']>;
 	    return receipt.then(async value => { const actualStamp = await this.stat({ bigint: true });

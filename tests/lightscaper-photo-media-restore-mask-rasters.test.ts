@@ -31,13 +31,13 @@ const prepared = () => withPreparedBrushMaskResourceV1({ width: 2, height: 2, al
 const declaration = (reference: Readonly<BrushMaskResourceReferenceV1>): Declaration => ({ id: reference.storageKey, entry: `assets/masks/${reference.sha256}.scmask`, reference });
 const options = (f: ReturnType<typeof mediaRestoreFixture>, maskRasters: readonly Declaration[], signal?: AbortSignal) => ({ indexedDB: f.factory,
 	allocation: mediaRestoreAllocation(), root: mediaRestoreRoot(1), maskRasters, ...(signal === undefined ? {} : { signal }) });
-function candidate(value: PhotoMediaRestoreCandidateV2): Candidate {
+function candidate(value: PhotoMediaRestoreCandidateV2) {
 	const method = Object.getOwnPropertyDescriptor(value, 'writeMaskRaster');
 	assert.ok(method && Object.hasOwn(method, 'value') && typeof method.value === 'function', 'Actual restore candidate must expose the admitted brush body writer.');
 	return value as Candidate;
 }
 function photo(reference: Readonly<BrushMaskResourceReferenceV1>, location: Location = 'active'): PhotoDocumentV2 {
-	const source = mediaRestorePhoto(), master = { ...source.versions[0]!, develop: defaultImageDevelopStateV2() };
+	const source = mediaRestorePhoto(), master = { ...source.versions[0], develop: defaultImageDevelopStateV2() };
 	const develop = normalizeImageDevelopStateV1OrV2({ ...master.develop,
 		effects: [{ id: 'tone', type: 'tone-ladder-v1', enabled: location !== 'disabled', params: { exposure: -1 } }],
 		masks: [{ schemaVersion: 1, id: 'brush', kind: 'matte', inputs: [{ name: 'paint', kind: 'alpha', sourceRef: reference.storageKey }],

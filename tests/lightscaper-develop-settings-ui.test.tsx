@@ -73,10 +73,10 @@ test('retained picker Close/Copy and pending Cancel cannot act on a replacement 
 	const button = (name: string) => { const found = mounted.dom.container.querySelectorAll('button').find(value => value.textContent === name); assert.ok(found, name); return found; };
 	const click = async (name: string) => { await act(async () => { reactProps(button(name)).onClick?.({}); await settle(); }); };
 	try {
-		await click(messages.copy); const retiredCopy = reactProps(button(messages.confirmCopy)).onClick!, retiredClose = reactProps(button(messages.close)).onClick!;
+		await click(messages.copy); const retiredCopy = reactProps(button(messages.confirmCopy)).onClick, retiredClose = reactProps(button(messages.close)).onClick;
 		await click(messages.close); await act(async () => { retiredCopy({}); }); assert.equal(acquired, 0);
 		await click(messages.copy); await act(async () => { retiredClose({}); }); assert.ok(button(messages.confirmCopy)); await click(messages.close);
-		await click(messages.presets); const retiredCancel = reactProps(button(messages.cancel)).onClick!;
+		await click(messages.presets); const retiredCancel = reactProps(button(messages.cancel)).onClick;
 		held.resolve({ schemaVersion: 1, catalogId: 'catalog', revision: 0, presets: [] }); await act(async () => { await settle(); });
 		held = deferred<PhotoLibraryDevelopPresetSnapshotV1>(); await click(messages.reloadPresets);
 		await act(async () => { retiredCancel({}); }); assert.equal(activeSignal.aborted, false);

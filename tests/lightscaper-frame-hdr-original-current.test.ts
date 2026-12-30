@@ -28,7 +28,7 @@ function fixture(receiptPatch: Record<string, unknown> = {}) {
 	original.set(new TextEncoder().encode('LSCHDRF1')); view.setUint32(8, 64, true); view.setUint32(12, 1, true);
 	view.setUint32(16, 2, true); view.setUint32(20, 1, true); view.setUint32(24, json.length, true); view.setUint32(28, 24, true);
 	original.set(createHash('sha256').update(json).digest(), 32); original.set(json, 64);
-	for (let pixel = 0; pixel < 2; pixel++) for (let channel = 0; channel < 3; channel++) view.setFloat32(payloadOffset + (pixel * 3 + channel) * 4, samples[pixel * 4 + channel]!, true);
+	for (let pixel = 0; pixel < 2; pixel++) for (let channel = 0; channel < 3; channel++) view.setFloat32(payloadOffset + (pixel * 3 + channel) * 4, samples[pixel * 4 + channel], true);
 	const descriptor = { schemaVersion: 1, width: 2, height: 1, sampleFormat: 'float32', primaries: 'srgb', transfer: 'linear' };
 	const hdr = { schemaVersion: 1, format: 'lightscaper-hdr', bodyVersion: 1, descriptor, pixelEncoding: 'rgb32f-le',
 		pixelsSha256: digest(original.subarray(payloadOffset)), metadataSha256: digest(json), ...receiptPatch };
@@ -68,7 +68,7 @@ test('native Source5 owner refuses scalar receipt mismatch before range I/O and 
 			read: (offset, length) => wrong.pack.slice(offset, offset + length) }, () => { consumed = true; }), /receipt|native|provenance/iu);
 		assert.equal(consumed, false);
 	}
-	const damaged = f.pack.slice(); damaged[damaged.length - 1]! ^= 1;
+	const damaged = f.pack.slice(); damaged[damaged.length - 1] ^= 1;
 	await assert.rejects(withFramescaperHdrImageOriginalCurrentV1({ source: f.source, read: (offset, length) => damaged.slice(offset, offset + length) }, () => { consumed = true; }), /digest/iu);
 	assert.equal(consumed, false);
 });

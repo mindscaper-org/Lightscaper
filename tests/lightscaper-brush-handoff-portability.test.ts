@@ -38,8 +38,8 @@ function brushDevelop(base: PhotoDocumentV2['versions'][number]['develop'], sour
 		maskBindings: location === 'unbound' || location === 'unused' ? [] : [{ effectId: 'local-color', maskId: 'brush' }] });
 }
 
-function retainedBrush(photo: PhotoDocumentV2, location: Location, sourceRef = BRUSH): PhotoDocumentV2 {
-	const master = photo.versions[0]!, develop = brushDevelop(master.develop, sourceRef, location);
+function retainedBrush(photo: PhotoDocumentV2, location: Location, sourceRef = BRUSH) {
+	const master = photo.versions[0], develop = brushDevelop(master.develop, sourceRef, location);
 	if (location === 'inactive') return normalizePhotoDocumentV2({ ...photo, versions: [master,
 		{ ...master, id: 'inactive-copy', kind: 'virtual-copy', name: 'Retained copy', develop }] });
 	if (location === 'history' || location === 'redo' || location === 'snapshot') {
@@ -102,7 +102,7 @@ async function fixture() {
 for (const owner of ['single', 'collection'] as const) {
 	test(`Light ${owner} handoff refuses brush references throughout the complete retained Photo before bodies or consumer`, async () => {
 		for (const location of ['active', 'disabled', 'unbound', 'unused', 'inactive', 'history', 'redo', 'snapshot'] as const) {
-			const f = await fixture(), changed = retainedBrush(f.photos[1]!, location); f.change(changed);
+			const f = await fixture(), changed = retainedBrush(f.photos[1], location); f.change(changed);
 			const session = f.open(); let consumers = 0;
 			try {
 				const before = await f.catalog.readSnapshot(f.imageRequest.catalogId);
@@ -116,7 +116,7 @@ for (const owner of ['single', 'collection'] as const) {
 
 	test(`Light ${owner} handoff refuses malformed and future reserved brush references retained only in redo`, async () => {
 		for (const sourceRef of ['brush-mask-v1:02:1:' + 'a'.repeat(64), 'brush-mask-v9:2:1:' + 'a'.repeat(64), 'brush-mask-v1:2:1:not-a-digest']) {
-			const f = await fixture(); f.change(retainedBrush(f.photos[1]!, 'redo', sourceRef)); const session = f.open(); let consumers = 0;
+			const f = await fixture(); f.change(retainedBrush(f.photos[1], 'redo', sourceRef)); const session = f.open(); let consumers = 0;
 			try {
 				await assert.rejects(owner === 'single' ? session.imageHandoff.withCapture(f.imageRequest, () => { consumers++; })
 					: session.collectionHandoff.withCapture(f.collectionRequest, () => { consumers++; }));
@@ -128,7 +128,7 @@ for (const owner of ['single', 'collection'] as const) {
 
 test('Light scalar range masks and disabled LUTs remain portable in actual single and collection captures', async () => {
 	for (const owner of ['single', 'collection'] as const) {
-		const f = await fixture(), photo = f.photos[1]!, version = photo.versions[0]!;
+		const f = await fixture(), photo = f.photos[1], version = photo.versions[0];
 		const develop = normalizeImageDevelopStateV1OrV2({ ...version.develop, masks: [{ schemaVersion: 1, id: 'range', kind: 'mask', inputs: [],
 			nodes: [{ id: 'luma', kind: 'luminance-range', lower: 0.1, upper: 0.2, falloff: 0.1 },
 				{ id: 'color', kind: 'color-range', color: { r: 1, g: 0, b: 0 }, radius: 0.1, falloff: 0.1 },
@@ -144,7 +144,7 @@ test('Light scalar range masks and disabled LUTs remain portable in actual singl
 			});
 			else await session.collectionHandoff.withCapture(f.collectionRequest, async view => {
 				assert.deepEqual(view.photos.map(item => item.binding.photoId), ['photo-0', 'photo-1']);
-				assert.deepEqual(parsePhotoExportSidecarV1(view.photos[1]!.factsJson).version.develop, develop);
+				assert.deepEqual(parsePhotoExportSidecarV1(view.photos[1].factsJson).version.develop, develop);
 				assert.deepEqual(view.lutReferences, [LUT_REFERENCE]); await view.withOriginal(photo.id, async blob => {
 					assert.deepEqual([...new Uint8Array(await blob.arrayBuffer())], [1, 2, 3]);
 				});
@@ -157,7 +157,7 @@ test('Light scalar range masks and disabled LUTs remain portable in actual singl
 test('Light portable mask admission continues to refuse unrelated external inputs in Source2 before rendering', () => {
 	const seed = lutArchiveFixture().record.photo;
 	for (const sourceRef of [BRUSH, 'unowned-external-alpha']) {
-		assert.throws(() => assertPhotoDevelopHandoffMasksV1(brushDevelop(seed.versions[0]!.develop, sourceRef, 'active'), 1, 1), /source|input|portable|brush/iu);
+		assert.throws(() => assertPhotoDevelopHandoffMasksV1(brushDevelop(seed.versions[0].develop, sourceRef, 'active'), 1, 1), /source|input|portable|brush/iu);
 	}
 });
 

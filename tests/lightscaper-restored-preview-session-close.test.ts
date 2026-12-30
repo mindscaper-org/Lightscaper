@@ -33,7 +33,7 @@ const cutOutcomes = { 'payload-put': 'absent', 'inventory-put': 'absent', 'compl
 const PNG = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMQlNf/DwACAwFflwzAewAAAABJRU5ErkJggg==', 'base64'));
 const PIXELS = Uint8Array.of(17, 31, 47, 255), PAYLOAD = 'videoDerivatives', INVENTORY = 'videoDerivativeCacheEntries';
 
-function locks(): LockManager {
+function locks() {
 	const active = new Set<string>();
 	return { async request(name: string, _options: unknown, run: (lock: unknown) => Promise<unknown>) {
 		if (active.has(name)) return run(null);
@@ -133,9 +133,9 @@ async function heldRestoredCacheRead(injectFailure: boolean) {
 				return body;
 			} });
 		Object.defineProperty(PhotoMediaStoreV1.prototype, 'close', { ...mediaDescriptor,
-			value: function(this: PhotoMediaStoreV1) { state.mediaCloses++; events.push('media-close'); return Reflect.apply(closeMedia, this, []) as Promise<void>; } });
+			value: function(this: PhotoMediaStoreV1) { state.mediaCloses++; events.push('media-close'); return Reflect.apply(closeMedia, this, []); } });
 		Object.defineProperty(PhotoCatalogRepositoryKernelV2.prototype, 'close', { ...catalogDescriptor,
-			value: function(this: PhotoCatalogRepositoryKernelV2) { state.catalogCloses++; events.push('catalog-close'); return Reflect.apply(closeCatalog, this, []) as Promise<void>; } });
+			value: function(this: PhotoCatalogRepositoryKernelV2) { state.catalogCloses++; events.push('catalog-close'); return Reflect.apply(closeCatalog, this, []); } });
 		const preview = outcome(session.readPreview(value.photo.id, 'thumbnail'));
 		let closing: ReturnType<typeof outcome<void>> | undefined;
 		try {
@@ -207,12 +207,12 @@ function transactionEventPort() {
 		const handler = native[kind === 'complete' ? 'oncomplete' : kind === 'abort' ? 'onabort' : 'onerror'];
 		if (handler) Reflect.apply(handler, native, [event]);
 	});
-	function requestError(handled = false): boolean {
+	function requestError(handled = false) {
 		const event = new Event('error', { bubbles: true, cancelable: true });
 		if (handled) event.preventDefault();
 		events.push('request-error'); target.dispatchEvent(event); return event.defaultPrevented;
 	}
-	function terminal(kind: 'complete' | 'abort', failure?: DOMException): void {
+	function terminal(kind: 'complete' | 'abort', failure?: DOMException) {
 		error = failure ?? null; events.push(kind); target.dispatchEvent(new Event(kind));
 	}
 	return { native, events, requestError, terminal, abortRequests: () => abortRequests,

@@ -25,9 +25,9 @@ async function fixture() {
 }
 
 test('actual current Session keeps full mixed records through metadata, attributes and Develop commands', async () => {
-	const f = await fixture(), before = f.photos[0]!;
+	const f = await fixture(), before = f.photos[0];
 	const current = normalizePhotoDocumentV2({ ...before, schemaVersion: 2,
-		versions: [{ ...before.versions[0]!, develop: currentRecipe(null) }] });
+		versions: [{ ...before.versions[0], develop: currentRecipe(null) }] });
 	await f.repository.savePhoto(current, before.revision);
 	const session = new PhotoLibrarySessionV2(f.ports);
 	try {

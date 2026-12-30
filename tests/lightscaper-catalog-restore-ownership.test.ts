@@ -25,7 +25,7 @@ function fixture() {
 	const ownerProfile = { autoIncrement: false, indexCount: 0 }, decorated = new WeakSet<IDBDatabase>();
 	// The generic fake omits these readonly DOM metadata properties. This local bridge supplies
 	// the creator's false/empty defaults; it never changes requests, rows or transaction settlement.
-	const decorate = (database: IDBDatabase): void => {
+	const decorate = (database: IDBDatabase) => {
 		if (decorated.has(database)) return; decorated.add(database);
 		const transaction = database.transaction.bind(database);
 		database.transaction = ((...args: Parameters<IDBDatabase['transaction']>) => {
@@ -58,7 +58,7 @@ async function inspect(f: ReturnType<typeof fixture>, signal?: AbortSignal) {
 }
 function holdOpen(f: ReturnType<typeof fixture>, observe?: (database: IDBDatabase) => void) {
 	const entered = deferred<void>(), release = deferred<void>(), open = f.factory.open.bind(f.factory); let held = false;
-	f.factory.open = ((name: string, version?: number) => {
+	f.factory.open = ((name, version?: number) => {
 		const opening = open(name, version);
 		if (!held) {
 			held = true; let success: IDBOpenDBRequest['onsuccess'] = null;
@@ -68,7 +68,7 @@ function holdOpen(f: ReturnType<typeof fixture>, observe?: (database: IDBDatabas
 				}; } });
 		}
 		return opening;
-	}) as IDBFactory['open'];
+	});
 	return { entered: entered.promise, release: () => { release.resolve(); }, restore: () => { f.factory.open = open; } };
 }
 function open(f: ReturnType<typeof fixture>, version?: number, upgrade?: (database: IDBDatabase) => void): Promise<IDBDatabase> {
@@ -96,16 +96,16 @@ test('owner marker commits in fresh native creation before stage initialization 
 
 test('a failed marker add aborts every fresh schema store atomically', async () => {
 	const f = fixture(), nativeOpen = f.factory.open.bind(f.factory);
-	f.factory.open = ((name: string, version?: number) => {
+	f.factory.open = ((name, version?: number) => {
 		const opening = nativeOpen(name, version); let upgrade: IDBOpenDBRequest['onupgradeneeded'] = null;
 		Object.defineProperty(opening, 'onupgradeneeded', { configurable: true,
 			set(value: IDBOpenDBRequest['onupgradeneeded']) { upgrade = value; }, get() { return (event: IDBVersionChangeEvent) => {
 				const create = opening.result.createObjectStore.bind(opening.result);
-				opening.result.createObjectStore = ((storeName: string, config?: IDBObjectStoreParameters) => {
+				opening.result.createObjectStore = ((storeName, config?: IDBObjectStoreParameters) => {
 					const store = create(storeName, config); if (storeName === OWNER_STORE) store.add(marker); return store;
 				}) as IDBDatabase['createObjectStore']; upgrade?.call(opening, event);
 			}; } }); return opening;
-	}) as IDBFactory['open'];
+	});
 	await assert.rejects(createPhotoCatalogRestoreStageV1(options(f)), /Constraint|already contains/iu);
 	assert.deepEqual(f.deleted, []); assert.equal(f.raw.stats.activeTransactions, 0);
 	for (const store of [...PHOTO_CATALOG_STORES, OWNER_STORE]) assert.equal(f.raw.recordCount(databaseName, store), 0);
@@ -222,7 +222,7 @@ test('owned cleanup uses its captured factory methods despite an aborted lifetim
 
 test('close-first rollback holds the reclaimed name through its native ownership probe', async () => {
 	const f = fixture(), nativeOpen = f.factory.open.bind(f.factory), entered = deferred<void>(), release = deferred<void>(); let hold = false;
-	f.factory.open = ((name: string, version?: number) => {
+	f.factory.open = ((name, version?: number) => {
 		const opening = nativeOpen(name, version);
 		if (hold) {
 			let success: IDBOpenDBRequest['onsuccess'] = null;
@@ -232,7 +232,7 @@ test('close-first rollback holds the reclaimed name through its native ownership
 				}; } });
 		}
 		return opening;
-	}) as IDBFactory['open'];
+	});
 	const stage = await createPhotoCatalogRestoreStageV1(options(f)); await stage.close(); hold = true; const work = stage.rollback();
 	try {
 		await Promise.race([entered.promise, work]); assert.equal(await remainsPending(work), true); assert.deepEqual(f.deleted, []);

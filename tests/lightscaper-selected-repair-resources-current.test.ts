@@ -21,7 +21,7 @@ async function fixture() {
 	const parsed = parseCubeLutV1(TEXT), lut = { bytes: new TextEncoder().encode(TEXT), reference: { storageKey: `lut-sha256:${parsed.sha256}`,
 		sha256: parsed.sha256, byteLength: parsed.byteLength, size: parsed.size, domainMin: parsed.domainMin, domainMax: parsed.domainMax } };
 	const brush = await withPreparedBrushMaskResourceV1({ width: 2, height: 1, alpha: Uint8Array.of(0, 255) }, prepared => ({ reference: prepared.reference, bytes: prepared.bytes.slice() }));
-	const base = photoArchiveFixture().photo, initial = base.versions[0]!.develop;
+	const base = photoArchiveFixture().photo, initial = base.versions[0].develop;
 	const repair = replaceImageDevelopRepairSpotsV1({ ...initial, processVersion: 2, effects: [{ id: 'lut', type: 'cube-lut-profile-v1', enabled: false, params: { lut: lut.reference } }],
 		masks: [{ schemaVersion: 2, id: 'unused-brush', name: 'Retained brush', kind: 'matte', inputs: [{ name: 'Unused', sourceRef: brush.reference.storageKey, kind: 'raster' }],
 			nodes: [{ id: 'solid', kind: 'vector-shape', shape: 'rectangle', x: 0, y: 0, width: 0.5, height: 0.5 }], outputNodeId: 'solid' }], maskBindings: [] }, { schemaVersion: 1, spots: [] });
@@ -71,7 +71,7 @@ test('missing body in inactive/redo/snapshot closure refuses before any original
 });
 
 test('resource-free repaired aggregate completes without acquiring immutable body owners', async () => {
-	const base = photoArchiveFixture().photo, repair = replaceImageDevelopRepairSpotsV1(base.versions[0]!.develop, { schemaVersion: 1, spots: [] });
+	const base = photoArchiveFixture().photo, repair = replaceImageDevelopRepairSpotsV1(base.versions[0].develop, { schemaVersion: 1, spots: [] });
 	const photo = normalizePhotoDocumentCurrentV1({ ...base, schemaVersion: 3, versions: [{ ...base.versions[0], develop: repair }] });
 	let acquired = 0; const host = { cubeLutResources: async () => { acquired++; throw Error('Unexpected LUT owner'); },
 		maskRasterResources: async () => { acquired++; throw Error('Unexpected brush owner'); } };

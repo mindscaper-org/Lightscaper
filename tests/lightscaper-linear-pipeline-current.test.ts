@@ -83,9 +83,9 @@ test('native brush coverage authenticates complete bytes and blends without quan
 		let reads = 0;
 		const port: MaskRasterSourcePortV1 = { async withBytes(reference, consume) { assert.equal(this, port); assert.deepEqual(reference, resource.reference); reads++; return consume(resource.bytes); } };
 		const result = await withImageDevelopLinearCurrentV1({ frame: selected, develop }, output => [...output.pixels], PROFILE, { maskSource: port });
-		const expected = [...selected.pixels].map((value, index) => index % 4 === 3 ? value : Math.fround(value * (1 + [0, 128 / 255, 1][Math.floor(index / 4)]!)));
+		const expected = [...selected.pixels].map((value, index) => index % 4 === 3 ? value : Math.fround(value * (1 + [0, 128 / 255, 1][Math.floor(index / 4)])));
 		assert.deepEqual(result, expected); assert.equal(reads, 1);
-		const bad = resource.bytes.slice(); bad[bad.length - 1]! ^= 1;
+		const bad = resource.bytes.slice(); bad[bad.length - 1] ^= 1;
 		const corrupt: MaskRasterSourcePortV1 = { withBytes: (_reference, consume) => Promise.resolve(consume(bad)) };
 		let delivered = false;
 		await assert.rejects(withImageDevelopLinearCurrentV1({ frame: selected, develop }, () => { delivered = true; }, PROFILE, { maskSource: corrupt })); assert.equal(delivered, false);

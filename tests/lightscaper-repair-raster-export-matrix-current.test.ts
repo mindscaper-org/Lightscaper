@@ -23,7 +23,7 @@ const SIZES: readonly Readonly<{ sizing: ImageExportSizingV1; width: number; hei
 	{ sizing: { kind: 'megapixels', megapixels: .000_002, allowUpscale: false }, width: 1, height: 1, rows: ['K'] },
 	{ sizing: { kind: 'percentage', percentage: 150 }, width: 5, height: 3, rows: ['KKRRR', 'KKRRR', 'YYWWG'] },
 ];
-function expectedPixels(rows: readonly string[]): number[] {
+function expectedPixels(rows: readonly string[]) {
 	return rows.flatMap(row => [...row].flatMap(key => { const rgba = COLORS[key]; assert.ok(rgba); return [...rgba]; }));
 }
 
@@ -59,7 +59,7 @@ function inspectArtifact(format: MatrixFormat, bytes: Uint8Array): Artifact {
 		assert.deepEqual([...bytes.subarray(0, 2)], [255, 216]); assert.deepEqual([...bytes.subarray(-2)], [255, 217]);
 		let offset = 2, scan = false;
 		while (offset < bytes.length - 2) {
-			assert.equal(bytes[offset], 255); const marker = bytes[offset + 1]!;
+			assert.equal(bytes[offset], 255); const marker = bytes[offset + 1];
 			const size = view.getUint16(offset + 2), end = offset + size + 2;
 			assert.ok(size >= 2 && end <= bytes.length - 2); const body = bytes.slice(offset + 4, end);
 			if (marker === 225) { assert.equal(tiff, null); assert.deepEqual([...body.subarray(0, 6)], [69, 120, 105, 102, 0, 0]); tiff = body.slice(6); }
@@ -89,13 +89,13 @@ function readTiff(tiff: Uint8Array) {
 		assert.equal(view.getUint32(offset + 2 + count * 12, true), 0); return fields;
 	}
 	const root = directory(8);
-	function integer(fields: ReturnType<typeof directory>, tag: number): number {
+	function integer(fields: ReturnType<typeof directory>, tag: number) {
 		const field = fields.get(tag); assert.ok(field); assert.equal(field.count, 1); assert.ok(field.type === 3 || field.type === 4);
 		const data = new DataView(field.bytes.buffer, field.bytes.byteOffset, field.bytes.byteLength);
 		return field.type === 3 ? data.getUint16(0, true) : data.getUint32(0, true);
 	}
 	const exif = directory(integer(root, 0x8769));
-	function ascii(fields: ReturnType<typeof directory>, tag: number): string {
+	function ascii(fields: ReturnType<typeof directory>, tag: number) {
 		const field = fields.get(tag); assert.ok(field); assert.equal(field.type, 2); assert.equal(field.bytes.at(-1), 0);
 		return new TextDecoder('ascii').decode(field.bytes.subarray(0, -1));
 	}
@@ -117,11 +117,11 @@ for (const format of ['png', 'jpeg'] as const) for (const size of SIZES) {
 				assert.ok(receipt.status !== 'cancelled'); assert.equal(receipt.status, 'download-started');
 				assert.deepEqual([receipt.photoId, receipt.versionId, receipt.revision], [f.photo.id, f.photo.activeVersionId, f.photo.revision]);
 				assert.deepEqual([receipt.width, receipt.height], [size.width, size.height]);
-				const raster = f.outputs[0]!; assert.equal(f.outputs.length, sidecarEnabled ? 2 : 1);
+				const raster = f.outputs[0]; assert.equal(f.outputs.length, sidecarEnabled ? 2 : 1);
 				assert.equal(raster.name, `Picked matrix.${format === 'png' ? 'png' : 'jpg'}`);
 				assert.equal(raster.mimeType, format === 'png' ? 'image/png' : 'image/jpeg');
 				assert.equal(receipt.fileName, raster.name); assert.equal(receipt.byteLength, raster.bytes.length);
-				const artifact = inspectArtifact(format, raster.bytes), fresh = inspectArtifact(format, f.fresh[0]!);
+				const artifact = inspectArtifact(format, raster.bytes), fresh = inspectArtifact(format, f.fresh[0]);
 				assert.deepEqual([artifact.width, artifact.height], [size.width, size.height]);
 				assert.deepEqual(artifact.imageParts, fresh.imageParts, 'Metadata composition must preserve all fresh image payload bytes.');
 				const pixels = expectedPixels(size.rows); assert.equal(pixels.length, size.width * size.height * 4);
@@ -144,7 +144,7 @@ for (const format of ['png', 'jpeg'] as const) for (const size of SIZES) {
 				} else { assert.equal(artifact.tiff, null); assert.equal(facts.exif, null); assert.deepEqual(raster.bytes, f.fresh[0]); }
 				if (sidecarEnabled) {
 					assert.equal(receipt.sidecar?.status, 'download-started'); assert.equal(f.events.filter(event => event === 'sidecar-read').length, 2);
-					const sidecar = f.outputs[1]!, version = f.photo.versions[0]!;
+					const sidecar = f.outputs[1], version = f.photo.versions[0];
 					assert.equal(sidecar.mimeType, 'application/json'); assert.equal(sidecar.name, `${raster.name}.lightscaper.json`);
 					const value: unknown = JSON.parse(new TextDecoder().decode(sidecar.bytes));
 					assert.deepEqual(value, { schemaFamily: 'lightscaper', schemaVersion: 2, kind: 'photo-export-sidecar', photoSchemaVersion: 3,

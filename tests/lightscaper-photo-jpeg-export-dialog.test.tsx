@@ -43,7 +43,7 @@ function fixture(alpha = 255) {
 		saveRuntime: { maximumStreamingBytes: 536870912, prepareSave(request) {
 			events.push('picker'); assert.equal(request.mimeType, 'image/jpeg'); assert.equal(request.suggestedName, 'Export original.jpg');
 			assert.deepEqual(request.types, [{ description: 'JPEG image', accept: { 'image/jpeg': ['.jpg'] } }]);
-			return createFileSystemPreparedSave({ fileName: request.suggestedName!, signal: request.signal, target: { createWritable: async () => ({
+			return createFileSystemPreparedSave({ fileName: request.suggestedName, signal: request.signal, target: { createWritable: async () => ({
 				write: value => { assert.ok(value instanceof Uint8Array); outputs.push(value.slice()); events.push('write'); }, close: () => { events.push('commit'); }, abort() {} }) } });
 		}, saveFile: async () => assert.fail('Native destination cannot download') }, registerDestination: value => destinations.register(value), onClose: () => { events.push('closed'); } };
 	return { props, events, outputs, destinations };
@@ -67,9 +67,9 @@ test('JPEG Close joins an independently held native encode before retiring its b
 	try {
 		await act(async () => { await settle(); }); await m.event('[data-photo-jpeg-export-save]', 'onClick');
 		await waitFor(() => native.calls.length === 1, 'native JPEG encode'); await m.event('[data-photo-jpeg-export-close]', 'onClick');
-		assert.equal(f.events.includes('closed'), false); assert.equal(native.canvas[0]!.width, 1); assert.equal(f.events.includes('original-settled'), false);
+		assert.equal(f.events.includes('closed'), false); assert.equal(native.canvas[0].width, 1); assert.equal(f.events.includes('original-settled'), false);
 		await act(async () => { held.resolve(new Blob([JPEG], { type: 'image/jpeg' })); await settle(); });
-		await waitFor(() => f.events.includes('closed'), 'joined JPEG Close'); assert.equal(f.outputs.length, 0); assert.equal(native.canvas[0]!.width, 0);
+		await waitFor(() => f.events.includes('closed'), 'joined JPEG Close'); assert.equal(f.outputs.length, 0); assert.equal(native.canvas[0].width, 0);
 	} finally { held.resolve(new Blob([JPEG], { type: 'image/jpeg' })); await m.dispose(); await f.destinations.retireAndJoin(); }
 });
 

@@ -15,7 +15,7 @@ for (const safety of ['busy', 'open-surface'] as const) void test(`Backend opt-i
 
 void test('Matched backend changes only after exact workspace fence and actual retirement joins; duplicate demand has one owner', { timeout: 15_000 }, async context => {
  const owner = new Switch({ nativeAvailable: true }), held = deferred<void>(), entered = deferred<void>(); let fences = 0, closes = 0;
- const cancel = (): void => { held.resolve(); entered.resolve(); }; context.signal.addEventListener('abort', cancel, { once: true });
+ const cancel = () => { held.resolve(); entered.resolve(); }; context.signal.addEventListener('abort', cancel, { once: true });
  const registration = owner.register({ safety: () => 'ready', fence: () => { fences++; }, retireAndJoin: async () => { closes++; entered.resolve(); await held.promise; }, target: null });
  let work: Promise<boolean> | undefined;
  try {

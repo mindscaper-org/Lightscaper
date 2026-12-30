@@ -20,9 +20,9 @@ try {
 	const view = audit(stage, candidate.allocation), path = join(directory, 'Lightscaper', 'project-library', 'v1', 'native-photo-libraries',
 		candidate.allocation.namespaceToken, 'app-data', 'Lightscaper', 'project-library', 'v1', 'native-photo-catalogs.sqlite3');
 	const other = new DatabaseSync(path);
-	try { other.prepare("UPDATE native_photos SET document=json_set(document,'$.metadata.title','same-revision mutation') WHERE photo_id=?").run(r.photos[0]!.id); }
+	try { other.prepare("UPDATE native_photos SET document=json_set(document,'$.metadata.title','same-revision mutation') WHERE photo_id=?").run(r.photos[0].id); }
 	finally { other.close(); }
-	try { await view.readPhoto(r.photos[0]!.id); } catch { photoRefused = true; }
+	try { await view.readPhoto(r.photos[0].id); } catch { photoRefused = true; }
 	try { await view.readPhotoKeyPage(null); } catch { pageRefused = true; }
 	try { await stage.close(); } catch { stageCloseFailed = true; }
 	try { await candidate.close(); } catch { candidateCloseFailed = true; }

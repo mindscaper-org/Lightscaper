@@ -154,7 +154,7 @@ test('Current File export waits for the held actual cached Develop preview Close
 	const render = <Result,>(phase: 'proxy' | 'full', request: Readonly<PhotoLibraryDevelopFrameRequestV3>,
 		consume: (view: PhotoLibraryDevelopProxyViewV3) => Result | Promise<Result>): Promise<Result> => {
 		if (phase === 'full') {
-			assert.deepEqual(phases, ['proxy']); assert.equal(signals[0]!.aborted, true);
+			assert.deepEqual(phases, ['proxy']); assert.equal(signals[0].aborted, true);
 			assert.ok(scopes[0]!.every(value => value === 0), 'Export cannot borrow the cached renderer before proxy retirement physically joins.');
 		}
 		return Reflect.apply(phase === 'proxy' ? proxy : full, actual, [request, async (view: PhotoLibraryDevelopProxyViewV3) => {
@@ -172,7 +172,7 @@ test('Current File export waits for the held actual cached Develop preview Close
 		await waitFor(async () => { await act(async () => { await settle(); }); return calls === 1 || ui.dom.find('[role="alert"]') !== null; }, 'actual cached Develop renderer borrow');
 		assert.equal(calls, 1); assert.deepEqual(phases, ['proxy']); await entered.promise; assert.deepEqual(frames[0], [0, 255, 255, 255, 255, 0, 0, 255, 0, 0, 0, 255]);
 		const workspace = ui.dom.one('[data-photo-develop-workspace]'), close = workspace.querySelectorAll('button').filter(node => node.textContent === 'Close').at(-1); assert.ok(close);
-		await ui.click(close); assert.equal(signals[0]!.aborted, true); assert.ok(scopes[0]!.some(value => value !== 0));
+		await ui.click(close); assert.equal(signals[0].aborted, true); assert.ok(scopes[0]!.some(value => value !== 0));
 		await ui.click(ui.dom.one('[data-photo-png-export-menu]')); assert.equal(ui.dom.find('[data-photo-png-export-dialog]'), null);
 		release.resolve(); await waitFor(async () => { await act(async () => { await settle(); }); return !reactProps(ui.dom.one('[data-photo-png-export-menu]')).disabled; }, 'joined Develop Close export admission');
 		assert.ok(scopes[0]!.every(value => value === 0)); assert.equal(ui.factories(), 1);
@@ -180,7 +180,7 @@ test('Current File export waits for the held actual cached Develop preview Close
 		await waitFor(async () => { await act(async () => { await settle(); }); return ui.dom.find('[data-photo-png-export-save]') !== null && !reactProps(ui.dom.one('[data-photo-png-export-save]')).disabled; }, 'Current PNG readiness after joined preview');
 		await ui.click(ui.dom.one('[data-photo-png-export-save]')); await waitFor(async () => { await act(async () => { await settle(); }); return f.outputs.length === 1; }, 'actual Current PNG delivery');
 		assert.equal(calls, 2); assert.deepEqual(phases, ['proxy', 'full']); assert.equal(ui.factories(), 1);
-		assert.deepEqual([...decodePng(f.outputs[0]!.bytes).pixels], frames[0]); assert.ok(scopes.every(scope => scope.every(value => value === 0)));
+		assert.deepEqual([...decodePng(f.outputs[0].bytes).pixels], frames[0]); assert.ok(scopes.every(scope => scope.every(value => value === 0)));
 		assert.deepEqual(await f.inspect(), before);
 	} finally { release.resolve(); await ui.dispose(); await f.close(); }
 });

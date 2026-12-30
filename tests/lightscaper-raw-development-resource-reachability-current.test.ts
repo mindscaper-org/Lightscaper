@@ -66,7 +66,7 @@ test('Current Photo3 closure walks retained process4 history and snapshots even 
 	collector.addPhoto(photo);
 	assert.deepEqual(collector.finish(), { luts: [lut(1), lut(3)], brushes: [brush(1), brush(2), brush(3), brush(4)] });
 	assert.equal(JSON.stringify(photo), before); assert.deepEqual(photo.original, template.original);
-	assert.equal(photo.versions[0]!.develop.processVersion, 1); assert.equal(photo.versions[0]!.workspace!.schemaVersion, 4);
+	assert.equal(photo.versions[0].develop.processVersion, 1); assert.equal(photo.versions[0].workspace!.schemaVersion, 4);
 	assert.throws(() => normalizePhotoDocumentV3(input), 'A hidden retained process4 must not enter the permanent Photo3 facade.');
 });
 

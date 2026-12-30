@@ -43,7 +43,7 @@ test('capture detaches its row and pins the borrowed readEntry method and receiv
 	let actual: unknown = raw, calls = 0;
 	const repository = { async readEntry() { assert.equal(this, repository); calls++; return entry(actual); } };
 	const captured = await capturePhotoDevelopPresetsArchiveV1(repository, 'catalog');
-	Reflect.set(raw.presets[0]!.identity, 'name', 'Changed by owner');
+	Reflect.set(raw.presets[0].identity, 'name', 'Changed by owner');
 	assert.deepEqual(captured.row, expected); actual = expected;
 	repository.readEntry = async () => { assert.fail('A later callback replacement must not run'); };
 	await captured.verify(); assert.equal(calls, 2);

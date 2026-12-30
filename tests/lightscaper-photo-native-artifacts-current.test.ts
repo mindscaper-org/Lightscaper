@@ -35,7 +35,7 @@ void test('Photo artifact profile refuses false role trust/protocol and duplicat
 
 void test('actual native payload byte mutation refuses authenticated build-result verification', options, async context => fixture(context, async f => {
 	const path = join(f.buildResultRoot, f.result.roles['granted-filesystem'].payloadPath); await chmod(path, 0o700);
-	const file = await open(path, 'r+'); try { const byte = new Uint8Array(1); assert.equal((await file.read(byte, 0, 1, 0)).bytesRead, 1); byte[0] = byte[0]! ^ 1; await file.write(byte, 0, 1, 0); await file.sync(); } finally { await file.close(); }
+	const file = await open(path, 'r+'); try { const byte = new Uint8Array(1); assert.equal((await file.read(byte, 0, 1, 0)).bytesRead, 1); byte[0] = byte[0] ^ 1; await file.write(byte, 0, 1, 0); await file.sync(); } finally { await file.close(); }
 	await assert.rejects(verify({ repositoryRoot: f.repositoryRoot, buildResultRoot: f.buildResultRoot, target: target() }));
 }));
 

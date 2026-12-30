@@ -61,7 +61,7 @@ void test('Lightscaper import-preset facet satisfies real domain writers and ind
 	assert.equal(results.filter(result => result.status === 'fulfilled').length, 1);
 	const refused = results.find(result => result.status === 'rejected'); assert.ok(refused && refused.status === 'rejected');
 	assert.equal((refused.reason as { code: string }).code, 'IMPORT_PRESET_REVISION_CONFLICT');
-	const actual = await readPhotoImportPresetsV1(f.values, 'catalog'); assert.equal(actual.revision, 1); assert.equal(actual.presets.length, 1); assert.equal(actual.presets[0]!.settings.metadata.caption?.length, 8192);
+	const actual = await readPhotoImportPresetsV1(f.values, 'catalog'); assert.equal(actual.revision, 1); assert.equal(actual.presets.length, 1); assert.equal(actual.presets[0].settings.metadata.caption?.length, 8192);
 	await f.facet.close(); const fresh = f.create(await f.open()); assert.equal((await readPhotoImportPresetsV1(fresh.values, 'catalog')).revision, 1);
 });
 

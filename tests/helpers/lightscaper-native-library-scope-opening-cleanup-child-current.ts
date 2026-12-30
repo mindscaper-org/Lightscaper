@@ -15,20 +15,20 @@ const post = (value: Record<string, unknown>): Promise<void> => new Promise((acc
 let owner: Scopes | undefined, schemaOwned = false, primaryInjected = false, cleanupInjected = false;
 let openingFailed = false, faultCauses = false, closeFailed = false, traps = 0, initializationFailed = false;
 const refused: boolean[] = [], primaryFault = new Error('Actual resource opening failed after native WAL and owned schema.'), cleanupFault = new Error('Actual resource native close completed then cleanup observation failed.');
-async function rejects(run: () => unknown): Promise<boolean> { try { await run(); return false; } catch { return true; } }
+async function rejects(run: () => unknown) { try { await run(); return false; } catch { return true; } }
 try {
 	owner = await Scopes.open({ appDataPath: directory }); const scope = await owner.allocate('catalog-1'), allocation = owner.describe(scope);
 	if (!allocation) throw new Error('A real created allocation is required.');
 	const path = resourcePaths(scopeAppDataCurrentV1(directory, allocation.namespaceToken)).databasePath;
 	const nativeClose = DatabaseSync.prototype.close, nativePrepare = DatabaseSync.prototype.prepare, nativeExec = DatabaseSync.prototype.exec;
-	const isResource = (database: DatabaseSync): boolean => { const row = Reflect.apply(nativePrepare, database, ['PRAGMA database_list']).get(); return typeof row?.file === 'string' && resolve(row.file) === resolve(path); };
-	DatabaseSync.prototype.exec = function (sql: string): void {
+	const isResource = (database: DatabaseSync) => { const row = Reflect.apply(nativePrepare, database, ['PRAGMA database_list']).get(); return typeof row?.file === 'string' && resolve(row.file) === resolve(path); };
+	DatabaseSync.prototype.exec = function (sql) {
 		Reflect.apply(nativeExec, this, [sql]);
 		if (!primaryInjected && /PRAGMA\s+journal_mode\s*=\s*WAL/iu.test(sql) && isResource(this)) {
 			schemaOwned = inspect(this) === 'owned'; primaryInjected = true; throw primaryFault;
 		}
 	};
-	DatabaseSync.prototype.close = function (): void {
+	DatabaseSync.prototype.close = function () {
 		const target = isResource(this); Reflect.apply(nativeClose, this, []);
 		if (target && primaryInjected && !cleanupInjected) { cleanupInjected = true; throw cleanupFault; }
 	};

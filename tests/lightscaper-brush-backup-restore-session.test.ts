@@ -108,7 +108,7 @@ async function assertBodiesAndRender(session: PhotoLibrarySessionV2) {
 			const pixels = new Uint8Array([0, 0, 0, 128, 0, 0, 0, 255]);
 			const actual = await method({ frame: { descriptor: { schemaVersion: 1, width: 2, height: 1,
 				sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels },
-				develop: recipe(REFERENCES[2]!), signal: new AbortController().signal }, view => [...view.frame.pixels]);
+				develop: recipe(REFERENCES[2]), signal: new AbortController().signal }, view => [...view.frame.pixels]);
 			assert.deepEqual(actual, [0, 0, 0, 128, 255, 255, 255, 255]);
 			assert.deepEqual([...pixels], [0, 0, 0, 128, 0, 0, 0, 255]);
 	}
@@ -121,27 +121,27 @@ test('actual Runtime3 brush history backs up, restores privately, renders and re
 		const source = await f.open(); let first!: Awaited<ReturnType<typeof backup>>;
 		try {
 			const installer = source.develop.maskRasters; assert.ok(installer);
-			for (const [index, body] of BODIES.entries()) assert.equal((await installer.install(REFERENCES[index]!, body)).created, true);
+			for (const [index, body] of BODIES.entries()) assert.equal((await installer.install(REFERENCES[index], body)).created, true);
 			await apply(source, 'photo-1', { type: 'create-virtual-copy', sourceVersionId: 'version-1', id: 'inactive-brush', name: 'Inactive brush', createdAt: CLOCK });
-			await apply(source, 'photo-1', { type: 'record-develop', versionId: 'inactive-brush', develop: recipe(REFERENCES[0]!, true), label: 'Disabled unbound brush', createdAt: CLOCK });
+			await apply(source, 'photo-1', { type: 'record-develop', versionId: 'inactive-brush', develop: recipe(REFERENCES[0], true), label: 'Disabled unbound brush', createdAt: CLOCK });
 			await apply(source, 'photo-1', { type: 'save-develop-snapshot', versionId: 'inactive-brush', id: 'brush-snapshot', name: 'Brush snapshot', createdAt: CLOCK });
 			await apply(source, 'photo-1', { type: 'activate-version', versionId: 'version-1' });
-			await apply(source, 'photo-1', { type: 'record-develop', versionId: 'version-1', develop: recipe(REFERENCES[2]!), label: 'Visible brush', createdAt: CLOCK });
-			await apply(source, 'photo-2', { type: 'record-develop', versionId: 'version-2', develop: recipe(REFERENCES[1]!), label: 'Redo brush', createdAt: CLOCK });
+			await apply(source, 'photo-1', { type: 'record-develop', versionId: 'version-1', develop: recipe(REFERENCES[2]), label: 'Visible brush', createdAt: CLOCK });
+			await apply(source, 'photo-2', { type: 'record-develop', versionId: 'version-2', develop: recipe(REFERENCES[1]), label: 'Redo brush', createdAt: CLOCK });
 			const selected = await apply(source, 'photo-2', { type: 'select-develop-history', versionId: 'version-2', cursor: 0 });
 			assert.equal(selected.history.cursor, 0); assert.equal(selected.history.entries.length, 2);
 			await assertBodiesAndRender(source); first = await backup(source);
 			assert.deepEqual(first.ledger.declared, [...REFERENCES].sort((left, right) => left.storageKey.localeCompare(right.storageKey)));
-			for (const [index, reference] of REFERENCES.entries()) assert.deepEqual(first.ledger.bodies.get(reference.storageKey), [...BODIES[index]!]);
+			for (const [index, reference] of REFERENCES.entries()) assert.deepEqual(first.ledger.bodies.get(reference.storageKey), [...BODIES[index]]);
 			for (const [index, id] of ['photo-1', 'photo-2'].entries()) {
 				const archived = first.ledger.photos.get(id)!, original = photoArchiveFixture(index + 1).photo;
 				assert.deepEqual(archived.original, original.original); assert.deepEqual(archived.metadata, original.metadata);
 				assert.deepEqual(archived.extractedMetadata, original.extractedMetadata); assert.deepEqual(first.ledger.originals.get(id), [1, 2, 3]);
 			}
 			const inactive = first.ledger.photos.get('photo-1')!.versions.find(value => value.id === 'inactive-brush')!;
-			assert.deepEqual(inactive.workspace?.snapshots[0]?.develop, recipe(REFERENCES[0]!, true));
-			const redo = first.ledger.photos.get('photo-2')!.versions[0]!.workspace!;
-			assert.equal(redo.cursor, 0); assert.deepEqual(redo.entries[1]?.develop, recipe(REFERENCES[1]!));
+			assert.deepEqual(inactive.workspace?.snapshots[0]?.develop, recipe(REFERENCES[0], true));
+			const redo = first.ledger.photos.get('photo-2')!.versions[0].workspace!;
+			assert.equal(redo.cursor, 0); assert.deepEqual(redo.entries[1]?.develop, recipe(REFERENCES[1]));
 		} finally { await source.close(); }
 		const donor = await f.selection(), donorBefore = f.rows(donor.location), pointerBefore = await f.anchor.settingsRepository.get(POINTER);
 		const restored = await restorePhotoLibraryArchiveV2(first.blob, f.options);

@@ -46,8 +46,8 @@ for (const locale of ['en', 'de']) test(`${locale}: Current Import selector admi
 		await joinedMenu(mounted);
 		assert.equal(reactProps(mounted.dom.one(SELECT)).disabled, false, 'The actual Snapshot3 must be admitted by the Current selector.');
 		assert.deepEqual(choices, []); assert.equal(reactProps(mounted.dom.one(SELECT)).value, '');
-		await mounted.event(SELECT, 'onChange', { currentTarget: { value: native.snapshot.presets[0]!.id } });
-		assert.deepEqual(choices, [{ schemaVersion: 3, catalogId: native.snapshot.catalogId, presetId: native.snapshot.presets[0]!.id, expectedRevision: native.snapshot.revision }]);
+		await mounted.event(SELECT, 'onChange', { currentTarget: { value: native.snapshot.presets[0].id } });
+		assert.deepEqual(choices, [{ schemaVersion: 3, catalogId: native.snapshot.catalogId, presetId: native.snapshot.presets[0].id, expectedRevision: native.snapshot.revision }]);
 		assert.ok(Object.isFrozen(choices[0])); assert.deepEqual(Object.keys(choices[0] as object), ['schemaVersion', 'catalogId', 'presetId', 'expectedRevision']);
 	} finally { await mounted.dispose(); await native.f.close(); }
 });
@@ -65,9 +65,9 @@ test('Current Import dialog reads no preset by default and detaches the opted-in
 		await mounted.event('[data-photo-import-options]', 'onToggle', { currentTarget: { open: true } });
 		await joinedMenu(mounted);
 		assert.equal(reads, 1); assert.equal(reactProps(mounted.dom.one(SELECT)).disabled, false);
-		await mounted.event(SELECT, 'onChange', { currentTarget: { value: native.snapshot.presets[0]!.id } });
+		await mounted.event(SELECT, 'onChange', { currentTarget: { value: native.snapshot.presets[0].id } });
 		await mounted.event('form', 'onSubmit', { preventDefault() {} }); assert.equal(calls, 1);
-		assert.deepEqual(captured, { schemaVersion: 3, catalogId: native.snapshot.catalogId, presetId: native.snapshot.presets[0]!.id, expectedRevision: native.snapshot.revision });
+		assert.deepEqual(captured, { schemaVersion: 3, catalogId: native.snapshot.catalogId, presetId: native.snapshot.presets[0].id, expectedRevision: native.snapshot.revision });
 		assert.ok(Object.isFrozen(captured)); assert.equal(file.name, 'native source.png');
 	} finally { await mounted.dispose(); await native.f.close(); }
 });
@@ -83,7 +83,7 @@ test('permanent V2 Import selector refuses an actual native Snapshot3 without bo
 
 test('Current selector retains a previous native revision after reload and refuses the retired inventory handler', async () => {
 	const native = await nativeMenu(), choices: unknown[] = [], previous: PhotoLibraryDevelopPresetReadV3 = { schemaVersion: 3,
-		catalogId: native.snapshot.catalogId, presetId: native.snapshot.presets[0]!.id, expectedRevision: native.snapshot.revision };
+		catalogId: native.snapshot.catalogId, presetId: native.snapshot.presets[0].id, expectedRevision: native.snapshot.revision };
 	const props = { readPresets: native.read, value: previous, busy: false, copy: photoDevelopSettingsCopy('en', 'current3'),
 		onPending: () => undefined, onChange: (value: unknown) => { choices.push(value); } };
 	const mounted = await mountPhotoImportUi(() => <PhotoImportDevelopPresetsCurrentV1 {...props} />);
@@ -116,7 +116,7 @@ test('Current dialog collapse joins its cancelled native list before replacement
 		await mounted.event('form', 'onSubmit', { preventDefault() {} }); assert.equal(imports, 0);
 		await act(async () => { held.resolve(native.snapshot); await settle(); }); assert.equal(reads, 2);
 		await joinedMenu(mounted);
-		await mounted.event(SELECT, 'onChange', { currentTarget: { value: native.snapshot.presets[0]!.id } });
+		await mounted.event(SELECT, 'onChange', { currentTarget: { value: native.snapshot.presets[0].id } });
 		await mounted.event('form', 'onSubmit', { preventDefault() {} }); assert.equal(imports, 1);
 	} finally { held.resolve(native.snapshot); await mounted.dispose(); await native.f.close(); }
 });
@@ -141,9 +141,9 @@ test('StrictMode Current list retirement pins the native reader and pending rece
 
 test('Current selector refuses future, oversized or body-bearing scalar menus without invoking embedded capabilities', async () => {
 	const native = await nativeMenu(); let bodyReads = 0;
-	const row = { ...native.snapshot.presets[0]! }; Object.defineProperty(row, 'settings', { enumerable: true, get() { bodyReads++; assert.fail('Import selector has no body authority.'); } });
+	const row = { ...native.snapshot.presets[0] }; Object.defineProperty(row, 'settings', { enumerable: true, get() { bodyReads++; assert.fail('Import selector has no body authority.'); } });
 	for (const value of [{ ...native.snapshot, schemaVersion: 4 }, { ...native.snapshot, revision: -0 }, { ...native.snapshot, presets: [row] },
-		{ ...native.snapshot, presets: Array.from({ length: 17 }, (_value, index) => ({ ...native.snapshot.presets[0]!, id: `preset-${String(index)}` })) }]) {
+		{ ...native.snapshot, presets: Array.from({ length: 17 }, (_value, index) => ({ ...native.snapshot.presets[0], id: `preset-${String(index)}` })) }]) {
 		const props = { readPresets: async () => value as PhotoLibraryDevelopPresetSnapshotV3, value: null, busy: false,
 			copy: photoDevelopSettingsCopy('en', 'current3'), onPending: () => undefined, onChange: () => assert.fail('Invalid menus cannot emit a choice.') };
 		const mounted = await mountPhotoImportUi(() => <PhotoImportDevelopPresetsCurrentV1 {...props} />);

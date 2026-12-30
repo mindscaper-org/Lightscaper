@@ -17,7 +17,7 @@ export interface NativePhotoSettingsFixtureCurrentV1 {
 
 /** Real on-disk ownership. Remove the private directory only after both SQLite
  * connections have actually closed; preserve primary and retirement failures. */
-export async function nativePhotoSettingsFixtureCurrentV1(run: (fixture: NativePhotoSettingsFixtureCurrentV1) => Promise<void>): Promise<void> {
+export async function nativePhotoSettingsFixtureCurrentV1(run: (fixture: NativePhotoSettingsFixtureCurrentV1) => Promise<void>) {
 	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-native-settings-'));
 	let owner: Settings | undefined, control: DatabaseSync | undefined, failed = false, failure: unknown;
 	try {
@@ -38,7 +38,7 @@ export async function nativePhotoSettingsFixtureCurrentV1(run: (fixture: NativeP
 export async function observeNativePhotoSettingsSqlCurrentV1<Result>(databasePath: string,
 	after: (database: DatabaseSync, sql: string) => void, run: () => Promise<Result>): Promise<Result> {
 	const exec = DatabaseSync.prototype.exec, prepare = DatabaseSync.prototype.prepare;
-	DatabaseSync.prototype.exec = function (sql: string): void {
+	DatabaseSync.prototype.exec = function (sql) {
 		exec.call(this, sql);
 		const row = prepare.call(this, 'PRAGMA database_list').get();
 		if (typeof row?.file === 'string' && resolve(row.file) === resolve(databasePath)) after(this, sql.trim().replace(/;$/u, '').toUpperCase());
@@ -48,7 +48,7 @@ export async function observeNativePhotoSettingsSqlCurrentV1<Result>(databasePat
 
 /** assert.rejects can assimilate a hostile rejection as a thenable. Compare the
  * rejection in the handler and never return it to Promise resolution. */
-export async function exactNativePhotoSettingsFailureCurrentV1(work: Promise<unknown>, expected: unknown): Promise<void> {
+export async function exactNativePhotoSettingsFailureCurrentV1(work: Promise<unknown>, expected: unknown) {
 	let rejected = false;
 	await work.then(() => undefined, (failure: unknown) => { rejected = true; assert.equal(failure, expected); });
 	assert.equal(rejected, true);

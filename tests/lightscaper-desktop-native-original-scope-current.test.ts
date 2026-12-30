@@ -74,7 +74,7 @@ test('Lightscaper component Close caches its outer barrier before invoking captu
 	const descriptor = Object.getOwnPropertyDescriptor(Originals.prototype, 'close'); assert.ok(descriptor);
 	const native = Originals.prototype.close; let components: Components | undefined, reentered: Promise<void> | undefined, entered = false;
 	Object.defineProperty(Originals.prototype, 'close', { ...descriptor, value: function (this: Originals) {
-		const result = Reflect.apply(native, this, []) as Promise<void>;
+		const result = Reflect.apply(native, this, []);
 		if (components && !entered) { entered = true; reentered = components.close(); }
 		return result;
 	} });
@@ -93,7 +93,7 @@ test('Lightscaper component Close quiesces an idle real stream while joining an 
 		const allocation = f.scopes.describe(scope); assert.ok(allocation);
 		await holdRead(appData(f.directory, allocation.namespaceToken), async gate => {
 			const incoming = writerInput(993, 1024), writer = await components.media.beginAssetWrite(incoming.original.storageKey, incoming.metadata, incoming.options);
-			const cancel = (): void => { gate.release(); void writer.abort().catch(() => undefined); void components.close().catch(() => undefined); };
+			const cancel = () => { gate.release(); void writer.abort().catch(() => undefined); void components.close().catch(() => undefined); };
 			context.signal.addEventListener('abort', cancel, { once: true });
 			let reading: Promise<void> | undefined, closing: Promise<void> | undefined;
 			try {

@@ -32,7 +32,7 @@ test('Current HDR collection refuses cumulative retained work before bodies whil
 	const binding = { catalogId: f.photo.catalogId, collectionId: 'hdr-retained', scope: 'catalog' as const, expectedCatalogRevision: 7 };
 	const signal = new AbortController().signal, borrowMarker = new Error('Single Photo metadata reached Original acquisition.');
 	let originals = 0, resources = 0, rasterOpens = 0, nextId = 0;
-	function capture(count: 1 | 2): PhotoLibraryCollectionHandoffPortV2 {
+	function capture(count: 1 | 2) {
 		const port: PhotoLibraryCollectionHandoffPortV2 = { async withCapture(request, consume) {
 			assert.equal(this, port); assert.deepEqual(request, binding);
 			return consume({ schemaVersion: 2, signal,

@@ -87,7 +87,7 @@ test('Current JPEG delivery receives one final encoded byte boundary from the ac
 		// The Node transport proves the actual JPEG codec input, not a native
 		// browser JPEG encoder. Browser workflows own the latter qualification.
 		assert.equal(calls, 1); assert.equal(f.deliveries[0]?.mimeType, 'image/jpeg'); assert.ok(f.deliveries[0]?.name.endsWith('.jpg'));
-		assert.deepEqual([...f.deliveries[0]!.bytes], [255, 216, 255, 217]); assert.ok(encoded.every(value => value === 0)); await f.assertCustody();
+		assert.deepEqual([...f.deliveries[0].bytes], [255, 216, 255, 217]); assert.ok(encoded.every(value => value === 0)); await f.assertCustody();
 	} finally { await owner.cancelAndJoin(); await f.close(); }
 });
 

@@ -16,7 +16,7 @@ function rootInput() {
 			{ kind: 'all', terms: [{ kind: 'folder', id: 'folder' }, { kind: 'file-name', contains: 'image' }] },
 		] } }] };
 }
-function assertDeepFrozen(value: unknown): void {
+function assertDeepFrozen(value: unknown) {
 	if (value === null || typeof value !== 'object') return;
 	assert.equal(Object.isFrozen(value), true);
 	for (const child of Object.values(value)) assertDeepFrozen(child);
@@ -48,7 +48,7 @@ test('general validation and clone still create fresh detached deeply frozen roo
 		if (copy.kind !== 'photo-catalog') assert.fail('Expected root');
 		assert.notEqual(copy.folders, validated.folders); assert.notEqual(copy.folders[0], validated.folders[0]);
 		assert.notEqual(copy.keywords, validated.keywords); assert.notEqual(copy.collections, validated.collections);
-		const next = copy.collections[0]!, old = validated.collections[0]!;
+		const next = copy.collections[0], old = validated.collections[0];
 		assert.notEqual(next, old); assert.equal(next.kind, 'smart'); assert.equal(old.kind, 'smart');
 		if (next.kind === 'smart' && old.kind === 'smart') assert.notEqual(next.query, old.query);
 		assertDeepFrozen(copy); assert.equal(readValidatedPhotoCatalogRootV1(copy), copy);
@@ -57,8 +57,8 @@ test('general validation and clone still create fresh detached deeply frozen roo
 
 test('caller hierarchy and nested query mutations cannot change the reusable root', () => {
 	const input = rootInput(), saved = readValidatedPhotoCatalogRootV1(input), before = serializeLightscaperDocumentV1(saved);
-	input.folders[0]!.name = 'Changed'; input.keywords.push({ id: 'later', name: 'Later', parentId: null });
-	input.collections[0]!.name = 'Changed'; input.collections[0]!.query.terms.length = 0;
+	input.folders[0].name = 'Changed'; input.keywords.push({ id: 'later', name: 'Later', parentId: null });
+	input.collections[0].name = 'Changed'; input.collections[0].query.terms.length = 0;
 	assert.equal(serializeLightscaperDocumentV1(saved), before); assertDeepFrozen(saved);
 	assert.equal(readValidatedPhotoCatalogRootV1(saved), saved);
 	assert.notEqual(readValidatedPhotoCatalogRootV1(rootInput()), saved);

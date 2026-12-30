@@ -6,12 +6,12 @@ import { linkedGrantsFixtureCurrentV1 as fixture, LINKED_GRANT_TEST_OPTIONS_CURR
 	grantAuthorizeCurrentV1 as authorize, type Grant } from './helpers/lightscaper-native-linked-grants-integration-fixture-current.ts';
 
 const table = 'native_photo_linked_root_grants';
-function isGrantDatabase(db: DatabaseSync): boolean {
+function isGrantDatabase(db: DatabaseSync) {
 	return db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name=?").get(table)?.name === table;
 }
-function observeExec(before: (db: DatabaseSync, sql: string) => void, after: (db: DatabaseSync, sql: string) => void): () => void {
+function observeExec(before: (db: DatabaseSync, sql: string) => void, after: (db: DatabaseSync, sql: string) => void) {
 	const original = DatabaseSync.prototype.exec;
-	DatabaseSync.prototype.exec = function (sql: string): void {
+	DatabaseSync.prototype.exec = function (sql) {
 		before(this, sql); Reflect.apply(original, this, [sql]); after(this, sql);
 	};
 	return () => { DatabaseSync.prototype.exec = original; };
@@ -19,7 +19,7 @@ function observeExec(before: (db: DatabaseSync, sql: string) => void, after: (db
 
 for (const mutation of ['authorize', 'revoke'] as const) void test(`Lightscaper grant ${mutation} trigger refusal leaves the actual old durable rows`, options, async context => {
 	await fixture(context, async f => {
-		const owner = await f.open(), existing: Grant | null = mutation === 'revoke' ? await authorize(owner) : null, peer = f.peer();
+		const owner = await f.open(), existing = mutation === 'revoke' ? await authorize(owner) : null, peer = f.peer();
 		try {
 			peer.exec(mutation === 'authorize'
 				? "CREATE TRIGGER deny_grant BEFORE INSERT ON native_photo_linked_root_grants BEGIN SELECT RAISE(ABORT,'grant write refused'); END"

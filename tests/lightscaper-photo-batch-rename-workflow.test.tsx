@@ -20,17 +20,17 @@ const undo: PhotoLibraryBatchRenameUndoV1 = Object.freeze({ schemaVersion: 1, ki
 function receipt(overrides: Partial<PhotoLibraryBatchRenameReceiptV1> = {}): PhotoLibraryBatchRenameReceiptV1 {
 	return Object.freeze({ schemaVersion: 1, action: 'rename', completion: 'finished', items: Object.freeze(plan.items.map(item => Object.freeze({
 		index: item.index, photoId: item.photoId, previousDisplayName: item.sourceFileName, fileName: item.fileName,
-		revision: item.expectedRevision + 1, status: 'renamed' as const, message: null }))), undo, message: null, ...overrides });
+		revision: item.expectedRevision + 1, status: 'renamed', message: null }))), undo, message: null, ...overrides });
 }
 function restoration(overrides: Partial<PhotoLibraryBatchRenameReceiptV1> = {}): PhotoLibraryBatchRenameReceiptV1 {
 	return receipt({ action: 'undo', undo: null, items: Object.freeze(receipt().items.map(item => {
 		assert.ok(item.status !== 'failed');
-		return Object.freeze({ ...item, previousDisplayName: item.fileName, fileName: item.previousDisplayName, revision: item.revision + 1, status: 'restored' as const });
+		return Object.freeze({ ...item, previousDisplayName: item.fileName, fileName: item.previousDisplayName, revision: item.revision + 1, status: 'restored' });
 	})), ...overrides });
 }
 function page(names = snapshot.selection.map(item => item.fileName)) {
 	return Object.freeze({ catalogName: 'Library', totalCount: 2, cursor: 'old-cursor', rows: Object.freeze(snapshot.selection.map((item, index) => Object.freeze({
-		id: item.photoId, fileName: names[index]!, width: 1, height: 1, rating: 0, flag: 'unflagged' as const, colorLabel: 'none' as const }))) });
+		id: item.photoId, fileName: names[index], width: 1, height: 1, rating: 0, flag: 'unflagged', colorLabel: 'none' }))) });
 }
 function port() {
 	const owner = createImportTestPort(); owner.readPage = async () => page();
@@ -104,7 +104,7 @@ test('refusal and all-no-op attempts retain the previous durable inverse', async
 		await act(async () => { assert.equal((await mounted.current.renamePhotos(plan)).outcome, 'failed'); });
 		assert.equal(mounted.current.batchRenameUndo, undo);
 		owner.renamePhotos = async () => receipt({ undo: null, items: Object.freeze(receipt().items.map(item => {
-			assert.ok(item.status !== 'failed'); return Object.freeze({ ...item, status: 'unchanged' as const });
+			assert.ok(item.status !== 'failed'); return Object.freeze({ ...item, status: 'unchanged' });
 		})) });
 		await act(async () => { await mounted.current.renamePhotos(plan); }); assert.equal(mounted.current.batchRenameUndo, undo);
 	} finally { await mounted.dispose(); }
@@ -163,7 +163,7 @@ test('a hostile pre-ack failure cannot throw from diagnostics or keep the workfl
 });
 
 test('partial undo retains exact remaining fences and a completed undo clears only its inverse', async () => {
-	const { owner, mounted } = await prepare(), remaining = Object.freeze({ ...undo, items: Object.freeze([undo.items[1]!]) });
+	const { owner, mounted } = await prepare(), remaining = Object.freeze({ ...undo, items: Object.freeze([undo.items[1]]) });
 	let received: PhotoLibraryBatchRenameUndoV1 | undefined;
 	owner.undoBatchRename = async value => { received = value; return restoration({ completion: 'cancelled', undo: remaining, items: [restoration().items[0]!] }); };
 	try {

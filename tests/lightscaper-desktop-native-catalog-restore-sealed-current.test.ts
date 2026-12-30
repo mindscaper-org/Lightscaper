@@ -16,12 +16,12 @@ void test('Lightscaper sealed native restore rejects independent same-revision c
 		{ execPath: process.execPath, execArgv: ['--import', import.meta.resolve('tsx')], stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
 	child.stdout?.resume(); let stderr = '', childError: unknown, expired = false, sealed!: (value: unknown) => void, terminal: unknown;
 	child.stderr?.on('data', (bytes: Buffer) => { if (stderr.length < 16_384) stderr += bytes.toString().slice(0, 16_384 - stderr.length); });
-	const ready = new Promise<unknown>(resolve => { sealed = resolve; });
+	const ready = new Promise(resolve => { sealed = resolve; });
 	child.on('message', (value: unknown) => { if (value !== null && typeof value === 'object' && 'phase' in value) {
 		if (value.phase === 'sealed') sealed(value); else if (value.phase === 'terminal') terminal = value;
 	} });
-	const recordError = (error: unknown): void => { childError ??= error; };
-	const kill = (): void => { expired = true; try { if (!child.kill('SIGKILL')) recordError(new Error('Owned sealed child could not be signaled.')); } catch (error) { recordError(error); } };
+	const recordError = (error: unknown) => { childError ??= error; };
+	const kill = () => { expired = true; try { if (!child.kill('SIGKILL')) recordError(new Error('Owned sealed child could not be signaled.')); } catch (error) { recordError(error); } };
 	const deadline = setTimeout(kill, 12_000);
 	const closed = new Promise<Readonly<{ code: number | null; signal: NodeJS.Signals | null }>>(resolve => {
 		child.on('error', recordError); child.once('close', (code, signal) => { clearTimeout(deadline); resolve({ code, signal }); });

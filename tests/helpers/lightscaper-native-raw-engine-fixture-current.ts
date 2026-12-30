@@ -25,10 +25,10 @@ export interface NativeRawResultCurrentV1 {
 const ROOT = new URL('../../', import.meta.url), MAXIMUM_OUTPUT = 17 * 1024 * 1024;
 type OwnedPlane = Uint8Array | Uint16Array | Float32Array;
 const ownership = new AsyncLocalStorage<Set<OwnedPlane>>();
-function own<Plane extends OwnedPlane>(value: Plane): Plane { ownership.getStore()?.add(value); return value; }
+function own<Plane extends OwnedPlane>(value: Plane) { ownership.getStore()?.add(value); return value; }
 let neutral: Promise<WebAssembly.Module> | undefined, recovered: Promise<WebAssembly.Module> | undefined;
-export function nativeRawHashCurrentV1(value: Uint8Array): string { return createHash('sha256').update(value).digest('hex'); }
-async function moduleFor(pin: typeof neutralPin.runtime): Promise<WebAssembly.Module> {
+export function nativeRawHashCurrentV1(value: Uint8Array) { return createHash('sha256').update(value).digest('hex'); }
+async function moduleFor(pin: typeof neutralPin.runtime) {
  const bytes = new Uint8Array(await readFile(new URL(pin.path, ROOT)));
  assert.equal(bytes.byteLength, pin.byteLength); assert.equal(nativeRawHashCurrentV1(bytes), pin.sha256);
  return WebAssembly.compile(bytes);
@@ -115,7 +115,7 @@ function parse(bytes: Uint8Array<ArrayBuffer>, profile: NativeRawModeCurrentV1):
  assert.equal(get('engine'), 'lightscaper-libraw-native'); assert.equal(get('engineVersion'), 1); assert.equal(get('upstream'), '0.22.2'); assert.equal(get('profile'), profile);
  const recipe = get('recipe'); assert.equal(recipe, profile.startsWith('preview-') ? 'lightscaper.native-original-preview.rgba8-nearest/v1' : null);
  const format = get('format'); assert.ok(typeof format === 'string' && ['none', 'rgba16le', 'rgba32fle', 'rgba8', 'jpeg', 'bitmap8', 'bitmap16le'].includes(format));
- const scalar = (key: string, maximum: number): number => { const input = get(key); assert.ok(typeof input === 'number' && Number.isSafeInteger(input) && input >= 0 && input <= maximum); return input; };
+ const scalar = (key: string, maximum: number) => { const input = get(key); assert.ok(typeof input === 'number' && Number.isSafeInteger(input) && input >= 0 && input <= maximum); return input; };
  const width = scalar('width', 8192), height = scalar('height', 8192), channels = scalar('channels', 4), bits = scalar('bits', 32), rawFlip = scalar('rawFlip', 7);
  const byteLength = scalar('byteLength', 256 * 1024 * 1024), exposureScale = get('exposureScale'); assert.ok(typeof exposureScale === 'number' && Number.isFinite(exposureScale));
  assert.equal(bytes.byteLength - end - 1, byteLength);

@@ -27,10 +27,10 @@ test('context graph compilation retains exact owning bindings, authored order an
 	assert.equal(read(plan), plan); assert.equal(plan.checkpointPlan, captured); assert.equal(plan.entries.length, 2);
 	assert.deepEqual(plan.entries.map(entry => [entry.graph.descriptor.width, entry.graph.descriptor.height]), [[8, 6], [4, 6]]);
 	for (let index = 0; index < plan.entries.length; index++) {
-		assert.equal(plan.entries[index]!.checkpoint, checkpoints.executedCheckpoints[index]);
-		assert.equal(plan.entries[index]!.checkpoint.binding, captured.graphAdmissionRequests[index]!.binding);
-		assert.equal(plan.entries[index]!.checkpoint.binding.graph, captured.graphAdmissionRequests[index]!.graph);
-		assert.ok(Object.isFrozen(plan.entries[index])); assert.ok(Object.isFrozen(plan.entries[index]!.graph.steps));
+		assert.equal(plan.entries[index].checkpoint, checkpoints.executedCheckpoints[index]);
+		assert.equal(plan.entries[index].checkpoint.binding, captured.graphAdmissionRequests[index].binding);
+		assert.equal(plan.entries[index].checkpoint.binding.graph, captured.graphAdmissionRequests[index].graph);
+		assert.ok(Object.isFrozen(plan.entries[index])); assert.ok(Object.isFrozen(plan.entries[index].graph.steps));
 	}
 	assert.ok(Object.isFrozen(plan)); assert.ok(Object.isFrozen(plan.entries));
 	assert.equal(checkpoints.graphAdmissionComplete, false, 'A context proposal does not enroll a completed broker/receipt/overlay ledger.');
@@ -40,8 +40,8 @@ test('context graph compilation retains exact owning bindings, authored order an
 test('selected disabled or neutral adjustments compile observe coverage while unrelated declarations produce no graph', () => {
 	for (const selected of ['disabled', 'neutral']) {
 		const checkpoints = checkpointsFor(metadata([effect('unselected', false), effect('disabled', false), effect('neutral', true, 0)], ['unselected', 'disabled', 'neutral'], selected));
-		const plan = prepare(checkpoints); assert.equal(plan.entries.length, 1); assert.equal(plan.entries[0]!.checkpoint.effectId, selected);
-		assert.equal(plan.entries[0]!.checkpoint.mode, 'observe'); assert.equal(plan.entries[0]!.checkpoint.selected, true);
+		const plan = prepare(checkpoints); assert.equal(plan.entries.length, 1); assert.equal(plan.entries[0].checkpoint.effectId, selected);
+		assert.equal(plan.entries[0].checkpoint.mode, 'observe'); assert.equal(plan.entries[0].checkpoint.selected, true);
 		assert.equal(checkpoints.imageTextureCount, 2); assert.equal(checkpoints.checkpoints.length, 3);
 	}
 });
@@ -49,7 +49,7 @@ test('selected disabled or neutral adjustments compile observe coverage while un
 test('context reserve distinguishes private native uint readback from the separately owned canonical receipt stripe', () => {
 	const checkpoints = checkpointsFor(metadata([effect('first')], ['first'])), plan = prepare(checkpoints);
 	assert.equal(plan.nativeReadbackBytes, 4096 * 4 * 4); assert.equal(plan.probeBytes, 4096); assert.equal(plan.stateBytes, 4096);
-	assert.equal(plan.graphExecutionBytes, plan.entries[0]!.graph.graphGpuBytes);
+	assert.equal(plan.graphExecutionBytes, plan.entries[0].graph.graphGpuBytes);
 	assert.equal(plan.workingBytes, plan.graphExecutionBytes + 65_536 + 4096);
 	assert.equal(plan.eligible, true);
 	const empty = prepare(checkpointsFor(metadata([effect('plain')], [])));
@@ -71,9 +71,9 @@ test('captured graph controls and dead brush declarations cannot be retargeted o
 		{ maskSource: { withBytes(): never { opens++; return assert.fail('All body authentication belongs to the outer resource scope.'); } } });
 	start.x = .25; mutable.nodes.length = 0;
 	const plan = prepare(checkpointsFor(scalar)); assert.equal(opens, 0);
-	assert.equal(plan.checkpointPlan.metadata.masks.references.length, 1); assert.deepEqual(plan.entries[0]!.graph.retainedStorageKeys, []);
-	assert.deepEqual(plan.entries[0]!.graph.steps.map(step => step.nodeId), ['a']);
-	assert.equal(plan.entries[0]!.graph.steps[0]!.uniforms.params0[0], 0);
+	assert.equal(plan.checkpointPlan.metadata.masks.references.length, 1); assert.deepEqual(plan.entries[0].graph.retainedStorageKeys, []);
+	assert.deepEqual(plan.entries[0].graph.steps.map(step => step.nodeId), ['a']);
+	assert.equal(plan.entries[0].graph.steps[0].uniforms.params0[0], 0);
 });
 
 test('copied or revoked plans and selected texture impostors are refused without caller reflection', () => {

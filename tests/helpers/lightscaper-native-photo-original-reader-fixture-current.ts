@@ -17,7 +17,7 @@ export { Originals, Media, photoImportIntentKeyV1, normalizePhotoDocumentCurrent
 export { deferred, remainsPending } from './async-test-control.ts';
 export const READER_CATALOG_CURRENT_V1 = 'catalog-1';
 export const readerShaCurrentV1 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
-export async function exactReaderFailureCurrentV1(work: Promise<unknown>, expected: unknown): Promise<void> {
+export async function exactReaderFailureCurrentV1(work: Promise<unknown>, expected: unknown) {
 	let refused = false;
 	await work.then(() => undefined, (error: unknown) => { refused = true; assert.equal(error, expected); });
 	assert.equal(refused, true);
@@ -46,7 +46,7 @@ export async function nativeOriginalReaderFixtureCurrentV1(run: (fixture: Reader
 		await owner.catalog.publishPhotos(READER_CATALOG_CURRENT_V1, 0, [entry.photo]);
 		const database = new DatabaseSync(owner.originalDatabasePath), readers: Originals[] = [];
 		const scope = new AbortController();
-		const readerFor = (controller = scope): Originals => {
+		const readerFor = (controller = scope) => {
 			const reader = Originals.create({ catalog: owner.catalog, media: owner.media, settings: owner.settings,
 				scope: { signal: controller.signal, assertCurrent: () => { controller.signal.throwIfAborted(); } } });
 			readers.push(reader); return reader;

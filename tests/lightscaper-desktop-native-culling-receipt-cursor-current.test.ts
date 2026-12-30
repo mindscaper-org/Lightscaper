@@ -26,7 +26,7 @@ const query = normalizePhotoCatalogQueryV2({ schemaVersion: 2, kind: 'photo-cata
 const photoId = (index: number) => `photo-${String(index).padStart(3, '0')}-` + 'p'.repeat(118);
 type Mode = 'query' | 'saved';
 function destination(store: Store, context: PhotoLibraryCullingNavigationContextV1,
-	request: Parameters<PhotoLibraryCullingNavigationPortV1['readDestinationPage']>[1]): Promise<Readonly<PhotoLibraryPageV1> | null> {
+	request: Parameters<PhotoLibraryCullingNavigationPortV1['readDestinationPage']>[1]) {
 	const method: unknown = Reflect.get(store, 'readCullingDestinationPage'); assert.equal(typeof method, 'function');
 	return Reflect.apply(method as (...args: unknown[]) => Promise<Readonly<PhotoLibraryPageV1> | null>, store, [CATALOG, context, request]);
 }
@@ -56,7 +56,7 @@ async function fixture(mode: Mode, run: (value: {
 		const culling = new PhotoLibraryCullingV1(selection), slot = { live: true, page: initial as PhotoLibraryPageV1 | null,
 			query: mode === 'query' ? query : null, savedCollectionId: mode === 'saved' ? COLLECTION : null, stackCollapsed: false };
 		let saves = 0;
-		const unused = async (): Promise<never> => { throw Error('Unexpected unrelated capability in native receipt boundary fixture.'); };
+		const unused = async () => { throw Error('Unexpected unrelated capability in native receipt boundary fixture.'); };
 		// Test-only thin borrowed ports call real native writes/reads and owning
 		// scalar adapters. This is not a new Session factory or fake repository.
 		const ports = {

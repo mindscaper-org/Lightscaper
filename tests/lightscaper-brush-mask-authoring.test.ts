@@ -38,7 +38,7 @@ function stamp(mode: 'paint' | 'erase' = 'paint', opacity = 1): BrushMaskStrokeV
 function edgeStroke(): BrushMaskStrokeV1 {
 	return { mode: 'paint', radius: 0.5, hardness: 1, opacity: 1, points: [{ x: 0.625, y: 0.5 }, { x: 0.875, y: 0.5 }] };
 }
-async function display(owner: PhotoLibraryBrushMaskAuthoringV1): Promise<number[]> {
+async function display(owner: PhotoLibraryBrushMaskAuthoringV1) {
 	return owner.withDisplay(alpha => [...alpha]);
 }
 function compose(reference: Readonly<BrushMaskResourceReferenceV1>) {
@@ -68,7 +68,7 @@ async function fixture() {
 		const input = photoArchiveFixture();
 		photo = normalizePhotoDocumentV2({ ...input.photo, schemaVersion: 2, catalogId: selected.location.catalogId,
 			original: { ...input.photo.original, width: 4, height: 1, hasAlpha: false },
-			versions: [{ ...input.photo.versions[0]!, develop: defaultImageDevelopStateV2() }] });
+			versions: [{ ...input.photo.versions[0], develop: defaultImageDevelopStateV2() }] });
 		const metadata = await media.mediaRepository.writeAsset(photo.original.storageKey, input.original);
 		await media.mediaRepository.catalogOriginals.stage(photo.catalogId, 'authoring-fixture', [{ photoId: photo.id,
 			assetId: metadata.sourceId, sourceId: photo.original.id, sha256: metadata.sha256, size: metadata.size }]);
@@ -102,7 +102,7 @@ async function fixture() {
 }
 function forwardPort(port: Readonly<PhotoLibraryDevelopMaskRasterPortV1>, source: MaskRasterSourcePortV1,
 	install: PhotoLibraryDevelopMaskRasterPortV1['install'] = (reference, bytes, options) => port.install(reference, bytes, options)) {
-	return Object.freeze({ schemaVersion: 1 as const, source, install });
+	return Object.freeze({ schemaVersion: 1, source, install });
 }
 
 test('real replay keeps one bounded local history with independent paint/erase/undo/redo coverage', async t => {

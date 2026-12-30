@@ -27,7 +27,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 const OPTIONS = { concurrency: false, timeout: 20_000 };
 let compiled: Promise<WebAssembly.Module> | undefined;
-function moduleBytes(): Promise<WebAssembly.Module> {
+function moduleBytes() {
 	compiled ??= readFile(new URL('../runtime-assets/libraw/0.22.2/libraw.wasm', import.meta.url))
 		.then(bytes => compilePinnedLibRawModuleV1(new Uint8Array(bytes))); return compiled;
 }

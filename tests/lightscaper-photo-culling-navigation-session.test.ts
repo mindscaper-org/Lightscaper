@@ -33,11 +33,11 @@ test('current Session destination pins criteria and the native method receiver b
 	const session = new PhotoLibrarySessionV2({ ...f.ports, initialize: async signal => { entered.resolve(); await release.promise; return initialize(signal); } });
 	assert.ok(session.cullingNavigation);
 	const mutable = { kind: 'query' as const, query: { ...query, filter: null as { kind: 'rating'; value: number } | null }, collapsed: false };
-	const request = { photoId: f.photos[0]!.id }, work = session.cullingNavigation.readDestinationPage(mutable, request);
+	const request = { photoId: f.photos[0].id }, work = session.cullingNavigation.readDestinationPage(mutable, request);
 	await entered.promise; mutable.query.filter = { kind: 'rating', value: 5 }; request.photoId = 'missing';
 	f.repository.readCullingDestinationPage = async () => { throw new Error('Substituted reader'); };
 	release.resolve();
-	try { const page = await work; assert.equal(page?.rows[0]?.id, f.photos[0]!.id); assert.equal(f.calls.initialize, 1); }
+	try { const page = await work; assert.equal(page?.rows[0]?.id, f.photos[0].id); assert.equal(f.calls.initialize, 1); }
 	finally { release.resolve(); await Promise.allSettled([work]); await session.close(); }
 });
 
@@ -45,12 +45,12 @@ test('closed request refusal precedes Session acquisition and never invokes call
 	const f = await fixture(), session = new PhotoLibrarySessionV2(f.ports); assert.ok(session.cullingNavigation);
 	let getters = 0;
 	try {
-		const hostile = { get photoId() { getters++; return f.photos[0]!.id; } };
+		const hostile = { get photoId() { getters++; return f.photos[0].id; } };
 		await assert.rejects(async () => session.cullingNavigation!.readDestinationPage({ kind: 'plain' }, hostile));
-		await assert.rejects(async () => session.cullingNavigation!.readDestinationPage({ kind: 'plain' }, { photoId: f.photos[0]!.id, signal: {} as AbortSignal }));
+		await assert.rejects(async () => session.cullingNavigation!.readDestinationPage({ kind: 'plain' }, { photoId: f.photos[0].id, signal: {} as AbortSignal }));
 		await assert.rejects(async () => session.cullingNavigation!.readDestinationPage({ kind: 'query', query: { ...query, schemaVersion: 3 }, collapsed: false } as unknown as PhotoLibraryCullingNavigationContextV1,
-			{ photoId: f.photos[0]!.id }));
-		await assert.rejects(async () => session.cullingNavigation!.readDestinationPage({ kind: 'plain' }, { photoId: f.photos[0]!.id, cursor: 'stale' } as { photoId: string }));
+			{ photoId: f.photos[0].id }));
+		await assert.rejects(async () => session.cullingNavigation!.readDestinationPage({ kind: 'plain' }, { photoId: f.photos[0].id, cursor: 'stale' } as { photoId: string }));
 		assert.equal(getters, 0); assert.equal(f.calls.initialize, 0);
 	} finally { await session.close(); }
 });
@@ -59,7 +59,7 @@ test('Close joins a held actual native read and prevents late scalar publication
 	const f = await fixture(), entered = deferred<void>(), release = deferred<void>(), read = f.repository.readCullingDestinationPage;
 	f.repository.readCullingDestinationPage = async function (...args) { const page = await read.apply(this, args); entered.resolve(); await release.promise; return page; };
 	const session = new PhotoLibrarySessionV2(f.ports); assert.ok(session.cullingNavigation);
-	const work = session.cullingNavigation.readDestinationPage({ kind: 'plain' }, { photoId: f.photos[0]!.id });
+	const work = session.cullingNavigation.readDestinationPage({ kind: 'plain' }, { photoId: f.photos[0].id });
 	await entered.promise; const refused = assert.rejects(work, { name: 'AbortError' }), closing = session.close();
 	try {
 		assert.equal(await remainsPending(closing), true); assert.equal(f.calls.close, 0);
@@ -71,12 +71,12 @@ test('caller cancellation retains an opaque native reason while the held reader 
 	const f = await fixture(), entered = deferred<void>(), release = deferred<void>(), read = f.repository.readCullingDestinationPage;
 	f.repository.readCullingDestinationPage = async function (...args) { const page = await read.apply(this, args); entered.resolve(); await release.promise; return page; };
 	const session = new PhotoLibrarySessionV2(f.ports), caller = new AbortController(), reason = Symbol('cancel'); assert.ok(session.cullingNavigation);
-	const work = session.cullingNavigation.readDestinationPage({ kind: 'plain' }, { photoId: f.photos[0]!.id, signal: caller.signal });
+	const work = session.cullingNavigation.readDestinationPage({ kind: 'plain' }, { photoId: f.photos[0].id, signal: caller.signal });
 	await entered.promise; caller.abort(reason);
 	try {
 		assert.equal(await remainsPending(work), true); release.resolve();
 		let failure: unknown; try { await work; } catch (error) { failure = error; } assert.equal(failure, reason);
 		f.repository.readCullingDestinationPage = read;
-		assert.equal((await session.cullingNavigation.readDestinationPage({ kind: 'plain' }, { photoId: f.photos[1]!.id }))?.rows[0]?.id, f.photos[1]!.id);
+		assert.equal((await session.cullingNavigation.readDestinationPage({ kind: 'plain' }, { photoId: f.photos[1].id }))?.rows[0]?.id, f.photos[1].id);
 	} finally { release.resolve(); await Promise.allSettled([work]); await session.close(); }
 });

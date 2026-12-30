@@ -61,7 +61,7 @@ test('DB5 creates only the declared saved-definition/summary/state layouts and r
 			assert.equal(stores.photoSmartCollections.keyPath, 'key');
 			assert.equal(stores.photoSmartCollectionSummaries.keyPath, 'key');
 			assert.equal(stores.photoSmartCollectionStates.keyPath, 'catalogId');
-			for (const name of ['photoSmartCollections', 'photoSmartCollectionSummaries']) assert.equal(stores[name]!.index('catalogId').keyPath, 'catalogId');
+			for (const name of ['photoSmartCollections', 'photoSmartCollectionSummaries']) assert.equal(stores[name].index('catalogId').keyPath, 'catalogId');
 			const index = stores.photoSmartCollections.index('referenceKey');
 			assert.deepEqual({ keyPath: index.keyPath, unique: index.unique, multiEntry: index.multiEntry },
 				{ keyPath: 'referenceKeys', unique: false, multiEntry: true });
@@ -144,7 +144,7 @@ test('first-key context checks are bounded to two probes and never load definiti
 		const context = await catalogTransaction(f.database, PHOTO_SMART_COLLECTION_CONTEXT_STORES_V1, 'readonly', async stores => {
 			const bounded: Record<string, IDBObjectStore> = { ...stores };
 			for (const name of ['photoSmartCollections', 'photoSmartCollectionSummaries']) {
-				const store = stores[name]!;
+				const store = stores[name];
 				bounded[name] = new Proxy(store, { get(target, property) {
 					if (property !== 'index') throw new Error('Payload/store traversal forbidden.');
 					return (indexName: string) => new Proxy(target.index(indexName), { get(index, operation) {
@@ -246,7 +246,7 @@ test('shape-valid oversized root refuses its2MiB budget before any collection in
 		await assert.rejects(catalogTransaction(f.database, PHOTO_SMART_COLLECTION_CONTEXT_STORES_V1, 'readonly', stores => {
 			const bounded = { ...stores };
 			for (const name of ['photoSmartCollections', 'photoSmartCollectionSummaries']) {
-				bounded[name] = new Proxy(stores[name]!, { get() { probes += 1; throw new Error('Probe before root admission.'); } });
+				bounded[name] = new Proxy(stores[name], { get() { probes += 1; throw new Error('Probe before root admission.'); } });
 			}
 			return readPhotoSmartCollectionStorageContextV1(bounded, 'catalog');
 		}), /byte budget/iu);

@@ -37,7 +37,7 @@ for (const locale of ['en', 'de']) for (const type of ['color-wheels-v1']) {
 			databaseName: `wheels-${locale}-${type}`, verifyOriginal: async () => undefined });
 		await catalog.createCatalog(queryCatalogRootV1()); await catalog.publishPhotos('catalog', 0, [queryPhotoV1()]);
 		const before = (await catalog.loadPhoto('catalog', queryPhotoV1().id))!;
-		const unexpected = async (): Promise<never> => { throw Error('No original mutation is authorized.'); };
+		const unexpected = async () => { throw Error('No original mutation is authorized.'); };
 		const ports: PhotoLibrarySessionPortsV1 = { catalog, initialize: async () => (await catalog.loadCatalog('catalog'))!,
 			closeResources: async () => undefined, exclusive: async (_id, operation, signal) => operation(signal),
 			journal: { get: async () => undefined, putIfAbsent: unexpected, deleteIfCurrent: unexpected },
@@ -108,7 +108,7 @@ test('actual Frames opted-in effect rack edits three polar wheels through the ow
 		const clip = view(cloneFramescaperProjectFinishing(PROFILE, project)).clips.find(row => row.id === 'video-clip')!;
 		assert.equal(clip.videoEffects?.[0]?.params.highlightsLuminance, 100);
 		assert.deepEqual([...(await applyVideoExactBrowserEffectsFinishing({ width: 1, height: 1, pixels: new Uint8Array([128,128,128,1]) },
-			clip.videoEffects!, new AbortController().signal)).pixels], [176,176,176,1]);
+			clip.videoEffects, new AbortController().signal)).pixels], [176,176,176,1]);
 	} finally { await mounted.dispose(); }
 });
 
@@ -116,7 +116,7 @@ async function photoWorkflowFixture() {
 	const catalog = new PhotoCatalogRepositoryV1({ indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory,
 		databaseName: 'held-curve-ui', verifyOriginal: async () => undefined });
 	await catalog.createCatalog(queryCatalogRootV1()); await catalog.publishPhotos('catalog', 0, [queryPhotoV1()]);
-	const unexpected = async (): Promise<never> => { throw Error('No original mutation is authorized.'); };
+	const unexpected = async () => { throw Error('No original mutation is authorized.'); };
 	const session = new PhotoLibrarySessionV1({ catalog, initialize: async () => (await catalog.loadCatalog('catalog'))!,
 		closeResources: async () => undefined, exclusive: async (_id, operation, signal) => operation(signal),
 		journal: { get: async () => undefined, putIfAbsent: unexpected, deleteIfCurrent: unexpected },
@@ -135,7 +135,7 @@ for (const replacement of ['tone-ladder-v1', 'color-wheels-v1']) test(`held Phot
 		messages={messages} disabled={false} isCurrent={() => true} />);
 	try {
 		const input = mounted.dom.container.querySelectorAll('input').find(row => row.getAttribute('aria-label') === 'Exact value: Highlights: Luminance'); assert.ok(input);
-		const retained = reactProps(input).onChange!;
+		const retained = reactProps(input).onChange;
 		h.owner.setEffects([createVideoEffect(replacement, { id: 'same', params: replacement === 'tone-ladder-v1' ? { exposure: 1 } : { highlightsLuminance: 50 } }) as VideoEffectLeaf]);
 		const expected = h.owner.snapshot().draft;
 		await act(async () => { retained({ currentTarget: { value: '100', valueAsNumber: 100 } }); });
@@ -156,6 +156,6 @@ test('captured wheel settlement follows its own rerendered previews and retains 
 		const expected = h.owner.snapshot().draft;
 		await mounted.render(); await act(async () => { reactProps(input('Shadows')).onFocus?.({}); reactProps(input('Shadows')).onChange?.({ currentTarget: { value: '25', valueAsNumber: 25 } }); });
 		await mounted.render(); await act(async () => { reactProps(input('Shadows')).onKeyDown?.({ key: 'Escape', preventDefault() {}, stopPropagation() {} }); });
-		assert.equal(h.owner.snapshot().draft, expected); assert.equal(expected!.effects[0]!.params.highlightsLuminance, 50);
+		assert.equal(h.owner.snapshot().draft, expected); assert.equal(expected!.effects[0].params.highlightsLuminance, 50);
 	} finally { await mounted.dispose(); await h.close(); }
 });

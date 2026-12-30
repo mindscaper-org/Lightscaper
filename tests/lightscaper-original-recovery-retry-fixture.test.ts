@@ -26,7 +26,7 @@ function protocol() {
 		put(_value: unknown, _key?: IDBValidKey) { return {} as IDBRequest<IDBValidKey>; }
 	}
 	class Locks {
-		request(name: string, options?: unknown): Promise<string> {
+		request(name: string, options?: unknown) {
 			calls.push({ receiver: this, name, options }); return Promise.resolve(name);
 		}
 	}

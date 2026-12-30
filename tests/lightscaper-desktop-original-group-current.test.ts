@@ -14,7 +14,7 @@ test('Lightscaper Original group stages each unique digest once but streams ever
 		const requests = [f.request(0, bytes), f.request(1, bytes), f.request(2, Uint8Array.of(7, 8))];
 		const lease = await f.acquireGroup(requests); assert.equal(lease.bodies.length, 3);
 		assert.equal(lease.bodies[0], lease.bodies[1]); assert.notEqual(lease.bodies[0], lease.bodies[2]);
-		for (const [index, body] of lease.bodies.entries()) { assert.ok(body instanceof File); assert.equal(sha(new Uint8Array(await body.arrayBuffer())), requests[index]!.original.contentSha256); }
+		for (const [index, body] of lease.bodies.entries()) { assert.ok(body instanceof File); assert.equal(sha(new Uint8Array(await body.arrayBuffer())), requests[index].original.contentSha256); }
 		assert.equal(f.counts().stages, 2); assert.equal(f.counts().written, bytes.length + 2); assert.equal(f.counts().maximumReading, 1);
 		assert.deepEqual(f.ranges, [['photo-0', 0, RANGE], ['photo-0', RANGE, 17], ['photo-1', 0, RANGE], ['photo-1', RANGE, 17], ['photo-2', 0, 2]]);
 		assert.equal(f.counts().groupCloses, 0); const close = lease.close(); assert.equal(close, lease.close()); await close;
@@ -86,7 +86,7 @@ test('Lightscaper Original groups and singles share four active admission slots 
 	try {
 		active.push(f.acquireGroup([f.request(0)]), f.acquire(f.request(1)), f.acquireGroup([f.request(2)]), f.acquire(f.request(3)));
 		for (const pending of active) void pending.catch(() => undefined);
-		await f.reached('group-open-start', active[0]!); let traps = 0;
+		await f.reached('group-open-start', active[0]); let traps = 0;
 		const value = new Proxy([], { ownKeys() { traps++; throw new Error('Full work budget reflected input.'); } });
 		await assert.rejects(f.acquireGroup(value), /capacity/iu); assert.equal(traps, 0); assert.equal(f.counts().groupOpens + f.counts().opens, 4);
 		const closing = f.source.close(); held.release(); await Promise.allSettled(active); await closing;
@@ -97,9 +97,9 @@ test('Lightscaper Original group captures ordered full Originals before held ope
 	const f = fixture(context), held = f.gate(); f.hooks.groupOpen = async () => { await held.promise; };
 	try {
 		const first = f.request(0), second = f.request(1), mutable = [{ ...first, original: { ...first.original } }, { ...second, original: { ...second.original } }];
-		const work = f.acquireGroup(mutable); mutable[0]!.original.name = 'changed'; mutable.reverse();
+		const work = f.acquireGroup(mutable); mutable[0].original.name = 'changed'; mutable.reverse();
 		await f.reached('group-open-start', work); held.release(); const lease = await work;
-		assert.equal(sha(new Uint8Array(await lease.bodies[0]!.arrayBuffer())), first.original.contentSha256); await lease.close();
+		assert.equal(sha(new Uint8Array(await lease.bodies[0].arrayBuffer())), first.original.contentSha256); await lease.close();
 		f.hooks.groupOpen = async () => undefined; f.hooks.receipt = value => ({ ...(value as object), originals: [second.original, first.original] });
 		await assert.rejects(f.acquireGroup([first, second])); assert.equal(f.counts().groupCloses, 2); assert.equal(f.counts().stages, 0);
 	} finally { held.release(); await f.close(); }

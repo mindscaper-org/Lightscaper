@@ -5,7 +5,7 @@ import { nativeSessionRuntimeFixtureCurrentV1 as fixture } from './helpers/light
 const options = { concurrency: false, timeout: 15000 };
 void test('Current revision-bound preview uses the actual selected HDR source and retained derivative cache', options, async context => {
 	await fixture(context, async f => {
-		const session = await f.open(), photo = f.photos[2]!;
+		const session = await f.open(), photo = f.photos[2];
 		const first = await session.readPreview(photo.id, 'fit-screen', { expectedRevision: photo.revision });
 		assert.equal(first.outcome, 'ready');
 		const second = await session.readPreview(photo.id, 'fit-screen', { expectedRevision: photo.revision });
@@ -18,7 +18,7 @@ void test('Current revision-bound preview uses the actual selected HDR source an
 });
 void test('Current revision-bound preview refuses stale saved Photo even when its real cache is warm', options, async context => {
 	await fixture(context, async f => {
-		const session = await f.open(), photo = f.photos[2]!;
+		const session = await f.open(), photo = f.photos[2];
 		assert.equal((await session.readPreview(photo.id, 'fit-screen')).outcome, 'ready');
 		await session.setRating(photo.id, 4);
 		await assert.rejects(session.readPreview(photo.id, 'fit-screen', { expectedRevision: photo.revision }), /revision|changed|conflict/iu);
@@ -26,7 +26,7 @@ void test('Current revision-bound preview refuses stale saved Photo even when it
 });
 void test('Current preview revision is an optional exact nonnegative integer and remains closed', options, async context => {
 	await fixture(context, async f => {
-		const session = await f.open(), photo = f.photos[2]!;
+		const session = await f.open(), photo = f.photos[2];
 		for (const value of [-1, -0, .5, Number.NaN, '0', null]) {
 			await assert.rejects(session.readPreview(photo.id, 'fit-screen', { expectedRevision: value } as never));
 		}

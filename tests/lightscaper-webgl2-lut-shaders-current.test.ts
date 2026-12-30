@@ -93,14 +93,14 @@ test('LUT variant adds one sampler slot and remains a pure shader module with th
 		'GLSL ES provides no default sampler3D precision; lattice reads require explicit highp');
 	for (const name of ['GLOBAL', 'CHROMA', 'CURVES']) {
 		const module: unknown = await import(new URL(`pixel-frame-webgl2-${name === 'GLOBAL' ? 'global-current' : `${name.toLowerCase()}-glsl-current`}-v1.ts`, BASE).href);
-		const functions = (module as Readonly<Record<string, string>>)[`PIXEL_FRAME_WEBGL2_${name}_FUNCTIONS_CURRENT_V1`]!;
+		const functions = (module as Readonly<Record<string, string>>)[`PIXEL_FRAME_WEBGL2_${name}_FUNCTIONS_CURRENT_V1`];
 		assert.equal(lut.PIXEL_FRAME_WEBGL2_LUT_FRAGMENT_CURRENT_V1.split(functions).length, 2);
 	}
 	const source = await readFile(new URL('pixel-frame-webgl2-lut-glsl-current-v1.ts', BASE), 'utf8');
 	assert.doesNotMatch(source, /OffscreenCanvas|document\.|WebGL2RenderingContext|parseCube|withBytes|\.replace(?:All)?\(/u);
 });
 
-function functionBody(source: string, marker: string): string {
+function functionBody(source: string, marker: string) {
 	const start = source.indexOf(marker); assert.ok(start >= 0, marker);
 	const opening = source.indexOf('{', start); assert.ok(opening >= 0);
 	let depth = 1, end = opening + 1;

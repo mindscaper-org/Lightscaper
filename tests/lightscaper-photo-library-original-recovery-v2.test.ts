@@ -49,7 +49,7 @@ test('current original scan/repair admits complete mixed photos and preserves al
 		await assert.rejects(readPhotoLibraryOriginalInspectionPageV1('catalog-1', f.ports as never, null, null, f.signal));
 		const row = page.rows.find(row => row.photoId === 'photo-2'); assert.ok(row);
 		const target = { schemaVersion: 1 as const, catalogRevision: page.revision, activeImportId: page.activeImportId, photoRevision: row.revision, binding: row.binding };
-		await transact(f.database, 'mediaAssets', 'readwrite', stores => request(stores.mediaAssets!.delete(row.binding.assetId)));
+		await transact(f.database, 'mediaAssets', 'readwrite', stores => request(stores.mediaAssets.delete(row.binding.assetId)));
 		await assert.rejects(restorePhotoLibraryOriginalBodyV1('catalog-1', f.ports as never, target, f.second.original, f.signal));
 		const roots = f.raw.records(f.mediaName, 'catalogOriginalRoots');
 		const ack = await restorePhotoLibraryOriginalBodyV2('catalog-1', f.ports, target, f.second.original, f.signal);
@@ -68,7 +68,7 @@ test('current original owners pin callable receiver capabilities before held rea
 	try {
 		await entered.promise; catalog.loadPhoto = async () => { throw Error('Late replacement'); }; release.resolve(); assert.equal((await work).rows.length, 2);
 		let repaired = false; const malformed = { ...f.current, versions: [{ ...f.current.versions[0], develop: { processVersion: 99 } }] };
-		const page = await readPhotoLibraryOriginalInspectionPageV2('catalog-1', f.ports, null, null, f.signal), row = page.rows[1]!;
+		const page = await readPhotoLibraryOriginalInspectionPageV2('catalog-1', f.ports, null, null, f.signal), row = page.rows[1];
 		await assert.rejects(restorePhotoLibraryOriginalBodyV2('catalog-1', { ...f.ports, catalog: { loadCatalog: (...args) => f.catalog.loadCatalog(...args), loadPhoto: async () => malformed },
 			originalRestoration: { restoreCatalogOriginalBody: async () => { repaired = true; throw Error('Unexpected repair'); } } },
 			{ schemaVersion: 1, catalogRevision: page.revision, activeImportId: null, photoRevision: row.revision, binding: row.binding }, f.second.original, f.signal));
@@ -91,8 +91,8 @@ test('current original repair retains the completed native body ACK through a he
 	const f = await fixture(), entered = deferred<void>(), release = deferred<void>(), stop = new AbortController(); let traps = 0;
 	const reason = new Proxy({}, { get() { traps++; throw Error('Opaque'); }, getOwnPropertyDescriptor() { traps++; throw Error('Opaque'); } });
 	try {
-		const page = await readPhotoLibraryOriginalInspectionPageV2('catalog-1', f.ports, null, null, f.signal), row = page.rows[1]!;
-		await transact(f.database, 'mediaAssets', 'readwrite', stores => request(stores.mediaAssets!.delete(row.binding.assetId)));
+		const page = await readPhotoLibraryOriginalInspectionPageV2('catalog-1', f.ports, null, null, f.signal), row = page.rows[1];
+		await transact(f.database, 'mediaAssets', 'readwrite', stores => request(stores.mediaAssets.delete(row.binding.assetId)));
 		const restore = f.ports.originalRestoration.restoreCatalogOriginalBody;
 		const ports = { ...f.ports, originalRestoration: { async restoreCatalogOriginalBody(...args: Parameters<typeof restore>) {
 			const ack = await Reflect.apply(restore, f.ports.originalRestoration, args); entered.resolve(); await release.promise; return ack;
@@ -120,7 +120,7 @@ test('original root reflection cancellation prevents any later borrowed journal 
 test('fixed legacy wrappers retain their original non-photo refusal policy after private core extraction', async () => {
 	const f = await fixture();
 	try {
-		const page = await readPhotoLibraryOriginalInspectionPageV2('catalog-1', f.ports, null, null, f.signal), row = page.rows[0]!;
+		const page = await readPhotoLibraryOriginalInspectionPageV2('catalog-1', f.ports, null, null, f.signal), row = page.rows[0];
 		const root = await f.catalog.loadCatalog('catalog-1'); assert.ok(root);
 		const ports = { ...f.ports, catalog: { loadCatalog: async () => root, loadPhoto: async () => root } };
 		await assert.rejects(readPhotoLibraryOriginalInspectionPageV1('catalog-1', ports as never, null, null, f.signal),

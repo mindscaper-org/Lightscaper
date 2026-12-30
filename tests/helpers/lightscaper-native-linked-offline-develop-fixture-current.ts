@@ -29,14 +29,14 @@ export function holdOfflineDevelopInspectionCurrentV1(context: TestContext) {
 	const dispatch = Main.prototype.dispatch, entered = deferred<void>(), gate = deferred<void>();
 	let observed = false, armed = true;
 	Object.defineProperty(Main.prototype, 'dispatch', { ...descriptor, value: function (this: Main, ...args: Parameters<Main['dispatch']>): ReturnType<Main['dispatch']> {
-		const result = Reflect.apply(dispatch, this, args) as ReturnType<Main['dispatch']>;
+		const result = Reflect.apply(dispatch, this, args);
 		const payload = args[2], packet = payload && typeof payload === 'object' ? Object.getOwnPropertyDescriptor(payload, 'payload')?.value as unknown : undefined;
 		const operation = packet && typeof packet === 'object' ? Object.getOwnPropertyDescriptor(packet, 'operation')?.value as unknown : undefined;
 		if (armed && operation === 'inspect-original') return result.then(async value => { armed = false; observed = true; entered.resolve(); await gate.promise; return value; });
 		return result;
 	} });
-	const release = (): void => { gate.resolve(); entered.resolve(); };
+	const release = () => { gate.resolve(); entered.resolve(); };
 	context.signal.addEventListener('abort', release, { once: true });
 	return { entered: entered.promise, get observed() { return observed; }, release,
-		restore(): void { release(); context.signal.removeEventListener('abort', release); Object.defineProperty(Main.prototype, 'dispatch', descriptor); } };
+		restore() { release(); context.signal.removeEventListener('abort', release); Object.defineProperty(Main.prototype, 'dispatch', descriptor); } };
 }

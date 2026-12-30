@@ -10,7 +10,7 @@ void test('Native restore stale commit cannot retire a newer actual upload and b
 	 const current = await f.service.begin(f.owner, { name: 'Library', byteLength: 3 });
 	 await assert.rejects(f.service.commit(f.owner, { id: old.id, contentSha256: sha(Uint8Array.of(1,2,3)) }));
 	 const bytes = Uint8Array.of(1,2,3), expected = sha(bytes), work = f.track(f.service.write(f.owner, { id: current.id, offset: 0, bytes })); bytes.fill(0); await work;
-	 const files = await f.files(); assert.equal(files.length, 1); assert.equal(sha(await readFile(join(f.directory, files[0]!))), expected);
+	 const files = await f.files(); assert.equal(files.length, 1); assert.equal(sha(await readFile(join(f.directory, files[0]))), expected);
 	 await f.service.abort(f.owner, { id: current.id }); assert.equal((await f.files()).length, 0);
 	});
 });

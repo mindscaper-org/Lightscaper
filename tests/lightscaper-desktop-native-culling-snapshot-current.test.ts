@@ -25,7 +25,7 @@ const contexts: readonly (readonly [string, Context])[] = [
 for (const [name, context] of contexts) test(`Lightscaper native culling ${name} selected proof and page share a genuine competing WAL snapshot`, async () => {
 	await fixture(async (database, path) => {
 		const f = seed(database, 4), writer = new DatabaseSync(path), originalPrepare = database.prepare;
-		const previous = f.photos[0]!, changed = normalizePhotoDocumentCurrentV1({ ...previous, revision: previous.revision + 1, rating: (previous.rating + 1) % 6 });
+		const previous = f.photos[0], changed = normalizePhotoDocumentCurrentV1({ ...previous, revision: previous.revision + 1, rating: (previous.rating + 1) % 6 });
 		const root = { ...f.root, revision: f.root.revision + 1, name: 'Committed competing root' }; let committed = false;
 		database.prepare = function (...args: Parameters<typeof originalPrepare>) {
 			const statement = originalPrepare.apply(database, args), [sql] = args;
@@ -79,13 +79,13 @@ const fences: readonly Fence[] = [
 ];
 
 async function afterFirstCommittedPhase(database: DatabaseSync, action: () => void,
-	run: () => Promise<void>): Promise<void> {
+	run: () => Promise<void>) {
 	const original = database.exec; let fired = false, turn: Promise<void> | undefined;
-	database.exec = function (sql: string): void {
+	database.exec = function (sql) {
 		original.call(database, sql);
 		if (sql === 'COMMIT' && !fired) {
 			fired = true;
-			turn = new Promise<void>((resolve, reject) => { setImmediate(() => { try { action(); resolve(); } catch (error) { reject(error); } }); });
+			turn = new Promise((resolve, reject) => { setImmediate(() => { try { action(); resolve(); } catch (error) { reject(error); } }); });
 			void turn.catch(() => undefined);
 		}
 	};
@@ -124,7 +124,7 @@ test('Lightscaper native culling repeats whole selected Photo admission after pr
 test('Lightscaper native culling read-only COMMIT cancellation refuses late scalar publication with its opaque reason', async () => {
 	await fixture(async database => {
 		seed(database, 2); const cancel = new AbortController(), reason = Symbol('after actual read commit'), original = database.exec; let committed = false;
-		database.exec = function (sql: string): void { original.call(database, sql); if (sql === 'COMMIT') { committed = true; cancel.abort(reason); } };
+		database.exec = function (sql) { original.call(database, sql); if (sql === 'COMMIT') { committed = true; cancel.abort(reason); } };
 		try {
 			await assert.rejects(read(database, CATALOG, { kind: 'plain' }, { photoId: photoId(0), signal: cancel.signal }), error => error === reason);
 			assert.equal(committed, true); assert.equal(database.isTransaction, false);

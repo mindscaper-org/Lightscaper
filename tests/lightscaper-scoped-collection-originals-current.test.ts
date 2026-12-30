@@ -15,8 +15,8 @@ for (const kind of ['manual', 'smart', 'saved'] as const) test(`Current scoped c
 		await f.capture(async view => {
 			assert.equal(f.calls().groups, 1); assert.equal(f.calls().closes, 0); assert.equal(f.calls().individuals, 0);
 			const ids = kind === 'saved' ? [...f.base.selectedPhotos].reverse().map(photo => photo.id) : f.base.selectedPhotos.map(photo => photo.id);
-			assert.deepEqual(view.photos.map(photo => photo.binding.photoId), ids); assert.deepEqual(f.requests[0]!.map(request => request.photoId), ids);
-			assert.equal(f.requests[0]!.length, f.base.selectedPhotos.length);
+			assert.deepEqual(view.photos.map(photo => photo.binding.photoId), ids); assert.deepEqual(f.requests[0].map(request => request.photoId), ids);
+			assert.equal(f.requests[0].length, f.base.selectedPhotos.length);
 			for (const photo of view.photos) await view.withOriginal(photo.binding.photoId, async body => {
 				assert.ok(body instanceof Blob); assert.equal(body.size, f.base.encoded.byteLength);
 				assert.equal(sha(new Uint8Array(await body.arrayBuffer())), photo.original.contentSha256);
@@ -28,7 +28,7 @@ for (const kind of ['manual', 'smart', 'saved'] as const) test(`Current scoped c
 test('Scoped collection captures group and resource methods before held group IO can mutate their owners', { timeout: 15_000 }, async context => {
 	await fixture(context, async f => {
 		const hold = f.gate(); f.hooks.open = hold.hold;
-		const work = f.capture(async view => { await view.withLutBytes(f.base.resources.luts[0]!, bytes => { assert.ok(bytes.byteLength > 0); }); });
+		const work = f.capture(async view => { await view.withLutBytes(f.base.resources.luts[0], bytes => { assert.ok(bytes.byteLength > 0); }); });
 		try { await f.reached(hold.entered, work);
 			f.originalSource.acquireGroup = async () => { assert.fail('Late group capability replacement must not run.'); };
 			f.base.lutSource.withBytes = async () => { assert.fail('Late resource capability replacement must not run.'); };
@@ -60,7 +60,7 @@ test('Scoped acquire-only collection refuses before metadata IO even when durabl
 				rebuildQueryIndexPage: actual.rebuildQueryIndexPage.bind(actual),
 				readQueryPageV2: actual.readQueryPageV2!.bind(actual), rebuildQueryIndexPageV2: actual.rebuildQueryIndexPageV2!.bind(actual),
 				async loadCatalog(...args: Parameters<typeof load>) {
-					metadata++; return Reflect.apply(load, actual, args) as ReturnType<typeof load>;
+					metadata++; return Reflect.apply(load, actual, args);
 				} } };
 		const session = new PhotoLibrarySessionCurrentV1(ports); f.registerSession(session);
 		try { assert.ok(session.collectionHandoffCurrent);
@@ -73,13 +73,13 @@ test('Scoped acquire-only collection refuses before metadata IO even when durabl
 test('Scoped collection retains whole group through an escaped body borrower and seals all captured capabilities immediately', { timeout: 15_000 }, async context => {
 	await fixture(context, async f => {
 		const hold = f.gate(); let retained: Parameters<Parameters<typeof f.capture>[0]>[0] | undefined, child: Promise<unknown> | undefined;
-		const work = f.capture(view => { retained = view; child = view.withOriginal(view.photos[0]!.binding.photoId, async body => {
+		const work = f.capture(view => { retained = view; child = view.withOriginal(view.photos[0].binding.photoId, async body => {
 			await body.arrayBuffer(); await hold.hold();
 		}); void child.catch(() => undefined); return 'complete'; });
 		try { await f.reached(hold.entered, work); assert.ok(retained); assert.equal(f.calls().closes, 0);
-			await assert.rejects(retained.withOriginal(retained.photos[0]!.binding.photoId, () => undefined), /closed/iu);
-			await assert.rejects(retained.withLutBytes(f.base.resources.luts[0]!, () => undefined), /closed/iu);
-			await assert.rejects(retained.withMaskRasterBytes(f.base.resources.brushes[0]!, () => undefined), /closed/iu);
+			await assert.rejects(retained.withOriginal(retained.photos[0].binding.photoId, () => undefined), /closed/iu);
+			await assert.rejects(retained.withLutBytes(f.base.resources.luts[0], () => undefined), /closed/iu);
+			await assert.rejects(retained.withMaskRasterBytes(f.base.resources.brushes[0], () => undefined), /closed/iu);
 			assert.equal(await remainsPending(work), true); hold.release(); assert.equal(await work, 'complete'); await child;
 			assert.equal(f.calls().closes, 1);
 		} finally { hold.release(); await Promise.allSettled([work, child]); }
@@ -90,8 +90,8 @@ test('Scoped collection retains group through actual LUT and brush child cleanup
 	for (const family of ['lut', 'brush'] as const) await fixture(context, async f => {
 		const hold = f.gate(); let child: Promise<unknown> | undefined;
 		const work = f.capture(view => {
-			child = family === 'lut' ? view.withLutBytes(f.base.resources.luts[0]!, async bytes => { assert.ok(bytes.byteLength); await hold.hold(); })
-				: view.withMaskRasterBytes(f.base.resources.brushes[0]!, async bytes => { assert.ok(bytes.byteLength); await hold.hold(); });
+			child = family === 'lut' ? view.withLutBytes(f.base.resources.luts[0], async bytes => { assert.ok(bytes.byteLength); await hold.hold(); })
+				: view.withMaskRasterBytes(f.base.resources.brushes[0], async bytes => { assert.ok(bytes.byteLength); await hold.hold(); });
 			void child.catch(() => undefined); return 'encoded';
 		});
 		try { await f.reached(hold.entered, work); assert.equal(f.calls().closes, 0); assert.equal(await remainsPending(work), true);
@@ -103,7 +103,7 @@ test('Scoped collection retains group through actual LUT and brush child cleanup
 test('Scoped collection final same-revision full Photo fence runs before group close', { timeout: 15_000 }, async context => {
 	await fixture(context, async f => {
 		await assert.rejects(f.capture(() => {
-			assert.equal(f.calls().closes, 0); const photo = f.base.photos[0]!;
+			assert.equal(f.calls().closes, 0); const photo = f.base.photos[0];
 			f.base.change(normalizePhotoDocumentCurrentV1({ ...photo, metadata: { ...photo.metadata, caption: 'Complete facts changed' } }), 0);
 		}), /changed/iu); assert.equal(f.calls().closes, 1);
 	});
@@ -112,7 +112,7 @@ test('Scoped collection final same-revision full Photo fence runs before group c
 test('Scoped collection cancellation joins held actual body consumer before whole group and Session retire', { timeout: 15_000 }, async context => {
 	await fixture(context, async f => {
 		const hold = f.gate(), stop = new AbortController(), reason = Symbol('Scoped collection cancellation');
-		const work = f.capture(async view => { await view.withOriginal(view.photos[0]!.binding.photoId, async body => {
+		const work = f.capture(async view => { await view.withOriginal(view.photos[0].binding.photoId, async body => {
 			await body.arrayBuffer(); await hold.hold(); }); }, { signal: stop.signal });
 		const refused = exactFailure(work, reason);
 		try { await f.reached(hold.entered, work); stop.abort(reason); const closing = f.session.close();
@@ -145,7 +145,7 @@ test('Permanent legacy collection keeps strict View1 facts while using complete 
 	await fixture(context, async f => {
 		await f.session.collectionHandoff.withCapture(f.base.manualBinding, async view => {
 			assert.equal(view.schemaVersion, 1); assert.equal(Object.hasOwn(view, 'maskRasterReferences'), false);
-			assert.equal(f.requests[0]!.length, f.base.selectedPhotos.length);
+			assert.equal(f.requests[0].length, f.base.selectedPhotos.length);
 			for (const entry of view.photos) await view.withOriginal(entry.binding.photoId, async body => {
 				assert.equal(sha(new Uint8Array(await body.arrayBuffer())), entry.original.contentSha256);
 			});

@@ -15,7 +15,7 @@ import { SOURCE_RGBA, LUT_BODY, gradientGraph, rectangleGraph, maskedDevelop, rg
 // The constant resource's processed pixel is [137,0,0]; interpolation of encoded bytes would differ.
 const LUT_RGB = [[78, 120, 181], [100, 103, 155], [116, 81, 123], [131, 46, 73]];
 const ALPHA = [0, 1, 127, 255];
-const lutExpected = LUT_RGB.flatMap((rgb, index) => [...rgb, ALPHA[index]!]);
+const lutExpected = LUT_RGB.flatMap((rgb, index) => [...rgb, ALPHA[index]]);
 
 test('masked LUT interpolation is linear RGB with exact input alpha and leaves the source and resource untouched', async () => {
 	for (const render of [withPhotoDevelopProxyFrameV2, withPhotoDevelopFullResolutionFrameV2]) {
@@ -34,7 +34,7 @@ test('masked LUT interpolation is linear RGB with exact input alpha and leaves t
 test('same-extent color and neighborhood detail effects use their actual processed stage under the mask', async () => {
 	const warm = createVideoEffect('white-balance-v1', { id: 'warm', params: { temperature: 100 } });
 	const color = await withPhotoDevelopProxyFrameV2({ frame: rgbaFrame(), develop: maskedDevelop([warm]) }, view => [...view.frame.pixels]);
-	assert.deepEqual(color, [[68, 128, 186], [75, 128, 175], [81, 128, 162], [87, 128, 148]].flatMap((rgb, index) => [...rgb, ALPHA[index]!]));
+	assert.deepEqual(color, [[68, 128, 186], [75, 128, 175], [81, 128, 162], [87, 128, 148]].flatMap((rgb, index) => [...rgb, ALPHA[index]]));
 	const pixels = [40, 100, 160, 220].flatMap(value => [value, value, value, 255]), frame = rgbaFrame(pixels);
 	const sharpen = createVideoEffect('detail-sharpen-v1', { id: 'detail', params: { amount: 50, threshold: 0 } });
 	const detail = await withPhotoDevelopProxyFrameV2({ frame, develop: maskedDevelop([sharpen]) }, view => [...view.frame.pixels]);
@@ -62,7 +62,7 @@ test('Photo and actual packed Frame evaluate the same authored mixed stack rathe
 		[[invert, profile()], [[244, 240, 240], [173, 102, 49], [160, 80, 37], [145, 45, 18]]],
 	] as const) {
 		const develop = maskedDevelop(effects, gradientGraph(), ['profile']), f = frameImageFixture(develop, pixels), source = lutSource();
-		const original = [...f.original], packed = [...f.pack.bytes], expected = expectedRgb.flatMap((rgb, index) => [...rgb, ALPHA[index]!]);
+		const original = [...f.original], packed = [...f.pack.bytes], expected = expectedRgb.flatMap((rgb, index) => [...rgb, ALPHA[index]]);
 		const photo = await withPhotoDevelopFullResolutionFrameV2({ frame: rgbaFrame(pixels), develop }, view => [...view.frame.pixels], { source: source.port });
 		let borrowed: Uint8Array | undefined;
 		const frame = await withFramescaperImageDevelopFrameV2(f.request, view => { borrowed = view.frame.pixels; return [...view.frame.pixels]; }, { source: source.port });
@@ -109,7 +109,7 @@ test('the admitted gradient and source are detached before an asynchronous resou
 	const port: CubeLutSourcePortV1 = { async withBytes(_reference, consume) { entered.resolve(); await release.promise; return consume(LUT_BODY); } };
 	const work = withPhotoDevelopProxyFrameV2({ frame, develop: maskedDevelop([profile()], mask) }, view => [...view.frame.pixels], { source: port });
 	const observed = work.then(value => ({ value }), error => ({ error: error as unknown }));
-	try { await Promise.race([entered.promise, work]); mask.nodes[0]!.end.x = 0.5; frame.pixels.fill(0); }
+	try { await Promise.race([entered.promise, work]); mask.nodes[0].end.x = 0.5; frame.pixels.fill(0); }
 	finally { release.resolve(); await observed; }
 	assert.deepEqual(await work, lutExpected);
 });

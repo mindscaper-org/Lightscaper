@@ -32,8 +32,8 @@ const EXECUTION = [CONTEXT, 'pixel-frame-webgl2-repair-prefix-current-v1.ts',
 	'pixel-frame-webgl2-mask-context-execute-current-v1.ts', 'pixel-frame-webgl2-mask-context-probe-current-v1.ts',
 	'pixel-frame-webgl2-mask-overlay-current-v1.ts', 'pixel-frame-webgl2-mask-overlay-glsl-current-v1.ts',
 	'pixel-frame-webgl2-masked-execution-current-v1.ts'];
-function source(path: string): string { return transformSync(readFileSync(path, 'utf8'), { loader: 'ts', format: 'esm' }).code; }
-function exactOwner(name: string, expected: string): void {
+function source(path: string) { return transformSync(readFileSync(path, 'utf8'), { loader: 'ts', format: 'esm' }).code; }
+function exactOwner(name: string, expected: string) {
 	for (const path of [IMAGING + name, (IMAGING + name).replaceAll('/', '\\')]) {
 		assert.equal(chunkGroupForModulePath(path), expected, path);
 		assert.notEqual(chunkGroupForModulePath(path + '.foreign'), expected, path);
@@ -45,7 +45,7 @@ function exactOwner(name: string, expected: string): void {
 		assert.notEqual(chunkGroupForModulePath(ROOT + directory + name), expected);
 	}
 }
-function optional(owner: string): void {
+function optional(owner: string) {
 	const group = chunkGroups.find(value => value.name === owner); assert.ok(group, owner);
 	assert.equal(group.priority, 99); assert.equal(group.minSize, 0); assert.equal(group.maxSize, 400_000);
 	assert.equal(group.includeDependenciesRecursively, false); assert.equal(EAGER_CHUNK_GROUPS.has(owner), false);

@@ -227,7 +227,7 @@ test('archive reader cleanup completes before publication and cleanup failure ro
 	assert.equal(target.records.size, 0);
 });
 
-async function rewrite(blob: Blob, mutate: (name: string, bytes: Uint8Array) => Uint8Array): Promise<Blob> {
+async function rewrite(blob: Blob, mutate: (name: string, bytes: Uint8Array) => Uint8Array) {
 	const reader = new ZipReader(new BlobReader(blob), { useWebWorkers: false });
 	const writer = new ZipWriter(new BlobWriter(), { level: 0, zip64: true, useWebWorkers: false });
 	try {

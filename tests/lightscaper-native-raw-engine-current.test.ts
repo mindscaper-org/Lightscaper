@@ -13,43 +13,43 @@ import { preparePhotoPreviewV1 } from '../src/lightscaper/preview/photo-preview-
 import camera from '../config/lightscaper-raw-fixtures.json' with { type: 'json' };
 
 const PROFILES = [['linear-headroom', 'linear-headroom-v1'], ['highlight-recovery', 'highlight-recovery-v1']] as const;
-function serialWords(words: Uint16Array): Uint8Array<ArrayBuffer> {
+function serialWords(words: Uint16Array) {
  const bytes = new Uint8Array(words.length * 2), view = new DataView(bytes.buffer);
- for (let at = 0; at < words.length; at++) view.setUint16(at * 2, words[at]!, true); return bytes;
+ for (let at = 0; at < words.length; at++) view.setUint16(at * 2, words[at], true); return bytes;
 }
-function checkNeutral(value: NativeRawResultCurrentV1, oracle: Awaited<ReturnType<typeof neutral>>): void {
+function checkNeutral(value: NativeRawResultCurrentV1, oracle: Awaited<ReturnType<typeof neutral>>) {
  assert.equal(value.format, 'rgba16le'); assert.equal(value.recipe, null); assert.equal(value.channels, 4); assert.equal(value.bits, 16);
  assert.equal(value.width, oracle.frame.descriptor.width); assert.equal(value.height, oracle.frame.descriptor.height); assert.equal(value.rawFlip, oracle.rawFlip);
  const expected = serialWords(oracle.frame.pixels); try { assert.equal(hash(value.bytes), hash(expected)); } finally { expected.fill(0); }
 }
-function checkRecovery(value: NativeRawResultCurrentV1, oracle: Awaited<ReturnType<typeof recovery>>): void {
+function checkRecovery(value: NativeRawResultCurrentV1, oracle: Awaited<ReturnType<typeof recovery>>) {
  assert.equal(value.format, 'rgba32fle'); assert.equal(value.channels, 4); assert.equal(value.bits, 32);
  assert.equal(value.width, oracle.frame.descriptor.width); assert.equal(value.height, oracle.frame.descriptor.height); assert.equal(value.rawFlip, oracle.rawFlip);
  assert.equal(value.byteLength, oracle.frame.pixels.length * 4); assert.ok(Math.abs(value.exposureScale - oracle.exposureScale) <= 1e-12);
  const view = new DataView(value.bytes.buffer); let maximumNormalizedError = 0;
  for (let at = 0; at < oracle.frame.pixels.length; at++) {
-  const sample = view.getFloat32(at * 4, true), expected = oracle.frame.pixels[at]!; assert.ok(Number.isFinite(sample));
+  const sample = view.getFloat32(at * 4, true), expected = oracle.frame.pixels[at]; assert.ok(Number.isFinite(sample));
   if (at % 4 === 3) assert.equal(sample, 1);
   maximumNormalizedError = Math.max(maximumNormalizedError, Math.abs(sample - expected) / Math.max(1, Math.abs(expected)));
  }
  assert.ok(maximumNormalizedError <= 2e-6, `Native Float32 profile exceeds declared2e-6 tolerance: ${maximumNormalizedError}.`);
 }
-function mean(value: NativeRawResultCurrentV1, roi: Readonly<{ x: number; y: number; width: number; height: number }>, channel: number): number {
+function mean(value: NativeRawResultCurrentV1, roi: Readonly<{ x: number; y: number; width: number; height: number }>, channel: number) {
  const samples = new DataView(value.bytes.buffer); let total = 0;
  for (let y = roi.y; y < roi.y + roi.height; y++) for (let x = roi.x; x < roi.x + roi.width; x++) total += samples.getFloat32(((y * value.width + x) * 4 + channel) * 4, true);
  return total / (roi.width * roi.height);
 }
-function replaceTiffScalar(bytes: Uint8Array<ArrayBuffer>, tag: number, value: number): void {
+function replaceTiffScalar(bytes: Uint8Array<ArrayBuffer>, tag: number, value: number) {
  const view = new DataView(bytes.buffer), count = view.getUint16(8, true);
  for (let index = 0; index < count; index++) { const at = 10 + index * 12; if (view.getUint16(at, true) === tag) { assert.equal(view.getUint32(at + 4, true), 1); view.setUint32(at + 8, value, true); return; } }
  throw new Error('Owned TIFF field is missing.');
 }
 /** Bounded0.44MP owned sensor for one real512px downsampling witness. Header
  * values and repeated RGGB literals are independent of either decoder. */
-function previewDng(): Uint8Array<ArrayBuffer> {
+function previewDng() {
  const old = rawDngFixtureV1(), width = 768, height = 576, bytes = new Uint8Array(old.rawOffset + width * height * 2);
  bytes.set(old.bytes.subarray(0, old.rawOffset)); old.bytes.fill(0); old.sensor.fill(0);
- for (const [tag, value] of [[256, width], [257, height], [278, height], [279, width * height * 2]]) replaceTiffScalar(bytes, tag!, value!);
+ for (const [tag, value] of [[256, width], [257, height], [278, height], [279, width * height * 2]]) replaceTiffScalar(bytes, tag, value);
  const view = new DataView(bytes.buffer), count = view.getUint16(8, true);
  for (let index = 0; index < count; index++) { const at = 10 + index * 12, tag = view.getUint16(at, true), offset = view.getUint32(at + 8, true);
   if (tag === 50720) { view.setUint32(offset, width, true); view.setUint32(offset + 4, height, true); }
@@ -91,8 +91,8 @@ void test('Actual H3 retains midtones/reference information and recovers ordered
   const source = rawRecoveryDngFixtureV1(), h1 = await f.execute('linear-headroom', source.bytes), h3 = await f.execute('highlight-recovery', source.bytes);
   try { assert.equal(h1.exposureScale, h3.exposureScale);
    for (const channel of [0, 1, 2]) assert.ok(Math.abs(mean(h3, RAW_RECOVERY_ROIS.midtone, channel) - mean(h1, RAW_RECOVERY_ROIS.midtone, channel)) < 1e-6);
-   for (const channel of [1, 2]) { const detail = RAW_RECOVERY_ROIS.highlights.map(roi => mean(h3, roi, channel)); assert.ok(detail[3]! - detail[0]! > .4);
-    for (let index = 1; index < detail.length; index++) assert.ok(detail[index]! - detail[index - 1]! > .1);
+   for (const channel of [1, 2]) { const detail = RAW_RECOVERY_ROIS.highlights.map(roi => mean(h3, roi, channel)); assert.ok(detail[3] - detail[0] > .4);
+    for (let index = 1; index < detail.length; index++) assert.ok(detail[index] - detail[index - 1] > .1);
     for (const roi of RAW_RECOVERY_ROIS.highlights) assert.ok(Math.abs(mean(h3, roi, 0) - mean(h1, roi, 0)) < .001);
    }
   } finally { h1.bytes.fill(0); h3.bytes.fill(0); source.bytes.fill(0); source.sensor.fill(0); }
@@ -116,7 +116,7 @@ void test('Genuine owned DNG has no embedded preview and native extraction does 
 });
 void test('Native embedded extraction uses the actual pinned CC0 camera body and exact independent JPEG bytes', { timeout: 15_000 }, async context => {
  await fixture(context, async f => {
-  const pin = camera.fixtures[0]!; const source = new Uint8Array(await readFile(new URL(`../vendor/lightscaper-raw-fixtures/${pin.fileName}`, import.meta.url)));
+  const pin = camera.fixtures[0]; const source = new Uint8Array(await readFile(new URL(`../vendor/lightscaper-raw-fixtures/${pin.fileName}`, import.meta.url)));
   assert.equal(source.byteLength, pin.byteLength); assert.equal(hash(source), pin.sha256);
   const oracle = await embedded(source); assert.ok(oracle); const actual = await f.execute('embedded', source);
   try { assert.equal(oracle.type, 'jpeg'); assert.equal(actual.format, 'jpeg'); assert.equal(actual.width, oracle.width); assert.equal(actual.height, oracle.height); assert.equal(actual.rawFlip, oracle.rawFlip);

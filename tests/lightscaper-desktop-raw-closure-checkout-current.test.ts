@@ -11,7 +11,7 @@ import { DESKTOP_LIGHTSCAPER_RAW_FILES_CURRENT_V1 as files, stageDesktopLightsca
  verifyDesktopLightscaperRawRuntimeCurrentV1 as verify } from '../scripts/lib/desktop-lightscaper-raw-runtime-current-v1.ts';
 
 const ROOT = resolve(import.meta.dirname, '..'), execute = promisify(execFile);
-const hash = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 void test('all33 reviewed desktop RAW payloads survive an actual CRLF Git checkout and strict public staging unchanged', { timeout: 60_000 }, async context => {
  const base = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-raw-checkout-'))), repository = join(base, 'repository');
  await mkdir(repository); const empty = join(base, 'empty-git-config'), templates = join(base, 'empty-git-templates');
@@ -19,7 +19,7 @@ void test('all33 reviewed desktop RAW payloads survive an actual CRLF Git checko
  context.after(() => rm(base, { recursive: true, force: true }));
  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^GIT_/iu.test(name))),
   GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_SYSTEM: empty, GIT_CONFIG_GLOBAL: empty, GIT_ATTR_NOSYSTEM: '1' };
- async function git(args: readonly string[]): Promise<void> {
+ async function git(args: readonly string[]) {
   await execute('git', ['-C', repository, '-c', 'core.attributesFile=', '-c', `core.hooksPath=${templates}`, ...args],
    { env, timeout: 15_000, maxBuffer: 1024 * 1024, windowsHide: true });
  }

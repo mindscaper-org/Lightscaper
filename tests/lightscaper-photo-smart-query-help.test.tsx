@@ -12,9 +12,9 @@ const identifiers = ['kind', 'all', 'any', 'terms', 'not', 'term', 'rating', 'mi
 	'value', 'keyword', 'folder', 'id', 'file-name', 'contains', 'capture-time', 'from', 'to', 'null', 'from', 'to'];
 const kinds = ['all', 'any', 'not', 'rating', 'flag', 'label', 'keyword', 'folder', 'file-name', 'capture-time'];
 
-function render(text: string): string { return renderToStaticMarkup(<PhotoSmartQueryGrammarHelp text={text} />); }
-function prose(html: string): string { return html.slice(0, html.indexOf('</p>') + 4); }
-function examples(html: string): string[] {
+function render(text: string) { return renderToStaticMarkup(<PhotoSmartQueryGrammarHelp text={text} />); }
+function prose(html: string) { return html.slice(0, html.indexOf('</p>') + 4); }
+function examples(html: string) {
 	return Array.from(html.matchAll(/<code data-photo-smart-query-example="[a-z-]+">(.*?)<\/code>/gu), match => {
 		const value = match[1];
 		assert.ok(value);

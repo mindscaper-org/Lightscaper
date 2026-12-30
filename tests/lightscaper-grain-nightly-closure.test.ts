@@ -33,10 +33,10 @@ test('omitting either reached support leaf refuses the actual Grain graph', asyn
 	}
 });
 
-async function readClosures(): Promise<{ spec: string[]; native: string[] }> {
+async function readClosures() {
 	const source = createSourceFile(SPEC, await readFile(resolve(ROOT, SPEC), 'utf8'), ScriptTarget.Latest, true);
 	const entries: string[] = [];
-	function visit(node: Node): void {
+	function visit(node: Node) {
 		if (isNewExpression(node) && isIdentifier(node.expression) && node.expression.text === 'URL'
 			&& node.arguments?.length === 2 && isStringLiteralLike(node.arguments[0]) && node.arguments[1].getText() === 'import.meta.url') entries.push(node.arguments[0].text);
 		forEachChild(node, visit);
@@ -44,16 +44,16 @@ async function readClosures(): Promise<{ spec: string[]; native: string[] }> {
 	visit(source); assert.deepEqual(entries, ['./helpers/lightscaper-grain-reference.ts']);
 	const [spec, native] = await Promise.all([
 		build({ absWorkingDir: ROOT, entryPoints: [SPEC], bundle: true, write: false, metafile: true, platform: 'node', format: 'esm', packages: 'external', logLevel: 'silent' }),
-		build({ absWorkingDir: ROOT, entryPoints: [resolve(ROOT, 'tests/browser', entries[0]!)], bundle: true, write: false, metafile: true, platform: 'browser', format: 'esm', logLevel: 'silent' }),
+		build({ absWorkingDir: ROOT, entryPoints: [resolve(ROOT, 'tests/browser', entries[0])], bundle: true, write: false, metafile: true, platform: 'browser', format: 'esm', logLevel: 'silent' }),
 	]);
 	for (const output of Object.values(native.metafile.outputs)) assert.deepEqual(output.imports, []);
 	assert.equal(Object.keys(native.metafile.inputs).some(path => path.includes('node_modules/@ffmpeg/')), false);
 	return { spec: Object.keys(spec.metafile.inputs), native: Object.keys(native.metafile.inputs) };
 }
 
-function assertAdmitted(paths: readonly string[], inputs: typeof NIGHTLY_TEST_PAYLOAD_INPUTS): void {
+function assertAdmitted(paths: readonly string[], inputs: typeof NIGHTLY_TEST_PAYLOAD_INPUTS) {
 	for (const path of paths.filter(value => !value.startsWith('node_modules/'))) {
 		assert.ok(inputs.some(input => input.kind === 'file' ? path === input.source && path === input.destination
-			: path.startsWith(`${input.source}/`) && input.source === input.destination && !('exclude' in input && input.exclude.has(path.slice(input.source.length + 1).split('/')[0]!))), `nightly graph omits ${path}`);
+			: path.startsWith(`${input.source}/`) && input.source === input.destination && !('exclude' in input && input.exclude.has(path.slice(input.source.length + 1).split('/')[0]))), `nightly graph omits ${path}`);
 	}
 }

@@ -62,10 +62,10 @@ export async function scopedPreviewFixtureCurrentV1(context: TestContext, option
 	const rawFrame: typeof withDecodedRawOriginalV1 = (value, consume) => withDecodedRawOriginalV1(value, frame => {
 		assert.equal(native.active(), 0); pixels.push(frame.frame.pixels.buffer); return consume(frame);
 	}, { loadModule: moduleBytes, createWorker: native.createWorker });
-	async function assertBody(value: unknown): Promise<void> {
+	async function assertBody(value: unknown) {
 		const canonical = canonicalMediaContentBlob(Reflect.get(value as object, 'body'));
 		assert.equal(body instanceof File, true); assert.equal(canonical.size, bytes.byteLength);
-		assert.equal(scopedPreviewShaCurrentV1(new Uint8Array(await Reflect.apply(BODY_BYTES, canonical, []) as ArrayBuffer)), scopedPreviewShaCurrentV1(bytes));
+		assert.equal(scopedPreviewShaCurrentV1(new Uint8Array(await Reflect.apply(BODY_BYTES, canonical, []))), scopedPreviewShaCurrentV1(bytes));
 	}
 	const regenerate: NonNullable<PhotoPreviewSchedulerOptionsCurrentV1['regenerate']> = async (value, consume) => {
 		await assertBody(value);

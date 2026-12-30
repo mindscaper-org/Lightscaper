@@ -34,7 +34,7 @@ async function managedFixture() {
 		catalog = new PhotoCatalogRepositoryCurrentV1({ indexedDB: f.native.factory, databaseName: selected.location.catalogDatabaseName, verifyOriginal: media.verifyOriginal });
 		const actualMedia = media, actualCatalog = catalog, sources = await Promise.all(f.photos.map(photo => actualCatalog.loadPhoto(photo.catalogId, photo.id)));
 		assert.ok(sources.every(photo => photo !== null));
-		const photos = sources.map(photo => { assert.ok(photo); return photo; }), catalogId = photos[0]!.catalogId;
+		const photos = sources.map(photo => { assert.ok(photo); return photo; }), catalogId = photos[0].catalogId;
 		const selections = photos.map(photo => ({ photoId: photo.id, revision: photo.revision, original: photo.original }));
 		const provenance = { schemaVersion: 1, operation: 'hdr-merge-v1', referenceIndex: 0, alignment: 'none', deghost: { mode: 'off', threshold: 0 },
 			inputs: photos.map((photo, index) => ({ product: 'lightscaper', ownerId: photo.catalogId, sourceId: photo.id, revision: photo.revision,
@@ -66,7 +66,7 @@ async function managedFixture() {
 			stage: async (...args: Parameters<typeof actualMedia.mediaRepository.catalogOriginals.stage>) => { calls.stages++; return actualMedia.mediaRepository.catalogOriginals.stage(...args); },
 			promote: async (...args: Parameters<typeof actualMedia.mediaRepository.catalogOriginals.promote>) => { calls.promotions++; await hooks.promote(); return actualMedia.mediaRepository.catalogOriginals.promote(...args); },
 		} }, journal: actualMedia.settingsRepository, createImportId: () => IMPORT_ID,
-		exclusive: async <Result>(_catalogId: string, run: (signal?: AbortSignal) => Promise<Result>, signal?: AbortSignal): Promise<Result> => { calls.leases++; return run(signal); } };
+		exclusive: async <Result>(_catalogId: string, run: (signal?: AbortSignal) => Promise<Result>, signal?: AbortSignal) => { calls.leases++; return run(signal); } };
 		const recovery = { ...ports, catalog: { loadCatalog: guardedCatalog.loadCatalog, loadPhoto: guardedCatalog.loadPhoto,
 			publishPhotos: actualCatalog.publishPhotos.bind(actualCatalog) } };
 		const inspect = async () => {
@@ -86,7 +86,7 @@ test('unchanged ordinary managed Current publication retains its file-import pol
 	try {
 		assert.equal(IMAGE_IMPORT_LIMITS.maximumFileInputBytes, 64 * 1024 * 1024);
 		const receipts = await importManagedPhotosCurrentV1(f.catalogId, [f.entry], f.recovery);
-		assert.equal(receipts.length, 1); assert.equal(receipts[0]!.status, 'imported');
+		assert.equal(receipts.length, 1); assert.equal(receipts[0].status, 'imported');
 		const state = await f.inspect(); assert.ok(state.photo); assert.equal(state.intent, undefined);
 		assert.equal(state.roots.roots.filter(root => root.photoId === f.entry.photo.id && root.importId === null).length, 1);
 	} finally { await f.close(); }
@@ -97,9 +97,9 @@ test('named managed HDR publication persists a default Photo3, immutable body an
 	try {
 		const before = await f.inspect(), acknowledged: unknown[] = [];
 		const receipts = await api.publishManagedHdrPhotoCurrentV1(f.catalogId, f.selections, f.entry, f.ports, { onPublished: value => { acknowledged.push(value); } });
-		assert.equal(receipts.length, 1); assert.equal(receipts[0]!.status, 'imported'); assert.deepEqual(acknowledged, receipts);
+		assert.equal(receipts.length, 1); assert.equal(receipts[0].status, 'imported'); assert.deepEqual(acknowledged, receipts);
 		const state = await f.inspect(); assert.ok(state.photo); assert.equal(state.photo.schemaVersion, 3); assert.equal(state.photo.revision, 0);
-		assert.equal(state.photo.versions.length, 1); assert.deepEqual(state.photo.versions[0]!.develop, defaultImageDevelopStateV1()); assert.equal(state.photo.extractedMetadata, null);
+		assert.equal(state.photo.versions.length, 1); assert.deepEqual(state.photo.versions[0].develop, defaultImageDevelopStateV1()); assert.equal(state.photo.extractedMetadata, null);
 		assert.equal(state.root.photoCount, before.root.photoCount + 1); assert.equal(state.intent, undefined);
 		assert.equal(state.roots.roots.filter(root => root.photoId === state.photo!.id && root.importId === null).length, 1);
 		await f.media.verifyOriginal(state.photo.original); const body = await f.media.mediaRepository.loadAsset(state.photo.original.storageKey); assert.ok(body instanceof Blob);
@@ -120,10 +120,10 @@ test('named managed HDR publication persists a default Photo3, immutable body an
 
 test('a stale selected Photo releases staged HDR custody and never returns a positive native publication ACK', async () => {
 	const api = await owner(), f = await managedFixture(), acknowledged: unknown[] = [];
-	f.hooks.beforePublish = async () => { const source = f.sources[0]!; await f.catalog.savePhoto({ ...source, rating: 4 }, source.revision); };
+	f.hooks.beforePublish = async () => { const source = f.sources[0]; await f.catalog.savePhoto({ ...source, rating: 4 }, source.revision); };
 	try {
 		const before = await f.inspect(), receipts = await api.publishManagedHdrPhotoCurrentV1(f.catalogId, f.selections, f.entry, f.ports, { onPublished: value => { acknowledged.push(value); } });
-		assert.equal(receipts.length, 1); assert.equal(receipts[0]!.status, 'failed'); assert.deepEqual(acknowledged, []);
+		assert.equal(receipts.length, 1); assert.equal(receipts[0].status, 'failed'); assert.deepEqual(acknowledged, []);
 		const state = await f.inspect(); assert.equal(state.photo, null); assert.equal(state.root.photoCount, before.root.photoCount); assert.equal(state.intent, undefined);
 		assert.equal(state.roots.roots.some(root => root.photoId === f.entry.photo.id), false);
 		assert.equal(f.calls.writes, 1); assert.equal(f.calls.stages, 1); assert.equal(f.calls.publishes, 1);
@@ -136,7 +136,7 @@ test('a stale selected Photo releases staged HDR custody and never returns a pos
 test('managed HDR preserves a real positive ACK across postcommit cancellation and recovers promotion without rechecking changed sources', async () => {
 	const api = await owner(), f = await managedFixture(), stop = new AbortController(), acknowledged: unknown[] = [];
 	const opaque = Proxy.revocable({}, {}); opaque.revoke();
-	f.hooks.afterPublish = async () => { const source = f.sources[0]!; await f.catalog.savePhoto({ ...source, rating: 5 }, source.revision); stop.abort(opaque.proxy); };
+	f.hooks.afterPublish = async () => { const source = f.sources[0]; await f.catalog.savePhoto({ ...source, rating: 5 }, source.revision); stop.abort(opaque.proxy); };
 	try {
 		const work = api.publishManagedHdrPhotoCurrentV1(f.catalogId, f.selections, f.entry, f.ports, { signal: stop.signal, onPublished: value => { acknowledged.push(value); } });
 		const result = await work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
@@ -155,7 +155,7 @@ for (const failure of ['promotion', 'lost-ack'] as const) test(`managed HDR ${fa
 	else f.hooks.afterPublish = async () => { throw new Error('Native commit notification was lost.'); };
 	try {
 		const receipts = await api.publishManagedHdrPhotoCurrentV1(f.catalogId, f.selections, f.entry, f.ports, { onPublished: value => { acknowledged.push(value); } });
-		assert.equal(receipts[0]!.status, 'imported'); assert.deepEqual(acknowledged, receipts);
+		assert.equal(receipts[0].status, 'imported'); assert.deepEqual(acknowledged, receipts);
 		const state = await f.inspect(); assert.ok(state.photo); assert.equal(state.intent, undefined);
 		assert.equal(state.roots.roots.filter(root => root.photoId === f.entry.photo.id && root.importId === null).length, 1); await f.media.verifyOriginal(state.photo.original);
 	} finally { await f.close(); }
@@ -181,9 +181,9 @@ test('managed HDR pins native publication, selected identities and observer rece
 		const work = api.publishManagedHdrPhotoCurrentV1(f.catalogId, f.selections, f.entry, f.ports, options);
 		f.ports.catalog.publishDerivedPhotoCurrentV1 = async () => { throw new Error('Replacement publisher must not run.'); };
 		f.ports.createImportId = () => { throw new Error('Replacement allocator must not run.'); };
-		f.selections[0]!.revision++;
+		f.selections[0].revision++;
 		options.onPublished = () => { throw new Error('Replacement observer must not run.'); };
-		const receipts = await work; assert.equal(receipts[0]!.status, 'imported'); assert.deepEqual(acknowledged, receipts);
+		const receipts = await work; assert.equal(receipts[0].status, 'imported'); assert.deepEqual(acknowledged, receipts);
 		assert.equal(f.calls.publishes, 1); assert.ok((await f.inspect()).photo);
 	} finally { await f.close(); }
 });
@@ -202,7 +202,7 @@ test('HDR body, provenance and default-result admission precede any journal, Ori
 	const api = await owner(), f = await managedFixture();
 	try {
 		const corrupt = f.bytes.slice(); corrupt[0] = 0;
-		const unrelated = structuredClone(f.provenance); unrelated.inputs[0]!.sourceId = 'another-photo';
+		const unrelated = structuredClone(f.provenance); unrelated.inputs[0].sourceId = 'another-photo';
 		const wrongProvenance = await encodeImageHdrOriginalV1(f.frame, unrelated);
 		const nondefault = normalizePhotoDocumentCurrentV1({ ...f.entry.photo, versions: f.entry.photo.versions.map(version => ({ ...version,
 			develop: { ...version.develop, effects: [createVideoEffectV2('tone-ladder-v1', { id: 'copied-develop', params: { exposure: 1 } })] } })) });

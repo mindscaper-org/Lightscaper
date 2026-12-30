@@ -31,9 +31,9 @@ void test('Lightscaper native group authenticates every same-key and different-l
 void test('Lightscaper native group refuses a late missing custody alias without publishing a prefix or retaining earlier pins', { timeout: 15_000 }, async () => {
 	await fixture(async f => {
 		const requests = await seedAliases(f, 2), group = groupTransport(f.server);
-		await f.media.catalogOriginals.release(f.request.catalogId, [requests[1]!.photoId]);
+		await f.media.catalogOriginals.release(f.request.catalogId, [requests[1].photoId]);
 		await assert.rejects(group.open(requests));
-		await releaseAliases(f, [f.request, requests[0]!]); await f.media.deleteAsset(f.entry.original.storageKey);
+		await releaseAliases(f, [f.request, requests[0]]); await f.media.deleteAsset(f.entry.original.storageKey);
 	});
 });
 void test('Lightscaper native group validates exact indexed range and denies foreign group owners', { timeout: 15_000 }, async () => {
@@ -42,7 +42,7 @@ void test('Lightscaper native group validates exact indexed range and denies for
 		const ticket = readGroup(await group.open(requests), requests);
 		try {
 			for (const index of [-0, -1, 0.5, 2]) await assert.rejects(group.read({ id: ticket.id }, index, 0, 1));
-			for (const [offset, length] of [[-0, 1], [0, 0], [0, 1_048_577], [f.entry.bytes.length, 1]]) await assert.rejects(group.read({ id: ticket.id }, 0, offset!, length!));
+			for (const [offset, length] of [[-0, 1], [0, 0], [0, 1_048_577], [f.entry.bytes.length, 1]]) await assert.rejects(group.read({ id: ticket.id }, 0, offset, length));
 			await assert.rejects(peer.read({ id: ticket.id }, 0, 0, 1)); await peer.close({ id: ticket.id });
 			const bytes = await group.read({ id: ticket.id }, 1, 0, 17); assert.ok(bytes instanceof Uint8Array); assert.equal(sha(bytes), sha(f.entry.bytes.subarray(0, 17)));
 		} finally { await group.close({ id: ticket.id }); }

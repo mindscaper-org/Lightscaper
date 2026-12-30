@@ -42,7 +42,7 @@ test('the exact two native raster decoder leaves share existing optional file ad
 	assert.equal(group.includeDependenciesRecursively, false); assert.equal(EAGER_CHUNK_GROUPS.has(owner), false);
 });
 
-function originalPng(): Uint8Array<ArrayBuffer> {
+function originalPng() {
 	const header = new Uint8Array(13), view = new DataView(header.buffer); view.setUint32(0, 2); view.setUint32(4, 1); header.set([8, 6], 8);
 	return new Uint8Array(Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pngChunk('IHDR', header),
 		pngChunk('IDAT', new Uint8Array(deflateSync(Uint8Array.of(0, ...PIXELS)))), pngChunk('IEND', new Uint8Array())]));

@@ -155,17 +155,17 @@ test('the actual Photo Session exposes scoped original reading and Close joins i
 	f.ports.backup = { readSnapshot: f.repository.readSnapshot.bind(f.repository),
 		captureSmartCollectionArchiveV1: f.repository.captureSmartCollectionArchiveV1.bind(f.repository),
 		loadOriginal: async (original, signal) => { borrowed = signal; entered.resolve(); await release.promise; return new Blob([new Uint8Array(original.byteLength)]); } };
-	const session = new PhotoLibrarySessionV1(f.ports), before = await f.repository.loadPhoto('catalog', f.photos[0]!.id);
+	const session = new PhotoLibrarySessionV1(f.ports), before = await f.repository.loadPhoto('catalog', f.photos[0].id);
 	try {
 		assert.ok(session.develop.original);
-		const work = session.develop.original.withFrame({ schemaVersion: 1, photoId: f.photos[0]!.id, expectedRevision: 0 }, async () => { consumed++; });
+		const work = session.develop.original.withFrame({ schemaVersion: 1, photoId: f.photos[0].id, expectedRevision: 0 }, async () => { consumed++; });
 		const outcome = work.then(() => ({ failed: false, error: undefined as unknown }), (error: unknown) => ({ failed: true, error }));
 		await entered.promise; const closing = session.close(); assert.equal(await remainsPending(closing), true);
 		assert.equal(f.calls.close, 0); assert.ok(borrowed?.aborted);
 		release.resolve(); const rejected = await outcome; await closing;
 		assert.equal(rejected.failed, true); assert.equal(rejected.error, borrowed.reason);
 		assert.equal(consumed, 0); assert.equal(f.calls.close, 1);
-		assert.deepEqual(await f.repository.loadPhoto('catalog', f.photos[0]!.id), before);
-		await assert.rejects(session.develop.original.withFrame({ schemaVersion: 1, photoId: f.photos[0]!.id, expectedRevision: 0 }, async () => undefined), /closed/iu);
+		assert.deepEqual(await f.repository.loadPhoto('catalog', f.photos[0].id), before);
+		await assert.rejects(session.develop.original.withFrame({ schemaVersion: 1, photoId: f.photos[0].id, expectedRevision: 0 }, async () => undefined), /closed/iu);
 	} finally { release.resolve(); await session.close(); await f.close(); }
 });

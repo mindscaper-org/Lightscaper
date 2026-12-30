@@ -47,7 +47,7 @@ for (const reference of CURVE_REFERENCES) test(`actual Photo proxy agrees with l
 	}
 });
 
-function crc32(bytes: Uint8Array): number {
+function crc32(bytes: Uint8Array) {
 	let value = 0xffffffff;
 	for (const byte of bytes) {
 		value ^= byte;

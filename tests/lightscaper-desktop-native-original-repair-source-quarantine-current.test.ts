@@ -10,7 +10,7 @@ void test('Lightscaper actual upload close failure prevents repair publication a
 	{ timeout: 15_000, concurrency: false }, async context => {
 		const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-repair-source-quarantine-'));
 		let worker: Worker | undefined, exited = false, terminating: Promise<number> | undefined, received: unknown, failure: unknown, expired = false;
-		const stop = (): void => { if (worker && !exited) { terminating ??= worker.terminate(); void terminating.catch(() => undefined); } };
+		const stop = () => { if (worker && !exited) { terminating ??= worker.terminate(); void terminating.catch(() => undefined); } };
 		context.signal.addEventListener('abort', stop, { once: true });
 		const deadline = setTimeout(() => { expired = true; stop(); }, 12_000);
 		try {

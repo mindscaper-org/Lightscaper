@@ -48,7 +48,7 @@ for (const processVersion of [1, 2] as const) test(`Light selected Photo${proces
 	const f = fixture(processVersion), before = structuredClone(f.photo), packBefore = f.pack.bytes.slice();
 	const result = await createPhotoImageHandoffSourceV1(f.request), source = result.source;
 	assert.equal(source.schemaVersion, 2); assert.equal(source.develop.processVersion, processVersion);
-	assert.deepEqual(source.develop, f.photo.versions[1]!.develop); assert.deepEqual(source.developed, { width: 2, height: 2 });
+	assert.deepEqual(source.develop, f.photo.versions[1].develop); assert.deepEqual(source.developed, { width: 2, height: 2 });
 	assert.equal(source.original.fileName, 'é.png'); assert.equal(source.provenance.original.exactName, 'e\u0301.png');
 	assert.deepEqual(source.provenance.origin, { schemaFamily: 'lightscaper', schemaVersion: processVersion, catalogId: f.photo.catalogId,
 		photoId: f.photo.id, revision: f.photo.revision, versionId: 'selected-copy', versionKind: 'virtual-copy', versionName: 'Saved copy',
@@ -61,8 +61,8 @@ for (const processVersion of [1, 2] as const) test(`Light selected Photo${proces
 
 test('Light current editable source retains disabled recipe LUT references without borrowing or applying them', async () => {
 	const f = fixture(), result = await createPhotoImageHandoffSourceV1(f.request);
-	assert.deepEqual(framescaperImageSourceResourceReferencesV2(result.source), [currentRecipe().effects[0]!.params.lut]);
-	assert.equal(result.source.develop.effects[0]!.enabled, false);
+	assert.deepEqual(framescaperImageSourceResourceReferencesV2(result.source), [currentRecipe().effects[0].params.lut]);
+	assert.equal(result.source.develop.effects[0].enabled, false);
 	assert.deepEqual(await (await reader(result)).readFrame(0), f.pixels);
 });
 
@@ -95,7 +95,7 @@ for (const [key, value] of [['width', 3], ['height', 1], ['hasAlpha', true]] as 
 });
 
 test('Light source authenticates whole pack bytes before exposing an archive body', async () => {
-	const f = fixture(), bytes = f.pack.bytes.slice(); bytes[bytes.length - 1] = bytes[bytes.length - 1]! ^ 1;
+	const f = fixture(), bytes = f.pack.bytes.slice(); bytes[bytes.length - 1] = bytes[bytes.length - 1] ^ 1;
 	await assert.rejects(createPhotoImageHandoffSourceV1({ ...f.request, pack: { ...f.pack, bytes } }), /digest/iu);
 });
 
@@ -161,7 +161,7 @@ test('Light source wipes its owned decoded plane when cancellation lands after t
 test('Light source authenticates the original section even when complete pack digest is re-signed', async () => {
 	const f = fixture(), bytes = f.pack.bytes.slice();
 	// The canonical pack header carries the original offset at byte 32.
-	const offset = Number(new DataView(bytes.buffer).getBigUint64(32, true)); bytes[offset] = bytes[offset]! ^ 1;
+	const offset = Number(new DataView(bytes.buffer).getBigUint64(32, true)); bytes[offset] = bytes[offset] ^ 1;
 	const pack = { ...f.pack, bytes, contentSha256: createHash('sha256').update(bytes).digest('hex') };
 	await assert.rejects(createPhotoImageHandoffSourceV1({ ...f.request, pack }), /original.*digest|original.*section|header/iu);
 });

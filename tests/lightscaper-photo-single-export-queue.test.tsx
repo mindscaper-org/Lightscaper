@@ -67,7 +67,7 @@ for (const format of ['png', 'jpeg'] as const) {
 				await act(async () => { commit.release.resolve(); await retired; await settle(); });
 				// A retired generation cannot reopen/register presentation; read its real irreversible ACK instead.
 				assert.equal(m.dom.find(`[data-photo-${format}-export-dialog]`), null); assert.equal(f.preparedSaves.length, 1);
-				assert.deepEqual(f.preparedSaves[0]!.savedFile(), { method: 'file-system-access', fileName: format === 'png' ? 'Queue original.png' : 'Queue original.jpg', size: f.outputs[0]!.byteLength });
+				assert.deepEqual(f.preparedSaves[0].savedFile(), { method: 'file-system-access', fileName: format === 'png' ? 'Queue original.png' : 'Queue original.jpg', size: f.outputs[0].byteLength });
 				assertSingleExportPixels(f); assert.equal(f.pickers, 1); assert.equal(f.renders, 1); assert.equal(f.events.includes('abort'), false);
 			});
 		});
@@ -118,7 +118,7 @@ test('hidden partial JSON retains the native image ACK and retries only JSON fro
 			await m.event('[data-photo-raster-export-sidecar-retry]', 'onClick');
 			await act(async () => { await waitFor(() => m.dom.find('[data-photo-raster-export-sidecar-receipt]') !== null, 'JSON-only retry receipt'); });
 			assert.equal(f.jsonAttempts, 2); assert.equal(f.json.length, 1); assert.equal(f.captures, 1); assert.equal(f.pickers, 1); assert.equal(f.renders, 1);
-			assert.match(f.json[0]!, new RegExp(f.photo.id)); assertSingleExportPixels(f);
+			assert.match(f.json[0], new RegExp(f.photo.id)); assertSingleExportPixels(f);
 		});
 	});
 });

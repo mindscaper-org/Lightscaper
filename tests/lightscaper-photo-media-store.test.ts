@@ -152,7 +152,7 @@ test('a failed original slice read joins durable staging retirement without publ
 	let reads = 0;
 	context.mock.method(Blob.prototype, 'arrayBuffer', function (this: Blob) {
 		if (++reads === 2) return Promise.reject(primary);
-		return Reflect.apply(nativeRead, this, []) as Promise<ArrayBuffer>;
+		return Reflect.apply(nativeRead, this, []);
 	});
 	try {
 		await assert.rejects(store.mediaRepository.writeAsset('failed-byte-original', new Blob(['Original'])), error => error === primary);
@@ -168,7 +168,7 @@ test('Close joins a pending original byte read and its physical buffer retiremen
 	const nativeRead = Blob.prototype.arrayBuffer;
 	let reads = 0, owned: ArrayBuffer | undefined;
 	context.mock.method(Blob.prototype, 'arrayBuffer', async function (this: Blob) {
-		const bytes = await Reflect.apply(nativeRead, this, []) as ArrayBuffer;
+		const bytes = await Reflect.apply(nativeRead, this, []);
 		if (++reads === 2) { owned = bytes; entered.resolve(); await release.promise; }
 		return bytes;
 	});
@@ -277,7 +277,7 @@ test('version change uses terminal cleanup and refuses reopening the stale owner
 	const setup = fixture();
 	const store = setup.create();
 	await store.ready();
-	setup.opened[0]!.onversionchange!(new Event('versionchange') as IDBVersionChangeEvent);
+	setup.opened[0].onversionchange!(new Event('versionchange') as IDBVersionChangeEvent);
 	await assert.rejects(store.ready(), { code: 'STORE_VERSION_STALE' });
 	await store.close();
 	assert.equal(setup.closed(), 1);
@@ -317,7 +317,7 @@ test('cleanup failures aggregate while OPFS and actual database release are both
 	const store = new PhotoMediaStoreV1({ indexedDB: setup.factory, databaseName: setup.databaseName,
 		locks: null, preferOpfs: false, syncWorkerClient: client });
 	await store.ready();
-	setup.opened[0]!.transaction = () => { throw releaseFailure; };
+	setup.opened[0].transaction = () => { throw releaseFailure; };
 	const closing = store.close();
 	await assert.rejects(closing, (error: unknown) => error instanceof AggregateError
 		&& error.errors.includes(releaseFailure) && error.errors.includes(workerFailure));

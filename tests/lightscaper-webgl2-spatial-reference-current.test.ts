@@ -21,8 +21,8 @@ const descriptor = (width: number, height = 1) => ({ schemaVersion: 1 as const, 
 const frame = (width: number, values: ArrayLike<number>, height = 1): LinearWorkingPixelFrameV1 => ({ descriptor: descriptor(width, height), pixels: Float32Array.from(values) });
 const encode = (value: number) => Math.sign(value) * (Math.abs(value) <= .0031308 ? Math.abs(value) * 12.92 : 1.055 * Math.abs(value) ** (1 / 2.4) - .055);
 const decode = (value: number) => Math.sign(value) * (Math.abs(value) <= .04045 ? Math.abs(value) / 12.92 : ((Math.abs(value) + .055) / 1.055) ** 2.4);
-function shifted(value: number, ulps: number): number {
-	const sample = Float32Array.of(value), bits = new Uint32Array(sample.buffer); bits[0] = bits[0]! + ulps; return sample[0]!;
+function shifted(value: number, ulps: number) {
+	const sample = Float32Array.of(value), bits = new Uint32Array(sample.buffer); bits[0] = bits[0] + ulps; return sample[0];
 }
 async function nativeSpatial(source: LinearWorkingPixelFrameV1, value: ReturnType<typeof effect>): Promise<LinearWorkingPixelFrameV1> {
 	const plan = prepareLinearSpatialEffectV1(value, source.descriptor), pixels = new Float32Array(source.pixels.length);
@@ -43,14 +43,14 @@ test('a genuine native neighborhood correction can round back to Original withou
 	assert.equal(native.neutral, false); assert.equal(spatialPass(value, source.descriptor).params0[0], 1);
 	// The vertical weights cancel on this one-row input. The horizontal
 	// binomial mean is (left + 2*center + right)/4 in continuous encoded RGB.
-	const center = encode(source.pixels[4]!), mean = (encode(low) + 2 * center + encode(low)) / 4;
+	const center = encode(source.pixels[4]), mean = (encode(low) + 2 * center + encode(low)) / 4;
 	const corrected = decode(center + (center - mean) / 256);
-	assert.ok(center > mean); assert.ok(corrected > source.pixels[4]!);
+	assert.ok(center > mean); assert.ok(corrected > source.pixels[4]);
 	assert.equal(Object.is(Math.fround(corrected), source.pixels[4]), true);
 	const expected = await nativeSpatial(source, value), pass = spatialPass(value, source.descriptor);
 	assert.equal(Object.is(expected.pixels[4], Math.fround(corrected)), true);
 	assert.equal(await validate(source, expected, [pass], check), true);
-	const result = frame(3, expected.pixels); result.pixels[4] = shifted(expected.pixels[4]!, 1);
+	const result = frame(3, expected.pixels); result.pixels[4] = shifted(expected.pixels[4], 1);
 	assert.equal(await validate(source, result, [pass], check), true,
 		'An actual neighborhood computation cannot inherit Original ancestry from a rounded coincidence.');
 });
@@ -75,7 +75,7 @@ test('CA → coupled spatial stages propagate either reconstructed channel to Gr
 		const source = frame(3, [2, 1, 2, 1, 3, 1, 3, 1, 4, 1, 4, 1]);
 		const ca = effect('chromatic-aberration-v1', { red: active === 'red' ? -100 : 0, blue: active === 'blue' ? -100 : 0 });
 		const corrected = await nativeCa(source, ca), caPass = opticsPass(ca, source.descriptor), channel = active === 'red' ? 0 : 2;
-		assert.ok(corrected.pixels[channel]! > source.pixels[channel]!); assert.equal(corrected.pixels[1], 1);
+		assert.ok(corrected.pixels[channel] > source.pixels[channel]); assert.equal(corrected.pixels[1], 1);
 		for (const value of [effect('grain-v1', { amount: 50, seed: 23 }),
 			effect('post-crop-vignette-v1', { amount: -100, midpoint: 0, feather: 0, highlights: 100 })]) {
 			const expected = await nativeSpatial(corrected, value), result = frame(3, expected.pixels);
@@ -98,12 +98,12 @@ test('CA → coupled spatial stages propagate either reconstructed channel to Gr
 test('all seven spatial families use incoming Float32 planes among optics and changing geometry', async () => {
 	const source = frame(3, [.125, .25, .5, 1, .25, .5, .75, .5, .75, .125, .25, 1,
 		.5, .75, .125, 1, .125, .25, .75, 1, .75, .5, .25, .5, .25, .125, .5, 1, .5, .25, .75, 1, -0, 1e-30, 2, 0], 3);
-	const before = source.pixels.slice(), values = [neighborhoods[0]!, effect('post-crop-vignette-v1', { amount: -25, highlights: 25 }),
-		neighborhoods[1]!, neighborhoods[2]!, effect('grain-v1', { amount: 25, seed: 23 }), neighborhoods[3]!, neighborhoods[4]!];
+	const before = source.pixels.slice(), values = [neighborhoods[0], effect('post-crop-vignette-v1', { amount: -25, highlights: 25 }),
+		neighborhoods[1], neighborhoods[2], effect('grain-v1', { amount: 25, seed: 23 }), neighborhoods[3], neighborhoods[4]];
 	const ca = effect('chromatic-aberration-v1', { red: -70, blue: 30 }), passes: unknown[] = [opticsPass(ca, source.descriptor)];
 	let expected = await nativeCa(source, ca);
 	for (let index = 0; index < values.length; index++) {
-		const value = values[index]!; passes.push(spatialPass(value, expected.descriptor)); expected = await nativeSpatial(expected, value);
+		const value = values[index]; passes.push(spatialPass(value, expected.descriptor)); expected = await nativeSpatial(expected, value);
 		if (index === 2) {
 			const geometry = { schemaVersion: 1 as const, crop: { x: 0, y: 0, width: 2 / 3, height: 1 }, rotationDegrees: 90,
 				flipHorizontal: false, flipVertical: false, perspective: null };
@@ -120,7 +120,7 @@ test('all seven spatial families use incoming Float32 planes among optics and ch
 	}
 	assert.deepEqual([expected.descriptor.width, expected.descriptor.height], [3, 2]);
 	assert.equal(await validate(source, expected, passes, check), true);
-	const wrong = frame(3, expected.pixels, 2); wrong.pixels[0] = shifted(expected.pixels[0]!, 32);
+	const wrong = frame(3, expected.pixels, 2); wrong.pixels[0] = shifted(expected.pixels[0], 32);
 	assert.equal(await validate(source, wrong, passes, check), false); assert.deepEqual(source.pixels, before);
 });
 

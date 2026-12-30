@@ -38,7 +38,7 @@ function collect(db: DatabaseSync, context: Context, first: PhotoLibraryPageV1) 
 	}
 	return { ids, empty };
 }
-function ordinaryExpected(f: ReturnType<typeof seed>, context: Extract<Context, { kind: 'query' }>): string[] {
+function ordinaryExpected(f: ReturnType<typeof seed>, context: Extract<Context, { kind: 'query' }>) {
 	const query = context.query, metadata = 'schemaVersion' in query;
 	const matches = metadata ? photoQueryMatcherV2(f.root, query) : photoQueryMatcherV1(f.root, query);
 	const rows = metadata ? f.rowsV2 : f.rowsV1;
@@ -46,7 +46,7 @@ function ordinaryExpected(f: ReturnType<typeof seed>, context: Extract<Context, 
 		key: metadata ? photoQueryRowKeyV2(row as typeof f.rowsV2[number], query.sort.field) : photoQueryRowKeyV1(row as typeof f.rowsV1[number], query.sort.field) }));
 	keys.sort((a, b) => {
 		if (query.sort.field === 'capture-time' && a.key[1] !== b.key[1]) return Number(a.key[1]) - Number(b.key[1]);
-		for (let i = 0; i < a.key.length; i++) if (a.key[i] !== b.key[i]) return (a.key[i]! < b.key[i]! ? -1 : 1) * (query.sort.direction === 'ascending' ? 1 : -1);
+		for (let i = 0; i < a.key.length; i++) if (a.key[i] !== b.key[i]) return (a.key[i] < b.key[i] ? -1 : 1) * (query.sort.direction === 'ascending' ? 1 : -1);
 		return 0;
 	}); return keys.map(row => row.id);
 }
@@ -65,7 +65,7 @@ for (const field of ['photo-id', 'file-name', 'capture-time', 'rating'] as const
 				const query = protocol === 'legacy' ? legacy : metadata, context: Context = protocol === 'saved' ? { kind: 'saved', collectionId: 'saved', collapsed } : { kind: 'query', query, collapsed };
 				const expected = collapsed ? protocol === 'legacy' ? legacyExpected(f, legacy) : metadataExpected(f, metadata)
 					: ordinaryExpected(f, { kind: 'query', query, collapsed });
-				const index = Math.floor(expected.length / 3), selected = expected[index]!; assert.ok(selected);
+				const index = Math.floor(expected.length / 3), selected = expected[index]; assert.ok(selected);
 				const page = await destination(db, CATALOG, context, { photoId: selected }); assert.ok(page); pageShape(page);
 				assert.equal(page.rows[0]?.id, selected); assert.ok(page.rows.length <= 64); assert.equal(page.totalCount, 130);
 				assert.deepEqual(page.rows.map(row => row.id), expected.slice(index, index + page.rows.length));

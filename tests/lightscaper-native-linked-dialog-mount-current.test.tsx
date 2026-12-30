@@ -11,7 +11,7 @@ import {deferred,settle,waitFor} from './helpers/async-test-control.ts';
 
 for(const strict of [false,true])void test(`Actual linked dialog serializes initial grants/presets and real chooser/scan (${strict?'StrictMode':'ordinary mount'})`,options,async context=>fixture(context,async f=>{
  await f.file();const {session}=await f.open(),entered=deferred<void>(),gate=deferred<void>(),retirements=new Set<()=>Promise<void>>();let calls=0,active=0,maximum=0,closed=false;const committed:unknown[]=[];const accepted=new Set<Promise<unknown>>();
- const release=():void=>{gate.resolve();};context.signal.addEventListener('abort',release,{once:true});
+ const release=()=>{gate.resolve();};context.signal.addEventListener('abort',release,{once:true});
  const commands=new Commands({async resolveSession(value){assert.equal(value,session);const runtime=linked(value);assert.ok(runtime);return runtime;},async revoke(){assert.fail('No revocation belongs to initial dialog loading.');}});
  // Only the existing trusted callback-owner seam is held. Every domain result
  // comes from the actual complete Current Session, Main service and SQLite/FS.
@@ -23,7 +23,7 @@ for(const strict of [false,true])void test(`Actual linked dialog serializes init
  },close=>{retirements.add(close);return()=>{retirements.delete(close);};});
  // Keep React's event scope open through the actual registered command and
  // finalizers. Observe the original returned task; do not replace its results.
- const joinCommands=async():Promise<void>=>{await settle();while(accepted.size){await Promise.allSettled([...accepted]);await settle();}};
+ const joinCommands=async()=>{await settle();while(accepted.size){await Promise.allSettled([...accepted]);await settle();}};
  let mounted:Awaited<ReturnType<typeof mountPhotoImportUi>>|undefined;
  try{
   function Mounted(){const host=useRef<HTMLDivElement>(null);useLayoutEffect(()=>{const node=host.current?.querySelector('[data-photo-linked-choose]');assert.ok(node instanceof ReactTestElement);committed.push(reactProps(node).disabled);},[]);return <div ref={host}><Dialog locale="en" commands={commands} onClose={()=>{closed=true;}}/></div>;}
@@ -33,7 +33,7 @@ for(const strict of [false,true])void test(`Actual linked dialog serializes init
   await mounted.event('[data-photo-import-options]','onToggle',{currentTarget:{open:true}});assert.equal(maximum,1);
   await act(async()=>{gate.resolve();await joinCommands();});
   const current=mounted;
-  const event=async(selector:string,handler:string,value:unknown={}):Promise<void>=>{await act(async()=>{reactProps(current.dom.one(selector))[handler]?.(value);await joinCommands();});};
+  const event=async(selector:string,handler:string,value:unknown={})=>{await act(async()=>{reactProps(current.dom.one(selector))[handler]?.(value);await joinCommands();});};
   await waitFor(async()=>{await act(async()=>{await joinCommands();});return !reactProps(current.dom.one('[data-photo-linked-choose]')).disabled;},'actual initial grants/preset command retirement');
   assert.equal(current.dom.find('[role="alert"]')?.textContent??null,null);assert.equal(maximum,1);
   await event('[data-photo-linked-choose]','onClick');

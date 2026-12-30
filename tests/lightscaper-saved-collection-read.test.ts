@@ -15,12 +15,12 @@ test('actual repository page and atomic snapshot expose only detached presentati
 	try {
 		const first = await readPhotoLibrarySavedPageV1(f.repository, 'catalog', admitPhotoLibrarySavedPageRequestV1());
 		assert.equal(first.items.length, 64); assert.ok(first.cursor);
-		assert.deepEqual(Object.keys(first.items[0]!).sort(), ['id', 'name', 'revision']);
+		assert.deepEqual(Object.keys(first.items[0]).sort(), ['id', 'name', 'revision']);
 		const next = await readPhotoLibrarySavedPageV1(f.repository, 'catalog', admitPhotoLibrarySavedPageRequestV1({ cursor: first.cursor }));
 		assert.equal(next.items.length, 1); assert.equal(next.cursor, null);
 		const snapshot = await readPhotoLibrarySavedSnapshotV1(f.repository, 'catalog', admitPhotoLibrarySavedSnapshotRequestV1({ collectionId: 'saved-0064' }));
 		assert.equal(snapshot.definition?.id, 'saved-0064'); assert.equal(snapshot.context.collectionCount, 65);
-		assert.deepEqual(JSON.parse(snapshot.definition!.queryJson) as unknown, { ...definition().query, text: 'landscape' });
+		assert.deepEqual(JSON.parse(snapshot.definition.queryJson) as unknown, { ...definition().query, text: 'landscape' });
 		assert.equal(Object.hasOwn(snapshot, 'root'), false); assert.ok(Object.isFrozen(snapshot.definition));
 	} finally { f.database.close(); await f.repository.close(); }
 });
@@ -56,7 +56,7 @@ test('saved query projects the actual bounded page without another snapshot, and
 		readSmartCollectionStackQueryPageV1: async () => { calls++; return { ...queryPage('collapsed'), scanned: 64 }; } };
 	const ordinary = await readPhotoLibrarySavedQueryStepV1(repository, 'catalog', admitPhotoLibrarySavedQueryRequestV1({ collectionId: 'saved', mode: 'ordinary' }));
 	assert.equal(ordinary.rows.length, 1); assert.equal(Object.hasOwn(ordinary.context, 'collectionCount'), false);
-	assert.deepEqual(Object.keys(ordinary.rows[0]!).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
+	assert.deepEqual(Object.keys(ordinary.rows[0]).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
 	const collapsed = await readPhotoLibrarySavedQueryStepV1(repository, 'catalog', admitPhotoLibrarySavedQueryRequestV1({ collectionId: 'saved', mode: 'collapsed' }));
 	assert.equal(collapsed.scanned, 64); assert.equal(collapsed.totalCount, 1); assert.equal(calls, 2);
 });

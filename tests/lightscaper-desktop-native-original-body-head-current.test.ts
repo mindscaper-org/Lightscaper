@@ -9,8 +9,8 @@ import { readLightscaperNativeOriginalBodyHeadCurrentV1 as readHead, reserveLigh
 import { originalHeadFixtureCurrentV1 as fixture, immediateOriginalHeadCurrentV1 as immediate, ORIGINAL_HEAD_TEST_OPTIONS_CURRENT_V1 as options,
 	ORIGINAL_HEAD_BINDING_CURRENT_V1 as binding, ORIGINAL_HEAD_ID_CURRENT_V1 as ID, ORIGINAL_HEAD_SHA_CURRENT_V1 as SHA } from './helpers/lightscaper-native-original-head-fixture-current.ts';
 
-function seed(db: DatabaseSync): void { initialize(db); db.prepare('INSERT INTO native_photo_original_bindings VALUES(?,?,?)').run(binding.storageKey, SHA, 3); }
-function reserved(db: DatabaseSync, id = ID): void { immediate(db, () => { reserve(db, binding, id); }); }
+function seed(db: DatabaseSync) { initialize(db); db.prepare('INSERT INTO native_photo_original_bindings VALUES(?,?,?)').run(binding.storageKey, SHA, 3); }
+function reserved(db: DatabaseSync, id = ID) { immediate(db, () => { reserve(db, binding, id); }); }
 
 void test('Lightscaper native head explicitly resolves absent head as legacy and preserves immutable locator reservations', options, async t => {
 	await fixture(t, db => {
@@ -90,7 +90,7 @@ void test('Lightscaper native head real deferred-FK COMMIT refusal rolls back th
 void test('Lightscaper native head true COMMIT remains observable after an opaque lost-ACK observer', options, async t => {
 	await fixture(t, db => {
 		seed(db); reserved(db); const before = readHead(db, binding), exec = db.exec, reason = Symbol('after actual head COMMIT');
-		db.exec = function (sql: string): void { exec.call(this, sql); if (sql === 'COMMIT') throw reason; };
+		db.exec = function (sql) { exec.call(this, sql); if (sql === 'COMMIT') throw reason; };
 		try { assert.throws(() => immediate(db, () => switchHead(db, binding, before, ID)), error => error === reason); }
 		finally { db.exec = exec; }
 		assert.equal(db.isTransaction, false); assert.equal(readHead(db, binding).locatorId, ID);
@@ -104,7 +104,7 @@ void test('Lightscaper native head refuses missing locator without legacy fallba
 		assert.throws(() => readHead(db, binding));
 		db.exec('PRAGMA ignore_check_constraints=ON'); db.prepare('UPDATE native_photo_original_body_heads SET locator_id=?').run('b'.repeat(8192));
 		let largest = 0; const prepare = db.prepare;
-		db.prepare = function (sql: string) { const statement = prepare.call(this, sql), get = statement.get;
+		db.prepare = function (sql) { const statement = prepare.call(this, sql), get = statement.get;
 			Object.defineProperty(statement, 'get', { value: function (this: typeof statement, ...args: unknown[]) {
 				const row = Reflect.apply(get, this, args) as ReturnType<typeof get>;
 				if (row) for (const value of Object.values(row)) if (typeof value === 'string') largest = Math.max(largest, value.length); return row;

@@ -23,7 +23,7 @@ function imageClips(project: ReturnType<typeof createPhotoFramescaperCollectionH
 
 test('Light collection assembles an ordinary current Frame sequence in selected order without collapsing shared originals', () => {
 	const input = sources(), before = structuredClone(input);
-	assert.equal(input[0]!.original.sha256, input[1]!.original.sha256);
+	assert.equal(input[0].original.sha256, input[1].original.sha256);
 	const project = createPhotoFramescaperCollectionHandoffProjectV1(input, IDENTITY);
 	assert.equal(validateFramescaperProject(PROFILE, project), true);
 	assert.deepEqual(cloneFramescaperProject(PROFILE, project), project);
@@ -34,9 +34,9 @@ test('Light collection assembles an ordinary current Frame sequence in selected 
 		{ id: 'clip-first', sourceId: 'source-first', sequenceId: IDENTITY.sequenceId, start: 0, count: 30, sourceStart: '0' },
 		{ id: 'clip-second', sourceId: 'source-second', sequenceId: IDENTITY.sequenceId, start: 30, count: 30, sourceStart: '0' },
 	]);
-	assert.deepEqual(project.tracks[0]!.clipIds, IDENTITY.clipIds); assert.deepEqual(project.projectBin.clips, []);
-	assert.equal(project.primarySequenceId, IDENTITY.sequenceId); assert.deepEqual(project.sequences[0]!.rate, { num: 30, den: 1 });
-	assert.deepEqual(project.sequences[0]!.trackIds, [IDENTITY.trackId]);
+	assert.deepEqual(project.tracks[0].clipIds, IDENTITY.clipIds); assert.deepEqual(project.projectBin.clips, []);
+	assert.equal(project.primarySequenceId, IDENTITY.sequenceId); assert.deepEqual(project.sequences[0].rate, { num: 30, den: 1 });
+	assert.deepEqual(project.sequences[0].trackIds, [IDENTITY.trackId]);
 	assert.ok(Array.isArray(project.videoColorContexts));
 	assert.equal(normalizeVideoColorContextV1(project.videoColorContexts[0]).outputSpace, 'srgb');
 	assert.notEqual(project.sources[0], input[0]); assert.notEqual(project.sources[1], input[1]);
@@ -52,7 +52,7 @@ test('Light collection places fractional canonical durations contiguously with e
 });
 
 test('Light collection retains the current Frame clip-duration ceiling for an otherwise admitted long still', () => {
-	const source = sources()[0]!;
+	const source = sources()[0];
 	const longStill = normalizeFramescaperImageSourceV2({ ...source, canonical: { ...source.canonical, durationTicks: '86400000000' } });
 	assert.throws(() => createPhotoFramescaperCollectionHandoffProjectV1([longStill], { ...IDENTITY, clipIds: ['clip-first'] }), /frame|sequence/iu);
 });

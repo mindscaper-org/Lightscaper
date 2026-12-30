@@ -33,7 +33,7 @@ test('V5 closed headers retain positive-empty versioned presets and sorted exact
 	const input = document(), value = normalizePhotoCatalogArchiveV5(input);
 	assert.deepEqual(value.lutResources.map(row => row.reference.sha256), [resource(1).reference.sha256, resource(2).reference.sha256]);
 	assert.equal(value.developPresetPack?.rowSchemaVersion, 2); assert.equal(value.developPresetPack?.revision, 2);
-	input.lutResources[0]!.reference.domainMin[0] = -1; assert.equal(value.lutResources[1]?.reference.domainMin[0], 0);
+	input.lutResources[0].reference.domainMin[0] = -1; assert.equal(value.lutResources[1]?.reference.domainMin[0], 0);
 	assert.ok(Object.isFrozen(value.lutResources)); assertPhotoCatalogPackManifestV5(value, manifest());
 	assert.equal(JSON.parse(serializePhotoCatalogArchiveV5(value)).schemaVersion, 5);
 	assert.equal(normalizePhotoCatalogArchiveV5({ ...document(), developPresetPack: null, lutResources: [] }).developPresetPack, null);

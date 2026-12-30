@@ -19,7 +19,7 @@ for (const Session of [PhotoLibrarySessionV1, PhotoLibrarySessionV2, PhotoLibrar
 		const cancel = () => { acquired.resolve(); retired.resolve(); void session?.close().catch(() => undefined); };
 		context.signal.addEventListener('abort', cancel, { once: true });
 		try {
-			const photo = f.photos[0]!; assert.ok(photo.original.byteLength <= 1_048_576);
+			const photo = f.photos[0]; assert.ok(photo.original.byteLength <= 1_048_576);
 			const body = new Blob([new Uint8Array(photo.original.byteLength)]);
 			const originalSource: PhotoLibraryOriginalSourceCurrentV1 = { async acquire(request, options) {
 				assert.equal(this, originalSource); reads++;

@@ -20,7 +20,7 @@ const ALPHA = [0, 1, 127, 254, 255];
 const SOURCE = ALPHA.flatMap(alpha => [64, 128, 192, alpha]);
 // Independent sRGB decode/interpolate/encode at [51,153,255,153,51]. The full LUT pixel is [137,0,0].
 const LUT_RGB = [[85, 115, 174], [115, 83, 127], [137, 0, 0], [115, 83, 127], [85, 115, 174]];
-const EXPECTED = LUT_RGB.flatMap((rgb, index) => [...rgb, ALPHA[index]!]);
+const EXPECTED = LUT_RGB.flatMap((rgb, index) => [...rgb, ALPHA[index]]);
 
 test('radial LUT coverage blends linear RGB with exact source alpha and preserves original and resource bytes', async () => {
 	for (const render of [withPhotoDevelopProxyFrameV2, withPhotoDevelopFullResolutionFrameV2]) {
@@ -38,7 +38,7 @@ test('radial LUT coverage blends linear RGB with exact source alpha and preserve
 test('radial color and neighborhood detail use their processed stage, with exact outside/full endpoints and disabled neutrality', async () => {
 	const frame = rgbaFrame(SOURCE), warm = createVideoEffect('white-balance-v1', { id: 'warm', params: { temperature: 100 } });
 	const color = await withPhotoDevelopProxyFrameV2({ frame, develop: maskedDevelop([warm], radial()) }, view => [...view.frame.pixels]);
-	assert.deepEqual(color, [[70, 128, 183], [81, 128, 163], [90, 128, 140], [81, 128, 163], [70, 128, 183]].flatMap((rgb, i) => [...rgb, ALPHA[i]!]));
+	assert.deepEqual(color, [[70, 128, 183], [81, 128, 163], [90, 128, 140], [81, 128, 163], [70, 128, 183]].flatMap((rgb, i) => [...rgb, ALPHA[i]]));
 	const pixels = [40, 100, 160, 220].flatMap(value => [value, value, value, 255]);
 	const detail = createVideoEffect('detail-sharpen-v1', { id: 'detail', params: { amount: 50, threshold: 0 } });
 	const sharpened = await withPhotoDevelopProxyFrameV2({ frame: rgbaFrame(pixels), develop: maskedDevelop([detail], radial()) }, view => [...view.frame.pixels]);
@@ -61,7 +61,7 @@ test('actual Photo and packed Frame share the radial mixed-effect order without 
 		[[invert, profile()], [[237, 231, 231], [161, 82, 39], [137, 0, 0], [161, 82, 39], [182, 114, 56]]],
 	] as const) {
 		const develop = maskedDevelop(effects, radial(), ['profile']), f = frameImageFixture(develop, pixels), source = lutSource();
-		const original = [...f.original], pack = [...f.pack.bytes], expected = expectedRgb.flatMap((rgb, i) => [...rgb, ALPHA[i]!]);
+		const original = [...f.original], pack = [...f.pack.bytes], expected = expectedRgb.flatMap((rgb, i) => [...rgb, ALPHA[i]]);
 		const photo = await withPhotoDevelopFullResolutionFrameV2({ frame: rgbaFrame(pixels), develop }, view => [...view.frame.pixels], { source: source.port });
 		let borrowed: Uint8Array | undefined;
 		const frame = await withFramescaperImageDevelopFrameV2(f.request, view => { borrowed = view.frame.pixels; return [...view.frame.pixels]; }, { source: source.port });
@@ -110,7 +110,7 @@ test('radial request and source bytes are captured before a resource await, and 
 	const port: CubeLutSourcePortV1 = { async withBytes(_reference, consume) { entered.resolve(); await release.promise; return consume(LUT_BODY); } };
 	const work = withPhotoDevelopProxyFrameV2({ frame, develop: maskedDevelop([profile()], mask) }, view => [...view.frame.pixels], { source: port });
 	const settled = work.then(() => {}, () => {});
-	try { await Promise.race([entered.promise, work]); mask.nodes[0]!.radius.x = 0.1; mask.nodes[0]!.innerFraction = 0.9; frame.pixels.fill(0); }
+	try { await Promise.race([entered.promise, work]); mask.nodes[0].radius.x = 0.1; mask.nodes[0].innerFraction = 0.9; frame.pixels.fill(0); }
 	finally { release.resolve(); await settled; }
 	assert.deepEqual(await work, EXPECTED);
 	const warm = createVideoEffect('white-balance-v1', { id: 'warm' }), flip = createVideoEffect('develop-geometry-v1', { id: 'flip', params: { flipHorizontal: 1 } });

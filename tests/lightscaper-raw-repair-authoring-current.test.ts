@@ -47,7 +47,7 @@ test('explicit Current repair authoring opens and applies Clone against a genuin
 		await owner.withOriginalFrame(frame => {
 			const source = frame.pixels; assert.ok(source instanceof Uint16Array);
 			const expected = Float32Array.from(source, value => value / 65535), target = (20 * 32 + 24) * 4, donor = (20 * 32 + 8) * 4;
-			for (let channel = 0; channel < 3; channel++) expected[target + channel] = source[donor + channel]! / 65535;
+			for (let channel = 0; channel < 3; channel++) expected[target + channel] = source[donor + channel] / 65535;
 			return withImageDevelopLinearCurrentV1({ frame, develop: result }, output => {
 				rendered = output.pixels; assert.deepEqual(output.pixels, expected);
 			}, PHOTO_DEVELOP_LINEAR_LIMITS_V1);

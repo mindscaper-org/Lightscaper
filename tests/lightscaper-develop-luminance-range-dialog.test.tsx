@@ -67,9 +67,9 @@ for (const locale of ['en', 'de']) test(`${locale}: range fields are accessible,
 		}
 		assert.equal(f.button(f.text.apply).type, 'button');
 		for (const field of f.binds()) await f.change(field.getAttribute('aria-label')!, true);
-		await f.change(f.enabled()[0]!.getAttribute('aria-label')!, false); await f.change(f.enabled()[1]!.getAttribute('aria-label')!, true);
+		await f.change(f.enabled()[0].getAttribute('aria-label')!, false); await f.change(f.enabled()[1].getAttribute('aria-label')!, true);
 		await f.change(f.text.lower, '0.1'); await f.change(f.text.upper, '0.2'); await f.change(f.text.falloff, '0.1'); await f.click(f.text.apply);
-		assert.equal(f.applied.length, 1); const { value, overlay } = f.applied[0]!, mask = value.masks[0]!;
+		assert.equal(f.applied.length, 1); const { value, overlay } = f.applied[0], mask = value.masks[0];
 		assert.equal(overlay, null); assert.deepEqual(value.maskBindings, [{ effectId: 'detail', maskId: mask.id }, { effectId: 'warm', maskId: mask.id }]);
 		assert.deepEqual([...evaluateVideoMaskMatteRgbaV13(mask, 2, 1, new Map(), rgbaFrame([255, 0, 0, 255, 0, 0, 255, 255]))], [223, 184]);
 		assert.deepEqual(value.effects.map(effect => [effect.id, effect.enabled]), [['warm', false], ['detail', true], ['geometry', true]]);
@@ -85,20 +85,20 @@ test('retained range matte editing preserves IDs and unrelated gradients, and re
 		assert.deepEqual(f.control(f.text.gradient).options.map(option => option.value), ['', 'mask']);
 		await f.change(f.text.gradient, 'mask'); assert.equal(f.control(f.text.lower).value, '0.1'); assert.equal(f.control(f.text.falloff).value, '0.1');
 		await f.change(f.text.lower, '0'); await f.change(f.text.upper, '1'); await f.change(f.text.falloff, '0'); await f.click(f.text.apply);
-		const edited = f.applied[0]!.value, mask = edited.masks.find(value => value.id === 'mask')!;
+		const edited = f.applied[0].value, mask = edited.masks.find(value => value.id === 'mask')!;
 		assert.equal(mask.kind, 'matte'); assert.equal(mask.outputNodeId, 'range');
 		assert.deepEqual(mask.nodes, [{ id: 'range', kind: 'luminance-range', lower: 0, upper: 1, falloff: 0 }]);
 		for (const id of ['linear', 'rectangle']) assert.deepEqual(edited.masks.find(value => value.id === id), initial.masks.find(value => value.id === id));
 		assert.equal(JSON.stringify(initial), wire);
 		await f.click(f.text.remove); assert.equal(f.applied.length, 2); assert.deepEqual(f.applied[1]!.value.masks.map(value => value.id), ['linear', 'rectangle']);
-		assert.deepEqual(f.applied[1]!.value.maskBindings, [{ effectId: 'detail', maskId: 'linear' }]);
+		assert.deepEqual(f.applied[1].value.maskBindings, [{ effectId: 'detail', maskId: 'linear' }]);
 	} finally { await f.dispose(); }
 });
 
 test('range overlay requires an explicit bound effect and invalid intervals cannot publish', async () => {
 	const f = await fixture();
 	try {
-		await f.click(f.text.apply); assert.equal(f.applied.length, 0); await f.change(f.binds()[0]!.getAttribute('aria-label')!, true);
+		await f.click(f.text.apply); assert.equal(f.applied.length, 0); await f.change(f.binds()[0].getAttribute('aria-label')!, true);
 		for (const [label, bad, good] of [[f.text.lower, '2', '0'], [f.text.lower, 'NaN', '0'], [f.text.upper, '-0.1', '1'],
 			[f.text.falloff, '-0.1', '0'], [f.text.falloff, '1.1', '0'], [f.text.falloff, '', '0']] as const) {
 			await f.change(label, bad); await f.click(f.text.apply); assert.equal(f.applied.length, 0);
@@ -108,7 +108,7 @@ test('range overlay requires an explicit bound effect and invalid intervals cann
 		await f.change(f.text.lower, '0.1'); await f.change(f.text.showOverlay, true); assert.equal(f.control(f.text.overlayEffect).value, '');
 		await f.click(f.text.apply); assert.equal(f.applied.length, 0);
 		await f.change(f.text.overlayEffect, 'warm'); await f.click(f.text.apply);
-		assert.deepEqual(f.applied[0]!.overlay, { maskId: f.applied[0]!.value.masks[0]!.id, effectId: 'warm' });
+		assert.deepEqual(f.applied[0].overlay, { maskId: f.applied[0]!.value.masks[0].id, effectId: 'warm' });
 	} finally { await f.dispose(); }
 });
 

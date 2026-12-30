@@ -39,7 +39,7 @@ function body(alpha: readonly number[]) {
 }
 function brushGraph(id: string, sourceRef: string) { return { schemaVersion: 1, id, kind: 'matte',
 	inputs: [{ name: 'Paint', kind: 'alpha', sourceRef }], nodes: [{ id: 'alpha', kind: 'alpha', inputName: 'Paint' }], outputNodeId: 'alpha' }; }
-function source(bodies: readonly ReturnType<typeof body>[], calls: string[]): MaskRasterSourcePortV1 {
+function source(bodies: readonly ReturnType<typeof body>[], calls: string[]) {
 	const port: MaskRasterSourcePortV1 = { async withBytes(reference, consume) {
 		assert.equal(this, port); calls.push(reference.storageKey);
 		const value = bodies.find(candidate => candidate.reference.storageKey === reference.storageKey);
@@ -103,7 +103,7 @@ test('complete donor node, input and vector-path namespaces remap collisions wit
 	const paths = composite.nodes.flatMap(node => node.kind === 'vector-path' ? node.paths : []);
 	assert.equal(paths.length, 2); assert.equal(new Set(paths.map(path => path.id)).size, 2);
 	const donorPath = donor.nodes.find(node => node.kind === 'vector-path'); assert.ok(donorPath?.kind === 'vector-path');
-	assert.deepEqual(paths.find(path => path.id !== 'path')?.points, donorPath.paths[0]!.points);
+	assert.deepEqual(paths.find(path => path.id !== 'path')?.points, donorPath.paths[0].points);
 	assert.deepEqual(composite.nodes.find(node => node.id === 'composed-node-1'), donor.nodes.find(node => node.id === 'composed-node-1'));
 	assert.deepEqual(selected(result, 'operand'), donor); assert.deepEqual(input, before);
 });
@@ -200,7 +200,7 @@ test('new composition refuses a normalized input or successor beyond the existin
 test('composition detaches every returned node, input and path while leaving the caller-owned raw graphs untouched', () => {
 	const raw = { ...defaultImageDevelopStateV1(), masks: [graph('selected'), graph('operand')] }, before = structuredClone(raw);
 	const result = manageImageDevelopMasksV3(raw, COMPOSE), wire = JSON.stringify(result);
-	assert.deepEqual(raw, before); raw.masks[0]!.nodes[0]!.width = 0.5;
+	assert.deepEqual(raw, before); raw.masks[0].nodes[0].width = 0.5;
 	assert.equal(JSON.stringify(result), wire); assert.equal(Object.isFrozen(selected(result).nodes[0]), true);
-	assert.notEqual(selected(result).nodes[0], raw.masks[0]!.nodes[0]);
+	assert.notEqual(selected(result).nodes[0], raw.masks[0].nodes[0]);
 });

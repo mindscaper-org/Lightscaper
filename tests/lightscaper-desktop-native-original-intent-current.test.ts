@@ -23,12 +23,12 @@ test('fixed native intent read refuses occupied oversized Blob before payload es
 	const f = await nativeSettingsFixtureCurrentV1(context, 'selected:intent'), catalogId = 'catalog';
 	await f.settings.put(photoImportIntentKeyV1(catalogId), new Blob([new Uint8Array(8192)]));
 	const prepare = DatabaseSync.prototype.prepare; let reads = 0;
-	DatabaseSync.prototype.prepare = function (sql: string) {
-		const statement = Reflect.apply(prepare, this, [sql]) as ReturnType<DatabaseSync['prepare']>;
+	DatabaseSync.prototype.prepare = function (sql) {
+		const statement = Reflect.apply(prepare, this, [sql]);
 		if (/FROM native_photo_settings/iu.test(sql)) {
 			const get = statement.get;
 			Object.defineProperty(statement, 'get', { configurable: true, value: function (this: typeof statement, ...args: Parameters<typeof statement.get>) {
-				const row = Reflect.apply(get, this, args) as ReturnType<typeof statement.get>; reads++;
+				const row = Reflect.apply(get, this, args); reads++;
 				if (row?.payload instanceof Uint8Array) assert.ok(row.payload.byteLength <= 4096, 'Oversized intent bytes escaped the native SQL length guard.');
 				return row;
 			} });

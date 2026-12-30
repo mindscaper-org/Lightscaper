@@ -77,10 +77,10 @@ test('exact EN and DE records retain every trial and use worst per-locale neares
 		'photoDevelop.latestFrameMismatchCount': 0, 'photoDevelop.serialEditP95Ms': 100, 'photoDevelop.burstLatestReadyP95Ms': 200 });
 	assert.deepEqual(result.localeMetrics, [{ locale: 'en', serialEditP95Ms: 50, burstLatestReadyP95Ms: 150 },
 		{ locale: 'de', serialEditP95Ms: 100, burstLatestReadyP95Ms: 200 }]);
-	assert.equal(result.diagnostics[0]!.observations.serialTrials[0]!.presentedAtMs - result.diagnostics[0]!.observations.serialTrials[0]!.inputAtMs, 99_999);
-	assert.equal(result.diagnostics[1]!.observations.burstTrials.length, 6);
-	assert.equal(result.rendererClass, 'unknown'); assert.equal(Object.isFrozen(result.diagnostics[0]!.observations.coldOpen), true);
-	assert.equal(Object.isFrozen(result.diagnostics[1]!.fixture.goldens), true);
+	assert.equal(result.diagnostics[0].observations.serialTrials[0].presentedAtMs - result.diagnostics[0].observations.serialTrials[0].inputAtMs, 99_999);
+	assert.equal(result.diagnostics[1].observations.burstTrials.length, 6);
+	assert.equal(result.rendererClass, 'unknown'); assert.equal(Object.isFrozen(result.diagnostics[0].observations.coldOpen), true);
+	assert.equal(Object.isFrozen(result.diagnostics[1].fixture.goldens), true);
 });
 
 test('missing, duplicate, extra or partial locale records cannot silently pool or replace failed samples', () => {
@@ -94,15 +94,15 @@ test('missing, duplicate, extra or partial locale records cannot silently pool o
 
 test('shared fixture, browser, runtime, protocol, environment and instrumentation must agree across locales', () => {
 	const mutations: Array<(value: ReturnType<typeof diagnostic>) => void> = [
-		value => { value.fixture.encodedSha256 = sha(99); }, value => { value.fixture.goldens[1]!.afterSha256 = sha(99); },
+		value => { value.fixture.encodedSha256 = sha(99); }, value => { value.fixture.goldens[1].afterSha256 = sha(99); },
 		value => { value.browser.version = '141'; }, value => { value.browser.name = 'firefox'; },
 		value => { value.runtime.hardwareConcurrency = 8; }, value => { value.runtime.deviceScaleFactor = 2; },
 		value => { value.instrumentation = 'v8-browser'; }, value => { value.environmentId = 'github-ubuntu-playwright-1.62.1'; },
 		value => { value.protocol.caseDeadlineMs = 180_001; },
 	];
-	for (const mutate of mutations) { const values = pair(); mutate(values[1]!); assert.throws(() => summarize(values)); }
+	for (const mutate of mutations) { const values = pair(); mutate(values[1]); assert.throws(() => summarize(values)); }
 	const firefox = pair(); for (const value of firefox) value.browser.name = 'firefox';
-	assert.equal(summarize(firefox).diagnostics[0]!.browser.name, 'firefox');
+	assert.equal(summarize(firefox).diagnostics[0].browser.name, 'firefox');
 	for (const value of firefox) value.environmentId = 'github-ubuntu-playwright-1.62.1';
 	assert.throws(() => summarize(firefox), /hosted/iu);
 });
@@ -113,31 +113,31 @@ test('closed admission refuses unknown fields, getters, missing trials, untruste
 		value => { value.fixture.pngSrgbIntent = 1; }, value => { value.fixture.width = 2048; },
 		value => { value.rendererClass = 'browser-2d'; }, value => { value.runtime.decodePath = 'guessed-native'; },
 		value => { value.protocol.retries = 1; }, value => { value.protocol.end = 'ready-before-paint'; },
-		value => { value.observations.serialTrials.pop(); }, value => { value.observations.serialTrials[0]!.amount = 50; },
-		value => { value.observations.serialTrials[1]!.inputTrusted = false; }, value => { value.observations.serialTrials[2]!.inputSequence = 1; },
-		value => { value.observations.serialTrials[2]!.readyAtMs = Number.NaN; }, value => { value.observations.serialTrials[2]!.readyAtMs = 0; },
-		value => { value.observations.serialTrials[2]!.pendingObserved = false; }, value => { value.observations.burstTrials[1]!.inputs.reverse(); },
-		value => { value.observations.burstTrials[1]!.earlierWorkPending[0] = false; },
+		value => { value.observations.serialTrials.pop(); }, value => { value.observations.serialTrials[0].amount = 50; },
+		value => { value.observations.serialTrials[1].inputTrusted = false; }, value => { value.observations.serialTrials[2].inputSequence = 1; },
+		value => { value.observations.serialTrials[2].readyAtMs = Number.NaN; }, value => { value.observations.serialTrials[2].readyAtMs = 0; },
+		value => { value.observations.serialTrials[2].pendingObserved = false; }, value => { value.observations.burstTrials[1].inputs.reverse(); },
+		value => { value.observations.burstTrials[1].earlierWorkPending[0] = false; },
 		value => { value.observations.close.expectedAfterSha256 = sha(25); },
 	];
-	for (const mutate of mutations) { const values = pair(); mutate(values[0]!); assert.throws(() => summarize(values)); }
+	for (const mutate of mutations) { const values = pair(); mutate(values[0]); assert.throws(() => summarize(values)); }
 	let invoked = 0;
-	const values = pair(); Object.defineProperty(values[0]!.observations.custody, 'beforeSha256', { enumerable: true, get() { invoked++; return sha(1); } });
+	const values = pair(); Object.defineProperty(values[0].observations.custody, 'beforeSha256', { enumerable: true, get() { invoked++; return sha(1); } });
 	assert.throws(() => summarize(values), /data/iu); assert.equal(invoked, 0);
-	const extra = pair(); Object.defineProperty(extra[0]!.observations.serialTrials, 'extra', { value: 1 }); assert.throws(() => summarize(extra));
+	const extra = pair(); Object.defineProperty(extra[0].observations.serialTrials, 'extra', { value: 1 }); assert.throws(() => summarize(extra));
 });
 
 test('actual wrong pixels, digests, latest amount, close publication and saved recipes remain numerical failures', () => {
-	const values = pair(), first = values[0]!.observations, second = values[1]!.observations;
+	const values = pair(), first = values[0].observations, second = values[1].observations;
 	first.beforePixelMismatchCount = 7; second.initialAfterActualSha256 = sha(99);
-	first.serialTrials[1]!.actualAmount = 100; first.burstTrials[2]!.actualAfterSha256 = sha(25);
+	first.serialTrials[1].actualAmount = 100; first.burstTrials[2].actualAfterSha256 = sha(25);
 	first.close.closedWithoutLatePublication = false; second.custody.afterReloadSha256 = sha(99);
 	second.custody.reloadedRecipe.sharpenAmount = 75;
 	const result = summarize(values);
 	assert.equal(result.metrics['photoDevelop.proxyPixelMismatchCount'], 9);
 	assert.equal(result.metrics['photoDevelop.originalDigestMismatchCount'], 1);
 	assert.equal(result.metrics['photoDevelop.latestFrameMismatchCount'], 5);
-	assert.equal(result.diagnostics[0]!.observations.beforePixelMismatchCount, 7);
+	assert.equal(result.diagnostics[0].observations.beforePixelMismatchCount, 7);
 	assert.equal(createPendingLightscaperDevelopProxyResult(values, config()).metricGatePassed, false);
 });
 
@@ -162,22 +162,22 @@ test('instrumented epochs retain honest correctness diagnostics but cannot quali
 		}
 		assert.throws(() => summarize(invalid));
 	}
-	const mixed = pair(); mixed[1]!.instrumentation = 'v8-browser'; mixed[1]!.protocol.caseDeadlineMs = 300_000;
+	const mixed = pair(); mixed[1].instrumentation = 'v8-browser'; mixed[1].protocol.caseDeadlineMs = 300_000;
 	assert.throws(() => summarize(mixed));
 	assert.throws(() => createPendingLightscaperDevelopProxyResult(values, config()), /instrumentation/iu);
 	assert.equal(createPendingLightscaperDevelopProxyResult(pair(), config()).metricGatePassed, true);
 });
 
 test('registered evaluation binds actual fixture and protocol and refuses missing or substituted measurements', () => {
-	const historical = config(); historical.fixtures[0]!.specification.protocol.caseDeadlineMs = 90_000;
+	const historical = config(); historical.fixtures[0].specification.protocol.caseDeadlineMs = 90_000;
 	assert.throws(() => createPendingLightscaperDevelopProxyResult(pair(), historical), /caseDeadlineMs/iu);
-	const value = config(); value.fixtures[0]!.specification.fixture.encodedSha256 = sha(99);
+	const value = config(); value.fixtures[0].specification.fixture.encodedSha256 = sha(99);
 	assert.throws(() => createPendingLightscaperDevelopProxyResult(pair(), value), /fixture/iu);
-	const missing = config(); missing.workloads[0]!.id = 'unregistered';
+	const missing = config(); missing.workloads[0].id = 'unregistered';
 	assert.throws(() => createPendingLightscaperDevelopProxyResult(pair(), missing), /descriptor/iu);
-	const swapped = config(), prior = swapped.measurements[0]!.id;
-	swapped.measurements[0]!.id = 'unrelated'; swapped.thresholds[0]!.measurementId = 'unrelated';
-	swapped.workloads[0]!.measurementIds = swapped.workloads[0]!.measurementIds.map(id => id === prior ? 'unrelated' : id);
+	const swapped = config(), prior = swapped.measurements[0].id;
+	swapped.measurements[0].id = 'unrelated'; swapped.thresholds[0].measurementId = 'unrelated';
+	swapped.workloads[0].measurementIds = swapped.workloads[0].measurementIds.map(id => id === prior ? 'unrelated' : id);
 	assert.throws(() => createPendingLightscaperDevelopProxyResult(pair(), swapped), /measurement/iu);
 	let invoked = 0; const accessor = config(); Object.defineProperty(accessor, 'fixtures', { enumerable: true, get() { invoked++; return []; } });
 	assert.throws(() => createPendingLightscaperDevelopProxyResult(pair(), accessor), /data/iu); assert.equal(invoked, 0);
@@ -192,7 +192,7 @@ test('the Lightscaper collector requires both locales and blocks correctness whi
 	const values = pair(); for (const value of values) {
 		value.environmentId = HOSTED_CI_ENVIRONMENT_ID;
 		for (const trial of value.observations.serialTrials.slice(1)) { trial.readyAtMs = trial.inputAtMs + 1999; trial.presentedAtMs = trial.inputAtMs + 2000; }
-		for (const trial of value.observations.burstTrials.slice(1)) { trial.readyAtMs = trial.inputs[2]!.inputAtMs + 2999; trial.presentedAtMs = trial.inputs[2]!.inputAtMs + 3000; }
+		for (const trial of value.observations.burstTrials.slice(1)) { trial.readyAtMs = trial.inputs[2].inputAtMs + 2999; trial.presentedAtMs = trial.inputs[2].inputAtMs + 3000; }
 	}
 	const run = (records: unknown[] = values) => createCiDiagnosticsReport({ consoleOutput: output(records), config: config(),
 		sourceRevision: 'a'.repeat(40), playwrightExit: { code: 0, signal: null } }, { collectors: [collector] });
@@ -202,7 +202,7 @@ test('the Lightscaper collector requires both locales and blocks correctness whi
 	const raw = slow.raw.diagnostics as Readonly<Record<string, ReturnType<typeof parseLightscaperDevelopProxyDiagnostic>>>;
 	assert.deepEqual(raw['l4-photo-develop-proxy-spatial']?.map(value => value.locale), ['en', 'de']);
 	assert.equal(raw['l4-photo-develop-proxy-spatial']?.[1]?.observations.serialTrials.length, 6);
-	values[1]!.observations.initialAfterActualSha256 = sha(99);
+	values[1].observations.initialAfterActualSha256 = sha(99);
 	const failed = run(); assert.equal(failed.passed, false); assert.equal(failed.report.workloads[0]?.status, 'failed');
 	assert.equal(failed.report.workloads[0]?.metrics['photoDevelop.proxyPixelMismatchCount'], 1);
 	assert.equal(failed.report.failures.length, 1); assert.equal(run(values.slice(0, 1)).passed, false);
@@ -222,8 +222,8 @@ test('the hosted runner injects the actual Light L4 environment label through it
 			},
 		});
 		assert.equal(result.passed, true); assert.equal(environments.length, 1);
-		assert.equal(environments[0]!.LIGHTSCAPER_L4_OBSERVED_ENVIRONMENT_ID, HOSTED_CI_ENVIRONMENT_ID);
-		assert.equal(environments[0]!.preserved, 'unchanged'); assert.equal(environments[0]!.SCAPE_BROWSER_COVERAGE, undefined);
+		assert.equal(environments[0].LIGHTSCAPER_L4_OBSERVED_ENVIRONMENT_ID, HOSTED_CI_ENVIRONMENT_ID);
+		assert.equal(environments[0].preserved, 'unchanged'); assert.equal(environments[0].SCAPE_BROWSER_COVERAGE, undefined);
 		const raw: unknown = JSON.parse(await readFile(join(directory, 'run', 'raw.json'), 'utf8'));
 		assert.deepEqual(raw, result.raw);
 	} finally { await rm(directory, { recursive: true, force: true }); }

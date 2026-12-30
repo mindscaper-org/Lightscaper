@@ -35,9 +35,9 @@ test('Lightscaper native Original pull capacity is four across actual same-names
 				void work.catch(() => undefined); consumers.push(work); await entered.promise;
 			}
 			for (const view of views.slice(0, 4)) { const work = view.read(0, 1); void work.catch(() => undefined); pulls.push(work); }
-			await held.promise; await assert.rejects(views[4]!.read(0, 1)); assert.equal(reads, 4);
+			await held.promise; await assert.rejects(views[4].read(0, 1)); assert.equal(reads, 4);
 			releaseReads.resolve(); assert.equal((await Promise.all(pulls)).length, 4);
-			assert.equal((await views[4]!.read(0, 1)).byteLength, 1);
+			assert.equal((await views[4].read(0, 1)).byteLength, 1);
 			releaseConsumers.resolve(); await Promise.all(consumers);
 		} finally {
 			releaseReads.resolve(); releaseConsumers.resolve(); await Promise.allSettled([...pulls, ...consumers]);

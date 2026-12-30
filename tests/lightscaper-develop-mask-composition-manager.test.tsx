@@ -95,8 +95,8 @@ for (const locale of ['en', 'de']) for (const operation of ['union', 'subtract',
 			assert.equal(f.control(f.text.mask).options.find(option => option.value === 'selected')!.textContent, 'Foreground (selected)');
 			assert.equal(f.control(f.text.showOverlay).checked, true); assert.equal(f.value(f.text.overlayEffect), 'tone');
 			await f.click(f.text.apply); assert.equal(f.applied.length, 1);
-			const result = f.applied[0]!.value, selected = result.masks.find(mask => mask.id === 'selected')!;
-			assert.deepEqual(f.applied[0]!.overlay, { maskId: 'selected', effectId: 'tone' });
+			const result = f.applied[0].value, selected = result.masks.find(mask => mask.id === 'selected')!;
+			assert.deepEqual(f.applied[0].overlay, { maskId: 'selected', effectId: 'tone' });
 			assert.equal(selected.schemaVersion, 2); if (selected.schemaVersion === 2) assert.equal(selected.name, 'Foreground');
 			assert.equal(selected.kind, 'matte'); assert.equal(selected.id, 'selected');
 			assert.deepEqual(selected.nodes.find(node => node.id === 'shape'), initial.masks.find(mask => mask.id === 'selected')!.nodes[0]);
@@ -119,10 +119,10 @@ test('Close discards composition, while repeated operations accumulate only with
 	try {
 		await reopened.change(reopened.text.mask, 'selected'); await reopened.change(reopened.composition.operand, 'operand');
 		await reopened.click(reopened.composition.union); await reopened.click(reopened.composition.subtract); await reopened.click(reopened.text.apply);
-		const selected = reopened.applied[0]!.value.masks.find(mask => mask.id === 'selected')!;
+		const selected = reopened.applied[0].value.masks.find(mask => mask.id === 'selected')!;
 		const plane = evaluateVideoMaskMatteRgbaV13(videoMaskMatteGraphComputationV1(selected), 4, 1);
 		try { assert.deepEqual(Array.from(plane), [255, 0, 0, 0]); } finally { plane.fill(0); }
-		assert.deepEqual(reopened.applied[0]!.value.masks.filter(mask => mask.id !== 'selected'), initial.masks.filter(mask => mask.id !== 'selected'));
+		assert.deepEqual(reopened.applied[0].value.masks.filter(mask => mask.id !== 'selected'), initial.masks.filter(mask => mask.id !== 'selected'));
 	} finally { await reopened.dispose(); }
 });
 
@@ -153,7 +153,7 @@ test('retained composition handlers refuse same-event, form replacement, disable
 		await f.change(f.text.mask, 'selected'); await f.change(f.composition.operand, 'operand');
 		retained = reactProps(f.button(f.composition.union)).onClick;
 		await act(async () => { retained?.({}); retained?.({}); }); await f.click(f.text.apply);
-		assert.equal(f.applied[0]!.value.masks.find(mask => mask.id === 'selected')!.nodes.length, 3, 'An old same-event handler cannot append twice.');
+		assert.equal(f.applied[0].value.masks.find(mask => mask.id === 'selected')!.nodes.length, 3, 'An old same-event handler cannot append twice.');
 		const staleChange = reactProps(f.control(f.composition.operand)).onChange; let reads = 0;
 		const event = { get currentTarget() { reads++; return { value: 'brush' }; } };
 		await f.replace(recipe()); await act(async () => { retained?.({}); staleChange?.(event); }); assert.equal(reads, 0);
@@ -171,7 +171,7 @@ test('StrictMode setup replay keeps composition live, and external retirement fe
 	const f = await fixture('en', recipe(), true);
 	try {
 		await f.change(f.text.mask, 'selected'); await f.change(f.composition.operand, 'operand'); await f.click(f.composition.intersect); await f.click(f.text.apply);
-		assert.equal(f.applied.length, 1); assert.equal(f.applied[0]!.value.masks.find(mask => mask.id === 'selected')!.nodes.length, 3);
+		assert.equal(f.applied.length, 1); assert.equal(f.applied[0].value.masks.find(mask => mask.id === 'selected')!.nodes.length, 3);
 		const changed = reactProps(f.control(f.composition.operand)).onChange; let reads = 0;
 		f.retire(); await act(async () => { changed?.({ get currentTarget() { reads++; return { value: 'brush' }; } }); });
 		await f.click(f.composition.union); await f.click(f.text.apply); assert.equal(reads, 0); assert.equal(f.applied.length, 1);

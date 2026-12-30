@@ -61,8 +61,8 @@ test('Light desktop save chooses the real blob-download backend even when a nati
 	assert.deepEqual(prepared.target, { name: 'Photo.png', browserDownload: true });
 	const saved = await service.saveFile({ ...request, target: prepared.target, blob: new Blob(['PNG'], { type: 'image/png' }) });
 	assert.deepEqual(saved, { method: 'download', fileName: 'Photo.png', size: 3 }); assert.deepEqual(f.clicked, ['Photo.png']);
-	assert.equal(await f.blobs[0]!.text(), 'PNG'); assert.equal(request.useFileSystemAccess, true);
-	assert.equal(f.counts().pickerReads, 0); assert.deepEqual(f.revoked, []); f.timers[0]!(); assert.equal(f.revoked.length, 1);
+	assert.equal(await f.blobs[0].text(), 'PNG'); assert.equal(request.useFileSystemAccess, true);
+	assert.equal(f.counts().pickerReads, 0); assert.deepEqual(f.revoked, []); f.timers[0](); assert.equal(f.revoked.length, 1);
 });
 
 test('ordinary Light browser keeps its activating-turn FSA picker and exact staged stream commit', async () => {
@@ -135,7 +135,7 @@ for (const desktop of [false, true]) test(`${desktop ? 'desktop' : 'browser'}: a
 		const image = await raster.start(request);
 		if (image.status === 'cancelled') throw new Error('The actual Current PNG was unexpectedly cancelled.');
 		assert.equal(image.status, desktop ? 'download-started' : 'saved'); assert.equal(image.method, desktop ? 'download' : 'file-system-access');
-		const png = desktop ? new Uint8Array(await f.blobs[0]!.arrayBuffer()) : f.committed[0]!.bytes;
+		const png = desktop ? new Uint8Array(await f.blobs[0].arrayBuffer()) : f.committed[0].bytes;
 		assert.deepEqual([...decodePng(png).pixels], [255, 0, 0, 255, 255, 0, 0, 255, 0, 0, 0, 255]);
 		const archive = await backup.start({ catalogName: 'Desktop library', fileTypeDescription: 'Lightscaper catalog',
 			maximumStreamingBytes: runtime.maximumStreamingBytes,
@@ -144,7 +144,7 @@ for (const desktop of [false, true]) test(`${desktop ? 'desktop' : 'browser'}: a
 		if (archive.status === 'cancelled') throw new Error('The actual catalog backup was unexpectedly cancelled.');
 		assert.equal(archive.status, desktop ? 'download-started' : 'saved'); assert.equal(archive.method, desktop ? 'download' : 'file-system-access');
 		assert.deepEqual(prepares, ['media', 'project']);
-		const archiveBytes = desktop ? new Uint8Array(await f.blobs[1]!.arrayBuffer()) : f.committed[1]!.bytes;
+		const archiveBytes = desktop ? new Uint8Array(await f.blobs[1].arrayBuffer()) : f.committed[1].bytes;
 		assert.equal(archive.byteLength, archiveBytes.length); assert.deepEqual([...archiveBytes.slice(0, 4)], [80, 75, 3, 4]);
 		if (desktop) {
 			assert.deepEqual(f.clicked, ['Photo-1.png', 'Desktop library.liscape']); assert.equal(f.counts().pickerReads, 0);

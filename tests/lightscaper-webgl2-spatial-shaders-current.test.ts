@@ -123,7 +123,7 @@ test('native transfer stays continuous sign-symmetric and RGB never enters a byt
 	}
 });
 
-function section(start: string, end: string): string {
+function section(start: string, end: string) {
 	const from = fragment.indexOf(start), to = fragment.indexOf(end, from + start.length);
 	assert.ok(from >= 0 && to > from); return fragment.slice(from, to);
 }

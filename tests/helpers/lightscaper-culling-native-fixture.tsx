@@ -11,14 +11,14 @@ import '../../src/common/editor/ui/lightscaper/photo-culling.css';
 
 const PIXELS = new Uint8Array([19, 47, 91, 255]);
 const BODY = new Blob([PIXELS], { type: 'application/vnd.scaper.rgba8' }), DIGEST = bytesToHex(sha256(PIXELS));
-const descriptor = Object.freeze({ schemaVersion: 1 as const, width: 1, height: 1, sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const });
+const descriptor = Object.freeze({ schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' });
 const readPreview = async (photoId: string, tier: 'thumbnail' | 'fit-screen'): Promise<PhotoLibraryPreviewOutcomeV1> => {
 	previewCalls++; return { outcome: 'ready', cache: 'hit', notices: [], preview: { photoId, tier, descriptor, byteLength: 4, body: BODY, outputSha256: DIGEST } };
 };
 function page(start = 1, count = 64): PhotoLibraryPageV1 {
 	return Object.freeze({ catalogName: 'Qualification', totalCount: 65, cursor: start === 1 ? 'next' : null,
 		rows: Object.freeze(Array.from({ length: count }, (_, index) => Object.freeze({ id: `photo-${start + index}`,
-			fileName: `Photo ${start + index}.png`, width: 1, height: 1, rating: 0, flag: 'unflagged' as const, colorLabel: 'none' as const }))) });
+			fileName: `Photo ${start + index}.png`, width: 1, height: 1, rating: 0, flag: 'unflagged', colorLabel: 'none' }))) });
 }
 
 type Selection = ReturnType<typeof usePhotoLibrarySelection>;

@@ -73,7 +73,7 @@ async function editor(locale = 'en', frameDialog = false, develop: ImageDevelopS
 	const click = async (label: string) => { await act(async () => { reactProps(button(label)).onClick?.({}); await settle(); }); };
 	const ready = async () => waitFor(async () => { await act(async () => { await settle(); }); return mounted.dom.one('canvas').getAttribute('data-state') === 'ready'; }, 'neutral Original paint joins');
 	const add = async (mode: 'clone' | 'heal') => { for (const [label, value] of [[text.mode, mode], [text.targetX, String(9.5 / 11)], [text.targetY, '.5'],
-		[text.sourceX, String(1.5 / 11)], [text.sourceY, '.5'], [text.radius, '.2'], [text.feather, '0'], [text.opacity, '1']]) await change(label!, value!); await click(text.add); };
+		[text.sourceX, String(1.5 / 11)], [text.sourceY, '.5'], [text.radius, '.2'], [text.feather, '0'], [text.opacity, '1']]) await change(label, value); await click(text.add); };
 	return { ...mounted, f, props, text, applied, unchanged, control, button, change, click, ready, add, closes: () => closes, retire() { current = false; },
 		async dispose() { f.release.resolve(); const pending = [...retirees].map(retire => retire()); try { await mounted.dispose(); await Promise.all(pending); } finally { restore(); } } };
 }
@@ -90,7 +90,7 @@ for (const locale of ['en', 'de']) test(`${locale}: product-neutral repair edito
 	for (const [mode, expected] of [['clone', 64], ['heal', 138]] as const) {
 		const ui = await editor(locale);
 		try { await ui.ready(); assert.equal(ui.control(ui.text.visualize).checked, false); await ui.add(mode); assert.equal(ui.applied.length, 0);
-			await ui.click(ui.text.apply); assert.equal(ui.applied.length, 1); const develop = ui.applied[0]!; assert.equal(develop.processVersion, 3);
+			await ui.click(ui.text.apply); assert.equal(ui.applied.length, 1); const develop = ui.applied[0]; assert.equal(develop.processVersion, 3);
 			const frame = rgbaFrame(pixels()); frame.descriptor = { ...frame.descriptor, width: 11, height: 3 };
 			const output = await withImageDevelopFrameV3({ frame, develop }, result => [...result.frame.pixels], PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1), expectedBytes = pixels();
 			expectedBytes.splice(20 * 4, 4, expected, expected, expected, 255); assert.deepEqual(output, expectedBytes);
@@ -108,7 +108,7 @@ test('neutral Original source-handle pointer movement retains its content rectan
 		await act(async () => { reactProps(canvas).onPointerDown?.(at(1.5 / 11)); reactProps(canvas).onPointerMove?.(at(.5)); reactProps(canvas).onPointerCancel?.(at(.5)); });
 		assert.equal(Number(ui.control(ui.text.sourceX).value), 1.5 / 11);
 		await act(async () => { reactProps(canvas).onPointerDown?.(at(1.5 / 11)); reactProps(canvas).onPointerMove?.(at(.5)); reactProps(canvas).onPointerUp?.(at(.5)); });
-		await ui.click(ui.text.apply); assert.equal(ui.applied[0]!.repairs.spots[0]!.source.x, .5);
+		await ui.click(ui.text.apply); assert.equal(ui.applied[0].repairs.spots[0].source.x, .5);
 	} finally { await ui.dispose(); }
 });
 
@@ -157,7 +157,7 @@ for (const locale of ['en', 'de']) test(`${locale}: Frame mask editor renames a 
 		const apply = mounted.dom.container.querySelectorAll('button').find(node => node.textContent === text.apply); assert.ok(apply);
 		await act(async () => { reactProps(apply).onClick?.({}); }); assert.equal(applied.length, 1);
 		assert.equal(applied[0]!.masks[0]?.schemaVersion, 2);
-		assert.equal(Reflect.get(applied[0]!.masks[0]!, 'name'), 'Native Frame gradient'); assert.deepEqual(applied[0]!.maskBindings, develop.maskBindings);
+		assert.equal(Reflect.get(applied[0].masks[0], 'name'), 'Native Frame gradient'); assert.deepEqual(applied[0].maskBindings, develop.maskBindings);
 	} finally { await mounted.dispose(); }
 });
 

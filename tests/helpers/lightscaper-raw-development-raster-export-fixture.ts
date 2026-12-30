@@ -20,13 +20,13 @@ import { PhotoMediaStoreV1 } from '../../src/lightscaper/storage/photo-media-sto
 import { PhotoCatalogRepositoryCurrentV1 } from '../../src/lightscaper/catalog/photo-catalog-repository-current-v1.ts';
 import { readPhotoLibrarySessionLocationV2 } from '../../src/lightscaper/storage/photo-library-location-reader-v2.ts';
 
-export const RECOVERY_OUTPUT16 = Object.freeze({ schemaVersion: 2 as const, bitDepth: 16 as const,
-	sizing: Object.freeze({ kind: 'original' as const }), quality: 'nearest' as const });
+export const RECOVERY_OUTPUT16 = Object.freeze({ schemaVersion: 2, bitDepth: 16,
+	sizing: Object.freeze({ kind: 'original' }), quality: 'nearest' });
 export function recoveryRecipe(mode: 'canonical' | 'headroom' | 'recovery' = 'recovery') {
 	return normalizeImageDevelopStateV4({ ...defaultImageDevelopStateV2(), processVersion: 4, rawDevelopment: { schemaVersion: 1, mode },
 		repairs: { schemaVersion: 1, spots: [] }, effects: [createVideoEffectV2('tone-ladder-v1', { id: 'exposure', params: { exposure: -1 } })] });
 }
-export function rasterEncodedCode(value: number, maximum = 255): number {
+export function rasterEncodedCode(value: number, maximum = 255) {
 	const linear = Math.min(1, Math.max(0, value));
 	return Math.round(maximum * (linear <= .0031308 ? linear * 12.92 : 1.055 * linear ** (1 / 2.4) - .055));
 }
@@ -47,7 +47,7 @@ function recoveryPngSamples(bytes: Uint8Array, bitDepth: 8 | 16) {
 		const type = String.fromCharCode(...bytes.subarray(at + 4, at + 8));
 		let crc = 0xffff_ffff;
 		for (let index = at + 4; index < at + 8 + count; index++) {
-			crc ^= bytes[index]!; for (let bit = 0; bit < 8; bit++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb8_8320 : crc >>> 1;
+			crc ^= bytes[index]; for (let bit = 0; bit < 8; bit++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb8_8320 : crc >>> 1;
 		}
 		assert.equal(view.getUint32(at + 8 + count), (crc ^ 0xffff_ffff) >>> 0);
 		if (type === 'IDAT') chunks.push(bytes.subarray(at + 8, at + 8 + count));
@@ -60,7 +60,7 @@ function recoveryPngSamples(bytes: Uint8Array, bitDepth: 8 | 16) {
 	assert.equal(rows.length, height * stride);
 	for (let y = 0; y < height; y++) {
 		assert.equal(rows[y * stride], 0);
-		for (let x = 0; x < width * 4; x++) samples.push(bitDepth === 16 ? rows.readUInt16BE(y * stride + 1 + x * 2) : rows[y * stride + 1 + x]!);
+		for (let x = 0; x < width * 4; x++) samples.push(bitDepth === 16 ? rows.readUInt16BE(y * stride + 1 + x * 2) : rows[y * stride + 1 + x]);
 	}
 	return { width, height, samples };
 }
@@ -123,14 +123,14 @@ export async function recoveryRasterFixture(mode: 'headroom' | 'recovery' = 'rec
 				command: { type: 'record-develop', versionId: initial.versionId, develop: recoveryRecipe(mode), label: 'Recovered export', createdAt: SETTINGS_TIME } });
 			savedRows.push(ack.snapshot);
 		}
-		const saved = savedRows[0]!, photoId = saved.photoId, original = f.session.develop.original; assert.ok(original?.withDerivedFrame);
+		const saved = savedRows[0], photoId = saved.photoId, original = f.session.develop.original; assert.ok(original?.withDerivedFrame);
 		const bound = { schemaVersion: 1 as const, photoId, expectedRevision: saved.revision };
 		const words = await original.withFrame(bound, view => Array.from(view.frame.pixels));
 		const profile = mode === 'headroom' ? 'linear-headroom-v1' as const : 'highlight-recovery-v1' as const;
 		const floats = await original.withDerivedFrame({ ...bound, profile }, view => Array.from(view.frame.pixels));
 		const metadataRows = await Promise.all(savedRows.map(row => f.session.readMetadata(row.photoId)));
 		const custodies = await Promise.all(savedRows.map(row => inspectImportedOriginal(f, row.photoId)));
-		const metadata = metadataRows[0]!;
+		const metadata = metadataRows[0];
 		for (const custody of custodies) assert.deepEqual(custody.bytes, raw);
 		const events: string[] = [], deliveries: { name: string; mimeType: string; bytes: Uint8Array }[] = [];
 		const encoded: Uint8Array[] = [], borrowed: ArrayBuffer[] = [];

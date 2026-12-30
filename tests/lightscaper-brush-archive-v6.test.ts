@@ -28,9 +28,9 @@ function resource(alpha: number, width = 2, height = 1) {
 	return { body, reference };
 }
 function fixture() {
-	const f = lutArchiveFixture(), first = f.record.photo.versions[0]!, resources = [resource(0), resource(32, 1, 2), resource(64), resource(128, 1, 2)];
+	const f = lutArchiveFixture(), first = f.record.photo.versions[0], resources = [resource(0), resource(32, 1, 2), resource(64), resource(128, 1, 2)];
 	const withBrush = (index: number) => ({ ...first.develop, masks: [{ schemaVersion: 1, id: `brush-${index}`, kind: 'matte',
-		inputs: [{ name: 'Body', kind: 'raster', sourceRef: resources[index]!.reference.storageKey }],
+		inputs: [{ name: 'Body', kind: 'raster', sourceRef: resources[index].reference.storageKey }],
 		nodes: [{ id: 'alpha', kind: 'raster', inputName: 'Body', channel: 'alpha' }], outputNodeId: 'alpha' }], maskBindings: [] });
 	const workspace = normalizePhotoDevelopWorkspaceV2({ schemaVersion: 2, kind: 'photo-develop-workspace', cursor: 1,
 		entries: [{ label: 'History', createdAt: null, develop: withBrush(1) }, { label: 'Current', createdAt: null, develop: first.develop },
@@ -112,7 +112,7 @@ test('declared closure cannot omit or add a valid brush; honestly rehashed malfo
 			if (mode === 'extra') { const extra = resource(200), entry = `assets/masks/${extra.reference.sha256}.scmask`;
 				document.maskRasters.push({ id: extra.reference.storageKey, entry, reference: extra.reference }); files.set(entry, extra.body);
 				manifest.assets.push({ sourceId: extra.reference.storageKey, entry, kind: 'photo-mask-raster', encoding: 'lightscaper-mask-raster-v1', size: extra.body.length, sha256: sha(extra.body) }); }
-			if (mode === 'body') { const row = document.maskRasters[0]!, bytes = new Uint8Array(files.get(row.entry)!); bytes[16]! ^= 1; files.set(row.entry, bytes);
+			if (mode === 'body') { const row = document.maskRasters[0], bytes = new Uint8Array(files.get(row.entry)!); bytes[16] ^= 1; files.set(row.entry, bytes);
 				manifest.assets = manifest.assets.map(asset => asset.sourceId === row.id ? { ...asset, sha256: sha(bytes), size: bytes.length } : asset); }
 			if (mode === 'profile') manifest.assets = manifest.assets.map(asset => asset.kind === 'photo-mask-raster' ? { ...asset, encoding: 'lightscaper-mask-raster-v2' } : asset);
 			const project = new TextEncoder().encode(JSON.stringify(document)); files.set('project.json', project);
@@ -126,7 +126,7 @@ test('declared closure cannot omit or add a valid brush; honestly rehashed malfo
 });
 
 test('V6 contract shares the global asset budget and rejects duplicate or mismatched closed mask declarations', async () => {
-	const { result } = await archive(), row = result.document.maskRasters[0]!;
+	const { result } = await archive(), row = result.document.maskRasters[0];
 	for (const masks of [[row, row], [{ ...row, id: 'near' }], [{ ...row, entry: `assets/masks/${row.reference.sha256}.cube` }],
 		[{ ...row, reference: { ...row.reference, width: 3 } }], [{ ...row, extra: true }]]) {
 		assert.throws(() => normalizePhotoCatalogArchiveV6({ ...result.document, maskRasters: masks }));

@@ -16,8 +16,8 @@ function artifacts(target: LinuxTarget): readonly string[] { const value = paths
 // Real ELF64 files with an actual PT_DYNAMIC/DT_NEEDED string table are read by
 // the maintained physical architecture parser and GNU readelf. No ELF is executed.
 function elf(target: LinuxTarget, imports: readonly string[], rpath?: Readonly<{ tag: 15 | 29; path: string }>): Buffer {
-	const strings: number[] = [0];
-	function string(value: string): number { const offset = strings.length; strings.push(...Buffer.from(value), 0); return offset; }
+	const strings = [0];
+	function string(value: string) { const offset = strings.length; strings.push(...Buffer.from(value), 0); return offset; }
 	const entries: [number, number][] = imports.map(value => [1, string(value)]);
 	if (rpath) entries.push([rpath.tag, string(rpath.path)]);
 	entries.push([5, 0x100], [10, strings.length], [0, 0]);
@@ -28,7 +28,7 @@ function elf(target: LinuxTarget, imports: readonly string[], rpath?: Readonly<{
 	bytes.writeBigUInt64LE(64n, 32); bytes.writeBigUInt64LE(0x480n, 40); bytes.writeUInt16LE(64, 52);
 	bytes.writeUInt16LE(56, 54); bytes.writeUInt16LE(2, 56); bytes.writeUInt16LE(64, 58);
 	bytes.writeUInt16LE(4, 60); bytes.writeUInt16LE(3, 62);
-	function program(index: number, type: number, offset: number, size: number, alignment: number): void {
+	function program(index: number, type: number, offset: number, size: number, alignment: number) {
 		const at = 64 + index * 56; bytes.writeUInt32LE(type, at); bytes.writeUInt32LE(6, at + 4);
 		for (const field of [8, 16, 24]) bytes.writeBigUInt64LE(BigInt(offset), at + field);
 		for (const field of [32, 40]) bytes.writeBigUInt64LE(BigInt(size), at + field);
@@ -39,7 +39,7 @@ function elf(target: LinuxTarget, imports: readonly string[], rpath?: Readonly<{
 	for (const [index, [tag, value]] of entries.entries()) {
 		bytes.writeBigInt64LE(BigInt(tag), 0x200 + index * 16); bytes.writeBigUInt64LE(BigInt(value), 0x208 + index * 16);
 	}
-	function section(index: number, name: number, type: number, offset: number, size: number, alignment: number, link = 0, entrySize = 0): void {
+	function section(index: number, name: number, type: number, offset: number, size: number, alignment: number, link = 0, entrySize = 0) {
 		const at = 0x480 + index * 64; bytes.writeUInt32LE(name, at); bytes.writeUInt32LE(type, at + 4);
 		bytes.writeBigUInt64LE(index === 3 ? 0n : 2n, at + 8); bytes.writeBigUInt64LE(index === 3 ? 0n : BigInt(offset), at + 16);
 		bytes.writeBigUInt64LE(BigInt(offset), at + 24); bytes.writeBigUInt64LE(BigInt(size), at + 32);
@@ -48,11 +48,11 @@ function elf(target: LinuxTarget, imports: readonly string[], rpath?: Readonly<{
 	section(1, 1, 3, 0x100, strings.length, 1); section(2, 9, 6, 0x200, entries.length * 16, 8, 1, 16);
 	section(3, 18, 3, 0x400, names.length, 1); return bytes;
 }
-async function fixture(run: (root: string) => Promise<void>): Promise<void> {
+async function fixture(run: (root: string) => Promise<void>) {
 	const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-photo-elf-imports-')));
 	try { await run(root); } finally { await rm(root, { recursive: true, force: true }); }
 }
-async function writeArtifacts(root: string, target: LinuxTarget, bytes: Buffer, only?: string): Promise<void> {
+async function writeArtifacts(root: string, target: LinuxTarget, bytes: Buffer, only?: string) {
 	for (const artifact of artifacts(target)) {
 		const path = join(root, artifact); await mkdir(dirname(path), { recursive: true });
 		await writeFile(path, only === undefined || artifact === only ? bytes : elf(target, ['libc.so.6']), { mode: 0o600 });

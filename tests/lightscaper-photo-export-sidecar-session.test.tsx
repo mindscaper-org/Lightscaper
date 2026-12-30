@@ -13,9 +13,9 @@ import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 async function fixture() {
-	const f = await currentDevelopFixture(1), previous = f.photos[0]!;
+	const f = await currentDevelopFixture(1), previous = f.photos[0];
 	let photo = normalizePhotoDocumentV2({ ...previous, schemaVersion: 2, metadata: { ...previous.metadata, title: 'Authored' },
-		versions: [{ ...previous.versions[0]!, develop: currentRecipe() }] });
+		versions: [{ ...previous.versions[0], develop: currentRecipe() }] });
 	photo = normalizePhotoDocumentV2(await f.repository.savePhoto(photo, previous.revision));
 	const ports: PhotoLibrarySessionPortsV2 = { catalog: f.repository, journal: f.settings, settings: f.settings,
 		exclusive: async (_id, run, signal) => run(signal),

@@ -51,7 +51,7 @@ test('actual registered Photo proxy matches literal Dehaze pixels, every histogr
 	}
 });
 
-function crc32(bytes:Uint8Array):number{
+function crc32(bytes:Uint8Array){
 	let value=0xffffffff;for(const byte of bytes){value^=byte;for(let bit=0;bit<8;bit++)value=(value>>>1)^(value&1?0xedb88320:0);}return(value^0xffffffff)>>>0;
 }
 
@@ -88,11 +88,11 @@ test('native Dehaze model creation refusal retires its already-owned source with
 test('the actual maintained Dehaze native entry closes over registered CPU and shader owners',async()=>{
 	const specURL=new URL('./browser/lightscaper-develop-dehaze.spec.js',import.meta.url),spec=await readFile(specURL,'utf8');
 	const entries=[...spec.matchAll(/new URL\('(\.\/helpers\/[^']+)'\s*,\s*import\.meta\.url\)/gu)];
-	assert.equal(entries.length,1);assert.equal(entries[0]![1],'./helpers/lightscaper-dehaze-reference.ts');
-	const helper=fileURLToPath(new URL(entries[0]![1]!,specURL));
+	assert.equal(entries.length,1);assert.equal(entries[0][1],'./helpers/lightscaper-dehaze-reference.ts');
+	const helper=fileURLToPath(new URL(entries[0][1],specURL));
 	const result=await build({entryPoints:[helper],bundle:true,write:false,metafile:true,format:'esm',platform:'browser',logLevel:'silent'});
 	const inputs=Object.keys(result.metafile.inputs);
 	assert.ok(inputs.some(path=>path.endsWith('imaging/pixel-frame-dehaze-v1.ts')));
 	assert.ok(inputs.some(path=>path.endsWith('ui/video-preview-dehaze-v1.ts')));
-	assert.ok(result.outputFiles[0]!.text.includes('dehaze_render(content_uv)'));
+	assert.ok(result.outputFiles[0].text.includes('dehaze_render(content_uv)'));
 });

@@ -147,13 +147,13 @@ test('renaming a folder checks the full authored catalog once when the next revi
 	const current = root({ revision: 10, folders: hierarchy(3_000) });
 	const encode = TextEncoder.prototype.encode;
 	let changedRootChecks = 0;
-	TextEncoder.prototype.encode = function (input?: string): Uint8Array<ArrayBuffer> {
+	TextEncoder.prototype.encode = function (input?: string) {
 		if (input?.includes('"kind":"photo-catalog"') && input.includes('"name":"New summer folder"')) changedRootChecks++;
-		return Reflect.apply(encode, this, [input]) as Uint8Array<ArrayBuffer>;
+		return Reflect.apply(encode, this, [input]);
 	};
 	try {
 		const next = apply(current, 10, { type: 'rename-node', nodeKind: 'folder', id: 'n00006', name: 'New summer folder' });
-		assert.deepEqual(next.folders[6], { ...current.folders[6]!, name: 'New summer folder' });
+		assert.deepEqual(next.folders[6], { ...current.folders[6], name: 'New summer folder' });
 		assert.deepEqual(next.folders.slice(7), current.folders.slice(7));
 		assert.equal(next.revision, 10);
 		assert.equal(changedRootChecks, 1);
@@ -180,11 +180,11 @@ test('continuing near the end of a large definition list skips the already brows
 	assert.equal(previous.continuation?.afterId, 'n02943');
 	const some = Array.prototype.some;
 	let comparisons = 0;
-	Array.prototype.some = function (this: unknown[], predicate: (value: unknown, index: number, entries: unknown[]) => boolean, receiver?: unknown): boolean {
-		if (this !== source.folders) return Reflect.apply(some, this, [predicate, receiver]) as boolean;
-		return Reflect.apply(some, this, [function (this: unknown, ...args: Parameters<typeof predicate>): boolean {
+	Array.prototype.some = function (this: unknown[], predicate: (value: unknown, index: number, entries: unknown[]) => boolean, receiver?: unknown) {
+		if (this !== source.folders) return Reflect.apply(some, this, [predicate, receiver]);
+		return Reflect.apply(some, this, [function (this: unknown, ...args: Parameters<typeof predicate>) {
 			comparisons++; return Reflect.apply(predicate, this, args);
-		}, receiver]) as boolean;
+		}, receiver]);
 	};
 	try {
 		const page = readPage(source, { kind: 'folder', parentId: null, continuation: previous.continuation });

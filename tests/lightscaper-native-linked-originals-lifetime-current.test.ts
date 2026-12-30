@@ -63,7 +63,7 @@ void test('Lightscaper linked native reads share four actual IO slots and never 
 		for (let i=0;i<5;i++) opened.push(ticket(await f.tickets.transport.open(request),request));
 		const hold=f.holdNext(OP.read); const accepted=opened.slice(0,4).map(value=>f.track(f.tickets.transport.read(value,0,entry.bytes.byteLength)));
 		try {
-			await f.reached(hold.entered,Promise.all(accepted)); await assert.rejects(f.tickets.transport.read(opened[4]!,0,1),/busy|capacity/iu);
+			await f.reached(hold.entered,Promise.all(accepted)); await assert.rejects(f.tickets.transport.read(opened[4],0,1),/busy|capacity/iu);
 			hold.release(); for (const value of await Promise.all(accepted)) assert.equal(hash(bytes(value)),hash(entry.bytes));
 			assert.ok(f.native.maximumResponse(OP.read)<=1048576);
 		} finally { hold.release(); await Promise.allSettled(accepted); await Promise.allSettled(opened.map(value=>f.tickets.transport.close({id:value.id}))); }

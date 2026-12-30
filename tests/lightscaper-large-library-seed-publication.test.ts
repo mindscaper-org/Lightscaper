@@ -21,7 +21,6 @@ import { PHOTO_QUERY_INDEXES_V1 } from '../src/lightscaper/catalog/photo-query-i
 import { PHOTO_QUERY_INDEXES_V2 } from '../src/lightscaper/catalog/photo-query-index-v2.ts';
 import { transact } from '../src/common/media/indexeddb.ts';
 import { createLargeLibraryPhotoBatchV1, PHOTO_LARGE_LIBRARY_SPECIFICATION_V1 as SPEC } from '../src/lightscaper/quality/large-library-workload-v1.ts';
-import type { PhotoDocumentV1 } from '../src/lightscaper/catalog/types.ts';
 
 const DB = 'seed-test';
 function template() {
@@ -41,7 +40,7 @@ async function fixture() {
 	const repository = new PhotoCatalogRepositoryV1({ indexedDB: indexedDB as unknown as IDBFactory,
 		databaseName: DB, verifyOriginal: async () => undefined });
 	await repository.createCatalog(initial());
-	const source = template(), first = createLargeLibraryPhotoBatchV1(source, 0)[0]!;
+	const source = template(), first = createLargeLibraryPhotoBatchV1(source, 0)[0];
 	const root = await repository.publishPhotos(first.catalogId, 0, [first]);
 	const database = await openPhotoCatalogDatabaseV1(indexedDB as unknown as IDBFactory, DB, () => undefined);
 	const records = () => Object.fromEntries(PHOTO_CATALOG_STORES.map(store => [store, indexedDB.records(DB, store) as unknown[]]));
@@ -90,7 +89,7 @@ test('closed batch admission refuses excess, invalid references and source bound
 		const batch = createLargeLibraryPhotoBatchV1(f.source, 1), reads = f.indexedDB.stats.getRequests.length;
 		let retained = 0; const retain = async () => { retained++; };
 		for (const values of [[], [...batch, batch[0]], [{ ...batch[0], keywordIds: ['missing'] }],
-			[{ ...batch[0], revision: 1 }], [{ ...batch[0], metadata: { ...batch[0]!.metadata, caption: 'a'.repeat(16_384) } }]]) {
+			[{ ...batch[0], revision: 1 }], [{ ...batch[0], metadata: { ...batch[0].metadata, caption: 'a'.repeat(16_384) } }]]) {
 			await assert.rejects(publishLargePhotoLibrarySeedBatchV1(f.database, f.root, values, retain));
 		}
 		let gets = 0; const hostile = [...batch]; Object.defineProperty(hostile, '0', { get() { gets++; return batch[0]; } });
@@ -114,7 +113,7 @@ test('custody settlement precedes native publication and blocks another admitted
 test('snapshot admission is synchronous, and a retained custody failure leaves the catalog byte-identical', async () => {
 	const f = await fixture();
 	try {
-		const original = createLargeLibraryPhotoBatchV1(f.source, 1)[0]!, mutable = structuredClone(original);
+		const original = createLargeLibraryPhotoBatchV1(f.source, 1)[0], mutable = structuredClone(original);
 		const work = publishLargePhotoLibrarySeedBatchV1(f.database, f.root, [mutable], async () => undefined);
 		Reflect.set(mutable.metadata, 'title', 'Changed after admission');
 		const result = await work; assert.deepEqual(await f.repository.loadPhoto(f.root.id, original.id), original);
@@ -166,7 +165,7 @@ test('native completion remains the release boundary after all request successes
 		return transaction;
 	}) as IDBDatabase['transaction'];
 	try {
-		const work = publishLargePhotoLibrarySeedBatchV1(f.database, f.root, createLargeLibraryPhotoBatchV1(f.source, 1), async (_photos: readonly PhotoDocumentV1[]) => undefined);
+		const work = publishLargePhotoLibrarySeedBatchV1(f.database, f.root, createLargeLibraryPhotoBatchV1(f.source, 1), async (_photos) => undefined);
 		await entered.promise; assert.equal(await remainsPending(work), true);
 		await assert.rejects(publishLargePhotoLibrarySeedBatchV1(f.database, f.root, createLargeLibraryPhotoBatchV1(f.source, 17), async () => undefined), /pending/u);
 		release.resolve(); await work;

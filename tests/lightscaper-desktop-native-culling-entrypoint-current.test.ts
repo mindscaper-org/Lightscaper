@@ -16,10 +16,10 @@ const contexts: readonly (readonly [string, PhotoLibraryCullingNavigationContext
 	['plain', { kind: 'plain' }],
 	...([1, 2] as const).flatMap(version => [false, true].map(collapsed => [
 		`Query${String(version)} ${collapsed ? 'collapsed' : 'ordinary'}`,
-		{ kind: 'query' as const, query: version === 1 ? normalizePhotoCatalogQueryV1() : normalizePhotoCatalogQueryV2(), collapsed }
+		{ kind: 'query', query: version === 1 ? normalizePhotoCatalogQueryV1() : normalizePhotoCatalogQueryV2(), collapsed }
 	] as const)),
 	...[false, true].map(collapsed => [`saved ${collapsed ? 'collapsed' : 'ordinary'}`,
-		{ kind: 'saved' as const, collectionId: 'saved', collapsed }] as const)
+		{ kind: 'saved', collectionId: 'saved', collapsed }] as const)
 ];
 
 for (const [name, context] of contexts) test(`Lightscaper genuine native culling ${name} reaches the stored Current Photo after actual library creation`, async () => {
@@ -36,7 +36,7 @@ for (const [name, context] of contexts) test(`Lightscaper genuine native culling
 		const method: unknown = Reflect.get(store, 'readCullingDestinationPage');
 		assert.equal(typeof method, 'function', 'The actual native owner must implement every culling destination path.');
 		const page = await Reflect.apply(method as (...args: unknown[]) => Promise<PhotoLibraryPageV1 | null>, store,
-			[root.id, context, { photoId: photos[0]!.id }]);
+			[root.id, context, { photoId: photos[0].id }]);
 		assert.deepEqual(page, { catalogName: root.name, totalCount: 2, rows: photos.map(photo => ({ id: photo.id,
 			fileName: photo.metadata.fileName, width: photo.original.width, height: photo.original.height,
 			rating: photo.rating, flag: photo.flag, colorLabel: photo.colorLabel })), cursor: null });

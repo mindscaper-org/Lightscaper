@@ -13,7 +13,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 function fixture(format: 'png' | 'jpeg' = 'png', pickedName = 'User renamed.png') {
 	const owner = new PhotoRasterExport(format), events: string[] = [], downloads: { name: string; type: string; text: string }[] = [];
 	const photo = normalizePhotoDocumentV2({ ...photoArchiveFixture().photo, schemaVersion: 2,
-		versions: [{ ...photoArchiveFixture().photo.versions[0]!, develop: currentRecipe() }] });
+		versions: [{ ...photoArchiveFixture().photo.versions[0], develop: currentRecipe() }] });
 	const source = Uint8Array.of(11, 73, 149, 255), before = source.slice(), encoded = Uint8Array.of(1, 3, 5);
 	let recipe = photo, renders = 0, reads = 0, pickers = 0, active = true;
 	const request: PhotoRasterExportRequest = { photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision,
@@ -48,7 +48,7 @@ test('sidecar follows the real picked filename and publishes only after joined f
 	assert.equal(result.sidecar?.status, 'download-started'); assert.equal(f.reads, 2);
 	assert.deepEqual(f.downloads.map(item => [item.name, item.type]), [['User renamed.png', 'image/png'], ['User renamed.png.lightscaper.json', 'application/json']]);
 	assert.ok(f.events.indexOf('image/png') > f.events.indexOf('original-joined'));
-	assert.equal(f.downloads[1]!.text, serializePhotoExportSidecarV1(createPhotoExportSidecarV1(f.photo,
+	assert.equal(f.downloads[1].text, serializePhotoExportSidecarV1(createPhotoExportSidecarV1(f.photo,
 		{ catalogId: f.photo.catalogId, photoId: f.photo.id, versionId: f.photo.activeVersionId, expectedRevision: f.photo.revision })));
 	assert.deepEqual(f.source, f.before); assert.equal(f.pickers, 1);
 });
@@ -63,7 +63,7 @@ for (const [format, fileName, expected] of [['png', 'Actual picked.png', 'Actual
 }
 
 test('stable canonical sidecar with a different saved recipe refuses before any rendering or output', async () => {
-	const f = fixture(), version = f.photo.versions[0]!;
+	const f = fixture(), version = f.photo.versions[0];
 	const different = normalizePhotoDocumentV2({ ...f.photo, versions: [{ ...version,
 		develop: { ...version.develop, geometry: { ...version.develop.geometry, flipHorizontal: true } } }] });
 	await assert.rejects(f.owner.start({ ...f.request, sidecar: { read: async binding =>
@@ -72,7 +72,7 @@ test('stable canonical sidecar with a different saved recipe refuses before any 
 });
 
 test('canonical sidecar for a different active version refuses the single-current export', async () => {
-	const f = fixture(), version = f.photo.versions[0]!;
+	const f = fixture(), version = f.photo.versions[0];
 	const different = normalizePhotoDocumentV2({ ...f.photo, activeVersionId: 'another-version', versions: [version,
 		{ ...version, id: 'another-version', kind: 'virtual-copy', name: 'Another' }] });
 	await assert.rejects(f.owner.start({ ...f.request, sidecar: { read: async binding =>
@@ -136,7 +136,7 @@ test('malformed sidecar authority refuses before picker; future JSON facts refus
 	assert.equal(getters, 0); assert.equal(f.pickers, 0);
 	const read = f.request.sidecar!.read;
 	await assert.rejects(f.owner.start({ ...f.request, sidecar: { read: async (...args) => {
-		const json: Record<string, unknown> = JSON.parse(await read(...args)) as Record<string, unknown>;
+		const json = JSON.parse(await read(...args)) as Record<string, unknown>;
 		return JSON.stringify({ ...json, schemaVersion: 2 });
 	} } }), /Unsupported/iu);
 	assert.equal(f.renders, 0); assert.deepEqual(f.downloads, []);

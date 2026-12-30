@@ -26,7 +26,7 @@ import { createPhotoDevelopClipboardForProfileV1, normalizePhotoDevelopClipboard
 // exercise the same value assertions after Root captured that owning refusal.
 const FULL: Selection3 = { effectTypes: 'all', geometry: true, localAdjustments: true, repairs: true };
 const REPAIRS: Selection3 = { effectTypes: [], geometry: false, localAdjustments: false, repairs: true };
-const invoke = <Result>(owner: (...args: never[]) => unknown, ...args: unknown[]): Result => Reflect.apply(owner, undefined, args) as Result;
+const invoke = <Result>(owner: (...args: never[]) => unknown, ...args: unknown[]) => Reflect.apply(owner, undefined, args) as Result;
 const sha = (value: string) => value.repeat(64);
 function repair(id: string, mode: 'clone' | 'heal' = 'clone') {
 	return { id, mode, enabled: mode === 'clone', target: { x: 0.75, y: 0.5 }, source: { x: 0.25, y: 0.5 }, radius: 0.15, feather: 0.25, opacity: 0.5 };
@@ -42,7 +42,7 @@ function recipe(brush = false) {
 			byteLength: 88, size: 2, domainMin: [0, 0, 0], domainMax: [1, 1, 1] } } }], masks: brush ? [...masks, external] : masks,
 		maskBindings: [{ effectId: 'tone', maskId: 'matte' }] }, { schemaVersion: 1, spots: [repair('first'), repair('second', 'heal')] });
 }
-function request(develop: unknown, selection: Selection3 = FULL) { return { schemaVersion: 3, develop, selection }; }
+function request(develop: unknown, selection = FULL) { return { schemaVersion: 3, develop, selection }; }
 function toneParams(develop: Readonly<ImageDevelopStateCurrentV1>): unknown {
 	const effect = develop.effects.find(item => item.id === 'tone'); assert.ok(effect); return effect.params;
 }

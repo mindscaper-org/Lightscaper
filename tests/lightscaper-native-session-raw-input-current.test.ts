@@ -7,7 +7,7 @@ import { LightscaperNativePhotoSessionHandlesCurrentV1 as Handles } from '../des
 import { captureLightscaperNativePhotoMediaRawInputsCurrentV1 as capture, bindLightscaperNativePhotoMediaRawInputFacadeCurrentV1 as bind } from '../desktop/lightscaper-native-photo-media-current-v1.ts';
 import { nativeRawOriginalsFixtureCurrentV1 as fixture, nativeRawOriginalsHashCurrentV1 as hash } from './helpers/lightscaper-native-raw-originals-fixture-current.ts';
 const CHECK=AbortSignal.prototype.throwIfAborted;
-async function pending(work:Promise<unknown>):Promise<boolean>{let done=false;void work.then(()=>{done=true;},()=>{done=true;});await setImmediate();return !done;}
+async function pending(work:Promise<unknown>){let done=false;void work.then(()=>{done=true;},()=>{done=true;});await setImmediate();return !done;}
 type Actual=Parameters<Parameters<typeof fixture>[1]>[0];
 function owner(f:Actual,handles=new Handles()){
  const registry=Registry.create({media:f.components.media,handles,scope:{signal:f.signal,assertCurrent(){Reflect.apply(CHECK,f.signal,[]);f.scopes.describe(f.selected.scope);}},unretired(){f.state.alerts++;}});

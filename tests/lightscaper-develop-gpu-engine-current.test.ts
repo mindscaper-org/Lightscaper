@@ -24,14 +24,14 @@ interface Module {
 		consume: (frame: Readonly<LinearWorkingPixelFrameV1>, execution: Readonly<Execution>, overlay?: Readonly<ImageDevelopMaskOverlayViewV1>) => Result | Promise<Result>,
 		profile: ImageDevelopFrameProfile, options?: ImageDevelopFrameOptionsV3): Promise<Result>;
 }
-async function owner(): Promise<Module> {
+async function owner() {
 	assert.ok(existsSync(OWNER), 'The complete-recipe GPU broker must exist.');
 	return await import(OWNER.href) as Module;
 }
 const frame = (values: readonly number[]) => ({ descriptor: { schemaVersion: 1 as const, width: values.length / 4, height: 1,
 	sampleFormat: 'float32' as const, primaries: 'srgb' as const, transfer: 'linear' as const }, pixels: Float32Array.from(values) });
 const recipe = (effects: readonly unknown[]) => normalizeImageDevelopStateCurrentV1({ ...defaultImageDevelopStateV2(), effects });
-function cpu(execution: Readonly<Execution>): void {
+function cpu(execution: Readonly<Execution>) {
 	assert.equal(execution.backend, 'cpu'); assert.equal(typeof execution.reason, 'string'); assert.ok(execution.reason!.length > 0);
 }
 function lut() {
@@ -175,7 +175,7 @@ test('closed recipe and resource authority failures precede source pixel admissi
 });
 
 test('corrupt authenticated resource bodies stay errors and cannot trigger delivery or a second fallback attempt', async () => {
-	const api = await owner(), resource = lut(), bytes = resource.bytes.slice(); bytes[bytes.length - 1]! ^= 1;
+	const api = await owner(), resource = lut(), bytes = resource.bytes.slice(); bytes[bytes.length - 1] ^= 1;
 	let reads = 0, deliveries = 0;
 	const source: CubeLutSourcePortV1 = { withBytes(_reference, consume) { reads++; return Promise.resolve(consume(bytes)); } };
 	await assert.rejects(api.withImageDevelopGpuCurrentV1({ frame: frame([.125, .25, .5, 1]),

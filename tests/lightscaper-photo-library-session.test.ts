@@ -9,7 +9,6 @@ import { normalizePhotoCatalogRootV1 } from '../src/lightscaper/catalog/catalog-
 import { normalizePhotoDocumentV1 } from '../src/lightscaper/catalog/photo-document.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
-import type { PhotoLibraryUiObservationV1 } from './helpers/lightscaper-photo-library-ui-fixture.ts';
 
 
 function fixture() {
@@ -53,9 +52,9 @@ test('library ownership starts lazily, returns only scalar pages and forwards bo
 	assert.equal(f.calls.length, 0);
 	const first = await owner.readPage();
 	assert.equal(first.catalogName, 'Library'); assert.equal(first.rows.length, 1);
-	const residentIdentity: PhotoLibraryUiObservationV1['photos'][number]['id'] = first.rows[0]!.id;
+	const residentIdentity = first.rows[0].id;
 	assert.equal(residentIdentity, 'photo-1');
-	assert.deepEqual(Object.keys(first.rows[0]!).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
+	assert.deepEqual(Object.keys(first.rows[0]).sort(), ['colorLabel', 'fileName', 'flag', 'height', 'id', 'rating', 'width']);
 	await owner.readPage({ cursor: first.cursor });
 	assert.equal(f.calls.filter(value => value === 'initialize').length, 1);
 	assert.equal(f.calls.includes('next'), true);

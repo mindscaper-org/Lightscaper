@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as codec from '../src/lightscaper/desktop-photo-clone-current-v1.ts';
 
-const object = (value: unknown): Record<string, unknown> => { assert.ok(value && typeof value === 'object'); return value as Record<string, unknown>; };
-function measure(value: unknown): number {
+const object = (value: unknown) => { assert.ok(value && typeof value === 'object'); return value as Record<string, unknown>; };
+function measure(value: unknown) {
 	const method: unknown = Reflect.get(codec, 'measureDesktopPhotoCloneCurrentV1'); assert.equal(typeof method, 'function');
-	return Reflect.apply(method as (value: unknown) => number, codec, [value]) as number;
+	return Reflect.apply(method as (value: unknown) => number, codec, [value]);
 }
 
 void test('Desktop portable metadata reserves actual bounded graph debt without mutating host aliases or Maps', { timeout: 15_000 }, async () => {

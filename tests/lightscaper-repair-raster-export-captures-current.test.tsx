@@ -52,7 +52,7 @@ for (const retainedLegacy of [false, true]) test(`Current export metadata admits
 	} });
 	try {
 		assert.equal(f.opens(), 0); assert.equal(f.selected.develop.processVersion, retainedLegacy ? 1 : 3);
-		const expected = await Reflect.apply(read, f.session, [f.seeded.photo.id]) as Awaited<ReturnType<typeof read>>;
+		const expected = await Reflect.apply(read, f.session, [f.seeded.photo.id]);
 		const actual = await f.current().readExportMetadata(f.seeded.photo.id, f.selected.revision, { signal: new AbortController().signal });
 		assert.deepEqual(actual, { catalogId: f.selected.catalogId, snapshot: expected }); assert.equal(calls, 1); assert.equal(f.opens(), 1);
 		await assert.rejects(f.session.legacyDevelop!.read({ schemaVersion: 2, photoId: f.seeded.photo.id }));
@@ -63,7 +63,7 @@ for (const retainedLegacy of [false, true]) test(`Current export metadata admits
 test('Current export metadata joins a held real native read and rejects a revision changed during delivery', async () => {
 	const f = await fixture(), read = f.session.readMetadata, entered = deferred<void>(), release = deferred<void>();
 	Object.defineProperty(f.session, 'readMetadata', { configurable: true, value: async function (this: unknown, ...args: Parameters<typeof read>) {
-		assert.equal(this, f.session); const value = await Reflect.apply(read, f.session, args) as Awaited<ReturnType<typeof read>>;
+		assert.equal(this, f.session); const value = await Reflect.apply(read, f.session, args);
 		entered.resolve(); await release.promise; return value;
 	} });
 	const reading = outcome(f.current().readExportMetadata(f.seeded.photo.id, f.selected.revision, { signal: new AbortController().signal }));

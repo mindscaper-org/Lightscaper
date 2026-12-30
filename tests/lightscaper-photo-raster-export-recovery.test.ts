@@ -35,17 +35,17 @@ test('recovery preserves stable indices and separates pending, uncertain and ack
 	const f = fixture(); await f.owner.create(f.value); await f.owner.started('batch:1');
 	assert.deepEqual(reconcilePhotoRasterExportBatchRecoveryV1(f.owner.current, f.current).map(entry => [entry.member.index, entry.disposition]), [[1, 'needs-review'], [2, 'eligible']]);
 	const missing = reconcilePhotoRasterExportBatchRecoveryV1(f.owner.current, { catalogId: 'catalog', members: [] });
-	assert.equal(missing[0]!.disposition, 'needs-review'); assert.equal(missing[0]!.currentMatches, false);
+	assert.equal(missing[0].disposition, 'needs-review'); assert.equal(missing[0].currentMatches, false);
 	await f.owner.committed('batch:1', { status: 'download-started', method: 'download', fileName: '01-One.jpg', size: 1 });
 	assert.deepEqual(reconcilePhotoRasterExportBatchRecoveryV1(f.owner.current, { catalogId: 'other', members: [] }).map(entry => entry.disposition), ['already-committed', 'stale']);
 	await f.owner.closeAndJoin();
 });
 test('pending recovery refuses changed version, revision, original, recipe or LUT digests without scheduling', () => {
 	const f = fixture();
-	for (const changed of [ { ...f.current.members[0]!, versionId: 'new' }, { ...f.current.members[0]!, expectedRevision: 9 },
-		...(['originalSha256', 'recipeSha256'] as const).map(key => ({ ...f.current.members[0]!, binding: { ...f.value.members[0]!.binding, [key]: 'd'.repeat(64) } })),
-		{ ...f.current.members[0]!, binding: { ...f.value.members[0]!.binding, lutSha256: [] } } ]) {
-		assert.equal(reconcilePhotoRasterExportBatchRecoveryV1(f.value, { ...f.current, members: [changed, f.current.members[1]] })[0]!.disposition, 'stale');
+	for (const changed of [ { ...f.current.members[0], versionId: 'new' }, { ...f.current.members[0], expectedRevision: 9 },
+		...(['originalSha256', 'recipeSha256'] as const).map(key => ({ ...f.current.members[0], binding: { ...f.value.members[0].binding, [key]: 'd'.repeat(64) } })),
+		{ ...f.current.members[0], binding: { ...f.value.members[0].binding, lutSha256: [] } } ]) {
+		assert.equal(reconcilePhotoRasterExportBatchRecoveryV1(f.value, { ...f.current, members: [changed, f.current.members[1]] })[0].disposition, 'stale');
 	}
 });
 test('initial gesture acquires captured receivers synchronously; real download owner preserves initiation ACK', async () => {
@@ -56,7 +56,7 @@ test('initial gesture acquires captured receivers synchronously; real download o
 	let acquired = false;
 	const pending = createPhotoRasterJournalDestinationsV1(f.plan, f.owner, () => { acquired = true; return createPhotoRasterBatchDownloadDestinations(f.plan, service); });
 	assert.equal(acquired, true); const owner = await pending;
-	await owner.prepareSave(f.plan.members[0]!, {}); const saved = await owner.saveFile(f.plan.members[0]!, { bytes: new Uint8Array([1, 2]) });
+	await owner.prepareSave(f.plan.members[0], {}); const saved = await owner.saveFile(f.plan.members[0], { bytes: new Uint8Array([1, 2]) });
 	assert.equal('method' in saved && saved.method, 'download'); assert.equal(f.owner.current?.members[0]!.state, 'committed');
 	assert.deepEqual(names, ['01-One.jpg']); await owner.retireAndJoin();
 });
@@ -64,11 +64,11 @@ test('refused durable intent prevents native publication; uncertain retry requir
 	const f = fixture(); await f.owner.create(f.value); let saves = 0, acquisitions = 0;
 	f.settings.value = { foreign: true };
 	const owner = await createPhotoRasterJournalDestinationsV1(f.plan, f.owner, () => ports(f.plan, () => { saves++; }));
-	await assert.rejects(Promise.resolve(owner.saveFile(f.plan.members[0]!, {}))); assert.equal(saves, 0); await assert.rejects(owner.retireAndJoin());
+	await assert.rejects(Promise.resolve(owner.saveFile(f.plan.members[0], {}))); assert.equal(saves, 0); await assert.rejects(owner.retireAndJoin());
 	const retry = fixture(); await retry.owner.create(retry.value); await retry.owner.started('batch:1');
 	assert.throws(() => createPhotoRasterJournalDestinationsV1(retry.plan, retry.owner, () => { acquisitions++; return ports(retry.plan); })); assert.equal(acquisitions, 0);
 	const reviewed = await createPhotoRasterJournalDestinationsV1(retry.plan, retry.owner, () => ports(retry.plan), { reviewedRetryJobIds: ['batch:1'] });
-	await reviewed.saveFile(retry.plan.members[0]!, {}); await reviewed.retireAndJoin();
+	await reviewed.saveFile(retry.plan.members[0], {}); await reviewed.retireAndJoin();
 });
 test('actual download ACK survives failed committed publication and retirement; reopen remains needs-review', async () => {
 	const f = fixture(); await f.owner.create(f.value); const replace = f.settings.replaceIfCurrent, publication = Symbol('publish'), retirement = Symbol('retire'); let count = 0;
@@ -77,17 +77,17 @@ test('actual download ACK survives failed committed publication and retirement; 
 	const journal = new PhotoRasterExportJournalOwnerV1(f.settings, 'catalog'); await journal.load();
 	const native = ports(f.plan); native.retireAndJoin = async () => { throw retirement; };
 	const owner = await createPhotoRasterJournalDestinationsV1(f.plan, journal, () => native);
-	assert.equal('method' in await owner.saveFile(f.plan.members[0]!, {}) && owner.getReceipt().deliveries.length, 1);
+	assert.equal('method' in await owner.saveFile(f.plan.members[0], {}) && owner.getReceipt().deliveries.length, 1);
 	assert.equal(owner.getReceipt().publicationFailures.length, 1);
-	await assert.rejects(owner.retireAndJoin(), (error: unknown) => { assert.ok(error instanceof PhotoRasterJournalDestinationErrorV1); assert.equal(error.failure.cause, retirement); assert.equal(error.failure.receipt.deliveries[0]!.ack.status, 'download-started'); return true; });
+	await assert.rejects(owner.retireAndJoin(), (error: unknown) => { assert.ok(error instanceof PhotoRasterJournalDestinationErrorV1); assert.equal(error.failure.cause, retirement); assert.equal(error.failure.receipt.deliveries[0].ack.status, 'download-started'); return true; });
 	const reopened = new PhotoRasterExportJournalOwnerV1(f.settings, 'catalog'); await reopened.load();
-	assert.equal(reconcilePhotoRasterExportBatchRecoveryV1(reopened.current, f.current)[0]!.disposition, 'needs-review'); await reopened.closeAndJoin(); await f.owner.closeAndJoin();
+	assert.equal(reconcilePhotoRasterExportBatchRecoveryV1(reopened.current, f.current)[0].disposition, 'needs-review'); await reopened.closeAndJoin(); await f.owner.closeAndJoin();
 });
 test('held commit and held native retirement remain joined after download initiation', async () => {
 	const f = fixture(); await f.owner.create(f.value); const replace = f.settings.replaceIfCurrent, write = deferred<void>(), entered = deferred<void>(), retired = deferred<void>(); let calls = 0;
 	f.settings.replaceIfCurrent = async function (...args) { if (++calls === 2) { entered.resolve(); await write.promise; } return replace.apply(this, args); };
 	const journal = new PhotoRasterExportJournalOwnerV1(f.settings, 'catalog'); await journal.load(); const native = ports(f.plan); native.retireAndJoin = () => retired.promise;
-	const owner = await createPhotoRasterJournalDestinationsV1(f.plan, journal, () => native), saved = owner.saveFile(f.plan.members[0]!, {}); await entered.promise;
+	const owner = await createPhotoRasterJournalDestinationsV1(f.plan, journal, () => native), saved = owner.saveFile(f.plan.members[0], {}); await entered.promise;
 	assert.equal(owner.getReceipt().deliveries.length, 1); const close = owner.retireAndJoin(); assert.equal(await remainsPending(close), true);
 	write.resolve(); await saved; assert.equal(await remainsPending(close), true); retired.resolve(); await close; await f.owner.closeAndJoin();
 });
@@ -95,12 +95,12 @@ test('retirement during held intent prevents a new native call, while held nativ
 	const f = fixture(); await f.owner.create(f.value); const replace = f.settings.replaceIfCurrent, entered = deferred<void>(), held = deferred<void>(); let saves = 0;
 	f.settings.replaceIfCurrent = async function (...args) { entered.resolve(); await held.promise; return replace.apply(this, args); };
 	const journal = new PhotoRasterExportJournalOwnerV1(f.settings, 'catalog'); await journal.load();
-	const owner = await createPhotoRasterJournalDestinationsV1(f.plan, journal, () => ports(f.plan, () => { saves++; })), work = owner.saveFile(f.plan.members[0]!, {});
+	const owner = await createPhotoRasterJournalDestinationsV1(f.plan, journal, () => ports(f.plan, () => { saves++; })), work = owner.saveFile(f.plan.members[0], {});
 	await entered.promise; const workFailure = assert.rejects(Promise.resolve(work)), close = owner.retireAndJoin(), closeFailure = assert.rejects(close);
 	assert.equal(await remainsPending(close), true); held.resolve(); await workFailure; await closeFailure; assert.equal(saves, 0); await f.owner.closeAndJoin();
 	const second = fixture(); await second.owner.create(second.value); const native = ports(second.plan), nativeEntered = deferred<void>(), nativeHeld = deferred<void>();
 	native.saveFile = async member => { nativeEntered.resolve(); await nativeHeld.promise; return { method: 'download', fileName: member.fileName, size: 3 }; };
-	const adapter = await createPhotoRasterJournalDestinationsV1(second.plan, second.owner, () => native), saving = adapter.saveFile(second.plan.members[0]!, {});
+	const adapter = await createPhotoRasterJournalDestinationsV1(second.plan, second.owner, () => native), saving = adapter.saveFile(second.plan.members[0], {});
 	await nativeEntered.promise; const retiring = adapter.retireAndJoin(); assert.equal(await remainsPending(retiring), true); nativeHeld.resolve(); await saving; await retiring; assert.equal(adapter.getReceipt().deliveries.length, 1);
 });
 test('malformed authority retains safe own retirement, never reads accessor ports, preserves opaque cleanup', async () => {
@@ -115,7 +115,7 @@ test('foreign member copies, settings drift and acknowledged members refuse befo
 	const f = fixture(); await f.owner.create(f.value); let calls = 0;
 	assert.throws(() => createPhotoRasterJournalDestinationsV1({ ...f.plan, format: 'png' }, f.owner, () => { calls++; return ports(f.plan); })); assert.equal(calls, 0);
 	const owner = await createPhotoRasterJournalDestinationsV1(f.plan, f.owner, () => ports(f.plan));
-	assert.throws(() => owner.saveFile({ ...f.plan.members[0]! }, {})); await owner.saveFile(f.plan.members[0]!, {}); await owner.retireAndJoin();
+	assert.throws(() => owner.saveFile({ ...f.plan.members[0] }, {})); await owner.saveFile(f.plan.members[0], {}); await owner.retireAndJoin();
 	const reopened = new PhotoRasterExportJournalOwnerV1(f.settings, 'catalog'); await reopened.load();
 	assert.throws(() => createPhotoRasterJournalDestinationsV1(f.plan, reopened, () => { calls++; return ports(f.plan); })); assert.equal(calls, 0); await reopened.closeAndJoin();
 });
@@ -123,7 +123,7 @@ test('native opaque primary and cleanup failures retain distinct identity withou
 	const f = fixture(); await f.owner.create(f.value); const cleanup = new Proxy({}, { get() { assert.fail('Foreign cleanup getter'); } });
 	const native = ports(f.plan); native.saveFile = async () => { throw undefined; }; native.retireAndJoin = async () => { throw cleanup; };
 	const owner = await createPhotoRasterJournalDestinationsV1(f.plan, f.owner, () => native);
-	await assert.rejects(Promise.resolve(owner.saveFile(f.plan.members[0]!, {})), (cause: unknown) => cause === undefined);
+	await assert.rejects(Promise.resolve(owner.saveFile(f.plan.members[0], {})), (cause: unknown) => cause === undefined);
 	await assert.rejects(owner.retireAndJoin(), (error: unknown) => { assert.ok(error instanceof PhotoRasterJournalDestinationErrorV1);
 		assert.equal(error.failure.cause, undefined); assert.equal(error.failure.cleanup?.cause, cleanup); assert.ok(Object.isFrozen(error.failure)); return true; });
 });
@@ -140,11 +140,11 @@ test('blob fallback is not a native download ACK and deferred/direct preparation
 test('aborted held intent and native cancellation never claim a download ACK', async () => {
 	const f = fixture(); await f.owner.create(f.value); const stop = new AbortController(); stop.abort(Symbol('stop')); let calls = 0;
 	const owner = await createPhotoRasterJournalDestinationsV1(f.plan, f.owner, () => ports(f.plan, () => { calls++; }));
-	await assert.rejects(Promise.resolve(owner.saveFile(f.plan.members[0]!, { signal: stop.signal }))); assert.equal(calls, 0); await assert.rejects(owner.retireAndJoin());
+	await assert.rejects(Promise.resolve(owner.saveFile(f.plan.members[0], { signal: stop.signal }))); assert.equal(calls, 0); await assert.rejects(owner.retireAndJoin());
 	const cancelled = fixture(); await cancelled.owner.create(cancelled.value); const native = ports(cancelled.plan);
 	native.saveFile = member => ({ cancelled: true, fileName: member.fileName, size: 0 });
 	const adapter = await createPhotoRasterJournalDestinationsV1(cancelled.plan, cancelled.owner, () => native);
-	assert.equal('cancelled' in await adapter.saveFile(cancelled.plan.members[0]!, {}), true); assert.equal(adapter.getReceipt().deliveries.length, 0); await adapter.retireAndJoin();
+	assert.equal('cancelled' in await adapter.saveFile(cancelled.plan.members[0], {}), true); assert.equal(adapter.getReceipt().deliveries.length, 0); await adapter.retireAndJoin();
 });
 test('synchronous initial authority pins native method receivers before its first await', async () => {
 	const f = fixture(); await f.owner.create(f.value); let calls = 0;
@@ -152,20 +152,20 @@ test('synchronous initial authority pins native method receivers before its firs
 	native.saveFile = function (...args) { assert.equal(this, native); return original.apply(this, args); };
 	const acquiring = createPhotoRasterJournalDestinationsV1(f.plan, f.owner, () => native);
 	native.saveFile = () => assert.fail('Authority changed after initial gesture');
-	const owner = await acquiring; await owner.saveFile(f.plan.members[0]!, {}); await owner.retireAndJoin(); assert.equal(calls, 1);
+	const owner = await acquiring; await owner.saveFile(f.plan.members[0], {}); await owner.retireAndJoin(); assert.equal(calls, 1);
 });
 
 test('paired recovery requires both ACKs and keeps uncertain JSON visible even when its saved facts become stale', async () => {
 	const f = fixture(true); await f.owner.create(f.value); await f.owner.started('batch:1');
 	await f.owner.committed('batch:1', { status: 'download-started', method: 'download', fileName: '01-One.jpg', size: 9 });
-	assert.equal(reconcilePhotoRasterExportBatchRecoveryV1(f.owner.current, f.current)[0]!.disposition, 'eligible');
-	const changed = { ...f.current, members: [{ ...f.current.members[0]!, binding: { ...f.current.members[0]!.binding, sidecarSha256: 'e'.repeat(64) } }] };
-	assert.equal(reconcilePhotoRasterExportBatchRecoveryV1(f.owner.current, changed)[0]!.disposition, 'stale');
+	assert.equal(reconcilePhotoRasterExportBatchRecoveryV1(f.owner.current, f.current)[0].disposition, 'eligible');
+	const changed = { ...f.current, members: [{ ...f.current.members[0], binding: { ...f.current.members[0].binding, sidecarSha256: 'e'.repeat(64) } }] };
+	assert.equal(reconcilePhotoRasterExportBatchRecoveryV1(f.owner.current, changed)[0].disposition, 'stale');
 	await f.owner.sidecarStarted('batch:1');
-	const stale = reconcilePhotoRasterExportBatchRecoveryV1(f.owner.current, changed)[0]!;
+	const stale = reconcilePhotoRasterExportBatchRecoveryV1(f.owner.current, changed)[0];
 	assert.equal(stale.disposition, 'needs-review'); assert.equal(stale.currentMatches, false);
 	await f.owner.sidecarCommitted('batch:1', { status: 'download-started', method: 'download', fileName: '01-One.jpg.lightscaper.json', size: 2, mediaType: 'application/json' });
-	assert.equal(reconcilePhotoRasterExportBatchRecoveryV1(f.owner.current, changed)[0]!.disposition, 'already-committed'); await f.owner.closeAndJoin();
+	assert.equal(reconcilePhotoRasterExportBatchRecoveryV1(f.owner.current, changed)[0].disposition, 'already-committed'); await f.owner.closeAndJoin();
 });
 
 test('actual JSON ACK survives opaque CAS/readback failure and held native retirement alongside its original image ACK', async () => {
@@ -180,14 +180,14 @@ test('actual JSON ACK survives opaque CAS/readback failure and held native retir
 	native.retireAndJoin = async () => { entered.resolve(); await held.promise; };
 	const owner = await createPhotoRasterJournalDestinationsV1(f.plan, journal, () => native);
 	try {
-		await owner.saveFile(f.plan.members[0]!, {}); await owner.saveSidecar!(f.plan.members[0]!, jsonRequest());
-		const receipt = owner.getReceipt(); assert.equal(receipt.deliveries[0]!.ack.fileName, '01-One.jpg');
-		assert.equal(receipt.sidecarDeliveries![0]!.ack.fileName, '01-One.jpg.lightscaper.json');
-		const cause = receipt.publicationFailures[0]!.cause; assert.ok(cause instanceof PhotoRasterExportJournalErrorV1); assert.equal(cause.failure.cause, publication); assert.equal(cause.failure.cleanup?.cause, readback);
+		await owner.saveFile(f.plan.members[0], {}); await owner.saveSidecar!(f.plan.members[0], jsonRequest());
+		const receipt = owner.getReceipt(); assert.equal(receipt.deliveries[0].ack.fileName, '01-One.jpg');
+		assert.equal(receipt.sidecarDeliveries![0].ack.fileName, '01-One.jpg.lightscaper.json');
+		const cause = receipt.publicationFailures[0].cause; assert.ok(cause instanceof PhotoRasterExportJournalErrorV1); assert.equal(cause.failure.cause, publication); assert.equal(cause.failure.cleanup?.cause, readback);
 		const close = owner.retireAndJoin(); await entered.promise; assert.equal(await remainsPending(close), true); held.resolve(); await close;
 		failedRead = false; const reopened = new PhotoRasterExportJournalOwnerV1(f.settings, 'catalog'); await reopened.load();
 		assert.equal(reopened.current!.members[0]!.state, 'committed'); assert.equal(reopened.current!.members[0]!.sidecar!.state, 'started');
-		assert.equal(reconcilePhotoRasterExportBatchRecoveryV1(reopened.current, f.current)[0]!.disposition, 'needs-review'); await reopened.closeAndJoin();
+		assert.equal(reconcilePhotoRasterExportBatchRecoveryV1(reopened.current, f.current)[0].disposition, 'needs-review'); await reopened.closeAndJoin();
 	} finally { held.resolve(); f.settings.get = get; await journal.closeAndJoin(); await f.owner.closeAndJoin(); }
 });
 
@@ -197,7 +197,7 @@ test('paired initial authority pins JSON receiver and refuses truthy companion f
 	const native = ports(f.plan); native.saveSidecar = function (member) { assert.equal(this, native); calls++; return { method: 'download', fileName: member.fileName + '.lightscaper.json', size: 2 }; };
 	const acquiring = createPhotoRasterJournalDestinationsV1(f.plan, f.owner, () => native);
 	native.saveSidecar = () => assert.fail('JSON authority changed after gesture');
-	const owner = await acquiring; await owner.saveFile(f.plan.members[0]!, {}); await owner.saveSidecar!(f.plan.members[0]!, jsonRequest()); await owner.retireAndJoin(); assert.equal(calls, 1);
+	const owner = await acquiring; await owner.saveFile(f.plan.members[0], {}); await owner.saveSidecar!(f.plan.members[0], jsonRequest()); await owner.retireAndJoin(); assert.equal(calls, 1);
 });
 
 for (const promised of [false, true]) test(`${promised ? 'held' : 'synchronous'} authority cannot change the admitted paired choice before JSON capability capture`, async () => {
@@ -210,8 +210,8 @@ for (const promised of [false, true]) test(`${promised ? 'held' : 'synchronous'}
 	if (promised) { Object.defineProperty(plan, 'sidecarEnabled', { value: false }); held.resolve(native); }
 	const owner = await acquiring;
 	try {
-		assert.equal(typeof owner.saveSidecar, 'function'); await owner.saveFile(plan.members[0]!, {}); await owner.saveSidecar!(plan.members[0]!, jsonRequest());
-		assert.equal(json, 1); assert.equal(owner.getReceipt().sidecarDeliveries![0]!.ack.fileName, '01-One.jpg.lightscaper.json');
+		assert.equal(typeof owner.saveSidecar, 'function'); await owner.saveFile(plan.members[0], {}); await owner.saveSidecar!(plan.members[0], jsonRequest());
+		assert.equal(json, 1); assert.equal(owner.getReceipt().sidecarDeliveries![0].ack.fileName, '01-One.jpg.lightscaper.json');
 		assert.equal(f.owner.current!.members[0]!.sidecar!.state, 'committed');
 	} finally { await owner.retireAndJoin(); }
 });

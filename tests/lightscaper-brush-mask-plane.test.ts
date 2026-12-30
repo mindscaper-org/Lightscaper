@@ -43,14 +43,14 @@ test('local immutable history retains base alpha through undo/redo and drops red
 		assert.deepEqual(await withBrushMaskPlaneV1({ width: 1, height: 1, baseAlpha, history }, alpha => [...alpha]), [expected]);
 	}
 	const branched = appendBrushMaskStrokeV1(undone, stroke('paint', 0.5, 1));
-	assert.equal(branched.strokes.length, 2); assert.equal(branched.strokes[1]!.mode, 'paint'); assert.equal(branched.cursor, 2);
+	assert.equal(branched.strokes.length, 2); assert.equal(branched.strokes[1].mode, 'paint'); assert.equal(branched.cursor, 2);
 	assert.deepEqual(redoBrushMaskHistoryV1(branched), branched); assert.deepEqual(undoBrushMaskHistoryV1(initial), initial);
 	assert.deepEqual([...baseAlpha], [64]); assert.deepEqual(initial, { schemaVersion: 1, strokes: [], cursor: 0 });
 });
 
 test('closed canonical stroke/history admission detaches fields and never executes numeric or point accessors', () => {
 	const value = stroke(), normalized = normalizeBrushMaskStrokeV1(value); assertDeepFrozen(normalized);
-	value.points[0]!.x = 0; value.opacity = 0; assert.equal(normalized.points[0]!.x, 0.5); assert.equal(normalized.opacity, 1);
+	value.points[0].x = 0; value.opacity = 0; assert.equal(normalized.points[0].x, 0.5); assert.equal(normalized.opacity, 1);
 	let getters = 0;
 	for (const key of ['radius', 'hardness', 'opacity']) for (const number of [-0, -0.1, 1.1, Infinity, NaN, '0.5', null]) {
 		assert.throws(() => normalizeBrushMaskStrokeV1({ ...stroke(), [key]: number }));
@@ -77,7 +77,7 @@ test('history stroke/point caps admit their exact boundaries and refuse overflow
 	assert.equal(JSON.stringify(history), before);
 	const points = Array.from({ length: 4096 }, () => ({ x: 0.5, y: 0.5 }));
 	const full = appendBrushMaskStrokeV1(createBrushMaskHistoryV1(), stroke('paint', 1, 1, 1, points));
-	assert.equal(full.strokes[0]!.points.length, 4096); assert.throws(() => appendBrushMaskStrokeV1(full, stroke()));
+	assert.equal(full.strokes[0].points.length, 4096); assert.throws(() => appendBrushMaskStrokeV1(full, stroke()));
 	assert.throws(() => normalizeBrushMaskStrokeV1(stroke('paint', 1, 1, 1, [...points, { x: 0.5, y: 0.5 }])));
 });
 
@@ -104,7 +104,7 @@ test('replay captures base and history before yielding, joins held cancellation 
 		borrowed = alpha; assert.deepEqual([...alpha], [160]); entered.resolve(); await release.promise;
 	});
 	const outcome = work.then(() => ({ failed: false, error: undefined as unknown }), (error: unknown) => ({ failed: true, error }));
-	void outcome.then(() => { settled = true; }); baseAlpha.fill(1); history.strokes[0]!.opacity = 0; history.cursor = 0;
+	void outcome.then(() => { settled = true; }); baseAlpha.fill(1); history.strokes[0].opacity = 0; history.cursor = 0;
 	try { await Promise.race([entered.promise, work]); stop.abort(reason); await settle(3); assert.equal(settled, false); assert.deepEqual([...borrowed!], [160]); }
 	finally { release.resolve(); await outcome; }
 	const result = await outcome; assert.equal(result.failed, true); assert.equal(result.error, reason); assert.ok(borrowed?.every(byte => byte === 0));
@@ -117,8 +117,8 @@ test('generated paint/erase samples preserve byte range, paint monotonicity, era
 		seed = (Math.imul(seed, 1_664_525) + 1_013_904_223) >>> 0; const before = seed >>> 24;
 		let previousPaint = before, previousErase = before;
 		for (const opacity of [0, 0.25, 0.5, 0.75, 1]) {
-			const paint = (await replay(1, 1, [stroke('paint', opacity, 1)], new Uint8Array([before])))[0]!;
-			const erase = (await replay(1, 1, [stroke('erase', opacity, 1)], new Uint8Array([before])))[0]!;
+			const paint = (await replay(1, 1, [stroke('paint', opacity, 1)], new Uint8Array([before])))[0];
+			const erase = (await replay(1, 1, [stroke('erase', opacity, 1)], new Uint8Array([before])))[0];
 			assert.ok(Number.isInteger(paint) && paint <= 255 && paint >= previousPaint);
 			assert.ok(Number.isInteger(erase) && erase >= 0 && erase <= previousErase);
 			previousPaint = paint; previousErase = erase;

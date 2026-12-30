@@ -33,7 +33,7 @@ test('Current history creates an explicit workspace4 retaining the recovery sour
 	const develop = normalizeImageDevelopStateV4({ ...defaultImageDevelopStateV1(), processVersion: 4,
 		repairs: { schemaVersion: 1, spots: [] }, rawDevelopment: { schemaVersion: 1, mode: 'recovery' } });
 	const workspace = createPhotoDevelopWorkspaceCurrentV1(develop, { label: 'Recover sensor highlights', createdAt: '2026-10-15T00:00:00.000Z' });
-	assert.equal(workspace.schemaVersion, 4); assert.deepEqual(workspace.entries[0]!.develop, develop);
+	assert.equal(workspace.schemaVersion, 4); assert.deepEqual(workspace.entries[0].develop, develop);
 });
 
 test('Current history promotes on explicit recovery, branches from old states, and restores exact saved RAW snapshots', () => {
@@ -44,7 +44,7 @@ test('Current history promotes on explicit recovery, branches from old states, a
 	assert.equal(workspace.schemaVersion, 4); assert.deepEqual(workspace.entries.map(entry => entry.develop), [old, repair, recovery()]);
 	workspace = savePhotoDevelopSnapshotCurrentV1(workspace, { id: 'recover', name: 'Recovered é', createdAt: TIME });
 	const complete = workspace; workspace = selectPhotoDevelopHistoryCurrentV1(workspace, 0);
-	assert.equal(workspace.schemaVersion, 4); assert.deepEqual(workspace.entries, complete.entries); assert.deepEqual(workspace.entries[workspace.cursor]!.develop, old);
+	assert.equal(workspace.schemaVersion, 4); assert.deepEqual(workspace.entries, complete.entries); assert.deepEqual(workspace.entries[workspace.cursor].develop, old);
 	workspace = commitPhotoDevelopWorkspaceCurrentV1(workspace, recovery('headroom'), step('Branch headroom'));
 	assert.deepEqual(workspace.entries.map(entry => entry.develop), [old, recovery('headroom')]); assert.deepEqual(workspace.snapshots, complete.snapshots);
 	workspace = restorePhotoDevelopSnapshotCurrentV1(workspace, { snapshotId: 'recover', label: 'Restore recovered', createdAt: TIME });
@@ -100,7 +100,7 @@ test('Current commands retain RAW snapshots through legacy cursor selection and 
 	assert.throws(() => createPhotoHistoryForProfileV1('current3', photo));
 	photo = applyPhotoCommandCurrentV1(photo, { type: 'restore-develop-snapshot', snapshotId: 'recovery', label: 'Restore', createdAt: TIME });
 	photo = applyPhotoCommandCurrentV1(photo, { type: 'create-virtual-copy', id: 'copy', name: 'Recovery copy', createdAt: TIME });
-	assert.deepEqual(photo.versions[1]!.develop, recovery()); assert.equal(photo.versions[1]!.workspace, undefined);
+	assert.deepEqual(photo.versions[1].develop, recovery()); assert.equal(photo.versions[1].workspace, undefined);
 	assert.deepEqual(photo.original, original.original); assert.equal(photo.revision, original.revision);
 });
 
@@ -122,7 +122,7 @@ test('actual Current command CAS history undo and redo preserve the RAW source s
 		assert.equal(owner.history.present.schemaVersion, 3); assert.equal(owner.history.present.versions[0]!.develop.processVersion, 1);
 		assert.equal(owner.history.present.revision, 4); assert.deepEqual(owner.history.present.original, photo.original);
 		await owner.redo(); await owner.redo(); assert.equal(owner.history.present.revision, 6);
-		assert.deepEqual(owner.history.present.versions[0]!.develop, recovery());
+		assert.deepEqual(owner.history.present.versions[0].develop, recovery());
 		const before = owner.history; native.failNextPutForStore('photos', new DOMException('Quota', 'QuotaExceededError'));
 		await assert.rejects(owner.execute({ type: 'record-develop', develop: recovery('headroom'), label: 'Headroom', createdAt: TIME }));
 		assert.equal(owner.history, before); assert.deepEqual(await repository.loadPhoto(photo.catalogId, photo.id), before.present);

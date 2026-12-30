@@ -72,9 +72,9 @@ test('closing a held Survey save aborts its borrowed signal and late ACKs do not
 		await mounted.click(mounted.dom.one('[data-photo-survey-menu]')); await mounted.key('a', '3');
 		await mounted.key('a', '4'); assert.equal(fixture.writes.length, 1);
 		await mounted.menu(mounted.copy.photoCloseMetadata); assert.equal(mounted.dom.find('[data-photo-survey-dialog]'), null); assert.equal(fixture.signals[0]?.aborted, true);
-		await mounted.flush(() => { saved.resolve({ ...SURVEY_APP_ROWS[0]!, rating: 3 }); });
+		await mounted.flush(() => { saved.resolve({ ...SURVEY_APP_ROWS[0], rating: 3 }); });
 		assert.equal(mounted.dom.find('[data-photo-survey-dialog]'), null); assert.match(mounted.dom.one('[data-photo-id="a"]').textContent, /Rating: 3/u);
-	} finally { saved.resolve(SURVEY_APP_ROWS[0]!); await mounted.flush(); await mounted.dispose(); }
+	} finally { saved.resolve(SURVEY_APP_ROWS[0]); await mounted.flush(); await mounted.dispose(); }
 });
 
 for (const first of ['compare', 'survey'] as const) for (const sameGesture of [false, true]) {
@@ -152,7 +152,7 @@ test('factory retirement joins the held Survey preview and old Session close bef
 	};
 	current.port.readPreview = async (id, tier) => {
 		reads.push(['current', id, tier]); active++; maximum = Math.max(maximum, active);
-		try { return await Promise.resolve({ outcome: 'missing' as const }); } finally { active--; }
+		try { return await Promise.resolve({ outcome: 'missing' }); } finally { active--; }
 	};
 	old.port.close = async () => { closeEntered.resolve(); await heldRead.promise; await heldClose.promise; };
 	const mounted = await mountSurveyApp(old.factory);

@@ -14,7 +14,7 @@ import { deferred, settle } from './helpers/async-test-control.ts';
 const nativeRead = Blob.prototype.arrayBuffer, entered = deferred<void>(), released = deferred<void>();
 let heldBody: Blob | null = null, staged: ArrayBuffer | null = null;
 Blob.prototype.arrayBuffer = async function () {
-	const buffer = await Reflect.apply(nativeRead, this, []) as ArrayBuffer;
+	const buffer = await Reflect.apply(nativeRead, this, []);
 	if (this === heldBody) { staged = buffer; entered.resolve(); await released.promise; }
 	return buffer;
 };

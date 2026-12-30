@@ -33,7 +33,7 @@ test('current serial batch detaches every target and retains first ACK when nati
 			{ photoId: 'photo-1', versionId: 'version-1', expectedRevision: 0 }, { photoId: 'photo-2', versionId: 'version-2', expectedRevision: 0 }],
 			action: { kind: 'relative' as const, effectType: 'tone-ladder-v1' as const, changes: { exposure: 1 } }, label: 'Quick', createdAt: CURRENT_TIME };
 		const work = f.develop.settings!.applyBatch(request, { signal: stop.signal }); await entered.promise;
-		request.targets[1]!.photoId = 'replacement'; request.action.changes.exposure = 4; stop.abort(reason); release.resolve();
+		request.targets[1].photoId = 'replacement'; request.action.changes.exposure = 4; stop.abort(reason); release.resolve();
 		const receipt = await work; assert.equal(receipt.completion, 'cancelled'); assert.deepEqual(receipt.outcomes.map(slot => slot.status), ['applied', 'not-attempted']);
 		assert.equal(receipt.outcomes[1]?.photoId, 'photo-2'); assert.equal(receipt.outcomes[0]?.revision, 1); assert.equal(traps, 0);
 		assert.equal((await f.repository.loadPhoto('catalog-1', 'photo-1'))?.versions[0]?.develop.effects[0]?.params.exposure, 1);

@@ -39,7 +39,7 @@ function nativeReader(workers: Workers): typeof withDecodedRawOriginalV1 {
 	return (value, consume) => withDecodedRawOriginalV1(value, consume, { loadModule: moduleBytes, createWorker: workers.createWorker });
 }
 
-async function withNativeImport<Result>(run: (f: Fixture, workers: Workers) => Promise<Result>): Promise<Result> {
+async function withNativeImport<Result>(run: (f: Fixture, workers: Workers) => Promise<Result>) {
 	const f = await repairSettingsFixture(1), workers = await rawWorkerFixtureV1();
 	const previousWorker = Object.getOwnPropertyDescriptor(globalThis, 'Worker'), previousFetch = Object.getOwnPropertyDescriptor(globalThis, 'fetch');
 	try {
@@ -162,7 +162,7 @@ test('Current RAW preparation retains exact Original facts and native orientatio
 	};
 	try {
 		const stream = preparePhotoImportGestureCurrentV1(input, { withRawFrame });
-		input.files[0] = selected(Uint8Array.of(1), 'replacement.png'); input.ownership[0]!.photoId = 'replaced';
+		input.files[0] = selected(Uint8Array.of(1), 'replacement.png'); input.ownership[0].photoId = 'replaced';
 		const values = await collect(stream), value = values[0]; assert.equal(value?.outcome, 'prepared'); assert.equal(values.length, 1);
 		assert.ok(value?.outcome === 'prepared'); assert.equal(value.photo.id, 'raw-photo-0'); assert.equal(value.fileName, name);
 		assert.equal(value.photo.original.name, name); assert.equal(value.photo.metadata.fileName, name); assert.equal(value.photo.metadata.orientation, 6);

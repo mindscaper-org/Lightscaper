@@ -23,16 +23,16 @@ const definition = (index = 0) => ({ schemaVersion: 1, kind: 'photo-smart-collec
 	id: `saved-${String(index).padStart(4, '0')}`, revision: 0, name: 'Captured name', query: { ...normalizePhotoCatalogQueryV2(), text: 'captured' } });
 const options = (revision = 0): PhotoSmartCollectionWriteOptionsV1 => ({ expectedCatalogRevision: revision,
 	expectedIndexRevision: revision, expectedStateRevision: revision });
-function invoke<T>(store: Store, name: string, args: unknown[]): Promise<T> {
+function invoke<T>(store: Store, name: string, args: unknown[]) {
 	const method: unknown = Reflect.get(store, name); assert.equal(typeof method, 'function', `Genuine saved owner must implement ${name}.`);
 	return Reflect.apply(method as (...values: unknown[]) => Promise<T>, store, args);
 }
-const save = (store: Store, value: unknown, opts: PhotoSmartCollectionWriteOptionsV1 = options()) =>
+const save = (store: Store, value: unknown, opts = options()) =>
 	invoke<PhotoSmartCollectionWriteReceiptV1>(store, 'saveSmartCollection', [value, null, opts]);
 async function seed(store: Store, count = 12): Promise<void> {
 	for (let index = 0; index < count; index++) await save(store, definition(index), options(index));
 }
-async function fixture(run: (store: Store, directory: string) => Promise<void>): Promise<void> {
+async function fixture(run: (store: Store, directory: string) => Promise<void>) {
 	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper saved lifecycle ü '))), store = await Store.open({ appDataPath: directory });
 	try { await store.createCatalog(root()); await run(store, directory); } finally { await store.close(); }
 	// Failed diagnostic fixtures stay owned by Root until every gate has joined.
@@ -83,7 +83,7 @@ test('Lightscaper saved owner caches its close fence before Proxy admission can 
 test('Lightscaper saved owner aborts and joins actual multi-page audit snapshots before closing SQLite', async () => {
 	await fixture(async (store, directory) => {
 		await seed(store); const nativeExec = DatabaseSync.prototype.exec; let reads = 0, writes = 0, closing: Promise<void> | undefined;
-		DatabaseSync.prototype.exec = function (sql: string): void {
+		DatabaseSync.prototype.exec = function (sql) {
 			nativeExec.call(this, sql); if (sql === 'BEGIN IMMEDIATE') writes++;
 			if (sql === 'COMMIT' && ++reads === 3) closing = store.close();
 		};
@@ -101,7 +101,7 @@ test('Lightscaper saved owner keeps a durable write acknowledgement when close r
 	await fixture(async (store, directory) => {
 		assert.equal(typeof Reflect.get(store, 'saveSmartCollection'), 'function'); const nativeExec = DatabaseSync.prototype.exec;
 		const writers = new WeakSet<DatabaseSync>(); let closing: Promise<void> | undefined, receipt: PhotoSmartCollectionWriteReceiptV1 | undefined;
-		DatabaseSync.prototype.exec = function (sql: string): void {
+		DatabaseSync.prototype.exec = function (sql) {
 			const committed = sql === 'COMMIT' && writers.has(this); nativeExec.call(this, sql);
 			if (sql === 'BEGIN IMMEDIATE') writers.add(this);
 			if (committed) { writers.delete(this); closing = store.close(); }

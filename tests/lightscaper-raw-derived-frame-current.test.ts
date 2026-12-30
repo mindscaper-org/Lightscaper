@@ -12,8 +12,8 @@ import { rawDerivedFrameFixtureCurrentV1 } from './helpers/lightscaper-raw-deriv
 import { deferred } from './helpers/async-test-control.ts';
 
 function observe<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
-function retired(values: readonly ArrayBuffer[]): void { for (const value of values) assert.ok(new Uint8Array(value).every(byte => byte === 0)); }
-function sha256(value: Uint8Array): string { return createHash('sha256').update(value).digest('hex'); }
+function retired(values: readonly ArrayBuffer[]) { for (const value of values) assert.ok(new Uint8Array(value).every(byte => byte === 0)); }
+function sha256(value: Uint8Array) { return createHash('sha256').update(value).digest('hex'); }
 
 test('Frame derived codec authenticates actual pack/ABI1 words then joins recovery before lending native Float32 on the same encoded bytes', async () => {
 	const f = await rawDerivedFrameFixtureCurrentV1(), before = sha256(new Uint8Array(f.pack.bytes));
@@ -22,11 +22,11 @@ test('Frame derived codec authenticates actual pack/ABI1 words then joins recove
 			assert.equal(view.profile, 'highlight-recovery-v1'); assert.equal(view.rawFlip, f.raw.rawFlip);
 			assert.equal(view.frame.descriptor.sampleFormat, 'float32'); assert.deepEqual([view.frame.descriptor.width, view.frame.descriptor.height], [128, 96]);
 			assert.equal(f.native.canonical.active(), 0); assert.equal(f.native.recovery.active(), 0); retired(f.native.words);
-			const green = [36, 48, 60, 72].map(x => view.frame.pixels[(40 * 128 + x) * 4 + 1]!);
-			assert.ok(green[3]! - green[0]! > .4); assert.ok(green[3]! > 1.5); return 'Frame-native';
+			const green = [36, 48, 60, 72].map(x => view.frame.pixels[(40 * 128 + x) * 4 + 1]);
+			assert.ok(green[3] - green[0] > .4); assert.ok(green[3] > 1.5); return 'Frame-native';
 		}, f.ports);
 		assert.equal(result, 'Frame-native'); assert.equal(f.native.inputs.length, 2); assert.equal(f.native.inputs[0], f.native.inputs[1]);
-		assert.ok(f.native.inputs[0]!.every(byte => byte === 0)); retired([...f.native.words, ...f.native.floats]);
+		assert.ok(f.native.inputs[0].every(byte => byte === 0)); retired([...f.native.words, ...f.native.floats]);
 		assert.equal(sha256(new Uint8Array(f.pack.bytes)), before); assert.equal(sha256(f.original), f.binding.pack.original.sha256);
 	} finally { await f.close(); }
 });
@@ -52,7 +52,7 @@ test('Canonical full Source4 wrapper retains exact ABI1 words/Original bytes and
 			assert.equal(view.frame.descriptor.sampleFormat, 'unorm16'); assert.deepEqual(Array.from(view.frame.pixels), f.canonical.words);
 			assert.equal(view.rawFlip, f.raw.rawFlip); assert.deepEqual(view.originalBytes, f.original); return 'canonical';
 		}, { withRawOriginal: (request, consume) => f.ports.withRawOriginal!(request, consume) });
-		assert.equal(result, 'canonical'); assert.equal(f.native.recovery.statistics.created, 0); assert.ok(f.native.inputs[0]!.every(byte => byte === 0)); retired(f.native.words);
+		assert.equal(result, 'canonical'); assert.equal(f.native.recovery.statistics.created, 0); assert.ok(f.native.inputs[0].every(byte => byte === 0)); retired(f.native.words);
 	} finally { await f.close(); }
 });
 
@@ -87,7 +87,7 @@ test('Honestly rehashed byte presentation caches cannot influence Frame native r
 test('Corrupt full pack and dishonest native receipt words refuse before ABI2 and retire owned encoded snapshots', async () => {
 	const f = await rawDerivedFrameFixtureCurrentV1();
 	try {
-		const value = f.request(), before = f.native.canonical.statistics.created, corrupted = new Uint8Array(f.pack.bytes.slice(0)); corrupted[corrupted.length - 1]! ^= 1;
+		const value = f.request(), before = f.native.canonical.statistics.created, corrupted = new Uint8Array(f.pack.bytes.slice(0)); corrupted[corrupted.length - 1] ^= 1;
 		await assert.rejects(withFramescaperRawImageDerivedCurrentV1({ ...value,
 			read(offset: number, length: number) { return corrupted.subarray(offset, offset + length); } }, () => undefined, f.ports));
 		assert.equal(f.native.canonical.statistics.created, before); assert.equal(f.native.recovery.statistics.created, 0);
@@ -139,7 +139,7 @@ test('Stale Frame current authority after canonical retirement prevents recovery
 	try {
 		const result = await observe(withFramescaperRawImageDerivedCurrentV1(f.request(), () => undefined, f.ports));
 		assert.ok(!result.ok); assert.equal(result.error, stale); assert.equal(f.native.recovery.statistics.created, 0); retired(f.native.words);
-		assert.ok(f.native.inputs[0]!.every(byte => byte === 0));
+		assert.ok(f.native.inputs[0].every(byte => byte === 0));
 	} finally { await f.close(); }
 });
 
@@ -153,7 +153,7 @@ test('Frame derived borrow joins held consumption, preserves opaque cancellation
 		const backing = await Promise.race([entered.promise, watched.then(() => { throw new Error('Held Frame consumer did not enter.'); })]);
 		stop.abort(reason.proxy); await Promise.resolve(); assert.equal(settled, false); assert.ok(new Uint8Array(backing).some(byte => byte !== 0));
 		release.resolve(); const result = await watched; assert.ok(!result.ok); assert.ok(Object.is(result.error, reason.proxy));
-		retired([...f.native.words, ...f.native.floats]); assert.ok(f.native.inputs[0]!.every(byte => byte === 0));
+		retired([...f.native.words, ...f.native.floats]); assert.ok(f.native.inputs[0].every(byte => byte === 0));
 	} finally { release.resolve(); await Promise.allSettled([task]); await f.close(); }
 });
 
@@ -169,7 +169,7 @@ test('Canonical and derived Frame scopes preserve independent downstream Aggrega
 					read(offset, length) { return value.read(offset, length); } }, reject,
 				{ withRawOriginal: (request, consume) => f.ports.withRawOriginal!(request, consume) });
 			const result = await observe(work); assert.ok(!result.ok); assert.equal(result.error, failure);
-			retired([...f.native.words, ...f.native.floats]); assert.ok(f.native.inputs[0]!.every(byte => byte === 0));
+			retired([...f.native.words, ...f.native.floats]); assert.ok(f.native.inputs[0].every(byte => byte === 0));
 		}
 	} finally { await f.close(); }
 });

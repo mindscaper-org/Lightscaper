@@ -122,7 +122,7 @@ test('corrupt unused declaration cannot reach either native prefix or its CPU se
 	const resource = await body(), source = coupled(); let reads = 0, calls = 0;
 	try {
 		await assert.rejects(withImageDevelopGpuCurrentV1({ frame: source, develop: { ...recipe(), masks: [mask(resource.reference.storageKey)] } }, () => { calls++; }, PROFILE,
-			{ maskSource: { async withBytes(_ref, consume) { reads++; const corrupt = resource.bytes.slice(); corrupt[16] = corrupt[16]! ^ 1;
+			{ maskSource: { async withBytes(_ref, consume) { reads++; const corrupt = resource.bytes.slice(); corrupt[16] = corrupt[16] ^ 1;
 				try { return await consume(corrupt); } finally { corrupt.fill(0); } } } }));
 		assert.equal(reads, 1); assert.equal(calls, 0);
 	} finally { source.pixels.fill(0); resource.bytes.fill(0); }

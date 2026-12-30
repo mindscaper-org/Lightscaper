@@ -7,7 +7,7 @@ import { prepareLinearCurvesV1, writeLinearCurvesEncodedV1 } from '../src/common
 test('shared native curve metadata detaches authored knots and preserves channel identity without byte tables', () => {
 	const points = [{ x: 0, y: 0 }, { x: .125, y: .25 }, { x: 1, y: 1 }];
 	const metadata = prepareLinearCurveMetadataCurrentV1({ id: 'curve', type: 'point-curves-v1', enabled: true, params: { master: points } });
-	points[1]!.y = .75;
+	points[1].y = .75;
 	assert.deepEqual(metadata.channels.master.points, [{ x: 0, y: 0 }, { x: .125, y: .25 }, { x: 1, y: 1 }]);
 	assert.equal(metadata.channels.master.identity, false); assert.equal(metadata.channels.red.identity, true);
 	assert.ok(Object.isFrozen(metadata)); assert.ok(Object.isFrozen(metadata.effect)); assert.ok(Object.isFrozen(metadata.channels));

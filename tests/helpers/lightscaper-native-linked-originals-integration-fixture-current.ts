@@ -43,8 +43,8 @@ async function createFixture(base: GrantFixture) {
 	const grants = await base.open(), grant = await grantAuthorizeCurrentV1(grants), inputs = new Set<Input>();
 	const children: Array<Readonly<{ close(): Promise<void> }>> = []; let graph: Awaited<ReturnType<typeof openGraph>>;
 	let count = 0, closing: Promise<void> | undefined;
-	const own = <Value extends Readonly<{ close(): Promise<void> }>>(owner: Value): Value => { children.push(owner); return owner; };
-	async function retire(): Promise<void> {
+	const own = <Value extends Readonly<{ close(): Promise<void> }>>(owner: Value) => { children.push(owner); return owner; };
+	async function retire() {
 		base.release(); const failures: unknown[] = [];
 		for (const input of inputs) { try { await input.close(); } catch (error) { failures.push(error); } }
 		for (const child of children.slice().reverse()) { try { await child.close(); } catch (error) { failures.push(error); } }
@@ -71,8 +71,8 @@ async function createFixture(base: GrantFixture) {
 		...base, grants, grant, inputs,
 		get linked() { return graph.linked; }, get media() { return graph.media; }, get catalog() { return graph.catalog; },
 		get originals() { return graph.originals; }, get tickets() { return graph.tickets; }, get settings() { return graph.settings; }, get resources() { return graph.resources; },
-		peer(): DatabaseSync { return new DatabaseSync(base.mediaDatabasePath, { allowExtension: false, enableDoubleQuotedStringLiterals: false, timeout: 50 }); },
-		async reopen(): Promise<void> { await retire(); graph = await openGraph(); },
+		peer() { return new DatabaseSync(base.mediaDatabasePath, { allowExtension: false, enableDoubleQuotedStringLiterals: false, timeout: 50 }); },
+		async reopen() { await retire(); graph = await openGraph(); },
 		async prepare(name = `linked-${++count}.dng`, bytes = scopePhotoCurrentV1().bytes): Promise<Entry> {
 			const file = join(base.rootPath, name); await writeFile(file, bytes);
 			const input = await graph.linked.prepareInput(grant.grantId, [path(name)]); inputs.add(input);
@@ -100,8 +100,8 @@ async function createFixture(base: GrantFixture) {
 		},
 		request(entry: Entry) { return Object.freeze({ catalogId: CATALOG, photoId: entry.photo.id, original: entry.photo.original }); },
 		binding(entry: Entry) { const o = entry.photo.original; return { catalogId: CATALOG, importId: null, photoId: entry.photo.id,
-			assetId: o.storageKey, sourceId: o.id, sha256: o.contentSha256!, size: o.byteLength, name: o.name, mimeType: o.mimeType }; },
-		close(): Promise<void> { closing ??= retire(); return closing; },
+			assetId: o.storageKey, sourceId: o.id, sha256: o.contentSha256, size: o.byteLength, name: o.name, mimeType: o.mimeType }; },
+		close() { closing ??= retire(); return closing; },
 	};
 }
 export function linkedCountsCurrentV1(db: DatabaseSync): readonly number[] {
@@ -111,6 +111,6 @@ export function linkedCountsCurrentV1(db: DatabaseSync): readonly number[] {
 export function linkedBytesCurrentV1(value: unknown): Uint8Array {
 	assert.ok(value instanceof Uint8Array, 'Actual native transport must deliver bounded Uint8Array bytes.'); return value;
 }
-export async function linkedExactFailureCurrentV1(work: Promise<unknown>, reason: unknown): Promise<void> {
+export async function linkedExactFailureCurrentV1(work: Promise<unknown>, reason: unknown) {
 	let failed = false; await work.then(() => undefined, error => { failed = true; assert.equal(Object.is(error, reason), true); }); assert.equal(failed, true);
 }

@@ -61,7 +61,7 @@ function fixture() {
 	};
 	return { owner: new PhotoRasterExportBatchQueue(runtime), runtime, destinations, events, writes, frames, snapshots, hooks };
 }
-function captureFailure(value: unknown): PhotoRasterExportBatchError {
+function captureFailure(value: unknown) {
 	assert.ok(value instanceof PhotoRasterExportBatchError); assert.equal(Object.isFrozen(value.failure), true);
 	assert.equal(Object.isFrozen(value.failure.receipt), true); return value;
 }
@@ -69,7 +69,7 @@ function captureFailure(value: unknown): PhotoRasterExportBatchError {
 test('batch capture detaches ordered identities, revisions, settings and stable filename indices', () => {
 	const value = { ...input(), output: { sizing: { kind: 'fit', width: 64, height: 48, allowUpscale: false }, quality: 'bilinear' } };
 	const plan = capturePhotoRasterExportBatchV1(value);
-	value.members.reverse(); value.members[0]!.expectedRevision = 9; value.output.sizing.width = 1;
+	value.members.reverse(); value.members[0].expectedRevision = 9; value.output.sizing.width = 1;
 	assert.deepEqual(plan.members.map(member => [member.jobId, member.photoId, member.versionId, member.expectedRevision, member.index, member.fileName]),
 		[['batch:1', 'one', 'master', 3, 1, '01-First.png'], ['batch:2', 'two', 'master', 3, 2, '02-Second.png']]);
 	assert.deepEqual(plan.output?.sizing, { kind: 'fit', width: 64, height: 48, allowUpscale: false });
@@ -89,7 +89,7 @@ test('collision, duplicate identity, sparse/oversized arrays and accessor plans 
 
 for (const [key, value] of [['photoId', ' one'], ['versionId', 'bad/id']] as const) {
 	test(`single-owner invalid ${key} refuses before acquiring destination authority`, async () => {
-		const f = fixture(), candidate = input(); candidate.members[0]![key] = value;
+		const f = fixture(), candidate = input(); candidate.members[0][key] = value;
 		const error = captureFailure(await f.owner.start(candidate).catch((cause: unknown) => cause));
 		assert.ok(error.failure.cause instanceof TypeError); assert.deepEqual(f.events, []);
 		assert.throws(() => capturePhotoRasterExportBatchV1(candidate), TypeError);
@@ -216,7 +216,7 @@ test('a queued member whose photo revision changes fails without replacing its c
 	const work = f.owner.start(input()).catch((error: unknown) => error); await waitForEvent(f.events, 'commit:one');
 	f.snapshots.set('two', { ...f.snapshots.get('two')!, revision: 4 }); held.resolve();
 	const error = captureFailure(await work); assert.deepEqual(error.failure.receipt.members.map(member => member.state), ['completed', 'failed']);
-	assert.equal(error.failure.receipt.members[1]!.expectedRevision, 3); assert.equal(f.writes.has('two'), false);
+	assert.equal(error.failure.receipt.members[1].expectedRevision, 3); assert.equal(f.writes.has('two'), false);
 });
 
 test('a pending Cube body replacement is refused by the real full-resolution resource owner', async () => {
@@ -259,7 +259,7 @@ test('cancelMember preserves a held native ACK and resolves after classification
 	const work = f.owner.start(input()); await waitForEvent(f.events, 'commit:one');
 	const cancellation = f.owner.cancelMember('batch:1'); assert.equal(await remainsPending(cancellation), true); commit.resolve();
 	await waitForEvent(f.events, 'write:two'); await cancellation;
-	assert.equal(f.owner.getSnapshot().members[0]!.state, 'completed'); assert.equal(f.owner.getSnapshot().members[0]!.delivery?.status, 'saved');
+	assert.equal(f.owner.getSnapshot().members[0]!.state, 'completed'); assert.equal(f.owner.getSnapshot().members[0].delivery?.status, 'saved');
 	assert.equal(await remainsPending(work), true); neighbor.resolve(); await work;
 });
 

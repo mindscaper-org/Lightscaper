@@ -14,7 +14,7 @@ import { parsePhotoDevelopWorkspaceCurrentV1, serializePhotoDevelopWorkspaceCurr
 const runs = { endOnFailure: true, numRuns: 10 };
 type Fixture = Awaited<ReturnType<typeof developPropertiesFixtureCurrentV1>>;
 function active(photo: PhotoDocumentCurrentV1) { const version = photo.versions.find(value => value.id === photo.activeVersionId); assert.ok(version); return version; }
-async function photo(f: Fixture, index = 0) { return (await f.inspect())[index]!.photo; }
+async function photo(f: Fixture, index = 0) { return (await f.inspect())[index].photo; }
 function repairs(value: Readonly<ImageDevelopStateThroughV4>) { return value.processVersion === 3 || value.processVersion === 4 ? value.repairs : { schemaVersion: 1, spots: [] }; }
 
 test('seeded Current3 native history branches, named snapshots and reopening preserve immutable recipe records and complete resources', async () => {
@@ -38,7 +38,7 @@ test('seeded Current3 native history branches, named snapshots and reopening pre
 				const branch = generatedDevelopCurrentV1({ ...branchSpec, name: `Branch ${branchSpec.name}` }, f.resourcesForRecipe); await f.record(branch);
 				let workspace = active(await photo(f)).workspace!;
 				assert.deepEqual(workspace.entries.map(entry => entry.develop), [...expected.slice(0, cursor + 1), branch]);
-				assert.deepEqual(workspace.snapshots[0]!.develop, captured); assert.equal(workspace.snapshots[0]!.name, branchSpec.name);
+				assert.deepEqual(workspace.snapshots[0]!.develop, captured); assert.equal(workspace.snapshots[0].name, branchSpec.name);
 				state = await f.read(); await f.apply({ type: 'restore-develop-snapshot', versionId: state.versionId, snapshotId: 'generated-snapshot', label: 'Restore', createdAt: GENERATED_CURRENT_TIME });
 				workspace = active(await photo(f)).workspace!; assert.deepEqual(workspace.entries.at(-1)!.develop, captured); assert.deepEqual((await f.read()).develop, captured);
 				assert.deepEqual(parsePhotoDevelopWorkspaceCurrentV1(serializePhotoDevelopWorkspaceCurrentV1(workspace)), workspace);

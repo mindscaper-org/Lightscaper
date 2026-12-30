@@ -19,7 +19,7 @@ async function run(source: Float32Array<ArrayBuffer>, changes: Record<string, un
 		descriptor(source.length / 4), source, target, selected?.bytes);
 	assert.deepEqual(source, before); return target;
 }
-function close(actual: number, expected: number): void { assert.ok(Math.abs(actual - expected) <= 2e-6 * Math.max(1, Math.abs(expected)), `${String(actual)} != ${String(expected)}`); }
+function close(actual: number, expected: number) { assert.ok(Math.abs(actual - expected) <= 2e-6 * Math.max(1, Math.abs(expected)), `${String(actual)} != ${String(expected)}`); }
 
 test('linear managed grade has exact neutral identity and exposure inversion for signed HDR/tiny samples without LUT', async () => {
 	const source = new Float32Array([-4, 2 ** -149, 2 ** -100, 0.375, 2, -0.25, 0.125, 0]);
@@ -32,7 +32,7 @@ test('native grade applies stable affine contrast, signed LGG and Rec709 saturat
 	const source = new Float32Array([-1, 0.25, 2, 0.5]);
 	const output = await run(source, { exposureStops: 1, contrast: 0.5, lift: [0.16, -0.09, 0], gain: [2, 1, 1], gamma: [2, 1, 1] });
 	// Affine contrast gives[-.91,.34,2.09], lift/gain gives[-1.5,.25,2.09].
-	close(output[0]!, -Math.sqrt(1.5)); close(output[1]!, 0.25); close(output[2]!, 2.09); assert.equal(output[3], 0.5);
+	close(output[0], -Math.sqrt(1.5)); close(output[1], 0.25); close(output[2], 2.09); assert.equal(output[3], 0.5);
 	const gray = await run(new Float32Array([1, 0, 0, 1]), { saturation: 0 });
 	for (const value of gray.slice(0, 3)) close(value, 0.2126);
 });
@@ -60,8 +60,8 @@ test('existing byte LUT output is unchanged and matches explicit final presentat
 	const baseline = await withCubeLutPixelFrameV1({ frame: { descriptor: { ...descriptor(2), sampleFormat: 'unorm8', transfer: 'srgb' }, pixels: new Uint8Array(values) }, grade, bytes: selected.bytes }, frame => [...frame.pixels],
 		{ limits: { maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumBytes: 268_435_456 } });
 	for (let index = 0; index < output.length; index++) {
-		const n = output[index]!, encoded = index % 4 === 3 ? n : n <= 0.0031308 ? n * 12.92 : 1.055 * n ** (1 / 2.4) - 0.055;
-		assert.ok(Math.abs(Math.floor(Math.max(0, Math.min(1, encoded)) * 255 + 0.5) - baseline[index]!) <= 1);
+		const n = output[index], encoded = index % 4 === 3 ? n : n <= 0.0031308 ? n * 12.92 : 1.055 * n ** (1 / 2.4) - 0.055;
+		assert.ok(Math.abs(Math.floor(Math.max(0, Math.min(1, encoded)) * 255 + 0.5) - baseline[index]) <= 1);
 	}
 });
 

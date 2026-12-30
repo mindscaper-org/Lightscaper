@@ -138,7 +138,7 @@ async function closure(root: string, entries: readonly string[]): Promise<Readon
 		let source: string;
 		try { source = await readFile(path, 'utf8'); } catch { continue; }
 		for (const match of source.matchAll(/\b(?:from|import)\s*['"](\.{1,2}\/[^'"]+)['"]/gu)) {
-			pending.push(resolve(dirname(path), match[1]!));
+			pending.push(resolve(dirname(path), match[1]));
 		}
 	}
 	return paths;

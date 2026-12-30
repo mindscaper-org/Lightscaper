@@ -35,7 +35,7 @@ void test('Actual Current canonical whole Web fallback retains the original Phot
   Object.defineProperty(globalThis, 'fetch', { configurable: true, value: (value: RequestInfo | URL) => {
    assert.match(String(value), /\/runtime\/libraw\/0\.22\.2\/libraw\.wasm$/u); return Promise.resolve(new Response(wasm, { status: 200 }));
   } });
-  const cancel = (): void => { release.release(); void workers.close().catch(() => undefined); };
+  const cancel = () => { release.release(); void workers.close().catch(() => undefined); };
   context.signal.addEventListener('abort', cancel, { once: true }); f.signal.addEventListener('abort', cancel, { once: true });
   let session: Awaited<ReturnType<typeof runtime>> | undefined, work: Promise<unknown> | undefined, failed = false, primary: unknown;
   try {

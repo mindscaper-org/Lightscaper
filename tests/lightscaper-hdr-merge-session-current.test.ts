@@ -64,8 +64,8 @@ function dngWithCaptureFacts(bytes: Uint8Array<ArrayBuffer>, facts: CaptureFacts
 	view.setUint16(ifd, entries.length, true); entries.forEach((entry, index) => { result.set(entry, ifd + 2 + index * 12); });
 	view.setUint16(exif, 3, true);
 	for (const [index, [tag, type, value]] of [[0x829a, 5, rational], [0x829d, 5, rational + 8], [0x8827, 3, facts.iso]].entries()) {
-		const at = exif + 2 + index * 12; view.setUint16(at, tag!, true); view.setUint16(at + 2, type!, true); view.setUint32(at + 4, 1, true);
-		if (type === 3) view.setUint16(at + 8, value!, true); else view.setUint32(at + 8, value!, true);
+		const at = exif + 2 + index * 12; view.setUint16(at, tag, true); view.setUint16(at + 2, type, true); view.setUint32(at + 4, 1, true);
+		if (type === 3) view.setUint16(at + 8, value, true); else view.setUint32(at + 8, value, true);
 	}
 	view.setUint32(rational, 1, true); view.setUint32(rational + 4, facts.shutterDenominator, true);
 	view.setUint32(rational + 8, facts.aperture, true); view.setUint32(rational + 12, 1, true);
@@ -118,7 +118,7 @@ async function fixture(captureFacts?: readonly [CaptureFacts, CaptureFacts]) {
 	// the initial Session. Only default HDR pixel staging sees modeled OPFS.
 	// Hide the filesystem transport while fresh Session media owners compose,
 	// then restore it before any merge/preview operation starts.
-	async function composePhotoSession<Result>(create: () => Promise<Result>): Promise<Result> {
+	async function composePhotoSession<Result>(create: () => Promise<Result>) {
 		const navigator = globalThis.navigator, storage = Object.getOwnPropertyDescriptor(navigator, 'storage');
 		Reflect.deleteProperty(navigator, 'storage');
 		try { return await create(); }
@@ -133,7 +133,7 @@ async function fixture(captureFacts?: readonly [CaptureFacts, CaptureFacts]) {
 	try {
 		const raw = rawRecoveryDngFixtureV1({ orientation: 6 }).bytes;
 		const bodies = captureFacts ? captureFacts.map(facts => dngWithCaptureFacts(raw, facts)) : [raw, raw];
-		const imported = await f.session.importFiles([new File([bodies[0]!], 'Bracket one.dng', { type: 'image/png' }), new File([bodies[1]!], 'Bracket two.dng', { type: 'image/jpeg' })]);
+		const imported = await f.session.importFiles([new File([bodies[0]], 'Bracket one.dng', { type: 'image/png' }), new File([bodies[1]], 'Bracket two.dng', { type: 'image/jpeg' })]);
 		assert.ok(imported.every(item => item.status === 'imported' && item.photoId)); const photoIds = imported.map(item => item.photoId!);
 		const anchor = new PhotoMediaStoreV1({ indexedDB: f.native.factory, locks: f.options.locks, preferOpfs: false });
 		const selected = await (async () => { try { await anchor.ready(); return await readPhotoLibrarySessionLocationV2({ settings: anchor.settingsRepository,
@@ -141,7 +141,7 @@ async function fixture(captureFacts?: readonly [CaptureFacts, CaptureFacts]) {
 		media = new PhotoMediaStoreV1({ indexedDB: f.native.factory, locks: f.options.locks, databaseName: selected.location.mediaDatabaseName, preferOpfs: false }); await media.ready();
 		catalog = new PhotoCatalogRepositoryCurrentV1({ indexedDB: f.native.factory, databaseName: selected.location.catalogDatabaseName, verifyOriginal: media.verifyOriginal });
 		const actualMedia = media, actualCatalog = catalog, catalogId = selected.location.catalogId;
-		const first = await f.session.develop.read({ schemaVersion: 3, photoId: photoIds[0]! });
+		const first = await f.session.develop.read({ schemaVersion: 3, photoId: photoIds[0] });
 		await f.session.develop.apply({ schemaVersion: 3, photoId: first.photoId, expectedRevision: first.revision, command: { type: 'record-develop', versionId: first.versionId,
 			develop: normalizeImageDevelopStateV4({ ...first.develop, processVersion: 4, rawDevelopment: { schemaVersion: 1, mode: 'recovery' }, repairs: { schemaVersion: 1, spots: [] },
 				effects: [createVideoEffectV2('tone-ladder-v1', { id: 'creative-source-exposure', params: { exposure: 3 } })] }), label: 'Source creative settings', createdAt: SETTINGS_TIME } });
@@ -153,7 +153,7 @@ async function fixture(captureFacts?: readonly [CaptureFacts, CaptureFacts]) {
 			return { photo, bytes, mediaContentToken: asset.mediaContentToken };
 		};
 		const before = await Promise.all(photoIds.map(readSource)), original = f.session.develop.original; assert.ok(original);
-		const words = await original.withFrame({ schemaVersion: 1, photoId: before[0]!.photo.id, expectedRevision: before[0]!.photo.revision }, view => {
+		const words = await original.withFrame({ schemaVersion: 1, photoId: before[0].photo.id, expectedRevision: before[0].photo.revision }, view => {
 			assert.ok(view.frame.pixels instanceof Uint16Array); return Array.from(view.frame.pixels);
 		});
 		const mergeRequest = (): MergeRequest => ({ schemaVersion: 1, inputs: before.map(({ photo }) => ({ photoId: photo.id, expectedRevision: photo.revision, exposureMultiplier: 1 })),
@@ -186,7 +186,7 @@ test('actual Current Session HDR child reads canonical source facts and publishe
 		const stored = await f.inspectResult(result.receipt.photoId), photo = stored.photo;
 		assert.equal(photo.schemaVersion, 3); assert.equal(photo.revision, 0); assert.equal(photo.original.mimeType, 'image/x-lightscaper-hdr');
 		assert.equal(photo.metadata.fileName, 'Merged.lshdr'); assert.equal(photo.metadata.orientation, 1); assert.equal(photo.extractedMetadata, null);
-		assert.equal(photo.versions.length, 1); assert.deepEqual(photo.versions[0]!.develop, defaultImageDevelopStateV1()); assert.equal(photo.versions[0]!.workspace, undefined);
+		assert.equal(photo.versions.length, 1); assert.deepEqual(photo.versions[0].develop, defaultImageDevelopStateV1()); assert.equal(photo.versions[0].workspace, undefined);
 		assert.equal(photo.metadata.exposureSeconds, null); assert.equal(photo.metadata.aperture, null); assert.equal(photo.metadata.iso, null);
 		assert.deepEqual(stored.parsed.provenance.inputs.map(input => [input.product, input.ownerId, input.sourceId, input.revision, input.profile, input.exposureMultiplier]),
 			f.before.map(({ photo: source }) => ['lightscaper', f.catalogId, source.id, source.revision, 'linear-srgb16', 1]));
@@ -207,7 +207,7 @@ test('HDR Session request capture pins input revisions and explicit multipliers 
 		const cap = child(f.f.session), selected = f.mergeRequest(), before = f.workers.statistics.created;
 		const request = { ...selected, inputs: selected.inputs.map(input => ({ ...input })) } satisfies MergeRequest;
 		const work = cap.merge(request);
-		request.inputs[0]!.expectedRevision++; request.inputs[1]!.exposureMultiplier = 4; request.fileName = 'Replaced.lshdr';
+		request.inputs[0].expectedRevision++; request.inputs[1].exposureMultiplier = 4; request.fileName = 'Replaced.lshdr';
 		const result = await work; assert.ok(result.receipt.photoId); const stored = await f.inspectResult(result.receipt.photoId);
 		assert.equal(stored.photo.original.name, 'Merged.lshdr'); assert.deepEqual(stored.parsed.provenance.inputs.map(input => input.exposureMultiplier), [1, 1]);
 		assert.equal(f.workers.statistics.created - before, 2);
@@ -258,8 +258,8 @@ test('HDR Session rejects stale selected revisions before native sampling and gu
 		// method, then delegates to that native method after the independent save.
 		Object.defineProperty(PhotoCatalogRepositoryCurrentV1.prototype, 'publishDerivedPhotoCurrentV1', { ...descriptor,
 			value: async function (this: PhotoCatalogRepositoryCurrentV1, ...args: Parameters<typeof native>) {
-				if (!raced) { raced = true; const source = f.before[0]!.photo; await f.catalog.savePhoto({ ...source, rating: 4 }, source.revision); }
-				return Reflect.apply(native, this, args) as ReturnType<typeof native>;
+				if (!raced) { raced = true; const source = f.before[0].photo; await f.catalog.savePhoto({ ...source, rating: 4 }, source.revision); }
+				return Reflect.apply(native, this, args);
 			} });
 		await f.f.session.close(); const session = await f.openCurrent(), acknowledged: PhotoLibraryImportItemV1[] = [];
 		try { const result = await child(session).merge(f.mergeRequest(), { onAcknowledged: value => { acknowledged.push(value); } });
@@ -287,18 +287,18 @@ test('HDR Session retains a real native ACK through opaque cancellation after co
 	let saved = false;
 	Object.defineProperty(PhotoCatalogRepositoryCurrentV1.prototype, 'publishDerivedPhotoCurrentV1', { ...descriptor,
 		value: async function (this: PhotoCatalogRepositoryCurrentV1, ...args: Parameters<typeof native>) {
-			const result = await Reflect.apply(native, this, args) as Awaited<ReturnType<typeof native>>;
-			if (!saved) { saved = true; const source = f.before[0]!.photo; await f.catalog.savePhoto({ ...source, rating: 5 }, source.revision); stop.abort(opaque.proxy); }
+			const result = await Reflect.apply(native, this, args);
+			if (!saved) { saved = true; const source = f.before[0].photo; await f.catalog.savePhoto({ ...source, rating: 5 }, source.revision); stop.abort(opaque.proxy); }
 			return result;
 		} });
 	try {
 		await f.f.session.close(); const session = await f.openCurrent(), acknowledged: PhotoLibraryImportItemV1[] = [];
 		try { const outcome = await observed(child(session).merge(f.mergeRequest(), { signal: stop.signal, onAcknowledged: value => { acknowledged.push(value); } }));
-			assert.ok(!outcome.ok); assert.ok(Object.is(outcome.error, opaque.proxy)); assert.equal(acknowledged.length, 1); assert.equal(acknowledged[0]!.status, 'imported');
+			assert.ok(!outcome.ok); assert.ok(Object.is(outcome.error, opaque.proxy)); assert.equal(acknowledged.length, 1); assert.equal(acknowledged[0].status, 'imported');
 		} finally { await session.close(); }
 		Object.defineProperty(PhotoCatalogRepositoryCurrentV1.prototype, 'publishDerivedPhotoCurrentV1', descriptor);
 		const reopened = await f.openCurrent();
-		try { await reopened.readPage(); assert.ok(acknowledged[0]!.photoId); const retained = await f.inspectResult(acknowledged[0]!.photoId);
+		try { await reopened.readPage(); assert.ok(acknowledged[0].photoId); const retained = await f.inspectResult(acknowledged[0].photoId);
 			await f.media.verifyOriginal(retained.photo.original); assert.equal(f.files.size, 0); assert.equal(f.leases.size, 0);
 		} finally { await reopened.close(); }
 	} finally { Object.defineProperty(PhotoCatalogRepositoryCurrentV1.prototype, 'publishDerivedPhotoCurrentV1', descriptor); await f.close(); }
@@ -319,7 +319,7 @@ test('actual Current HDR preview evaluates two canonical native sources and lend
 		const assets = f.f.native.raw(f.mediaDatabaseName), databaseName = f.mediaDatabaseName;
 		const beforeAssets = assets.records(databaseName, 'mediaAssets').length;
 		let plane: Uint8Array<ArrayBuffer> | undefined;
-		const result = await Reflect.apply(preview, cap, [f.mergeRequest(), (view: Readonly<ImageHdrMergePreviewCurrentV1>) => {
+		const result = await Reflect.apply(preview, cap, [f.mergeRequest(), (view) => {
 			plane = view.frame.pixels; assert.deepEqual(view.descriptor, { schemaVersion: 1, width: 96, height: 128, sampleFormat: 'float32', primaries: 'srgb', transfer: 'linear' });
 			assert.equal(view.frame.descriptor.width, 96); assert.equal(view.frame.descriptor.height, 128);
 			const expected = f.words.map((word, index) => { if (index % 4 === 3) return 255; const linear = Math.fround(word / 65535);
@@ -337,10 +337,10 @@ test('HDR scoped preview joins a held painter, rechecks changed source authority
 	try {
 		const cap = child(f.f.session); assert.equal(typeof cap.withPreview, 'function'); const preview = cap.withPreview!;
 		let plane: Uint8Array<ArrayBuffer> | undefined;
-		const work = Reflect.apply(preview, cap, [f.mergeRequest(), async (view: Readonly<ImageHdrMergePreviewCurrentV1>) => {
+		const work = Reflect.apply(preview, cap, [f.mergeRequest(), async (view) => {
 			plane = view.frame.pixels; entered.resolve(); await release.promise;
 		}]) as Promise<void>, outcome = observed(work);
-		await entered.promise; const source = f.before[0]!.photo; await f.catalog.savePhoto({ ...source, rating: 2 }, source.revision);
+		await entered.promise; const source = f.before[0].photo; await f.catalog.savePhoto({ ...source, rating: 2 }, source.revision);
 		assert.equal(await remainsPending(work), true); assert.ok(plane?.some(value => value !== 0)); release.resolve();
 		assert.equal((await outcome).ok, false); assert.ok(plane?.every(value => value === 0)); assert.equal(f.files.size, 0);
 		assert.equal(await f.media.settingsRepository.get(photoImportIntentKeyV1(f.catalogId)), undefined);

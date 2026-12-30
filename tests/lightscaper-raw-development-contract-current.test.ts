@@ -41,9 +41,9 @@ test('process4 carries exactly one fixed RAW mode beside complete unchanged repa
 	assert.deepEqual(result, before); assert.equal(result.processVersion, 4);
 	assert.deepEqual(normalizeImageDevelopStateThroughV4(input), result);
 	assert.ok(Object.isFrozen(result)); assert.ok(Object.isFrozen(result.rawDevelopment));
-	assert.ok(Object.isFrozen(result.repairs.spots[0]!.source)); assert.ok(Object.isFrozen(result.masks[0]!.inputs));
+	assert.ok(Object.isFrozen(result.repairs.spots[0].source)); assert.ok(Object.isFrozen(result.masks[0].inputs));
 	assert.notEqual(result.rawDevelopment, input.rawDevelopment); assert.notEqual(result.repairs, input.repairs);
-	assert.equal(result.effects[1]!.enabled, false); assert.equal(result.masks[0]!.inputs[1]!.sourceRef, BRUSH);
+	assert.equal(result.effects[1].enabled, false); assert.equal(result.masks[0].inputs[1].sourceRef, BRUSH);
 	input.rawDevelopment.mode = 'canonical'; assert.deepEqual(result, before); assert.deepEqual(input.repairs, before.repairs);
 	assert.equal(Object.hasOwn(result.rawDevelopment, 'exposureScale'), false);
 });

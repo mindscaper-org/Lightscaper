@@ -68,7 +68,7 @@ test('Current editable Photo4-recipe handoff and reverse composition keep the ex
 		const binding = { catalogId: input.catalogId, photoId: input.id, versionId: input.activeVersionId, expectedRevision: input.revision };
 		const factsJson = serializePhotoExportSidecarCurrentV1(createPhotoExportSidecarCurrentV1(input, binding));
 		const result = await createPhotoImageHandoffSourceCurrentV1({ sourceId: 'saved-recovery', factsJson, raw: f.raw,
-			original: { mimeType: input.original.mimeType!, width: input.original.width, height: input.original.height, hasAlpha: false }, pack: f.pack });
+			original: { mimeType: input.original.mimeType, width: input.original.width, height: input.original.height, hasAlpha: false }, pack: f.pack });
 		assert.equal(result.source.schemaVersion, 4); if (result.source.schemaVersion !== 4) assert.fail('The RAW handoff remains Source4.');
 		assert.deepEqual(result.source.develop, recipe()); assert.deepEqual(result.source.raw, f.raw);
 		assert.deepEqual(new Uint8Array(await result.body.arrayBuffer()), f.pack.bytes);
@@ -76,7 +76,7 @@ test('Current editable Photo4-recipe handoff and reverse composition keep the ex
 		const reopened = createPhotoFramescaperHandoffPhotoCurrentV1({ source: result.source, catalog: queryCatalogRootV1(),
 			ownership: { photoId: 'received-recovery', originalId: 'received-original', storageKey: 'received-storage', masterVersionId: 'received-master' },
 			createdAt: TIME, metadata: input.metadata, extractedMetadata: input.extractedMetadata });
-		assert.equal(reopened.schemaVersion, 3); assert.deepEqual(reopened.versions[0]!.develop, recipe());
+		assert.equal(reopened.schemaVersion, 3); assert.deepEqual(reopened.versions[0].develop, recipe());
 		assert.equal(reopened.original.contentSha256, input.original.contentSha256); assert.equal(reopened.original.byteLength, input.original.byteLength);
 		assert.equal(reopened.original.name, input.original.name); assert.deepEqual(input, before);
 	} finally { await f.close(); }
@@ -84,7 +84,7 @@ test('Current editable Photo4-recipe handoff and reverse composition keep the ex
 
 // The public archive validator keeps its real default decoder and production
 // worker. Only external asset fetch and browser Worker transport are adapted.
-async function withCanonicalTransport<Result>(f: Fixture, run: () => Promise<Result>): Promise<Result> {
+async function withCanonicalTransport<Result>(f: Fixture, run: () => Promise<Result>) {
 	const worker = Object.getOwnPropertyDescriptor(globalThis, 'Worker'), fetch = Object.getOwnPropertyDescriptor(globalThis, 'fetch');
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: function () { return f.native.canonical.createWorker(); } });
 	Object.defineProperty(globalThis, 'fetch', { configurable: true, value: async (url: unknown) => {

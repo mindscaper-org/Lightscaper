@@ -22,7 +22,7 @@ function repaired() {
 function inactivePhoto() {
 	const base = photoArchiveFixture().photo, develop = repaired();
 	return normalizePhotoDocumentV3({ ...base, schemaVersion: 3, versions: [{ ...base.versions[0],
-		workspace: { schemaVersion: 3, kind: 'photo-develop-workspace', entries: [{ label: 'Original', createdAt: CREATED, develop: base.versions[0]!.develop },
+		workspace: { schemaVersion: 3, kind: 'photo-develop-workspace', entries: [{ label: 'Original', createdAt: CREATED, develop: base.versions[0].develop },
 			{ label: 'Heal redo', createdAt: CREATED, develop }], cursor: 0, snapshots: [{ id: 'saved', name: 'Heal', createdAt: CREATED, develop }] } },
 		{ id: 'repair-copy', kind: 'virtual-copy', name: 'Inactive repair', createdAt: CREATED, develop }] });
 }
@@ -71,9 +71,9 @@ test('editing a Current photo reuses exact byte accounting for retained whole-ph
 	}
 	let retainedEncodes = 0;
 	const encode = TextEncoder.prototype.encode;
-	TextEncoder.prototype.encode = function (input?: string): Uint8Array<ArrayBuffer> {
+	TextEncoder.prototype.encode = function (input?: string) {
 		if (input?.includes('"kind":"photo"') && input.includes('"title":"Prior title')) retainedEncodes++;
-		return Reflect.apply(encode, this, [input]) as Uint8Array<ArrayBuffer>;
+		return Reflect.apply(encode, this, [input]);
 	};
 	let updated: PhotoHistoryCurrentV1;
 	try { updated = commitPhotoHistoryCurrentV1(history, { ...history.present, metadata: { ...history.present.metadata, title: 'Saved now' } }); }
@@ -90,9 +90,9 @@ test('a metadata edit on an already Current photo validates the candidate revisi
 	const title = 'New repair catalog title';
 	let candidateEncodes = 0;
 	const encode = TextEncoder.prototype.encode;
-	TextEncoder.prototype.encode = function (input?: string): Uint8Array<ArrayBuffer> {
+	TextEncoder.prototype.encode = function (input?: string) {
 		if (input?.includes('"kind":"photo"') && input.includes(`"title":"${title}"`) && input.includes('"revision":0')) candidateEncodes++;
-		return Reflect.apply(encode, this, [input]) as Uint8Array<ArrayBuffer>;
+		return Reflect.apply(encode, this, [input]);
 	};
 	let updated: PhotoHistoryCurrentV1;
 	try { updated = commitPhotoHistoryCurrentV1(history, { ...history.present, metadata: { ...history.present.metadata, title } }); }
@@ -110,9 +110,9 @@ test('saving unchanged metadata compares already admitted photo values without r
 	const before = owner.history;
 	let encodes = 0;
 	const encode = TextEncoder.prototype.encode;
-	TextEncoder.prototype.encode = function (input?: string): Uint8Array<ArrayBuffer> {
+	TextEncoder.prototype.encode = function (input?: string) {
 		if (input?.includes('"kind":"photo"')) encodes++;
-		return Reflect.apply(encode, this, [input]) as Uint8Array<ArrayBuffer>;
+		return Reflect.apply(encode, this, [input]);
 	};
 	try {
 		const result = await owner.execute({ type: 'set-metadata', changes: { title: before.present.metadata.title } });
@@ -141,7 +141,7 @@ test('current virtual copies preserve repaired settings and aggregate3 without b
 	assert.deepEqual(copy.versions.find(version => version.id === 'copy')?.develop, original.versions[1]?.develop);
 	assert.deepEqual(copy.original, original.original); assert.deepEqual(copy.versions[0], original.versions[0]);
 	assert.throws(() => createPhotoVersionCurrentV1(original, { id: 'copy', name: 'Missing', createdAt: CREATED, sourceVersionId: 'missing' }));
-	assert.throws(() => createPhotoVersionCurrentV1(original, { id: original.versions[0]!.id, name: 'Duplicate', createdAt: CREATED }));
+	assert.throws(() => createPhotoVersionCurrentV1(original, { id: original.versions[0].id, name: 'Duplicate', createdAt: CREATED }));
 	let invoked = 0;
 	const request = Object.defineProperty({ id: 'copy', name: 'Accessor', createdAt: CREATED }, 'sourceVersionId', { enumerable: true, get() { invoked++; return 'repair-copy'; } });
 	assert.throws(() => createPhotoVersionCurrentV1(original, request)); assert.equal(invoked, 0);
@@ -158,7 +158,7 @@ test('current history refuses original/import identity changes and stale revisio
 
 test('current history capacity and real complete-photo byte eviction remain bounded while preserving current3', () => {
 	const base = photoArchiveFixture().photo;
-	const develop = replaceImageDevelopRepairSpotsV1({ ...base.versions[0]!.develop, masks: [{ schemaVersion: 1, id: 'mask', kind: 'mask', inputs: [], outputNodeId: 'node',
+	const develop = replaceImageDevelopRepairSpotsV1({ ...base.versions[0].develop, masks: [{ schemaVersion: 1, id: 'mask', kind: 'mask', inputs: [], outputNodeId: 'node',
 		nodes: [{ id: 'node', kind: 'vector-path', fillRule: 'nonzero', paths: [{ id: 'outline', closed: true,
 			points: Array.from({ length: 16_384 }, () => ({ position: { x: 0.1234567890123456, y: 0.1234567890123456 }, inHandle: null, outHandle: null })) }] }] }] }, { schemaVersion: 1, spots: [] });
 	let history = createPhotoHistoryCurrentV1({ ...base, schemaVersion: 3, versions: [{ ...base.versions[0], develop }] }, 100);

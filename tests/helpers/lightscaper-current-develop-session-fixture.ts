@@ -45,7 +45,7 @@ export async function currentDevelopFixture(count = 2) {
 		void (async () => { admitted.throwIfAborted(); return run(admitted); })().then(resolve, reject); return result;
 	}
 	async function withPhoto<Result>(catalogId: string, photoId: string, signal: AbortSignal,
-		run: (owner: PhotoCommandOwnerV2, signal: AbortSignal) => Promise<Result>): Promise<Result> {
+		run: (owner: PhotoCommandOwnerV2, signal: AbortSignal) => Promise<Result>) {
 		const owner = await PhotoCommandOwnerV2.open(repository, catalogId, photoId);
 		try { signal.throwIfAborted(); return await run(owner, signal); } finally { await owner.close(); }
 	}
@@ -64,7 +64,7 @@ export async function currentDevelopFixture(count = 2) {
 			return mutate((catalogId, admitted) => withPhoto(catalogId, photoId, admitted, run), signal);
 		} };
 	const develop = createPhotoLibraryDevelopSessionV2(host);
-	function close(): Promise<void> {
+	function close() {
 		if (closing) return closing; closed = true;
 		closing = Promise.allSettled([...pending]).then(async () => { await repository.close(); });
 		lifetime.abort(); return closing;
