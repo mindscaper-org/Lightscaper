@@ -20,6 +20,7 @@ import { repairSettingsFixture, SETTINGS_TIME } from './helpers/lightscaper-repa
 import { rawRecoveryDngFixtureV1 } from './helpers/lightscaper-raw-recovery-dng-current-fixture.ts';
 import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 // Initial existing-frontdoor RED uses this explicit structural child contract.
 // Production exports will replace these local declarations after integration.
@@ -126,7 +127,7 @@ async function fixture(captureFacts?: readonly [CaptureFacts, CaptureFacts]) {
 	}
 	async function close() {
 		const outcomes = await Promise.allSettled([catalog?.close(), media?.close(), f.close(), workers.close()]);
-		for (const [index, key] of keys.entries()) { const descriptor = previous[index]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); }
+		for (const [index, key] of keys.entries()) { const descriptor = previous[index]; restoreTestProperty(globalThis, key, descriptor); }
 		const failures = outcomes.flatMap(value => value.status === 'rejected' ? [value.reason as unknown] : []);
 		if (failures.length) throw new AggregateError(failures, 'HDR Session fixture retirement failed.');
 	}

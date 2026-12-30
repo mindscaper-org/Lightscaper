@@ -18,10 +18,11 @@ import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture
 import { lutArchiveFixture, LUT_BODY, LUT_REFERENCE } from './helpers/lightscaper-lut-archive-fixture.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 
 async function fixture(count = 3, selectAll = false) {
 	const native = mediaRestoreFixture(), seed = lutArchiveFixture(), name = `lightscaper-collection-${crypto.randomUUID()}`;

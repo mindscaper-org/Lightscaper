@@ -20,10 +20,11 @@ import { createFramescaperProjectHistory, executeFramescaperProjectCommand, undo
 import { editableImageFixture, PROFILE, LUT, LUT_BODY } from './helpers/framescaper-editable-image-current-fixture.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 function digest(bytes: Uint8Array | string) { return createHash('sha256').update(bytes).digest('hex'); }
 function png(pixels: Uint8Array) {
 	function chunk(name: string, bytes: Uint8Array) {
@@ -223,7 +224,7 @@ test('Light native Source3 body tokens are rechecked inside the actual save tran
 			checkpoints++; indexedDB.seedRecord(database.name, 'mediaAssets', { ...row, mediaContentToken: 'media-content-11111111-1111-4111-8111-111111111111' });
 		}
 		return Reflect.apply(transaction, database, [names, mode, options]);
-	} }); t.after(() => { if (prior) Object.defineProperty(database, 'transaction', prior); else Reflect.deleteProperty(database, 'transaction'); });
+	} }); t.after(() => { restoreTestProperty(database, 'transaction', prior); });
 	const project = cloneFramescaperProject(PROFILE, initial), source = project.sources.find(value => value.kind === 'image'); assert.ok(source && source.kind === 'image' && source.schemaVersion === 3);
 	const develop = replaceImageDevelopRepairSpotsV1(source.develop, { schemaVersion: 1, spots: [] });
 	const next = { ...source, develop, provenance: { ...source.provenance, developSha256: digest(JSON.stringify(develop)) } };

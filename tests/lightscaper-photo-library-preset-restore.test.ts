@@ -11,10 +11,11 @@ import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture
 import { savedArchiveFixtureV3 } from './helpers/lightscaper-saved-collection-archive-fixture.ts';
 import { developPresetArchiveFixture as archive, developPresetArchiveRow as row, developPresetArchiveRichRow } from './helpers/lightscaper-develop-preset-archive-fixture.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 const key = photoDevelopPresetsKeyV1('catalog-1'), old = { schemaVersion: 1, kind: 'photo-library', catalogId: 'catalog-1' };
 
 async function fixture() {

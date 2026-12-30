@@ -10,6 +10,7 @@ import { createImportTestPort } from './helpers/photo-import-workflow-fixture.ts
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { deferred, settle } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const hooks = registerHooks({ load: (url, context, next) => url.endsWith('.css')
 	? { format: 'module', source: '', shortCircuit: true } : next(url, context) });
@@ -86,7 +87,7 @@ async function mount(initialFactory: CreatePhotoLibrarySessionV1) {
 	});
 	Object.defineProperty(globalThis, 'HTMLCanvasElement', { configurable: true, value: ScalarCanvasBacking });
 	const restoreCanvas = () => {
-		if (previousCanvas) Object.defineProperty(globalThis, 'HTMLCanvasElement', previousCanvas); else Reflect.deleteProperty(globalThis, 'HTMLCanvasElement');
+		restoreTestProperty(globalThis, 'HTMLCanvasElement', previousCanvas);
 	};
 	const mounted = await mountPhotoImportUi(() => {
 		Object.defineProperty(window, 'dispatchEvent', { configurable: true, value: () => true });

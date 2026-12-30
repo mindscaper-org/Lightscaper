@@ -19,6 +19,7 @@ import { rgbaFrame } from './helpers/lightscaper-masked-frame-fixture.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, remainsPending, settle, waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const BASE = [255, 255, 255, 255, 0, 0, 0, 255], PAINTED = [188, 188, 188, 255, 0, 0, 0, 255];
 function recipe() {
@@ -37,7 +38,7 @@ function canvasBoundary() {
 	class Canvas { get width() { return plane(this).width; } set width(value: number) { plane(this).width = value; plane(this).pixels = []; }
 		get height() { return plane(this).height; } set height(value: number) { plane(this).height = value; plane(this).pixels = []; } getContext() { return new Context(this); } }
 	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
-	return { planes, restore() { for (const [index, key] of keys.entries()) { const descriptor = prior[index]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } } };
+	return { planes, restore() { for (const [index, key] of keys.entries()) { const descriptor = prior[index]; restoreTestProperty(globalThis, key, descriptor); } } };
 }
 // The Canvas/native-callback boundary is modeled. Real replay/resource hashing,
 // process3 repair, effect-input mask, geometry and display engines execute here.

@@ -16,6 +16,7 @@ import { deferred, settle } from './helpers/async-test-control.ts';
 import { bundledLightscaperEditorCopyForLocale } from '../src/common/i18n/lightscaper-editor-copy.ts';
 import { PHOTO_METADATA_QUERY_RUNTIME_V2 } from '../src/lightscaper/photo-metadata-query-ui-runtime.ts';
 import { PHOTO_SAVED_FILTER_RUNTIME_V1 } from '../src/lightscaper/photo-saved-filter-ui-runtime-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 async function mount(locale = 'en', withPhoto = false) {
@@ -250,6 +251,6 @@ for (const locale of ['en', 'de']) test(`${locale}: actual current Import surviv
 		assert.equal(mounted.dom.find('[role="alert"]'), null);
 	} finally {
 		release.resolve(); await flush(); await mounted.dispose();
-		for (const [index, key] of boundary.entries()) { const value = prior[index]; if (value) Object.defineProperty(globalThis, key, value); else Reflect.deleteProperty(globalThis, key); }
+		for (const [index, key] of boundary.entries()) { const value = prior[index]; restoreTestProperty(globalThis, key, value); }
 	}
 });

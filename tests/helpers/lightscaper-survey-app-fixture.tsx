@@ -10,6 +10,7 @@ import { createImportTestPort } from './photo-import-workflow-fixture.tsx';
 import { mountPhotoImportUi } from './photo-import-options-react-fixture.tsx';
 import { reactProps, type ReactTestElement } from './react-test-dom.ts';
 import { settle } from './async-test-control.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 export const SURVEY_APP_ROWS: readonly PhotoLibraryRowV1[] = Object.freeze(['a', 'b', 'c', 'd'].map(id => Object.freeze({
 	id, fileName: `${id}.png`, width: 2, height: 3, rating: 0, flag: 'unflagged', colorLabel: 'none',
@@ -46,7 +47,7 @@ export async function mountSurveyApp(initialFactory: CreatePhotoLibrarySessionV1
 	});
 	Object.defineProperty(globalThis, 'HTMLCanvasElement', { configurable: true, value: ScalarCanvasBacking });
 	const restoreCanvas = () => {
-		if (priorCanvas) Object.defineProperty(globalThis, 'HTMLCanvasElement', priorCanvas); else Reflect.deleteProperty(globalThis, 'HTMLCanvasElement');
+		restoreTestProperty(globalThis, 'HTMLCanvasElement', priorCanvas);
 	};
 	const mounted = await mountPhotoImportUi(() => {
 		Object.defineProperty(window, 'dispatchEvent', { configurable: true, value: () => true });

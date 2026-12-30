@@ -8,10 +8,11 @@ import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture
 import { savedArchiveFixtureV3 } from './helpers/lightscaper-saved-collection-archive-fixture.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 function fixture() {
 	const f = mediaRestoreFixture(), active = new Set<string>();
 	const locks = { async request(name: string, _options: unknown, run: (lock: Lock | null) => Promise<unknown>) {

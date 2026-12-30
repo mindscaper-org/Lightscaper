@@ -13,12 +13,12 @@ import { currentAppLocks } from './helpers/lightscaper-current-app-fixture.tsx';
 import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const priorKeyRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 after(() => {
-	if (priorKeyRange) Object.defineProperty(globalThis, 'IDBKeyRange', priorKeyRange);
-	else Reflect.deleteProperty(globalThis, 'IDBKeyRange');
+	restoreTestProperty(globalThis, 'IDBKeyRange', priorKeyRange);
 });
 
 const scope = '[data-photo-collection-handoff-scope]', choices = '[data-photo-collection-handoff-saved]';

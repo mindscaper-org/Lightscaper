@@ -22,10 +22,11 @@ import { hdrFrameFixtureCurrentV1, HDR_FRAME_SAMPLES } from './helpers/lightscap
 import { createSparseHandoffArchive } from './helpers/lightscaper-sparse-handoff-archive-fixture.ts';
 import { literalRepairSourceArchive } from './helpers/lightscaper-repair-frame-handoff-current-fixture.ts';
 import { defaultImageDevelopStateV1 } from '../src/common/editor/imaging/image-develop-state-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 
 async function hdrArchive() {
 	const hdr = await hdrFrameFixtureCurrentV1(), store = createFramescaperProjectStore(PROFILE,

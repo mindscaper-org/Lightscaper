@@ -17,6 +17,7 @@ import { prepareFramescaperHdrMergeCanonicalSourceCurrentV1, withFramescaperHdrM
 import { createFramescaperBaselineImageFixture } from './helpers/framescaper-baseline-image-fixture.ts';
 import { pngChunk } from './helpers/image-metadata-fixtures.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const DECODERS = ['timeline-image-browser-native-port.ts', 'timeline-image-native-decode-v1.ts'] as const;
 const PIXELS = [64, 128, 192, 255, 200, 48, 16, 255] as const;
@@ -80,7 +81,7 @@ function bitmapBoundary(beforeReturn?: () => Promise<void>) {
 	for (const [index, value] of [undefined, open, Canvas].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return { bodies, retired: retired.promise, get opened() { return opened; }, get closed() { return closed; }, restore() {
 		for (const [index, key] of keys.entries()) { const descriptor = saved[index];
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); }
+			restoreTestProperty(globalThis, key, descriptor); }
 	} };
 }
 

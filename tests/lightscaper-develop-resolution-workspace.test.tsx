@@ -13,6 +13,7 @@ import { developBatchFixture } from './helpers/lightscaper-develop-batch-fixture
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { settle } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const locale of ['en', 'de']) test(`${locale}: mounted inspection resets on selection/owner replacement and refuses retained menu handlers`, async () => {
 	const f = await developBatchFixture(), copy = photoDevelopCopy(locale), originals: string[] = [];
@@ -74,6 +75,6 @@ for (const locale of ['en', 'de']) test(`${locale}: mounted inspection resets on
 		assert.equal((await f.owner.develop.read({ schemaVersion: 1, photoId })).revision, 0);
 	} finally {
 		try { await mounted.dispose(); await f.close(); }
-		finally { if (priorCanvas) Object.defineProperty(globalThis, 'HTMLCanvasElement', priorCanvas); else Reflect.deleteProperty(globalThis, 'HTMLCanvasElement'); }
+		finally { restoreTestProperty(globalThis, 'HTMLCanvasElement', priorCanvas); }
 	}
 });

@@ -19,10 +19,11 @@ import { hdrFrameFixtureCurrentV1, HDR_FRAME_SAMPLES, HDR_FRAME_TIME, hdrFrameDi
 import { queryCatalogRootV1 } from './helpers/lightscaper-catalog-query-fixture.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 
 test('Current forward decode binds generated HDR Original to Source5 and reverse Photo composition without raster decoding', async () => {
 	const f = await hdrFrameFixtureCurrentV1(); let rasterOpens = 0;

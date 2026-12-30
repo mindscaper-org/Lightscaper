@@ -13,6 +13,7 @@ import { editableImageFixture } from './helpers/framescaper-editable-image-curre
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { settle, waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const SURFACE = new URL('../src/common/editor/ui/dialogs/FramescaperImageHdrMergeOwnerSurfaceCurrentV1.tsx', import.meta.url);
 interface Props { readonly controller: object; readonly locale: string; readonly disabled: boolean; readonly onClose: () => void }
@@ -29,7 +30,7 @@ function installCanvasGeometry() {
 		get height() { return heights.get(this) ?? 0; } set height(value: number) { heights.set(this, value); }
 	}
 	Object.defineProperty(globalThis, 'HTMLCanvasElement', { configurable: true, value: Canvas });
-	return () => { if (previous) Object.defineProperty(globalThis, 'HTMLCanvasElement', previous); else Reflect.deleteProperty(globalThis, 'HTMLCanvasElement'); };
+	return () => { restoreTestProperty(globalThis, 'HTMLCanvasElement', previous); };
 }
 function fixture() {
 	const f = editableImageFixture(), source = { ...f.source, id: 'other-source', storageKey: 'other-source' }, clip = { ...f.clip, id: 'other-clip', sourceId: source.id, sequenceStartFrame: 1 };

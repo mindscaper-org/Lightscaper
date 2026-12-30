@@ -20,10 +20,11 @@ import type { OwnedMediaAssetWriter } from '../src/common/editor/storage/media-a
 import { videoPreviewAuthoringPausedV1 } from '../src/common/editor/controller/clip-video/video-preview-authoring-suspension-v1.ts';
 import { LUT, LUT_BODY } from './helpers/framescaper-editable-image-current-fixture.ts';
 import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 interface BrushPort { readonly projectId: string; install(reference: unknown, bytes: unknown): Promise<{ reference: BrushMaskResourceReferenceV1; created: boolean; projectId: string }> }
 const priorKey = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (priorKey) Object.defineProperty(globalThis, 'IDBKeyRange', priorKey); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', priorKey); });
 function child(session: FramescaperImageDevelopAuthoringSessionCurrentV1) {
 	const value = (session as typeof session & { brushMasks?: ImageBrushMaskResourcePortV1<FramescaperImageBrushMaskAcknowledgementCurrentV1> & { projectId: string } }).brushMasks;
 	assert.ok(value); return value;
@@ -71,7 +72,7 @@ test('actual selected Frame Session installs an immutable brush through its real
 			const stored = await store.loadMediaAsset(body.reference.storageKey); assert.ok(stored); assert.deepEqual(new Uint8Array(await stored.arrayBuffer()), expected);
 		});
 		assert.deepEqual(controller.project, before);
-	} finally { await session?.closeAndJoin(); await store.close(); if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); }
+	} finally { await session?.closeAndJoin(); await store.close(); restoreTestProperty(globalThis, 'IDBKeyRange', prior); }
 });
 
 test('native reuse is authenticated, borrowed bytes retire, and unrelated unacknowledged bodies stay inaccessible', async () => {

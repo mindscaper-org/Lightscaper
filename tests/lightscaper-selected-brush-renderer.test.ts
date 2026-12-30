@@ -29,10 +29,11 @@ import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { MemoryLockManager } from './helpers/offline-browser-runtime-store-fixture.ts';
 import { observeTestOutcome as outcome } from './helpers/test-promise-outcome.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 const ORIGINAL = [0, 0, 0, 128, 0, 0, 0, 255], EXPECTED = [0, 0, 0, 128, 255, 255, 255, 255];
 type SelectedFactory = (source: Readonly<CubeLutSourcePortV1>, maskSource?: Readonly<MaskRasterSourcePortV1>) => Promise<Readonly<PhotoLibraryDevelopProxyRuntimeV2>>;
 

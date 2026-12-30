@@ -28,11 +28,12 @@ import { LUT_BODY, LUT_REFERENCE } from './helpers/lightscaper-lut-archive-fixtu
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const PIXELS = Uint8Array.of(0, 0, 0, 255), PNG = encodedPng();
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 
 async function fixture(count = 3, originalBytes = PNG) {
 	const native = mediaRestoreFixture(), base = photoArchiveFixture(1, originalBytes), name = `lightscaper-collection-archive-${crypto.randomUUID()}`;
@@ -137,7 +138,7 @@ test('Light collection archive pins the default native UUID method before held c
 	const prior = Object.getOwnPropertyDescriptor(crypto, 'randomUUID');
 	const capture: PhotoLibraryCollectionHandoffPortV1 = { async withCapture(...args) { entered.resolve(); await release.promise; return target.withCapture(...args); } };
 	const recipient = createFramescaperProjectStore(PROFILE, { indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false });
-	const restore = () => { if (prior) Object.defineProperty(crypto, 'randomUUID', prior); else Reflect.deleteProperty(crypto, 'randomUUID'); };
+	const restore = () => { restoreTestProperty(crypto, 'randomUUID', prior); };
 	const work = exportPhotoFramescaperCollectionHandoffArchiveV1({ capture, binding: f.binding }, { openImage: f.openImage, now: f.deps.now });
 	try {
 		await entered.promise; let substituted = 0;

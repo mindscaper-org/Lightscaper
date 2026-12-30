@@ -8,6 +8,7 @@ import type { PhotoLibraryOriginalSourceCurrentV1 } from '../../src/lightscaper/
 import { mediaRestoreFixture } from './lightscaper-media-restore-fixture.ts';
 import { photoArchiveFixture } from './lightscaper-photo-fixture.ts';
 import { InstrumentedKeyRange } from './instrumented-indexeddb-keys.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 /** Actual Web Core repositories and immutable Files. This isolates Session
  * capability composition; native OPFS/IPC qualification remains separate. */
@@ -28,7 +29,7 @@ export async function sessionBackupOriginalSourceFixtureCurrentV1() {
 			if (errors.length) throw new AggregateError(errors, 'Scoped backup fixture storage did not retire.');
 		})(); return closing;
 	};
-	const restore = () => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); };
+	const restore = () => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); };
 	try {
 		Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 		await media.ready();

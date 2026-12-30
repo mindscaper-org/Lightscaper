@@ -25,10 +25,11 @@ import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture
 import { MemoryLockManager } from './helpers/offline-browser-runtime-store-fixture.ts';
 import { savedArchiveFixtureV3 } from './helpers/lightscaper-saved-collection-archive-fixture.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 const CATALOG = 'catalog-1', CLOCK = '2026-10-11T12:00:00.000Z';
 // Independent literal SCMASK01 framing: two LE32 dimensions then raw alpha.
 const BODIES = [[255, 0], [128, 255], [0, 255]].map(alpha => new Uint8Array([

@@ -14,10 +14,11 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, settle, waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const priorKeyRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (priorKeyRange) Object.defineProperty(globalThis, 'IDBKeyRange', priorKeyRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', priorKeyRange); });
 
 async function mount(options: {
 	readonly closeGate?: Promise<void>;
@@ -71,7 +72,7 @@ async function mount(options: {
 		async dispose() {
 			try { await mounted.dispose(); await Promise.all(sessions.map(session => session.close())); }
 			finally { canvas.restore(); if (host) for (const [name, descriptor] of previous) {
-				if (descriptor) Object.defineProperty(host, name, descriptor); else Reflect.deleteProperty(host, name);
+				restoreTestProperty(host, name, descriptor);
 			} }
 		} };
 }

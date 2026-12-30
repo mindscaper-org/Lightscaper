@@ -19,6 +19,7 @@ import { repairSettingsFixture, SETTINGS_TIME } from './lightscaper-repair-setti
 import { PhotoMediaStoreV1 } from '../../src/lightscaper/storage/photo-media-store.ts';
 import { PhotoCatalogRepositoryCurrentV1 } from '../../src/lightscaper/catalog/photo-catalog-repository-current-v1.ts';
 import { readPhotoLibrarySessionLocationV2 } from '../../src/lightscaper/storage/photo-library-location-reader-v2.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 export const RECOVERY_OUTPUT16 = Object.freeze({ schemaVersion: 2, bitDepth: 16,
 	sizing: Object.freeze({ kind: 'original' }), quality: 'nearest' });
@@ -94,7 +95,7 @@ export async function recoveryRasterFixture(mode: 'headroom' | 'recovery' = 'rec
 	const f = await repairSettingsFixture(1), canonical = await rawWorkerFixtureV1(), recovery = await rawRecoveryWorkerFixtureV2();
 	const keys = ['Worker', 'fetch'] as const, previous = keys.map(key => Object.getOwnPropertyDescriptor(globalThis, key));
 	const restore = () => { for (const [index, key] of keys.entries()) { const descriptor = previous[index];
-		if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } };
+		restoreTestProperty(globalThis, key, descriptor); } };
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: function (_url: URL, options: WorkerOptions) {
 		if (options.name === 'lightscaper-libraw') return canonical.createWorker();
 		assert.equal(options.name, 'lightscaper-libraw-recovery'); return recovery.createWorker();

@@ -13,11 +13,12 @@ import { hdrFrameFixtureCurrentV1 } from './helpers/lightscaper-hdr-frame-curren
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const CURRENT_PUBLISHER = new URL('../src/framescaper/editor-timeline-image-hdr-publication-current-v1.ts', import.meta.url);
 const previousRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previousRange) Object.defineProperty(globalThis, 'IDBKeyRange', previousRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previousRange); });
 
 interface Request { readonly expected: FramescaperProject; readonly project: FramescaperProject; readonly bytes: Uint8Array<ArrayBuffer>; readonly signal?: AbortSignal; }
 interface Publisher { publishIfCurrent(request: Request): Promise<FramescaperProject | null>; }

@@ -10,6 +10,7 @@ import type { PhotoOriginalRecoveryDialogCopyV1, PhotoOriginalRecoveryDialogProp
 import { deferred } from './helpers/async-test-control.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const hooks = registerHooks({ load: (url, context, next) => url.endsWith('.css')
 	? { format: 'module', source: '', shortCircuit: true } : next(url, context) });
@@ -69,8 +70,8 @@ async function mount(initial: PhotoOriginalRecoveryDialogPropsV1) {
 		Reflect.apply(remove, this, args);
 	} });
 	const restoreListeners = () => {
-		if (priorAdd) Object.defineProperty(prototype, 'addEventListener', priorAdd); else Reflect.deleteProperty(prototype, 'addEventListener');
-		if (priorRemove) Object.defineProperty(prototype, 'removeEventListener', priorRemove); else Reflect.deleteProperty(prototype, 'removeEventListener');
+		restoreTestProperty(prototype, 'addEventListener', priorAdd);
+		restoreTestProperty(prototype, 'removeEventListener', priorRemove);
 	};
 	let current = initial;
 	let mounted: Awaited<ReturnType<typeof mountPhotoImportUi>>;

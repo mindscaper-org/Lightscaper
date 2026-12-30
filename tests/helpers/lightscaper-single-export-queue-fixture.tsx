@@ -17,6 +17,7 @@ import { normalizePhotoDocumentV2 } from '../../src/lightscaper/catalog/photo-do
 import { photoArchiveFixture } from './lightscaper-photo-fixture.ts';
 import { mountPhotoImportUi } from './photo-import-options-react-fixture.tsx';
 import { deferred, settle, waitFor } from './async-test-control.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 export type SingleExportFormat = 'png' | 'jpeg';
 type Stage = 'read' | 'write' | 'commit' | 'abort' | 'json' | 'preset';
@@ -104,7 +105,7 @@ export function singleExportQueueFixture(format: SingleExportFormat) {
 		onHide() { hidden++; },
 		setJsonFailure(value: unknown) { failJson = true; jsonFailure = value; }, clearJsonFailure() { failJson = false; },
 		restoreCodec() { if (restored) return; restored = true; for (const [name, descriptor] of originals) {
-			if (descriptor) Object.defineProperty(globalThis, name, descriptor); else Reflect.deleteProperty(globalThis, name);
+			restoreTestProperty(globalThis, name, descriptor);
 		} },
 		get pickers() { return pickers; }, get renders() { return renders; }, get reads() { return reads; }, get captures() { return captures; },
 		get jsonAttempts() { return jsonAttempts; }, get closed() { return closed; }, get hidden() { return hidden; },

@@ -9,6 +9,7 @@ import { withGrainPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-
 import { withPhotoDevelopProxyV1 } from '../src/lightscaper/controller/photo-develop-proxy-v1.ts';
 import { defaultPhotoDevelopV1 } from '../src/lightscaper/catalog/develop-state.ts';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('Grain native import fixture authenticates the literal two-row RGBA8 PNG',()=>{
 	const png=Buffer.from(GRAIN_PNG_BASE64,'base64'),parts:Buffer[]=[],types:string[]=[];
@@ -61,7 +62,7 @@ test('native Grain fixture joins an opaque model creation refusal and wipes its 
 	try{result=await qualifyGrainNativeV1({source:GRAIN_SOURCE,height:2,params:GRAIN_PARAMS,mode:'target'})
 		.then(()=>({failed:false,reason:undefined}),error=>({failed:true,reason:error as unknown}));}
 	finally{globalThis.Uint8Array=Native;globalThis.structuredClone=clone;
-		if(previous)Object.defineProperty(globalThis,'WebGL2RenderingContext',previous);else Reflect.deleteProperty(globalThis,'WebGL2RenderingContext');}
+		restoreTestProperty(globalThis, 'WebGL2RenderingContext', previous);}
 	assert.equal(result.failed,true);assert.equal(result.reason===reason,true);assert.equal(clones,1);assert.equal(traps,0);
 	assert.ok(owned);assert.ok(owned.every(byte=>byte===0));
 });

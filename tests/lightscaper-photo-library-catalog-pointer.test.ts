@@ -9,6 +9,7 @@ import type { PhotoCatalogImportExclusiveV1 } from '../src/lightscaper/import/ca
 import { PhotoCatalogRepositoryV1 } from '../src/lightscaper/catalog/repository.ts';
 import { PhotoMediaStoreV1 } from '../src/lightscaper/storage/photo-media-store.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function root(id = 'catalog-1', name = 'Photo library'): PhotoCatalogRootV1 {
 	return { schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog', id, name,
@@ -234,8 +235,7 @@ async function withNavigator<Result>(value: unknown, operation: () => Promise<Re
 	Object.defineProperty(globalThis, 'navigator', { configurable: true, value });
 	try { return await operation(); }
 	finally {
-		if (descriptor) Object.defineProperty(globalThis, 'navigator', descriptor);
-		else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreTestProperty(globalThis, 'navigator', descriptor);
 	}
 }
 

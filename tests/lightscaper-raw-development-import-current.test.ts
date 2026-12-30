@@ -19,6 +19,7 @@ import type { PhotoLibraryDevelopImportRequestCurrentV1 } from '../src/common/ed
 import type { PhotoLibraryImportItemV1 } from '../src/common/editor/photo-library-session-port-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Fixture = Awaited<ReturnType<typeof repairPresetsFixture>>;
 const OPTIONS = { concurrency: false, timeout: 30_000 };
@@ -62,7 +63,7 @@ async function withNative<Result>(run: (f: Fixture, workers: Readonly<{ canonica
 	try { outcome = { value: await run(f, { canonical, recovery }) }; } catch (error) { outcome = { error }; }
 	const failures = 'error' in outcome ? [outcome.error] : [];
 	for (const result of await Promise.allSettled([f.close(), canonical.close(), recovery.close()])) if (result.status === 'rejected') failures.push(result.reason as unknown);
-	for (const [index, key] of keys.entries()) { const descriptor = previous[index]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); }
+	for (const [index, key] of keys.entries()) { const descriptor = previous[index]; restoreTestProperty(globalThis, key, descriptor); }
 	if (failures.length === 1) throw failures[0]; if (failures.length > 1) throw new AggregateError(failures, 'RAW import fixture and retirement failed.', { cause: failures[0] });
 	if ('value' in outcome) return outcome.value; throw new Error('RAW import fixture has no result.');
 }

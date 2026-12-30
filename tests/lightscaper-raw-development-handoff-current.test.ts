@@ -18,6 +18,7 @@ import { createPhotoExportSidecarCurrentV1, serializePhotoExportSidecarCurrentV1
 import { createPhotoCatalogArchiveReachabilityCurrentV1 } from '../src/lightscaper/archive/catalog-archive-reachability-current-v1.ts';
 import { rawDerivedFrameFixtureCurrentV1 } from './helpers/lightscaper-raw-derived-frame-current-fixture.ts';
 import { queryPhotoV1, queryCatalogRootV1 } from './helpers/lightscaper-catalog-query-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const TIME = '2026-10-20T00:00:00.000Z';
 function recipe() {
@@ -93,8 +94,8 @@ async function withCanonicalTransport<Result>(f: Fixture, run: () => Promise<Res
 	} });
 	try { return await run(); }
 	finally {
-		if (worker) Object.defineProperty(globalThis, 'Worker', worker); else Reflect.deleteProperty(globalThis, 'Worker');
-		if (fetch) Object.defineProperty(globalThis, 'fetch', fetch); else Reflect.deleteProperty(globalThis, 'fetch');
+		restoreTestProperty(globalThis, 'Worker', worker);
+		restoreTestProperty(globalThis, 'fetch', fetch);
 	}
 }
 

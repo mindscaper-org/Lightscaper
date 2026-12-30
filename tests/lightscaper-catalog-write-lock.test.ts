@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withPhotoCatalogWriteLockV1 } from '../src/lightscaper/import/catalog-write-lock-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function browserLocks() {
 	const active = new Set<string>();
@@ -30,8 +31,7 @@ async function withNavigator<Result>(value: unknown, operation: () => Promise<Re
 	Object.defineProperty(globalThis, 'navigator', { configurable: true, value });
 	try { return await operation(); }
 	finally {
-		if (descriptor) Object.defineProperty(globalThis, 'navigator', descriptor);
-		else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreTestProperty(globalThis, 'navigator', descriptor);
 	}
 }
 

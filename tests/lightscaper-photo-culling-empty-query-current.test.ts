@@ -16,10 +16,11 @@ import { seedCurrentAppPhoto, currentAppLocks } from './helpers/lightscaper-curr
 import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 interface Slot { live: boolean; page: Readonly<PhotoLibraryPageV1> | null; query: PhotoLibraryQueryV2; savedCollectionId: string | null; stackCollapsed: boolean; }
 
 /** Real selected Current Session, indexed smart predicate and committed Original.

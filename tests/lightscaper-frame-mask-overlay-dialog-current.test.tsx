@@ -16,6 +16,7 @@ import { rgbaFrame } from './helpers/lightscaper-masked-frame-fixture.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, settle, waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const AFTER = [188, 188, 188, 255, 0, 0, 0, 255];
 function recipe() {
@@ -40,7 +41,7 @@ function paintBoundary() {
 		get height() { return plane(this).height; } set height(value: number) { plane(this).height = value; plane(this).pixels = []; }
 		getContext() { return new Context(this); } }
 	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
-	return { planes, restore() { for (const [index, key] of keys.entries()) { const descriptor = prior[index]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } } };
+	return { planes, restore() { for (const [index, key] of keys.entries()) { const descriptor = prior[index]; restoreTestProperty(globalThis, key, descriptor); } } };
 }
 async function fixture(locale = 'en', strict = false) {
 	const painting = paintBoundary(), applied: Readonly<ImageDevelopStateCurrentV1>[] = [], retired = new Set<() => Promise<void>>();

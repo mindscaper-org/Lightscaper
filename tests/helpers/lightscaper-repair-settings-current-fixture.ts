@@ -21,6 +21,7 @@ import { mediaRestoreFixture } from './lightscaper-media-restore-fixture.ts';
 import { currentAppLocks } from './lightscaper-current-app-fixture.tsx';
 import { InstrumentedKeyRange } from './instrumented-indexeddb-keys.ts';
 import { pngBytes, repairRecipe, ORIGINAL } from './lightscaper-repair-raster-export-current-fixture.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 export const SETTINGS_TIME = '2026-10-12T00:00:00.000Z';
 export const FULL_SETTINGS_SELECTION = Object.freeze({ effectTypes: 'all' as const, geometry: true, localAdjustments: true, repairs: true });
@@ -56,7 +57,7 @@ export async function repairSettingsFixture(count = 2) {
 	const restore = () => {
 		for (const [target, key, descriptor] of [[globalThis, 'IDBKeyRange', priorRange], [PhotoCatalogRepositoryCurrentV1.prototype, 'savePhoto', saveDescriptor],
 			[PhotoMaskRasterRepositoryV1.prototype, 'withBytes', bodyDescriptor]] as const) {
-			if (descriptor) Object.defineProperty(target, key, descriptor); else Reflect.deleteProperty(target, key);
+			restoreTestProperty(target, key, descriptor);
 		}
 	};
 	try {

@@ -15,6 +15,7 @@ import { deferred, settle, waitFor } from './helpers/async-test-control.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { queryCatalogRootV1 } from './helpers/lightscaper-catalog-query-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const hooks = registerHooks({ load: (url, context, next) => url.endsWith('.css') ? { format: 'module', source: '', shortCircuit: true } : next(url, context) });
 const { default: Organizer } = await import('../src/common/editor/ui/lightscaper/PhotoCatalogOrganizerDialog.tsx'); hooks.deregister();
@@ -104,7 +105,7 @@ test('a failed selected reload keeps a newer picker revision from authorizing a 
 		assert.equal(renamed.row.name, 'Monday shortlist'); assert.equal(renamed.queryJson, concurrent.queryJson);
 	} finally {
 		await mounted?.dispose(); await repository.close();
-		if (priorKeyRange) Object.defineProperty(globalThis, 'IDBKeyRange', priorKeyRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange');
+		restoreTestProperty(globalThis, 'IDBKeyRange', priorKeyRange);
 	}
 });
 

@@ -20,10 +20,11 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { developPresetArchiveRichRow } from './helpers/lightscaper-develop-preset-archive-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 const key = photoDevelopPresetsKeyV1('catalog-1');
 const files = () => [1, 2, 3].map(index => new File([new Uint8Array([1, 2, 3])], `Photo ${index}.png`, { type: 'image/png' }));
 const choice = (presetId = 'rich-0', expectedRevision = 51): PhotoLibraryDevelopImportRequestV1 => ({ schemaVersion: 1,

@@ -22,10 +22,11 @@ import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { observeTestOutcome as outcome } from './helpers/test-promise-outcome.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 const CLOCK = '2026-10-11T00:00:00.000Z';
 type Placement = 'none' | 'active' | 'inactive' | 'history' | 'redo' | 'snapshot' | 'disabled' | 'unbound' | 'unused';
 function body(alpha: readonly number[]) {

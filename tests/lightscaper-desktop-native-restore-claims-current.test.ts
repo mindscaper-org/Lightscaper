@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 import { fixture, test, begin, openComponent, inspect, Media, Catalog, deferred, remainsPending } from './helpers/lightscaper-native-restore-claim-fixture-current.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 void test('Native restore candidate claims belong to an actual fresh registry allocation and grant no ordinary scope', { timeout: 15_000 }, async () => {
 	await fixture(async f => {
@@ -47,7 +48,7 @@ void test('Native candidate captures actual child retirement before caller repla
 		const actual = media.close, previous = Object.getOwnPropertyDescriptor(media, 'close'); let replacements = 0;
 		Object.defineProperty(media, 'close', { configurable: true, value: async () => { replacements++; } });
 		try { await candidate.close(); assert.equal(replacements, 0); await assert.rejects(media.getAssetMetadata('closed-probe')); }
-		finally { if (previous) Object.defineProperty(media, 'close', previous); else Reflect.deleteProperty(media, 'close'); await Reflect.apply(actual, media, []); }
+		finally { restoreTestProperty(media, 'close', previous); await Reflect.apply(actual, media, []); }
 	});
 });
 void test('Native candidate constructor failures preserve opaque reason after actual opening cleanup and join role close', { timeout: 15_000 }, async () => {

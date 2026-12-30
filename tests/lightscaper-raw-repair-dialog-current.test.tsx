@@ -12,6 +12,7 @@ import { validateImageRepairSpotsCurrentV1, withImageRepairSpotsDisplayCurrentV1
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, remainsPending, settle, waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 /** Only the canvas/Original capability boundary is modeled here. The separate
  * owning test authenticates actual DNG bytes through the pinned native WASM. */
@@ -21,7 +22,7 @@ function nativeBoundary(painted: number[][]) {
 	class Canvas { get width() { return 0; } set width(_value: number) {} get height() { return 0; } set height(_value: number) {} getContext() { return new Context(); } }
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
 	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
-	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } };
+	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; restoreTestProperty(globalThis, key, saved); } };
 }
 function nativeFrame() {
 	return { descriptor: { schemaVersion: 1 as const, width: 3, height: 1, sampleFormat: 'unorm16' as const, primaries: 'srgb' as const, transfer: 'linear' as const },

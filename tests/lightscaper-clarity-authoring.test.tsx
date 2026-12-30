@@ -27,6 +27,7 @@ import { createFramescaperProjectFinishing, cloneFramescaperProjectFinishing } f
 import { applyFramescaperProjectCommandFinishing } from '../src/framescaper/editor-project-finishing-commands.ts';
 import { applyVideoExactBrowserEffectsFinishing } from '../src/framescaper/editor-video-exact-browser-effects-finishing.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 const source = [40,40,40,255,100,100,100,127,160,160,160,255];
@@ -78,7 +79,7 @@ for (const locale of ['en','de'] as const) {
 
 	test(`${locale} opted-in Frames effect rack authors and persists the same local-contrast recipe before actual rendering`, async context => {
 		const previous = Object.getOwnPropertyDescriptor(globalThis,'React'); Object.defineProperty(globalThis,'React',{configurable:true,value:React});
-		context.after(()=>{if(previous) Object.defineProperty(globalThis,'React',previous); else Reflect.deleteProperty(globalThis,'React');});
+		context.after(()=>{restoreTestProperty(globalThis, 'React', previous);});
 		let project = createFramescaperProjectFinishing(PROFILE,framescaperV20Options()), error = '';
 		const view = (value: unknown) => value as VideoEffectProject, generation = new EditorProjectGeneration(); generation.activate(view(project).id);
 		const service = createVideoEffectService({state:{selectedClipId:'video-clip',readOnly:false,videoEffectGestures:new Map()},copy:{projectReadOnly:'Read only'},

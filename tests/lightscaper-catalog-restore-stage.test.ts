@@ -11,10 +11,11 @@ import { stackArchiveRecord } from './helpers/lightscaper-stack-archive-fixture.
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previousKeyRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previousKeyRange) Object.defineProperty(globalThis, 'IDBKeyRange', previousKeyRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previousKeyRange); });
 
 const DATABASE = 'private-catalog-restore';
 function fixture(deleteGate?: ReturnType<typeof deferred<void>>) {

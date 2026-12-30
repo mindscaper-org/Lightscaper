@@ -12,6 +12,7 @@ import { prepareImageDevelopGpuMaskPhasePlanCurrentV1 } from '../src/common/edit
 import { preparePixelFrameWebGl2MaskedExecutionCurrentV1 as prepare, claimPixelFrameWebGl2MaskedExecutionCurrentV1 as claim } from '../src/common/editor/imaging/pixel-frame-webgl2-masked-execution-current-v1.ts';
 import { withPixelFrameWebGl2MaskReceiptsCurrentV1 as withReceipts, assertPixelFrameWebGl2MaskReceiptsCurrentV1 as assertReceipts } from '../src/common/editor/imaging/pixel-frame-webgl2-mask-checkpoint-current-v1.ts';
 import { openPixelFrameWebGl2ContextCurrentV1 as open, PixelFrameWebGl2UnavailableCurrentV1 } from '../src/common/editor/imaging/pixel-frame-webgl2-context-current-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const graph = { schemaVersion: 1, id: 'mask', kind: 'mask', inputs: [], nodes: [{ id: 'a', kind: 'linear-gradient', start: { x: 0, y: 0 }, end: { x: 1, y: 0 } }], outputNodeId: 'a' };
 function plans(id = 'tone', selected = false, enabled = true) {
@@ -51,7 +52,7 @@ test('forged or revoked token is refused by actual native open before source pix
 		const lookalike = { kind: 'native-masked-execution-current-v1' as const };
 		await assert.rejects(open(p.frame, p.checkpoints.passes, () => assert.fail('Readback must remain closed.'), undefined, undefined, lookalike), TypeError);
 		assert.throws(() => claim(revoked.proxy, p.checkpoints.sourceDescriptor, p.checkpoints.passes), TypeError); assert.equal(canvases, 0);
-	} finally { if (original) Object.defineProperty(globalThis, 'OffscreenCanvas', original); else Reflect.deleteProperty(globalThis, 'OffscreenCanvas'); }
+	} finally { restoreTestProperty(globalThis, 'OffscreenCanvas', original); }
 });
 
 test('same-shape different authored receipt scope cannot authorize the native token and latches its own protocol failure', async () => {

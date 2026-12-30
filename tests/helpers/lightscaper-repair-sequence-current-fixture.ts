@@ -33,6 +33,7 @@ import { LUT_BODY, LUT_REFERENCE, profile } from './lightscaper-masked-frame-fix
 import { decodePng, pngBytes, ORIGINAL, repairRecipe } from './lightscaper-repair-raster-export-current-fixture.ts';
 import { SETTINGS_TIME } from './lightscaper-repair-settings-current-fixture.ts';
 import { observeTestOutcome } from './test-promise-outcome.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 /** Future value shape is local to the test fixture until the actual legacy
  * owner RED qualifies its named successor. No future value module is imported. */
@@ -59,7 +60,7 @@ export async function repairSequenceCurrentFixture(options: RepairSequenceFixtur
 	const mediaName = `${name}-media`, catalogName = `${name}-catalog`;
 	const priorRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 	Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-	const restore = () => { if (priorRange) Object.defineProperty(globalThis, 'IDBKeyRange', priorRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); };
+	const restore = () => { restoreTestProperty(globalThis, 'IDBKeyRange', priorRange); };
 	const media = new PhotoMediaStoreV1({ indexedDB: native.factory, databaseName: mediaName, preferOpfs: false, locks: null });
 	const actualHost = { cubeLutResources: () => media.getCubeLutResources(), maskRasterResources: () => media.getMaskRasterResources() };
 	const catalog = new PhotoCatalogRepositoryCurrentV1({ indexedDB: native.factory, databaseName: catalogName,

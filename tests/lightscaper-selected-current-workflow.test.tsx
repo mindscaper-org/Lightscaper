@@ -17,10 +17,11 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
 import { observeTestOutcome as outcome } from './helpers/test-promise-outcome.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 const TIME = '2026-10-11T00:00:00.000Z';
 async function fixture() {
 	const native = mediaRestoreFixture(), locks = currentAppLocks(), seeded = await seedCurrentAppPhoto(native.factory, locks);

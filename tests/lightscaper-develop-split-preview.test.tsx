@@ -10,6 +10,7 @@ import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, settle } from './helpers/async-test-control.ts';
 import type { PixelPreviewPresentationReaderV1 } from '../src/common/editor/controller/shared/pixel-preview-presentation-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function valueOf(node: Parameters<typeof reactProps>[0]): unknown {
 	return (reactProps(node) as Readonly<{ value: unknown }>).value;
@@ -44,7 +45,7 @@ async function fixture(locale = 'en', cleanupFailure?: Error) {
 		async dispose() {
 			held.resolve({ outcome: 'missing' });
 			try { await mounted.dispose(); await Promise.allSettled(retirees.map(retire => retire())); }
-			finally { if (priorCanvas) Object.defineProperty(globalThis, 'HTMLCanvasElement', priorCanvas); else Reflect.deleteProperty(globalThis, 'HTMLCanvasElement'); }
+			finally { restoreTestProperty(globalThis, 'HTMLCanvasElement', priorCanvas); }
 		} };
 }
 

@@ -14,6 +14,7 @@ import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { MemoryLockManager } from './helpers/offline-browser-runtime-store-fixture.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('default runtime uses bound strict inspection and exact restoration adapters while preserving the original identity', async context => {
 	const backing = createInstrumentedIndexedDB(), indexedDB = backing as unknown as IDBFactory;
@@ -23,9 +24,9 @@ test('default runtime uses bound strict inspection and exact restoration adapter
 	Object.defineProperty(globalThis, 'IDBKeyRange', { value: InstrumentedKeyRange, configurable: true });
 	Object.defineProperty(globalThis, 'navigator', { value: { locks: new MemoryLockManager() }, configurable: true });
 	context.after(() => {
-		if (priorDb) Object.defineProperty(globalThis, 'indexedDB', priorDb); else Reflect.deleteProperty(globalThis, 'indexedDB');
-		if (priorKeyRange) Object.defineProperty(globalThis, 'IDBKeyRange', priorKeyRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange');
-		if (priorNavigator) Object.defineProperty(globalThis, 'navigator', priorNavigator); else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreTestProperty(globalThis, 'indexedDB', priorDb);
+		restoreTestProperty(globalThis, 'IDBKeyRange', priorKeyRange);
+		restoreTestProperty(globalThis, 'navigator', priorNavigator);
 	});
 	const source = photoArchiveFixture(), media = new PhotoMediaStoreV1(), catalog = new PhotoCatalogRepositoryV1({ indexedDB, verifyOriginal: media.verifyOriginal });
 	await media.mediaRepository.writeAsset(source.photo.original.storageKey, source.original, { name: source.photo.original.name, mimeType: source.photo.original.mimeType });

@@ -22,6 +22,7 @@ import { currentAppLocks } from './lightscaper-current-app-fixture.tsx';
 import { InstrumentedKeyRange } from './instrumented-indexeddb-keys.ts';
 import { numberEntry, pngChunk, rationalEntry, textEntry, tiffFixture } from './image-metadata-fixtures.ts';
 import { decodePng, pngBytes, repairRecipe } from './lightscaper-repair-raster-export-current-fixture.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 export const MATRIX_ORIGINAL_RGBA = [255, 0, 0, 255, 0, 0, 255, 255, 0, 0, 0, 255,
 	0, 255, 0, 255, 255, 255, 255, 255, 255, 255, 0, 255];
@@ -73,7 +74,7 @@ function browserCodecBoundary() {
 		Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	}
 	return { calls, decoded, jpegInputs, restore() { for (const [index, key] of keys.entries()) {
-		const descriptor = previous[index]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+		const descriptor = previous[index]; restoreTestProperty(globalThis, key, descriptor);
 	} } };
 }
 

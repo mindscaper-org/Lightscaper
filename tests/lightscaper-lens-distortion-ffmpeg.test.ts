@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { createVideoEffect, serializeVideoEffectsToFfmpegOperations } from '../src/common/editor/video-effects.js';
 import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ffmpeg.ts';
 import { applyVideoExactBrowserEffectsFinishing } from '../src/framescaper/editor-video-exact-browser-effects-finishing.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface Core {
 	FS: { writeFile(name: string, bytes: Uint8Array): void; readFile(name: string): Uint8Array; unlink(name: string): void };
@@ -19,7 +20,7 @@ test.before(async () => {
 	try {
 		const create = require('@ffmpeg/core') as (options: { wasmBinary: Uint8Array }) => Promise<Core>;
 		core = await create({ wasmBinary: await readFile(require.resolve('@ffmpeg/core/wasm')) });
-	} finally { if (previous) Object.defineProperty(globalThis, 'self', previous); else Reflect.deleteProperty(globalThis, 'self'); }
+	} finally { restoreTestProperty(globalThis, 'self', previous); }
 });
 const lens = (amount: number, enabled = true) => createVideoEffect('lens-distortion-v1', { id: 'delivery-lens', enabled, params: { amount } });
 

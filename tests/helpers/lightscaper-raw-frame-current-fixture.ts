@@ -13,6 +13,7 @@ import type { ImageDevelopStateCurrentV1 } from '../../src/common/editor/imaging
 import { createPhotoFramescaperHandoffProjectCurrentV1 } from '../../src/lightscaper/controller/photo-framescaper-handoff-project-current-v1.ts';
 import { rawDngFixtureV1 } from './lightscaper-raw-dng-current-fixture.ts';
 import { rawWorkerFixtureV1 } from './lightscaper-raw-worker-current-fixture.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 const WASM = new URL('../../runtime-assets/libraw/0.22.2/libraw.wasm', import.meta.url);
 const PIN = '7f9f4e791177114e5224e52c85f7be8b5d79bc5e48e1f87a4f69b1f6edf52c29';
@@ -76,8 +77,8 @@ export async function createRawFrameFixtureCurrentV1(options: Readonly<{
 				return new Response(new Uint8Array(await readFile(WASM)), { headers: { 'Content-Type': 'application/wasm' } });
 			} });
 			try { return await consume(); } finally {
-				if (priorWorker) Object.defineProperty(globalThis, 'Worker', priorWorker); else Reflect.deleteProperty(globalThis, 'Worker');
-				if (priorFetch) Object.defineProperty(globalThis, 'fetch', priorFetch); else Reflect.deleteProperty(globalThis, 'fetch');
+				restoreTestProperty(globalThis, 'Worker', priorWorker);
+				restoreTestProperty(globalThis, 'fetch', priorFetch);
 				await workers.close();
 			}
 		},

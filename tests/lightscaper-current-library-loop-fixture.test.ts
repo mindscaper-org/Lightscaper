@@ -16,10 +16,11 @@ import { lutArchiveFixture, LUT_BODY } from './helpers/lightscaper-lut-archive-f
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { MemoryLockManager } from './helpers/offline-browser-runtime-store-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 const IDS = ['photo-1', 'photo-2'];
 
 async function restored() {

@@ -7,6 +7,7 @@ import { LightscaperNativePhotoOriginalTicketsCurrentV1 as Tickets } from '../..
 import type { LightscaperNativePhotoOriginalsCurrentV1 as Originals, LightscaperNativePhotoOriginalViewCurrentV1 as View } from '../../desktop/lightscaper-native-photo-originals-current-v1.ts';
 import { readDesktopPhotoOriginalTicketCurrentV1 as readTicket } from '../../src/lightscaper/desktop-photo-original-contract-current-v1.ts';
 import { nativeOriginalReaderFixtureCurrentV1, holdReaderFileReadCurrentV1 as holdNativeRead, type ReaderFixtureCurrentV1 } from './lightscaper-native-photo-original-reader-fixture-current.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 export { Tickets, readTicket };
 export { readerShaCurrentV1 as ticketShaCurrentV1,
 	exactReaderFailureCurrentV1 as exactTicketFailureCurrentV1, remainsPending, Media,
@@ -87,5 +88,5 @@ export function observeTicketReaderCurrentV1(reader: Originals,
 		return observe(request, consume, options, () => Reflect.apply(actual, reader, [request, consume, options]));
 	}
 	Object.defineProperty(reader, 'withOriginal', { configurable: true, writable: true, value: captured });
-	return () => { if (descriptor) Object.defineProperty(reader, 'withOriginal', descriptor); else Reflect.deleteProperty(reader, 'withOriginal'); };
+	return () => { restoreTestProperty(reader, 'withOriginal', descriptor); };
 }

@@ -18,10 +18,11 @@ import { collectProjectStorageKeys } from '../src/common/editor/retention.js';
 import { editableImageFixture, LUT, LUT_BODY } from './helpers/framescaper-editable-image-current-fixture.ts';
 import { rawFixtureSha256CurrentV1 } from './helpers/lightscaper-raw-frame-current-fixture.ts';
 import { FramescaperScapeImageProjectPublication } from '../src/framescaper/editor-scape-image-project-publication.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 
 test('Light RAW Frame native creation, archive, collision rebind and reopen retain Source4 and the complete Original pack', async t => {
 	const f = await createRawFrameFixtureCurrentV1(); t.after(() => f.close());

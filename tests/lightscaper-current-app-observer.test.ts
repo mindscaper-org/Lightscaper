@@ -22,10 +22,11 @@ import { lutArchiveFixture, LUT_BODY, LUT_REFERENCE } from './helpers/lightscape
 import { deferred, settle, waitFor } from './helpers/async-test-control.ts';
 import { readCurrentCatalogCompanionsV1 } from './helpers/lightscaper-current-catalog-companions-fixture.ts';
 import { installDirectoryModel } from './helpers/lightscaper-opfs-original-staging-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const priorRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (priorRange) Object.defineProperty(globalThis, 'IDBKeyRange', priorRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', priorRange); });
 
 /** Only the filesystem boundary is supplied: actual MediaRepository/OPFS
  * owners choose the backend and preserve native Blob bytes and metadata. */

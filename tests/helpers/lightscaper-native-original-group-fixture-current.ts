@@ -8,6 +8,7 @@ import { normalizePhotoDocumentCurrentV1 } from '../../src/lightscaper/catalog/p
 import { managedMediaIntegrationReferenceCurrentV1 as reference } from './lightscaper-native-managed-media-integration-fixture-current.ts';
 import { checkTicketTestSignalCurrentV1 as check, deferred, type TicketFixtureCurrentV1 as Fixture,
 	type Originals as Reader, Tickets } from './lightscaper-native-photo-original-ticket-fixture-current.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 export { nativeTicketTestCurrentV1 as test, nativeOriginalTicketFixtureCurrentV1 as fixture, deferred,
 	holdTicketFileReadCurrentV1 as holdRead, remainsPending, readTicket, exactTicketFailureCurrentV1 as exactFailure,
 	ticketShaCurrentV1 as sha, checkTicketTestSignalCurrentV1 as check } from './lightscaper-native-photo-original-ticket-fixture-current.ts';
@@ -65,5 +66,5 @@ export function observeGroup(reader: Reader, observe: () => void): () => void {
 	Object.defineProperty(reader, 'withOriginalGroup', { configurable: true, value: function (...args: unknown[]) {
 		observe(); return Reflect.apply(method as (...values: unknown[]) => unknown, reader, args);
 	} });
-	return () => { if (descriptor) Object.defineProperty(reader, 'withOriginalGroup', descriptor); else Reflect.deleteProperty(reader, 'withOriginalGroup'); };
+	return () => { restoreTestProperty(reader, 'withOriginalGroup', descriptor); };
 }

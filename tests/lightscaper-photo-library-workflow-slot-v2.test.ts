@@ -13,10 +13,11 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { MemoryLockManager } from './helpers/offline-browser-runtime-store-fixture.ts';
 import { LUT_BODY, LUT_REFERENCE } from './helpers/lightscaper-lut-archive-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 function selected(factory: () => Promise<PhotoLibrarySessionPortV2>, proxyFactory?: CreatePhotoLibraryDevelopProxyRuntimeV2): PhotoLibraryWorkflowSlotV2 {
 	return { live: true, factory, proxyFactory, backupLoader: undefined, lifetime: new AbortController(), beforeDrain: null,
 		pending: null, active: null, query: null, savedCollectionId: null, stackCollapsed: false, page: null, batchRenamePlanner: null,

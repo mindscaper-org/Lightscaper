@@ -11,10 +11,11 @@ import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const priorRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (priorRange) Object.defineProperty(globalThis, 'IDBKeyRange', priorRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', priorRange); });
 
 async function fixture() {
 	const native = mediaRestoreFixture(), events: string[] = [];

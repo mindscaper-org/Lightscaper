@@ -16,6 +16,7 @@ import type {PhotoLibrarySessionCurrentV1 as Session} from '../../src/lightscape
 import {linkedGrantsFixtureCurrentV1 as native,grantedFsHashCurrentV1 as hash,LINKED_GRANT_TEST_OPTIONS_CURRENT_V1 as options,remainsPending} from './lightscaper-native-linked-grants-integration-fixture-current.ts';
 import {originalGroupFixtureCurrentV1 as opfs} from './lightscaper-desktop-original-group-fixture-current.ts';
 import {rawWorkerFixtureV1} from './lightscaper-raw-worker-current-fixture.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 export {linked,hash,options,remainsPending};
 type Native=Parameters<Parameters<typeof native>[1]>[0];
 export async function linkedWorkflowFixtureCurrentV1(context:TestContext,run:(f:Awaited<ReturnType<typeof create>>)=>Promise<void>):Promise<void>{
@@ -35,7 +36,7 @@ async function create(context:TestContext,base:Native){
   const results=await Promise.allSettled([...sessions].map(session=>session.close()));failures.push(...results.flatMap(value=>value.status==='rejected'?[value.reason as unknown]:[]));await Promise.allSettled([...work]);
   try{await main?.closeAll();}catch(error){failures.push(error);}for(const actual of[scopes,storage,workers])try{await actual?.close();}catch(error){failures.push(error);}
   for(const child of children.keys())if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');await Promise.all(children.values());if(timer)clearTimeout(timer);context.signal.removeEventListener('abort',cancel);
-  for(const [key,descriptor] of [['Worker',previousWorker],['fetch',previousFetch]] as const){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else Reflect.deleteProperty(globalThis,key);}
+  for(const [key,descriptor] of [['Worker',previousWorker],['fetch',previousFetch]] as const){restoreTestProperty(globalThis, key, descriptor);}
   if(expired)failures.push(new Error('Linked workflow deadline actively retired native/browser work.'));if(failures.length)throw new AggregateError(failures,'Linked workflow actual cleanup failed.',{cause:failures[0]});});return closing;};
  try{const wasm=new Uint8Array(await readFile(new URL('../../runtime-assets/libraw/0.22.2/libraw.wasm',import.meta.url)));
   Object.defineProperty(globalThis,'Worker',{configurable:true,value:function(){return workers.createWorker();}});Object.defineProperty(globalThis,'fetch',{configurable:true,value:(value:RequestInfo|URL)=>{assert.equal(String(value),'https://assets.soundscaper.org/runtime/libraw/0.22.2/libraw.wasm');return Promise.resolve(new Response(wasm));}});

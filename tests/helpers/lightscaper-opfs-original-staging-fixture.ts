@@ -8,6 +8,7 @@ import type { MediaAssetStagingLeaseRecord } from '../../src/common/editor/stora
 import { PhotoMediaStoreV1, PHOTO_MEDIA_NAMESPACES_V1 as MEDIA } from '../../src/lightscaper/storage/photo-media-store.ts';
 import { mediaRestoreFixture } from './lightscaper-media-restore-fixture.ts';
 import { controlledLocks, installAcquisitionPlatform, observed, WriterAcquisitionFixture } from './lightscaper-opfs-writer-acquisition-fixture.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 export const ORIGINAL_BYTES = Uint8Array.of(17, 61, 149, 233);
 export const PRIOR_BYTES = Uint8Array.of(3, 79, 181, 251, 29);
@@ -81,7 +82,7 @@ export function installDirectoryModel(fixture: Readonly<{ directory: object }>, 
 	Object.defineProperty(globalThis, 'structuredClone', { configurable: true, value: cloning });
 	return { identity,
 		refuseNextClone() { cloneFailure = new DOMException('Controlled directory serialization refused.', 'DataCloneError'); },
-		reset() { for (const [key, descriptor] of saved) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } } };
+		reset() { for (const [key, descriptor] of saved) { restoreTestProperty(globalThis, key, descriptor); } } };
 }
 
 // Enumeration is driven by successful opens in this actual controlled port,

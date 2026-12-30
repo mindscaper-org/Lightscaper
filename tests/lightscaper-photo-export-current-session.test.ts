@@ -23,6 +23,7 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 // Initial RED exercised the unchanged public Current Session, without future
 // value imports. Direct reader controls were added after those owners qualified.
@@ -32,7 +33,7 @@ type CurrentExportSession = PhotoLibrarySessionCurrentV1 & {
 };
 const priorRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (priorRange) Object.defineProperty(globalThis, 'IDBKeyRange', priorRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', priorRange); });
 const TIME = '2026-10-12T00:00:00.000Z';
 const observe = <Value>(work: Promise<Value>) => work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 function current(session: PhotoLibrarySessionCurrentV1) {

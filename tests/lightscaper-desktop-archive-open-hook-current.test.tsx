@@ -8,6 +8,7 @@ import type { DesktopLightscaperArchiveOpenBridgeCurrentV1, DesktopLightscaperAr
 import { DESKTOP_READ_PROFILE_SCAPE_RANGE, DESKTOP_SCAPE_MIME_TYPE } from '../src/common/editor/desktop-read-profile.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('Lightscaper archive hook survives StrictMode and Session-like rerenders without automatic restore', async () => {
 	const file = new File(['archive'], 'Owned.liscape'), id = 'a'.repeat(64);
@@ -114,6 +115,6 @@ test('Lightscaper external dialog mutations wake queued admission without a kern
 		observers[0].wake(); await settle(); assert.equal(takes, 1); assert.deepEqual(errors, []);
 	} finally {
 		if (!disposed) { await mounted.dispose(); await current?.retireAndJoin(); }
-		if (prior) Object.defineProperty(globalThis, 'MutationObserver', prior); else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreTestProperty(globalThis, 'MutationObserver', prior);
 	}
 });

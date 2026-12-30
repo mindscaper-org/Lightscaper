@@ -26,6 +26,7 @@ import { hdrOpfsStagingFixture } from './helpers/lightscaper-hdr-opfs-staging-fi
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const OWNER = new URL('../src/framescaper/editor-selected-image-hdr-merge-current-v1.ts', import.meta.url);
 const TIME = '2026-10-16T14:00:00.000Z';
@@ -143,7 +144,7 @@ test('Frame still Originals create a fresh native HDR Source5 in ProjectBin with
 test('Frame HDR prepares a clean live selection through the real save service before its exact native project CAS', async t => {
 	const previousRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 	Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-	t.after(() => { if (previousRange) Object.defineProperty(globalThis, 'IDBKeyRange', previousRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+	t.after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previousRange); });
 	const module = await owner(), inputs = await Promise.all([
 		byteSource('native-save-a', Uint8Array.of(188, 64, 32, 255, 188, 64, 32, 255)),
 		byteSource('native-save-b', Uint8Array.of(188, 64, 32, 255, 188, 64, 32, 255)),

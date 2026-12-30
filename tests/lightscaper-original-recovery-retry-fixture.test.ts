@@ -6,6 +6,7 @@ import { PHOTO_LIBRARY_DEFAULT_CATALOG_DATABASE_NAME_V2 } from '../src/lightscap
 import { PHOTO_MEDIA_NAMESPACES_V1 } from '../src/lightscaper/storage/photo-media-store.ts';
 import { holdOriginalRecoveryRetryV1, installOriginalRecoveryRetryRequestProbeV1, originalRecoveryRetryStateV1, prepareOriginalRecoveryRetryV1, releaseOriginalRecoveryRetryV1 } from './helpers/lightscaper-original-recovery-ui-fixture.ts';
 import { remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 // Protocol qualification only: genuine IndexedDB completion and browser lease
 // ownership remain assertions of the native recovery browser spec.
@@ -36,7 +37,7 @@ function protocol() {
 	return { Database, Store, Locks, calls, restore() {
 		releaseOriginalRecoveryRetryV1();
 		for (const [key, descriptor] of originals) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 	} };
 }

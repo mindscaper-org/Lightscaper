@@ -9,6 +9,7 @@ import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ff
 import { applyVideoExactBrowserEffectsFinishing } from '../src/framescaper/editor-video-exact-browser-effects-finishing.ts';
 
 import { independentDefringeEncoded } from './helpers/lightscaper-defringe-oracle.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface Core {
 	FS: { writeFile(name: string, bytes: Uint8Array): void; readFile(name: string): Uint8Array; unlink(name: string): void };
@@ -21,7 +22,7 @@ test.before(async () => {
 	try {
 		const create = require('@ffmpeg/core') as (options: { wasmBinary: Uint8Array }) => Promise<Core>;
 		core = await create({ wasmBinary: await readFile(require.resolve('@ffmpeg/core/wasm')) });
-	} finally { if (previous) Object.defineProperty(globalThis, 'self', previous); else Reflect.deleteProperty(globalThis, 'self'); }
+	} finally { restoreTestProperty(globalThis, 'self', previous); }
 });
 const defringe = (purple: number, green = 0, edgeThreshold = 25, enabled = true) => createVideoEffect('defringe-v1', { id: 'delivery-defringe', enabled, params: { purple, green, edgeThreshold } });
 

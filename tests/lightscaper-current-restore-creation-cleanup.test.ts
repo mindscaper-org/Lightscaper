@@ -8,10 +8,11 @@ import { PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1, photoLibraryRestoreNamespacesV1, ph
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mediaRestoreAllocation, mediaRestoreFixture, mediaRestoreRoot } from './helpers/lightscaper-media-restore-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 type Candidate = Awaited<ReturnType<typeof createPhotoMediaRestoreCandidateCurrentV1>>;
 type Outcome = { readonly ok: true; readonly value: Candidate } | { readonly ok: false; readonly error: unknown };
 function observe(work: Promise<Candidate>): Promise<Outcome> {

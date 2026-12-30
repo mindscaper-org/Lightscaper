@@ -23,6 +23,7 @@ import { rgbaFrame } from './helpers/lightscaper-masked-frame-fixture.ts';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, remainsPending, settle, waitFor } from './helpers/async-test-control.ts';
 import { editableImageFixture } from './helpers/framescaper-editable-image-current-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Original = <Result>(consume: (frame: Readonly<PixelFrameV1>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) => Promise<Result>;
 interface NeutralProps {
@@ -55,7 +56,7 @@ function paintBoundary() {
 	class Canvas { get width() { return 0; } set width(_value: number) {} get height() { return 0; } set height(_value: number) {} getContext() { return new Context(); } }
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
 	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
-	return () => { for (const [index, key] of keys.entries()) { const saved = previous[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } };
+	return () => { for (const [index, key] of keys.entries()) { const saved = previous[index]; restoreTestProperty(globalThis, key, saved); } };
 }
 async function editor(locale = 'en', frameDialog = false, develop: ImageDevelopStateCurrentV1 = defaultImageDevelopStateV2()) {
 	const f = original(), restore = paintBoundary(), applied: Readonly<ImageDevelopStateV3>[] = [], retirees = new Set<() => Promise<void>>(); let closes = 0, current = true;

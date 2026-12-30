@@ -20,6 +20,7 @@ import { repairSettingsFixture } from './helpers/lightscaper-repair-settings-cur
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { settle } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const TYPE = 'chromatic-aberration-v1';
 async function numeric(input: ReactTestElement, value: string, key = 'Enter') {
@@ -92,7 +93,7 @@ for (const locale of ['en', 'de'] as const) {
 
 	test(`${locale}: opted-in Frame effect rack authors and persists independent red/blue correction`, async context => {
 		const previous = Object.getOwnPropertyDescriptor(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-		context.after(() => { if (previous) Object.defineProperty(globalThis, 'React', previous); else Reflect.deleteProperty(globalThis, 'React'); });
+		context.after(() => { restoreTestProperty(globalThis, 'React', previous); });
 		let project = createFramescaperProjectFinishing(PROFILE, framescaperV20Options()), error = '';
 		const view = (value: unknown) => value as VideoEffectProject, generation = new EditorProjectGeneration(); generation.activate(view(project).id);
 		const service = createVideoEffectService({ state: { selectedClipId: 'video-clip', readOnly: false, videoEffectGestures: new Map() }, copy: { projectReadOnly: 'Read only' },

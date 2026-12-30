@@ -8,10 +8,11 @@ import { mediaRestoreFixture, mediaRestoreAllocation, mediaRestoreRoot } from '.
 import { developPresetArchiveRow as row } from './helpers/lightscaper-develop-preset-archive-fixture.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 const options = (f: ReturnType<typeof mediaRestoreFixture>, developPresets: Readonly<{ revision: number; presetCount: number }> | null = null, signal?: AbortSignal) => ({
 	indexedDB: f.factory, allocation: mediaRestoreAllocation(), root: mediaRestoreRoot(0), developPresets, signal,
 });

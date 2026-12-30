@@ -18,6 +18,7 @@ import { stackArchiveDestination } from './helpers/lightscaper-stack-archive-fix
 import { importPhotoCatalogArchiveV4 } from '../src/lightscaper/archive/catalog-archive-import-v4.ts';
 import { normalizePhotoSmartCollectionV1 } from '../src/lightscaper/catalog/photo-smart-collection-v1.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 Object.defineProperty(globalThis, 'IDBKeyRange', { value: InstrumentedKeyRange, configurable: true });
 
@@ -55,8 +56,8 @@ async function fixture(count = 1, savedMode: 'defined' | 'deleted' | null = null
 	await Promise.all([catalog.close(), media.close()]);
 	const session: ReturnType<typeof createPhotoLibrarySessionV1> & PhotoLibraryBackupPortV1 = createPhotoLibrarySessionV1({ name: 'Fallback library' });
 	return { session, source, sources, stack, definition, savedState, restore: () => {
-		if (previousDb) Object.defineProperty(globalThis, 'indexedDB', previousDb); else Reflect.deleteProperty(globalThis, 'indexedDB');
-		if (previousNavigator) Object.defineProperty(globalThis, 'navigator', previousNavigator); else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreTestProperty(globalThis, 'indexedDB', previousDb);
+		restoreTestProperty(globalThis, 'navigator', previousNavigator);
 	} };
 }
 

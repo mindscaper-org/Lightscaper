@@ -7,6 +7,7 @@ import abi1 from '../config/lightscaper-libraw-runtime-manifest.json';
 import abi2 from '../config/lightscaper-libraw-recovery-runtime-manifest.json';
 import { loadLibRawModuleV1 } from '../src/common/editor/raw/libraw-runtime-asset-v1.ts';
 import { loadLibRawRecoveryModuleV2 } from '../src/common/editor/raw/libraw-runtime-asset-v2.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const { label, manifest, load } of [
 	{ label: 'ABI1', manifest: abi1, load: loadLibRawModuleV1 },
@@ -49,8 +50,7 @@ for (const { label, manifest, load } of [
 			}
 		} finally {
 			bytes.fill(0); responseBytes.fill(0); globalThis.fetch = originalFetch;
-			if (originalLocation) Object.defineProperty(globalThis, 'location', originalLocation);
-			else Reflect.deleteProperty(globalThis, 'location');
+			restoreTestProperty(globalThis, 'location', originalLocation);
 		}
 	});
 }

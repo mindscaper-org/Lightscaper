@@ -7,10 +7,11 @@ import { capturePhotoRasterExportBatchV1 } from '../src/lightscaper/controller/p
 import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture.ts';
 import { seedCurrentAppPhoto, currentAppLocks } from './helpers/lightscaper-current-app-fixture.tsx';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 function journal(catalogId: string) {
 	const plan = capturePhotoRasterExportBatchV1({ schemaVersion: 1, batchId: 'real-session', format: 'png', filenameTemplate: '{index}-{name}',
 		members: [{ photoId: 'current-photo', versionId: 'master', expectedRevision: 0, sourceFileName: 'Current.png' }] });

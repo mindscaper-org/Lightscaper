@@ -16,6 +16,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { developPresetArchiveRow, developPresetArchiveDestination } from './helpers/lightscaper-develop-preset-archive-fixture.ts';
 import { photoDevelopPresetsKeyV1 } from '../src/lightscaper/storage/photo-develop-presets-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 Object.defineProperty(globalThis, 'IDBKeyRange', { value: InstrumentedKeyRange, configurable: true });
 
@@ -176,7 +177,7 @@ test('Session captures borrowed method identities and receivers before a held or
 		Object.defineProperty(owner, key, { configurable: true, writable: true, value: function (this: unknown, ...args: Args) {
 			assert.equal(this, owner); reads.set(key, (reads.get(key) ?? 0) + 1); return original.apply(owner, args);
 		} });
-		restore.push(() => { if (descriptor) Object.defineProperty(owner, key, descriptor); else Reflect.deleteProperty(owner, key); });
+		restore.push(() => { restoreTestProperty(owner, key, descriptor); });
 	}
 	assert.ok(backup.loadOriginal);
 	bindWitness(backup, 'readSnapshot', backup.readSnapshot); bindWitness(backup, 'loadOriginal', backup.loadOriginal);

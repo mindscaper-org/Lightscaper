@@ -13,6 +13,7 @@ import type { PhotoDevelopPresentationSnapshotCurrentV1 } from '../src/common/ed
 import { currentAppCanvasBoundary } from './helpers/lightscaper-current-app-fixture.tsx';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { deferred, settle, waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const WHITE = [255, 255, 255, 255], HALF = [188, 188, 188, 255], QUARTER = [137, 137, 137, 255];
 type Owner = PhotoLibraryDevelopPresentationCurrentV1;
@@ -93,8 +94,8 @@ async function fixture() {
 			const joins = [...retirements];
 			try { await mounted.dispose(); await Promise.all(joins.map(retire => retire())); }
 			finally {
-				if (pauseDescriptor) Object.defineProperty(prototype, 'pause', pauseDescriptor); else Reflect.deleteProperty(prototype, 'pause');
-				if (subscribeDescriptor) Object.defineProperty(prototype, 'subscribe', subscribeDescriptor); else Reflect.deleteProperty(prototype, 'subscribe');
+				restoreTestProperty(prototype, 'pause', pauseDescriptor);
+				restoreTestProperty(prototype, 'subscribe', subscribeDescriptor);
 				canvas.restore();
 			}
 		},

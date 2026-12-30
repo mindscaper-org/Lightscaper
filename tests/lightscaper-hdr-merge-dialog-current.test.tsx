@@ -9,6 +9,7 @@ import type { ImageHdrMergeAuthoringOptionsCurrentV1, ImageHdrMergeAuthoringPort
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, remainsPending, settle, waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function canvasBoundary() {
 	const keys = ['HTMLCanvasElement', 'CanvasRenderingContext2D', 'ImageData'] as const;
@@ -23,7 +24,7 @@ function canvasBoundary() {
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
 	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return { painted, size: (target: object) => [widths.get(target) ?? 0, heights.get(target) ?? 0],
-		restore() { keys.forEach((key, index) => { const prior = saved[index]; if (prior) Object.defineProperty(globalThis, key, prior); else Reflect.deleteProperty(globalThis, key); }); } };
+		restore() { keys.forEach((key, index) => { const prior = saved[index]; restoreTestProperty(globalThis, key, prior); }); } };
 }
 
 async function fixture(locale: 'en' | 'de' = 'en', publicationNotices: readonly string[] = []) {

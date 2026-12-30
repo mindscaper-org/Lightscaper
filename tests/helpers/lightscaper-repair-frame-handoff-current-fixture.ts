@@ -19,6 +19,7 @@ import { decodePng, ORIGINAL, repairRecipe } from './lightscaper-repair-raster-e
 import { LUT_BODY, LUT_REFERENCE, profile } from './lightscaper-masked-frame-fixture.ts';
 import { SETTINGS_TIME } from './lightscaper-repair-settings-current-fixture.ts';
 import { observeTestOutcome } from './test-promise-outcome.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 export interface RepairImageCaptureView extends Omit<PhotoLibraryImageHandoffViewV1, 'schemaVersion'> {
 	readonly schemaVersion: 2;
@@ -52,7 +53,7 @@ function nativePngBoundary() {
 		width: image.width, height: image.height, close() { image.pixels.fill(0); } }; bitmaps.set(bitmap, image.pixels); return bitmap; };
 	for (const [index, value] of [undefined, createImageBitmap, Canvas].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return () => { for (const [index, key] of keys.entries()) { const descriptor = saved[index];
-		if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } };
+		restoreTestProperty(globalThis, key, descriptor); } };
 }
 
 export async function repairFrameHandoffFixture(placement: 'active' | 'redo' | 'snapshot' | 'legacy' | 'brush2' = 'active', resources = false) {

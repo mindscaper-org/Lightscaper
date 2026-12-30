@@ -27,10 +27,11 @@ import type { BrowserFileSaveRequest, BrowserSavedFile } from '../src/common/edi
 import { photoBatchExportCopy } from '../src/common/i18n/lightscaper-photo-batch-export-copy.ts';
 import { formatImageExportFilenameV1 } from '../src/common/editor/image-export-filename-v1.ts';
 import type { PhotoRasterExportOutput } from '../src/lightscaper/controller/photo-raster-export.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previousRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previousRange) Object.defineProperty(globalThis, 'IDBKeyRange', previousRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previousRange); });
 const selection = Object.freeze([{ photoId: 'two', fileName: 'Second.png' }, { photoId: 'one', fileName: 'First.png' }]);
 
 for (const locale of ['en', 'de']) test(`${locale}: the real current application exposes both opt-in File entries and retains the same hidden queue`, async () => {
@@ -179,7 +180,7 @@ for (const format of ['png', 'jpeg'] as const) test(`${format}: real renderer/en
 		}
 		Object.defineProperty(globalThis, 'OffscreenCanvas', { configurable: true, value: Canvas });
 		Object.defineProperty(globalThis, 'ImageData', { configurable: true, value: Data });
-		t.after(() => { for (const [key, descriptor] of prior) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } });
+		t.after(() => { for (const [key, descriptor] of prior) { restoreTestProperty(globalThis, key, descriptor); } });
 	}
 	const m = await mountPhotoImportUi(() => <PhotoRasterBatchExportDialog {...props} />);
 	const flush = async (action: () => void = () => undefined) => { await act(async () => { action(); await settle(); }); };

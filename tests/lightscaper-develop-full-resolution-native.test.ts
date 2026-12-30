@@ -9,6 +9,7 @@ import {
 	inspectDevelopFullResolutionFramescaperNativeV1,
 	inspectDevelopFullResolutionPngNativeV1,
 } from './helpers/lightscaper-develop-full-resolution-native.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const WIDTH = 4096, HEIGHT = 3072, BYTES = WIDTH * HEIGHT * 4;
 let png: Promise<Blob> | undefined;
@@ -44,7 +45,7 @@ async function withNativeControl(run: (control: ReturnType<typeof nativeControl>
 	}
 	try { await run(control); }
 	finally { for (const [key, descriptor] of originals) {
-		if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+		restoreTestProperty(globalThis, key, descriptor);
 	} }
 }
 function nativeControl(options: { fullPlane?: boolean; drawFailure?: unknown; closeFailure?: unknown; widthFailure?: unknown; onOpen?: () => void } = {}) {

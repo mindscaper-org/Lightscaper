@@ -11,6 +11,7 @@ import { editableImageFixture } from './helpers/framescaper-editable-image-curre
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, settle, waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 // Native selected-session admission and preview suspension are real. The failed
 // pack read is deliberate; no canvas, decoder, pixel or body-retirement claim.
@@ -23,7 +24,7 @@ async function fixture(hold = false) {
 		get height() { return 0; } set height(value: number) { assert.equal(value, 0); }
 	}
 	Object.defineProperty(globalThis, 'HTMLCanvasElement', { configurable: true, value: EmptyCanvas });
-	const restore = () => { if (canvas) Object.defineProperty(globalThis, 'HTMLCanvasElement', canvas); else Reflect.deleteProperty(globalThis, 'HTMLCanvasElement'); };
+	const restore = () => { restoreTestProperty(globalThis, 'HTMLCanvasElement', canvas); };
 	const f = editableImageFixture(), project = f.project(), baseline = structuredClone(project), entered = deferred<void>(), release = deferred<void>();
 	const { proxy, revoke } = Proxy.revocable({}, {}); revoke();
 	let calls = 0, closes = 0;

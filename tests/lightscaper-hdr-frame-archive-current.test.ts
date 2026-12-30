@@ -15,10 +15,11 @@ import { normalizeImageDevelopStateThroughV4 } from '../src/common/editor/imagin
 import { hdrFrameFixtureCurrentV1, HDR_FRAME_SAMPLES } from './helpers/lightscaper-hdr-frame-current-fixture.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 
 test('Current Source5 native save, archive collision rebind, reopen and reverse read preserve actual HDR body and recipe', async t => {
 	const f = await hdrFrameFixtureCurrentV1(), sender = createFramescaperProjectStore(PROFILE, { indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false });

@@ -20,10 +20,11 @@ import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import type { FramescaperStoredImageAssetStoreTimelineImage } from '../src/framescaper/editor-selected-timeline-image-image-frame-source.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 function png(width: number, height: number, pixels: Uint8Array) {
 	function chunk(name: string, bytes: Uint8Array) {
 		const type = Buffer.from(name), value = Buffer.alloc(bytes.length + 12); value.writeUInt32BE(bytes.length);

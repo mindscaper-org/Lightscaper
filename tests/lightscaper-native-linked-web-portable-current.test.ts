@@ -13,6 +13,7 @@ import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture
 import { currentAppLocks } from './helpers/lightscaper-current-app-fixture.tsx';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { createRawFrameFixtureCurrentV1 } from './helpers/lightscaper-raw-frame-current-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 /** Actual Web restore/storage/Session owners run over the maintained explicit
  * instrumented IDB+locks. This is not a claim of real browser IDB execution. */
@@ -75,7 +76,7 @@ for (const handoff of [false, true]) void test(`Native linked portable archive r
 		const errors: unknown[] = [];
 		for (const owner of [...sessions, runtime, ...(raw ? [raw] : [])]) { try { await owner.close(); } catch (error) { errors.push(error); } }
 		clearTimeout(timer); context.signal.removeEventListener('abort', stop);
-		if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange');
+		restoreTestProperty(globalThis, 'IDBKeyRange', prior);
 		if (errors.length) throw new AggregateError([...(failed ? [primary] : []), ...errors], 'Portable Web consumers did not retire actual owners.', { cause: errors[0] });
 		if (failed) throw primary;
 	});

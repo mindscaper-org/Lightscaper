@@ -13,6 +13,7 @@ import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture
 import { reactProps } from './helpers/react-test-dom.ts';
 import { rgbaFrame } from './helpers/lightscaper-masked-frame-fixture.ts';
 import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const INPUT = [255, 255, 255, 255, 0, 0, 0, 255], AFTER = [255, 255, 255, 255, 255, 255, 255, 255];
 const state = (source = .25, target = .75) => replaceImageDevelopRepairSpotsV1(defaultImageDevelopStateV2(), { schemaVersion: 1, spots: [{ id: 'spot', mode: 'clone', enabled: true,
@@ -25,7 +26,7 @@ function canvasBoundary(painted: number[][]) {
 	class Canvas { get width() { return 0; } set width(_value: number) {} get height() { return 0; } set height(_value: number) {} getContext() { return new Context(); } }
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
 	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
-	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } };
+	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; restoreTestProperty(globalThis, key, saved); } };
 }
 
 for (const locale of ['en', 'de']) test(`${locale}: Current preview uses Original repair pixels, keeps modes keyboard reachable, and reuses its two canvas targets`, async () => {

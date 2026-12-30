@@ -9,6 +9,7 @@ import { createDesktopPhotoLibrarySessionCurrentV1 as runtime } from '../src/lig
 import { DESKTOP_PHOTO_LIBRARY_SESSION_CHANNELS_CURRENT_V1 as channels } from '../src/lightscaper/desktop-photo-library-session-protocol-current-v1.ts';
 import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fixture.ts';
 import { nativeRawOriginalsFixtureCurrentV1 as fixture } from './helpers/lightscaper-native-raw-originals-fixture-current.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 void test('Actual Current canonical whole Web fallback retains the original Photo request captured before native availability resolves', { timeout: 15000, concurrency: false }, async context => {
  await fixture(context, async f => {
@@ -52,7 +53,7 @@ void test('Actual Current canonical whole Web fallback retains the original Phot
    assert.equal(f.state.starts, 0); assert.equal(workers.statistics.created, 1); assert.equal(workers.active(), 0);
   } catch (error) { failed = true; primary = error; }
   cancel(); await Promise.allSettled([work]); const results = await Promise.allSettled([session?.close(), main.closeAll(), workers.close()]);
-  for (const [key, descriptor] of [['Worker', workerDescriptor], ['fetch', fetchDescriptor]] as const) if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+  for (const [key, descriptor] of [['Worker', workerDescriptor], ['fetch', fetchDescriptor]] as const) restoreTestProperty(globalThis, key, descriptor);
   wasm.fill(0); context.signal.removeEventListener('abort', cancel); f.signal.removeEventListener('abort', cancel);
   const errors = results.flatMap(result => result.status === 'rejected' ? [result.reason as unknown] : []);
   try { await scopes.close(); } catch (error) { errors.push(error); }

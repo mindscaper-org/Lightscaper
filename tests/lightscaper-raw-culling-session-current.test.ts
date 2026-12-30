@@ -19,6 +19,7 @@ import { rawDngFixtureV1 } from './helpers/lightscaper-raw-dng-current-fixture.t
 import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Fixture = Awaited<ReturnType<typeof repairSettingsFixture>>;
 function digest(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
@@ -155,7 +156,7 @@ test('Actual selected Current Session RAW culling fallback warms separate native
 		.map(retire => Promise.resolve().then(retire)))) if (result.status === 'rejected') remember(result.reason);
 	try { await workers.close(); } catch (error) { remember(error); }
 	for (const [key, descriptor] of [['Worker', previousWorker], ['fetch', previousFetch]] as const) {
-		try { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); }
+		try { restoreTestProperty(globalThis, key, descriptor); }
 		catch (error) { remember(error); }
 	}
 	if (failures.length === 1) throw failures[0];

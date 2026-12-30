@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { paintPixelFrameCanvasV1 } from '../src/common/editor/imaging/pixel-frame-canvas-presenter-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const OWNER = new URL('../src/common/editor/imaging/pixel-frame-canvas-presenter-profile-current-v1.ts', import.meta.url);
 async function owner() {
@@ -83,7 +84,7 @@ function nativeBoundary(options: Options = {}) {
 		previous.set(name, Object.getOwnPropertyDescriptor(globalThis, name)); Object.defineProperty(globalThis, name, { configurable: true, value });
 	}
 	return { arrays, canvases, writes, events, createCanvas: () => new FakeCanvas(false),
-		restore() { for (const [name, value] of previous) { if (value) Object.defineProperty(globalThis, name, value); else Reflect.deleteProperty(globalThis, name); } },
+		restore() { for (const [name, value] of previous) { restoreTestProperty(globalThis, name, value); } },
 		retired() { assert.ok(arrays.every(values => values.every(value => value === 0))); assert.ok(canvases.filter(canvas => canvas.probe).every(canvas => canvas.width === 0 && canvas.height === 0)); } };
 }
 

@@ -27,6 +27,7 @@ import { currentAppLocks } from './helpers/lightscaper-current-app-fixture.tsx';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, settle } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const OPTIONS = { concurrency: false, timeout: 30_000 };
 const RECOVERY = process.env.LIGHTSCAPER_RECOVERY_WASM ?? new URL('../runtime-assets/libraw/0.22.2/recovery-abi2/libraw-recovery.wasm', import.meta.url);
@@ -51,7 +52,7 @@ function canvasBoundary() {
 	class Canvas { get width() { return 0; } set width(_value: number) {} get height() { return 0; } set height(_value: number) {} getContext() { return new Context(); } }
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
 	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
-	return { paintings, restore() { for (const [index, key] of keys.entries()) { const descriptor = previous[index]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } } };
+	return { paintings, restore() { for (const [index, key] of keys.entries()) { const descriptor = previous[index]; restoreTestProperty(globalThis, key, descriptor); } } };
 }
 
 async function fixture(brush?: Readonly<{ reference: Readonly<BrushMaskResourceReferenceV1>; bytes: Uint8Array<ArrayBuffer> }>) {
@@ -100,7 +101,7 @@ async function fixture(brush?: Readonly<{ reference: Readonly<BrushMaskResourceR
 				assert.deepEqual(new Uint8Array(await body.arrayBuffer()), f.pack.bytes); },
 			async close() {
 				const results = await Promise.allSettled([store.close(), f.close()]);
-				for (const [index, key] of keys.entries()) { const descriptor = previous[index]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); }
+				for (const [index, key] of keys.entries()) { const descriptor = previous[index]; restoreTestProperty(globalThis, key, descriptor); }
 				boundary.restore(); const errors = results.flatMap(value => value.status === 'rejected' ? [value.reason as unknown] : []);
 				if (errors.length) throw new AggregateError(errors, 'Frame UI native fixture retirement failed.');
 			} };

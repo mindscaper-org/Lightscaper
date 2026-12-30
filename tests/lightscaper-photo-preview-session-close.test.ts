@@ -22,6 +22,7 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import type { qualifyPhotoPreviewSessionCloseNativeV1 } from './helpers/lightscaper-preview-session-close-native-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 // Bind the real native helper to configured strict typing without executing a
 // browser helper in Node. These controls start with an acknowledged cache hit;
@@ -192,7 +193,7 @@ async function qualifyHeldRead(injectFailure: boolean) {
 		} finally { await reopened.close(); }
 		assert.deepEqual(await value.readState(), value.before);
 	} finally {
-		if (keyRange) Object.defineProperty(globalThis, 'IDBKeyRange', keyRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange');
+		restoreTestProperty(globalThis, 'IDBKeyRange', keyRange);
 	}
 }
 

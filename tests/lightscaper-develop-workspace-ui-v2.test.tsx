@@ -18,6 +18,7 @@ import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.t
 import { createPhotoDevelopRenderRuntimeV2 } from '../src/lightscaper/photo-develop-render-runtime-v2.ts';
 import { usePhotoDevelopEntryV2 } from '../src/common/editor/ui/lightscaper/use-photo-develop-entry-v2.ts';
 import { PhotoLibraryDevelopSettingsWorkflowV2 } from '../src/common/editor/controller/shared/photo-library-develop-settings-workflow-v2.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function observeRejection(operation: Promise<void>) {
 	return operation.then(() => ({ fulfilled: true as const }), (error: unknown) => ({ fulfilled: false as const, error }));
@@ -29,7 +30,7 @@ function canvasBoundary(painted?: number[][]) {
 	class Canvas { get width() { return 0; } set width(_value: number) {} get height() { return 0; } set height(_value: number) {} getContext() { return new Context(); } }
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
 	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
-	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } };
+	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; restoreTestProperty(globalThis, key, saved); } };
 }
 
 for (const locale of ['en', 'de']) test(`${locale}: opted-in current workspace promotes a null profile, saves mixed history/snapshots/copies and preserves originals`, async () => {

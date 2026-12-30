@@ -26,6 +26,7 @@ import { queryPhotoV1 } from './helpers/lightscaper-catalog-query-fixture.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const MIME = 'image/x-lightscaper-hdr';
 const RGB = Float32Array.from([3, .5, -.25, 1e-30, -0, 1 / 65535]);
@@ -61,7 +62,7 @@ async function retainedHdrSession() {
 	const native = mediaRestoreFixture(), locks = currentAppLocks(), options = { name: 'HDR retained Original', indexedDB: native.factory, locks };
 	let session: Awaited<ReturnType<typeof createPhotoLibrarySessionCurrentV1>> | undefined;
 	let media: PhotoMediaStoreV1 | undefined, catalog: PhotoCatalogRepositoryCurrentV1 | undefined;
-	const restore = () => { if (keyRange) Object.defineProperty(globalThis, 'IDBKeyRange', keyRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); };
+	const restore = () => { restoreTestProperty(globalThis, 'IDBKeyRange', keyRange); };
 	try {
 		const initial = await createPhotoLibrarySessionV3(options);
 		try { await initial.readPage(); } finally { await initial.close(); }

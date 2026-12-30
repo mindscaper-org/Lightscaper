@@ -26,10 +26,11 @@ import { PHOTO_LIBRARY_CATALOG_POINTER_KEY_V1 as POINTER } from '../src/lightsca
 import { PHOTO_LIBRARY_RESTORE_JOURNAL_KEY_V1 as JOURNAL, photoLibraryRestoreCommitKeyV1 } from '../src/lightscaper/storage/photo-library-restore-journal-v1.ts';
 import { savedArchiveReaderV3 } from './helpers/lightscaper-saved-collection-archive-fixture.ts';
 import { rewriteLutArchiveFixture } from './helpers/lightscaper-lut-archive-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 const ORIGINAL = new Uint8Array([1, 2, 3]);
 // Independent SCMASK01 framing and SHA; no production body encoder writes this oracle.
 const BODY = new Uint8Array([83, 67, 77, 65, 83, 75, 48, 49, 2, 0, 0, 0, 2, 0, 0, 0, 0, 255, 127, 64]);

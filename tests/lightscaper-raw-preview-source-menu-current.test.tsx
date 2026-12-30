@@ -14,6 +14,7 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, settle, waitFor } from './helpers/async-test-control.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const COPY = {
 	en: { menu: 'RAW preview source', neutral: 'Neutral Original (default)', camera: 'Camera embedded (when available)', view: 'View' },
@@ -22,7 +23,7 @@ const COPY = {
 
 const priorKeyRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (priorKeyRange) Object.defineProperty(globalThis, 'IDBKeyRange', priorKeyRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', priorKeyRange); });
 
 function mountApp(render: () => ReactNode) {
 	return mountPhotoImportUi(() => {

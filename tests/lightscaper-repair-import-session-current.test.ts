@@ -13,6 +13,7 @@ import { brushSettingsRecipe } from './helpers/lightscaper-repair-settings-curre
 import { ORIGINAL } from './helpers/lightscaper-repair-raster-export-current-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { observeTestOutcome } from './helpers/test-promise-outcome.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Fixture = Awaited<ReturnType<typeof repairPresetsFixture>>;
 const OPTIONS = { concurrency: false, timeout: 10_000 };
@@ -39,7 +40,7 @@ function observed<Value>(work: Promise<Value>) {
 	return observeTestOutcome(work);
 }
 function restoreProperty(owner: object, key: string, descriptor: PropertyDescriptor | undefined) {
-	if (descriptor) Object.defineProperty(owner, key, descriptor); else Reflect.deleteProperty(owner, key);
+	restoreTestProperty(owner, key, descriptor);
 }
 async function atBoundary<Value>(entered: Promise<void>, work: ReturnType<typeof observed<Value>>) {
 	await Promise.race([entered, work.then(outcome => { if (!outcome.ok) throw outcome.error; assert.fail('Real operation settled before its held native boundary.'); })]);
@@ -54,7 +55,7 @@ function imagePorts() {
 		} };
 	const previous = Object.keys(values).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
 	for (const [key, value] of Object.entries(values)) Object.defineProperty(globalThis, key, { configurable: true, value });
-	return () => { for (const [key, descriptor] of previous) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } };
+	return () => { for (const [key, descriptor] of previous) { restoreTestProperty(globalThis, key, descriptor); } };
 }
 async function nativePhoto(f: Fixture, photoId: string) {
 	const anchor = new PhotoMediaStoreV1({ indexedDB: f.native.factory, locks: f.options.locks, preferOpfs: false });

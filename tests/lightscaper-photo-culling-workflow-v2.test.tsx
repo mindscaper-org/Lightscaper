@@ -20,10 +20,11 @@ import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 const row = (id: string, rating = 0): Readonly<PhotoLibraryRowV1> => Object.freeze({ id, fileName: `${id}.png`, width: 1, height: 1,
 	rating, flag: 'unflagged', colorLabel: 'none' });
 const firstRows = Object.freeze(Array.from({ length: 64 }, (_, index) => row(`photo-${String(index).padStart(3, '0')}`)));
@@ -65,7 +66,7 @@ async function mount(initialFactory: CreatePhotoLibrarySessionV3) {
 	return { render, unmount, get current() { assert.ok(state); return state; }, get selection() { assert.ok(selected); return selected; }, async start(action: () => Promise<PhotoLibraryCullReceiptV1>) {
 		let pending: Promise<PhotoLibraryCullReceiptV1> | undefined;
 		await act(async () => { pending = action(); await settle(); }); assert.ok(pending); return { pending };
-	}, async dispose() { try { await unmount(); } finally { dom.restore(); if (prior) Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', prior); else Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT'); } } };
+	}, async dispose() { try { await unmount(); } finally { dom.restore(); restoreTestProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', prior); } } };
 }
 
 test('current plain auto-off edit refreshes an inclusive page and retains a fresh continuation', async () => {

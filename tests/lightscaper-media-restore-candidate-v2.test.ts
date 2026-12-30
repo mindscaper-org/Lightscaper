@@ -11,10 +11,11 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mediaRestoreFixture, mediaRestoreAllocation, mediaRestoreRoot, mediaRestorePhoto, mediaRestoreChunks } from './helpers/lightscaper-media-restore-fixture.ts';
 import { LUT_BODY, LUT_REFERENCE, lutArchiveFixture } from './helpers/lightscaper-lut-archive-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 const resources = () => [{ id: LUT_REFERENCE.storageKey, entry: `assets/luts/${LUT_REFERENCE.sha256}.cube`, reference: LUT_REFERENCE }];
 function photo() {
 	const source = mediaRestorePhoto(), develop = lutArchiveFixture().record.photo.versions[0].develop;

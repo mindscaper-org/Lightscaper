@@ -23,6 +23,7 @@ import { createFramescaperProjectFinishing, cloneFramescaperProjectFinishing } f
 import { applyFramescaperProjectCommandFinishing } from '../src/framescaper/editor-project-finishing-commands.ts';
 import { applyVideoExactBrowserEffectsFinishing } from '../src/framescaper/editor-video-exact-browser-effects-finishing.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 const source = [64,96,128,255,128,160,192,255,160,160,160,255,224,192,96,255];
@@ -76,7 +77,7 @@ for (const locale of ['en','de'] as const) {
 
 	test(`${locale} existing Frame effect menu authors and persists the same fractional Dehaze amount before actual rendering`, async context => {
 		const previous = Object.getOwnPropertyDescriptor(globalThis,'React'); Object.defineProperty(globalThis,'React',{configurable:true,value:React});
-		context.after(()=>{if(previous) Object.defineProperty(globalThis,'React',previous); else Reflect.deleteProperty(globalThis,'React');});
+		context.after(()=>{restoreTestProperty(globalThis, 'React', previous);});
 		let project = createFramescaperProjectFinishing(PROFILE,framescaperV20Options()), error = '';
 		const view = (value: unknown) => value as VideoEffectProject, generation = new EditorProjectGeneration(); generation.activate(view(project).id);
 		const service = createVideoEffectService({ state:{selectedClipId:'video-clip',readOnly:false,videoEffectGestures:new Map()},copy:{projectReadOnly:'Read only'},

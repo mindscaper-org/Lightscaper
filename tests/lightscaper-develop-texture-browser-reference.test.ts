@@ -8,6 +8,7 @@ import { withTexturePixelFrameV1 } from '../src/common/editor/imaging/pixel-fram
 import { withPhotoDevelopProxyV1 } from '../src/lightscaper/controller/photo-develop-proxy-v1.ts';
 import { defaultPhotoDevelopV1 } from '../src/lightscaper/catalog/develop-state.ts';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('Texture native import fixture authenticates the literal two-row RGBA8 PNG',()=>{
 	const png=Buffer.from(TEXTURE_PNG_BASE64,'base64'),parts:Buffer[]=[],types:string[]=[];
@@ -39,7 +40,7 @@ test('unavailable native WebGL2 is observed before the fixture allocates owned s
 	let result:Readonly<{failed:boolean;reason:unknown}>;
 	try{result=await qualifyTextureNativeV1({source:TEXTURE_SOURCE,height:2,params:TEXTURE_PARAMS,mode:'target'})
 		.then(()=>({failed:false,reason:undefined}),error=>({failed:true,reason:error as unknown}));}
-	finally{globalThis.Uint8Array=Native;if(previous)Object.defineProperty(globalThis,'WebGL2RenderingContext',previous);else Reflect.deleteProperty(globalThis,'WebGL2RenderingContext');}
+	finally{globalThis.Uint8Array=Native;restoreTestProperty(globalThis, 'WebGL2RenderingContext', previous);}
 	assert.equal(allocations,0);assert.equal(checks,1);assert.equal(result.failed,true);assert.equal(result.reason===reason,true);assert.equal(traps,0);
 });
 

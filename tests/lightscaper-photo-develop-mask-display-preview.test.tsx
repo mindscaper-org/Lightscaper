@@ -16,6 +16,7 @@ import type { PixelPreviewPresentationReaderV1 } from '../src/common/editor/cont
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, settle, waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Mode = 'color' | 'grayscale';
 type Paint = Readonly<{ target: object; rgba: readonly number[]; bytes: Uint8ClampedArray }>;
@@ -38,7 +39,7 @@ function canvasPort() {
 	}
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
 	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
-	return { paints, size, restore() { for (const [index, key] of keys.entries()) { const saved = prior[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } } };
+	return { paints, size, restore() { for (const [index, key] of keys.entries()) { const saved = prior[index]; restoreTestProperty(globalThis, key, saved); } } };
 }
 const SOURCE = new Uint8Array(Array.from({ length: 16 }, () => 255));
 const DESCRIPTOR = Object.freeze({ schemaVersion: 1, width: 4, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' });

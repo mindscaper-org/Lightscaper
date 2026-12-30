@@ -21,6 +21,7 @@ import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fix
 import { deferred } from './helpers/async-test-control.ts';
 import { inspectNativeOriginalChunksCurrentV1 } from './helpers/lightscaper-physical-original-chunks-current.ts';
 import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Fixture = Awaited<ReturnType<typeof repairSettingsFixture>>;
 type Workers = Awaited<ReturnType<typeof rawWorkerFixtureV1>>;
@@ -53,7 +54,7 @@ async function withNativeImport<Result>(run: (f: Fixture, workers: Workers) => P
 	} finally {
 		try { await f.close(); } finally { try { await workers.close(); } finally {
 			for (const [key, descriptor] of [['Worker', previousWorker], ['fetch', previousFetch]] as const) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 		} }
 	}

@@ -9,10 +9,11 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { seedCurrentAppPhoto, currentAppLocks } from './helpers/lightscaper-current-app-fixture.tsx';
 import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 
 function journal(catalogId = 'catalog', batchId = 'batch') {
 	const plan = capturePhotoRasterExportBatchV1({ schemaVersion: 1, batchId, format: 'png', filenameTemplate: '{index}-{name}',

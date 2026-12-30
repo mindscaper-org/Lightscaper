@@ -7,10 +7,11 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mediaRestoreFixture, mediaRestoreAllocation, mediaRestoreRoot, mediaRestorePhoto, mediaRestoreChunks } from './helpers/lightscaper-media-restore-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1 } from '../src/lightscaper/storage/photo-library-restore-ownership-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 const options = (f: ReturnType<typeof mediaRestoreFixture>, count: number, signal?: AbortSignal) => ({
 	indexedDB: f.factory, allocation: mediaRestoreAllocation(), root: mediaRestoreRoot(count), signal,
 });

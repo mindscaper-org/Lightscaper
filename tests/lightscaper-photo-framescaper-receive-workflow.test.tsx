@@ -14,10 +14,11 @@ import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 const archive = () => new Blob([Uint8Array.of(11, 22, 33)], { type: 'application/zip' });
 const receipt = Object.freeze({ schemaVersion: 1, status: 'imported', catalogId: 'current-catalog', photoId: 'received-photo', originalId: 'received-original', activeVersionId: 'received-master', revision: 0, reusedOriginal: false, settlement: 'complete' });
 async function fixture(receive: PhotoLibraryImageReceivePortV1['receive'] = async () => receipt) {

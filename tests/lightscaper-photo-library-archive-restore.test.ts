@@ -15,10 +15,11 @@ import { savedArchiveFixtureV3 as archive, savedArchiveRootV3, savedArchiveDefin
 import { rewriteStackArchive } from './helpers/lightscaper-stack-archive-fixture.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previousKeyRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previousKeyRange) Object.defineProperty(globalThis, 'IDBKeyRange', previousKeyRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previousKeyRange); });
 const old = { catalogId: 'old-library', kind: 'photo-library', schemaVersion: 1 };
 const later = { schemaVersion: 1, kind: 'photo-library', catalogId: 'later-library' };
 const key = photoLibraryRestoreCommitKeyV1('a'.repeat(32));

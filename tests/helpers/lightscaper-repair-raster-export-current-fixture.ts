@@ -29,6 +29,7 @@ import { currentAppLocks } from './lightscaper-current-app-fixture.tsx';
 import { InstrumentedKeyRange } from './instrumented-indexeddb-keys.ts';
 import { pngChunk } from './image-metadata-fixtures.ts';
 import { deferred } from './async-test-control.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 export interface RepairRasterRequest extends Omit<PhotoRasterExportRequest, 'execute' | 'loadRenderer'> {
 	readonly execute: ExecutePhotoDevelopCurrentV1;
@@ -93,7 +94,7 @@ function codecBoundary() {
 	};
 	for (const [index, value] of [InstrumentedKeyRange, undefined, createImageBitmap, Canvas, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return { calls, decoded, encodedInputs, restore() { for (const [index, key] of keys.entries()) {
-		const saved = previous[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key);
+		const saved = previous[index]; restoreTestProperty(globalThis, key, saved);
 	} } };
 }
 

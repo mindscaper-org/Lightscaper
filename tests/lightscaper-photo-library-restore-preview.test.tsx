@@ -8,6 +8,7 @@ import { createImportTestPort } from './helpers/photo-import-workflow-fixture.ts
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, settle } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 // Capture a held native Blob read in the real staging owner. Canvas geometry is
 // a local scalar double; this test makes no browser paint qualification claim.
@@ -65,6 +66,6 @@ test('actual menu retirement joins held pixel-body staging after the Session pre
 		assert.deepEqual([...new Uint8Array(staged)], [0, 0, 0, 0]);
 	} finally {
 		released.resolve(); await flush(); await mounted.dispose(); heldBody = null;
-		if (previous) Object.defineProperty(globalThis, 'HTMLCanvasElement', previous); else Reflect.deleteProperty(globalThis, 'HTMLCanvasElement');
+		restoreTestProperty(globalThis, 'HTMLCanvasElement', previous);
 	}
 });

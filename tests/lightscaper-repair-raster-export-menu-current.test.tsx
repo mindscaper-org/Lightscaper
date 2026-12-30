@@ -20,10 +20,11 @@ import { repairRasterFixture, repairRecipe, decodePng } from './helpers/lightsca
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
 import type { PhotoLibraryBackupSaveRuntimeV1 } from '../src/common/editor/controller/shared/photo-library-workflow-slot.ts';
 import type { PhotoLibraryDevelopProxyRuntimeV3, PhotoLibraryDevelopFrameRequestV3, PhotoLibraryDevelopProxyViewV3 } from '../src/common/editor/photo-library-develop-proxy-port-v3.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 const TIME = '2026-10-12T00:00:00.000Z';
 
 async function fixture(locale: string, retainedLegacy = false) {
@@ -68,7 +69,7 @@ async function fixture(locale: string, retainedLegacy = false) {
 			await act(async () => { reactProps(card).onClick?.({ ctrlKey: false, metaKey: false, shiftKey: false }); }); },
 		async replace() { props = { ...props, loadDevelopProxyRuntime: async (source, maskSource) => createPhotoDevelopRenderRuntimeV3({ source, ...(maskSource ? { maskSource } : {}) }) }; await mounted.render(); },
 		async dispose() { try { await mounted.dispose(); } finally { try { await session.close(); } finally {
-			if (host) for (const [key, descriptor] of saved) { if (descriptor) Object.defineProperty(host, key, descriptor); else Reflect.deleteProperty(host, key); }
+			if (host) for (const [key, descriptor] of saved) { restoreTestProperty(host, key, descriptor); }
 		} } } };
 }
 
@@ -139,7 +140,7 @@ async function exportHost(f: Awaited<ReturnType<typeof repairRasterFixture>>, sa
 		}, 'actual Current export rows'); const rows = mounted.dom.container.querySelectorAll('[data-photo-id]');
 			for (const [index, row] of rows.entries()) await act(async () => { reactProps(row).onClick?.({ ctrlKey: index > 0, metaKey: false, shiftKey: false }); }); },
 		async dispose() { try { await mounted.dispose(); } finally { canvas.restore();
-			if (host) for (const [key, descriptor] of saved) { if (descriptor) Object.defineProperty(host, key, descriptor); else Reflect.deleteProperty(host, key); }
+			if (host) for (const [key, descriptor] of saved) { restoreTestProperty(host, key, descriptor); }
 		} } };
 }
 

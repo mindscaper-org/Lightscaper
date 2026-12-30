@@ -26,6 +26,7 @@ import { mediaRestoreFixture, mediaRestoreRoot } from './helpers/lightscaper-med
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { qualifyPhotoRestoredPreviewSessionCloseNativeV1, type PhotoRestoredPreviewSessionCloseCutV1 } from './helpers/lightscaper-restored-preview-session-close-native-v1.ts';
 import { observeTestOutcome } from './helpers/test-promise-outcome.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 // These Node controls qualify selected ownership with an acknowledged cache
 // fixture. They do not run a browser decoder or claim native transaction cuts.
@@ -167,7 +168,7 @@ async function heldRestoredCacheRead(injectFailure: boolean) {
 			assert.deepEqual(new Uint8Array(await cached.preview.body.arrayBuffer()), PIXELS);
 		} finally { await reopened.close(); }
 		assert.deepEqual(await value.snapshot(), value.before);
-	} finally { if (keyRange) Object.defineProperty(globalThis, 'IDBKeyRange', keyRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); }
+	} finally { restoreTestProperty(globalThis, 'IDBKeyRange', keyRange); }
 }
 
 test('restored native cut admission refuses unknown/default/opaque values before any browser acquisition', { concurrency: false }, async () => {
@@ -183,7 +184,7 @@ test('restored native cut admission refuses unknown/default/opaque values before
 			await assert.rejects(qualifyPhotoRestoredPreviewSessionCloseNativeV1(value), (error: unknown) => error instanceof Error && /cut/iu.test(error.message));
 		}
 		assert.equal(acquisitions, 0); assert.equal(reflections, 0);
-	} finally { for (const [index, name] of names.entries()) { const descriptor = saved[index]; if (descriptor) Object.defineProperty(globalThis, name, descriptor); else Reflect.deleteProperty(globalThis, name); } }
+	} finally { for (const [index, name] of names.entries()) { const descriptor = saved[index]; restoreTestProperty(globalThis, name, descriptor); } }
 });
 
 test(`V5 restored allocated runtime3 Close joins an acknowledged IndexedDB read and retains the ${cutOutcomes['completed-ack']} pair`,

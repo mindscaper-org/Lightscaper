@@ -14,10 +14,11 @@ import { savedArchiveFixtureV3, savedArchiveReaderV3, savedArchiveRootV3 } from 
 import { lutArchiveFixture, LUT_BODY, LUT_REFERENCE, rewriteLutArchiveFixture } from './helpers/lightscaper-lut-archive-fixture.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 const old = { catalogId: 'old-library', kind: 'photo-library', schemaVersion: 1 };
 const later = { catalogId: 'later-library', kind: 'photo-library', schemaVersion: 1 };
 const key = photoLibraryRestoreCommitKeyV1('a'.repeat(32));

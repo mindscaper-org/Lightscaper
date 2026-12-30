@@ -20,6 +20,7 @@ import { createPhotoDevelopRenderRuntimeCurrentV1 } from '../src/lightscaper/pho
 import { createPhotoLibraryBackupSaveRuntimeV1 } from '../src/lightscaper/photo-library-backup-save-runtime.ts';
 import { PHOTO_METADATA_QUERY_RUNTIME_V2 } from '../src/lightscaper/photo-metadata-query-ui-runtime.ts';
 import { PHOTO_SAVED_FILTER_RUNTIME_V1 } from '../src/lightscaper/photo-saved-filter-ui-runtime-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('actual Bootstrap lazily composes the complete Current Session, restore and selected-source-bound renderer', () => {
 	const source = readFileSync(new URL('../src/lightscaper/ui/LightscaperBootstrap.tsx', import.meta.url), 'utf8');
@@ -91,7 +92,7 @@ for (const locale of ['en', 'de']) test(`${locale}: mounted StrictMode Bootstrap
 		const resident = await readResidentPhotoLibraryCurrent([], native.factory); assert.ok(resident.root); assert.equal(resident.namespace, null); assert.deepEqual(resident.photos, []);
 	} finally {
 		await mounted.dispose();
-		for (const [index, key] of keys.entries()) { const saved = prior[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); }
+		for (const [index, key] of keys.entries()) { const saved = prior[index]; restoreTestProperty(globalThis, key, saved); }
 	}
 });
 

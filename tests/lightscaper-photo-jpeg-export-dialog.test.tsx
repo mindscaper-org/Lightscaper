@@ -11,6 +11,7 @@ import { createFileSystemPreparedSave } from '../src/common/editor/file-save-str
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, settle, waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 // Structural adapter output only; browser tests independently decode the native JPEG.
 const JPEG = Uint8Array.of(255, 216, 255, 192, 0, 17, 8, 0, 1, 0, 1, 3, 1, 17, 0, 2, 17, 0, 3, 17, 0,
@@ -26,7 +27,7 @@ function codec(context: TestContext, pixels: number[]) {
 	}
 	for (const [name, value] of Object.entries({ ImageData: Data, OffscreenCanvas: Canvas })) {
 		const original = Object.getOwnPropertyDescriptor(globalThis, name); Object.defineProperty(globalThis, name, { configurable: true, value });
-		context.after(() => { if (original) Object.defineProperty(globalThis, name, original); else Reflect.deleteProperty(globalThis, name); });
+		context.after(() => { restoreTestProperty(globalThis, name, original); });
 	}
 	return { calls, seen, canvas, hold: (work: () => Promise<Blob>) => { encode = work; } };
 }

@@ -19,6 +19,7 @@ import PhotoDevelopWorkspaceV2 from '../src/common/editor/ui/lightscaper/PhotoDe
 import { photoDevelopBrushMaskCopy } from '../src/common/i18n/lightscaper-develop-brush-mask-copy.ts';
 import { currentDevelopFixture } from './helpers/lightscaper-current-develop-session-fixture.ts';
 import type { ExecutePhotoDevelopV2 } from '../src/common/editor/controller/shared/photo-library-develop-workflow-v2.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 /** Instrument only the native canvas boundary; CPU/LUT pixels remain owning
  * production output. This fixture makes no browser or native color claim. */
@@ -38,7 +39,7 @@ function canvasRetirement(painted?: number[][]) {
 		constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {}
 	}
 	for (const [index, value] of [NativeGeometry, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
-	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } };
+	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; restoreTestProperty(globalThis, key, saved); } };
 }
 const BODY = new TextEncoder().encode(`LUT_3D_SIZE 2\n${Array.from({ length: 8 }, () => '0.25 0 0\n').join('')}`);
 const SHA = createHash('sha256').update(BODY).digest('hex');

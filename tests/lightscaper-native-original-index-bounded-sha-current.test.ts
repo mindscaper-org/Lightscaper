@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { DatabaseSync, type StatementSync } from 'node:sqlite';
 import test from 'node:test';
 import { LightscaperNativePhotoOriginalIndexCurrentV1 as Index } from '../desktop/lightscaper-native-original-index-current-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 const OPTIONS = { concurrency: false, timeout: 15_000 };
 const BINDING = Object.freeze({ storageKey: 'asset', contentSha256: 'a'.repeat(64), byteLength: 1 });
 
@@ -26,7 +27,7 @@ function observeBindingReceipts(database: DatabaseSync, receipts: unknown[]): ()
 	 }
 	 return statement;
 	} });
-	return () => { if (descriptor) Object.defineProperty(database, 'prepare', descriptor); else Reflect.deleteProperty(database, 'prepare'); };
+	return () => { restoreTestProperty(database, 'prepare', descriptor); };
 }
 
 void test('Lightscaper native Original index rejects oversized persisted SHA before the actual SQL receipt escapes', OPTIONS, async context => {

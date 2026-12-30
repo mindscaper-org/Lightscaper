@@ -25,10 +25,11 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { settle } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 type Kind = 'linear-gradient' | 'radial-gradient' | 'luminance-range' | 'color-range';
 function node(kind: Kind) {
 	if (kind === 'linear-gradient') return { id: 'out', kind, start: { x: 0, y: 0 }, end: { x: 1, y: 0 } };

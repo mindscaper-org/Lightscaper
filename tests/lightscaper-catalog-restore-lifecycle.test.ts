@@ -9,6 +9,7 @@ import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { savedArchiveRootV3 } from './helpers/lightscaper-saved-collection-archive-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const DATABASE = 'restore-lifecycle';
 function fixture(deleteFailure?: unknown) {
@@ -25,7 +26,7 @@ function fixture(deleteFailure?: unknown) {
 	const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 	Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 	return { raw, factory, deleted, opens: () => opens,
-		close() { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); } };
+		close() { restoreTestProperty(globalThis, 'IDBKeyRange', previous); } };
 }
 async function currentDatabase(factory: IDBFactory): Promise<IDBDatabase> {
 	return new Promise((resolve, reject) => {

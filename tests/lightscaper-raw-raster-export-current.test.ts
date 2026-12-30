@@ -20,6 +20,7 @@ import { decodePng, repairRasterFixture } from './helpers/lightscaper-repair-ras
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { withPhotoRasterLinearOutputCurrentV1 } from '../src/lightscaper/controller/internal/photo-raster-export-linear-current-v1.ts';
 import { readImageMetadataV1 } from '../src/common/editor/imaging/image-metadata-reader-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function encoded(value: number, maximum = 255) {
 	const linear = Math.max(0, Math.min(1, value));
@@ -67,11 +68,11 @@ async function nativeExportFixture() {
 		};
 		return { ...f, workers, raw, words, saved, original, bound, events, deliveries, encodedBuffers, request,
 			async close() { try { await f.close(); } finally { try { await workers.close(); } finally {
-				for (const [index, key] of ['Worker', 'fetch'].entries()) { const descriptor = previous[index]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); }
+				for (const [index, key] of ['Worker', 'fetch'].entries()) { const descriptor = previous[index]; restoreTestProperty(globalThis, key, descriptor); }
 			} } },
 		};
 	} catch (error) {
-		try { await f.close(); } finally { await workers.close(); for (const [index, key] of ['Worker', 'fetch'].entries()) { const descriptor = previous[index]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } }
+		try { await f.close(); } finally { await workers.close(); for (const [index, key] of ['Worker', 'fetch'].entries()) { const descriptor = previous[index]; restoreTestProperty(globalThis, key, descriptor); } }
 		throw error;
 	}
 }

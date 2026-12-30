@@ -18,6 +18,7 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { iptcText, jpegFixture, jpegSegment, joinBytes, photoshopIptc } from './helpers/image-metadata-fixtures.ts';
 import { LIGHTSCAPER_CATALOG_LIMITS } from '../src/lightscaper/catalog/types.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const PNG = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'));
 const PIXELS = Uint8Array.of(23, 71, 149, 255), TIME = '2026-10-10T00:00:00.000Z';
@@ -32,7 +33,7 @@ Object.defineProperty(globalThis, 'OffscreenCanvas', { configurable: true, value
 	constructor(readonly width: number, readonly height: number) {}
 	getContext() { return { clearRect() {}, drawImage() {}, getImageData() { return { data: new Uint8ClampedArray(nativePixels) }; } }; }
 } });
-after(() => { for (const [key, descriptor] of prior) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } });
+after(() => { for (const [key, descriptor] of prior) { restoreTestProperty(globalThis, key, descriptor); } });
 
 async function database(label: string) {
 	const native = mediaRestoreFixture(), name = `lightscaper-receive-${label}-${crypto.randomUUID()}`;
@@ -433,7 +434,7 @@ test('Light receive pins the default UUID allocator before held native work', as
 	try {
 		await entered.promise; Object.defineProperty(owner, 'randomUUID', { configurable: true, value: () => `bbbbbbbb-bbbb-4bbb-8bbb-${String(++identities).padStart(12, '0')}` });
 		release.resolve(); assert.match((await work).photoId, /^aaaaaaaa-/u);
-	} finally { release.resolve(); if (prior) Object.defineProperty(owner, 'randomUUID', prior); else Reflect.deleteProperty(owner, 'randomUUID'); await f.close(); }
+	} finally { release.resolve(); restoreTestProperty(owner, 'randomUUID', prior); await f.close(); }
 });
 
 

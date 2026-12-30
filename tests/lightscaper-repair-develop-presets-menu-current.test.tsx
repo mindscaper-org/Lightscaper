@@ -16,6 +16,7 @@ import { currentAppCanvasBoundary } from './helpers/lightscaper-current-app-fixt
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { deferred, remainsPending, settle, waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const readPreview = async () => ({ outcome: 'missing' as const });
 const loadProxy = async () => createPhotoDevelopRenderRuntimeV3();
@@ -180,6 +181,6 @@ test('Current preset Apply joins genuine preview retirement, excludes repeated c
 		assert.equal(ui.f.saved.length, 1, 'The genuine durable ACK remains recorded exactly once after Close joins.');
 	} finally {
 		pauseRelease.resolve(); ackRelease.resolve();
-		try { await joining.closing; await ui.dispose(); } finally { if (descriptor) Object.defineProperty(prototype, 'pause', descriptor); else Reflect.deleteProperty(prototype, 'pause'); }
+		try { await joining.closing; await ui.dispose(); } finally { restoreTestProperty(prototype, 'pause', descriptor); }
 	}
 });

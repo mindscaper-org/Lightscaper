@@ -14,10 +14,11 @@ import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.t
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mediaRestoreFixture, mediaRestoreAllocation, mediaRestoreRoot, mediaRestorePhoto, mediaRestoreChunks } from './helpers/lightscaper-media-restore-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 const ORIGINAL = new Uint8Array([1, 2, 3]), ALPHA = [0, 255, 127, 64], STEP = { label: 'Brush edit', createdAt: '2026-10-11T00:00:00.000Z' };
 const BODY = new Uint8Array([83, 67, 77, 65, 83, 75, 48, 49, 2, 0, 0, 0, 2, 0, 0, 0, ...ALPHA]);
 type Location = 'active' | 'disabled' | 'unbound' | 'unused' | 'inactive' | 'history' | 'redo' | 'snapshot';

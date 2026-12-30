@@ -16,10 +16,11 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { settle, waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 
 async function mountCurrentApp(render: () => ReactNode, closeSessions: () => Promise<void>) {
 	const canvas = currentAppCanvasBoundary();
@@ -27,7 +28,7 @@ async function mountCurrentApp(render: () => ReactNode, closeSessions: () => Pro
 		addEventListener: target.addEventListener.bind(target), removeEventListener: target.removeEventListener.bind(target) };
 	const previous = new Map<string, PropertyDescriptor | undefined>(); let host: Window | undefined;
 	const restore = () => { if (host) for (const [key, descriptor] of previous) {
-		if (descriptor) Object.defineProperty(host, key, descriptor); else Reflect.deleteProperty(host, key);
+		restoreTestProperty(host, key, descriptor);
 	} };
 	try {
 		const mounted = await mountPhotoImportUi(() => {

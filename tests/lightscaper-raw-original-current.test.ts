@@ -22,6 +22,7 @@ import { rawDngFixtureV1 } from './helpers/lightscaper-raw-dng-current-fixture.t
 import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fixture.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const WASM = new URL('../runtime-assets/libraw/0.22.2/libraw.wasm', import.meta.url);
 let modulePromise: Promise<WebAssembly.Module> | undefined;
@@ -95,7 +96,7 @@ test('Current Original default factory selects the actual RAW owner using only m
 	const f = retainedRaw(), native = await nativePorts(), session = sessionFixture(f, native.ports);
 	const previousWorker = Object.getOwnPropertyDescriptor(globalThis, 'Worker'), previousFetch = Object.getOwnPropertyDescriptor(globalThis, 'fetch');
 	const restore = (key: 'Worker' | 'fetch', descriptor: PropertyDescriptor | undefined) => {
-		if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+		restoreTestProperty(globalThis, key, descriptor);
 	};
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: function () { return native.workers.createWorker(); } });
 	Object.defineProperty(globalThis, 'fetch', { configurable: true, value: async (url: unknown) => {

@@ -29,6 +29,7 @@ import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture
 import { installDirectoryModel } from './helpers/lightscaper-opfs-original-staging-fixture.ts';
 import { qualifyPhotoDefaultImportSessionCloseNativeV1, type PhotoDefaultImportSessionCloseCutV1 } from './helpers/lightscaper-default-import-session-close-native-v1.ts';
 import { observeTestOutcome } from './helpers/test-promise-outcome.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Mode = 'original' | 'stage' | 'publish' | 'retire';
 const ownerCuts = { original: 'original-completed-ack', stage: 'stage-completed-ack', publish: 'publish-completed-ack', retire: 'retire-completed-ack' } satisfies
@@ -83,7 +84,7 @@ function platformFixture(fs: ReturnType<typeof fileSystemFixture>, lockPort: Loc
 	const saved = Object.keys(values).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
 	for (const [key, value] of Object.entries(values)) Object.defineProperty(globalThis, key, { configurable: true, value });
 	const model = installDirectoryModel(fs);
-	return () => { model.reset(); for (const [key, descriptor] of saved) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } };
+	return () => { model.reset(); for (const [key, descriptor] of saved) { restoreTestProperty(globalThis, key, descriptor); } };
 }
 
 async function fixture(native: ReturnType<typeof mediaRestoreFixture>, lockPort: LockManager, fs: ReturnType<typeof fileSystemFixture>) {
@@ -256,7 +257,7 @@ test('default import native cut admission refuses unknown/restored/opaque values
 			await assert.rejects(qualifyPhotoDefaultImportSessionCloseNativeV1(value), (error: unknown) => error instanceof RangeError && /cut/iu.test(error.message));
 		}
 		assert.equal(acquired, 0); assert.equal(reflected, 0);
-	} finally { for (const [index, name] of names.entries()) { const descriptor = saved[index]; if (descriptor) Object.defineProperty(globalThis, name, descriptor); else Reflect.deleteProperty(globalThis, name); } }
+	} finally { for (const [index, name] of names.entries()) { const descriptor = saved[index]; restoreTestProperty(globalThis, name, descriptor); } }
 });
 
 for (const mode of ['original', 'stage', 'publish', 'retire'] as const) test(`actual default runtime3 import Close joins ${ownerCuts[mode]} and retains real file custody`,

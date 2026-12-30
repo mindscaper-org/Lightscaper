@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resolveLibRawRuntimeAssetUrlCurrentV1 } from '../src/common/editor/raw/libraw-runtime-asset-location-current-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const ASSETS = [
 	'https://assets.soundscaper.org/runtime/libraw/0.22.2/libraw.wasm',
@@ -55,7 +56,6 @@ test('RAW location resolution reads the actual packaged context when no context 
 		assert.equal(resolveLibRawRuntimeAssetUrlCurrentV1(ASSETS[1]),
 			'lightscaper-app://bundle/runtime/libraw/0.22.2/recovery-abi2/libraw-recovery.wasm');
 	} finally {
-		if (previous) Object.defineProperty(globalThis, 'location', previous);
-		else Reflect.deleteProperty(globalThis, 'location');
+		restoreTestProperty(globalThis, 'location', previous);
 	}
 });

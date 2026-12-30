@@ -24,11 +24,12 @@ import { LUT_BODY, LUT_REFERENCE } from './helpers/lightscaper-lut-archive-fixtu
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const PNG = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'));
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 
 async function fixture(processVersion: 1 | 2 = 2, enabled = false) {
 	const native = mediaRestoreFixture(), base = photoArchiveFixture(1, PNG), name = `lightscaper-handoff-archive-${crypto.randomUUID()}`;

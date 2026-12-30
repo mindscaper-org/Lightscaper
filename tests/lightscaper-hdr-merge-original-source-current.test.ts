@@ -11,6 +11,7 @@ import { rawDngFixtureV1 } from './helpers/lightscaper-raw-dng-current-fixture.t
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { nativeScopeIntegrationFixtureCurrentV1 as fixture, scopeCatalogRootCurrentV1 as root,
 	scopeOriginalReferenceCurrentV1 as reference, type ComponentsCurrentV1 as Components } from './helpers/lightscaper-native-library-scope-integration-fixture-current.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 async function create(components: Components, signal: AbortSignal) {
 	await components.catalog.createCatalog(root());
@@ -87,7 +88,7 @@ test('Current HDR canonical sampling joins cancelled native-ticket File acquisit
 			assert.equal(selected.files.size, 0);
 		} finally {
 			acquired.resolve(); retired.resolve(); await Promise.allSettled([work]); context.signal.removeEventListener('abort', cancel);
-			try { await selected.close(); } finally { if (priorNavigator) Object.defineProperty(globalThis, 'navigator', priorNavigator); else Reflect.deleteProperty(globalThis, 'navigator'); }
+			try { await selected.close(); } finally { restoreTestProperty(globalThis, 'navigator', priorNavigator); }
 		}
 	});
 });

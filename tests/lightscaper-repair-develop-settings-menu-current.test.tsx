@@ -18,6 +18,7 @@ import { currentAppCanvasBoundary } from './helpers/lightscaper-current-app-fixt
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { deferred, settle, waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const readPreview = async () => ({ outcome: 'missing' as const });
 const loadProxy = async () => createPhotoDevelopRenderRuntimeV3();
@@ -222,7 +223,7 @@ test('Current Quick Develop joins genuine preview retirement before native Sourc
 		release.resolve();
 		try { await ui.dispose(); } finally {
 			await Promise.allSettled(joins);
-			if (descriptor) Object.defineProperty(prototype, 'pause', descriptor); else Reflect.deleteProperty(prototype, 'pause');
+			restoreTestProperty(prototype, 'pause', descriptor);
 		}
 	}
 });
@@ -271,7 +272,7 @@ test('Current Quick Develop fences a queued old-revision preview continuation th
 		gate.resolve(); release.resolve();
 		try { await live.ui?.dispose(); } finally {
 			for (const [prototype, key, descriptor] of [[workflowPrototype, 'open', openDescriptor], [presentationPrototype, 'setView', viewDescriptor]] as const) {
-				if (descriptor) Object.defineProperty(prototype, key, descriptor); else Reflect.deleteProperty(prototype, key);
+				restoreTestProperty(prototype, key, descriptor);
 			}
 		}
 	}

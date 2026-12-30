@@ -21,10 +21,11 @@ import { MemoryLockManager } from './helpers/offline-browser-runtime-store-fixtu
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); });
 async function fixture() {
 	const native = mediaRestoreFixture(), expected = lutArchiveFixture();
 	const options = { name: 'Current', indexedDB: native.factory, locks: new MemoryLockManager() as unknown as LockManager };
@@ -48,7 +49,7 @@ async function mount(factory: CreatePhotoLibrarySessionV3, proxyFactory: CreateP
 	await render(factory);
 	return { get current() { assert.ok(view.current); return view.current; }, render,
 		async dispose() { await act(async () => { root.unmount(); await settle(); }); dom.restore();
-			if (previousAct) Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', previousAct); else Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT'); } };
+			restoreTestProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', previousAct); } };
 }
 
 test('mounted current hook stays inert in StrictMode then exposes actual mixed Develop and current preset envelopes', async () => {

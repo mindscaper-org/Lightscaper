@@ -16,6 +16,7 @@ import { rgbaFrame } from './helpers/lightscaper-masked-frame-fixture.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, settle, waitFor } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function labels(locale = 'en') {
 	return locale === 'de' ? { menu: 'Flecken reparieren…', mode: 'Modus', add: 'Fleck hinzufügen', remove: 'Fleck entfernen', spot: 'Fleck',
@@ -37,7 +38,7 @@ function nativeBoundary(painted: number[][]) {
 	class Canvas { get width() { return 0; } set width(_value: number) {} get height() { return 0; } set height(_value: number) {} getContext() { return new Context(); } }
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
 	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
-	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } };
+	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; restoreTestProperty(globalThis, key, saved); } };
 }
 async function dialog(locale = 'en', pixels = donors(), width = 11, strict = false) {
 	const painted: number[][] = [], restore = nativeBoundary(painted), marker = deferred<void>(), release = deferred<void>(), retirements = new Set<() => Promise<void>>(), backings: Uint8Array[] = [];

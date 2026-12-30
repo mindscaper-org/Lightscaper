@@ -8,6 +8,7 @@ import { PHOTO_MEDIA_NAMESPACES_V1 } from '../../src/lightscaper/storage/photo-m
 import { deferred } from './async-test-control.ts';
 import { InstrumentedKeyRange } from './instrumented-indexeddb-keys.ts';
 import { observeTestOutcome } from './test-promise-outcome.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 export type AcquisitionCut = 'file' | 'access' | 'open-result' | 'open-error' | 'close-result' | 'abort-result' | 'remove-result';
 export function observed<Value>(work: Promise<Value>) {
@@ -190,5 +191,5 @@ export function installAcquisitionPlatform(fixture: WriterAcquisitionFixture, lo
 	};
 	const saved = Object.keys(values).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
 	for (const [key, value] of Object.entries(values)) Object.defineProperty(globalThis, key, { configurable: true, value });
-	return () => { for (const [key, descriptor] of saved) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } };
+	return () => { for (const [key, descriptor] of saved) { restoreTestProperty(globalThis, key, descriptor); } };
 }

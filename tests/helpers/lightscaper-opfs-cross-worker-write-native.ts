@@ -3,6 +3,7 @@
 import { openAsyncOpfsWriter } from '../../src/common/editor/storage/opfs-async-repository.ts';
 import { OpfsRepository } from '../../src/common/editor/storage/opfs-repository.ts';
 import { OpfsSyncWorkerClient, type OpfsWorkerLike } from '../../src/common/editor/storage/opfs-sync-worker-client.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 const PATH = 'shared.bin';
 
@@ -278,8 +279,7 @@ export async function runLightscaperOpfsOrphanSweepNative() {
 		return results;
 	} finally {
 		delivery.release(); releaseStream();
-		if (ownRequest) Object.defineProperty(locks, 'request', ownRequest);
-		else Reflect.deleteProperty(locks, 'request');
+		restoreTestProperty(locks, 'request', ownRequest);
 		await sweep?.catch(() => undefined);
 		for (const repo of repos) repo.close();
 		await root.removeEntry(name, { recursive: true });

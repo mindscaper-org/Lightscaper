@@ -28,6 +28,7 @@ import { InstrumentedKeyRange } from './instrumented-indexeddb-keys.ts';
 import { brushSettingsRecipe, CURRENT_SETTINGS_SELECTION, SETTINGS_TIME } from './lightscaper-repair-settings-current-fixture.ts';
 import { pngBytes, ORIGINAL, repairRecipe } from './lightscaper-repair-raster-export-current-fixture.ts';
 import { LUT_BODY, profile } from './lightscaper-masked-frame-fixture.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 export type RepairBackupPlacement = 'legacy' | 'active' | 'redo' | 'snapshot' | 'inactive';
 export async function repairBackupCurrentFixture(placement: RepairBackupPlacement = 'active', count = 2) {
@@ -35,7 +36,7 @@ export async function repairBackupCurrentFixture(placement: RepairBackupPlacemen
 	const mediaName = `lightscaper-repair-portable-media-${suffix}`, catalogName = `lightscaper-repair-portable-catalog-${suffix}`;
 	const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 	Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-	const restore = () => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); };
+	const restore = () => { restoreTestProperty(globalThis, 'IDBKeyRange', previous); };
 	const media = new PhotoMediaStoreV1({ indexedDB: native.factory, databaseName: mediaName, locks: null, preferOpfs: false });
 	const resourceHost = { cubeLutResources: () => media.getCubeLutResources(), maskRasterResources: () => media.getMaskRasterResources() };
 	const catalog = new PhotoCatalogRepositoryCurrentV1({ indexedDB: native.factory, databaseName: catalogName,

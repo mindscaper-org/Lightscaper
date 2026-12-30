@@ -16,6 +16,7 @@ import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const CATALOG = 'catalog-1', CATALOG_DATABASE = 'lightscaper-hdr-publication-catalog', MEDIA_DATABASE = 'lightscaper-hdr-publication-media';
 const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5RkAAAAASUVORK5CYII='), character => character.charCodeAt(0));
@@ -32,7 +33,7 @@ async function publicationFixture() {
 	// transport is modeled; validation, revisions, indexing and body custody are real.
 	const writer = new PhotoCatalogRepositoryCurrentV1({ indexedDB: native.factory, databaseName: CATALOG_DATABASE, verifyOriginal: media.verifyOriginal });
 	const close = async () => { try { await Promise.all([catalog.close(), writer.close(), media.close()]); }
-		finally { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); } };
+		finally { restoreTestProperty(globalThis, 'IDBKeyRange', previous); } };
 	try {
 		await media.ready(); await catalog.createCatalog({ schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog',
 			id: CATALOG, name: 'HDR transaction', revision: 0, photoCount: 0, folders: [], keywords: [], collections: [] });

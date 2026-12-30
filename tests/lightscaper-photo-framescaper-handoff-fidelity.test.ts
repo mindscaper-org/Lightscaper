@@ -26,10 +26,11 @@ import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 const WIDTH = 4, HEIGHT = 3;
 const PIXELS = Uint8Array.from(Array.from({ length: WIDTH * HEIGHT }, (_, index) =>
 	[32 + index * 11, 192 - index * 7, 64 + index * 9, index % WIDTH === 1 ? 127 : 255]).flat());

@@ -9,10 +9,11 @@ import { normalizePhotoCatalogQueryV2 } from '../src/lightscaper/catalog/photo-q
 import { currentDevelopFixture } from './helpers/lightscaper-current-develop-session-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', prior); });
 
 const query = normalizePhotoCatalogQueryV2();
 async function fixture() {

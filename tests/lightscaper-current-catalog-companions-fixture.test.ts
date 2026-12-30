@@ -20,10 +20,11 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { lutArchiveFixture, LUT_BODY } from './helpers/lightscaper-lut-archive-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const priorRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-after(() => { if (priorRange) Object.defineProperty(globalThis, 'IDBKeyRange', priorRange); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
+after(() => { restoreTestProperty(globalThis, 'IDBKeyRange', priorRange); });
 const IDS = ['photo-1', 'photo-2'];
 const query: PhotoSmartCollectionV1['query'] = { schemaVersion: 2, kind: 'photo-catalog-query', text: 'source', filter: null,
 	sort: { field: 'file-name', direction: 'ascending' }, predicate: { kind: 'presence', column: 'lens', value: 'unknown' } };

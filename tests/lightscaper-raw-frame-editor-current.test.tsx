@@ -16,6 +16,7 @@ import { createRawFrameFixtureCurrentV1 } from './helpers/lightscaper-raw-frame-
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, settle } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 // Only the native Canvas boundary is modeled. RAW decoding, Source4 proof,
 // selected Session and Original-space authoring use their actual owners.
@@ -26,7 +27,7 @@ function canvasBoundary() {
 	class Canvas { get width() { return 0; } set width(_value: number) {} get height() { return 0; } set height(_value: number) {} getContext() { return new Context(); } }
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
 	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
-	return { paintings, restore() { for (const [index, key] of keys.entries()) { const saved = previous[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } } };
+	return { paintings, restore() { for (const [index, key] of keys.entries()) { const saved = previous[index]; restoreTestProperty(globalThis, key, saved); } } };
 }
 function selected(f: Awaited<ReturnType<typeof createRawFrameFixtureCurrentV1>>) {
 	const commands: FramescaperImageSourceSetCommandTimelineImage[] = [], state = { selectedClipId: 'raw-image-clip', readOnly: false };
