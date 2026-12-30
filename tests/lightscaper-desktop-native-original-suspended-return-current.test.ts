@@ -2,13 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readdir, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readdir, realpath, rm } from 'node:fs/promises';
 import test from 'node:test';
 import { LightscaperNativeOriginalStoreCurrentV1 } from '../desktop/lightscaper-native-original-store-current-v1.ts';
 import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 } from '../desktop/lightscaper-native-original-index-current-v1.ts';
 import { readLightscaperNativeOriginalCurrentV1 } from '../desktop/lightscaper-native-original-contract-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function caught(operation: Promise<unknown>) {
 	try { await operation; return undefined; } catch (error) { return error; }
@@ -18,7 +17,7 @@ function leaves(error: unknown): unknown[] {
 }
 
 test('Lightscaper native Original fulfilled return with done false retains staging and refuses retirement', { timeout: 10_000 }, async () => {
-	const appDataPath = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper suspended return ')));
+	const appDataPath = await realpath(await allocateTestTempDirectory('lightscaper suspended return '));
 	const bytes = Uint8Array.of(1, 2, 3);
 	const original = readLightscaperNativeOriginalCurrentV1({ schemaVersion: 1, kind: 'still', id: 'source-1', name: 'Original.png',
 		mimeType: 'image/png', storageKey: 'original-1', contentSha256: createHash('sha256').update(bytes).digest('hex'),

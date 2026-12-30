@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmod, copyFile, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, copyFile, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { launchLightscaperManagedSmokeProcessCurrentV1 as launch } from '../scripts/lib/lightscaper-desktop-managed-smoke-process-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const SOURCE = new URL('../native/lightscaper-desktop-association-current-v1/linux/', import.meta.url);
 
@@ -29,7 +29,7 @@ void test('Linux association helper resolves the real archive default and owns e
 void test('target-native Linux helper compiles and refuses malformed or unowned dispatch without an OS opener side effect', {
 	skip: process.platform !== 'linux' || !['x64', 'arm64'].includes(process.arch), timeout: 180_000,
 }, async context => {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-linux-association-refusals-')));
+	const root = await realpath(await allocateTestTempDirectory('lightscaper-linux-association-refusals-'));
 	let safeToRemove = false;
 	try {
 		async function joined(executable: string, args: readonly string[], deadlineMs: number) {
@@ -100,7 +100,7 @@ function record(value: unknown) {
 void test('actual GIO callback pins a pre-exec child and captures only its later exact executable', {
 	skip: process.platform !== 'linux' || !['x64', 'arm64'].includes(process.arch), timeout: 120_000,
 }, async context => {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-linux-child-exec-')));
+	const root = await realpath(await allocateTestTempDirectory('lightscaper-linux-child-exec-'));
 	let retired = true;
 	try {
 		async function joined(executable: string, args: readonly string[], deadlineMs: number) {

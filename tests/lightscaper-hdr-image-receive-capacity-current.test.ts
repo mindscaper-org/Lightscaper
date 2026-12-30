@@ -2,9 +2,8 @@
 
 import assert from 'node:assert/strict';
 import test, { after } from 'node:test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import { PhotoLibrarySessionCurrentV1 } from '../src/lightscaper/controller/photo-library-session-current-v1.ts';
 import type { PhotoLibrarySessionPortsCurrentV1 } from '../src/lightscaper/controller/photo-library-session-ports-current-v1.ts';
 import { PhotoCatalogRepositoryCurrentV1 } from '../src/lightscaper/catalog/photo-catalog-repository-current-v1.ts';
@@ -23,6 +22,7 @@ import { createSparseHandoffArchive } from './helpers/lightscaper-sparse-handoff
 import { literalRepairSourceArchive } from './helpers/lightscaper-repair-frame-handoff-current-fixture.ts';
 import { defaultImageDevelopStateV1 } from '../src/common/editor/imaging/image-develop-state-v1.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
@@ -74,7 +74,7 @@ async function library() {
 }
 
 test('Current selected receive imports a genuinely inspected HDR ZIP above256MiB and preserves exact native Original custody', { timeout: 90_000 }, async t => {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-hdr-receive-')); t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await allocateTestTempDirectory('lightscaper-hdr-receive-'); t.after(() => rm(directory, { recursive: true, force: true }));
 	const input = await hdrArchive(), target = await library(); t.after(() => target.close());
 	const before = input.original.slice(), padded = await createSparseHandoffArchive(input.archive, join(directory, 'hdr.fscape'));
 	assert.ok(padded.archive.size > 256 * 1024 * 1024); assert.ok(padded.archive.size < 257 * 1024 * 1024);
@@ -109,7 +109,7 @@ test('Current selected receive imports a genuinely inspected HDR ZIP above256MiB
 });
 
 test('fixed legacy256MiB and Current512MiB outer receive bounds refuse actual file-backed archives before mutation', { timeout: 90_000 }, async t => {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-hdr-bounds-')); t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await allocateTestTempDirectory('lightscaper-hdr-bounds-'); t.after(() => rm(directory, { recursive: true, force: true }));
 	const input = await hdrArchive(), target = await library(); t.after(() => target.close());
 	const legacy = await createSparseHandoffArchive(input.archive, join(directory, 'legacy.fscape'));
 	const current = await createSparseHandoffArchive(input.archive, join(directory, 'current.fscape'), 2_048), mutations = target.mutations();
@@ -120,7 +120,7 @@ test('fixed legacy256MiB and Current512MiB outer receive bounds refuse actual fi
 });
 
 test('Current non-HDR ZIP above256MiB retains the inner legacy envelope and publishes no Original', { timeout: 90_000 }, async t => {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-raster-bounds-')); t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await allocateTestTempDirectory('lightscaper-raster-bounds-'); t.after(() => rm(directory, { recursive: true, force: true }));
 	const input = await literalRepairSourceArchive(defaultImageDevelopStateV1()), target = await library(); t.after(() => target.close());
 	const padded = await createSparseHandoffArchive(input.archive, join(directory, 'raster.fscape')), mutations = target.mutations();
 	await assert.rejects(target.current.receive({ archive: padded.archive, sourceId: input.sourceId }), /Non-HDR editable archives retain/u);

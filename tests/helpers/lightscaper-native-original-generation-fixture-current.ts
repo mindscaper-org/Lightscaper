@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, open, rm, type FileHandle } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { open, rm, type FileHandle } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import type { TestContext } from 'node:test';
 import { LightscaperNativeOriginalStoreCurrentV1 as Store,
@@ -15,6 +13,7 @@ import { readLightscaperNativeOriginalBodyHeadCurrentV1 as readHead,
 import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 as paths,
 	lightscaperNativePhotoOriginalBodyPathCurrentV1 as bodyPath } from '../../desktop/lightscaper-native-original-index-current-v1.ts';
 import { deferred } from './async-test-control.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 export { assert, consume, retire, readHead, switchHead, Store };
 export const GENERATION_OPTIONS_CURRENT_V1 = { concurrency: false, timeout: 15_000 };
 export function digestCurrentV1(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
@@ -33,7 +32,7 @@ export async function nativeOriginalGenerationFixtureCurrentV1(context: TestCont
 	let appDataPath: string | undefined, store: Store | undefined, db: DatabaseSync | undefined, failed = false, primary: unknown;
 	const track = <T>(work: Promise<T>) => { active.add(work); void work.then(() => active.delete(work), () => active.delete(work)); return work; };
 	try {
-	 appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-original-generations-'));
+	 appDataPath = await allocateTestTempDirectory('lightscaper-original-generations-');
 	 store = await Store.open({ appDataPath }); const actual = store;
 	 const bytes = new TextEncoder().encode('actual immutable Original generation Ω\n'.repeat(257));
 	 const binding = Object.freeze({ storageKey: 'asset', byteLength: bytes.byteLength, contentSha256: digestCurrentV1(bytes) });

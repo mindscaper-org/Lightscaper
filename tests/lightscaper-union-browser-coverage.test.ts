@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test, { type TestContext } from 'node:test';
@@ -11,6 +10,7 @@ import test, { type TestContext } from 'node:test';
 import { reportCoverageSummary } from '../scripts/lib/coverage-gate-runner.mjs';
 import { rebaseCoverageProfileSources } from '../scripts/lib/coverage-profile-source-rebasing.mjs';
 import { analyzeCoverageSummary } from '../scripts/lib/coverage-gates.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const PROJECT_ROOT = resolve(import.meta.dirname, '..');
 const BROWSER_PATH = 'src/lightscaper/browser-measured.mjs', NODE_PATH = 'src/lightscaper/node-measured.mjs';
@@ -21,7 +21,7 @@ interface Profile { result: { scriptId: string; url: string; functions: Function
 interface Summary { [path: string]: { lines: { total: number; covered: number }; branches: { total: number; covered: number }; functions: { total: number; covered: number } } }
 
 function fixture(t: TestContext) {
-	const root = mkdtempSync(join(tmpdir(), 'lightscaper-union-browser-coverage-'));
+	const root = allocateTestTempDirectorySync('lightscaper-union-browser-coverage-');
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	for (const path of [BROWSER_PATH, NODE_PATH]) { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), SOURCE); }
 	symlinkSync(join(PROJECT_ROOT, 'node_modules'), join(root, 'node_modules'), 'junction');

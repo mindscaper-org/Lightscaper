@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import { photoNativeTestFixtureResultCurrentV1 } from '../../scripts/lib/node-native-test-fixtures.ts';
 import { ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cp, lstat, mkdir, mkdtemp, open, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { cp, lstat, mkdir, open, readFile, rm } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { TestContext } from 'node:test';
@@ -15,6 +14,7 @@ import { LightscaperNativeOriginalStoreCurrentV1 as Originals } from '../../desk
 import { verifyLightscaperPhotoNativeBuildResultCurrentV1 as verify } from '../../scripts/lib/lightscaper-photo-native-build-current-v1.ts';
 import { stageLightscaperPhotoNativeCurrentV1 as stage, verifyLightscaperPhotoNativeStageCurrentV1 as verifyStage } from '../../scripts/lib/lightscaper-photo-native-stage-current-v1.ts';
 import { stageDesktopLightscaperRawRuntimeCurrentV1 as stageWasm } from '../../scripts/lib/desktop-lightscaper-raw-runtime-current-v1.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 export { Payloads, Filesystem, Raw, verify, verifyStage };
 export const PHOTO_NATIVE_TEST_CURRENT_V1 = Object.freeze({ concurrency: false, timeout: 15000 });
 export const PHOTO_NATIVE_MANIFEST_CURRENT_V1 = 'config/lightscaper-native-photo-payload-current-v1.json';
@@ -38,7 +38,7 @@ export async function photoNativeDeploymentFixtureCurrentV1(context: TestContext
 	const prepared = process.env.SCAPE_PHOTO_NATIVE_TEST_BUILD_RESULT ?? photoNativeTestFixtureResultCurrentV1({ repositoryRoot });
 	assert.ok(prepared && isAbsolute(prepared), 'Root must prepare the real complete producer result once; no per-case compiler or skipped/fake payload.');
 	assert.ok((await lstat(prepared)).isDirectory());
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-photo-deployment-'));
+	const directory = await allocateTestTempDirectory('lightscaper-photo-deployment-');
 	const buildResultRoot = join(directory, 'result');
 	const runtimeRoot = join(directory, 'resources/runtime'), applicationRoot = join(directory, 'app');
 	const scope = new AbortController(), gates = new Set<() => void>(), owners = new Set<Closeable>(), payloads = new Set<Owner>(), children: Child[] = [], tasks = new Set<Promise<unknown>>();

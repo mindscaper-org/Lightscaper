@@ -1,8 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import test from 'node:test';
 import { Worker } from 'node:worker_threads';
 import type { NativeInspectionQuarantineReportCurrentV1 } from './helpers/lightscaper-native-inspection-quarantine-current.ts';
@@ -10,6 +8,7 @@ import { LightscaperNativePhotoMediaCurrentV1 as Media } from '../desktop/lights
 import { assertLightscaperNativePhotoOriginalUnpinnedCurrentV1 as unpinned } from '../desktop/lightscaper-native-photo-original-read-pins-current-v1.ts';
 import { assert, nativeOriginalInspectionFixtureCurrentV1 as fixture,
 	INSPECTION_OPTIONS_CURRENT_V1 as options } from './helpers/lightscaper-native-original-inspection-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 void test('Lightscaper native inspection refuses shared four-read capacity before physical IO', options, async t => {
 	await fixture(t, async f => {
@@ -47,7 +46,7 @@ void test('Lightscaper native held inspection pins the actual asset across indep
 /** Permanent quarantine is isolated from the parent's namespace registry.
  * The worker still performs/join real FS reads and actual close afterward. */
 void test('Lightscaper native inspection close failure preserves both causes, pin and read capacity until restart', options, async t => {
-	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-inspection-quarantine-'));
+	const appDataPath = await allocateTestTempDirectory('lightscaper-inspection-quarantine-');
 	let worker: Worker | undefined, received: Partial<NativeInspectionQuarantineReportCurrentV1> | undefined, workerFailed: unknown, exited = false;
 	const abort = () => { if (worker && !exited) void worker.terminate().catch(() => undefined); };
 	t.signal.addEventListener('abort', abort, { once: true });

@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { link, mkdir, mkdtemp, readFile, realpath, readdir, rename, rm, rmdir, symlink, unlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { link, mkdir, readFile, realpath, readdir, rename, rm, rmdir, symlink, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -10,6 +9,7 @@ import { LightscaperNativePhotoLibraryScopeRegistryCurrentV1 as Registry } from 
 import { initializeLightscaperNativePhotoLibraryScopeDatabaseCurrentV1 as initialize,
 	inspectLightscaperNativePhotoLibraryScopeDatabaseCurrentV1 as inspect } from '../desktop/lightscaper-native-photo-library-scope-schema-current-v1.ts';
 import { normalizePhotoLibraryRestoreAllocationV1 } from '../src/lightscaper/storage/photo-library-restore-ownership-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const APP = 0x4c534e53;
 function allocation(index = 1) {
@@ -18,7 +18,7 @@ function allocation(index = 1) {
 		namespaceToken, ownerToken: (index + 1000).toString(16).padStart(32, '0'), catalogId: `catalog-${index}` });
 }
 async function fixture(run: (f: { root: string; registry: Registry; db: DatabaseSync; library: string; generation(index?: number): string }) => Promise<void>) {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native library scope ü '))), library = join(root, 'Lightscaper', 'project-library', 'v1');
+	const root = await realpath(await allocateTestTempDirectory('lightscaper native library scope ü ')), library = join(root, 'Lightscaper', 'project-library', 'v1');
 	const registry = await Registry.open(root), db = new DatabaseSync(join(library, 'native-photo-library-scopes.sqlite3'));
 	let failed = false, primary: unknown;
 	try { await run({ root, registry, db, library, generation: (index = 1) => join(library, 'native-photo-libraries', allocation(index).namespaceToken) }); }

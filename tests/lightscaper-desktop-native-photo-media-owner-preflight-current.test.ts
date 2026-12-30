@@ -2,18 +2,18 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmod, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, lstat, mkdir, readFile, readdir, realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { LightscaperNativeOriginalStoreCurrentV1 as Originals } from '../desktop/lightscaper-native-original-store-current-v1.ts';
 import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 as paths } from '../desktop/lightscaper-native-original-index-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 // This module deliberately imports only existing production entrypoints. Root
 // can establish behavioral RED before adding the new media opener module.
 test('Lightscaper Original owner refuses foreign SQLite before preparing Original body/staging directories', async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-original-preflight-'))), p = paths(directory);
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper-original-preflight-')), p = paths(directory);
 	await mkdir(p.libraryRoot, { recursive: true }); const db = new DatabaseSync(p.databasePath);
 	try { db.exec("CREATE TABLE foreign_bytes(value TEXT); INSERT INTO foreign_bytes VALUES('keep')"); } finally { db.close(); }
 	await chmod(p.databasePath, 0o640); const before = await readFile(p.databasePath), mode = (await lstat(p.databasePath)).mode;
@@ -31,7 +31,7 @@ writeFileSync(process.argv[2], 'spill-complete');
 process.kill(process.pid, 'SIGKILL');`;
 
 test('Lightscaper Original owner readonly preflight preserves actual foreign hot-journal bytes and mode without writable recovery', async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-original-hot-journal-'))), p = paths(directory);
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper-original-hot-journal-')), p = paths(directory);
 	await mkdir(p.libraryRoot, { recursive: true }); const db = new DatabaseSync(p.databasePath);
 	try { db.exec('PRAGMA journal_mode=DELETE; CREATE TABLE foreign_bytes(value BLOB)');
 		const insert = db.prepare('INSERT INTO foreign_bytes VALUES(randomblob(65536))'); for (let index = 0; index < 8; index++) insert.run(); }

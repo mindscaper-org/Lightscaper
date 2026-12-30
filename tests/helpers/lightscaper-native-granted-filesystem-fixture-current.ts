@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, rm, writeFile } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { TestContext } from 'node:test';
@@ -12,6 +11,7 @@ import { copyNativeTestFixture } from '../../scripts/lib/node-native-test-fixtur
 import { LightscaperNativePhotoGrantedFilesystemCurrentV1 as Role } from '../../desktop/lightscaper-native-photo-granted-filesystem-current-v1.ts';
 import { LightscaperNativeOriginalStoreCurrentV1 as Originals } from '../../desktop/lightscaper-native-original-store-current-v1.ts';
 import { registerLightscaperNativeOriginalPhysicalNamespaceCurrentV1 as register } from '../../desktop/lightscaper-native-original-physical-namespace-current-v1.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export const GRANTED_FS_OP = Object.freeze({ init: 1, rootOpen: 2, rootClose: 3, fileOpen: 4, read: 5, fileClose: 6,
 	scanOpen: 7, next: 8, scanClose: 9, shutdown: 10 });
@@ -81,7 +81,7 @@ function actualNative(binary: string, directoryFault: boolean): Native {
 
 export async function nativeGrantedFilesystemFixtureCurrentV1(context: TestContext,
 	run: (fixture: ReturnType<typeof fixtureFor>) => Promise<void>, fault: boolean | 'directory' = false): Promise<void> {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-granted-fs-'));
+	const directory = await allocateTestTempDirectory('lightscaper-granted-fs-');
 	const appData = join(directory, 'app-data'), rootPath = join(directory, 'root'), outside = join(directory, 'outside');
 	let originals: Originals | undefined, namespace: ReturnType<typeof register> | undefined, role: ActualRole | undefined, native: Native | undefined;
 	let fixture: ReturnType<typeof fixtureFor> | undefined;

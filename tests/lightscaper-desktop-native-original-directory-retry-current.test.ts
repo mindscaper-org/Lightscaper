@@ -2,16 +2,16 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { lstat, mkdtemp, open, readFile, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { lstat, open, readFile, readdir, rm } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import test from 'node:test';
 import { LightscaperNativeOriginalFilesCurrentV1, prepareLightscaperNativeOriginalStorageCurrentV1 } from '../desktop/lightscaper-native-original-files-current-v1.ts';
 import { lightscaperNativePhotoOriginalBodyPathCurrentV1 } from '../desktop/lightscaper-native-original-index-current-v1.ts';
 import type { LightscaperNativeOriginalBindingCurrentV1 } from '../desktop/lightscaper-native-original-index-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Lightscaper native Original retries the parent sync of an existing shard after failed directory durability', { skip: process.platform === 'win32' }, async () => {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper native directory retry ü '));
+	const root = await allocateTestTempDirectory('lightscaper native directory retry ü ');
 	const closes: (() => Promise<void>)[] = [];
 	let primary: unknown, failed = false;
 	try {

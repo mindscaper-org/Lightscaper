@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { lstat, mkdtemp, rm } from 'node:fs/promises';
+import { lstat, rm } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
-import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import type { TestContext } from 'node:test';
 import { copyNativeTestFixture } from '../../scripts/lib/node-native-test-fixtures.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 type Reply = Readonly<{ opcode: number; id: number; body: Buffer }>;
 export function grantedFsTargetCurrentV1(): number {
@@ -27,7 +27,7 @@ export function grantedFsErrorCurrentV1(reply: Reply) {
 }
 export async function grantedFilesystemWireFixtureCurrentV1(context: TestContext,
 	run: (peer: ReturnType<typeof peerFor>) => Promise<void>) {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-granted-fs-wire-'));
+	const directory = await allocateTestTempDirectory('lightscaper-granted-fs-wire-');
 	try { await withActualPeer(context, run, directory); }
 	finally { await rm(directory, { recursive: true, force: true }); }
 }

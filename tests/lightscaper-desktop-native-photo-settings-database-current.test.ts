@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
+import { readFile, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { constants, DatabaseSync } from 'node:sqlite';
@@ -9,12 +9,13 @@ import test from 'node:test';
 import { deriveLightscaperNativePhotoSettingsPathsCurrentV1 as paths,
 	initializeLightscaperNativePhotoSettingsDatabaseCurrentV1 as initialize,
 	inspectLightscaperNativePhotoSettingsDatabaseCurrentV1 as inspect } from '../desktop/lightscaper-native-photo-settings-database-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const APPLICATION = 0x4c535354;
 const objects = (db: DatabaseSync) => db.prepare("SELECT type,name,sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY type,name").all();
 const pragma = (db: DatabaseSync, name: string) => db.prepare(`PRAGMA ${name}`).get()?.[name];
 async function fixture(run: (path: string) => Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native settings schema ü ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper native settings schema ü '));
 	await run(join(directory, 'settings.sqlite3')); await rm(directory, { recursive: true, force: false });
 }
 

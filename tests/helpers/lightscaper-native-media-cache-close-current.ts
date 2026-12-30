@@ -2,17 +2,16 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import type { TestContext } from 'node:test';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { deferred, remainsPending } from './async-test-control.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 /** A separate isolate installs the real Blob receipt barrier before importing
  * Media, so its captured intrinsics remain the ones used by production. */
 export async function verifyNativeMediaCacheCloseCurrentV1(context: TestContext) {
-	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-media-cache-close-'));
+	const appDataPath = await allocateTestTempDirectory('lightscaper-media-cache-close-');
 	const worker = new Worker(new URL(import.meta.url), { workerData: { appDataPath }, execArgv: ['--import', import.meta.resolve('tsx')] });
 	let result: unknown, error: unknown, expired = false;
 	worker.on('message', (value: unknown) => { result = value; });

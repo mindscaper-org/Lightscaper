@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync, type StatementSync } from 'node:sqlite';
 import test from 'node:test';
 import { LightscaperNativePhotoOriginalIndexCurrentV1 as Index } from '../desktop/lightscaper-native-original-index-current-v1.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 const OPTIONS = { concurrency: false, timeout: 15_000 };
 const BINDING = Object.freeze({ storageKey: 'asset', contentSha256: 'a'.repeat(64), byteLength: 1 });
 
@@ -31,7 +31,7 @@ function observeBindingReceipts(database: DatabaseSync, receipts: unknown[]): ()
 }
 
 void test('Lightscaper native Original index rejects oversized persisted SHA before the actual SQL receipt escapes', OPTIONS, async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-index-sha-bound-'));
+	const directory = await allocateTestTempDirectory('lightscaper-index-sha-bound-');
 	let database: DatabaseSync | undefined, restore: (() => void) | undefined;
 	try {
 	 database = new DatabaseSync(join(directory, 'index.sqlite3')); const index = new Index(database); index.putBindingIfAbsent(BINDING);
@@ -47,7 +47,7 @@ void test('Lightscaper native Original index rejects oversized persisted SHA bef
 });
 
 void test('Lightscaper native Original bounded SHA lookup retains exact valid binding and absence behavior', OPTIONS, async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-index-valid-sha-'));
+	const directory = await allocateTestTempDirectory('lightscaper-index-valid-sha-');
 	let database: DatabaseSync | undefined, restore: (() => void) | undefined;
 	try {
 	 database = new DatabaseSync(join(directory, 'index.sqlite3')); const index = new Index(database); index.putBindingIfAbsent(BINDING);

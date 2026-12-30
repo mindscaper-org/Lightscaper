@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { LightscaperNativeCatalogStoreCurrentV1 as Store } from '../../desktop/lightscaper-native-catalog-store-current-v1.ts';
 import { deriveLightscaperNativeCatalogPathsCurrentV1 } from '../../desktop/lightscaper-native-catalog-database-current-v1.ts';
@@ -15,6 +13,7 @@ import { normalizePhotoCatalogQueryV1 } from '../../src/lightscaper/catalog/phot
 import { normalizePhotoCatalogQueryV2 } from '../../src/lightscaper/catalog/photo-query-types-v2.ts';
 import { normalizePhotoStackV1 } from '../../src/lightscaper/catalog/photo-stack-v1.ts';
 import { nativeCatalogRootCurrentV1, nativePhotoCurrentV1 } from './lightscaper-native-catalog-fixture-current.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export const CATALOG = 'catalog';
 const ratingSort = { field: 'rating', direction: 'ascending' };
@@ -68,7 +67,7 @@ interface Seeded {
  * IndexedDB compatibility facade or image decoder substitution. */
 export async function nativeCullingOwnerFixtureCurrentV1(run: (value: Seeded) => Promise<void>,
 	options: NativeCullingOwnerFixtureOptionsCurrentV1 = {}): Promise<void> {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native culling owner ü ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper native culling owner ü '));
 	const store = await Store.open({ appDataPath: directory,
 		...(options.verifyResources === undefined ? {} : { verifyResources: options.verifyResources }) });
 	let database: DatabaseSync | undefined, failed = false, failure: unknown; const cleanup: unknown[] = [];

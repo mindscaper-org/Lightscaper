@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { preparePhotoNativeChildCurrentV1 as prepare, photoNativePreparedRetirementIsUnprovedCurrentV1 as unproved, type LightscaperNativePhotoPreparedChildCurrentV1 as Prepared } from '../desktop/lightscaper-native-photo-prepared-child-current-v1.ts';
 import { photoNativePathsCurrentV1 as paths, type PhotoNativeFileCurrentV1 } from '../src/lightscaper/desktop-photo-native-artifacts-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const OPTIONS = { skip: process.platform !== 'linux', timeout: 10_000 } as const;
 const TARGET = 'linux-x64' as const;
@@ -17,7 +17,7 @@ async function fixture(context: TestContext, body: string, work: (value: {
  root: string; marker: string; release: string; retired(): number;
  start(signal?: AbortSignal, onRetired?: () => void): Promise<Prepared>;
 }) => Promise<void>) {
- const root = await realpath(await mkdtemp(join(tmpdir(), 'photo-native-enforcement-diagnostic-')));
+ const root = await realpath(await allocateTestTempDirectory('photo-native-enforcement-diagnostic-'));
  const marker = join(root, 'entered.json'), release = join(root, 'release.json'), controller = new AbortController();
  let operation: Promise<Prepared> | undefined, retired = 0;
  try {

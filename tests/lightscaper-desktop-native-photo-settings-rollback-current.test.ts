@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { constants, DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { LightscaperNativePhotoSettingsCurrentV1 as Settings } from '../desktop/lightscaper-native-photo-settings-current-v1.ts';
 import { deriveLightscaperNativePhotoSettingsPathsCurrentV1 } from '../desktop/lightscaper-native-photo-settings-database-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Lightscaper native settings refuses dirty public reads after a genuine second-write refusal and denied SQLite rollback until joined Close', async () => {
-	const appDataPath = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native settings denied rollback ü ')));
+	const appDataPath = await realpath(await allocateTestTempDirectory('lightscaper native settings denied rollback ü '));
 	const databasePath = deriveLightscaperNativePhotoSettingsPathsCurrentV1(appDataPath).databasePath;
 	const pointer = 'photo-library:default', intent = 'photo-library:restore-commit-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 	const expected = { schemaVersion: 1, kind: 'photo-library', catalogId: 'original' };

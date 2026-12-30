@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
@@ -11,6 +10,7 @@ import test from 'node:test';
 import { browserShardRunPolicy } from '../scripts/lib/browser-shard-run-policy.ts';
 import { currentModuleSourceFingerprint } from '../scripts/lib/check-module-repository.ts';
 import { selectedModuleBrowserReport } from '../scripts/run-module-browser-tests.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const root = resolve('tests/browser');
 function collection(file = 'audio-editor-fixture.spec.js') {
@@ -79,7 +79,7 @@ test('escaped source files, duplicate identities and invalid shard bounds are re
 
 test('actual Playwright list JSON selects the collected Lightscaper shard without running its test body', async context => {
 	const repository = fileURLToPath(new URL('../', import.meta.url));
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-shard-list-'))), testRoot = join(directory, 'tests');
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper-shard-list-')), testRoot = join(directory, 'tests');
 	let safeToRemove = false;
 	context.after(async () => { if (safeToRemove) await rm(directory, { recursive: true, force: true }); });
 	await mkdir(testRoot);
@@ -105,7 +105,7 @@ test('actual Playwright list JSON selects the collected Lightscaper shard withou
 
 test('CI empty-shard admission requires a valid focused plan for the current checkout', async context => {
 	const repository = fileURLToPath(new URL('../', import.meta.url));
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-module-shard-')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper-module-shard-'));
 	context.after(() => rm(directory, { recursive: true, force: true }));
 	const run = promisify(execFile);
 	await run('git', ['init', '--quiet', directory]);

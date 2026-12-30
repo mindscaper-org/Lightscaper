@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { selfTestPhotoNativeCurrentV1 as selfTest, photoNativeSelfTestRetirementIsUnprovedCurrentV1 as unproved } from '../scripts/lib/lightscaper-photo-native-selftest-current-v1.ts';
 import { photoNativePathsCurrentV1 as paths, type PhotoNativeFileCurrentV1 } from '../src/lightscaper/desktop-photo-native-artifacts-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const OPTIONS = { skip: process.platform !== 'linux', timeout: 15_000 } as const;
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -17,7 +17,7 @@ const PASS = 'PHOTO_ISOLATION_CANARY_V1 PASS\n';
 async function fixture(context: TestContext, body: string, work: (f: {
  marker: string; release: string; stopped: string; start(signal?: AbortSignal): Promise<unknown>;
 }) => Promise<void>) {
- const base = await realpath(await mkdtemp(join(tmpdir(), 'photo-canary-diagnostic-'))), root = join(base, 'stage'), canaryRoot = join(base, 'canary');
+ const base = await realpath(await allocateTestTempDirectory('photo-canary-diagnostic-')), root = join(base, 'stage'), canaryRoot = join(base, 'canary');
  const marker = join(base, 'entered.json'), release = join(base, 'release.json'), stopped = join(base, 'stopped.json');
  const controller = new AbortController(); let operation: Promise<unknown> | undefined;
  const names = paths('linux-x64'), files: PhotoNativeFileCurrentV1[] = [];

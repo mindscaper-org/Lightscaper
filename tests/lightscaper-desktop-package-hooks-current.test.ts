@@ -5,8 +5,7 @@ import { createPackage } from '@electron/asar';
 import { Platform } from 'app-builder-lib';
 import { cleanupAfterUnpack } from 'app-builder-lib/out/electron/ElectronFramework.js';
 import { FuseVersion, FuseV1Options, type FuseConfig } from '@electron/fuses';
-import { chmod, cp, mkdir, mkdtemp, readFile, rm, rmdir, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, cp, mkdir, readFile, rm, rmdir, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +20,7 @@ import { lightscaperBuilderBuildRootCurrentV1, lightscaperBuilderTargetCurrentV1
 import { hardenDesktopElectronFusesCurrentV1 } from '../scripts/lib/desktop-electron-fuses-current-v1.ts';
 import beforePack from '../scripts/desktop-lightscaper-before-pack.mjs';
 import afterPack from '../scripts/desktop-lightscaper-after-pack.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const TARGET = { platform: 'linux', arch: 'x64' } as const;
@@ -282,7 +282,7 @@ test('Lightscaper shares the complete production fuse policy on all maintained p
 });
 
 async function makeFixture(context: TestContext, privateStage = false) {
-	const fixtureRoot = await mkdtemp(join(tmpdir(), 'lightscaper-package-hook-'));
+	const fixtureRoot = await allocateTestTempDirectory('lightscaper-package-hook-');
 	context.after(() => rm(fixtureRoot, { recursive: true, force: true }));
 	const repositoryRoot = privateStage ? join(fixtureRoot, 'source') : fixtureRoot;
 	const buildRoot = privateStage ? join(fixtureRoot, 'private stage') : join(repositoryRoot, '.desktop-build');

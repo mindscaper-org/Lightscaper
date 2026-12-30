@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmod, copyFile, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, copyFile, mkdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { launchLightscaperManagedSmokeProcessCurrentV1 as launch } from '../scripts/lib/lightscaper-desktop-managed-smoke-process-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const SOURCE = new URL('../native/lightscaper-desktop-association-current-v1/mac/mac.mm', import.meta.url);
 
@@ -30,7 +30,7 @@ void test('Mac association qualification uses the native default URL route and a
 void test('target-native Mac helper joins exact refusal cases before any registration or opener side effect', {
 	skip: process.platform !== 'darwin' || process.arch !== 'arm64', timeout: 120_000,
 }, async context => {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-mac-association-refusals-')));
+	const root = await realpath(await allocateTestTempDirectory('lightscaper-mac-association-refusals-'));
 	let safeToRemove = false;
 	try {
 		async function joined(executable: string, args: readonly string[], deadlineMs: number) {

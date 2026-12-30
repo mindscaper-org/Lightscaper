@@ -1,15 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import test from 'node:test';
 import { LightscaperNativeCatalogStoreCurrentV1 as Store } from '../desktop/lightscaper-native-catalog-store-current-v1.ts';
 import { normalizePhotoCatalogRootV1 } from '../src/lightscaper/catalog/catalog-root.ts';
 import { normalizePhotoCatalogQueryV2 } from '../src/lightscaper/catalog/photo-query-types-v2.ts';
 import { normalizePhotoSmartCollectionV1 } from '../src/lightscaper/catalog/photo-smart-collection-v1.ts';
 import type { PhotoSmartCollectionArchiveCaptureV1 } from '../src/lightscaper/catalog/photo-smart-collection-archive-capture-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const CATALOG = 'saved-native', COLLECTION = 'saved';
 const root = () => normalizePhotoCatalogRootV1({ schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog', id: CATALOG,
@@ -29,7 +28,7 @@ async function create(store: Store) {
 	return await invoke(store, 'saveSmartCollection', [definition(), null, { expectedCatalogRevision: 0, expectedIndexRevision: 0, expectedStateRevision: 0 }]);
 }
 async function fixture(run: (store: Store) => Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper saved owner RED ü ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper saved owner RED ü '));
 	const store = await Store.open({ appDataPath: directory });
 	try { await store.createCatalog(root()); await run(store); }
 	finally { await store.close(); }

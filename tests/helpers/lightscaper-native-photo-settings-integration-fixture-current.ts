@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { LightscaperNativePhotoSettingsCurrentV1 as Settings } from '../../desktop/lightscaper-native-photo-settings-current-v1.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export interface NativePhotoSettingsFixtureCurrentV1 {
 	readonly appDataPath: string;
@@ -18,7 +18,7 @@ export interface NativePhotoSettingsFixtureCurrentV1 {
 /** Real on-disk ownership. Remove the private directory only after both SQLite
  * connections have actually closed; preserve primary and retirement failures. */
 export async function nativePhotoSettingsFixtureCurrentV1(run: (fixture: NativePhotoSettingsFixtureCurrentV1) => Promise<void>) {
-	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-native-settings-'));
+	const appDataPath = await allocateTestTempDirectory('lightscaper-native-settings-');
 	let owner: Settings | undefined, control: DatabaseSync | undefined, failed = false, failure: unknown;
 	try {
 		owner = await Settings.open({ appDataPath });

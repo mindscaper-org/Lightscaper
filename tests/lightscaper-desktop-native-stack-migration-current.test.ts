@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { constants, DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -15,6 +14,7 @@ import { photoStorageKey, photoSummary } from '../src/lightscaper/catalog/reposi
 import { nativeCatalogRootCurrentV1, nativePhotoCurrentV1 } from './helpers/lightscaper-native-catalog-fixture-current.ts';
 import { initializeLightscaperNativeCatalogV1FixtureCurrent } from './helpers/lightscaper-native-catalog-v1-schema-fixture-current.ts';
 import { initializeLightscaperNativeCatalogV2FixtureCurrent, LIGHTSCAPER_NATIVE_CATALOG_V2_SCHEMA_FIXTURE_CURRENT } from './helpers/lightscaper-native-catalog-v2-schema-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const makeDatabase = () => new DatabaseSync(':memory:', { allowExtension: false, enableDoubleQuotedStringLiterals: false });
 const objects = (database: DatabaseSync) => database.prepare("SELECT type,name,sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY type,name").all();
@@ -44,7 +44,7 @@ function assertZeroStates(database: DatabaseSync) {
 }
 
 test('Lightscaper native stacks migrate exact historical v2 on disk with all catalog, Photo, Query2 rows and partial cursor bytes intact', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-stack-migration-')); let database: DatabaseSync | undefined;
+	const directory = await allocateTestTempDirectory('lightscaper-stack-migration-'); let database: DatabaseSync | undefined;
 	try {
 		const path = join(directory, 'catalog.sqlite3'); database = new DatabaseSync(path); initializeLightscaperNativeCatalogV2FixtureCurrent(database); seed(database, true);
 		const roots = rootRows(database), photos = photoRows(database), query = database.prepare('SELECT * FROM native_photo_query_rows_v2').all();

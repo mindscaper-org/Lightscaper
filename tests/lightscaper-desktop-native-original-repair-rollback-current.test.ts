@@ -1,20 +1,19 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { Worker } from 'node:worker_threads';
 import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 as paths } from '../desktop/lightscaper-native-original-index-current-v1.ts';
 import type { NativeOriginalRepairRollbackReportCurrentV1 } from './helpers/lightscaper-native-original-repair-rollback-worker-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const mode of ['refused-commit', 'lost-ack'] as const) void test(mode === 'refused-commit'
 	? 'Lightscaper native repair quarantines real denied COMMIT+ROLLBACK before borrower reflection and joins actual DB close'
 	: 'Lightscaper native repair retains opaque lost ACK plus genuine reconciliation-read and rollback failures through quarantine',
 	{ concurrency: false, timeout: 15_000 }, async context => {
-		const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-original-repair-rollback-'));
+		const appDataPath = await allocateTestTempDirectory('lightscaper-original-repair-rollback-');
 		let worker: Worker | undefined, received: unknown, workerFailure: unknown, exited = false, terminating: Promise<number> | undefined;
 		const abort = () => {
 			if (worker && !exited) { terminating ??= worker.terminate(); void terminating.catch(() => undefined); }

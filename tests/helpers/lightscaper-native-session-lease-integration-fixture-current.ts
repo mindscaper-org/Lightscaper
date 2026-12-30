@@ -2,9 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import type { TestContext } from 'node:test';
 import { LightscaperNativePhotoLibraryScopesCurrentV1 as Scopes } from '../../desktop/lightscaper-native-photo-library-scopes-current-v1.ts';
 import { LightscaperNativePhotoMediaCurrentV1 as Media } from '../../desktop/lightscaper-native-photo-media-current-v1.ts';
@@ -19,6 +17,7 @@ import { verifyPhotoResourcesCurrentV1 } from '../../src/lightscaper/storage/pho
 import { originalGroupFixtureCurrentV1 } from './lightscaper-desktop-original-group-fixture-current.ts';
 import { scopePhotoCurrentV1, scopeResourceBundleCurrentV1, installScopeResourceBundleCurrentV1,
 	scopeResourcePhotoCurrentV1, scopeOriginalReferenceCurrentV1 as reference } from './lightscaper-native-library-scope-integration-fixture-current.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 export { remainsPending } from './async-test-control.ts';
 export { Scopes, Media };
 export type { Lease };
@@ -39,7 +38,7 @@ export function openNativeSessionLeaseCurrentV1(scopes: Scopes, scope: Selected[
 
 export async function nativeSessionLeaseFixtureCurrentV1(context: TestContext,
 	run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>): Promise<void> {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper selected session lease ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper selected session lease '));
 	let scopes: Scopes | undefined, fixture: Awaited<ReturnType<typeof createFixture>> | undefined, failed = false, primary: unknown;
 	const cancel = () => { fixture?.release(); if (scopes) void scopes.close().catch(() => undefined); };
 	context.signal.addEventListener('abort', cancel, { once: true }); if (context.signal.aborted) cancel();

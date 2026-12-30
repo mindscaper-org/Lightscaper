@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +11,7 @@ import {
 	resolveLightscaperDesktopTargetCurrentV1,
 	pruneLightscaperRendererEmptyDirectoriesCurrentV1,
 } from '../scripts/lib/desktop-lightscaper-preparation-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Lightscaper preparation selects only maintained desktop targets without changing the environment', () => {
 	const environment = { SOUNDSCAPER_DESKTOP_TARGET_PLATFORM: 'mac', SOUNDSCAPER_DESKTOP_TARGET_ARCH: 'arm64' };
@@ -22,7 +22,7 @@ test('Lightscaper preparation selects only maintained desktop targets without ch
 });
 
 test('Lightscaper renderer staging removes empty generated directories and keeps every file', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper-prune-'));
+	const root = await allocateTestTempDirectory('lightscaper-prune-');
 	try {
 		await mkdir(join(root, 'install-screenshots/nested'), { recursive: true });
 		await mkdir(join(root, 'assets')); await writeFile(join(root, 'assets/keep.js'), 'keep');
@@ -43,7 +43,7 @@ test('Lightscaper renderer preparation removes inherited audio desktop compositi
 });
 
 test('Lightscaper preparation refuses an existing output and preserves its contents', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper-prepare-'));
+	const root = await allocateTestTempDirectory('lightscaper-prepare-');
 	try {
 		const output = join(root, 'build'); await mkdir(output); await writeFile(join(output, 'previous'), 'keep');
 		await assert.rejects(prepareLightscaperDesktopCurrentV1(fileURLToPath(new URL('../', import.meta.url)), { SCAPE_DESKTOP_BUILD_ROOT: output }), /exist/iu);

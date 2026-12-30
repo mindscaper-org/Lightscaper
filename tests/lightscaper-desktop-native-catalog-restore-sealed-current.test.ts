@@ -2,16 +2,15 @@
 
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { LightscaperNativePhotoLibraryScopesCurrentV1 as Scopes } from '../desktop/lightscaper-native-photo-library-scopes-current-v1.ts';
 import type { LightscaperNativeCatalogRestoreSealedReportCurrentV1 as SealedReport } from './helpers/lightscaper-native-catalog-restore-sealed-child-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 void test('Lightscaper sealed native restore rejects independent same-revision corruption and retains exclusion until actual child retirement', { timeout: 15_000 }, async context => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper sealed catalog child ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper sealed catalog child '));
 	const child = fork(fileURLToPath(new URL('./helpers/lightscaper-native-catalog-restore-sealed-child-current.ts', import.meta.url)), [directory],
 		{ execPath: process.execPath, execArgv: ['--import', import.meta.resolve('tsx')], stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
 	child.stdout?.resume(); let stderr = '', childError: unknown, expired = false, sealed!: (value: unknown) => void, terminal: unknown;

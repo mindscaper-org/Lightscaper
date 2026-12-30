@@ -2,9 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm, writeFile } from 'node:fs/promises';
 import type { TestContext } from 'node:test';
 import { LightscaperNativePhotoLibraryScopesCurrentV1 as Scopes } from '../../desktop/lightscaper-native-photo-library-scopes-current-v1.ts';
 import type { DesktopPhotoLibrarySessionServiceCurrentV1 as Service } from '../../src/lightscaper/desktop-photo-library-session-storage-current-v1.ts';
@@ -17,6 +15,7 @@ import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 as paths, lightscape
 import { originalGroupFixtureCurrentV1 } from './lightscaper-desktop-original-group-fixture-current.ts';
 import { scopePhotoCurrentV1, scopeResourceBundleCurrentV1, installScopeResourceBundleCurrentV1,
 	scopeResourcePhotoCurrentV1, scopeOriginalReferenceCurrentV1 as reference } from './lightscaper-native-library-scope-integration-fixture-current.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 export { remainsPending } from './async-test-control.ts';
 export { Session, Scopes };
 export const runtimeShaCurrentV1 = (value: unknown) => {
@@ -30,7 +29,7 @@ type Photo = ReturnType<typeof normalizePhotoDocumentCurrentV1>;
  * ports; no native service, body/resource verifier or decoder is replaced. */
 export async function nativeSessionRuntimeFixtureCurrentV1(context: TestContext,
 	run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper complete native Session ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper complete native Session '));
 	let fixture: Awaited<ReturnType<typeof createFixture>> | undefined, initial: Scopes | undefined, failed = false, primary: unknown;
 	const cancel = () => { fixture?.cancel(); if (initial) void initial.close().catch(() => undefined); };
 	context.signal.addEventListener('abort', cancel, { once: true }); if (context.signal.aborted) cancel();

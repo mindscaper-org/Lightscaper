@@ -2,9 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import { BlobReader, Uint8ArrayWriter, ZipReader } from '@zip.js/zip.js/index-native.js';
 import { LightscaperNativePhotoLibraryScopesCurrentV1 as Scopes } from '../../desktop/lightscaper-native-photo-library-scopes-current-v1.ts';
 import { normalizePhotoCatalogRootV1 } from '../../src/lightscaper/catalog/catalog-root.ts';
@@ -17,9 +15,10 @@ import { readPhotoCatalogPackV3 } from '../../src/lightscaper/archive/catalog-pa
 import { readPhotoCatalogPackCurrentV1 } from '../../src/lightscaper/archive/catalog-pack-current-v1.ts';
 import type { PhotoLibraryOriginalSourceCurrentV1 } from '../../src/lightscaper/controller/photo-library-original-source-current-v1.ts';
 import { photoArchiveFixture } from './lightscaper-photo-fixture.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 export const backupShaCurrentV1 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 export async function scopedBackupFixtureCurrentV1(current = false) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-scoped-backup-')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper-scoped-backup-'));
 	let scopes: Scopes | undefined;
 	try {
 		scopes = await Scopes.open({ appDataPath: directory });

@@ -2,16 +2,15 @@
 
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import type { NativeLibraryOpeningTerminalCurrentV1 } from './helpers/lightscaper-native-library-scope-opening-cleanup-child-current.ts';
 import { LightscaperNativePhotoLibraryScopesCurrentV1 as Scopes } from '../desktop/lightscaper-native-photo-library-scopes-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Lightscaper actual resource opening cleanup failure quarantines before an owner exists and retains exclusion through whole-child retirement', { timeout: 30_000 }, async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper unreturned opening owner ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper unreturned opening owner '));
 	const child = fork(fileURLToPath(new URL('./helpers/lightscaper-native-library-scope-opening-cleanup-child-current.ts', import.meta.url)), [directory],
 		{ execPath: process.execPath, execArgv: ['--import', import.meta.resolve('tsx')], stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
 	child.stdout?.resume(); let stderr = '', ready!: (value: unknown) => void, terminal: Partial<NativeLibraryOpeningTerminalCurrentV1> | undefined;

@@ -2,18 +2,18 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 import { DESKTOP_LIGHTSCAPER_RAW_FILES_CURRENT_V1 as files, stageDesktopLightscaperRawRuntimeCurrentV1 as stage,
  verifyDesktopLightscaperRawRuntimeCurrentV1 as verify } from '../scripts/lib/desktop-lightscaper-raw-runtime-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ROOT = resolve(import.meta.dirname, '..'), execute = promisify(execFile);
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 void test('all33 reviewed desktop RAW payloads survive an actual CRLF Git checkout and strict public staging unchanged', { timeout: 60_000 }, async context => {
- const base = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-raw-checkout-'))), repository = join(base, 'repository');
+ const base = await realpath(await allocateTestTempDirectory('lightscaper-raw-checkout-')), repository = join(base, 'repository');
  await mkdir(repository); const empty = join(base, 'empty-git-config'), templates = join(base, 'empty-git-templates');
  await writeFile(empty, ''); await mkdir(templates);
  context.after(() => rm(base, { recursive: true, force: true }));

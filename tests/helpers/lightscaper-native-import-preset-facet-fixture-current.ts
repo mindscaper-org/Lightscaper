@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { realpath, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import type { TestContext } from 'node:test';
 import { LightscaperNativePhotoSettingsCurrentV1 as Settings } from '../../desktop/lightscaper-native-photo-settings-current-v1.ts';
 import { LightscaperNativePhotoImportPresetsCurrentV1 as Facet } from '../../desktop/lightscaper-native-photo-import-presets-current-v1.ts';
 import { photoImportPresetsKeyV1 } from '../../src/lightscaper/storage/photo-import-presets-v1.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export async function nativeImportPresetFacetFixtureCurrentV1(context: TestContext) {
-	const appDataPath = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native import preset facet ')));
+	const appDataPath = await realpath(await allocateTestTempDirectory('lightscaper native import preset facet '));
 	const owners: Settings[] = [], facets: Facet[] = [], controllers: AbortController[] = [];
 	const active = new Set<Promise<unknown>>(), releases = new Set<() => void>();
 	let stopped = false; const deadline = new Error('Import preset test deadline.');

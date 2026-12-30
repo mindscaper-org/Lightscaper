@@ -2,9 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { getEventListeners } from 'node:events';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { LightscaperNativeCatalogStoreCurrentV1 as Store } from '../desktop/lightscaper-native-catalog-store-current-v1.ts';
@@ -15,6 +13,7 @@ import type { PhotoSmartCollectionWriteOptionsV1, PhotoSmartCollectionWriteRecei
 import { PhotoCatalogClosedError } from '../src/lightscaper/catalog/repository-types.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const CATALOG = 'catalog-1';
 const root = () => normalizePhotoCatalogRootV1({ schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog',
@@ -33,7 +32,7 @@ async function seed(store: Store, count = 12): Promise<void> {
 	for (let index = 0; index < count; index++) await save(store, definition(index), options(index));
 }
 async function fixture(run: (store: Store, directory: string) => Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper saved lifecycle ü '))), store = await Store.open({ appDataPath: directory });
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper saved lifecycle ü ')), store = await Store.open({ appDataPath: directory });
 	try { await store.createCatalog(root()); await run(store, directory); } finally { await store.close(); }
 	// Failed diagnostic fixtures stay owned by Root until every gate has joined.
 	await rm(directory, { recursive: true, force: false });

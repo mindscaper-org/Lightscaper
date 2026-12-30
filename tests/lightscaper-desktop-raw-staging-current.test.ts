@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { copyFile, lstat, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, lstat, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -12,10 +11,11 @@ import {
 	stageDesktopLightscaperRawRuntimeCurrentV1,
 	verifyDesktopLightscaperRawRuntimeCurrentV1,
 } from '../scripts/lib/desktop-lightscaper-raw-runtime-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const REPOSITORY = fileURLToPath(new URL('../', import.meta.url));
 const PREFIX = 'libraw/0.22.2/';
-async function temporary() { return await mkdtemp(join(tmpdir(), 'lightscaper-desktop-raw-')); }
+async function temporary() { return await allocateTestTempDirectory('lightscaper-desktop-raw-'); }
 async function copySources(root: string) {
 	const copied = new Set<string>();
 	for (const file of DESKTOP_LIGHTSCAPER_RAW_FILES_CURRENT_V1) {
@@ -34,7 +34,7 @@ async function exists(path: string) {
 }
 
 test('Lightscaper desktop ships the immutable RAW runtime and complete corresponding source offline', async context => {
-	const root = await temporary(); context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await temporary(); context.after(async () => rm(root, { recursive: true, force: true }));
 	const runtimeRoot = join(root, 'runtime');
 	const receipt = await stageDesktopLightscaperRawRuntimeCurrentV1({ repositoryRoot: REPOSITORY, runtimeRoot });
 	assert.equal(receipt.kind, 'lightscaper-desktop-pinned-libraw-wasm-v1');
@@ -68,7 +68,7 @@ for (const [kind, relative] of [
 	['changed last source license', 'src/common/editor/raw/licenses/MUSL.txt'],
 ] as const) {
 	test(`Lightscaper desktop rejects ${kind} before creating any runtime output`, async context => {
-		const root = await temporary(); context.after(async () => { await rm(root, { recursive: true, force: true }); });
+		const root = await temporary(); context.after(async () => rm(root, { recursive: true, force: true }));
 		const source = join(root, 'source'), runtimeRoot = join(root, 'runtime');
 		await copySources(source);
 		const target = join(source, relative);
@@ -82,7 +82,7 @@ for (const [kind, relative] of [
 }
 
 test('Lightscaper desktop RAW package verification rejects tampering and extra payloads', async context => {
-	const root = await temporary(); context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await temporary(); context.after(async () => rm(root, { recursive: true, force: true }));
 	const runtimeRoot = join(root, 'runtime');
 	await stageDesktopLightscaperRawRuntimeCurrentV1({ repositoryRoot: REPOSITORY, runtimeRoot });
 	const extra = join(runtimeRoot, `${PREFIX}unreviewed.wasm`);
@@ -94,7 +94,7 @@ test('Lightscaper desktop RAW package verification rejects tampering and extra p
 });
 
 test('Lightscaper desktop RAW staging refuses an existing destination and source symlinks', async context => {
-	const root = await temporary(); context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await temporary(); context.after(async () => rm(root, { recursive: true, force: true }));
 	const runtimeRoot = join(root, 'runtime');
 	await stageDesktopLightscaperRawRuntimeCurrentV1({ repositoryRoot: REPOSITORY, runtimeRoot });
 	await assert.rejects(stageDesktopLightscaperRawRuntimeCurrentV1({ repositoryRoot: REPOSITORY, runtimeRoot }), /already exists/);

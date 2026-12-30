@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync, constants } from 'node:sqlite';
 import test from 'node:test';
@@ -15,9 +14,10 @@ import { canonicalPhotoDocumentJsonV1 as json } from '../src/lightscaper/catalog
 import { photoMemberships, photoStorageKey, photoSummary } from '../src/lightscaper/catalog/repository-records.ts';
 import type { PhotoCatalogContinuationV1, PhotoCatalogFilterV1 } from '../src/lightscaper/catalog/repository-types.ts';
 import { nativeCatalogRootCurrentV1 as queryCatalogRootV1, nativePhotoCurrentV1 as queryPhotoV1 } from './helpers/lightscaper-native-catalog-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function fixture(run: (database: DatabaseSync, path: string) => Promise<void> | void) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native pages ü '))), path = join(directory, 'catalog.sqlite3');
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper native pages ü ')), path = join(directory, 'catalog.sqlite3');
 	const database = new DatabaseSync(path, { allowExtension: false });
 	try { initializeLightscaperNativeCatalogDatabaseCurrentV1(database); database.exec('PRAGMA journal_mode=WAL'); await run(database, path); }
 	finally { database.setAuthorizer(null); if (database.isOpen) database.close(); await rm(directory, { recursive: true, force: true }); }

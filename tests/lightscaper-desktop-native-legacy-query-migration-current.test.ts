@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { constants, DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -18,6 +17,7 @@ import { nativeCatalogRootCurrentV1, nativePhotoCurrentV1 } from './helpers/ligh
 import { initializeLightscaperNativeCatalogV1FixtureCurrent } from './helpers/lightscaper-native-catalog-v1-schema-fixture-current.ts';
 import { initializeLightscaperNativeCatalogV2FixtureCurrent } from './helpers/lightscaper-native-catalog-v2-schema-fixture-current.ts';
 import { initializeLightscaperNativeCatalogV3FixtureCurrent, LIGHTSCAPER_NATIVE_CATALOG_V3_SCHEMA_FIXTURE_CURRENT } from './helpers/lightscaper-native-catalog-v3-schema-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const makeDatabase = () => new DatabaseSync(':memory:', { allowExtension: false, enableDoubleQuotedStringLiterals: false });
 const objects = (database: DatabaseSync) => database.prepare("SELECT type,name,sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY type,name").all();
@@ -75,7 +75,7 @@ function forbidAggregateReads(database: DatabaseSync, onDenied: () => void): voi
 }
 
 test('Lightscaper native Legacy Query1 migrates independent historical v3 on disk preserving all Query2, stack, Current1/2/3 and partial cursor bytes', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-legacy-migration-')); let database: DatabaseSync | undefined;
+	const directory = await allocateTestTempDirectory('lightscaper-legacy-migration-'); let database: DatabaseSync | undefined;
 	try {
 		const path = join(directory, 'catalog.sqlite3'); database = new DatabaseSync(path);
 		initializeLightscaperNativeCatalogV3FixtureCurrent(database); seed(database, 3); const before = snapshot(database, historicalTables);

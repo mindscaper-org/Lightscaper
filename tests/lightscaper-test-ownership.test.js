@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { NODE_TEST_SHARD_IDS, classifyNodeTestFile, parseNodeTestSelection } from '../scripts/lib/node-test-shards.mjs';
 import { classifyProductionCoveragePath } from '../scripts/lib/coverage-gates.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('Lightscaper owns its product tests while cross-product tests stay common', () => {
-	const root = mkdtempSync(join(tmpdir(), 'lightscaper-shard-'));
+	const root = allocateTestTempDirectorySync('lightscaper-shard-');
 	mkdirSync(join(root, 'tests'));
 	const fixture = (name, source) => {
 		const path = join(root, 'tests', name);

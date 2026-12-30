@@ -2,17 +2,16 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import { constants, DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { LightscaperNativeOriginalStoreCurrentV1 as Originals } from '../desktop/lightscaper-native-original-store-current-v1.ts';
 import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 as paths } from '../desktop/lightscaper-native-original-index-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const boundary of ['primary-and-rollback', 'dirty-publication'] as const) {
 	test(`Lightscaper Original binding refuses actual COMMIT plus denied ROLLBACK at ${boundary}`, async () => {
-		const appDataPath = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-original-rollback-')));
+		const appDataPath = await realpath(await allocateTestTempDirectory('lightscaper-original-rollback-'));
 		let owner: Originals | undefined, control: DatabaseSync | undefined, reopened: Originals | undefined;
 		const exec = DatabaseSync.prototype.exec, prepare = DatabaseSync.prototype.prepare;
 		const observed: { database?: DatabaseSync; denials: number } = { denials: 0 };

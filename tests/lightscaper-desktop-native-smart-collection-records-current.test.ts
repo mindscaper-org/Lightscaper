@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { constants, DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -14,6 +13,7 @@ import { captureLightscaperNativeSmartCollectionContextCurrentV1 as capture,
 import { photoSmartCollectionRecordV1 } from '../src/lightscaper/catalog/photo-smart-collection-record-v1.ts';
 import { normalizePhotoSmartCollectionV1, photoSmartCollectionSummaryV1 } from '../src/lightscaper/catalog/photo-smart-collection-v1.ts';
 import { nativeSmartCollectionDefinitionFixtureCurrentV1 as definition, seedNativeSmartCollectionFixtureCurrentV1 as seed, insertNativeSmartCollectionFixtureCurrentV1 as insert } from './helpers/lightscaper-native-smart-collection-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const makeDatabase = () => new DatabaseSync(':memory:', { allowExtension: false });
 const native = (changes: Record<string, unknown> = {}) => { const d = definition(), r = photoSmartCollectionRecordV1(d); return {
@@ -54,7 +54,7 @@ test('Lightscaper native saved scalar summaries and physical states retain exact
 });
 
 test('Lightscaper native saved context distinguishes absent, explicit empty zero and retained tombstone through actual disk reopen without writes', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper saved context ')); let db: DatabaseSync | undefined;
+	const directory = await allocateTestTempDirectory('lightscaper saved context '); let db: DatabaseSync | undefined;
 	try {
 		const path = join(directory, 'catalog.sqlite3'); db = new DatabaseSync(path); initialize(db); seed(db);
 		for (const revision of [null, 0, 14]) {

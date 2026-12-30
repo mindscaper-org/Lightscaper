@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +13,7 @@ import beforePack from '../scripts/desktop-lightscaper-before-pack.mjs';
 import afterPack from '../scripts/desktop-lightscaper-after-pack.mjs';
 import afterSign from '../scripts/desktop-lightscaper-after-sign.mjs';
 import afterAllArtifactBuild from '../scripts/desktop-verify-release-artifacts.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const SELECT_CONFIG = `
@@ -72,7 +72,7 @@ test('Lightscaper builder owns photo identity and only its catalog suffix associ
 
 void test('Lightscaper AppImage MIME metadata registers only its own catalog route', async () => {
 	const config = readConfiguration('lightscaper');
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper-owned-catalog-mime-'));
+	const root = await allocateTestTempDirectory('lightscaper-owned-catalog-mime-');
 	try {
 		const relative = await copyMimeTypes(root, {
 			fileAssociations: [...config.fileAssociations ?? []],

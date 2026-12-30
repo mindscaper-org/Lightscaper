@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, rm, writeFile } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { TestContext } from 'node:test';
 import { copyNativeTestFixture } from '../../scripts/lib/node-native-test-fixtures.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export const GRANTED_READER_ERROR = Object.freeze({ invalidPath: 1, rootIdentity: 2, notRegular: 3,
 	changed: 4, range: 5, closed: 6, io: 7, link: 8, unsupported: 9 });
@@ -70,7 +70,7 @@ class Peer {
 
 export async function nativeGrantedReaderFixtureCurrentV1(context: TestContext,
 	run: (fixture: ReturnType<typeof fixtureFor>) => Promise<void>): Promise<void> {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-granted-reader-'));
+	const directory = await allocateTestTempDirectory('lightscaper-granted-reader-');
 	const root = join(directory, 'root'), outside = join(directory, 'outside');
 	let peer: Peer | undefined, timer: ReturnType<typeof setTimeout> | undefined;
 	const cancel = (): void => peer?.cancel(context.signal.reason ?? new Error('Native reader test deadline.'));

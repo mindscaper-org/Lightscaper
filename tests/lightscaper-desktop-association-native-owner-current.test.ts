@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import { createLightscaperAssociationProcessOwnerCurrentV1 } from '../scripts/lib/lightscaper-desktop-association-evidence-current-v1.ts';
 import { createLightscaperNativeAssociationSmokeCurrentV1 as create } from '../scripts/lib/lightscaper-desktop-association-native-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const platform = process.platform === 'darwin' ? 'mac' : process.platform === 'win32' ? 'win' : process.platform;
 const target = `${platform}-${process.arch}`;
@@ -21,7 +21,7 @@ void test('registered native owner refuses foreign target, incomplete source/hel
 		{ ...request, helperSha256: 'b'.repeat(63) }, { ...request, profilePath: '../foreign' }]) assert.throws(() => create(changed));
 });
 void test('registered native owner authenticates actual helper bytes before starting an app and cannot reuse the failed attempt', { timeout: 10_000 }, async () => {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper-native-association-admission-'));
+	const root = await allocateTestTempDirectory('lightscaper-native-association-admission-');
 	try {
 		const request = options(root); await writeFile(request.helperPath, 'actual non-executable negative bytes', { flag: 'wx', mode: 0o600 });
 		const owner = create(request); await assert.rejects(owner.run(), /helper bytes differ/u);

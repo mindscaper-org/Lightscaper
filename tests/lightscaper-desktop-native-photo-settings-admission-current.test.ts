@@ -1,16 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readdir, realpath, rm } from 'node:fs/promises';
 import test from 'node:test';
 import { LightscaperNativePhotoSettingsCurrentV1 as Owner } from '../desktop/lightscaper-native-photo-settings-current-v1.ts';
 import { nativeSettingsFixtureCurrentV1 as fixture } from './helpers/lightscaper-native-photo-settings-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const scope of [null, '', 'selected:', 'selected:a\n', 'anchor\n', 'selected:A', 'selected:a\0', `selected:${'a'.repeat(129)}`]) {
 	test(`Lightscaper native settings reject invalid scope ${JSON.stringify(scope)} before creating product files`, async () => {
-		const appDataPath = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native settings admission ')));
+		const appDataPath = await realpath(await allocateTestTempDirectory('lightscaper native settings admission '));
 		let accidental: Owner | undefined;
 		try {
 			await assert.rejects(async () => { accidental = await Owner.open({ appDataPath, scope: scope as string }); }, /scope/u);

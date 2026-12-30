@@ -1,12 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import type { TestContext } from 'node:test';
 import { LightscaperNativePhotoLibraryScopesCurrentV1 as Scopes } from '../../desktop/lightscaper-native-photo-library-scopes-current-v1.ts';
 import type { LightscaperNativePhotoSessionLeaseCurrentV1 as Lease } from '../../desktop/lightscaper-native-photo-session-lease-current-v1.ts';
 import { deferred, remainsPending } from './async-test-control.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 export { assert, remainsPending };
 export const EXCLUSIVE_OPTIONS_CURRENT_V1 = { timeout: 15_000, concurrency: false };
 export async function nativeSessionExclusiveFixtureCurrentV1(context: TestContext, run: (fixture: Readonly<{
@@ -28,7 +27,7 @@ export async function nativeSessionExclusiveFixtureCurrentV1(context: TestContex
 	 leases.add(lease); return lease;
 	};
 	try {
-	 directory = await mkdtemp(join(tmpdir(), 'lightscaper-session-exclusive-')); const lease = await open();
+	 directory = await allocateTestTempDirectory('lightscaper-session-exclusive-'); const lease = await open();
 	 if (context.signal.aborted) cancel(); context.signal.throwIfAborted();
 	 await run({ lease, appDataPath: directory, signal: controller.signal, track,
 	  gate: () => {

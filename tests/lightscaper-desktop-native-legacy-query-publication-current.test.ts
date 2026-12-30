@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -19,6 +18,7 @@ import { projectPhotoQueryRowV1 } from '../src/lightscaper/catalog/photo-query-c
 import { projectPhotoQueryRowV2 } from '../src/lightscaper/catalog/photo-query-index-v2.ts';
 import { photoStorageKey } from '../src/lightscaper/catalog/repository-records.ts';
 import { nativeCatalogRootCurrentV1, nativePhotoCurrentV1 } from './helpers/lightscaper-native-catalog-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const TABLES = ['native_photo_catalogs', 'native_photos', 'native_photo_memberships', 'native_photo_query_rows_v1',
 	'native_photo_query_builds_v1', 'native_photo_query_rows_v2', 'native_photo_query_builds_v2', 'native_photo_stack_states'];
@@ -48,7 +48,7 @@ function row(database: DatabaseSync, photo: PhotoDocumentCurrentV1, version: 1 |
 	return value === undefined ? undefined : JSON.parse(value.row_json as string) as unknown;
 }
 async function fixture(run: (database: DatabaseSync, path: string) => Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper legacy publication '))), path = join(directory, 'catalog.sqlite3');
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper legacy publication ')), path = join(directory, 'catalog.sqlite3');
 	const database = new DatabaseSync(path);
 	try { initialize(database); await run(database, path); } finally { database.close(); }
 	await rm(directory, { recursive: true, force: false });

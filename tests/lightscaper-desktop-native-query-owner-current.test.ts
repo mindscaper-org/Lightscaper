@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { mkdir, realpath, rm } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { LightscaperNativeCatalogStoreCurrentV1 as Store } from '../desktop/lightscaper-native-catalog-store-current-v1.ts';
@@ -15,6 +13,7 @@ import { photoStorageKey, photoSummary } from '../src/lightscaper/catalog/reposi
 import { initializeLightscaperNativeCatalogV1FixtureCurrent } from './helpers/lightscaper-native-catalog-v1-schema-fixture-current.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const root = () => normalizePhotoCatalogRootV1({ schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog',
 	id: 'catalog-1', name: 'Native search', revision: 0, photoCount: 0, folders: [], keywords: [], collections: [] });
@@ -23,7 +22,7 @@ const photo = (index: number, schemaVersion = 3) => normalizePhotoDocumentCurren
 const query = (text = '') => ({ schemaVersion: 2, kind: 'photo-catalog-query', text });
 async function* bytes() { yield Uint8Array.of(1, 2, 3); }
 async function fixture(run: (directory: string) => Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native query owner ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper native query owner '));
 	// Retain a failed fixture until the entire verification process is joined.
 	await run(directory); await rm(directory, { recursive: true, force: false });
 }

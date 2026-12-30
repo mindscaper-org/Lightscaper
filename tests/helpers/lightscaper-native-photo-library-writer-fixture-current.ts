@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { fork, type ChildProcess } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deferred } from './async-test-control.ts';
 
 import type { NativeLibraryWriterPacketCurrentV1 as Packet } from './lightscaper-native-photo-library-writer-child-current.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 export interface NativeGuardChildCurrentV1 {
 	readonly child: ChildProcess; readonly first: Promise<Packet>; readonly closed: Promise<Readonly<{ code: number | null; signal: NodeJS.Signals | null }>>;
 	release(): void;
@@ -18,7 +18,7 @@ export interface NativeGuardFixtureCurrentV1 {
 	own<T extends { close(): Promise<void> }>(owner: T): T;
 }
 export async function nativeGuardFixtureCurrentV1(run: (f: NativeGuardFixtureCurrentV1) => Promise<void>): Promise<void> {
-	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper native library guard '));
+	const appDataPath = await allocateTestTempDirectory('lightscaper native library guard ');
 	const children: NativeGuardChildCurrentV1[] = [], owners: Array<{ close(): Promise<void> }> = [];
 	const libraryRoot = join(appDataPath, 'Lightscaper', 'project-library', 'v1');
 	let failed = false, primary: unknown;

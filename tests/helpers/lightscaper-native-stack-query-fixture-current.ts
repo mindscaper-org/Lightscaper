@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { constants, DatabaseSync, type SQLInputValue, type SQLOutputValue } from 'node:sqlite';
 import { initializeLightscaperNativeCatalogDatabaseCurrentV1 } from '../../desktop/lightscaper-native-catalog-database-current-v1.ts';
@@ -17,6 +16,7 @@ import { photoQueryMatcherV2 } from '../../src/lightscaper/catalog/photo-query-m
 import { normalizePhotoCatalogQueryV2, type PhotoCatalogQueryV2 } from '../../src/lightscaper/catalog/photo-query-types-v2.ts';
 import type { PhotoStackQueryPageV2, PhotoStackQueryPageRequestV2, PhotoStackQueryContinuationV2 } from '../../src/lightscaper/catalog/photo-stack-query-types-v2.ts';
 import { nativeCatalogRootCurrentV1, nativePhotoCurrentV1 } from './lightscaper-native-catalog-fixture-current.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export const CATALOG = 'catalog';
 export const photoId = (index: number) => `photo-${String(index).padStart(6, '0')}`;
@@ -31,7 +31,7 @@ export function stackQueryCurrentV1(change: Readonly<Record<string, unknown>> = 
 	return normalizePhotoCatalogQueryV2({ schemaVersion: 2, kind: 'photo-catalog-query', ...change });
 }
 export async function nativeStackQueryFixtureCurrentV1(run: (database: DatabaseSync, path: string) => void | Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native collapsed query ü '))), path = join(directory, 'catalog.sqlite3');
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper native collapsed query ü ')), path = join(directory, 'catalog.sqlite3');
 	const database = new DatabaseSync(path, { allowExtension: false });
 	try { initializeLightscaperNativeCatalogDatabaseCurrentV1(database); database.exec('PRAGMA journal_mode=WAL'); await run(database, path); }
 	finally { database.setAuthorizer(null); database.close(); await rm(directory, { recursive: true, force: false }); }

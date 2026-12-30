@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { inspectPhotoNativeDependenciesCurrentV1 as inspect } from '../scripts/lib/lightscaper-photo-native-dependencies-current-v1.ts';
 import { photoNativePathsCurrentV1 as paths } from '../src/lightscaper/desktop-photo-native-artifacts-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 type WindowsTarget = 'win-x64' | 'win-arm64';
 const TARGETS: readonly WindowsTarget[] = ['win-x64', 'win-arm64'];
@@ -31,7 +31,7 @@ function pe(target: WindowsTarget, imports: readonly string[]): Buffer {
 	return bytes;
 }
 async function fixture(run: (root: string) => Promise<void>) {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-photo-pe-imports-')));
+	const root = await realpath(await allocateTestTempDirectory('lightscaper-photo-pe-imports-'));
 	try { await run(root); } finally { await rm(root, { recursive: true, force: true }); }
 }
 async function writeArtifacts(root: string, target: WindowsTarget, bytes: Buffer, only?: string) {

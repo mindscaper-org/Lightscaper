@@ -2,16 +2,15 @@
 
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import type { NativeLibraryQuarantineTerminalCurrentV1 } from './helpers/lightscaper-native-library-scope-quarantine-child-current.ts';
 import { LightscaperNativePhotoLibraryScopesCurrentV1 as Scopes } from '../desktop/lightscaper-native-photo-library-scopes-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Lightscaper genuine cleanup quarantine fences every scope frontdoor and holds crossprocess exclusion until the owning process retires', { timeout: 30_000 }, async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper quarantined scope ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper quarantined scope '));
 	const child = fork(fileURLToPath(new URL('./helpers/lightscaper-native-library-scope-quarantine-child-current.ts', import.meta.url)), [directory],
 		{ execPath: process.execPath, execArgv: ['--import', import.meta.resolve('tsx')], stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
 	child.stdout?.resume(); let stderr = '', ready!: (value: unknown) => void, terminal: Partial<NativeLibraryQuarantineTerminalCurrentV1> | undefined;

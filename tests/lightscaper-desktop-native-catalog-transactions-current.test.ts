@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -18,6 +17,7 @@ import { normalizePhotoDocumentCurrentV1, serializePhotoDocumentCurrentV1 } from
 import { capturePhotoDerivedPublicationGuardCurrentV1 } from '../src/lightscaper/catalog/photo-derived-publication-current-v1.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const root = () => normalizePhotoCatalogRootV1({ schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog',
 	id: 'catalog-1', name: 'Native Ω', revision: 0, photoCount: 0, folders: [], keywords: [], collections: [] });
@@ -44,7 +44,7 @@ test('Lightscaper native catalog creates detached exact roots and refuses duplic
 });
 
 test('Lightscaper native catalog persists exact declared Photo1/2/3 documents and scalar projections through reopen', async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native catalog ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper native catalog '));
 	let db = new DatabaseSync(join(directory, 'catalog.sqlite3'));
 	try {
 		initializeLightscaperNativeCatalogDatabaseCurrentV1(db); create(db, root());
@@ -62,7 +62,7 @@ test('Lightscaper native catalog persists exact declared Photo1/2/3 documents an
 });
 
 test('Lightscaper native catalog import requires genuine immutable managed Original custody while edit does no body read', async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper catalog original ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper catalog original '));
 	const db = database(), store = await LightscaperNativeOriginalStoreCurrentV1.open({ appDataPath: directory });
 	try {
 		create(db, root()); const value = photo(), options = { verifyOriginal: (original: typeof value.original, signal?: AbortSignal) => store.verify(original, { signal }) };

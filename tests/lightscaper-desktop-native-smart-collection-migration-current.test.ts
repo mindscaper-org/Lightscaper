@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { constants, DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -20,6 +19,7 @@ import { initializeLightscaperNativeCatalogV1FixtureCurrent as v1 } from './help
 import { initializeLightscaperNativeCatalogV2FixtureCurrent as v2 } from './helpers/lightscaper-native-catalog-v2-schema-fixture-current.ts';
 import { initializeLightscaperNativeCatalogV3FixtureCurrent as v3 } from './helpers/lightscaper-native-catalog-v3-schema-fixture-current.ts';
 import { initializeLightscaperNativeCatalogV4FixtureCurrent as v4, LIGHTSCAPER_NATIVE_CATALOG_V4_SCHEMA_FIXTURE_CURRENT } from './helpers/lightscaper-native-catalog-v4-schema-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const version = (db: DatabaseSync) => db.prepare('PRAGMA user_version').get()?.user_version;
 const schema = (db: DatabaseSync) => db.prepare("SELECT type,name,sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY type,name").all();
@@ -63,7 +63,7 @@ function forbidAggregates(db: DatabaseSync) {
 }
 
 test('Lightscaper native saved schema migrates literal historical v4 on disk preserving every old table byte and no physical saved state', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper saved migration ')); let db: DatabaseSync | undefined;
+	const directory = await allocateTestTempDirectory('lightscaper saved migration '); let db: DatabaseSync | undefined;
 	try {
 		const path = join(directory, 'catalog.sqlite3'); db = new DatabaseSync(path); v4(db); seed(db, 4);
 		const names = tables(db), before = snapshot(db, names); assert.equal(schema(db).length, 26); db.close(); db = new DatabaseSync(path);

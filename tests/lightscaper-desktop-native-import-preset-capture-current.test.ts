@@ -1,13 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import { setImmediate as yieldTurn } from 'node:timers/promises';
 import test from 'node:test';
 import type { LightscaperNativePhotoSettingsCurrentV1 as Settings } from '../desktop/lightscaper-native-photo-settings-current-v1.ts';
 import type { LightscaperNativePhotoImportPresetsCurrentV1 as Facet } from '../desktop/lightscaper-native-photo-import-presets-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 void test('Lightscaper queued import-preset CAS refuses retired epoch before SQL while Close joins held genuine Blob capture', { timeout: 15_000 }, async context => {
 	let release!: () => void, entered!: () => void;
@@ -17,7 +16,7 @@ void test('Lightscaper queued import-preset CAS refuses retired epoch before SQL
 	context.signal.addEventListener('abort', stop, { once: true }); const timer = setTimeout(stop, 15_000);
 	Blob.prototype.arrayBuffer = async function () { const bytes = await Reflect.apply(original, this, []); entered(); await held; return bytes; };
 	let owner: Settings | undefined, facet: Facet | undefined, first: Promise<unknown> | undefined, work: Promise<unknown> | undefined, closing: Promise<void> | undefined;
-	const appDataPath = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper import facet native capture ')));
+	const appDataPath = await realpath(await allocateTestTempDirectory('lightscaper import facet native capture '));
 	let failed = false, primary: unknown;
 	try {
 		const { LightscaperNativePhotoSettingsCurrentV1: Owner } = await import('../desktop/lightscaper-native-photo-settings-current-v1.ts');

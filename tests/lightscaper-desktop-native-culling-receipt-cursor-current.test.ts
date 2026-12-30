@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import test from 'node:test';
 import { LightscaperNativeCatalogStoreCurrentV1 as Store } from '../desktop/lightscaper-native-catalog-store-current-v1.ts';
 import { PhotoLibraryCullingV1, type PhotoLibraryCullReceiptV1 } from '../src/common/editor/controller/shared/photo-library-culling-v1.ts';
@@ -20,6 +18,7 @@ import { readPhotoLibraryQueryStepV2 } from '../src/lightscaper/controller/photo
 import { readPhotoLibrarySavedSnapshotV1, readPhotoLibrarySavedQueryStepV1 } from '../src/lightscaper/controller/photo-library-saved-collection-read-v1.ts';
 import { admitPhotoLibrarySavedSnapshotRequestV1, admitPhotoLibrarySavedQueryRequestV1 } from '../src/lightscaper/controller/photo-library-saved-collection-admission-v1.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const CATALOG = 'catalog-' + 'c'.repeat(120), COLLECTION = 'saved-' + 's'.repeat(122);
 const query = normalizePhotoCatalogQueryV2({ schemaVersion: 2, kind: 'photo-catalog-query', sort: { field: 'file-name', direction: 'ascending' } });
@@ -34,7 +33,7 @@ async function fixture(mode: Mode, run: (value: {
 	store: Store; selection: PhotoLibrarySelectionV1; culling: PhotoLibraryCullingV1;
 	workflow: Pick<ReturnType<typeof createPhotoLibraryCullingWorkflowV1>, 'setRating'>; currentPage: () => PhotoLibraryPageV1 | null; saves: () => number;
 }) => Promise<void>): Promise<void> {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper culling receipt cursor ü '))), store = await Store.open({ appDataPath: directory });
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper culling receipt cursor ü ')), store = await Store.open({ appDataPath: directory });
 	try {
 		const root = normalizePhotoCatalogRootV1({ schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog', id: CATALOG,
 			name: 'Wide native cursor', revision: 0, photoCount: 0, folders: [], keywords: [], collections: [] });

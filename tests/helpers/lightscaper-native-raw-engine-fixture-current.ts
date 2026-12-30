@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { TestContext } from 'node:test';
@@ -13,6 +12,7 @@ import neutralPin from '../../config/lightscaper-libraw-runtime-manifest.json' w
 import recoveryPin from '../../config/lightscaper-libraw-recovery-runtime-manifest.json' with { type: 'json' };
 import { decodeLibRawOriginalWasmV1, readLibRawEmbeddedPreviewWasmV1 } from '../../src/common/editor/raw/libraw-wasm-instance-v1.ts';
 import { decodeLibRawRecoveryWasmV2 } from '../../src/common/editor/raw/libraw-wasm-instance-v2.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export type NativeRawModeCurrentV1 = 'neutral' | 'linear-headroom' | 'highlight-recovery' | 'embedded'
  | 'preview-neutral' | 'preview-headroom' | 'preview-recovery';
@@ -49,7 +49,7 @@ export async function nativeRawEngineFixtureCurrentV1<Value>(context: TestContex
  execute(mode: NativeRawModeCurrentV1, bytes: Uint8Array<ArrayBuffer>, tier?: 'thumbnail' | 'fit-screen'): Promise<NativeRawResultCurrentV1>;
  refuse(bytes: Uint8Array<ArrayBuffer>, mode?: NativeRawModeCurrentV1): Promise<void>;
 }>) => Promise<Value>): Promise<Value> {
- const directory = await mkdtemp(join(tmpdir(), 'lightscaper-native-raw-engine-'));
+ const directory = await allocateTestTempDirectory('lightscaper-native-raw-engine-');
  const owned = new Set<OwnedPlane>();
  const executable = join(directory, process.platform === 'win32' ? 'fixture.exe' : 'fixture');
  try {

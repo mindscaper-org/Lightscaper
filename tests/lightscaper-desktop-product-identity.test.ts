@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -11,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { productProfile } from '../src/common/products.js';
 import { soundscaperConstantsSource } from '../scripts/lib/desktop-product-package-files.mjs';
 import { resolveProductDesktopMetadata } from '../scripts/lib/product-release-lines.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const CONSTANTS_PATH = new URL('../desktop/constants.js', import.meta.url);
@@ -115,7 +115,7 @@ function runNode(source: string, productId: string | undefined) {
 }
 
 async function constantsFixture(context: TestContext, source: string, metadata: unknown): Promise<URL> {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper-desktop-identity-'));
+	const root = await allocateTestTempDirectory('lightscaper-desktop-identity-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	await writeFile(join(root, 'package.json'), JSON.stringify({ type: 'module' }));
 	await writeFile(join(root, 'constants.js'), source);

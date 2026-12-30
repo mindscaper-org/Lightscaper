@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
-import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import { promisify } from 'node:util';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import { LIGHTSCAPER_DESKTOP_NATIVE_CI_TARGETS_CURRENT_V1 as targets } from '../scripts/lib/lightscaper-desktop-native-ci-plan-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const root = new URL('../', import.meta.url), require = createRequire(import.meta.url);
 const { load } = require('js-yaml') as { load: (source: string) => unknown };
@@ -177,7 +177,7 @@ void test('the actual CI path preparation emits canonical native spellings for e
 	assert.ok(step); const command = String(step.run), prefix = "node --input-type=module -e '", suffix = `' "$(npm root --global)"`;
 	assert.ok(command.startsWith(prefix) && command.trimEnd().endsWith(suffix));
 	const body = command.trimEnd().slice(prefix.length, -suffix.length);
-	const folder = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-ci-paths-')));
+	const folder = await realpath(await allocateTestTempDirectory('lightscaper-ci-paths-'));
 	try {
 		const temp = join(folder, 'actual temp ü'), npmRoot = join(folder, 'global npm ü');
 		await mkdir(temp); const canonicalTemp = await realpath(temp); await mkdir(join(npmRoot, 'npm', 'bin'), { recursive: true });

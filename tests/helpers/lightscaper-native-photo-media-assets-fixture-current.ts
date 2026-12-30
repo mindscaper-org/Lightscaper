@@ -1,7 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { LightscaperNativeOriginalStoreCurrentV1 as Originals } from '../../desktop/lightscaper-native-original-store-current-v1.ts';
 import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 } from '../../desktop/lightscaper-native-original-index-current-v1.ts';
@@ -9,10 +7,11 @@ import { captureLightscaperNativePhotoMediaWriteCurrentV1 as capture,
 	digestLightscaperNativePhotoMediaWriteCurrentV1 as digest,
 	lightscaperNativePhotoMediaWriteChunksCurrentV1 as chunks } from '../../desktop/lightscaper-native-photo-media-blob-current-v1.ts';
 import { installLightscaperNativePhotoMediaAssetCurrentV1 as install } from '../../desktop/lightscaper-native-photo-media-assets-current-v1.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export interface NativeMediaAssetFixtureCurrentV1 { readonly appDataPath: string; readonly originals: Originals; readonly db: DatabaseSync }
 export async function nativeMediaAssetFixtureCurrentV1(run: (f: NativeMediaAssetFixtureCurrentV1) => Promise<void>) {
-	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-native-media-assets-'));
+	const appDataPath = await allocateTestTempDirectory('lightscaper-native-media-assets-');
 	let originals: Originals | undefined, db: DatabaseSync | undefined, failed = false, failure: unknown;
 	try {
 		originals = await Originals.open({ appDataPath });

@@ -2,15 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { mkdir, rm } from 'node:fs/promises';
 import test from 'node:test';
 import { LightscaperNativeOriginalStoreCurrentV1 as Store } from '../desktop/lightscaper-native-original-store-current-v1.ts';
 import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 as paths } from '../desktop/lightscaper-native-original-index-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 void test('Lightscaper native inspection refuses missing staging layout without declaring intact Original bytes missing', { timeout: 15_000 }, async t => {
-	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-inspection-layout-'));
+	const appDataPath = await allocateTestTempDirectory('lightscaper-inspection-layout-');
 	const store = await Store.open({ appDataPath }), bytes = Uint8Array.of(4, 8, 15, 16, 23, 42);
 	const binding = { storageKey: 'retained-layout', contentSha256: createHash('sha256').update(bytes).digest('hex'), byteLength: bytes.length };
 	try {

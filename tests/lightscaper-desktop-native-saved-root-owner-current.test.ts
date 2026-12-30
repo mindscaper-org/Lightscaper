@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { LightscaperNativeCatalogStoreCurrentV1 as Store } from '../desktop/lightscaper-native-catalog-store-current-v1.ts';
@@ -12,6 +10,7 @@ import { normalizePhotoCatalogRootV1 } from '../src/lightscaper/catalog/catalog-
 import { normalizePhotoSmartCollectionV1 } from '../src/lightscaper/catalog/photo-smart-collection-v1.ts';
 import { normalizePhotoStackV1 } from '../src/lightscaper/catalog/photo-stack-v1.ts';
 import { nativeCatalogRootCurrentV1, nativePhotoCurrentV1 } from './helpers/lightscaper-native-catalog-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const CATALOG = 'catalog', SAVED = 'saved-criteria', LEGACY_SAVED = 'saved-legacy';
 const TABLES = ['native_photo_catalogs', 'native_photos', 'native_photo_memberships', 'native_photo_query_rows_v1',
@@ -52,7 +51,7 @@ async function seed(store: Store) {
 	return { current, photos, stack };
 }
 async function fixture(run: (store: Store, database: DatabaseSync, seeded: Awaited<ReturnType<typeof seed>>) => Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper saved root owner ü ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper saved root owner ü '));
 	const store = await Store.open({ appDataPath: directory }); let database: DatabaseSync | undefined;
 	let failed = false, failure: unknown; const cleanup: unknown[] = [];
 	try {

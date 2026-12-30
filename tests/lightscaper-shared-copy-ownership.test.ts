@@ -2,19 +2,19 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { browserProductSiteForBuild } from '../scripts/lib/browser-product-site-plan.mjs';
 import { assertLightscaperSharedCopyRequests } from './browser/helpers/lightscaper-shared-copy-ownership.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const OWNERS = ['canonical-extras-standard-effects.js', 'editor-project-recovery-copy.ts',
 	'editor-recording-recovery-copy.ts', 'canonical-extras.js', 'lightscaper-editor-copy.ts'];
 
 /** Byte/map admission controls only; these fixtures do not execute a browser chunk. */
 async function fixture(context: test.TestContext, owners = OWNERS) {
-	const root = await mkdtemp(join(tmpdir(), 'light-shared-copy-'));
+	const root = await allocateTestTempDirectory('light-shared-copy-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const site = browserProductSiteForBuild('lightscaper'), asset = 'assets/editor-copy-qualified.js';
 	const directory = join(root, site.outputDirectory), mapDirectory = `${directory}-source-maps`;

@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { constants, DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -19,6 +18,7 @@ import { projectPhotoQueryRowV2, type PhotoQueryRowV2 } from '../src/lightscaper
 import { normalizePhotoCatalogQueryV2, photoQueryDigestV2, readPhotoQueryContinuationV2,
 	type PhotoCatalogQueryV2, type PhotoQueryContinuationV2, type PhotoQueryPageV2 } from '../src/lightscaper/catalog/photo-query-types-v2.ts';
 import { queryCatalogRootV1, queryPhotoV1 } from './helpers/lightscaper-catalog-query-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const NAMES = ['A.jpg', 'same.jpg', 'İ.jpg', '😀.jpg', '\uE000.jpg', '💡.jpg', 'é.jpg', 'Z.jpg', '\ud800.jpg', '\udc00.jpg'];
 function photo(index: number) {
@@ -33,7 +33,7 @@ function query(change: Record<string, unknown> = {}) {
 	return normalizePhotoCatalogQueryV2({ schemaVersion: 2, kind: 'photo-catalog-query', ...change });
 }
 async function fixture(run: (database: DatabaseSync, path: string) => void | Promise<void>) {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native query ü '))), path = join(root, 'catalog.sqlite3');
+	const root = await realpath(await allocateTestTempDirectory('lightscaper native query ü ')), path = join(root, 'catalog.sqlite3');
 	const database = new DatabaseSync(path, { allowExtension: false });
 	try { initializeLightscaperNativeCatalogDatabaseCurrentV1(database); database.exec('PRAGMA journal_mode=WAL'); await run(database, path); }
 	finally { database.setAuthorizer(null); database.close(); await rm(root, { recursive: true, force: false }); }

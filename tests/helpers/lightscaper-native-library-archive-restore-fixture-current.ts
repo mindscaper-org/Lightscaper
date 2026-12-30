@@ -2,9 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import type { TestContext } from 'node:test';
 import { LightscaperNativePhotoLibraryScopesCurrentV1 as Scopes } from '../../desktop/lightscaper-native-photo-library-scopes-current-v1.ts';
 import { exportPhotoLibraryBackupCurrentV1 } from '../../src/lightscaper/controller/photo-library-backup-current-v1.ts';
@@ -13,6 +11,7 @@ import { normalizePhotoDevelopPresetRowV4 } from '../../src/lightscaper/storage/
 import { photoDevelopPresetsKeyV1 } from '../../src/lightscaper/storage/photo-develop-presets-v1.ts';
 import { normalizePhotoStackV1 } from '../../src/lightscaper/catalog/photo-stack-v1.ts';
 import { scopedCollectionNativeFixtureCurrentV1 } from './lightscaper-scoped-collection-originals-integration-fixture-current.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export const nativeRestoreJsonShaCurrentV1 = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
@@ -59,7 +58,7 @@ export async function nativeArchiveRestoreTargetCurrentV1(context: TestContext,
 	if (failed) throw primary;
 }
 async function createTarget(context: TestContext) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-native-archive-restore-')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper-native-archive-restore-'));
 	const controller = new AbortController(), jobs = new Set<Promise<unknown>>(), gates = new Set<() => void>();
 	let scopes: Scopes | undefined, closing: Promise<void> | undefined;
 	const release = () => { for (const done of gates) done(); };

@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
@@ -21,6 +20,7 @@ import {
 	productWebManifest,
 } from '../scripts/lib/product-web-manifest.mjs';
 import { MemoryCacheStorage, shellConfiguration, shellResponse } from './helpers/offline-shell-fixtures.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const lightscaperEntry = 'src/lightscaper/ui/LightscaperBootstrap.tsx';
@@ -159,8 +159,8 @@ test('the empty Lightscaper surface declines share submissions while existing sh
 });
 
 async function shellFixture(context: TestContext) {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'lightscaper-install-shell-'));
-	context.after(async () => { await rm(outputRoot, { recursive: true, force: true }); });
+	const outputRoot = await allocateTestTempDirectory('lightscaper-install-shell-');
+	context.after(async () => rm(outputRoot, { recursive: true, force: true }));
 	const files = {
 		'index.html': '<!doctype html><title>Lightscaper</title>',
 		'en/index.html': '<!doctype html><title>Lightscaper</title>',

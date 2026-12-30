@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { mkdir, realpath, rm } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { LightscaperNativeCatalogStoreCurrentV1 as Store } from '../desktop/lightscaper-native-catalog-store-current-v1.ts';
@@ -13,6 +11,7 @@ import type { PhotoStackQueryPageRequestV1, PhotoStackQueryPageV1 } from '../src
 import { nativePhotoCurrentV1 } from './helpers/lightscaper-native-catalog-fixture-current.ts';
 import { CATALOG, photoId, seedNativeStackQueryCurrentV1 as seed } from './helpers/lightscaper-native-stack-query-fixture-current.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 type Build = Readonly<{ processed: number; bytes: number; ready: boolean }>;
 function invoke<Arguments extends unknown[], Result>(store: Store, name: string, args: Arguments) {
@@ -28,7 +27,7 @@ async function ready(store: Store): Promise<void> {
 	assert.fail('Actual bounded legacy rebuild must exhaust this fixture.');
 }
 async function fixture(run: (directory: string) => Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper legacy owner ü ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper legacy owner ü '));
 	await run(directory); await rm(directory, { recursive: true, force: false });
 }
 /** No new reader/signer/helper import. This works against actual E77: seed its

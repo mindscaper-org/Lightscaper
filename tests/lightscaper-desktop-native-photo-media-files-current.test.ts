@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { chmod, lstat, link, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, lstat, link, mkdir, readFile, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -10,9 +9,10 @@ import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 as paths } from '../
 import { openLightscaperNativePhotoMediaDatabaseCurrentV1 as openDatabase } from '../desktop/lightscaper-native-photo-media-files-current-v1.ts';
 import { inspectLightscaperNativePhotoMediaDatabaseCurrentV1 as inspect } from '../desktop/lightscaper-native-photo-media-schema-current-v1.ts';
 import { initializeHistoricalLightscaperOriginalV1Current as historical } from './helpers/lightscaper-native-original-v1-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function fixture(run: (directory: string) => Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native media opener ü ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper native media opener ü '));
 	await run(directory); await rm(directory, { recursive: true, force: false });
 }
 async function layout(directory: string) { const value = paths(directory); await mkdir(value.libraryRoot, { recursive: true, mode: 0o700 }); return value; }

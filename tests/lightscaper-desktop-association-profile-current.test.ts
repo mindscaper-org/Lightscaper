@@ -2,19 +2,19 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import { deferred } from './helpers/async-test-control.ts';
 import { createLightscaperAssociationProfileCurrentV1, readLightscaperAssociationReadyCurrentV1,
 	waitLightscaperAssociationReadyCurrentV1 } from '../scripts/lib/lightscaper-desktop-association-profile-current-v1.ts';
 import { validateLightscaperManagedSmokePlanCurrentV1 } from '../desktop/lightscaper-managed-smoke-main-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const NONCE = '0123456789abcdef0123456789abcdef', REVISION = 'd'.repeat(40), SHA = 'a'.repeat(64);
 const OPTIONS = { concurrency: false, timeout: 10_000 } as const;
 
 async function fixture(run: (root: string, profile: string) => Promise<void>) {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper-association-contract-'));
+	const root = await allocateTestTempDirectory('lightscaper-association-contract-');
 	try { const parent = join(root, 'default-appdata'); await mkdir(parent); await run(root, join(parent, 'Lightscaper')); }
 	finally { await rm(root, { recursive: true, force: true }); }
 }

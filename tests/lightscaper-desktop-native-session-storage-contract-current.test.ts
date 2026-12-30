@@ -1,15 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import test from 'node:test';
 import { LightscaperNativePhotoLibraryScopesCurrentV1 as Scopes } from '../desktop/lightscaper-native-photo-library-scopes-current-v1.ts';
 import type { LightscaperNativePhotoSessionLeaseCurrentV1 as NativeLease } from '../desktop/lightscaper-native-photo-session-lease-current-v1.ts';
 import type { DesktopPhotoLibrarySessionStorageCurrentV1 as Storage,
 	DesktopPhotoLibrarySessionServiceCurrentV1 as Service } from '../src/lightscaper/desktop-photo-library-session-storage-current-v1.ts';
 import { PHOTO_PREVIEW_CACHE_PROFILE_V1 } from '../src/lightscaper/preview/photo-preview-cache-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 type EveryPropertyRequired<Value> = {
 	[Key in keyof Value]-?: object extends Pick<Value, Key> ? Key : never;
@@ -42,7 +41,7 @@ void test('Lightscaper complete renderer storage contract accepts an actual sele
 		};
 		context.signal.addEventListener('abort', cancel, { once: true });
 		try {
-			directory = await mkdtemp(join(tmpdir(), 'lightscaper native storage contract '));
+			directory = await allocateTestTempDirectory('lightscaper native storage contract ');
 			scopes = await Scopes.open({ appDataPath: directory });
 			if (context.signal.aborted) cancel(); context.signal.throwIfAborted();
 			const manager = scopes;

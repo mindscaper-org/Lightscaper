@@ -3,13 +3,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmod, lstat, mkdir, mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, lstat, mkdir, readFile, realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { LightscaperNativeCatalogStoreCurrentV1 as Catalog } from '../desktop/lightscaper-native-catalog-store-current-v1.ts';
 import { deriveLightscaperNativeCatalogPathsCurrentV1 as paths } from '../desktop/lightscaper-native-catalog-database-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 // A real joined child spills a hot journal, then exits without SQLite close.
 // Fixed-size digest diagnostics must never render the changed large buffers.
@@ -26,7 +26,7 @@ async function snapshot(path: string) {
 }
 
 test('Lightscaper actual Catalog owner refuses foreign hot-journal recovery before writable catalog adoption', { timeout: 30_000 }, async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper catalog hot journal '))), p = paths(directory);
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper catalog hot journal ')), p = paths(directory);
 	let owner: Catalog | undefined, failed = false, primary: unknown, readersRetired = true;
 	try {
 		await mkdir(p.libraryRoot, { recursive: true, mode: 0o700 });

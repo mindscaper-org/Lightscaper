@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { constants, DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -14,6 +13,7 @@ import { upgradePhotoDocumentV2 } from '../src/lightscaper/catalog/photo-documen
 import { photoStorageKey, photoSummary } from '../src/lightscaper/catalog/repository-records.ts';
 import { nativeCatalogRootCurrentV1, nativePhotoCurrentV1 } from './helpers/lightscaper-native-catalog-fixture-current.ts';
 import { initializeLightscaperNativeCatalogV1FixtureCurrent, LIGHTSCAPER_NATIVE_CATALOG_V1_SCHEMA_FIXTURE_CURRENT } from './helpers/lightscaper-native-catalog-v1-schema-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const makeDatabase = () => new DatabaseSync(':memory:', { allowExtension: false, enableDoubleQuotedStringLiterals: false });
 const objects = (database: DatabaseSync) => database.prepare("SELECT type,name,sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY type,name").all();
@@ -31,7 +31,7 @@ function seedHistorical(database: DatabaseSync): void {
 }
 
 test('Lightscaper native Query2 migrates exact historical v1 on disk without reading or rewriting any Photo aggregates', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-query-migration-')); let database: DatabaseSync | undefined;
+	const directory = await allocateTestTempDirectory('lightscaper-query-migration-'); let database: DatabaseSync | undefined;
 	try {
 		const path = join(directory, 'catalog.sqlite3'); database = new DatabaseSync(path);
 		initializeLightscaperNativeCatalogV1FixtureCurrent(database); seedHistorical(database);

@@ -1,14 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import test from 'node:test';
 import { Worker } from 'node:worker_threads';
 import type { LightscaperOriginalRepairWorkerInputCurrentV1 as WorkerInput } from './helpers/lightscaper-native-original-repair-source-quarantine-worker-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 void test('Lightscaper actual upload close failure prevents repair publication and retains real namespace quarantine',
 	{ timeout: 15_000, concurrency: false }, async context => {
-		const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-repair-source-quarantine-'));
+		const appDataPath = await allocateTestTempDirectory('lightscaper-repair-source-quarantine-');
 		let worker: Worker | undefined, exited = false, terminating: Promise<number> | undefined, received: unknown, failure: unknown, expired = false;
 		const stop = () => { if (worker && !exited) { terminating ??= worker.terminate(); void terminating.catch(() => undefined); } };
 		context.signal.addEventListener('abort', stop, { once: true });

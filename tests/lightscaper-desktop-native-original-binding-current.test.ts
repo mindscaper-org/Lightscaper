@@ -2,20 +2,19 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm, writeFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import test, { type TestContext } from 'node:test';
 import { LightscaperNativeOriginalStoreCurrentV1 as Originals, consumeLightscaperNativeOriginalPublicationCurrentV1 as consume } from '../desktop/lightscaper-native-original-store-current-v1.ts';
 import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 as paths, lightscaperNativePhotoOriginalBodyPathCurrentV1 as bodyPath } from '../desktop/lightscaper-native-original-index-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const bytes = new TextEncoder().encode('genuine immutable encoded Original bytes');
 const binding = Object.freeze({ storageKey: 'physical-original', byteLength: bytes.byteLength,
 	contentSha256: createHash('sha256').update(bytes).digest('hex') });
 async function* chunks() { yield bytes; }
 async function fixture(context: TestContext) {
-	const appDataPath = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native physical binding ')));
+	const appDataPath = await realpath(await allocateTestTempDirectory('lightscaper native physical binding '));
 	const owner = await Originals.open({ appDataPath });
 	context.after(async () => { await owner.close(); await rm(appDataPath, { recursive: true, force: true }); });
 	return { owner, appDataPath, databasePath: paths(appDataPath).databasePath };

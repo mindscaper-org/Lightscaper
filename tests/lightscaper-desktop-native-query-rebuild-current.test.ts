@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -17,6 +16,7 @@ import { projectPhotoQueryRowV2 } from '../src/lightscaper/catalog/photo-query-i
 import { PHOTO_QUERY_LIMITS_V2 } from '../src/lightscaper/catalog/photo-query-types-v2.ts';
 import { photoStorageKey, photoSummary } from '../src/lightscaper/catalog/repository-records.ts';
 import { nativeCatalogRootCurrentV1, nativePhotoCurrentV1 } from './helpers/lightscaper-native-catalog-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ID = 'catalog', QUERY = 'native_photo_query_rows_v2', BUILDS = 'native_photo_query_builds_v2';
 const queryColumns = 'photo_key, catalog_id, photo_id, photo_revision, row_json, file_name_key, capture_bucket, capture_sort, rating_sort';
@@ -103,7 +103,7 @@ test('Lightscaper native Query2 combined byte budget stops before the next legal
 });
 
 test('Lightscaper native Query2 progress reopens from actual disk and resumes from its committed cursor', async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper query resume '))), path = join(directory, 'catalog.sqlite3');
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper query resume ')), path = join(directory, 'catalog.sqlite3');
 	let database = seeded(undefined, path);
 	try {
 		assert.equal(rebuild(database, ID).processed, 16); const previous = build(database, ID); database.close();
@@ -192,7 +192,7 @@ test('Lightscaper native Query2 refuses preabort and overridden cancellation wit
 });
 
 test('Lightscaper native Query2 two actual connections retain edited rows before and after a partial cursor', async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper query writers '))), path = join(directory, 'catalog.sqlite3');
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper query writers ')), path = join(directory, 'catalog.sqlite3');
 	const first = seeded(undefined, path), second = new DatabaseSync(path, { timeout: 20 });
 	try {
 		initializeLightscaperNativeCatalogDatabaseCurrentV1(second); rebuild(first, ID);
@@ -212,7 +212,7 @@ test('Lightscaper native Query2 two actual connections retain edited rows before
 });
 
 test('Lightscaper native Query2 actual inserted source behind cursor remains covered by its atomic write bridge', async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper query insert '))), path = join(directory, 'catalog.sqlite3');
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper query insert ')), path = join(directory, 'catalog.sqlite3');
 	const first = seeded(undefined, path), second = new DatabaseSync(path);
 	try {
 		initializeLightscaperNativeCatalogDatabaseCurrentV1(second); rebuild(first, ID);
@@ -242,7 +242,7 @@ test('Lightscaper native Query2 ready fast path keeps its declared scalar trust 
 });
 
 test('Lightscaper native Query2 respects actual competing SQLite immediate writer ownership', async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper query locked '))), path = join(directory, 'catalog.sqlite3');
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper query locked ')), path = join(directory, 'catalog.sqlite3');
 	const first = seeded(undefined, path), second = new DatabaseSync(path, { timeout: 20 });
 	try {
 		initializeLightscaperNativeCatalogDatabaseCurrentV1(second); first.exec('BEGIN IMMEDIATE');

@@ -2,8 +2,7 @@
 import assert from 'node:assert/strict';
 import type { TestContext } from 'node:test';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { LightscaperNativePhotoMediaCurrentV1 as Media } from '../../desktop/lightscaper-native-photo-media-current-v1.ts';
@@ -11,6 +10,7 @@ import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 } from '../../deskto
 import type { LightscaperNativePhotoPreviewCacheCurrentV1 as Cache } from '../../desktop/lightscaper-native-photo-preview-cache-current-v1.ts';
 import type { BinaryDerivativeCacheProfileV1 as Profile } from '../../src/common/editor/storage/binary-derivative-cache-records.ts';
 import { deferred } from './async-test-control.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 const BYTES = Blob.prototype.arrayBuffer;
 let read: ((body: Blob) => Promise<void>) | null = null;
@@ -23,7 +23,7 @@ export async function nativePreviewCacheFixtureCurrentV1(context: TestContext, r
 	onBlobRead(run: ((body: Blob) => Promise<void>) | null): void; gate(): ReturnType<typeof deferred<void>>;
 	track<T>(work: Promise<T>): Promise<T>; reached(entered: Promise<void>, work: Promise<unknown>): Promise<void>;
 }) => Promise<void>): Promise<void> {
-	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-native-preview-cache-'));
+	const appDataPath = await allocateTestTempDirectory('lightscaper-native-preview-cache-');
 	const owners: Cache[] = [], work = new Set<Promise<unknown>>(), releases = new Set<() => void>();
 	let media: Media | undefined, db: DatabaseSync | undefined, source: DatabaseSync | undefined;
 	read = null; let failed = false, primary: unknown;

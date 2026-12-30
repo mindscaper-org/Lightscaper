@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { mkdir, realpath, rm } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { LightscaperNativeCatalogStoreCurrentV1 as Store } from '../desktop/lightscaper-native-catalog-store-current-v1.ts';
@@ -13,6 +11,7 @@ import { nativePhotoCurrentV1 } from './helpers/lightscaper-native-catalog-fixtu
 import { CATALOG, photoId, seedNativeStackQueryCurrentV1 as seed, expectedNativeStackQueryCurrentV1 as expected,
 	stackQueryCurrentV1 as query, type NativeStackQuerySeedOptionsCurrentV1 } from './helpers/lightscaper-native-stack-query-fixture-current.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 /** Import only E76's actual owner and existing fixture dependencies. The first
  * assertion happens AFTER genuine native seed/open, so RED is missing method,
@@ -23,7 +22,7 @@ function read(store: Store, options: PhotoStackQueryPageRequestV2 = {}): Promise
 	return Reflect.apply(method as (catalogId: string, options: PhotoStackQueryPageRequestV2) => Promise<PhotoStackQueryPageV2>, store, [CATALOG, options]);
 }
 async function fixture(run: (directory: string) => Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native collapsed owner ü ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper native collapsed owner ü '));
 	// A failed retirement retains only this owned fixture until the test process joins.
 	await run(directory); await rm(directory, { recursive: true, force: false });
 }

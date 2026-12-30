@@ -2,14 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readdir, rm } from 'node:fs/promises';
 import test from 'node:test';
 import { LightscaperNativeOriginalStoreCurrentV1 } from '../desktop/lightscaper-native-original-store-current-v1.ts';
 import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 } from '../desktop/lightscaper-native-original-index-current-v1.ts';
 import { readLightscaperNativeOriginalCurrentV1 } from '../desktop/lightscaper-native-original-contract-current-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const bytes = Uint8Array.of(1, 2, 3);
 function original() {
@@ -28,7 +27,7 @@ function leaves(error: unknown): unknown[] {
 // prove product-owned staging retention; only then does the test harness join
 // every injected callback/store close and remove its private diagnostic root.
 test('Lightscaper native Original overlong body preserves both primary and rejected producer retirement', async () => {
-	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper return failure '));
+	const appDataPath = await allocateTestTempDirectory('lightscaper return failure ');
 	const store = await LightscaperNativeOriginalStoreCurrentV1.open({ appDataPath });
 	const retirement = new Error('owned return failed'); let returns = 0;
 	const source: AsyncIterable<Uint8Array> = { [Symbol.asyncIterator]() { return {
@@ -53,7 +52,7 @@ test('Lightscaper native Original overlong body preserves both primary and rejec
 });
 
 test('Lightscaper native Original rejected next joins a held return before write failure and close settle', { timeout: 10_000 }, async () => {
-	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper held return '));
+	const appDataPath = await allocateTestTempDirectory('lightscaper held return ');
 	const store = await LightscaperNativeOriginalStoreCurrentV1.open({ appDataPath });
 	const primary = new Error('owned next failed'), entered = deferred<void>(), release = deferred<IteratorResult<Uint8Array>>();
 	let returns = 0;
@@ -79,7 +78,7 @@ test('Lightscaper native Original rejected next joins a held return before write
 });
 
 test('Lightscaper native Original rejected return remains latched into close after rejected next', { timeout: 10_000 }, async () => {
-	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper latched retirement '));
+	const appDataPath = await allocateTestTempDirectory('lightscaper latched retirement ');
 	const store = await LightscaperNativeOriginalStoreCurrentV1.open({ appDataPath });
 	const primary = new Error('owned next failed'), retirement = new Error('owned return failed');
 	const entered = deferred<void>(), release = deferred<IteratorResult<Uint8Array>>();

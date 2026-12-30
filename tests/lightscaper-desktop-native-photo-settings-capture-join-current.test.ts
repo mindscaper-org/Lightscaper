@@ -1,11 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import { setImmediate as yieldTurn } from 'node:timers/promises';
 import test from 'node:test';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Lightscaper native settings pair capture failure joins its admitted sibling Blob before close retires SQLite', async () => {
 	let release!: () => void, began!: () => void;
@@ -18,7 +17,7 @@ test('Lightscaper native settings pair capture failure joins its admitted siblin
 		const bytes = await original.call(this); began(); await held; return bytes;
 	};
 	const { LightscaperNativePhotoSettingsCurrentV1: Owner } = await import('../desktop/lightscaper-native-photo-settings-current-v1.ts');
-	const appDataPath = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native settings capture join ')));
+	const appDataPath = await realpath(await allocateTestTempDirectory('lightscaper native settings capture join '));
 	let owner: Awaited<ReturnType<typeof Owner.open>> | undefined;
 	let operation: Promise<boolean> | undefined, closing: Promise<void> | undefined;
 	try {

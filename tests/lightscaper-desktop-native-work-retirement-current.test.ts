@@ -1,18 +1,18 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { lstat, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { retireLightscaperDesktopNativeWorkCurrentV1 } from
 	'../scripts/lightscaper-desktop-native-qualification-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const NATIVE_REMOVE_OPTIONS = { recursive: true, force: false, maxRetries: 10, retryDelay: 100 } as const;
 
 test('qualification work retirement removes an actual fresh private directory before resolving', async (context) => {
-	const workRoot = await mkdtemp(join(tmpdir(), 'lightscaper-retirement-'));
+	const workRoot = await allocateTestTempDirectory('lightscaper-retirement-');
 	context.after(() => rm(workRoot, { recursive: true, force: true }));
 	await mkdir(join(workRoot, 'web'));
 	await writeFile(join(workRoot, 'web', 'owned-output'), 'owned disposable bytes');
@@ -63,7 +63,7 @@ test('qualification retirement preserves an opaque native removal failure withou
 });
 
 test('qualification retirement retains force false for an unexpectedly missing work root', async () => {
-	const workRoot = await mkdtemp(join(tmpdir(), 'lightscaper-missing-retirement-'));
+	const workRoot = await allocateTestTempDirectory('lightscaper-missing-retirement-');
 	await rm(workRoot, { recursive: true, force: false });
 	await assert.rejects(retireLightscaperDesktopNativeWorkCurrentV1(workRoot), { code: 'ENOENT' });
 });

@@ -2,8 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { TestContext } from 'node:test';
@@ -19,6 +18,7 @@ import { normalizePhotoDocumentCurrentV1 } from '../../src/lightscaper/catalog/p
 import { rawRecoveryDngFixtureV1 } from './lightscaper-raw-recovery-dng-current-fixture.ts';
 import { scopePhotoCurrentV1, scopeOriginalReferenceCurrentV1 as reference } from './lightscaper-native-library-scope-integration-fixture-current.ts';
 import { originalGroupFixtureCurrentV1 } from './lightscaper-desktop-original-group-fixture-current.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export const nativeRawOriginalsHashCurrentV1 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 type NativeOwner = ReturnType<typeof Native.create>;
@@ -33,7 +33,7 @@ function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
  * not a claim of the shipping authenticated producer or OS isolation. */
 export async function nativeRawOriginalsFixtureCurrentV1<Result>(context: TestContext,
  run: (fixture: Awaited<ReturnType<typeof create>>) => Promise<Result>): Promise<Result> {
- const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native RAW originals ')));
+ const directory = await realpath(await allocateTestTempDirectory('lightscaper native RAW originals '));
  let fixture: Awaited<ReturnType<typeof create>> | undefined, manager: Scopes | undefined;
  let failed = false, primary: unknown;
  const cancel = () => { fixture?.cancel(); };

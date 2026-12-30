@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { TestContext } from 'node:test';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export const ORIGINAL_HEAD_TEST_OPTIONS_CURRENT_V1 = { concurrency: false, timeout: 15_000 };
 export const ORIGINAL_HEAD_SHA_CURRENT_V1 = 'a'.repeat(64);
@@ -16,7 +16,7 @@ export const ORIGINAL_HEAD_ID_CURRENT_V1 = 'b'.repeat(64);
 export async function originalHeadFixtureCurrentV1(context: TestContext,
 	run: (database: DatabaseSync, path: string, directory: string) => void | Promise<void>) {
 	context.signal.throwIfAborted();
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-native-original-head-'));
+	const directory = await allocateTestTempDirectory('lightscaper-native-original-head-');
 	const path = join(directory, 'originals.sqlite3'); let database: DatabaseSync | undefined, failed = false, primary: unknown;
 	try { database = new DatabaseSync(path); context.signal.throwIfAborted(); await run(database, path, directory); }
 	catch (error) { failed = true; primary = error; }

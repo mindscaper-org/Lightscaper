@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { constants, DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -11,6 +10,7 @@ import { authenticateLightscaperNativeStackQueryProgressCurrentV1 as authenticat
 	retireLightscaperNativeStackQueryProgressCurrentV1 as retire } from '../desktop/lightscaper-native-stack-query-progress-current-v1.ts';
 import { normalizePhotoCatalogQueryV2, photoQueryDigestV2 } from '../src/lightscaper/catalog/photo-query-types-v2.ts';
 import { PHOTO_STACK_QUERY_LIMITS_V2, readPhotoStackQueryContinuationV2, type PhotoStackQueryContinuationV2 } from '../src/lightscaper/catalog/photo-stack-query-types-v2.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 type Unsigned = Omit<PhotoStackQueryContinuationV2, 'progressSha256'>;
 const query = normalizePhotoCatalogQueryV2();
@@ -156,7 +156,7 @@ test('Lightscaper native stack Query2 retirement erases signing authority perman
 });
 
 test('Lightscaper native stack Query2 signer rejects closed connections and a reopened file cannot inherit old authority', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper native query signer ')); let first: DatabaseSync | undefined, second: DatabaseSync | undefined;
+	const directory = await allocateTestTempDirectory('lightscaper native query signer '); let first: DatabaseSync | undefined, second: DatabaseSync | undefined;
 	try {
 		const path = join(directory, 'catalog.sqlite3'); first = new DatabaseSync(path); const value = issue(first, pending(), query);
 		retire(first); first.close(); assert.throws(() => authenticate(first!, value)); assert.throws(() => issue(first!, progress(), query));

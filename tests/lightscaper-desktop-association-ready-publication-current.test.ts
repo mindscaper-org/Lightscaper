@@ -3,19 +3,19 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
-import { lstat, mkdir, mkdtemp, open, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, open, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { publishAssociationReady as publish } from '../desktop/lightscaper-managed-smoke-main-current-v1.ts';
 import type { LightscaperManagedSmokePlanCurrentV1 } from '../desktop/lightscaper-managed-smoke-contract-current-v1.ts';
 import { waitLightscaperAssociationReadyCurrentV1 as waitReady } from '../scripts/lib/lightscaper-desktop-association-profile-current-v1.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const NONCE = 'a'.repeat(32), REVISION = 'b'.repeat(40);
 const OPTIONS = { concurrency: false, timeout: 10_000 } as const;
 async function fixture(run: (root: string, plan: LightscaperManagedSmokePlanCurrentV1) => Promise<void>) {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-ready-publication-')));
+	const root = await realpath(await allocateTestTempDirectory('lightscaper-ready-publication-'));
 	try {
 		const profilePath = join(root, 'profile'); await mkdir(profilePath, { mode: 0o700 });
 		const file = (name: string, mimeType: string, body: readonly number[]) => {

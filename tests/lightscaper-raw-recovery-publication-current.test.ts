@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +11,7 @@ import manifest from '../config/lightscaper-libraw-recovery-runtime-manifest.jso
 import { auditLightscaperLibRawRecoveryWasmV2 } from '../scripts/audit-lightscaper-libraw-recovery-wasm.mjs';
 import { LIBRAW_ALLOWED_IMPORTS_V2, LIBRAW_AUXILIARY_EXPORTS_V2,
 	LIBRAW_REQUIRED_EXPORTS_V2 } from '../src/common/editor/raw/libraw-wasm-instance-v2.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const SOURCE = 'runtime-assets/libraw/0.22.2/recovery-abi2/corresponding-source.tar.gz';
 const PREFIX = 'lightscaper-libraw-recovery-source/';
@@ -78,7 +78,7 @@ test('Recovery publication audits actual source, bridge, build, licenses and the
 });
 
 test('Recovery publication audit rejects same-length executable substitution and the distinct ABI1 artifact', async () => {
-	const temporary = await mkdtemp(join(tmpdir(), 'lightscaper-raw-recovery-publication-'));
+	const temporary = await allocateTestTempDirectory('lightscaper-raw-recovery-publication-');
 	try {
 		const bytes = await readRepo(manifest.runtime.path); bytes[0] = bytes[0] ^ 1;
 		const path = join(temporary, 'substitution.wasm'); await writeFile(path, bytes);

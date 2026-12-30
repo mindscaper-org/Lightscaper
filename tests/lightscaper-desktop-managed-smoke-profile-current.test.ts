@@ -1,18 +1,18 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import { createLightscaperManagedSmokeHooksCurrentV1 as create } from '../desktop/lightscaper-managed-smoke-main-current-v1.ts';
 import { createLightscaperAssociationProfileCurrentV1 } from '../scripts/lib/lightscaper-desktop-association-profile-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const NONCE = 'a'.repeat(32), REVISION = 'b'.repeat(40);
 const OPTIONS = { concurrency: false, timeout: 10_000 } as const;
 async function fixture(context: TestContext, registered: boolean, run: (value: Awaited<ReturnType<typeof prepare>>) => Promise<void>) {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-smoke-profile-policy-')));
+	const root = await realpath(await allocateTestTempDirectory('lightscaper-smoke-profile-policy-'));
 	// No browser is started by these factory tests. Own its otherwise180s watchdog locally.
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	try { await run(await prepare(root, registered)); }

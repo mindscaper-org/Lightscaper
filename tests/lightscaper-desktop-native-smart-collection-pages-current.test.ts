@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { constants, DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -13,6 +12,7 @@ import { serializeLightscaperDocumentV1 } from '../src/lightscaper/catalog/docum
 import { PhotoSmartCollectionRevisionConflictError } from '../src/lightscaper/catalog/photo-smart-collection-repository-types-v1.ts';
 import { photoSmartCollectionSummaryV1 } from '../src/lightscaper/catalog/photo-smart-collection-v1.ts';
 import { seedNativeSmartCollectionFixtureCurrentV1 as seed } from './helpers/lightscaper-native-smart-collection-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const makeDatabase = () => new DatabaseSync(':memory:', { allowExtension: false });
 function scalarsOnly(db: DatabaseSync) {
@@ -70,7 +70,7 @@ test('Lightscaper native saved summary page refuses a later orphan without readi
 });
 
 test('Lightscaper native saved selected recipe summary and root/index/state share one actual WAL snapshot across a competing commit', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper saved snapshot ')); let reader: DatabaseSync | undefined, writer: DatabaseSync | undefined;
+	const directory = await allocateTestTempDirectory('lightscaper saved snapshot '); let reader: DatabaseSync | undefined, writer: DatabaseSync | undefined;
 	try {
 		const path = join(directory, 'catalog.sqlite3'); reader = new DatabaseSync(path); reader.exec('PRAGMA journal_mode=WAL'); initialize(reader);
 		const f = seed(reader, 1); writer = new DatabaseSync(path); initialize(writer); const next = { ...f.definitions[0], revision: 3, name: 'Competing name' }; let fired = false;

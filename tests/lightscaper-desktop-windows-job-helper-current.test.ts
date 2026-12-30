@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import {
@@ -12,6 +11,7 @@ import {
 	revalidateLightscaperWindowsJobAdmissionCurrentV1,
 	type LightscaperWindowsJobAdmissionCurrentV1,
 } from '../scripts/lib/lightscaper-windows-job-helper-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 function pe(machine = 0x8664): Buffer {
 	const bytes = Buffer.alloc(128); bytes.write('MZ'); bytes.writeUInt32LE(64, 0x3c);
@@ -29,7 +29,7 @@ test('Lightscaper Windows helper target admits each actual Windows host independ
 });
 
 test('Lightscaper Windows helper inspection authenticates complete bytes and exact PE target without executing fixtures', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper-job-helper-'));
+	const root = await allocateTestTempDirectory('lightscaper-job-helper-');
 	try {
 		const path = join(root, 'helper with Unicode Ω.exe'), bytes = pe(); await writeFile(path, bytes);
 		const admitted = await inspectLightscaperWindowsJobHelperCurrentV1({ path, sha256: digest(bytes), target: 'win-x64' });
@@ -42,7 +42,7 @@ test('Lightscaper Windows helper inspection authenticates complete bytes and exa
 });
 
 test('Lightscaper Windows helper inspection rejects missing digests, directories and malformed PE', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper-job-refusal-'));
+	const root = await allocateTestTempDirectory('lightscaper-job-refusal-');
 	try {
 		const path = join(root, 'invalid.exe'); await writeFile(path, Buffer.alloc(128));
 		await assert.rejects(inspectLightscaperWindowsJobHelperCurrentV1({ path, sha256: '', target: 'win-x64' }));
@@ -53,7 +53,7 @@ test('Lightscaper Windows helper inspection rejects missing digests, directories
 });
 
 test('Lightscaper Windows helper inspection refuses symlink executable authority', { skip: process.platform === 'win32' }, async () => {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper-job-symlink-'));
+	const root = await allocateTestTempDirectory('lightscaper-job-symlink-');
 	try {
 		const path = join(root, 'real.exe'), alias = join(root, 'alias.exe'), bytes = pe();
 		await writeFile(path, bytes); await symlink(path, alias);

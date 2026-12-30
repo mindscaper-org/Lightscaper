@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createHash } from 'node:crypto';
-import { mkdtemp, open, rm, type FileHandle } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, rm, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { LightscaperNativeOriginalStoreCurrentV1 as Originals } from '../../desktop/lightscaper-native-original-store-current-v1.ts';
 import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 } from '../../desktop/lightscaper-native-original-index-current-v1.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export const MiB = 1024 * 1024;
 export const streamBindingCurrentV1 = (bytes: Uint8Array, storageKey = 'streamed-original') => Object.freeze({
@@ -18,7 +18,7 @@ export type NativeStreamFixtureCurrentV1 = Readonly<{
 	own: <T extends { abort(): Promise<void> }>(value: T) => T;
 }>;
 export async function nativeStreamFixtureCurrentV1(run: (fixture: NativeStreamFixtureCurrentV1) => Promise<void>) {
-	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper native original stream '));
+	const appDataPath = await allocateTestTempDirectory('lightscaper native original stream ');
 	const streams: Array<{ abort(): Promise<void> }> = [];
 	let originals: Originals | undefined, db: DatabaseSync | undefined, primary: unknown, failed = false;
 	try {

@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -11,6 +10,7 @@ import { captureLightscaperNativePhotoResourceBodyCurrentV1 as capture, authenti
 import { installLightscaperNativePhotoResourceBodyCurrentV1 as install, readLightscaperNativePhotoResourceBodyCurrentV1 as read } from '../desktop/lightscaper-native-photo-resource-records-current-v1.ts';
 import { initializeLightscaperNativePhotoResourceDatabaseCurrentV1 as initialize } from '../desktop/lightscaper-native-photo-resources-database-current-v1.ts';
 import { parseCubeLutV1 } from '../src/common/imaging/cube-lut-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 function lut() {
 	const text = 'LUT_3D_SIZE 2\n0 0 0\n1 0 0\n0 1 0\n1 1 0\n0 0 1\n1 0 1\n0 1 1\n1 1 1', parsed = parseCubeLutV1(text);
@@ -18,7 +18,7 @@ function lut() {
 		byteLength: parsed.byteLength, size: parsed.size, domainMin: parsed.domainMin, domainMax: parsed.domainMax } };
 }
 async function fixture(run: (database: DatabaseSync) => Promise<void>) {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper native resource records ')), database = new DatabaseSync(join(directory, 'resources.sqlite3'));
+	const directory = await allocateTestTempDirectory('lightscaper native resource records '), database = new DatabaseSync(join(directory, 'resources.sqlite3'));
 	try { initialize(database); await run(database); } finally { database.close(); }
 	await rm(directory, { recursive: true, force: false });
 }

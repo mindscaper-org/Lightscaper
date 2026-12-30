@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { zipSync } from 'fflate';
-import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { launchLightscaperManagedSmokeProcessCurrentV1 as launch } from '../scripts/lib/lightscaper-desktop-managed-smoke-process-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const MIME = 'application/vnd.lightscaper.liscape+zip';
 const SOURCE = new URL('../native/lightscaper-desktop-association-current-v1/linux/', import.meta.url);
@@ -15,7 +15,7 @@ const SOURCE = new URL('../native/lightscaper-desktop-association-current-v1/lin
 void test('the actual GIO classifier admits only its own file type and refuses a foreign desktop before any launch', {
 	skip: process.platform !== 'linux' || !['x64', 'arm64'].includes(process.arch), timeout: 180_000,
 }, async context => {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-gio-classifier-')));
+	const root = await realpath(await allocateTestTempDirectory('lightscaper-gio-classifier-'));
 	let retired = true;
 	try {
 		async function joined(executable: string, args: readonly string[], deadlineMs: number) {

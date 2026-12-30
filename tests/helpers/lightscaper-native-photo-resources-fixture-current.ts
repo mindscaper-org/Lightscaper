@@ -1,15 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import type { PhotoMediaCubeLutResourcesV1 } from '../../src/lightscaper/storage/photo-media-cube-lut-resources-v1.ts';
 import type { PhotoMediaMaskRasterResourcesV1 } from '../../src/lightscaper/storage/photo-media-mask-raster-resources-v1.ts';
 import { parseCubeLutV1 } from '../../src/common/imaging/cube-lut-v1.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export async function nativeResourceFixtureCurrentV1(run: (appDataPath: string) => Promise<void>) {
-	const path = await mkdtemp(join(tmpdir(), 'lightscaper-native-resources-'));
+	const path = await allocateTestTempDirectory('lightscaper-native-resources-');
 	try { await run(path); } finally { await rm(path, { recursive: true, force: true }); }
 }
 

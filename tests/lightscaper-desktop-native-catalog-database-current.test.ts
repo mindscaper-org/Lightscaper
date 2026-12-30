@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -16,6 +16,7 @@ import { upgradePhotoDocumentV2 } from '../src/lightscaper/catalog/photo-documen
 import { indexState, photoStorageKey, photoSummary } from '../src/lightscaper/catalog/repository-records.ts';
 import { LIGHTSCAPER_CATALOG_LIMITS } from '../src/lightscaper/catalog/types.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const root = readValidatedPhotoCatalogRootV1({ schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog',
 	id: 'catalog-1', name: 'Native library', revision: 0, photoCount: 0, folders: [], keywords: [], collections: [] });
@@ -170,7 +171,7 @@ test('Lightscaper native scalar summary reader uses only bounded projections and
 });
 
 test('Lightscaper native records survive actual SQLite close and fresh schema/record-reader reopen', async () => {
-	const appData = await mkdtemp(join(tmpdir(), 'lightscaper-catalog-records-')); let database: DatabaseSync | undefined;
+	const appData = await allocateTestTempDirectory('lightscaper-catalog-records-'); let database: DatabaseSync | undefined;
 	try {
 		const paths = deriveLightscaperNativeCatalogPathsCurrentV1(appData); await mkdir(paths.libraryRoot, { recursive: true });
 		database = new DatabaseSync(paths.databasePath); initializeLightscaperNativeCatalogDatabaseCurrentV1(database); insertRoot(database); insertPhoto(database);

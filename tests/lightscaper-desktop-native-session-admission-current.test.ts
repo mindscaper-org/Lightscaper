@@ -1,14 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import { test, type TestContext } from 'node:test';
 import { LightscaperNativePhotoLibraryScopesCurrentV1 as Scopes } from '../desktop/lightscaper-native-photo-library-scopes-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function fixture(t: TestContext, run: (scopes: Scopes, directory: string, release: () => void, held: Promise<void>) => Promise<void>) {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-session-admission-'));
+	const directory = await allocateTestTempDirectory('lightscaper-session-admission-');
 	const scopes = await Scopes.open({ appDataPath: directory });
 	let release!: () => void;
 	const held = new Promise<void>(resolve => { release = resolve; });

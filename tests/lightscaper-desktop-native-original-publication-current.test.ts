@@ -2,14 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { link, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { link, lstat, mkdir, readFile, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { LightscaperNativeOriginalStoreCurrentV1 } from '../desktop/lightscaper-native-original-store-current-v1.ts';
 import { deriveLightscaperNativePhotoOriginalPathsCurrentV1, lightscaperNativePhotoOriginalBodyPathCurrentV1 } from '../desktop/lightscaper-native-original-index-current-v1.ts';
 import { readLightscaperNativeOriginalCurrentV1 } from '../desktop/lightscaper-native-original-contract-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 // Storage bytes only: the native owner does not authenticate an image codec.
 const BYTES = Buffer.from('Lightscaper SQL failure after actual body publication Ω.');
@@ -18,7 +18,7 @@ const descriptor = (storageKey = 'original-retry') => readLightscaperNativeOrigi
 	contentSha256: createHash('sha256').update(BYTES).digest('hex'), width: 1, height: 1, hasAlpha: false,
 	byteLength: BYTES.length, retention: 'managed' });
 async function* source(): AsyncGenerator<Uint8Array> { yield new Uint8Array(BYTES); }
-async function privateRoot() { return realpath(await mkdtemp(join(tmpdir(), 'lightscaper publication ü '))); }
+async function privateRoot() { return realpath(await allocateTestTempDirectory('lightscaper publication ü ')); }
 async function retire(root: string, owners: readonly LightscaperNativeOriginalStoreCurrentV1[], database?: DatabaseSync) {
 	const results = await Promise.allSettled(owners.map(owner => owner.close()));
 	const failures = results.flatMap(result => result.status === 'rejected' ? [result.reason as unknown] : []);

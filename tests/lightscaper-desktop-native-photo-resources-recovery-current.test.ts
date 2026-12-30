@@ -2,13 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmod, lstat, mkdir, mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, lstat, mkdir, readFile, realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { deriveLightscaperNativePhotoResourcePathsCurrentV1 as paths } from '../desktop/lightscaper-native-photo-resources-database-current-v1.ts';
 import { openLightscaperNativePhotoResourceDatabaseCurrentV1 as openDatabase } from '../desktop/lightscaper-native-photo-resources-files-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 // A real separate SQLite writer spills pages, publishes its journal, then exits
 // without SQLite close/rollback. spawnSync joins that exact child before reads.
@@ -20,7 +20,7 @@ writeFileSync(process.argv[2], 'spill-complete');
 process.kill(process.pid, 'SIGKILL');`;
 
 test('Lightscaper native resource read-only preflight preserves a genuine unowned hot journal and its spilled primary bytes', async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native resource hot journal ü '))), derived = paths(directory);
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper native resource hot journal ü ')), derived = paths(directory);
 	await mkdir(derived.libraryRoot, { recursive: true, mode: 0o700 });
 	const database = new DatabaseSync(derived.databasePath);
 	try {

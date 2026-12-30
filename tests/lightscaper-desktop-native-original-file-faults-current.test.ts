@@ -2,14 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, open, readFile, readdir, rm, type FileHandle } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, readFile, readdir, rm, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { LightscaperNativeOriginalFilesCurrentV1, prepareLightscaperNativeOriginalStorageCurrentV1 } from '../desktop/lightscaper-native-original-files-current-v1.ts';
 import { lightscaperNativePhotoOriginalBodyPathCurrentV1 } from '../desktop/lightscaper-native-original-index-current-v1.ts';
 import type { LightscaperNativeOriginalBindingCurrentV1 } from '../desktop/lightscaper-native-original-index-current-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 type Paths = Awaited<ReturnType<typeof prepareLightscaperNativeOriginalStorageCurrentV1>>;
 type Patch = (handle: FileHandle, path: string) => void;
@@ -26,7 +26,7 @@ function carries(...expected: unknown[]): (error: unknown) => boolean {
 	return error => { for (const value of expected) assert.equal(contains(error, value), true, 'The exact opaque failure must survive.'); return true; };
 }
 async function fixture(run: (value: Fixture) => Promise<void>) {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper native file faults ü '));
+	const root = await allocateTestTempDirectory('lightscaper native file faults ü ');
 	const closes: (() => Promise<void>)[] = [];
 	let primary: unknown, failed = false;
 	try {

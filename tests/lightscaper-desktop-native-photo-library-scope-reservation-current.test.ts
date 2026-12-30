@@ -2,16 +2,16 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, open, readFile, realpath, rm, type FileHandle } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, readFile, realpath, rm, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { LightscaperNativePhotoLibraryScopeRegistryCurrentV1 as Registry } from '../desktop/lightscaper-native-photo-library-scope-registry-current-v1.ts';
 import { normalizePhotoLibraryRestoreAllocationV1 } from '../src/lightscaper/storage/photo-library-restore-ownership-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Lightscaper native created ACK pins the original allocation and manifest digest across actual filesystem awaits', { concurrency: false }, async () => {
-	const appDataPath = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-reservation-replacement-')));
+	const appDataPath = await realpath(await allocateTestTempDirectory('lightscaper-reservation-replacement-'));
 	const library = join(appDataPath, 'Lightscaper', 'project-library', 'v1'), registry = await Registry.open(appDataPath);
 	const database = new DatabaseSync(join(library, 'native-photo-library-scopes.sqlite3'));
 	const original = normalizePhotoLibraryRestoreAllocationV1({ schemaVersion: 1, kind: 'photo-library-restore-allocation',

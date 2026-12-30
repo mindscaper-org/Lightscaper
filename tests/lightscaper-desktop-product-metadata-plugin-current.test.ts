@@ -2,19 +2,19 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { lightscaperDesktopProductMetadataPluginCurrentV1 } from '../scripts/lib/desktop-lightscaper-product-metadata-plugin-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const execute = promisify(execFile);
 
 test('Lightscaper bundled main reads staged metadata when no product environment is set', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper-main-metadata-'));
+	const root = await allocateTestTempDirectory('lightscaper-main-metadata-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const repositoryRoot = join(root, 'source'), source = join(repositoryRoot, 'desktop');
 	const output = join(root, 'application/desktop');
@@ -41,7 +41,7 @@ test('Lightscaper bundled main reads staged metadata when no product environment
 });
 
 test('Lightscaper metadata plugin does not externalize unrelated product JSON imports', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper-main-metadata-scope-'));
+	const root = await allocateTestTempDirectory('lightscaper-main-metadata-scope-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	await mkdir(join(root, 'other'), { recursive: true });
 	await writeFile(join(root, 'other/product.json'), JSON.stringify({ id: 'foreign-must-bundle' }));

@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { constants, DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -10,12 +9,13 @@ import { initializeLightscaperNativePhotoMediaDatabaseCurrentV1 as initialize,
 	inspectLightscaperNativePhotoMediaDatabaseCurrentV1 as inspect } from '../desktop/lightscaper-native-photo-media-schema-current-v1.ts';
 import { initializeHistoricalLightscaperOriginalV1Current as historical,
 	LIGHTSCAPER_ORIGINAL_V1_DDL_FIXTURE_CURRENT as V1 } from './helpers/lightscaper-native-original-v1-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const APP = 0x4c534350, SHA = 'a'.repeat(64), TOKEN = 'media-content-0123456789abcdef';
 const objects = (db: DatabaseSync) => db.prepare("SELECT type,name,sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY type,name").all();
 const pragma = (db: DatabaseSync, name: string) => db.prepare(`PRAGMA ${name}`).get()?.[name];
 async function fixture(run: (path: string, directory: string) => Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper managed media schema ü ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper managed media schema ü '));
 	await run(join(directory, 'originals.sqlite3'), directory); await rm(directory, { recursive: true, force: false });
 }
 function physicalAsset(db: DatabaseSync, id = 'original-a') {

@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { link, lstat, mkdtemp, readFile, realpath, rm, symlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { link, lstat, readFile, realpath, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -14,13 +13,14 @@ import { normalizePhotoCatalogRootV1 } from '../src/lightscaper/catalog/catalog-
 import { normalizePhotoDocumentCurrentV1 } from '../src/lightscaper/catalog/photo-document-current-v1.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const root = () => normalizePhotoCatalogRootV1({ schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog',
 	id: 'catalog-1', name: 'Native library', revision: 0, photoCount: 0, folders: [], keywords: [], collections: [] });
 const photo = (index = 1) => normalizePhotoDocumentCurrentV1({ ...photoArchiveFixture(index).photo, schemaVersion: 3 });
 async function* bytes() { yield Uint8Array.of(1, 2, 3); }
 async function fixture(run: (directory: string) => Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native owner ü ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper native owner ü '));
 	// A failed retirement retains diagnostics until the outer process has joined.
 	await run(directory); await rm(directory, { recursive: true, force: false });
 }

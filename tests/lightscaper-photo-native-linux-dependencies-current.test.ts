@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { inspectPhotoNativeDependenciesCurrentV1 as inspect } from '../scripts/lib/lightscaper-photo-native-dependencies-current-v1.ts';
 import { photoNativePathsCurrentV1 as paths } from '../src/lightscaper/desktop-photo-native-artifacts-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 type LinuxTarget = 'linux-x64' | 'linux-arm64';
 const TARGETS: readonly LinuxTarget[] = ['linux-x64', 'linux-arm64'];
@@ -49,7 +49,7 @@ function elf(target: LinuxTarget, imports: readonly string[], rpath?: Readonly<{
 	section(3, 18, 3, 0x400, names.length, 1); return bytes;
 }
 async function fixture(run: (root: string) => Promise<void>) {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper-photo-elf-imports-')));
+	const root = await realpath(await allocateTestTempDirectory('lightscaper-photo-elf-imports-'));
 	try { await run(root); } finally { await rm(root, { recursive: true, force: true }); }
 }
 async function writeArtifacts(root: string, target: LinuxTarget, bytes: Buffer, only?: string) {

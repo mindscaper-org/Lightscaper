@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { LightscaperNativePhotoLibraryScopesCurrentV1 as Scopes } from '../../desktop/lightscaper-native-photo-library-scopes-current-v1.ts';
 import { normalizePhotoDocumentCurrentV1 } from '../../src/lightscaper/catalog/photo-document-current-v1.ts';
 import { photoArchiveFixture } from './lightscaper-photo-fixture.ts';
 import { rawDngFixtureV1 } from './lightscaper-raw-dng-current-fixture.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 export { nativeResourceRootCurrentV1 as scopeCatalogRootCurrentV1,
 	nativeResourceBundleCurrentV1 as scopeResourceBundleCurrentV1,
 	installNativeResourceBundleCurrentV1 as installScopeResourceBundleCurrentV1,
@@ -34,7 +34,7 @@ export function scopePhotoCurrentV1(orientation: 1 | 3 | 6 = 1) {
 export async function nativeScopeIntegrationFixtureCurrentV1(run: (value: Readonly<{
 	directory: string; scopes: Scopes; reopen(): Promise<Scopes>;
 }>) => Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper scoped library integration '))), owners: Scopes[] = [];
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper scoped library integration ')), owners: Scopes[] = [];
 	const reopen = async () => { const owner = await Scopes.open({ appDataPath: directory }); owners.push(owner); return owner; };
 	let failed = false, primary: unknown;
 	try { const scopes = await reopen(); await run({ directory, scopes, reopen }); } catch (error) { failed = true; primary = error; }

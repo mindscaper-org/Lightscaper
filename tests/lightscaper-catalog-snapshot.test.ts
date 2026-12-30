@@ -19,7 +19,7 @@ function fixture(context: TestContext) {
 	const create = () => new PhotoCatalogRepositoryV1({ indexedDB: indexedDB as unknown as IDBFactory,
 		databaseName, verifyOriginal: async () => undefined });
 	const repository = create();
-	context.after(async () => { await repository.close(); });
+	context.after(async () => repository.close());
 	const root = normalizePhotoCatalogRootV1({ schemaFamily: 'lightscaper', schemaVersion: 1,
 		kind: 'photo-catalog', id: 'catalog-1', name: 'Snapshot library', revision: 0, photoCount: 0,
 		folders: [], keywords: [], collections: [] });
@@ -143,7 +143,7 @@ test('snapshot reads reject after close and preserve their mutation fence across
 	await f.repository.publishPhotos(f.root.id, 0, [photo]); await f.repository.savePhoto({ ...photo, rating: 4 }, 0);
 	const snapshot = await f.repository.readSnapshot(f.root.id);
 	await f.repository.close(); await assert.rejects(f.repository.readSnapshot(f.root.id), { code: 'CATALOG_CLOSED' });
-	const reopened = f.create(); context.after(async () => { await reopened.close(); });
+	const reopened = f.create(); context.after(async () => reopened.close());
 	assert.deepEqual(await reopened.readSnapshot(f.root.id), snapshot);
 	await assert.rejects(reopened.readSnapshot('../catalog'), /identifier/iu);
 	assert.equal(f.indexedDB.stats.activeTransactions, 0);

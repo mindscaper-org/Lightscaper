@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -9,6 +9,7 @@ import test from 'node:test';
 import { deriveLightscaperNativePhotoOriginalPathsCurrentV1, lightscaperNativePhotoOriginalBodyPathCurrentV1,
 	LightscaperNativePhotoOriginalIndexCurrentV1, LIGHTSCAPER_NATIVE_PHOTO_ORIGINAL_APPLICATION_ID_CURRENT_V1,
 } from '../desktop/lightscaper-native-original-index-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const original = Object.freeze({ schemaVersion: 1, kind: 'still', id: 'source-one', name: 'Original ü.png',
 	mimeType: 'image/png', storageKey: 'asset-one', contentSha256: 'a'.repeat(64), width: 3, height: 2,
@@ -130,7 +131,7 @@ test('Lightscaper native Original publication checks actual saved binding and ro
 });
 
 test('Lightscaper native Original binding survives a real SQLite close and fresh owner reopen with dedup alias', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper-original-index-'));
+	const root = await allocateTestTempDirectory('lightscaper-original-index-');
 	let database: DatabaseSync | null = null;
 	try {
 		const paths = deriveLightscaperNativePhotoOriginalPathsCurrentV1(root); await mkdir(paths.libraryRoot, { recursive: true });

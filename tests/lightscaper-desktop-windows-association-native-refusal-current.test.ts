@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
-import { lstat, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../src/common/foundation/closed-domain-value.ts';
@@ -11,6 +10,7 @@ import type { ClosedDomainRecord } from '../src/common/foundation/closed-domain-
 import { admitLightscaperWindowsJobHelperCurrentV1, launchLightscaperWindowsJobProcessCurrentV1 } from '../scripts/lib/lightscaper-windows-job-driver-current-v1.ts';
 import { inspectLightscaperWindowsJobHelperCurrentV1 } from '../scripts/lib/lightscaper-windows-job-helper-current-v1.ts';
 import type { LightscaperWindowsManagedProcessReceiptCurrentV1 } from '../scripts/lib/lightscaper-windows-job-contract-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const variables = ['LIGHTSCAPER_WINDOWS_ASSOCIATION_HELPER', 'LIGHTSCAPER_WINDOWS_ASSOCIATION_HELPER_SHA256',
 	'LIGHTSCAPER_WINDOWS_JOB_HELPER', 'LIGHTSCAPER_WINDOWS_JOB_HELPER_SHA256'] as const;
@@ -46,7 +46,7 @@ test('actual Windows helper refuses malformed/changed inputs and an existing res
 		const admission = await admitLightscaperWindowsJobHelperCurrentV1({ helperPath: setting('LIGHTSCAPER_WINDOWS_JOB_HELPER'),
 			helperSha256: setting('LIGHTSCAPER_WINDOWS_JOB_HELPER_SHA256'), executable: helper.path });
 		for (const name of cases) await context.test(name, async child => {
-			const root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native association ü '))), nonce = randomBytes(16).toString('hex');
+			const root = await realpath(await allocateTestTempDirectory('lightscaper native association ü ')), nonce = randomBytes(16).toString('hex');
 			const requestPath = join(root, `${nonce}.windows-association-request.json`), resultPath = join(root, `${nonce}.windows-association-result.json`);
 			const archivePath = join(root, 'Owned catalog.liscape'), archive = Buffer.from('actual bounded negative archive bytes\n');
 			const sentinel = Buffer.from('existing result sentinel must remain byte-identical\n');

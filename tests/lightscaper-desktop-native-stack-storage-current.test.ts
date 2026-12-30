@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -18,6 +17,7 @@ import { serializePhotoDocumentCurrentV1 } from '../src/lightscaper/catalog/phot
 import { normalizePhotoStackV1 } from '../src/lightscaper/catalog/photo-stack-v1.ts';
 import { photoStorageKey, photoSummary } from '../src/lightscaper/catalog/repository-records.ts';
 import { nativeCatalogRootCurrentV1, nativePhotoCurrentV1 } from './helpers/lightscaper-native-catalog-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const CATALOG = 'catalog', GROUPS = 'native_photo_stacks', STATES = 'native_photo_stack_states';
 const FORWARD = 'native_photo_stack_forward_members', REVERSE = 'native_photo_stack_memberships';
@@ -200,7 +200,7 @@ test('Lightscaper native stack native opaque abort before commit rolls back and 
 });
 
 test('Lightscaper native stack two actual connections fence stale root and state while allowing legitimate independent photo edits', async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper stack writers '))), path = join(directory, 'catalog.sqlite3');
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper stack writers ')), path = join(directory, 'catalog.sqlite3');
 	const first = seeded(6, path), second = new DatabaseSync(path);
 	try {
 		initializeLightscaperNativeCatalogDatabaseCurrentV1(second);

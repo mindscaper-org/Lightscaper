@@ -2,9 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { readFile, rm } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
@@ -15,6 +14,7 @@ import { resolveCatalog } from '../src/common/i18n/runtime.js';
 import { loadTranslationCatalog } from '../src/common/i18n/translation-catalog.js';
 import { translateLocale } from '../scripts/i18n-ai/workflows.mjs';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const KEYS = Object.freeze([
 	'photoFileMenu', 'photoViewMenu', 'photoShowLibrary', 'photoHideLibrary', 'photoEmptyLibrary', 'photoMenuLabel',
@@ -86,7 +86,7 @@ test('the shared German catalog preserves photo develop effect copy', async () =
 });
 
 test('the automatic writer discovers moved photo strings through its default inventory', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-copy-writer-'));
+	const directory = await allocateTestTempDirectory('lightscaper-copy-writer-');
 	const packets: { messages: Record<string, string>; reference: Record<string, string> }[] = [];
 	try {
 		const summary = await translateLocale({ locale: 'fr', directory, keys: ['photoRateStars'],

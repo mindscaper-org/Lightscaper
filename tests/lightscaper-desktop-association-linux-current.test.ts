@@ -2,13 +2,13 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { readLightscaperLinuxAssociationMetadataCurrentV1 as metadata } from '../scripts/lib/lightscaper-desktop-association-linux-current-v1.ts';
 import { associationFileCurrentV1 as pin, associationRecordCurrentV1 as record,
 	createLightscaperAssociationProcessOwnerCurrentV1 as processes } from '../scripts/lib/lightscaper-desktop-association-evidence-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const MIME = 'application/vnd.lightscaper.liscape+zip', EXE = '/opt/Lightscaper/lightscaper';
 const DESKTOP = `[Desktop Entry]\nName=Lightscaper\nExec=${EXE} %U\nTerminal=false\nType=Application\nIcon=lightscaper\nMimeType=${MIME};\n`;
@@ -27,7 +27,7 @@ void test('Linux registration metadata admits only the installed archive-only Ex
 });
 
 void test('association byte evidence reads real bounded files, rejects symlinks and closed-record accessors without invoking them', { timeout: 10_000 }, async () => {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper-association-evidence-'));
+	const root = await allocateTestTempDirectory('lightscaper-association-evidence-');
 	try {
 		const path = join(root, 'owned.json'), bytes = Buffer.from('{"actual":"bytes"}\n'); await writeFile(path, bytes, { flag: 'wx', mode: 0o600 });
 		assert.deepEqual(await pin(path, 256), { path, byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
@@ -41,7 +41,7 @@ void test('association byte evidence reads real bounded files, rejects symlinks 
 void test('association utilities retain actual natural exit/group evidence and remain usable after a distinct nonzero command', {
 	timeout: 20_000, skip: process.platform === 'win32' ? 'Native Windows actual Job refusal fixtures own this path.' : false,
 }, async () => {
-	const root = await mkdtemp(join(tmpdir(), 'lightscaper-association-process-'));
+	const root = await allocateTestTempDirectory('lightscaper-association-process-');
 	try {
 		const owner = processes({ evidenceRoot: root });
 		const okay = await owner.run(process.execPath, ['--input-type=module', '-e', 'process.stdout.write("real-child");'], { deadlineMs: 5000 });

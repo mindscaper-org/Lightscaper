@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, open, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { copyNativeTestFixture } from '../../scripts/lib/node-native-test-fixtures.ts';
 import { LightscaperNativePhotoRawCurrentV1 as Raw } from '../../desktop/lightscaper-native-photo-raw-current-v1.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export type NativeRawRoleCurrentV1 = ReturnType<typeof Raw.create>;
 export const rawRoleHashCurrentV1 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -40,7 +40,7 @@ function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
  * join accepted work, close the real file, then remove the private fixture. */
 export async function nativeRawRoleFixtureCurrentV1<Result>(context: TestContext, bytes: Uint8Array<ArrayBuffer>,
  run: (fixture: Readonly<NativeRawRoleFixtureCurrentV1>) => Promise<Result>): Promise<Result> {
- const directory = await mkdtemp(join(tmpdir(), 'lightscaper-native-raw-role-'));
+ const directory = await allocateTestTempDirectory('lightscaper-native-raw-role-');
  const path = join(directory, 'source.dng'), executable = join(directory, process.platform === 'win32' ? 'role.exe' : 'role');
  const scope = new AbortController(), releases = new Set<() => void>(), owners = new Set<NativeRawRoleCurrentV1>();
  const children: ChildRecord[] = [], tasks = new Set<Promise<unknown>>(), buffers = new Set([bytes]);

@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { TestContext } from 'node:test';
@@ -13,6 +12,7 @@ import { normalizePhotoDocumentCurrentV1 } from '../../src/lightscaper/catalog/p
 import { normalizePhotoSmartCollectionV1 } from '../../src/lightscaper/catalog/photo-smart-collection-v1.ts';
 import { normalizePhotoStackV1 } from '../../src/lightscaper/catalog/photo-stack-v1.ts';
 import { photoArchiveFixture } from './lightscaper-photo-fixture.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 export function catalogRestoreRecordsCurrentV1(count = 3) {
 	const photos = Array.from({ length: count }, (_, index) => {
@@ -40,7 +40,7 @@ export type CatalogRestoreFixtureCurrentV1 = Readonly<{
  * observer. No fake database, ownership token or verifier enters this fixture. */
 export async function nativeCatalogRestoreFixtureCurrentV1(context: TestContext,
 	run: (value: CatalogRestoreFixtureCurrentV1) => Promise<void>) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper catalog restore ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper catalog restore '));
 	const controller = new AbortController(), owners: Array<{ close(): Promise<void> }> = [], databases: DatabaseSync[] = [];
 	const cancel = () => { controller.abort(context.signal.reason); };
 	context.signal.addEventListener('abort', cancel, { once: true }); if (context.signal.aborted) cancel();

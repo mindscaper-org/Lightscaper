@@ -2,9 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, open, rm, type FileHandle } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { open, rm, type FileHandle } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { TestContext } from 'node:test';
 import { LightscaperNativePhotoMediaCurrentV1 as Media } from '../../desktop/lightscaper-native-photo-media-current-v1.ts';
@@ -12,6 +11,7 @@ import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 as paths,
 	lightscaperNativePhotoOriginalBodyPathCurrentV1 as bodyPath } from '../../desktop/lightscaper-native-original-index-current-v1.ts';
 import type { CatalogOriginalRepairBindingV1 } from '../../src/common/editor/storage/media-catalog-original-repair-contract.ts';
 import { deferred, remainsPending } from './async-test-control.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 export { assert, dirname, remainsPending };
 export const INSPECTION_OPTIONS_CURRENT_V1 = { concurrency: false, timeout: 15_000 };
 export interface InspectionFixtureCurrentV1 {
@@ -35,7 +35,7 @@ export async function nativeOriginalInspectionFixtureCurrentV1(context: TestCont
 		active.add(work); void work.then(() => { active.delete(work); }, () => { active.delete(work); }); return work;
 	};
 	try {
-		directory = await mkdtemp(join(tmpdir(), 'lightscaper-native-original-inspection-'));
+		directory = await allocateTestTempDirectory('lightscaper-native-original-inspection-');
 		media = await Media.open({ appDataPath: directory });
 		if (context.signal.aborted) cancel(); context.signal.throwIfAborted();
 		const bytes = new TextEncoder().encode('retained native Original inspection bytes\n'.repeat(512));

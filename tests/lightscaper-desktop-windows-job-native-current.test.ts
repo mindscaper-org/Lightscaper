@@ -5,7 +5,6 @@ import { execFile } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { constants } from 'node:fs';
 import { copyFile, lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { basename, isAbsolute, join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
@@ -13,6 +12,7 @@ import { readLightscaperWindowsJobReceiptCurrentV1 } from '../scripts/lib/lights
 import { inspectLightscaperWindowsJobHelperCurrentV1 } from '../scripts/lib/lightscaper-windows-job-helper-current-v1.ts';
 import { admitLightscaperWindowsJobHelperCurrentV1, launchLightscaperWindowsJobProcessCurrentV1 } from '../scripts/lib/lightscaper-windows-job-driver-current-v1.ts';
 import type { LightscaperWindowsManagedProcessReceiptCurrentV1 } from '../scripts/lib/lightscaper-windows-job-contract-current-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const runFile = promisify(execFile);
 const names = ['clean', 'nonzero', 'closed-stdio', 'timeout', 'assignment-failure', 'supervisor-death'] as const;
@@ -45,7 +45,7 @@ const canaryKeys = ['schemaVersion', 'caseName', 'nonce', 'supervisorProcessId',
 test('Lightscaper native Windows driver preserves empty, quoted and Unicode literal argv', { skip }, async context => {
 	const admission = await admitLightscaperWindowsJobHelperCurrentV1({ helperPath: setting('LIGHTSCAPER_WINDOWS_JOB_HELPER'),
 		helperSha256: setting('LIGHTSCAPER_WINDOWS_JOB_HELPER_SHA256'), executable: await realpath(process.execPath) });
-	const nonce = randomBytes(16).toString('hex'), root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper literal argv ü ')));
+	const nonce = randomBytes(16).toString('hex'), root = await realpath(await allocateTestTempDirectory('lightscaper literal argv ü '));
 	let receipt: LightscaperWindowsManagedProcessReceiptCurrentV1 | undefined;
 	try {
 		const literals = ['', 'ordinary', 'white space', 'quote"inside', 'trailing\\', '\\"', 'äΩ😀', '--literal-option'];
@@ -70,7 +70,7 @@ test('Lightscaper native Windows timeout snapshot records only held same-Job ide
 }, async context => {
 	const admission = await admitLightscaperWindowsJobHelperCurrentV1({ helperPath: setting('LIGHTSCAPER_WINDOWS_JOB_HELPER'),
 		helperSha256: setting('LIGHTSCAPER_WINDOWS_JOB_HELPER_SHA256'), executable: await realpath(process.execPath) });
-	const nonce = randomBytes(16).toString('hex'), root = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper job snapshot ')));
+	const nonce = randomBytes(16).toString('hex'), root = await realpath(await allocateTestTempDirectory('lightscaper job snapshot '));
 	let receipt: LightscaperWindowsManagedProcessReceiptCurrentV1 | undefined;
 	try {
 		const code = "const cp=require('node:child_process');const child=cp.spawn(process.execPath,['--eval','setInterval(()=>{},1000)'],{stdio:'ignore'});child.once('error',()=>process.exit(7));child.once('spawn',()=>process.stdout.write(JSON.stringify({processId:child.pid})+'\\n'));setInterval(()=>{},1000);";
@@ -126,7 +126,7 @@ for (const caseName of names) {
 			await inspectLightscaperWindowsJobHelperCurrentV1({ path: canaryPath, sha256: canarySha256, target });
 			await inspectLightscaperWindowsJobHelperCurrentV1({ path: fixturePath, sha256: fixtureSha256, target });
 			const nonce = randomBytes(16).toString('hex');
-			const root = await mkdtemp(join(tmpdir(), 'lightscaper native job ü '));
+			const root = await allocateTestTempDirectory('lightscaper native job ü ');
 			let witness: Canary | undefined;
 			let launchFailure: unknown;
 			try {

@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmod, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, mkdir, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { LightscaperNativeOriginalStoreCurrentV1 } from '../desktop/lightscaper-native-original-store-current-v1.ts';
@@ -11,6 +10,7 @@ import { deriveLightscaperNativePhotoOriginalPathsCurrentV1, lightscaperNativePh
 import { LIGHTSCAPER_NATIVE_ORIGINAL_CHUNK_BYTES_CURRENT_V1, readLightscaperNativeOriginalCurrentV1 } from '../desktop/lightscaper-native-original-contract-current-v1.ts';
 import type { PhotoOriginalV1 } from '../src/lightscaper/catalog/types.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 // These bytes exercise custody, not a codec. Persistence must never infer a
 // decoded image or HDR provenance merely from descriptor metadata.
@@ -24,7 +24,7 @@ async function* chunks(bytes: Uint8Array, size = 7): AsyncGenerator<Uint8Array> 
 	for (let offset = 0; offset < bytes.byteLength; offset += size) yield bytes.subarray(offset, Math.min(bytes.byteLength, offset + size));
 }
 async function owned(run: (store: LightscaperNativeOriginalStoreCurrentV1, appDataPath: string) => Promise<void>) {
-	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper native originals ü '));
+	const appDataPath = await allocateTestTempDirectory('lightscaper native originals ü ');
 	let store: LightscaperNativeOriginalStoreCurrentV1 | undefined;
 	try { store = await LightscaperNativeOriginalStoreCurrentV1.open({ appDataPath }); await run(store, appDataPath); }
 	finally { await store?.close(); await rm(appDataPath, { recursive: true, force: true }); }

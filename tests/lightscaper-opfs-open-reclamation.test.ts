@@ -61,7 +61,7 @@ for (const removed of [true, false]) test(`strict repair ${removed ? 'falls back
 	const fixture = await createRepairFixture(t);
 	const { filesystem, storage, worker, peer } = await setup(t);
 	const media = new MediaRepository(fixture.port, storage);
-	t.after(async () => { await media.beginAssetMaintenance({ permanent: true }).abortActive(); });
+	t.after(async () => media.beginAssetMaintenance({ permanent: true }).abortActive());
 	filesystem.arm('open-error');
 	filesystem.acquisitionFailure = new DOMException(FAILED, 'QuotaExceededError');
 	if (!removed) filesystem.removeFailure = new DOMException('Native removal refused.', 'NotAllowedError');

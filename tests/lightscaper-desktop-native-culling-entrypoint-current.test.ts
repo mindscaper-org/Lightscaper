@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import test from 'node:test';
 import { LightscaperNativeCatalogStoreCurrentV1 as Store } from '../desktop/lightscaper-native-catalog-store-current-v1.ts';
 import type { PhotoLibraryCullingNavigationContextV1 } from '../src/common/editor/photo-library-culling-navigation-port-v1.ts';
@@ -11,6 +9,7 @@ import type { PhotoLibraryPageV1 } from '../src/common/editor/photo-library-sess
 import { normalizePhotoCatalogQueryV1 } from '../src/lightscaper/catalog/photo-query-types-v1.ts';
 import { normalizePhotoCatalogQueryV2 } from '../src/lightscaper/catalog/photo-query-types-v2.ts';
 import { nativeCatalogRootCurrentV1, nativePhotoCurrentV1 } from './helpers/lightscaper-native-catalog-fixture-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const contexts: readonly (readonly [string, PhotoLibraryCullingNavigationContextV1])[] = [
 	['plain', { kind: 'plain' }],
@@ -23,7 +22,7 @@ const contexts: readonly (readonly [string, PhotoLibraryCullingNavigationContext
 ];
 
 for (const [name, context] of contexts) test(`Lightscaper genuine native culling ${name} reaches the stored Current Photo after actual library creation`, async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper native culling entry ü ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper native culling entry ü '));
 	const store = await Store.open({ appDataPath: directory }), root = nativeCatalogRootCurrentV1(), photos = [nativePhotoCurrentV1(1), nativePhotoCurrentV1(2)];
 	try {
 		await store.createCatalog(root);

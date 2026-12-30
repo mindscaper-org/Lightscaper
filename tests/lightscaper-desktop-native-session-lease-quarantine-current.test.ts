@@ -2,16 +2,15 @@
 
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { realpath, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { LightscaperNativePhotoLibraryScopesCurrentV1 as Scopes } from '../desktop/lightscaper-native-photo-library-scopes-current-v1.ts';
 import type { NativeSessionLeaseQuarantineTerminalCurrentV1 } from './helpers/lightscaper-native-session-lease-quarantine-child-current.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 void test('Native selected local cleanup failure fences the manager and retains actual crossprocess guard until its joined process exit', { timeout: 30_000 }, async context => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'lightscaper selected lease quarantine ')));
+	const directory = await realpath(await allocateTestTempDirectory('lightscaper selected lease quarantine '));
 	const child = fork(fileURLToPath(new URL('./helpers/lightscaper-native-session-lease-quarantine-child-current.ts', import.meta.url)), [directory],
 		{ execPath: process.execPath, execArgv: ['--import', import.meta.resolve('tsx')], stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
 	child.stdout?.resume(); let stderr = '', ready!: (value: unknown) => void, terminal: Partial<NativeSessionLeaseQuarantineTerminalCurrentV1> | undefined;

@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { collectCiDiagnostics } from '../scripts/collect-ci-diagnostics.mjs';
@@ -12,6 +11,7 @@ import {
 	parseLightscaperDevelopProxyDiagnostic,
 	summarizeLightscaperDevelopProxyDiagnosticsV1,
 } from '../scripts/lib/lightscaper-develop-proxy-diagnostics-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const MARKER = 'LIGHTSCAPER_DEVELOP_PROXY_DIAGNOSTIC ';
 const amounts = [25, 50, 75, 100, 125];
@@ -211,7 +211,7 @@ test('the Lightscaper collector requires both locales and blocks correctness whi
 
 test('the hosted runner injects the actual Light L4 environment label through its existing dependency seam', async () => {
 	const collector = HOSTED_CI_COLLECTORS.find(value => value.diagnosticKey === 'l4-photo-develop-proxy-spatial'); assert.ok(collector);
-	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-develop-proxy-ci-'));
+	const directory = await allocateTestTempDirectory('lightscaper-develop-proxy-ci-');
 	const environments: Readonly<Record<string, string | undefined>>[] = [];
 	try {
 		const result = await collectCiDiagnostics({ outputDirectory: join(directory, 'run'), allowLocal: false }, {
