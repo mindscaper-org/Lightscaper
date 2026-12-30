@@ -32,7 +32,7 @@ function source(f: Fixture, develop = recipe()) {
 		versionId: photo.activeVersionId, revision: photo.revision, develop };
 }
 function batch(f: Fixture, action: PhotoLibraryDevelopBatchRequestCurrentV1['action'], indexes = [1]): PhotoLibraryDevelopBatchRequestCurrentV1 {
-	return { schemaVersion: 3, catalogId: f.photos[0]!.catalogId,
+	return { schemaVersion: 3, catalogId: f.photos[0].catalogId,
 		targets: indexes.map(index => ({ photoId: f.photos[index].id, versionId: f.photos[index].activeVersionId, expectedRevision: f.photos[index].revision })),
 		action, label: 'RAW source settings', createdAt: SETTINGS_TIME };
 }
@@ -119,7 +119,7 @@ test('Current process4 batch detaches requests before native ACK, preserves appl
 		f.hooks.afterSave = async () => { entered.resolve(); await release.promise; };
 		work = port.applyBatch(input, { signal: stop.signal }); const watched = observe(work);
 		await Promise.race([entered.promise, watched.then(() => { throw new Error('Actual native settings ACK never entered.'); })]);
-		Reflect.set(input.targets[1]!, 'photoId', 'replacement'); stop.abort(reason.proxy); assert.equal(await remainsPending(work), true);
+		Reflect.set(input.targets[1], 'photoId', 'replacement'); stop.abort(reason.proxy); assert.equal(await remainsPending(work), true);
 		release.resolve(); const result = await work;
 		assert.equal(result.schemaVersion, 3); assert.equal(result.completion, 'cancelled');
 		assert.deepEqual(result.outcomes.map(row => row.status), ['applied', 'not-attempted']); assert.equal(result.outcomes[1].photoId, before[1].photo.id);

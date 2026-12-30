@@ -75,7 +75,7 @@ export function normalizePhotoLibraryRestoreJournalV1(value: unknown): Readonly<
 	const rawReceipt = field('candidateReceipt');
 	if ((phase === 'staging') !== (rawReceipt === null)) throw new TypeError('Restore journal phase and readiness disagree.');
 	const candidateReceipt = rawReceipt === null ? null : normalizePhotoLibraryRestoreReadyReceiptV1(rawReceipt, allocation);
-	const journal = Object.freeze({ schemaVersion: 1 as const, kind: 'photo-library-restore-journal' as const,
+	const journal = Object.freeze({ schemaVersion: 1, kind: 'photo-library-restore-journal',
 		allocation, expectedPointer, phase, candidateReceipt });
 	assertBytes(journal, PHOTO_LIBRARY_RESTORE_JOURNAL_MAXIMUM_BYTES_V1); return journal;
 }

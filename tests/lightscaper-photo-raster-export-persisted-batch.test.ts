@@ -56,7 +56,7 @@ async function fixture(count = 1, sidecarEnabled = false) {
 		await action({ signal: signal ?? stop.signal, isCurrent: () => true, refresh: async () => undefined, acquire: async () => ({ schemaVersion: 2,
 			read: async request => { const photo = photos.get(request.photoId)!; return { schemaVersion: 2, catalogId: photo.catalogId, photoId: photo.id,
 				revision: photo.revision, activeVersionId: photo.activeVersionId, versionId: photo.activeVersionId,
-				versions: [], develop: photo.versions[0]!.develop, history: { cursor: 0, entries: [] }, snapshots: [] }; }, apply: async () => assert.fail('Export cannot edit photos') }) });
+				versions: [], develop: photo.versions[0].develop, history: { cursor: 0, entries: [] }, snapshots: [] }; }, apply: async () => assert.fail('Export cannot edit photos') }) });
 		return 'completed';
 	};
 	const selection = [...photos.values()].map(photo => ({ photoId: photo.id, fileName: photo.metadata.fileName }));
@@ -101,7 +101,7 @@ test('a refused selected binding joins its held sibling before preserving the op
 
 for (const change of ['original', 'disabled-lut'] as const) test(`a held last scalar read followed by ${change} replacement still verifies bodies immediately before native`, async () => {
 	const f = await fixture(), owner = await f.prepare(), plan = f.plan(owner), destinations = await owner.prepareFreshDestinations(plan, f.runtime, '{index:2}-{name}'); f.holdLastRead();
-	const work = Promise.resolve(destinations.saveFile(plan.members[0], request(plan.members[0]!.fileName)));
+	const work = Promise.resolve(destinations.saveFile(plan.members[0], request(plan.members[0].fileName)));
 	try {
 		await f.entered.promise;
 		if (change === 'original') f.originals.set(f.photos.get('photo-1')!.original.storageKey, new Blob([Uint8Array.of(3, 2, 1)]));
@@ -163,7 +163,7 @@ test('download-started ACK survives failed durable publication and reopen demand
 test('explicit reviewed recovery enqueues only unfinished original ordinals and encodes through the existing owner', async () => {
 	const f = await fixture(4), initial = await f.prepare(), full = f.plan(initial), destinations = await initial.prepareFreshDestinations(full, f.runtime, '{index:2}-{name}');
 	try {
-		for (const index of [0, 2]) await destinations.saveFile(full.members[index], request(full.members[index]!.fileName));
+		for (const index of [0, 2]) await destinations.saveFile(full.members[index], request(full.members[index].fileName));
 		await destinations.retireAndJoin(); const reopened = await f.prepare([]);
 		assert.deepEqual(reopened.recovery.map(row => row.disposition), ['already-committed', 'eligible', 'already-committed', 'eligible']);
 		const queue = new PhotoRasterExportBatchQueue({ fileTypeDescription: 'PNG', execute: f.execute,
@@ -181,7 +181,7 @@ test('explicit reviewed recovery enqueues only unfinished original ordinals and 
 
 test('closed Session retirement joins a held intent and forbids later native delivery', async () => {
 	const f = await fixture(), owner = await f.prepare(), plan = f.plan(owner), destinations = await owner.prepareFreshDestinations(plan, f.runtime, '{index:2}-{name}'); f.holdIntent();
-	const work = Promise.resolve(destinations.saveFile(plan.members[0], request(plan.members[0]!.fileName)));
+	const work = Promise.resolve(destinations.saveFile(plan.members[0], request(plan.members[0].fileName)));
 	try {
 		await f.entered.promise; const close = f.close(); assert.equal(await remainsPending(close), true); f.held.resolve();
 		await assert.rejects(work); await close; assert.equal(f.events.some(event => event.startsWith('native:')), false); await assert.rejects(destinations.retireAndJoin());
@@ -191,7 +191,7 @@ test('closed Session retirement joins a held intent and forbids later native del
 test('completed history needs explicit replacement and a distinct batch before any authority admission', async () => {
 	const f = await fixture(), owner = await f.prepare(), plan = f.plan(owner), destinations = await owner.prepareFreshDestinations(plan, f.runtime, '{index:2}-{name}');
 	try {
-		await destinations.saveFile(plan.members[0], request(plan.members[0]!.fileName)); await destinations.retireAndJoin(); const reopened = await f.prepare();
+		await destinations.saveFile(plan.members[0], request(plan.members[0].fileName)); await destinations.retireAndJoin(); const reopened = await f.prepare();
 		assert.throws(() => reopened.prepareFreshDestinations(f.plan(reopened, 'next'), {}, '{index:2}-{name}'));
 		assert.throws(() => reopened.prepareFreshDestinations(plan, {}, '{index:2}-{name}', true), /different/u);
 		const next = await reopened.prepareFreshDestinations(f.plan(reopened, 'next'), f.runtime, '{index:2}-{name}', true);

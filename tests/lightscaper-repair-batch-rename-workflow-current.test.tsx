@@ -97,7 +97,7 @@ test('Current rename retains its exact native durable ACK and inverse before a h
 		await act(async () => { await settle(); });
 		assert.ok(observed); assert.equal(mounted.current().batchRenameReceipt?.receipt, observed);
 		assert.equal(mounted.current().batchRenameUndo, observed.undo); assert.equal(mounted.current().page?.cursor, null);
-		assert.equal(mounted.current().page?.rows[0]!.fileName, plan.items[0].fileName);
+		assert.equal(mounted.current().page?.rows[0].fileName, plan.items[0].fileName);
 		await act(async () => { refresh.reject(new Error('Native refresh unavailable')); const result = await work;
 			assert.equal(result?.outcome, 'acknowledged'); if (result?.outcome === 'acknowledged') {
 				assert.equal(result.receipt, observed); assert.equal(result.notice, 'refresh-failed');
@@ -169,7 +169,7 @@ test('Current replacement closes the actual selected Session and refuses retaine
 		await act(async () => { assert.equal((await staleRename(plan)).outcome, 'cancelled'); await mounted.current().readPage(); });
 		assert.throws(() => stalePlan({ schemaVersion: 1, catalogId: plan.catalogId, selection: [], rename }), { name: 'AbortError' });
 		assert.equal(mounted.current().batchRenameReceipt, null); assert.equal(mounted.current().batchRenameUndo, null);
-		assert.equal(mounted.current().page?.rows[0]!.fileName, f.photos[0].metadata.fileName);
+		assert.equal(mounted.current().page?.rows[0].fileName, f.photos[0].metadata.fileName);
 		assert.equal(closes, 1); assert.equal((await f.inspect())[0].photo.revision, f.photos[0].revision);
 	} finally { await mounted.dispose(); await f.close(); }
 });

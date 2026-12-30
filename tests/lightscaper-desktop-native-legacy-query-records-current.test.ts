@@ -4,14 +4,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readLightscaperNativeLegacyQueryBuildCurrentV1, readLightscaperNativeLegacyQueryRowCurrentV1 } from '../desktop/lightscaper-native-legacy-query-records-current-v1.ts';
 import { lightscaperNativeQueryFileNameKeyCurrentV1 } from '../desktop/lightscaper-native-query-records-current-v1.ts';
-import { normalizePhotoDocumentCurrentV1, upgradePhotoDocumentCurrentV1, type PhotoDocumentCurrentV1 } from '../src/lightscaper/catalog/photo-document-current-v1.ts';
+import { normalizePhotoDocumentCurrentV1, upgradePhotoDocumentCurrentV1 } from '../src/lightscaper/catalog/photo-document-current-v1.ts';
 import { upgradePhotoDocumentV2 } from '../src/lightscaper/catalog/photo-document-v2.ts';
 import { projectPhotoQueryRowV1, readPhotoQueryBuildStateV1 } from '../src/lightscaper/catalog/photo-query-contract-v1.ts';
 import { PHOTO_QUERY_LIMITS_V1 } from '../src/lightscaper/catalog/photo-query-types-v1.ts';
 import { nativePhotoCurrentV1 } from './helpers/lightscaper-native-catalog-fixture-current.ts';
 
 const current = nativePhotoCurrentV1();
-function nativeRow(photo: PhotoDocumentCurrentV1 = current, changes: Record<string, unknown> = {}) {
+function nativeRow(photo = current, changes: Record<string, unknown> = {}) {
 	const row = projectPhotoQueryRowV1(photo);
 	return { photo_key: row.key, catalog_id: row.catalogId, photo_id: row.photoId, photo_revision: row.summary.photoRevision,
 		row_json: JSON.stringify(row), file_name_key: lightscaperNativeQueryFileNameKeyCurrentV1(row.fileNameSort),

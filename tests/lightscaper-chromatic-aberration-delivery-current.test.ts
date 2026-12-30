@@ -156,12 +156,12 @@ test('Actual Current CA evaluates its native reduced grid before processing and 
 			assert.equal(proxy[x * 4 + 1], before[x * 8 + 1]); assert.equal(proxy[x * 4 + 3], 1);
 			for (const [channel, amount] of [[0, -100], [2, 100]] as const) {
 				const expected = independentlySample1d(2048, x, amount, index => before[index * 8 + channel]);
-				assert.ok(Math.abs(proxy[x * 4 + channel]! - expected) <= 1e-6);
+				assert.ok(Math.abs(proxy[x * 4 + channel] - expected) <= 1e-6);
 			}
 		}
 		assert.ok(proxy.some((value, index) => index % 4 === 0 && value < 0));
 		assert.ok(proxy.some((value, index) => index % 4 === 0 && value > 1));
-		assert.ok(proxy.some((value, index) => index % 4 === 0 && Math.abs(value - full[Math.floor(index / 4) * 8]!) > .01));
+		assert.ok(proxy.some((value, index) => index % 4 === 0 && Math.abs(value - full[Math.floor(index / 4) * 8]) > .01));
 		assert.ok(retired?.every(value => value === 0)); assert.deepEqual(pixels, before);
 	} finally { proxy.fill(0); full.fill(0); pixels.fill(0); before.fill(0); }
 });

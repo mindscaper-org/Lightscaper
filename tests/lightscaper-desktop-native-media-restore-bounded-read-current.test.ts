@@ -13,12 +13,12 @@ import { nativeMediaRestoreFixtureCurrentV1 as fixture } from './helpers/lightsc
 async function observe(path: string, column: 'metadata' | 'payload', maximum: number, mutate: () => void,
 	run: () => Promise<void>): Promise<Readonly<{ injected: boolean; maximumDelivered: number }>> {
 	const prepare = DatabaseSync.prototype.prepare, owners = new WeakMap<object, DatabaseSync>(); let injected = false, maximumDelivered = 0;
-	DatabaseSync.prototype.prepare = function (sql: string): StatementSync {
-		const statement = Reflect.apply(prepare, this, [sql]) as StatementSync; owners.set(statement, this);
+	DatabaseSync.prototype.prepare = function (sql): StatementSync {
+		const statement = Reflect.apply(prepare, this, [sql]); owners.set(statement, this);
 		const get = statement.get;
 		statement.get = function (...args: unknown[]): ReturnType<StatementSync['get']> {
 			const row = Reflect.apply(get, statement, args) as ReturnType<StatementSync['get']>, database = owners.get(statement)!;
-			const file = (Reflect.apply(prepare, database, ['PRAGMA database_list']) as StatementSync).get()?.file;
+			const file = (Reflect.apply(prepare, database, ['PRAGMA database_list'])).get()?.file;
 			if (typeof file === 'string' && resolve(file) === resolve(path)) {
 				const value = row?.[column]; if (value instanceof Uint8Array) maximumDelivered = Math.max(maximumDelivered, value.byteLength);
 				if (!injected && sql.includes(`length(${column})`) && row) { injected = true; mutate(); }
@@ -41,11 +41,11 @@ for (const column of ['metadata', 'payload'] as const) void test(`Native restore
 			assert.equal(typeof value, 'number'); presetBytes = Number(value); });
 		const maximum = column === 'metadata' ? 65_536 : presetBytes;
 		assert.ok(maximum > 0 && maximum < 2 * 1024 * 1024);
-		const replacement = await encode({ name: f.photos[0]!.original.name, mimeType: f.photos[0]!.original.mimeType,
+		const replacement = await encode({ name: f.photos[0].original.name, mimeType: f.photos[0].original.mimeType,
 			lastModified: 0, replaced: 'x'.repeat(Math.max(128 * 1024, maximum + 4096)) });
 		assert.ok(replacement.byteLength > maximum); assert.ok(replacement.byteLength < 4 * 1024 * 1024);
 		await observe(column === 'metadata' ? f.paths.originals.databasePath : f.paths.settings.databasePath, column, maximum, () => {
-			if (column === 'metadata') f.sql('originals', database => { database.prepare('UPDATE native_photo_media_assets SET metadata=? WHERE source_id=?').run(replacement, f.photos[0]!.original.storageKey); });
+			if (column === 'metadata') f.sql('originals', database => { database.prepare('UPDATE native_photo_media_assets SET metadata=? WHERE source_id=?').run(replacement, f.photos[0].original.storageKey); });
 			else f.sql('settings', database => { database.prepare('UPDATE native_photo_settings SET payload=?').run(replacement); });
 		}, async () => { await assert.rejects(f.finish()); });
 	});

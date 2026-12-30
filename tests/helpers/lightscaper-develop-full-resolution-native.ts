@@ -43,7 +43,7 @@ function capture(value: unknown, options: unknown, maximum: number): Readonly<Ca
 	const { signal } = readPhotoDevelopSignalOptionsV2(Object.hasOwn(input, 'signal') ? { signal: field(input, 'signal', label) } : {});
 	const raw = field(input, 'body', label), size: unknown = Reflect.apply(SIZE, raw, []);
 	if (typeof size !== 'number' || !Number.isSafeInteger(size) || size < 1 || size > maximum) throw new RangeError('Native observation body exceeds its admitted byte bound.');
-	const body = Reflect.apply(SLICE, raw, [0, size]) as Blob;
+	const body = Reflect.apply(SLICE, raw, [0, size]);
 	const ports = record(options, 'Native observation ports', ['beforeClose'], []);
 	const before = Object.hasOwn(ports, 'beforeClose') ? field(ports, 'beforeClose', 'Native observation ports') : undefined;
 	if (before !== undefined && typeof before !== 'function') throw new TypeError('Native observation requires a callable beforeClose port.');
@@ -80,11 +80,11 @@ function pngContainer(bytes: Uint8Array) {
 	let srgbIntent: number | null = null, iccProfileCount = 0;
 	for (let offset = 8; offset < bytes.byteLength;) {
 		const length = view.getUint32(offset), type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
-		if (type === 'sRGB') srgbIntent = bytes[offset + 8]!;
+		if (type === 'sRGB') srgbIntent = bytes[offset + 8];
 		if (type === 'iCCP') iccProfileCount++;
 		offset += length + 12;
 	}
-	return Object.freeze({ width: admitted.width, height: admitted.height, bitDepth: bytes[24]!, colorType: bytes[25]!, srgbIntent, iccProfileCount });
+	return Object.freeze({ width: admitted.width, height: admitted.height, bitDepth: bytes[24], colorType: bytes[25], srgbIntent, iccProfileCount });
 }
 
 /** Decode the actual downloaded PNG through native ImageBitmap and an explicit
@@ -102,10 +102,10 @@ export async function inspectDevelopFullResolutionPngNativeV1(value: Readonly<De
 		validation: DevelopFullResolutionReferenceValidationV1 }> | undefined;
 	let failed = false, primary: unknown; const cleanup: unknown[] = [];
 	try {
-		check(input.signal); bytes = new Uint8Array(await (Reflect.apply(READ, input.body, []) as Promise<ArrayBuffer>)); check(input.signal);
+		check(input.signal); bytes = new Uint8Array(await (Reflect.apply(READ, input.body, []))); check(input.signal);
 		assert(bytes.byteLength === input.size, 'Native PNG snapshot byte length changed.');
 		const container = pngContainer(bytes), encodedSha256 = bytesToHex(sha256(bytes));
-		const body = Reflect.apply(SLICE, input.body, [0, input.size, 'image/png']) as Blob;
+		const body = Reflect.apply(SLICE, input.body, [0, input.size, 'image/png']);
 		bitmap = await Reflect.apply(createBitmap, globalThis, [body, {
 			imageOrientation: 'from-image', premultiplyAlpha: 'none', colorSpaceConversion: 'default',
 		}]) as ImageBitmap;
@@ -138,8 +138,8 @@ async function digestBlob(body: Blob, signal?: AbortSignal) {
 	try {
 		for (let offset = 0; offset < size; offset += 65_536) {
 			check(signal); const end = Math.min(size, offset + 65_536);
-			const part = Reflect.apply(SLICE, body, [offset, end]) as Blob;
-			const bytes = new Uint8Array(await (Reflect.apply(READ, part, []) as Promise<ArrayBuffer>));
+			const part = Reflect.apply(SLICE, body, [offset, end]);
+			const bytes = new Uint8Array(await (Reflect.apply(READ, part, [])));
 			try { check(signal); assert(bytes.byteLength === end - offset, 'Retained pack span length changed.'); hash.update(bytes); }
 			finally { wipe(bytes); }
 		}
@@ -168,7 +168,7 @@ export async function inspectDevelopFullResolutionFramescaperNativeV1(value: Rea
 		const project = cloneFramescaperProject(PROFILE, imported.project);
 		assert(project.sources.length === 1 && project.clips.length === 1 && project.projectBin.clips.length === 0
 			&& project.sequences.length === 1 && project.tracks.length === 1, 'The full-resolution fixture requires one actual source and timeline placement.');
-		const source = normalizeFramescaperImageSourceV2(project.sources[0]), clip = project.clips[0]!, sequence = project.sequences[0]!;
+		const source = normalizeFramescaperImageSourceV2(project.sources[0]), clip = project.clips[0], sequence = project.sequences[0];
 		assert(clip.kind === 'image' && clip.sourceId === source.id && clip.sequenceId === sequence.id
 			&& project.primarySequenceId === sequence.id, 'The recipient image clip and sequence do not bind its actual source.');
 		assert(source.canonical.width === WIDTH && source.canonical.height === HEIGHT && !source.canonical.hasAlpha

@@ -37,7 +37,7 @@ function canvasPort() {
 		getContext() { return new Context(this); }
 	}
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
-	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index]!, { configurable: true, value });
+	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return { paints, size, restore() { for (const [index, key] of keys.entries()) { const saved = prior[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } } };
 }
 const SOURCE = new Uint8Array(Array.from({ length: 16 }, () => 255));

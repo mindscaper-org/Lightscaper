@@ -48,7 +48,7 @@ export function openMediaRestoreExistingV1(open: IDBFactory['open'], name: strin
 }
 
 export async function assertMediaRestoreOwnerV1(stores: Readonly<Record<string, IDBObjectStore>>, allocation: PhotoLibraryRestoreAllocationV1) {
-	const row = readClosedDomainRecord(await request(stores.settings!.get(PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1)), 'media restore owner', ['key', 'value']);
+	const row = readClosedDomainRecord(await request(stores.settings.get(PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1)), 'media restore owner', ['key', 'value']);
 	if (readClosedDomainField(row, 'key', 'media restore owner') !== PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1) throw new Error('Media restore owner is missing.');
 	assertPhotoLibraryRestoreOwnerMarkerV1(readClosedDomainField(row, 'value', 'media restore owner'), allocation, 'media');
 }
@@ -61,12 +61,12 @@ export function mediaRestoreDescriptorV1(value: unknown, assetId: string): Photo
 		|| row.mediaChunkCount !== Math.ceil(row.size / MEDIA_ASSET_STREAM_CHUNK_BYTES)
 		|| !Number.isSafeInteger(row.catalogRootCount ?? 0) || Number(row.catalogRootCount ?? 0) < 0) throw new TypeError('Restore media descriptor is malformed.');
 	return Object.freeze({ assetId, sha256: row.sha256 as string, size: row.size, token: row.mediaContentToken!,
-		chunkToken: row.mediaChunkToken, chunkCount: row.mediaChunkCount as number, rootCount: Number(row.catalogRootCount ?? 0) });
+		chunkToken: row.mediaChunkToken, chunkCount: row.mediaChunkCount, rootCount: Number(row.catalogRootCount ?? 0) });
 }
 export async function readMediaRestoreDescriptorV1(database: IDBDatabase, allocation: PhotoLibraryRestoreAllocationV1,
 	assetId: string, signal: AbortSignal) {
 	return catalogTransaction(database, ['settings', 'mediaAssets'], 'readonly', async stores => {
-		await assertMediaRestoreOwnerV1(stores, allocation); const row: unknown = await request(stores.mediaAssets!.get(assetId));
+		await assertMediaRestoreOwnerV1(stores, allocation); const row: unknown = await request(stores.mediaAssets.get(assetId));
 		return row === undefined ? null : mediaRestoreDescriptorV1(row, assetId);
 	}, signal);
 }
@@ -76,15 +76,15 @@ export async function readMediaRestoreCatalogPageV1(database: IDBDatabase, alloc
 	root: PhotoCatalogRootV1, afterKey: string | null, signal: AbortSignal): Promise<readonly PhotoMediaRestoreBindingV1[]> {
 	assertPhotoCatalogRestoreNamespaceProfileV1(database, allocation);
 	return catalogTransaction(database, ['catalogs', 'catalogStates', 'photos', 'photoQueryBuildStatesV2', PHOTO_CATALOG_RESTORE_OWNER_STORE_V1], 'readonly', async stores => {
-		await assertPhotoCatalogRestoreOwnerV1(stores[PHOTO_CATALOG_RESTORE_OWNER_STORE_V1]!, allocation);
-		const current = readValidatedPhotoCatalogRootV1(await request(stores.catalogs!.get(root.id)));
-		const index = readIndexState(await request(stores.catalogStates!.get(root.id)));
-		const build = readPhotoQueryBuildStateV2(await request(stores.photoQueryBuildStatesV2!.get(root.id)), root.id);
+		await assertPhotoCatalogRestoreOwnerV1(stores[PHOTO_CATALOG_RESTORE_OWNER_STORE_V1], allocation);
+		const current = readValidatedPhotoCatalogRootV1(await request(stores.catalogs.get(root.id)));
+		const index = readIndexState(await request(stores.catalogStates.get(root.id)));
+		const build = readPhotoQueryBuildStateV2(await request(stores.photoQueryBuildStatesV2.get(root.id)), root.id);
 		if (JSON.stringify(current) !== JSON.stringify(root) || index.rootRevision !== root.revision || index.indexRevision !== 0
 			|| index.id !== root.id || index.photoCount !== root.photoCount || !build.ready || build.indexedCount !== root.photoCount || build.afterKey !== null) {
 			throw new Error('Catalog restore candidate is not exactly finished.');
 		}
-		return Object.freeze(await readCursorPage(stores.photos!, { afterPrimaryKey: afterKey ?? undefined, limit: 64,
+		return Object.freeze(await readCursorPage(stores.photos, { afterPrimaryKey: afterKey ?? undefined, limit: 64,
 			project(value, key) {
 				const photo = readStoredPhoto(value);
 				if (photo.catalogId !== root.id || key !== `${root.id}|${photo.id}`) throw new Error('Restore photo scope/key differs.');
@@ -98,8 +98,8 @@ export async function assertMediaRestorePhotoRootV1(database: IDBDatabase, alloc
 	binding: PhotoMediaRestoreBindingV1, signal: AbortSignal) {
 	await catalogTransaction(database, ['settings', 'mediaAssets', 'catalogOriginalRoots'], 'readonly', async stores => {
 		await assertMediaRestoreOwnerV1(stores, allocation);
-		const root = normalizeCatalogOriginalRoot(await request(stores.catalogOriginalRoots!.get(catalogOriginalKey(allocation.catalogId, allocation.operationId, binding.photoId))));
-		const descriptor = mediaRestoreDescriptorV1(await request(stores.mediaAssets!.get(binding.assetId)), binding.assetId);
+		const root = normalizeCatalogOriginalRoot(await request(stores.catalogOriginalRoots.get(catalogOriginalKey(allocation.catalogId, allocation.operationId, binding.photoId))));
+		const descriptor = mediaRestoreDescriptorV1(await request(stores.mediaAssets.get(binding.assetId)), binding.assetId);
 		if (root.catalogId !== allocation.catalogId || root.importId !== allocation.operationId || root.photoId !== binding.photoId
 			|| root.assetId !== binding.assetId || root.sourceId !== binding.sourceId || root.sha256 !== binding.sha256 || root.size !== binding.size
 			|| root.mediaContentToken !== descriptor.token || descriptor.sha256 !== binding.sha256 || descriptor.size !== binding.size) throw new Error('Stored photo original differs from its media custody.');
@@ -111,7 +111,7 @@ export async function verifyMediaRestoreAssetV1(database: IDBDatabase, allocatio
 	assetId: string, signal: AbortSignal) {
 	return catalogTransaction(database, ['settings', 'mediaAssets', 'mediaAssetChunks', 'catalogOriginalRoots'], 'readonly', async stores => {
 		await assertMediaRestoreOwnerV1(stores, allocation);
-		const descriptor = mediaRestoreDescriptorV1(await request(stores.mediaAssets!.get(assetId)), assetId), digest = sha256.create();
+		const descriptor = mediaRestoreDescriptorV1(await request(stores.mediaAssets.get(assetId)), assetId), digest = sha256.create();
 		let roots = 0, after: string | null = null;
 		do {
 			const page: string[] = await readCursorPage(stores.catalogOriginalRoots!.index('assetId'), { query: assetId, afterPrimaryKey: after ?? undefined, limit: 64,
@@ -124,7 +124,7 @@ export async function verifyMediaRestoreAssetV1(database: IDBDatabase, allocatio
 		if (roots < 1 || roots !== descriptor.rootCount) throw new Error('Restore media custody count differs.');
 		for (let index = 0; index < descriptor.chunkCount; index++) {
 			checkMediaRestoreSignalV1(signal);
-			const key = mediaAssetChunkKey(descriptor.chunkToken, index), chunk = await request(stores.mediaAssetChunks!.get(key)) as Record<string, unknown> | undefined;
+			const key = mediaAssetChunkKey(descriptor.chunkToken, index), chunk = await request(stores.mediaAssetChunks.get(key)) as Record<string, unknown> | undefined;
 			const size = Math.min(MEDIA_ASSET_STREAM_CHUNK_BYTES, descriptor.size - index * MEDIA_ASSET_STREAM_CHUNK_BYTES);
 			if (!chunk || chunk.key !== key || chunk.sourceId !== assetId || chunk.mediaChunkToken !== descriptor.chunkToken || chunk.index !== index
 				|| chunk.payloadEncoding !== 'array-buffer-v1' || Object.hasOwn(chunk, 'payload') || !(chunk.payloadBytes instanceof ArrayBuffer)

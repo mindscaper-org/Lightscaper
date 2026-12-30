@@ -200,7 +200,7 @@ async function heldImport(mode: Mode) {
 			assert.deepEqual(settings.presets[0]?.settings, SETTINGS); mediaCloses = 0; catalogCloses = 0;
 			importing = outcome(session.developImport.importFiles([new File([SELECTED], 'new-selected.png', { type: 'image/png', lastModified: 0 })], {
 				schemaVersion: 2, developPreset: { schemaVersion: 2, catalogId: f.catalogId, presetId: 'preset', expectedRevision: choices.revision },
-				settings: settings.presets[0]!.settings, signal: stop.signal, onAcknowledged: item => { acknowledged.push(item); },
+				settings: settings.presets[0].settings, signal: stop.signal, onAcknowledged: item => { acknowledged.push(item); },
 			}));
 			await Promise.race([entered.promise, importing.then(value => { if (!value.ok) throw value.error; throw new Error('Actual import settled without entering the requested owner hold.'); })]);
 			assert.notEqual(currentKey, ''); assert.equal(acknowledged.length, Number(mode === 'retire'));

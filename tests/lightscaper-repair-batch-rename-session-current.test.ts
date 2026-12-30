@@ -162,7 +162,7 @@ test('a native ACK held across opaque cancellation remains in the partial receip
 		assert.equal(await Promise.race([entered.promise.then(() => true), observed.then(() => false)]), true);
 		stop.abort(opaque.proxy); assert.equal(await remainsPending(work), true); closing = f.session.close(); assert.equal(f.session.close(), closing);
 		assert.equal(await remainsPending(closing), true); release.resolve(); const outcome = await observed; assert.ok(outcome.ok); const receipt = outcome.value;
-		await closing; assert.equal(receipt.completion, 'cancelled'); assert.equal(receipt.items.length, 1); assert.equal(receipt.items[0]!.status, 'renamed'); assert.ok(receipt.undo);
+		await closing; assert.equal(receipt.completion, 'cancelled'); assert.equal(receipt.items.length, 1); assert.equal(receipt.items[0].status, 'renamed'); assert.ok(receipt.undo);
 		assert.deepEqual(receipt.undo.items.map(row => row.index), [0]); assert.equal(f.saved.length, 1);
 		const after = await f.inspect(); assert.deepEqual(after[0]!.photo, renamed(before[0]!.photo, 'Photo 1-07.png')); assert.deepEqual(after[1], before[1]);
 		assert.deepEqual(after.map(row => row.bytes), before.map(row => row.bytes));

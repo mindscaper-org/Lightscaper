@@ -77,7 +77,7 @@ function bitmapBoundary(beforeReturn?: () => Promise<void>) {
 		const plane = new Uint8Array(row.subarray(1)), bitmap = { width: 2, height: 1, close() { closed++; plane.fill(0); retired.resolve(); } };
 		planes.set(bitmap, plane); opened++; await beforeReturn?.(); return bitmap;
 	};
-	for (const [index, value] of [undefined, open, Canvas].entries()) Object.defineProperty(globalThis, keys[index]!, { configurable: true, value });
+	for (const [index, value] of [undefined, open, Canvas].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return { bodies, retired: retired.promise, get opened() { return opened; }, get closed() { return closed; }, restore() {
 		for (const [index, key] of keys.entries()) { const descriptor = saved[index];
 			if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); }

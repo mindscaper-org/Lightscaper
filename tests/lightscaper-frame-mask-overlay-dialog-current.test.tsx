@@ -39,7 +39,7 @@ function paintBoundary() {
 	class Canvas { get width() { return plane(this).width; } set width(value: number) { plane(this).width = value; plane(this).pixels = []; }
 		get height() { return plane(this).height; } set height(value: number) { plane(this).height = value; plane(this).pixels = []; }
 		getContext() { return new Context(this); } }
-	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index]!, { configurable: true, value });
+	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return { planes, restore() { for (const [index, key] of keys.entries()) { const descriptor = prior[index]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } } };
 }
 async function fixture(locale = 'en', strict = false) {
@@ -132,7 +132,7 @@ test('failed opaque native preview hands joined footer Close to the outer owner 
 		await waitFor(async () => { await act(async () => { await settle(); }); return f.dom.one('[data-frame-image-develop-preview]').getAttribute('data-state') === 'failed'; }, 'opaque native preview failure is presented');
 		await f.click(f.text.apply); assert.equal(f.applied.length, 0); const retirements = f.retirements(); assert.equal(retirements.length, 1);
 		await f.click(f.text.close); await waitFor(() => f.closes() === 1, 'failed preview still hands off joined outer Close');
-		const result = await retirements[0]!().then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
+		const result = await retirements[0]().then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
 		assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, proxy), true);
 		assert.equal(f.applied.length, 0); assert.ok(f.backings.every(bytes => bytes.every(byte => byte === 0)));
 	} finally { await f.dispose(); }

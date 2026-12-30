@@ -162,7 +162,7 @@ async function applyBatch(profile: Profile, host: { readonly presetStorage?: Rea
 							historyCursor: saved.versions.find(version => version.id === target.versionId)!.workspace!.cursor };
 					});
 				} catch (error) {
-					if (aborted(signal) || outcomes[index]!.status !== 'not-attempted') throw error;
+					if (aborted(signal) || outcomes[index].status !== 'not-attempted') throw error;
 					const conflict = revisionConflict(error, profile);
 					outcomes[index] = { ...slot, status: conflict ? 'conflict' : 'failed', code: conflict ? 'revision-conflict' : 'operation-failed' };
 				}

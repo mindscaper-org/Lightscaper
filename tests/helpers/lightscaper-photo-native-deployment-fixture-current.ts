@@ -110,7 +110,7 @@ function fixtureFor(input: Readonly<{ context: TestContext; directory: string; r
 /** A pass-through observer of actual FileHandle.sync. It never supplies a fake
  * success/result; the foreign actor runs only after genuine file sync joined. */
 export async function withPhotoNativeFileSyncCurrentV1(directory: string, observe: () => Promise<void>, work: () => Promise<void>) {
-	const probe = await open(join(directory, 'sync-probe'), 'wx'); const prototype: object = Object.getPrototypeOf(probe) as object; await probe.close();
+	const probe = await open(join(directory, 'sync-probe'), 'wx'); const prototype = Object.getPrototypeOf(probe) as object; await probe.close();
 	const descriptor = Object.getOwnPropertyDescriptor(prototype, 'sync'); assert.ok(descriptor && typeof descriptor.value === 'function');
 	const sync = descriptor.value as (...args: unknown[]) => Promise<void>; let entered = false;
 	Object.defineProperty(prototype, 'sync', { ...descriptor, value: async function(this: Awaited<ReturnType<typeof open>>, ...args: unknown[]) {

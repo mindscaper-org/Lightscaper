@@ -43,7 +43,7 @@ test('Current authored slots retain repeated families, one legacy prefix, disabl
 	assert.deepEqual(slots.map(slot => extent(slot.output)), [[4, 6], [4, 6], [4, 6], [4, 6], [2, 6], [2, 6], [2, 6], [2, 6], [2, 6]]);
 	for (let index = 1; index < slots.length; index++) assert.equal(slots[index].incoming, slots[index - 1].output);
 	assert.equal(slots[0].incoming, metadata.descriptor); assert.equal(slots.at(-1)!.output, metadata.finalDescriptor);
-	assert.equal(slots[2].incoming, slots[2].output); assert.equal(metadata.stages[6]!.kind, 'geometry');
+	assert.equal(slots[2].incoming, slots[2].output); assert.equal(metadata.stages[6].kind, 'geometry');
 	for (const value of [metadata, owned, slots, ...slots, ...slots.map(slot => slot.identity)]) assert.equal(Object.isFrozen(value), true);
 });
 

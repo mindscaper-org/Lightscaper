@@ -37,13 +37,13 @@ export function createLargeLibraryPhotoBatchV1(template: unknown, offset: unknow
 	return Object.freeze(Array.from({ length: count }, (_, item) => {
 		const index = start + item, masterId = `large-master-${String(index).padStart(5, '0')}`;
 		const photo = normalizePhotoDocumentV1({ ...source, id: largeLibraryPhotoIdV1(index), activeVersionId: masterId,
-			versions: [{ ...source.versions[0]!, id: masterId }],
+			versions: [{ ...source.versions[0], id: masterId }],
 			metadata: { ...source.metadata, fileName: `Photo-${String(SPEC.photoCount - index).padStart(5, '0')}.png`,
 				title: index === SPEC.photoCount - 1 ? SPEC.sparseSearchText : `Library fixture ${index % 100}`,
 				captureTime: index % 3 === 0 ? null : { local: `2026-09-${String(index % 28 + 1).padStart(2, '0')}T12:00:00.000`, offsetMinutes: null } },
 			folderId: index % 37 === 0 ? 'folder-one' : null,
 			keywordIds: index % 2 === 0 ? ['landscape'] : [], collectionIds: index % 3 === 0 ? ['manual'] : [],
-			rating: index % 6, flag: index % 10 === 0 ? 'reject' : index % 4 === 0 ? 'pick' : 'unflagged', colorLabel: COLORS[index % COLORS.length]!,
+			rating: index % 6, flag: index % 10 === 0 ? 'reject' : index % 4 === 0 ? 'pick' : 'unflagged', colorLabel: COLORS[index % COLORS.length],
 		});
 		if (new TextEncoder().encode(JSON.stringify(photo)).byteLength > SPEC.maximumDocumentBytes) throw new RangeError('Fixture photo exceeds its document byte bound.');
 		return photo;

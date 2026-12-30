@@ -185,7 +185,7 @@ test('named Source2 recipe hashes and actual packed Frame pixels survive a fresh
 	const received = createPhotoFramescaperHandoffPhotoV1({ source, catalog: { ...root(), id: 'received-catalog', photoCount: 0 },
 		ownership: { photoId: 'received-photo', originalId: 'received-original', storageKey: 'received-body', masterVersionId: 'received-master' },
 		createdAt: CURRENT_TIME, metadata: photoArchiveFixture().photo.metadata, extractedMetadata: null });
-	assert.deepEqual(received.versions[0]!.develop, develop); assert.equal(received.original.contentSha256, source.original.sha256);
+	assert.deepEqual(received.versions[0].develop, develop); assert.equal(received.original.contentSha256, source.original.sha256);
 	assert.deepEqual([...f.pack.bytes], packed); assert.deepEqual([...f.original], original);
 	assert.throws(() => normalizeFramescaperImageSourceV2({ ...source, develop: other.request.source.develop }), /provenance|binding/iu);
 });

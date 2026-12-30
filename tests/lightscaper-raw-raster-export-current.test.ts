@@ -82,7 +82,7 @@ test('Current RAW default PNG8 converts native developed pixels once at the code
 		const work = owner.start(f.request); assert.deepEqual(f.events, ['picker']); const receipt = await work;
 		assert.equal(receipt.status, 'download-started'); assert.deepEqual([receipt.width, receipt.height], [32, 32]);
 		const expected = f.words.map((value, index) => index % 4 === 3 ? Math.round(value * 255 / 65535) : encoded(value / 65535));
-		assert.deepEqual([...decodePng(f.deliveries[0]!).pixels], expected);
+		assert.deepEqual([...decodePng(f.deliveries[0]).pixels], expected);
 		assert.ok(f.events.indexOf('download') > f.events.indexOf('original-settled'));
 		assert.ok(f.encodedBuffers.every(bytes => bytes.every(value => value === 0)));
 		assert.deepEqual(await f.original.withFrame(f.bound, view => [...view.frame.pixels]), f.words);
@@ -115,7 +115,7 @@ test('actual Current RAW PNG16 Capture metadata preserves native samples and sto
 		await owner.start({ ...f.request, output: { ...OUTPUT16, metadataScope: 'capture' },
 			readMetadata: async (photoId, expectedRevision, options) => { const snapshot = await f.session.readMetadata(photoId, options);
 				assert.equal(snapshot.revision, expectedRevision); return { catalogId: f.saved.catalogId, snapshot }; } });
-		assert.deepEqual(decode16(f.deliveries[0]!).samples, f.words.map((value, index) => index % 4 === 3 ? value : encoded(Math.fround(value / 65535), 65535)));
+		assert.deepEqual(decode16(f.deliveries[0]).samples, f.words.map((value, index) => index % 4 === 3 ? value : encoded(Math.fround(value / 65535), 65535)));
 		const facts = readImageMetadataV1(f.deliveries[0]); assert.deepEqual(facts.issues, []); assert.equal(facts.exif?.orientation, 1);
 		assert.equal(facts.exif?.cameraMake, before.extracted?.exif?.cameraMake ?? null); assert.equal(facts.exif?.artist, null);
 		assert.deepEqual(await f.session.readMetadata(f.bound.photoId), before); assert.deepEqual(await f.original.withFrame(f.bound, view => [...view.frame.pixels]), f.words);
@@ -135,7 +135,7 @@ test('native output sizing and graphic overlay follow saved HDR Develop before f
 			withGraphicFrame: async (_request, consume) => consume(mark, { orientation: 1, runtimeVersion: 'owned-graphic' }) });
 		const expected: number[] = [];
 		for (const y of [0, 16]) for (const x of [0, 16]) for (let channel = 0; channel < 4; channel++) {
-			const native = Math.fround(f.words[(y * 32 + x) * 4 + channel]! / 65535);
+			const native = Math.fround(f.words[(y * 32 + x) * 4 + channel] / 65535);
 			expected.push(channel === 3 ? 65535 : encoded(Math.fround(Math.fround(native * 4) * (1 - 128 / 255)), 65535));
 		}
 		const result = decode16(f.deliveries[0]); assert.deepEqual([result.width, result.height], [2, 2]); assert.deepEqual(result.samples, expected);

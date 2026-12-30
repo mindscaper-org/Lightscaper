@@ -96,7 +96,7 @@ async function replaceNativePhoto(f: Awaited<ReturnType<typeof publicationFixtur
 	const opening = f.native.factory.open(CATALOG_DATABASE), database = await new Promise<IDBDatabase>((resolve, reject) => {
 		opening.onsuccess = () => { resolve(opening.result); }; opening.onerror = () => { reject(opening.error); };
 	});
-	try { await transact(database, ['photos'], 'readwrite', stores => request(stores.photos!.put({ key: `${CATALOG}|${photo.id}`, document: photo }))); }
+	try { await transact(database, ['photos'], 'readwrite', stores => request(stores.photos.put({ key: `${CATALOG}|${photo.id}`, document: photo }))); }
 	finally { database.close(); }
 }
 

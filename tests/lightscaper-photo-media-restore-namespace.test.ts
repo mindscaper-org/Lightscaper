@@ -91,7 +91,7 @@ function holdOpen(factory: IDBFactory) {
 				opening.onblocked?.call(opening, Object.assign(new Event('blocked'), { oldVersion: 0, newVersion: EDITOR_STORAGE_DATABASE_VERSION })); entered.resolve();
 				void release.promise.then(() => { prior.set!.call(opening, success); (prior.get!.call(opening) as (event: Event) => void)(event); });
 			}; } }); return opening;
-	}) as IDBFactory['open'];
+	});
 	return { entered: entered.promise, release: () => { release.resolve(); }, restore: () => { factory.open = original; } };
 }
 
@@ -321,7 +321,7 @@ for (const reason of [null, 17, 'cancelled']) test(`upgrade cancellation retains
 	const f = fixture(), stop = new AbortController(); let created = 0;
 	f.setUpgrade(opening => {
 		const create = opening.result.createObjectStore.bind(opening.result);
-		opening.result.createObjectStore = ((...args: Parameters<IDBDatabase['createObjectStore']>) => { created++; return create(...args); }) as IDBDatabase['createObjectStore'];
+		opening.result.createObjectStore = ((...args: Parameters<IDBDatabase['createObjectStore']>) => { created++; return create(...args); });
 		stop.abort(reason);
 	});
 	await assert.rejects(createPhotoMediaRestoreNamespaceV1({ indexedDB: f.factory, allocation: allocation(), signal: stop.signal }), (error: unknown) => error === reason);
@@ -354,12 +354,12 @@ test('inspection joins held marker success before closing the borrowed handle', 
 		const current = transaction(...args), objectStore = current.objectStore.bind(current);
 		current.objectStore = key => {
 			const store = objectStore(key); if (key !== 'settings') return store; const get = store.get.bind(store);
-			store.get = ((query: IDBValidKey | IDBKeyRange) => {
+			store.get = ((query) => {
 				const reading = get(query); let success: IDBRequest['onsuccess'] = null;
 				Object.defineProperty(reading, 'onsuccess', { configurable: true, set(value: IDBRequest['onsuccess']) { success = value; },
 					get() { return (event: Event) => { entered.resolve(); void release.promise.then(() => success?.call(reading, event)); }; } });
 				return reading;
-			}) as IDBObjectStore['get']; return store;
+			}); return store;
 		}; return current;
 	}) as IDBDatabase['transaction'];
 	const work = inspectPhotoMediaRestoreNamespaceV1({ indexedDB: f.factory, allocation: allocation(), signal: stop.signal }).catch((error: unknown) => { failure = error; });

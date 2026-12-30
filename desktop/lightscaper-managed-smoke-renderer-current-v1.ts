@@ -216,7 +216,7 @@ async function wait<Value>(read: () => Value | null | undefined | false, label: 
 		const observer = new MutationObserver(check);
 		const timer = setTimeout(() => { observer.disconnect(); reject(new Error(`Managed smoke timed out awaiting ${label}; alerts: ${[...document.querySelectorAll('[role="alert"]')].map(node => node.textContent).join(' | ')}`)); }, 45_000);
 		function check(): void {
-			try { const value = read(); if (value) { clearTimeout(timer); observer.disconnect(); resolve(value as NonNullable<Value>); } }
+			try { const value = read(); if (value) { clearTimeout(timer); observer.disconnect(); resolve(value); } }
 			catch (error) { clearTimeout(timer); observer.disconnect(); reject(error); }
 		}
 		observer.observe(document, { subtree: true, childList: true, attributes: true, characterData: true }); check();

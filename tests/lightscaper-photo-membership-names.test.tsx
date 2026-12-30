@@ -28,7 +28,7 @@ test('one64-ID display page borrows definition reads serially and renders human 
 		} });
 	try {
 		assert.equal(calls.length, 1); assert.equal(mounted.dom.container.querySelectorAll('[data-membership-id]').length, 64);
-		await act(async () => { first.resolve(result(calls[0]!, 'First human keyword')); });
+		await act(async () => { first.resolve(result(calls[0], 'First human keyword')); });
 		assert.equal(calls.length, 64); assert.equal(maximum, 1);
 		assert.equal(mounted.dom.one('[data-membership-name="opaque-0"]').textContent, 'First human keyword');
 		assert.equal(mounted.dom.one('[data-membership-name="opaque-63"]').textContent, 'Keyword 64');

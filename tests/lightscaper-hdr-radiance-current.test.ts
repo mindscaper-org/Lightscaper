@@ -31,7 +31,7 @@ test('independent unit-profile radiance literal reconstructs three and determini
 
 test('native word tiles retain HDR, mixed clipped channels and subword precision without a byte intermediate', async () => {
 	const api = await owner(), exposures = [.25, 1, 4], aligned = await plan(3, 1, exposures), tile = api.prepareImageHdrRadianceTileV1(aligned, { x: 0, y: 0, width: 3, height: 1 });
-	const scene = [[3, .5, .125], [.1, 2, .25], [1 / 65535, 2 / 65535, 3 / 65535]], frames = exposures.map(exposure => words(3, 1, x => scene[x]!.map(n => code(n * exposure))));
+	const scene = [[3, .5, .125], [.1, 2, .25], [1 / 65535, 2 / 65535, 3 / 65535]], frames = exposures.map(exposure => words(3, 1, x => scene[x].map(n => code(n * exposure))));
 	const before = frames.map(source => source.pixels.slice()); let borrowed: Float32Array | undefined;
 	await api.withImageHdrRadianceTileV1(tile, frames, view => {
 		borrowed = view.frame.pixels; assert.equal(view.frame.descriptor.sampleFormat, 'float32');

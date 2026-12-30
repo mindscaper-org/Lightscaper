@@ -106,7 +106,7 @@ test('CPU preparation decides candidate existence, including zero-mix B/W, quant
 		assert.equal(plan.slots[0].candidateRequired, fixture.candidate, fixture.value.id);
 		assert.equal(plan.checkpoints[0].mode, fixture.candidate ? 'blend' : 'declared-only');
 		assert.equal(plan.imageTextureCount, fixture.candidate ? 3 : 2);
-		if (fixture.value.id === 'clarity-disabled') assert.equal(plan.slots[0]!.pass?.kind, 16, 'Existing inactive private pass is retained.');
+		if (fixture.value.id === 'clarity-disabled') assert.equal(plan.slots[0].pass?.kind, 16, 'Existing inactive private pass is retained.');
 	}
 });
 

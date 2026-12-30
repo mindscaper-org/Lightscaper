@@ -31,7 +31,7 @@ export async function finishPhotoMediaRestoreForProfileV1(profile: PhotoCatalogR
 	assertPhotoCatalogRestoreProfileV1(profile);
 	await catalogTransaction(media, ['settings'], 'readonly', async stores => {
 		await assertMediaRestoreOwnerV1(stores, allocation);
-		await assertPhotoMediaRestorePresetsForProfileV1(profile, stores.settings!, root.id, presets);
+		await assertPhotoMediaRestorePresetsForProfileV1(profile, stores.settings, root.id, presets);
 	}, signal);
 	const auditResources = async (): Promise<void> => {
 		if (profile !== 'legacy2') await auditPhotoMediaRestoreResourcesForProfileV1(profile, media, catalog, allocation, root, presets, luts, maskRasters, signal);
@@ -55,7 +55,7 @@ export async function finishPhotoMediaRestoreForProfileV1(profile: PhotoCatalogR
 	await inventory(media, allocation, 'catalogOriginalRoots', photoCount, async key => {
 		await catalogTransaction(media, ['settings', 'catalogOriginalRoots'], 'readonly', async stores => {
 			await assertMediaRestoreOwnerV1(stores, allocation);
-			const row = normalizeCatalogOriginalRoot(await request(stores.catalogOriginalRoots!.get(key)));
+			const row = normalizeCatalogOriginalRoot(await request(stores.catalogOriginalRoots.get(key)));
 			if (row.key !== key || row.catalogId !== root.id || row.importId !== allocation.operationId) throw new Error('Restore custody contains a foreign root.');
 		}, signal);
 	}, signal);
@@ -74,12 +74,12 @@ export async function finishPhotoMediaRestoreForProfileV1(profile: PhotoCatalogR
 	// Scalar native count fence supplements the completed bounded canonical audit. Backend count cost is not claimed O(1).
 	return catalogTransaction(media, ['settings', 'mediaAssets', 'mediaAssetChunks', 'catalogOriginalRoots', 'analysis'], 'readwrite', async stores => {
 		await assertMediaRestoreOwnerV1(stores, allocation);
-		await assertPhotoMediaRestorePresetsForProfileV1(profile, stores.settings!, root.id, presets);
+		await assertPhotoMediaRestorePresetsForProfileV1(profile, stores.settings, root.id, presets);
 		for (const [name, count] of [['mediaAssets', originalCount], ['mediaAssetChunks', chunks], ['catalogOriginalRoots', photoCount]] as const) {
-			if (await request(stores[name]!.count()) !== count) throw new Error('Restore inventory changed before completion.');
+			if (await request(stores[name].count()) !== count) throw new Error('Restore inventory changed before completion.');
 		}
-		await assertPhotoMediaRestoreLutsV1(stores.analysis!, luts, signal);
-		await assertPhotoMediaRestoreMaskRastersV1(stores.analysis!, maskRasters, signal);
+		await assertPhotoMediaRestoreLutsV1(stores.analysis, luts, signal);
+		await assertPhotoMediaRestoreMaskRastersV1(stores.analysis, maskRasters, signal);
 		return Object.freeze({ photoCount, originalCount, originalByteLength, lutCount: luts.length,
 			lutByteLength: luts.reduce((total, row) => total + row.reference.byteLength, 0) });
 	}, signal); // Completed native acknowledgement wins a later cancellation.
@@ -89,19 +89,19 @@ async function promote(database: IDBDatabase, allocation: PhotoLibraryRestoreAll
 	let after: string | null = null, count = 0;
 	for (;;) {
 		const prefix = `${JSON.stringify([allocation.catalogId, allocation.operationId]).slice(0, -1)},`;
-		const keys = await catalogTransaction(database, ['catalogOriginalRoots'], 'readonly', stores => readKeys(stores.catalogOriginalRoots!, after, 16, total - count, prefix), signal);
+		const keys = await catalogTransaction(database, ['catalogOriginalRoots'], 'readonly', stores => readKeys(stores.catalogOriginalRoots, after, 16, total - count, prefix), signal);
 		if (!keys.length) break;
 		const provisional = keys;
 		await catalogTransaction(database, ['settings', 'mediaAssets', 'catalogOriginalRoots'], 'readwrite', async stores => {
 			await assertMediaRestoreOwnerV1(stores, allocation);
 			for (const key of provisional) {
-				const row = normalizeCatalogOriginalRoot(await request(stores.catalogOriginalRoots!.get(key)));
+				const row = normalizeCatalogOriginalRoot(await request(stores.catalogOriginalRoots.get(key)));
 				if (row.catalogId !== allocation.catalogId || row.importId !== allocation.operationId) throw new Error('Restore provisional custody changed.');
-				await putCatalogOriginalRoot(stores, await makeCatalogOriginalRoot(stores.mediaAssets!, allocation.catalogId, null, row));
+				await putCatalogOriginalRoot(stores, await makeCatalogOriginalRoot(stores.mediaAssets, allocation.catalogId, null, row));
 				await deleteCatalogOriginalRoot(stores, key);
 			}
 		}, signal);
-		count += provisional.length; after = keys[keys.length - 1]!;
+		count += provisional.length; after = keys[keys.length - 1];
 		if (count === total) return;
 	}
 	if (count !== total) throw new Error('Restore custody promotion is incomplete.');
@@ -111,11 +111,11 @@ async function inventory(database: IDBDatabase, allocation: PhotoLibraryRestoreA
 	let count = 0, after: string | null = null;
 	for (;;) {
 		const keys = await catalogTransaction(database, ['settings', store], 'readonly', async stores => {
-			await assertMediaRestoreOwnerV1(stores, allocation); return readKeys(stores[store]!, after, 64, maximum - count);
+			await assertMediaRestoreOwnerV1(stores, allocation); return readKeys(stores[store], after, 64, maximum - count);
 		}, signal);
 		if (!keys.length) break;
 		for (const key of keys) { await visit(key); count++; checkMediaRestoreSignalV1(signal); }
-		after = keys[keys.length - 1]!;
+		after = keys[keys.length - 1];
 	}
 	if (count !== maximum) throw new Error('Restore physical inventory count differs.');
 }
@@ -130,7 +130,7 @@ function readKeys(store: IDBObjectStore, after: string | null, limit: number, re
 			const row = opening.result; if (!row) { resolve(keys); return; }
 			const key = row.primaryKey;
 			if (typeof key !== 'string' || key.length > 1024 || !/^[\u0020-\u007e]+$/u.test(key)
-				|| (after !== null && key <= after) || (keys.length && key <= keys[keys.length - 1]!)) { reject(new TypeError('Restore media requires bounded ordered ASCII keys.')); return; }
+				|| (after !== null && key <= after) || (keys.length && key <= keys[keys.length - 1])) { reject(new TypeError('Restore media requires bounded ordered ASCII keys.')); return; }
 			if (keys.length >= remaining) { reject(new Error('Restore media contains excess physical rows.')); return; }
 			keys.push(key); if (keys.length === limit) resolve(keys); else row.continue();
 		};

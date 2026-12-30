@@ -58,7 +58,7 @@ test('actual runtime3 Close joins a selected LUT consumer, retires once and wipe
 
 test('actual current Session imports a saved resource recipe through native custody and refuses a later missing body before saving', async () => {
 	const f = mediaRestoreFixture(), media = new PhotoMediaStoreV1({ indexedDB: f.factory, locks: null, preferOpfs: false });
-	const resources = await media.getCubeLutResources(), input = photoArchiveFixture(), recipe = lutArchiveFixture().row.presets[0]!;
+	const resources = await media.getCubeLutResources(), input = photoArchiveFixture(), recipe = lutArchiveFixture().row.presets[0];
 	const catalog = new PhotoCatalogRepositoryV2({ indexedDB: f.factory, verifyOriginal: media.verifyOriginal,
 		verifyResources: (photo, signal) => resources.verifyPhoto(photo, signal) });
 	await catalog.createCatalog({ schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog', id: 'catalog-1',

@@ -37,7 +37,7 @@ test('Lightscaper native legacy rebuild byte bound includes derived row and stop
 		const effects = Array.from({ length: 95 }, (_, i) => ({ id: `effect-${String(i)}-${'x'.repeat(100)}`, type: 'color-adjust', enabled: true, params: {} }));
 		const f = seed(db, 8, { ready: false, rows: false, patch: p => normalizePhotoDocumentCurrentV1({ ...p, schemaVersion: 2,
 			activeVersionId: 'version-0', versions: Array.from({ length: 64 }, (_, i) => ({ ...p.versions[0], id: `version-${String(i)}`,
-				kind: i === 0 ? 'master' : 'virtual-copy', develop: { ...p.versions[0].develop, effects: [...p.versions[0]!.develop.effects, ...effects] } })) }) });
+				kind: i === 0 ? 'master' : 'virtual-copy', develop: { ...p.versions[0].develop, effects: [...p.versions[0].develop.effects, ...effects] } })) }) });
 		let expected = 0, bytes = 0;
 		for (const p of f.photos) { const length = Buffer.byteLength(serializePhotoDocumentCurrentV1(p)) + Buffer.byteLength(JSON.stringify(projectPhotoQueryRowV1(p))); if (bytes + length > 8_388_608) break; expected++; bytes += length; }
 		assert.ok(expected > 0 && expected < 8); const page = rebuild(db, 'catalog');

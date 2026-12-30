@@ -47,7 +47,7 @@ async function fixture(withBrush: boolean) {
 		const develop = { ...defaultImageDevelopStateV1(), processVersion: 2, masks: [{ schemaVersion: 1, id: 'brush', kind: 'mask',
 			inputs: [{ name: 'Brush', kind: 'raster', sourceRef: input.reference.storageKey }],
 			nodes: [{ id: 'alpha', kind: 'raster', inputName: 'Brush', channel: 'alpha' }], outputNodeId: 'alpha' }] };
-		let workspace = createPhotoDevelopWorkspaceV2(second.versions[0]!.develop, { label: 'Original', createdAt: '2026-10-11T00:00:00.000Z' });
+		let workspace = createPhotoDevelopWorkspaceV2(second.versions[0].develop, { label: 'Original', createdAt: '2026-10-11T00:00:00.000Z' });
 		workspace = commitPhotoDevelopWorkspaceV2(workspace, develop, { label: 'Brush', createdAt: '2026-10-11T00:00:00.000Z' });
 		workspace = selectPhotoDevelopHistoryV2(workspace, 0);
 		second = normalizePhotoDocumentV2({ ...second, versions: [{ ...second.versions[0], workspace }] });

@@ -91,7 +91,7 @@ test('Current commands retain RAW snapshots through legacy cursor selection and 
 	// by the actual Original/derived Session borrowers.
 	const original = photoArchiveFixture().photo;
 	let photo = applyPhotoCommandCurrentV1(original, { type: 'record-develop', develop: recovery(), label: 'Recovery', createdAt: TIME });
-	assert.equal(photo.schemaVersion, 3); assert.equal(photo.versions[0]!.workspace!.schemaVersion, 4);
+	assert.equal(photo.schemaVersion, 3); assert.equal(photo.versions[0].workspace!.schemaVersion, 4);
 	photo = applyPhotoCommandCurrentV1(photo, { type: 'save-develop-snapshot', id: 'recovery', name: 'Saved recovery', createdAt: TIME });
 	photo = applyPhotoCommandCurrentV1(photo, { type: 'select-develop-history', cursor: 0 });
 	assert.equal(photo.versions[0]!.develop.processVersion, 1);
@@ -119,7 +119,7 @@ test('actual Current command CAS history undo and redo preserve the RAW source s
 		await owner.execute({ type: 'save-develop-snapshot', id: 'recovery', name: 'Saved recovery', createdAt: TIME });
 		assert.deepEqual(owner.history.present.versions[0]!.workspace!.snapshots[0]!.develop, recovery());
 		await owner.undo(); await owner.undo();
-		assert.equal(owner.history.present.schemaVersion, 3); assert.equal(owner.history.present.versions[0]!.develop.processVersion, 1);
+		assert.equal(owner.history.present.schemaVersion, 3); assert.equal(owner.history.present.versions[0].develop.processVersion, 1);
 		assert.equal(owner.history.present.revision, 4); assert.deepEqual(owner.history.present.original, photo.original);
 		await owner.redo(); await owner.redo(); assert.equal(owner.history.present.revision, 6);
 		assert.deepEqual(owner.history.present.versions[0].develop, recovery());

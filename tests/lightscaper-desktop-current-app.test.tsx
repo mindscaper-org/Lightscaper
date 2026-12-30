@@ -35,12 +35,12 @@ async function mount(options: {
 			opens++; const session = await createPhotoLibrarySessionCurrentV1(seeded.options), close = session.close, readPage = session.readPage;
 			sessions.push(session);
 			Object.defineProperty(session, 'close', { configurable: true, value: async () => {
-				closes++; await options.closeGate; await (Reflect.apply(close, session, []) as Promise<void>);
+				closes++; await options.closeGate; await (Reflect.apply(close, session, []));
 			} });
 			if (options.readGate) Object.defineProperty(session, 'readPage', { configurable: true,
 				value: async (...args: Parameters<typeof readPage>) => {
 					readSignal = args[0]?.signal; await options.readGate;
-					return Reflect.apply(readPage, session, args) as ReturnType<typeof readPage>;
+					return Reflect.apply(readPage, session, args);
 				} });
 			return session;
 		}, loadDevelopProxyRuntime: async (source, maskSource) => createPhotoDevelopRenderRuntimeCurrentV1({ source, ...(maskSource ? { maskSource } : {}) }),

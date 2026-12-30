@@ -96,7 +96,7 @@ test('Lightscaper native legacy private inclusive seam includes an actual point 
 		const f = seed(db, 3), q = query(); db.exec('BEGIN');
 		try {
 			const raw = db.prepare('SELECT id,document,root_revision,photo_count,index_revision FROM native_photo_catalogs WHERE id=?').get(CATALOG);
-			const { root, index } = readLightscaperNativeCatalogRowCurrentV1(raw, CATALOG), position = { captureBucket: 0 as const, key: photoQueryRowKeyV1(f.legacyRows[1]!, q.sort.field) };
+			const { root, index } = readLightscaperNativeCatalogRowCurrentV1(raw, CATALOG), position = { captureBucket: 0 as const, key: photoQueryRowKeyV1(f.legacyRows[1], q.sort.field) };
 			assert.deepEqual(inclusiveRead(db, root, index, q, null, undefined, position).items.map(p => p.photoId), ['photo-000001','photo-000002']);
 		} finally { db.exec('ROLLBACK'); }
 	});

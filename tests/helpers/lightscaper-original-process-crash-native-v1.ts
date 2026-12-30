@@ -125,10 +125,10 @@ export async function prepareOriginalProcessCrashNativeV1(): Promise<Readonly<Or
 		});
 		const bridgeWrite = OpfsSyncRepositoryBridge.prototype.writeBlob;
 		replace(OpfsSyncRepositoryBridge.prototype, 'writeBlob', async function(this: OpfsSyncRepositoryBridge, ...args: Parameters<typeof bridgeWrite>) {
-			if (!armed || args[1] !== 'media-asset-chunk-write' || args[3].size !== 85) return Reflect.apply(bridgeWrite, this, args) as ReturnType<typeof bridgeWrite>;
+			if (!armed || args[1] !== 'media-asset-chunk-write' || args[3].size !== 85) return Reflect.apply(bridgeWrite, this, args);
 			check(current.sourceId !== '' && current.path === null && !held, 'Native write route lacks its current original or entered twice.');
 			current.path = args[2]; current.signal = args[4];
-			const written = await (Reflect.apply(bridgeWrite, this, args) as ReturnType<typeof bridgeWrite>);
+			const written = await (Reflect.apply(bridgeWrite, this, args));
 			check(written === true && writerOpens === 1 && writeAcks === 1 && closeAcks === 1 && writeBytes === 85,
 				'Actual worker write/flush/Close ACK closure is incomplete.');
 			await companion(); held = true; entered.resolve(); await release.promise; return written;
@@ -149,7 +149,7 @@ export async function prepareOriginalProcessCrashNativeV1(): Promise<Readonly<Or
 		});
 		const resolve = WorkerRequestBroker.prototype.resolve;
 		replace(WorkerRequestBroker.prototype, 'resolve', function(this: WorkerRequestBroker, ...args: Parameters<typeof resolve>) {
-			const delivered = Reflect.apply(resolve, this, args) as ReturnType<typeof resolve>, witnessed = requests.get(args[0]);
+			const delivered = Reflect.apply(resolve, this, args), witnessed = requests.get(args[0]);
 			if (witnessed) {
 				requests.delete(args[0]); check(delivered, 'Observed native reply was not an admitted genuine ACK.');
 				if (witnessed.type === 'open-writer') { const value = args[1] as { writerId?: unknown }; check(typeof value.writerId === 'string', 'Actual writer ACK lacks its identity.'); writerId = value.writerId; writerOpens++; }
@@ -203,7 +203,7 @@ function captureExpected(value: unknown): Readonly<{ identity: Readonly<Original
 		const object = readClosedDomainField(root, key, 'crash receipt'); check(object !== null && typeof object === 'object', 'Crash expected snapshot is missing.');
 		const descriptor = Object.getOwnPropertyDescriptor(object, 'stateJson'); check(descriptor !== undefined && 'value' in descriptor
 			&& typeof descriptor.value === 'string' && new TextEncoder().encode(descriptor.value).byteLength <= 262_144, 'Crash expected state is not a bounded own string.');
-		return Object.freeze({ stateJson: descriptor.value as string });
+		return Object.freeze({ stateJson: descriptor.value });
 	};
 	return Object.freeze({ identity: Object.freeze({ catalogId: text('catalogId'), donorPhotoId: text('donorPhotoId'), unrootedSourceId: text('unrootedSourceId'),
 		currentSourceId: text('currentSourceId'), currentPath: text('currentPath') }), baseline: state('baseline'), prefix: state('prefix') });

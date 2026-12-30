@@ -266,6 +266,6 @@ test('raw Original borrowing excludes draft work and later draft success leaves 
 		await assert.rejects(draft(session)({ develop: range(session.develop), maskOverlay: SELECTION }, () => undefined), /already pending/u);
 		release.resolve(); assert.equal((await raw).ok, true); const develop = range(session.develop); await draft(session)({ develop, maskOverlay: SELECTION }, snapshot);
 		assert.deepEqual(f.controller.project, before); assert.deepEqual(f.pack.bytes, pack); assert.equal(f.commands.length, 0);
-		session.apply(develop); assert.equal(f.commands.length, 1); assert.equal(f.commands[0]!.source?.schemaVersion, 3);
+		session.apply(develop); assert.equal(f.commands.length, 1); assert.equal(f.commands[0].source?.schemaVersion, 3);
 	} finally { release.resolve(); await raw; await session.closeAndJoin(); }
 });

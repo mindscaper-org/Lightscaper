@@ -154,7 +154,7 @@ test('bounded summary pages use cursor indexes, never fetch photo/develop aggreg
 	assert.equal(first.items.length, 64);
 	assert.ok(first.continuation);
 	assert.equal(indexedDB.stats.activeTransactions, 0);
-	assert.equal(Object.hasOwn(first.items[0]!, 'develop'), false);
+	assert.equal(Object.hasOwn(first.items[0], 'develop'), false);
 	const next = await repository.readSummaryPage('catalog', { continuation: first.continuation });
 	assert.equal(next.items.length, 16);
 	assert.equal(next.continuation, null);
@@ -162,7 +162,7 @@ test('bounded summary pages use cursor indexes, never fetch photo/develop aggreg
 	assert.equal(indexedDB.stats.getRequests.slice(getBefore).some((entry) => entry.store === 'photos'), false);
 	assert.equal(indexedDB.stats.getAllRequests.length, 0);
 	assert.ok(indexedDB.stats.cursorRequests.every((entry) => entry.delivered <= 66));
-	await assert.rejects(repository.readSummaryPage('catalog', { continuation: { ...first.continuation!, catalogId: 'other' } }), /continuation/iu);
+	await assert.rejects(repository.readSummaryPage('catalog', { continuation: { ...first.continuation, catalogId: 'other' } }), /continuation/iu);
 	await repository.publishPhotos('catalog', revision, [photo(99)]);
 	await assert.rejects(repository.readSummaryPage('catalog', { continuation: first.continuation }), { code: 'CATALOG_REVISION_CONFLICT' });
 	await repository.close();
@@ -186,7 +186,7 @@ test('virtual folder renaming uses root CAS without rewriting photos, and refere
 	await repository.createCatalog(root());
 	const catalog = await repository.publishPhotos('catalog', 0, [photo()]);
 	const writesBefore = indexedDB.records('lightscaper-test', 'photos');
-	const renamed = await repository.saveCatalog({ ...catalog, folders: [{ ...catalog.folders[0]!, name: 'Renamed' }] }, 1);
+	const renamed = await repository.saveCatalog({ ...catalog, folders: [{ ...catalog.folders[0], name: 'Renamed' }] }, 1);
 	assert.equal(renamed.revision, 2);
 	assert.deepEqual(indexedDB.records('lightscaper-test', 'photos'), writesBefore);
 	await assert.rejects(repository.saveCatalog(catalog, 1), { code: 'CATALOG_REVISION_CONFLICT' });
@@ -254,7 +254,7 @@ test('large legal photo aggregates reject an over-budget publication batch befor
 	const effects = Array.from({ length: 96 }, (_, index) => ({
 		id: `effect-${String(index)}-${'x'.repeat(100)}`, type: 'color-adjust', enabled: true, params: {},
 	}));
-	const versions = Array.from({ length: 64 }, (_, index) => ({ ...photo().versions[0]!,
+	const versions = Array.from({ length: 64 }, (_, index) => ({ ...photo().versions[0],
 		id: `version-${String(index)}`, kind: index === 0 ? 'master' : 'virtual-copy', develop: { ...defaultPhotoDevelopV1(), effects },
 	}));
 	const large = { ...photo(), activeVersionId: 'version-0', versions };
@@ -292,7 +292,7 @@ test('root revision growth cannot publish a document beyond the persisted byte l
 	let remaining = 2_097_152 - new TextEncoder().encode(JSON.stringify(candidate)).byteLength;
 	for (let index = 1; index < folders.length && remaining > 0; index += 1) {
 		const extra = Math.min(255, remaining);
-		folders[index] = { ...folders[index]!, name: 'x'.repeat(1 + extra) };
+		folders[index] = { ...folders[index], name: 'x'.repeat(1 + extra) };
 		remaining -= extra;
 	}
 	assert.equal(remaining, 0);

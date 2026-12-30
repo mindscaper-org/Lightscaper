@@ -15,7 +15,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 Object.defineProperty(globalThis, 'IDBKeyRange', { value: InstrumentedKeyRange, configurable: true });
 const photoId = queryPhotoV1().id, time = '2026-10-09T12:00:00.000Z';
 const read = { schemaVersion: 1 as const, photoId };
-const edited = () => ({ ...queryPhotoV1().versions[0]!.develop,
+const edited = () => ({ ...queryPhotoV1().versions[0].develop,
 	effects: [{ id: 'tone', type: 'tone-ladder-v1' as const, enabled: true,
 		params: { exposure: 1, contrast: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0 } }] });
 const record = (): PhotoLibraryDevelopCommandV1 => ({ type: 'record-develop', versionId: 'master',
@@ -132,7 +132,7 @@ test('Develop command admission detaches before lazy initialization and rejects 
 		f.ports.initialize = async admitted => { entered.resolve(); await release.promise; return initialize(admitted); };
 		const develop = edited(), command = { type: 'record-develop' as const, versionId: 'master', develop, label: 'Before', createdAt: time };
 		const work = f.apply(0, command); await entered.promise;
-		develop.effects[0]!.params.exposure = 5; command.label = 'After'; release.resolve();
+		develop.effects[0].params.exposure = 5; command.label = 'After'; release.resolve();
 		const result = await work; assert.equal(result.develop.effects[0]?.params.exposure, 1); assert.equal(result.history.entries[1]?.label, 'Before');
 	} finally { await f.close(); }
 });

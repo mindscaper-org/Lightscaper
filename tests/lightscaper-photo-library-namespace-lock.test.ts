@@ -40,7 +40,7 @@ test('restore and physical namespace leases are acquired deterministically and j
 	assert.deepEqual(locks.calls, ['lightscaper-photo-library:restore',
 		'lightscaper-photo-library:namespace:catalog', 'lightscaper-photo-library:namespace:media']);
 	assert.deepEqual(locks.releases, [...locks.calls].reverse());
-	assert.throws(() => (authority as PhotoLibraryWriteAuthorityV1 | null)?.assertActive(), /closed/iu);
+	assert.throws(() => (authority)?.assertActive(), /closed/iu);
 });
 
 test('a busy physical namespace refuses work and releases already admitted leases', async () => {
@@ -84,7 +84,7 @@ test('native lease completion is joined and late cancellation preserves an ackno
 	}, stop.signal).then(result => { settled = true; return result; });
 	await completed.promise; await Promise.resolve(); stop.abort();
 	assert.equal(settled, false);
-	assert.throws(() => (authority as PhotoLibraryWriteAuthorityV1 | null)?.assertActive(), /closed|abort/iu);
+	assert.throws(() => (authority)?.assertActive(), /closed|abort/iu);
 	held.resolve(); assert.equal(await running, receipt);
 });
 
@@ -102,7 +102,7 @@ test('native cleanup errors remain observable after the operation authority has 
 	await assert.rejects(withPhotoLibraryRestoreLockV1(locks.port, async current => {
 		authority = current; return 'acknowledged';
 	}), (error: unknown) => error === cleanup);
-	assert.throws(() => (authority as PhotoLibraryWriteAuthorityV1 | null)?.assertActive(), /closed/iu);
+	assert.throws(() => (authority)?.assertActive(), /closed/iu);
 });
 
 test('initialization and legacy mutation use the established shared catalog lock names', async () => {

@@ -21,7 +21,7 @@ const selection = Object.freeze([
 const snapshot = Object.freeze({ schemaVersion: 1, catalogId: 'catalog', selection });
 function page(names: readonly string[] = selection.map(item => item.fileName)): PhotoLibraryPageV1 {
 	return { catalogName: 'Library', totalCount: 2, cursor: null, rows: selection.map((item, index) => ({
-		id: item.photoId, fileName: names[index]!, width: 1, height: 1, rating: 0, flag: 'unflagged', colorLabel: 'none',
+		id: item.photoId, fileName: names[index], width: 1, height: 1, rating: 0, flag: 'unflagged', colorLabel: 'none',
 	})) };
 }
 function renamed(plan: PhotoLibraryBatchRenamePlanV1, partial = false): PhotoLibraryBatchRenameReceiptV1 {

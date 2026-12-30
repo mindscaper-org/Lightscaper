@@ -150,7 +150,7 @@ export class LightscaperNativePhotoSessionRawInputsCurrentV1 {
   try {
    current(); const view = Object.freeze<View>({ byteLength: entry.expectedBytes, contentSha256: entry.sha256, read: (offset, length) => {
     try { current(); if (ended || busy) throw new Error('RAW input borrower is retired or pulling.'); busy = true; } catch (error) { return Promise.reject(error); }
-    const work = Promise.resolve().then(async () => { const bytes = await Reflect.apply(read, source, [offset, length, { signal }]) as Uint8Array;
+    const work = Promise.resolve().then(async () => { const bytes = await Reflect.apply(read, source, [offset, length, { signal }]);
      try { current(); return bytes; } catch (error) { bytes.fill(0); throw error; } }); active.add(work);
     void work.then(() => { active.delete(work); busy = false; }, () => { active.delete(work); busy = false; }); return work;
    } }); result = await consume(view); current();

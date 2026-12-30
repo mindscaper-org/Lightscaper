@@ -283,7 +283,7 @@ test('inspection cancellation joins the held owner point read before closing its
 	current.close = () => { closed++; close(); };
 	current.transaction = ((names: string | string[], mode?: IDBTransactionMode) => {
 		const result = transaction(names, mode), store = result.objectStore(OWNER_STORE), get = store.get.bind(store);
-		store.get = ((key: IDBValidKey | IDBKeyRange) => {
+		store.get = ((key) => {
 			const reading = get(key); let success: IDBRequest['onsuccess'] = null;
 			Object.defineProperty(reading, 'onsuccess', { configurable: true,
 				set(value: IDBRequest['onsuccess']) { success = value; }, get() { return (event: Event) => {

@@ -148,7 +148,7 @@ export async function qualifyPhotoRestoredPreviewSessionCloseNativeV1(cutValue: 
 			'Allocated preview Close changed retained Photo/original facts or default donor data.');
 		await reopened.close(); reopened = null;
 		qualified = Object.freeze({ schemaVersion: 1, cut, selectedRestoredProfile: true,
-			allocation: Object.freeze({ namespaceToken: selected.location.namespaceToken!, catalogDatabaseName: selected.location.catalogDatabaseName,
+			allocation: Object.freeze({ namespaceToken: selected.location.namespaceToken, catalogDatabaseName: selected.location.catalogDatabaseName,
 				mediaDatabaseName: selected.location.mediaDatabaseName, committedPointer: true }),
 			close: Object.freeze({ samePromise, newWorkRefused: !refused.ok, fulfilled: closing.ok, subscriberExactCancellation,
 				heldPending, resourceClosesWhileHeld, resourceClosesBeforeTerminal, selectedResourceClosesAfterRelease: Object.freeze({ ...selectedResourceClosesAfterRelease }) }),
@@ -183,7 +183,7 @@ export async function qualifyPhotoRestoredPreviewSessionCloseNativeV1(cutValue: 
 	function observeMethods() {
 		const storePreview = PhotoPreviewCacheV1.prototype.store;
 		replace(PhotoPreviewCacheV1.prototype, 'store', async function(this: PhotoPreviewCacheV1, ...args: Parameters<typeof storePreview>) {
-			const observedPhase = phase, outcome = await settle(Reflect.apply(storePreview, this, args) as ReturnType<typeof storePreview>);
+			const observedPhase = phase, outcome = await settle(Reflect.apply(storePreview, this, args));
 			if (observedPhase === 'armed' && fired) { outcomeReady.resolve(); await release.promise; }
 			if (!outcome.ok) throw outcome.error; return outcome.value;
 		});

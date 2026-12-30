@@ -57,7 +57,7 @@ export function photoLibraryRestoreNamespacesV1(value: unknown) {
 export function photoLibraryRestoreOwnerMarkerV1(value: unknown, component: PhotoLibraryRestoreOwnerComponentV1): Readonly<PhotoLibraryRestoreOwnerMarkerV1> {
 	const allocation = normalizePhotoLibraryRestoreAllocationV1(value), target = oneOf(component, ['catalog', 'media'] as const, 'restore owner component');
 	const physical = namespaces(allocation);
-	const marker = Object.freeze({ key: PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1, schemaVersion: 1 as const, kind: 'photo-library-restore-owner' as const,
+	const marker = Object.freeze({ key: PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1, schemaVersion: 1, kind: 'photo-library-restore-owner',
 		component: target, operationId: allocation.operationId, namespaceToken: allocation.namespaceToken, ownerToken: allocation.ownerToken,
 		catalogId: allocation.catalogId, databaseName: target === 'catalog' ? physical.catalogDatabaseName : physical.mediaDatabaseName });
 	assertByteBudget(marker, PHOTO_LIBRARY_RESTORE_OWNER_MAXIMUM_BYTES_V1); return marker;

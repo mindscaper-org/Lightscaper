@@ -27,7 +27,7 @@ function successor(index = 1, neutral = false) {
 			domainMin: [0, 0, 0], domainMax: [1, 1, 1] } } }] };
 	let workspace = createPhotoDevelopWorkspaceV2(photo.versions[0].develop, { label: 'Original', createdAt: CREATED });
 	workspace = commitPhotoDevelopWorkspaceV2(workspace, develop, { label: 'LUT', createdAt: CREATED });
-	workspace = { ...workspace, snapshots: [{ id: 'snapshot', name: 'Saved', createdAt: CREATED, develop: workspace.entries[1]!.develop }] };
+	workspace = { ...workspace, snapshots: [{ id: 'snapshot', name: 'Saved', createdAt: CREATED, develop: workspace.entries[1].develop }] };
 	workspace = selectPhotoDevelopHistoryV2(workspace, 0);
 	return normalizePhotoDocumentV2({ ...photo, schemaVersion: 2, versions: [{ ...photo.versions[0], workspace }] });
 }

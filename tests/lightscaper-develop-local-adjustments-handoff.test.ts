@@ -42,14 +42,14 @@ for (const gradient of [false, true]) test(`Light ${gradient ? 'gradient' : 'leg
 	const choices = await inspectPhotoFramescaperHandoffSourcesV1({ archive: result.blob });
 	assert.equal(choices.unsupportedImageCount, 0); assert.equal(choices.sources.length, 1);
 	await withPhotoFramescaperHandoffReadV1({ archive: result.blob, sourceId: choices.sources[0].sourceId }, async view => {
-		assert.deepEqual(view.source.develop, photo.versions[0]!.develop);
+		assert.deepEqual(view.source.develop, photo.versions[0].develop);
 		assert.deepEqual(new Uint8Array(await view.originalBlob.arrayBuffer()), PNG);
 		const received = createPhotoFramescaperHandoffPhotoV1({ source: view.source, createdAt: TIME,
 			catalog: { schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog', id: 'destination', name: 'Destination',
 				revision: 0, photoCount: 0, folders: [], keywords: [], collections: [] },
 			ownership: { photoId: 'received', originalId: 'received-original', storageKey: 'received-body', masterVersionId: 'received-master' },
 			metadata: photo.metadata, extractedMetadata: null });
-		assert.deepEqual(received.versions[0]!.develop, photo.versions[0]!.develop);
+		assert.deepEqual(received.versions[0].develop, photo.versions[0].develop);
 		assert.equal(received.original.contentSha256, photo.original.contentSha256);
 	});
 });

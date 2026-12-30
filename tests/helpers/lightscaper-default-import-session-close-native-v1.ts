@@ -82,7 +82,7 @@ export async function qualifyPhotoDefaultImportSessionCloseNativeV1(cutValue: un
 		check((await session.readPage()).totalCount === 0, 'Actual default donor catalog must begin empty.');
 		const seeded = await session.importFiles([new File([priorBytes], 'default-import-prior.png', { type: 'image/png', lastModified: 0 })]);
 		const priorIdValue = seeded[0]?.photoId; check(seeded.length === 1 && seeded[0]?.status === 'imported' && typeof priorIdValue === 'string', 'Actual ordinary donor import must acknowledge one Photo.');
-		const priorId: string = priorIdValue;
+		const priorId = priorIdValue;
 		selection = await readDefaultImportSelectionNativeV1(nativeFactory); const donorSelection = selection;
 		check(donorSelection.allocation === null && donorSelection.pointer.schemaVersion === 1, 'Donor must use the real default profile.');
 		const lut = (await session.cubeLuts.importFile(new Blob([CUBE], { type: 'text/plain' }))).reference;
@@ -99,7 +99,7 @@ export async function qualifyPhotoDefaultImportSessionCloseNativeV1(cutValue: un
 			&& importSettings.presets.length === 1 && same(importSettings.presets[0]?.settings, SETTINGS), 'Actual selected preset/settings readers differ from saved public setup.');
 		mode = 'armed'; importing = settle(session.developImport.importFiles([new File([currentBytes], 'default-import-current.png', { type: 'image/png', lastModified: 0 })], {
 			schemaVersion: 2, developPreset: { schemaVersion: 2, catalogId: selection.location.catalogId, presetId: preset.identity.id, expectedRevision: choices.revision },
-			settings: importSettings.presets[0]!.settings, onAcknowledged: item => { acknowledgements.push(item); } }));
+			settings: importSettings.presets[0].settings, onAcknowledged: item => { acknowledgements.push(item); } }));
 		await Promise.race([entered.promise, importing.then(result => { if (!fired) { if (!result.ok) throw result.error; throw new Error('Actual import settled before its declared cut.'); } })]);
 		await Promise.race([outcomeReady.promise, importing.then(value => { if (!outcomeHeld) { if (!value.ok) throw value.error; throw new Error('Actual import returned without the held native outcome witness.'); } })]);
 		check(fired && ownerSettled && (writerCut || complete + abort === 1), 'Held owner outcome must follow actual completed native work.');
@@ -190,40 +190,40 @@ export async function qualifyPhotoDefaultImportSessionCloseNativeV1(cutValue: un
 	function observeOwners() {
 		const mutation = PhotoLibrarySessionLifetime.prototype.mutation;
 		replace(PhotoLibrarySessionLifetime.prototype, 'mutation', function<Result>(this: PhotoLibrarySessionLifetime, run: (signal: AbortSignal) => Promise<Result>, caller?: AbortSignal) {
-			if (mode !== 'armed') return Reflect.apply(mutation, this, [run, caller]) as Promise<Result>;
+			if (mode !== 'armed') return Reflect.apply(mutation, this, [run, caller]);
 			const observe = (signal: AbortSignal) => {
 				check(jobSignal === undefined, 'Current import entered more than one actual mutation.'); jobSignal = signal;
-				return Reflect.apply(run, undefined, [signal]) as Promise<Result>;
+				return Reflect.apply(run, undefined, [signal]);
 			};
-			return Reflect.apply(mutation, this, [observe, caller]) as Promise<Result>;
+			return Reflect.apply(mutation, this, [observe, caller]);
 		});
 		const intent = KeyValueRepository.prototype.putIfAbsent;
 		replace(KeyValueRepository.prototype, 'putIfAbsent', function(this: KeyValueRepository, ...args: Parameters<typeof intent>) {
-			return isJournal(args[0]) ? intercept('intent', () => Reflect.apply(intent, this, args) as ReturnType<typeof intent>) : Reflect.apply(intent, this, args) as ReturnType<typeof intent>;
+			return isJournal(args[0]) ? intercept('intent', () => Reflect.apply(intent, this, args) as ReturnType<typeof intent>) : Reflect.apply(intent, this, args);
 		});
 		const retire = KeyValueRepository.prototype.deleteIfCurrent;
 		replace(KeyValueRepository.prototype, 'deleteIfCurrent', function(this: KeyValueRepository, ...args: Parameters<typeof retire>) {
-			return isJournal(args[0]) ? intercept('retire', () => Reflect.apply(retire, this, args) as ReturnType<typeof retire>) : Reflect.apply(retire, this, args) as ReturnType<typeof retire>;
+			return isJournal(args[0]) ? intercept('retire', () => Reflect.apply(retire, this, args) as ReturnType<typeof retire>) : Reflect.apply(retire, this, args);
 		});
 		const original = MediaRepository.prototype.writeAsset;
 		replace(MediaRepository.prototype, 'writeAsset', function(this: MediaRepository, ...args: Parameters<typeof original>) {
 			if (mode === 'armed' && args[2]?.name === 'default-import-current.png') { currentKey = args[0]; return intercept('original', () => Reflect.apply(original, this, args) as ReturnType<typeof original>, args[3]?.signal); }
-			return Reflect.apply(original, this, args) as ReturnType<typeof original>;
+			return Reflect.apply(original, this, args);
 		});
 		const stage = MediaCatalogOriginalRepositoryV1.prototype.stage;
 		replace(MediaCatalogOriginalRepositoryV1.prototype, 'stage', function(this: MediaCatalogOriginalRepositoryV1, ...args: Parameters<typeof stage>) {
 			if (isCatalog(args[0])) { const references = catalogOriginalReferences(args[2]); check(references.length === 1 && references[0] !== undefined, 'Actual current stage must carry one complete original reference.'); currentReference = references[0]; }
-			return isCatalog(args[0]) ? intercept('stage', () => Reflect.apply(stage, this, args) as ReturnType<typeof stage>, args[3]?.signal) : Reflect.apply(stage, this, args) as ReturnType<typeof stage>;
+			return isCatalog(args[0]) ? intercept('stage', () => Reflect.apply(stage, this, args) as ReturnType<typeof stage>, args[3]?.signal) : Reflect.apply(stage, this, args);
 		});
 		const publish = PhotoCatalogRepositoryKernelV2.prototype.publishPhotos;
 		replace(PhotoCatalogRepositoryKernelV2.prototype, 'publishPhotos', function(this: PhotoCatalogRepositoryKernelV2, ...args: Parameters<typeof publish>) {
 			if (isCatalog(args[0])) { check(args[2].length === 1, 'Current publication must contain one actual prepared Photo.'); publishedCandidate = normalizePhotoDocumentV1OrV2(args[2][0]);
 				return intercept('publish', () => Reflect.apply(publish, this, args) as ReturnType<typeof publish>, args[3]?.signal); }
-			return Reflect.apply(publish, this, args) as ReturnType<typeof publish>;
+			return Reflect.apply(publish, this, args);
 		});
 		const promote = MediaCatalogOriginalRepositoryV1.prototype.promote;
 		replace(MediaCatalogOriginalRepositoryV1.prototype, 'promote', function(this: MediaCatalogOriginalRepositoryV1, ...args: Parameters<typeof promote>) {
-			return isCatalog(args[0]) ? intercept('promote', () => Reflect.apply(promote, this, args) as ReturnType<typeof promote>, args[3]?.signal) : Reflect.apply(promote, this, args) as ReturnType<typeof promote>;
+			return isCatalog(args[0]) ? intercept('promote', () => Reflect.apply(promote, this, args) as ReturnType<typeof promote>, args[3]?.signal) : Reflect.apply(promote, this, args);
 		});
 		observeWorker();
 	}
@@ -245,7 +245,7 @@ export async function qualifyPhotoDefaultImportSessionCloseNativeV1(cutValue: un
 		});
 		const resolve = WorkerRequestBroker.prototype.resolve;
 		replace(WorkerRequestBroker.prototype, 'resolve', function(this: WorkerRequestBroker, ...args: Parameters<typeof resolve>) {
-			const delivered = Reflect.apply(resolve, this, args) as ReturnType<typeof resolve>, request = requests.get(args[0]);
+			const delivered = Reflect.apply(resolve, this, args), request = requests.get(args[0]);
 			if (request !== undefined) {
 				requests.delete(args[0]);
 				if (delivered) {
@@ -265,7 +265,7 @@ export async function qualifyPhotoDefaultImportSessionCloseNativeV1(cutValue: un
 		replace(OpfsSyncWorkerClient.prototype, 'openWriter', async function(this: OpfsSyncWorkerClient, ...args: Parameters<typeof open>) {
 			const current = mode === 'armed' && currentKey !== '' && args[0] === 'media-asset-chunk-write';
 			if (current) { check(currentPath === null, 'Current import acquired more than one native writer.'); currentPath = args[1]; }
-			const writer = await (Reflect.apply(open, this, args) as ReturnType<typeof open>);
+			const writer = await (Reflect.apply(open, this, args));
 			if (current) { check(Object.isFrozen(writer), 'Actual admitted native writer must remain frozen.'); writerOpens++; if (cut === 'writer-open-ack') fire(); }
 			return writer;
 		});

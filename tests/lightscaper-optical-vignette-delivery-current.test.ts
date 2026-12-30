@@ -154,11 +154,11 @@ test('Actual Current optical vignette evaluates the declared native proxy lattic
 	try {
 		for (const [output, extent] of [[proxy, 2048], [full, width]] as const) for (let x = 0; x < extent; x++) {
 			const gain = opticalReferenceGain(100, extent, 1, x);
-			assert.ok(Math.abs(output[x * 4]! - Math.fround(.25 * gain)) <= 2e-7);
-			assert.ok(Math.abs(output[x * 4 + 1]! - Math.fround(.125 * gain)) <= 2e-7);
+			assert.ok(Math.abs(output[x * 4] - Math.fround(.25 * gain)) <= 2e-7);
+			assert.ok(Math.abs(output[x * 4 + 1] - Math.fround(.125 * gain)) <= 2e-7);
 			assert.ok(Object.is(output[x * 4 + 2], -0)); assert.equal(output[x * 4 + 3], 1);
 		}
-		assert.ok(Math.abs(proxy[0]! - full[0]!) > 1e-5, 'Proxy uses its declared pixel-center grid, not a hidden natural-resolution gain field.');
+		assert.ok(Math.abs(proxy[0] - full[0]) > 1e-5, 'Proxy uses its declared pixel-center grid, not a hidden natural-resolution gain field.');
 		assert.ok(retired?.every(value => value === 0)); assert.deepEqual(pixels, before);
 	} finally { proxy.fill(0); full.fill(0); pixels.fill(0); before.fill(0); }
 });

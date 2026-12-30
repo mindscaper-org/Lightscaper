@@ -16,20 +16,20 @@ import { normalizePhotoDevelopPresetRowV2 } from '../src/lightscaper/storage/pho
 for (const locale of ['en', 'de']) test(`${locale}: current settings picker and preset menu retain selected LUT refs through actual current ports`, async () => {
 	const fixture = await currentDevelopFixture(2), owner = new PhotoLibraryDevelopSettingsWorkflowV2({ execute: async (run, signal) => {
 		await run({ signal: signal!, isCurrent: () => true, acquire: async () => fixture.develop, refresh: async () => undefined });
-	} }), source = { schemaVersion: 2 as const, catalogId: 'catalog-1', photoId: fixture.photos[0]!.id, versionId: fixture.photos[0]!.activeVersionId,
-		revision: fixture.photos[0]!.revision, develop: currentRecipe() }, messages = photoDevelopSettingsCopy(locale);
+	} }), source = { schemaVersion: 2 as const, catalogId: 'catalog-1', photoId: fixture.photos[0].id, versionId: fixture.photos[0].activeVersionId,
+		revision: fixture.photos[0].revision, develop: currentRecipe() }, messages = photoDevelopSettingsCopy(locale);
 	const mounted = await mountPhotoImportUi(() => <PhotoDevelopSettingsMenuV2 locale={locale} owner={owner} snapshot={owner.snapshot()} source={source}
 		selectedIds={fixture.photos.map(photo => photo.id)} disabled={false} dirty={false} isCurrent={() => true} onChanged={async () => undefined} />);
 	const click = async (name: string) => { const button = mounted.dom.container.querySelectorAll('button').find(element => element.textContent === name); assert.ok(button, name);
 		await act(async () => { reactProps(button).onClick?.({}); await settle(); }); await mounted.render(); };
 	try {
 		await click(messages.copy); await click(messages.confirmCopy); assert.equal(owner.snapshot().clipboard?.schemaVersion, 2);
-		assert.deepEqual(owner.snapshot().clipboard?.develop.effects[0]!.params.lut, currentRecipe().effects[0].params.lut);
+		assert.deepEqual(owner.snapshot().clipboard?.develop.effects[0].params.lut, currentRecipe().effects[0].params.lut);
 		await click(messages.presets); const name = mounted.dom.container.querySelectorAll('input').find(element => element.getAttribute('aria-label') === messages.presetName); assert.ok(name);
 		await act(async () => { reactProps(name).onChange?.({ currentTarget: { value: 'Resource preset' } }); }); await click(messages.savePreset);
 		const menu = owner.snapshot().presets!; assert.equal(menu.presets.length, 1); assert.equal(menu.presets[0].scope, 'full');
 		const body = await fixture.develop.presets!.read({ schemaVersion: 2, catalogId: source.catalogId, presetId: menu.presets[0].id, expectedRevision: menu.revision });
-		assert.equal(body.preset.schemaVersion, 2); assert.deepEqual(body.preset.settings.develop.effects[0]!.params.lut, currentRecipe().effects[0].params.lut);
+		assert.equal(body.preset.schemaVersion, 2); assert.deepEqual(body.preset.settings.develop.effects[0].params.lut, currentRecipe().effects[0].params.lut);
 		const checkbox = (label: string) => { const input = mounted.dom.container.querySelectorAll('input').find(element => element.parentNode?.textContent === label); assert.ok(input, label); return input; };
 		const check = async (label: string, checked: boolean) => { await act(async () => { reactProps(checkbox(label)).onChange?.({ currentTarget: { checked } }); }); };
 		await check(messages.all, false); await check(messages.shared.videoEffectCubeLutProfile, true); await check(messages.geometry, false); await check(messages.local, false);
@@ -50,8 +50,8 @@ for (const locale of ['en', 'de']) test(`${locale}: current settings picker and 
 test('retained preset choices cannot silently adopt a replacement scalar menu revision', async () => {
 	const fixture = await currentDevelopFixture(1), owner = new PhotoLibraryDevelopSettingsWorkflowV2({ execute: async (run, signal) => {
 		await run({ signal: signal!, isCurrent: () => true, acquire: async () => fixture.develop, refresh: async () => undefined });
-	} }), source = { schemaVersion: 2 as const, catalogId: 'catalog-1', photoId: fixture.photos[0]!.id, versionId: fixture.photos[0]!.activeVersionId,
-		revision: fixture.photos[0]!.revision, develop: currentRecipe() }, messages = photoDevelopSettingsCopy('en');
+	} }), source = { schemaVersion: 2 as const, catalogId: 'catalog-1', photoId: fixture.photos[0].id, versionId: fixture.photos[0].activeVersionId,
+		revision: fixture.photos[0].revision, develop: currentRecipe() }, messages = photoDevelopSettingsCopy('en');
 	await owner.listPresets(source.catalogId); await owner.savePreset(source, { effectTypes: 'all', geometry: true, localAdjustments: true }, 'Full');
 	const selected = owner.snapshot().presets!.presets[0];
 	const mounted = await mountPhotoImportUi(() => <PhotoDevelopSettingsMenuV2 locale="en" owner={owner} snapshot={owner.snapshot()} source={source}

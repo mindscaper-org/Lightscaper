@@ -65,7 +65,7 @@ export function singleExportQueueFixture(format: SingleExportFormat) {
 			await action({ signal, isCurrent: () => true, refresh: async () => undefined, acquire: async () => ({ schemaVersion: 2,
 				read: async () => { reads++; await pause('read'); signal.throwIfAborted(); return { schemaVersion: 2, catalogId: photo.catalogId, photoId: photo.id,
 					revision: photo.revision, activeVersionId: photo.activeVersionId, versionId: photo.activeVersionId,
-					versions: photo.versions.map(({ id, name, kind }) => ({ id, name, kind })), develop: photo.versions[0]!.develop,
+					versions: photo.versions.map(({ id, name, kind }) => ({ id, name, kind })), develop: photo.versions[0].develop,
 					history: { cursor: 0, entries: [] }, snapshots: [] }; }, apply: async () => assert.fail('Export must not edit the Photo.') }) });
 			return 'completed';
 		},

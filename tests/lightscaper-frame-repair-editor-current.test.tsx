@@ -54,7 +54,7 @@ function paintBoundary() {
 	class Context { getContextAttributes() { return { alpha: true, colorSpace: 'srgb' }; } putImageData(_value: unknown) {} }
 	class Canvas { get width() { return 0; } set width(_value: number) {} get height() { return 0; } set height(_value: number) {} getContext() { return new Context(); } }
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
-	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index]!, { configurable: true, value });
+	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return () => { for (const [index, key] of keys.entries()) { const saved = previous[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } };
 }
 async function editor(locale = 'en', frameDialog = false, develop: ImageDevelopStateCurrentV1 = defaultImageDevelopStateV2()) {
@@ -156,7 +156,7 @@ for (const locale of ['en', 'de']) test(`${locale}: Frame mask editor renames a 
 		await mounted.event('[data-photo-develop-mask-rename]', 'onClick'); assert.equal(applied.length, 0); assert.equal(develop.masks[0]?.schemaVersion, 1);
 		const apply = mounted.dom.container.querySelectorAll('button').find(node => node.textContent === text.apply); assert.ok(apply);
 		await act(async () => { reactProps(apply).onClick?.({}); }); assert.equal(applied.length, 1);
-		assert.equal(applied[0]!.masks[0]?.schemaVersion, 2);
+		assert.equal(applied[0].masks[0]?.schemaVersion, 2);
 		assert.equal(Reflect.get(applied[0].masks[0], 'name'), 'Native Frame gradient'); assert.deepEqual(applied[0].maskBindings, develop.maskBindings);
 	} finally { await mounted.dispose(); }
 });

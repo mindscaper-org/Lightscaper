@@ -120,7 +120,7 @@ test('seeded mixed history preserves explicit processes, redo custody and immuta
 			assert.equal(serializePhotoDevelopWorkspaceV1OrV2(previousWorkspace), old);
 			assert.deepEqual(workspace.entries[workspace.cursor]?.develop, next);
 		}
-		const captured = workspace.entries[workspace.cursor]!.develop;
+		const captured = workspace.entries[workspace.cursor].develop;
 		workspace = savePhotoDevelopSnapshotV2(workspace, { id: 'captured', name: 'Captured', createdAt: CLOCK });
 		const beforeSelection = workspace.entries, cursor = offset % workspace.entries.length;
 		workspace = selectPhotoDevelopHistoryV2(workspace, cursor);
@@ -210,7 +210,7 @@ test('seeded production runtime3 and Session2 sync and presets persist through i
 			assert.ok(['applied', 'unchanged'].includes(receipt.outcomes[0].status));
 			const applied = await session.develop.read({ schemaVersion: 2, photoId: target.photoId });
 			assertPaste(target.develop, packet, applied.develop);
-			const repeated = await settings.applyBatch({ ...batch, targets: [{ ...batch.targets[0]!, expectedRevision: applied.revision }] });
+			const repeated = await settings.applyBatch({ ...batch, targets: [{ ...batch.targets[0], expectedRevision: applied.revision }] });
 			assert.equal(repeated.outcomes[0]?.status, 'unchanged'); assert.equal(repeated.outcomes[0]?.revision, applied.revision);
 			assert.equal(repeated.outcomes[0]?.historyCursor, applied.history.cursor);
 			const menu = await presets.list({ schemaVersion: 2, catalogId: source.catalogId });

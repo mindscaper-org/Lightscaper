@@ -158,7 +158,7 @@ export function usePhotoLibraryWorkflowCollectionHandoff({ slot, factory, loader
 					}
 					checked(current);
 				};
-				const target = profile === 'current3' ? Object.freeze({ schemaVersion: 2 as const, binding: selected.binding, capture: currentCapture, checkCurrent })
+				const target = profile === 'current3' ? Object.freeze({ schemaVersion: 2, binding: selected.binding, capture: currentCapture, checkCurrent })
 					: Object.freeze({ binding: selected.binding, capture: legacyCapture, checkCurrent });
 				return Object.freeze({ fileName: `${selected.name}.fscape`, target });
 			},

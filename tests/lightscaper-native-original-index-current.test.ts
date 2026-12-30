@@ -12,7 +12,7 @@ import { deriveLightscaperNativePhotoOriginalPathsCurrentV1, lightscaperNativePh
 
 const original = Object.freeze({ schemaVersion: 1, kind: 'still', id: 'source-one', name: 'Original ü.png',
 	mimeType: 'image/png', storageKey: 'asset-one', contentSha256: 'a'.repeat(64), width: 3, height: 2,
-	hasAlpha: true, byteLength: 25, retention: 'managed' } as const);
+	hasAlpha: true, byteLength: 25, retention: 'managed' });
 const expected = Object.freeze({ storageKey: original.storageKey, byteLength: original.byteLength, contentSha256: original.contentSha256 });
 const makeDatabase = () => new DatabaseSync(':memory:', { allowExtension: false,
 	enableDoubleQuotedStringLiterals: false, enableForeignKeyConstraints: true });

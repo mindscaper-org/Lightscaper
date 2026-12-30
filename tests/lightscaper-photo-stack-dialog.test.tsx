@@ -54,7 +54,7 @@ test('creation never invents an ID, changes originals, or offers dissolve', asyn
 
 test('a1024-member stack renders64 names at a time and page reads replace the names', async () => {
 	const ids = Array.from({ length: 1024 }, (_, index) => `p-${String(index)}`), reads: readonly string[][] = [];
-	const current = props({ snapshot: { context, stack: { id: 'stack', revision: 2, photoIds: ids, coverPhotoId: ids[0]! } },
+	const current = props({ snapshot: { context, stack: { id: 'stack', revision: 2, photoIds: ids, coverPhotoId: ids[0] } },
 		members: names(ids.slice(0, 64)), onReadMembers: async (binding, page) => {
 			assert.equal(binding.stackRevision, 2); (reads as string[][]).push([...page]); return { context, rows: names(page) };
 		} });
@@ -97,7 +97,7 @@ test('stale page, generation and unmounted handlers cannot write, navigate or cl
 test('late member reads cannot repopulate a replaced generation and saved notices remain distinct from failures', async () => {
 	const read = deferred<Awaited<ReturnType<PhotoStackDialogPropsV1['onReadMembers']>>>();
 	const ids = Array.from({ length: 65 }, (_, index) => `p-${String(index)}`);
-	let current = props({ snapshot: { context, stack: { id: 'stack', revision: 2, photoIds: ids, coverPhotoId: ids[0]! } },
+	let current = props({ snapshot: { context, stack: { id: 'stack', revision: 2, photoIds: ids, coverPhotoId: ids[0] } },
 		members: names(ids.slice(0, 64)), onReadMembers: async () => read.promise });
 	const mounted = await mountPhotoImportUi(() => <PhotoStackDialog {...current} />);
 	try {

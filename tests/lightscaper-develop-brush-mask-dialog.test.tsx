@@ -149,7 +149,7 @@ test('re-edit authenticates a retained matte body, preserves input/output identi
 		assert.deepEqual(retained.nodes, initial.masks.find(mask => mask.id === 'retained')!.nodes);
 		assert.deepEqual(updated.masks.find(mask => mask.id === 'unrelated'), initial.masks.find(mask => mask.id === 'unrelated'));
 		assert.equal(JSON.stringify(initial), wire); await f.click(f.text.remove);
-		assert.deepEqual(f.applied[1]!.value.masks.map(mask => mask.id), ['unrelated']); assert.deepEqual(f.applied[1].value.maskBindings, []);
+		assert.deepEqual(f.applied[1].value.masks.map(mask => mask.id), ['unrelated']); assert.deepEqual(f.applied[1].value.maskBindings, []);
 	} finally { await f.dispose(); }
 });
 
@@ -162,7 +162,7 @@ test('overlay requires an explicit bound effect and invalid grid or brush values
 		for (const invalid of ['', '0', '-0', 'NaN', 'Infinity', '2']) { await f.change(f.text.radius, invalid); await f.click(f.text.stamp); assert.ok(f.dom.find('[role="alert"]')); }
 		await f.change(f.text.width, '1025'); await f.click(f.text.create); assert.equal(f.dom.one('canvas').getAttribute('width'), '4');
 		await f.change(f.text.width, '4'); await f.change(f.text.radius, '0.25'); await f.change(f.text.overlayEffect, 'warm'); await f.click(f.text.apply);
-		assert.equal(f.applied.length, 1); assert.deepEqual(f.applied[0].overlay, { maskId: f.applied[0]!.value.masks[0].id, effectId: 'warm' });
+		assert.equal(f.applied.length, 1); assert.deepEqual(f.applied[0].overlay, { maskId: f.applied[0].value.masks[0].id, effectId: 'warm' });
 	} finally { await f.dispose(); }
 });
 
@@ -213,7 +213,7 @@ test('retained chooser and Apply handlers refuse while the real display borrow i
 		assert.equal(f.dom.one('canvas').getAttribute('width'), '8'); assert.equal(f.installations(), 0); assert.equal(f.applied.length, 0);
 		held.release.resolve(); await f.ready(); assert.ok(held.bytes().every(value => value === 0));
 		await f.change(f.text.mask, 'retained'); await f.ready(); await f.click(f.text.apply);
-		assert.equal(f.installations(), 1); assert.deepEqual(await f.alpha(), CROSS); assert.equal(f.applied[0]!.value.masks[0]!.kind, 'matte');
+		assert.equal(f.installations(), 1); assert.deepEqual(await f.alpha(), CROSS); assert.equal(f.applied[0]!.value.masks[0].kind, 'matte');
 	} catch (error) { errors.push(error); }
 	finally { held.release.resolve(); try { await f.dispose(); } catch (error) { errors.push(error); } try { await held.restore(); } catch (error) { errors.push(error); } }
 	if (errors.length === 1) throw errors[0]; if (errors.length) throw new AggregateError(errors, 'Held display test failed.', { cause: errors[0] });
@@ -263,8 +263,8 @@ test('display waits for the actual opening outcome before painting and authentic
 		assert.equal(state.displays, 1); assert.equal(f.dom.one('canvas').getAttribute('width'), '256');
 		await f.storage.resources.put(body.reference, body.bytes); await f.change(f.text.mask, 'retained'); await f.ready(); await state.painted;
 		assert.equal(f.control(f.text.width).value, '4'); await f.click(f.text.apply);
-		assert.equal(f.installations(), 1); assert.deepEqual(await f.alpha(), CROSS); assert.equal(f.applied[0]!.value.masks[0]!.kind, 'matte');
-		assert.equal(f.applied[0]!.value.masks[0].outputNodeId, 'output');
+		assert.equal(f.installations(), 1); assert.deepEqual(await f.alpha(), CROSS); assert.equal(f.applied[0]!.value.masks[0].kind, 'matte');
+		assert.equal(f.applied[0].value.masks[0].outputNodeId, 'output');
 	} catch (error) { errors.push(error); }
 	finally {
 		release.resolve(); try { await f?.dispose(); } catch (error) { errors.push(error); }

@@ -212,7 +212,7 @@ test('HDR Session request capture pins input revisions and explicit multipliers 
 		assert.equal(stored.photo.original.name, 'Merged.lshdr'); assert.deepEqual(stored.parsed.provenance.inputs.map(input => input.exposureMultiplier), [1, 1]);
 		assert.equal(f.workers.statistics.created - before, 2);
 		const after = f.workers.statistics.created;
-		for (const request of [{ ...f.mergeRequest(), inputs: [] }, { ...f.mergeRequest(), inputs: [f.mergeRequest().inputs[0]!, f.mergeRequest().inputs[0]!] },
+		for (const request of [{ ...f.mergeRequest(), inputs: [] }, { ...f.mergeRequest(), inputs: [f.mergeRequest().inputs[0], f.mergeRequest().inputs[0]] },
 			{ ...f.mergeRequest(), referenceIndex: 2 }, { ...f.mergeRequest(), fileName: '../escape.lshdr' }]) await assert.rejects(cap.merge(request));
 		const stop = new AbortController(), opaque = Proxy.revocable({}, {}); opaque.revoke(); stop.abort(opaque.proxy);
 		const outcome = await observed(cap.merge(new Proxy(f.mergeRequest(), { ownKeys() { throw new Error('Pre-abort must precede reflection.'); } }), { signal: stop.signal }));

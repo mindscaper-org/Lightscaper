@@ -35,7 +35,7 @@ test('Lightscaper actual native resources publish and reopen whole Photo3 proces
 		const store = await Store.open({ appDataPath: f.directory, verifyResources: (photo, signal) => verifyPhotoResourcesCurrentV1(photo, resources, signal) });
 		try {
 			const photo = await store.loadPhoto(CATALOG, f.photo.id); assert.deepEqual(photo, f.photo); assert.ok(photo); assertClosure(photo, f.bundles);
-			assert.equal(photo.schemaVersion, 3); assert.equal(photo.versions[0]!.develop.processVersion, 4); assert.equal(photo.versions[0]!.workspace?.schemaVersion, 4);
+			assert.equal(photo.schemaVersion, 3); assert.equal(photo.versions[0].develop.processVersion, 4); assert.equal(photo.versions[0].workspace?.schemaVersion, 4);
 			await verifyPhotoResourcesCurrentV1(photo, resources);
 			const luts = await resources.cubeLutResources(), masks = await resources.maskRasterResources();
 			assert.equal(typeof luts.verifyReferencesV1, 'function'); assert.equal(typeof masks.verifyReferencesV1, 'function');

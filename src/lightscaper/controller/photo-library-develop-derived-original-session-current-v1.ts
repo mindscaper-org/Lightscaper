@@ -42,7 +42,7 @@ export function createPhotoLibraryDevelopDerivedOriginalSessionCurrentV1(host: P
 			if (profile !== 'linear-headroom-v1' && profile !== 'highlight-recovery-v1') throw new RangeError('Unsupported derived Original profile.');
 			if (typeof consume !== 'function') throw new TypeError('Derived Original requires a scoped consumer.');
 			return Reflect.apply(operation, host, [async (admitted: AbortSignal) => {
-				const catalogId = await (Reflect.apply(initialize, host, []) as Promise<string>); check(admitted);
+				const catalogId = await (Reflect.apply(initialize, host, [])); check(admitted);
 				const read = async () => {
 					const raw: unknown = await loadPhoto(catalogId, photoId); check(admitted);
 					if (!raw) throw new ReferenceError('The photo is missing.');

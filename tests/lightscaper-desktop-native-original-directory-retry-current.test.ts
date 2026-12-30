@@ -22,7 +22,7 @@ test('Lightscaper native Original retries the parent sync of an existing shard a
 		const target = lightscaperNativePhotoOriginalBodyPathCurrentV1(paths, binding.contentSha256);
 		const syncFailure = Object.freeze({ source: 'first-shard-parent-fsync-refused' });
 		const events: string[] = []; let attempts = 0, producers = 0;
-		const wrappedOpen: typeof open = async (...args: Parameters<typeof open>) => {
+		const wrappedOpen = async (...args: Parameters<typeof open>) => {
 			const handle = await open(...args); closes.push(handle.close.bind(handle));
 			if (String(args[0]) === paths.bodiesRoot) {
 				const sync = handle.sync.bind(handle);

@@ -90,7 +90,7 @@ async function fixture() {
 			async closeResources() { calls.closed++; await Promise.all([catalog.close(), media.close()]); } };
 		const currentRoot = (await catalog.loadCatalog(root.id))!;
 		return { photos, catalog, calls, backup, ports, open: () => new PhotoLibrarySessionV2(ports),
-			imageRequest: { catalogId: root.id, photoId: photos[1]!.id, versionId: photos[1]!.activeVersionId, expectedRevision: 0 },
+			imageRequest: { catalogId: root.id, photoId: photos[1].id, versionId: photos[1].activeVersionId, expectedRevision: 0 },
 			collectionRequest: { catalogId: root.id, collectionId: 'manual', scope: 'catalog' as const, expectedCatalogRevision: currentRoot.revision },
 			change(photo: PhotoDocumentV2) {
 				native.raw(`${name}-catalog`).seedRecord(`${name}-catalog`, 'photos', { key: `${root.id}|${photo.id}`, document: photo });

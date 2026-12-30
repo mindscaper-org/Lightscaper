@@ -138,7 +138,7 @@ test('missing, selected and stale operands cannot compose; one or zero graphs st
 		}
 		await f.change(f.composition.operand, 'operand'); await f.change(f.text.mask, 'operand');
 		assert.equal(f.value(f.composition.operand), ''); assert.ok(!f.control(f.composition.operand).options.some(option => option.value === 'operand'));
-		await f.click(f.text.apply); assert.deepEqual(f.applied[0]!.value, recipe());
+		await f.click(f.text.apply); assert.deepEqual(f.applied[0].value, recipe());
 		const single = normalizeImageDevelopStateV1OrV2({ ...recipe(), masks: [rectangle('selected', 'Foreground', 0)], maskBindings: [] });
 		await f.replace(single); assert.equal(f.control(f.composition.operand).hasAttribute('disabled'), true);
 		assert.deepEqual(f.control(f.composition.operand).options.map(option => option.value), ['']);

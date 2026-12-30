@@ -29,7 +29,7 @@ for (const locale of ['en', 'de']) for (const retainedLegacy of [false, true]) t
 		const document = await f.read(); await f.session.develop.apply({ schemaVersion: 3, photoId: document.photoId, expectedRevision: document.revision,
 			command: { type: 'select-develop-history', versionId: document.versionId, cursor: 0 } });
 	}
-	const before = await f.inspect(), saved = f.saved.length; assert.equal(before[0]!.photo.schemaVersion, 3);
+	const before = await f.inspect(), saved = f.saved.length; assert.equal(before[0].photo.schemaVersion, 3);
 	assert.equal((await f.read()).develop.processVersion, retainedLegacy ? 1 : 3);
 	function View() {
 		const settings = usePhotoDevelopSettingsCurrentV1({ generation: f.session, execute: f.execute }); state.settings = settings;

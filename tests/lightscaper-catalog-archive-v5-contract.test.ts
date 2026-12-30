@@ -54,10 +54,10 @@ test('V5 refuses foreign/future/hidden/geometry/path identities before any body 
 test('V5 resource manifest binds complete pinned SHA, size, kind, encoding and unique namespace', () => {
 	const value = normalizePhotoCatalogArchiveV5(document());
 	for (const patch of [{ size: 89 }, { sha256: '9'.repeat(64) }, { kind: 'audio' }, { encoding: 'video-cube-lut' }, { entry: 'assets/luts/other.cube' }]) {
-		const current = manifest(); current.assets[1] = { ...current.assets[1]!, ...patch };
+		const current = manifest(); current.assets[1] = { ...current.assets[1], ...patch };
 		assert.throws(() => assertPhotoCatalogPackManifestV5(value, current));
 	}
-	const duplicate = manifest(); duplicate.assets[2] = duplicate.assets[1]!; assert.throws(() => assertPhotoCatalogPackManifestV5(value, duplicate));
+	const duplicate = manifest(); duplicate.assets[2] = duplicate.assets[1]; assert.throws(() => assertPhotoCatalogPackManifestV5(value, duplicate));
 	const missing = manifest(); missing.assets.pop(); assert.throws(() => assertPhotoCatalogPackManifestV5(value, missing));
 	assert.throws(() => assertPhotoCatalogPackManifestV5(value, { ...manifest(), project: { ...manifest().project, schemaVersion: 4 } }));
 });

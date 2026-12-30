@@ -10,7 +10,7 @@ export default function PhotoDevelopQuickSettings(props: Readonly<{ disabled: bo
 	const [type, setType] = useState<'white-balance-v1' | 'tone-ladder-v1'>('tone-ladder-v1'), [parameter, setParameter] = useState('exposure'), [delta, setDelta] = useState('0');
 	const { messages, disabled } = props, definition = GLOBAL_DEVELOP_VIDEO_EFFECT_DEFINITIONS_V1[type];
 	const current = () => !disabled && props.isCurrent();
-	const range = definition.params[parameter as keyof typeof definition.params];
+	const range = definition.params[parameter];
 	return <fieldset disabled={disabled}><legend>{messages.quick}</legend>
 		<label>{messages.adjustment}<EditorSelect aria-label={messages.adjustment} value={type} onChange={event => {
 			if (!current()) return; const next = event.currentTarget.value as typeof type; setType(next); setParameter(next === 'white-balance-v1' ? 'temperature' : 'exposure'); setDelta('0');

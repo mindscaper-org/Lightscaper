@@ -159,10 +159,10 @@ test('Actual Current defringe evaluates reduced native neighborhoods before proc
 		const luma = 73 / 256, weight = 9 / 64;
 		for (let x = 0; x < 2048; x++) {
 			const expected = x % 2 === 0 ? [0, 0, 0] : [decoded(1 + weight * (luma - 1)), decoded(weight * luma), decoded(1 + weight * (luma - 1))];
-			for (let c = 0; c < 3; c++) assert.ok(Math.abs(proxy[x * 4 + c]! - expected[c]) <= 2e-7);
+			for (let c = 0; c < 3; c++) assert.ok(Math.abs(proxy[x * 4 + c] - expected[c]) <= 2e-7);
 			assert.equal(proxy[x * 4 + 3], 1);
 		}
-		assert.ok(Math.abs(full[8]! - decoded(luma)) <= 2e-7); assert.ok(Math.abs(proxy[4]! - full[8]!) > .1);
+		assert.ok(Math.abs(full[8] - decoded(luma)) <= 2e-7); assert.ok(Math.abs(proxy[4] - full[8]) > .1);
 		assert.ok(retired?.every(value => value === 0)); assert.deepEqual(pixels, before);
 	} finally { proxy.fill(0); full.fill(0); pixels.fill(0); before.fill(0); }
 });

@@ -27,7 +27,7 @@ export async function createIndexedDbDebugOutputCurrentV1(factory: IDBFactory, t
 		if (reserved) {
 			try {
 				await transact(database, STORE, 'readwrite', stores => request(stores[STORE].delete(token)));
-				const remaining = await transact(database, STORE, 'readonly', stores => request<unknown>(stores[STORE]!.get(token)));
+				const remaining = await transact(database, STORE, 'readonly', stores => request<unknown>(stores[STORE].get(token)));
 				if (remaining !== undefined) throw new Error('Diagnostic reservation remains after failed acquisition.', { cause: primary });
 			} catch (cleanup) { throw cleanupFailure([primary], cleanup, { database, token }); }
 		}
@@ -50,7 +50,7 @@ export async function createIndexedDbDebugOutputCurrentV1(factory: IDBFactory, t
 		void work.then(() => { pending.delete(work); }, () => { pending.delete(work); });
 		return work;
 	};
-	const readRow = (): Promise<unknown> => transact(database, STORE, 'readonly', stores => request<unknown>(stores[STORE]!.get(token)));
+	const readRow = (): Promise<unknown> => transact(database, STORE, 'readonly', stores => request<unknown>(stores[STORE].get(token)));
 
 	const remove = () => {
 		if (retired) return Promise.resolve();

@@ -16,7 +16,6 @@ import './photo-catalog-backup.css';
 import { PhotoRasterExportCurrentV1 } from '../../../../lightscaper/controller/photo-raster-export-current-v1.ts';
 import type { PhotoRasterExportDialogProps, PhotoRasterExportDialogPropsCurrentV1 } from './PhotoRasterExportDialog.tsx';
 import type { ExecutePhotoDevelopV2 } from '../../controller/shared/photo-library-develop-workflow-v2.ts';
-import type { ExecutePhotoDevelopCurrentV1 } from '../../controller/shared/photo-library-develop-workflow-current-v1.ts';
 
 type Props = (PhotoRasterExportDialogProps & Readonly<{ profile: 'legacy2' }>)
 	| (PhotoRasterExportDialogPropsCurrentV1 & Readonly<{ profile: 'current3' }>);
@@ -64,7 +63,7 @@ export default function PhotoRasterExportDialogKernelV1(props: Props) {
 				if (snapshot.schemaVersion !== (profile === 'current3' ? 3 : 2) || snapshot.photoId !== photoId) throw new Error('Selected photo export is unavailable.');
 				selected.target = { versionId: snapshot.versionId, revision: snapshot.revision, scope: current };
 			};
-			const status = profile === 'current3' ? await (execute as ExecutePhotoDevelopCurrentV1)(async context => {
+			const status = profile === 'current3' ? await (execute)(async context => {
 				entered = true; const port = await context.acquire(); context.signal.throwIfAborted();
 				accept(await port.read({ schemaVersion: 3, photoId }, { signal: context.signal }), context.isCurrent, context.signal);
 			}, current.stop.signal) : await (execute as ExecutePhotoDevelopV2)(async context => {

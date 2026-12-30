@@ -39,7 +39,7 @@ test('actual Current preset save/list/read/reopen retains dirty repairs, named b
 		const saved = await save(f, cap, 'repair-preset', draft); assert.equal(saved.ack.schemaVersion, 3); assert.equal(saved.ack.snapshot.revision, 1);
 		const body = await cap.read({ schemaVersion: 3, catalogId: f.root.id, presetId: 'repair-preset', expectedRevision: 1 }); assert.deepEqual(body.preset, saved.preset);
 		assert.deepEqual((await cap.list({ schemaVersion: 3, catalogId: f.root.id })).presets.map(value => value.id), ['repair-preset']); assert.deepEqual(await f.inspect(), before);
-		const receipt = await apply(f); assert.equal(receipt.outcomes[0]!.status, 'applied'); const after = await f.inspect();
+		const receipt = await apply(f); assert.equal(receipt.outcomes[0].status, 'applied'); const after = await f.inspect();
 		assert.deepEqual(after[1].photo.versions[0].develop, draft); assert.deepEqual(after.map(value => value.bytes), before.map(value => value.bytes));
 		assert.deepEqual(after[0], before[0]); assert.ok(f.borrowed.every(bytes => bytes.every(byte => byte === 0)));
 		reopened = await f.reopen(); assert.deepEqual(await child(reopened).read({ schemaVersion: 3, catalogId: f.root.id, presetId: 'repair-preset', expectedRevision: 1 }), body);
@@ -57,7 +57,7 @@ test('stored brush settings and JSON clones never become issued Current paste pa
 				targets: [{ photoId: f.photos[1].id, versionId: f.photos[1].activeVersionId, expectedRevision: f.photos[1].revision }], action: { kind: 'paste', settings: packet }, label: 'Raw paste', createdAt: SETTINGS_TIME }]) as Promise<unknown>);
 		}
 		assert.throws(() => cap.serialize(stored.preset)); assert.throws(() => cap.parse(JSON.stringify(stored.preset))); assert.deepEqual(await f.inspect(), before);
-		assert.equal((await apply(f)).outcomes[0]!.status, 'applied');
+		assert.equal((await apply(f)).outcomes[0].status, 'applied');
 	} finally { await f.close(); }
 });
 
@@ -67,7 +67,7 @@ test('native preset revision drift between serial target ACKs forbids the later 
 		const cap = child(f.session), develop = f.session.develop.settingsCurrent!.adjust({ schemaVersion: 3, target: f.source().develop, effectType: 'tone-ladder-v1', changes: { exposure: 1 } });
 		await save(f, cap, 'repair-preset', develop); const before = await f.inspect();
 		f.hooks.afterSave = async () => { const row = await f.row() as Record<string, unknown>; await f.writeRow({ ...row, revision: 2 }); };
-		const receipt = await apply(f, 'repair-preset', 1, [0, 1]); assert.equal(receipt.outcomes[0]!.status, 'applied'); assert.equal(receipt.outcomes[1]!.status, 'conflict');
+		const receipt = await apply(f, 'repair-preset', 1, [0, 1]); assert.equal(receipt.outcomes[0].status, 'applied'); assert.equal(receipt.outcomes[1].status, 'conflict');
 		const after = await f.inspect(); assert.equal(after[0].photo.revision, before[0].photo.revision + 1); assert.deepEqual(after[1], before[1]); assert.equal(f.saved.length, 1);
 		assert.deepEqual(after.map(value => value.bytes), before.map(value => value.bytes));
 	} finally { await f.close(); }

@@ -36,7 +36,7 @@ function nativeBoundary(painted: number[][]) {
 	class Context { getContextAttributes() { return { alpha: true, colorSpace: 'srgb' }; } putImageData(value: { data: Uint8ClampedArray }) { painted.push([...value.data]); } }
 	class Canvas { get width() { return 0; } set width(_value: number) {} get height() { return 0; } set height(_value: number) {} getContext() { return new Context(); } }
 	class Image { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} }
-	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index]!, { configurable: true, value });
+	for (const [index, value] of [Canvas, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } };
 }
 async function dialog(locale = 'en', pixels = donors(), width = 11, strict = false) {
@@ -74,8 +74,8 @@ async function dialog(locale = 'en', pixels = donors(), width = 11, strict = fal
 
 for (const locale of ['en', 'de']) test(`${locale}: Repair spots is opt-in in actual settings-capable and fallback local menus, independently of resolution controls`, async () => {
 	const f = await currentDevelopFixture(1), owner = new PhotoLibraryDevelopSettingsWorkflowV2({ execute: async (run, signal) => run({ signal: signal!, isCurrent: () => true, acquire: async () => f.develop, refresh: async () => undefined }) });
-	let opened = 0; const extension = { repairs: { available: true, onOpen: () => { opened++; } } }, source = { schemaVersion: 2 as const, catalogId: 'catalog-1', photoId: f.photos[0]!.id,
-		versionId: f.photos[0]!.activeVersionId, revision: f.photos[0]!.revision, develop: currentRecipe() };
+	let opened = 0; const extension = { repairs: { available: true, onOpen: () => { opened++; } } }, source = { schemaVersion: 2 as const, catalogId: 'catalog-1', photoId: f.photos[0].id,
+		versionId: f.photos[0].activeVersionId, revision: f.photos[0].revision, develop: currentRecipe() };
 	const mounted = await mountPhotoImportUi(() => <PhotoDevelopSettingsMenuV2 {...extension} locale={locale} owner={owner} snapshot={owner.snapshot()} source={source}
 		selectedIds={[source.photoId]} disabled={false} dirty={false} isCurrent={() => true} onChanged={async () => undefined} />);
 	try { const settings = mounted.dom.container.querySelectorAll('details').find(node => node.getAttribute('class')?.includes('lightscaper-develop-settings-menu')); assert.ok(settings);

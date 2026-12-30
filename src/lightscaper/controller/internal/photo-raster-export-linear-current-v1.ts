@@ -3,7 +3,6 @@
 import type { PixelFrameV1, PixelFrameLimitsV1 } from '../../../common/editor/imaging/pixel-frame-contract-v1.ts';
 import { readPixelFrameV1 } from '../../../common/editor/imaging/pixel-frame-contract-v1.ts';
 import { PHOTO_DEVELOP_LINEAR_LIMITS_V1 } from '../../../common/editor/photo-library-develop-linear-port-v1.ts';
-import type { LinearWorkingPixelFrameV1 } from '../../../common/editor/imaging/image-develop-linear-frame-v1.ts';
 import { LinearDevelopOwnerV1 } from '../../../common/editor/imaging/image-develop-linear-owner-v1.ts';
 import { captureLinearKernelDescriptorV1, linearKernelDecodedV1 } from '../../../common/editor/imaging/linear-kernel-planes-v1.ts';
 import { prepareLinearExportResizeV1, writeLinearExportResizeV1 } from '../../../common/editor/imaging/pixel-frame-linear-export-resize-v1.ts';
@@ -80,7 +79,7 @@ export async function withPhotoRasterLinearOutputCurrentV1<Result>(request: Nati
 	const borrowedBytes = physicalBytes(borrowed) + retained + MASK_SCOPE_BYTES + (text?.opacity ? GLYPH_WORKING_BYTES : 0);
 	const owner = new LinearDevelopOwnerV1(borrowedBytes, PHOTO_RASTER_LINEAR_WORKING_BYTES_CURRENT_V1);
 	return owner.run(async () => {
-		let frame: Readonly<LinearWorkingPixelFrameV1> = initial, backing: ArrayBuffer | null = null, ownedBytes = 0;
+		let frame = initial, backing: ArrayBuffer | null = null, ownedBytes = 0;
 		const replace = (next: Float32Array<ArrayBuffer>, descriptor = frame.descriptor) => {
 			if (backing) owner.retire(backing); backing = next.buffer; ownedBytes = next.byteLength;
 			frame = Object.freeze({ descriptor, pixels: next });

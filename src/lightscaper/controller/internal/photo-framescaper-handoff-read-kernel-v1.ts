@@ -67,7 +67,7 @@ export async function withPhotoFramescaperHandoffReadForProfileV1<Result>(profil
 	const size = Number(Reflect.apply(SIZE, archiveValue, []));
 	const maximumArchive = profile === 'current3' ? HDR_LIMITS.archiveBytes : MAXIMUM_ARCHIVE;
 	if (size < 1 || size > maximumArchive) throw new RangeError('Photo editable archive exceeds its fixed input byte bound.');
-	const archive = Reflect.apply(SLICE, archiveValue, [0, size]) as Blob;
+	const archive = Reflect.apply(SLICE, archiveValue, [0, size]);
 	const lifetime = new PhotoLibrarySessionLifetime();
 	try { return await lifetime.operation(async signal => {
 		let prepared: Readonly<{ facts: Omit<PhotoFramescaperHandoffReadViewForProfileV1, 'withLutBytes' | 'withMaskRasterBytes'>; bodies: ReadonlyMap<string, Blob> }>;
@@ -201,7 +201,7 @@ async function deliver<Result>(facts: Omit<PhotoFramescaperHandoffReadViewForPro
 			if (typeof borrower !== 'function') throw new TypeError('Editable archive LUT requires a scoped consumer.');
 			if (reading) throw new Error('An editable archive LUT read is already pending.'); reading = true;
 			const work = (async () => {
-				const bytes = new Uint8Array(await (Reflect.apply(READ, body, []) as Promise<ArrayBuffer>));
+				const bytes = new Uint8Array(await (Reflect.apply(READ, body, [])));
 				try { check(facts.signal); return await withCubeLutResourceV1({ reference, bytes, signal: facts.signal }, () => borrower(bytes)); }
 				finally { wipe(bytes); }
 			})();
@@ -225,7 +225,7 @@ async function deliverCurrent<Result>(facts: Omit<PhotoFramescaperHandoffReadVie
 	bodies: ReadonlyMap<string, Blob>, consume: (view: Readonly<PhotoFramescaperHandoffReadViewForProfileV1>) => Result | Promise<Result>) {
 	const read = async <Value>(reference: Readonly<{ storageKey: string }>, borrower: (bytes: Uint8Array<ArrayBuffer>) => Value | Promise<Value>) => {
 		check(facts.signal); const body = bodies.get(reference.storageKey); if (!body) throw new Error('Editable archive body is outside the selected closure.');
-		const backing = await Reflect.apply(READ, body, []) as ArrayBuffer, bytes = new Uint8Array(backing);
+		const backing = await Reflect.apply(READ, body, []), bytes = new Uint8Array(backing);
 		try { check(facts.signal); return await borrower(bytes); } finally { Reflect.apply(FILL, new Uint8Array(backing), [0]); }
 	};
 	const lut: CubeLutSourcePortV1 = Object.freeze({ withBytes: read }), mask: MaskRasterSourcePortV1 = Object.freeze({ withBytes: read });
@@ -258,7 +258,7 @@ export async function inspectPhotoFramescaperHandoffSourcesForProfileV1(profile:
 	const candidate = field(input, 'archive', label), size = Number(Reflect.apply(SIZE, candidate, []));
 	const maximumArchive = profile === 'current3' ? HDR_LIMITS.archiveBytes : MAXIMUM_ARCHIVE;
 	if (size < 1 || size > maximumArchive) throw new RangeError('Photo editable archive exceeds its fixed input byte bound.');
-	const archive = Reflect.apply(SLICE, candidate, [0, size]) as Blob, lifetime = new PhotoLibrarySessionLifetime();
+	const archive = Reflect.apply(SLICE, candidate, [0, size]), lifetime = new PhotoLibrarySessionLifetime();
 	try { return await lifetime.operation(async signal => {
 		try { return await withScapeProjectInput(archive, signal, async entries => {
 			const extension = createFramescaperScapeProjectAssetExtension(PROFILE);

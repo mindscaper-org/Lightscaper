@@ -89,7 +89,7 @@ test('native color activity preserves black-and-white at zero controls and autho
 	assert.deepEqual(preparePixelFrameWebGl2ColorsCurrentV1(['white-balance-v1', 'tone-ladder-v1', 'chroma-v1', 'hsl-mixer-v1',
 		'point-curves-v1', 'parametric-curves-v1', 'color-wheels-v1'].map(type => effect(type))), []);
 	const blackWhite = preparePixelFrameWebGl2ColorsCurrentV1([effect('black-white-mix-v1'), effect('black-white-mix-v1', {}, 'disabled', false)]);
-	assert.equal(blackWhite.length, 1); assert.equal(blackWhite[0]!.kind, 4);
+	assert.equal(blackWhite.length, 1); assert.equal(blackWhite[0].kind, 4);
 	const tiny = preparePixelFrameWebGl2ColorsCurrentV1([effect('chroma-v1', { saturation: Number.MIN_VALUE }),
 		effect('hsl-mixer-v1', { redHue: Number.MIN_VALUE }), effect('color-wheels-v1', { midtonesLuminance: Number.MIN_VALUE })]);
 	assert.deepEqual(tiny.map(pass => pass.kind), [3, 5, 7]);

@@ -37,7 +37,7 @@ function canvasRetirement(painted?: number[][]) {
 	class Image {
 		constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {}
 	}
-	for (const [index, value] of [NativeGeometry, Context, Image].entries()) Object.defineProperty(globalThis, keys[index]!, { configurable: true, value });
+	for (const [index, value] of [NativeGeometry, Context, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return () => { for (const [index, key] of keys.entries()) { const saved = prior[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key); } };
 }
 const BODY = new TextEncoder().encode(`LUT_3D_SIZE 2\n${Array.from({ length: 8 }, () => '0.25 0 0\n').join('')}`);
@@ -79,8 +79,8 @@ test('replacement owners join held reads, detach the recipe before waiting and f
 		await act(async () => { await settle(); }); await mounted.event('select', 'onChange', { currentTarget: { value: 'split' } });
 		const oldMode = reactProps(mounted.dom.one('select')).onChange, oldDivider = reactProps(mounted.dom.one('input')).onChange;
 		photoId = 'second'; const mutable = recipe(); develop = mutable;
-		readPreview = async id => { calls.push(id); seen.push(mutable.effects[0]!.enabled); return { outcome: 'missing' }; };
-		await mounted.render(); mutable.effects[0]!.enabled = false;
+		readPreview = async id => { calls.push(id); seen.push(mutable.effects[0].enabled); return { outcome: 'missing' }; };
+		await mounted.render(); mutable.effects[0].enabled = false;
 		await act(async () => { oldMode({ currentTarget: { value: 'split' } }); oldDivider({ currentTarget: { value: '100' } }); await settle(); });
 		assert.deepEqual(calls, ['first']); assert.equal(mounted.dom.find('input'), null);
 		held.resolve({ outcome: 'missing' }); await act(async () => { await settle(); }); assert.deepEqual(calls, ['first', 'second']); assert.deepEqual(seen, [false]);
@@ -115,7 +115,7 @@ test('the UI detaches current LUT settings before its external predecessor barri
 	const mounted = await mountPhotoImportUi(() => <PhotoDevelopPreviewV2 photoId="photo" develop={mutable} readPreview={readPreview} loadProxy={loadProxy}
 		beforePresent={gate.promise} registerRetirement={registerRetirement} messages={photoDevelopCopy('en')} locale="en" />);
 	try {
-		mutable.effects[0]!.enabled = false; gate.resolve(); await act(async () => { await settle(); });
+		mutable.effects[0].enabled = false; gate.resolve(); await act(async () => { await settle(); });
 		assert.equal(actual, SHA); assert.deepEqual(painted, [[64, 128, 192, 127], [137, 0, 0, 127]]);
 		assert.ok(bodyBacking?.every(value => value === 0)); assert.equal(mounted.dom.one('[data-photo-develop-preview]').getAttribute('data-state'), 'ready');
 		assert.equal(mounted.dom.container.querySelectorAll('svg').length, 2);

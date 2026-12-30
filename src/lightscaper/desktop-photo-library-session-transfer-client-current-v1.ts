@@ -75,8 +75,8 @@ export async function uploadDesktopPhotoBlobCurrentV1<Value>(c: Calls, payload: 
 	try {
 		for (let offset = 0; offset < body.size; offset += DESKTOP_PHOTO_TRANSFER_BYTES_CURRENT_V1) {
 			c.assert(); if (signal) signal.throwIfAborted();
-			const part = Reflect.apply(SLICE, body, [offset, Math.min(offset + DESKTOP_PHOTO_TRANSFER_BYTES_CURRENT_V1, body.size)]) as Blob;
-			const bytes = new Uint8Array(await (Reflect.apply(READ, part, []) as Promise<ArrayBuffer>));
+			const part = Reflect.apply(SLICE, body, [offset, Math.min(offset + DESKTOP_PHOTO_TRANSFER_BYTES_CURRENT_V1, body.size)]);
+			const bytes = new Uint8Array(await (Reflect.apply(READ, part, [])));
 			try { await writer.write(bytes, signal ? { signal } : {}); } finally { wipeDesktopPhotoBytesCurrentV1(bytes); }
 		}
 		return await writer.commit(signal ? { signal } : {});
@@ -106,8 +106,8 @@ export async function digestDesktopPhotoBlobCurrentV1(body: Blob, signal?: Abort
 	const native = canonicalMediaContentBlob(body), hash = sha256.create();
 	for (let offset = 0; offset < native.size; offset += DESKTOP_PHOTO_TRANSFER_BYTES_CURRENT_V1) {
 		if (signal) signal.throwIfAborted();
-		const part = Reflect.apply(SLICE, native, [offset, Math.min(native.size, offset + DESKTOP_PHOTO_TRANSFER_BYTES_CURRENT_V1)]) as Blob;
-		const bytes = new Uint8Array(await (Reflect.apply(READ, part, []) as Promise<ArrayBuffer>));
+		const part = Reflect.apply(SLICE, native, [offset, Math.min(native.size, offset + DESKTOP_PHOTO_TRANSFER_BYTES_CURRENT_V1)]);
+		const bytes = new Uint8Array(await (Reflect.apply(READ, part, [])));
 		try { if (signal) signal.throwIfAborted(); hash.update(bytes); } finally { wipeDesktopPhotoBytesCurrentV1(bytes); }
 	}
 	if (signal) signal.throwIfAborted(); return bytesToHex(hash.digest());

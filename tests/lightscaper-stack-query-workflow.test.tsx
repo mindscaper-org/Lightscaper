@@ -36,7 +36,7 @@ test('current text/filter/global sort stay unchanged across collapse, apply, sav
 	const owner = createImportTestPort(), seen: PhotoLibraryQueryV1[] = []; let expanded = 0;
 	owner.readQueryStep = async request => { expanded++; assert.equal(request.query, query); return { ...page(), scanned: 3 }; };
 	owner.readStackQueryStep = async request => { seen.push(request.query); return { ...page(1), scanned: 3 }; };
-	owner.setRating = async (_id, rating) => ({ ...rows[0]!, rating });
+	owner.setRating = async (_id, rating) => ({ ...rows[0], rating });
 	const mounted = await mountImportWorkflow(async () => owner);
 	try {
 		await act(async () => { await mounted.current.applyQuery(query); await mounted.current.setStackCollapsed(true); });

@@ -40,14 +40,14 @@ export function createDesktopPhotoLibraryRestoreRuntimeCurrentV1(value:DesktopPh
 	  try{
 	   const descriptor=options&&typeof options==='object'?Object.getOwnPropertyDescriptor(options,'signal'):undefined;
 	   const selected:unknown=descriptor&&Object.hasOwn(descriptor,'value')?descriptor.value:undefined;if(selected!==undefined)signal(selected);
-	   demand.stop=forward(selected as AbortSignal|undefined);detach=()=>{demand.stop!.detach();};
+	   demand.stop=forward(selected);detach=()=>{demand.stop!.detach();};
 	   const aborted=():void=>{void abort(demand).catch(()=>undefined);};Reflect.apply(ADD,demand.stop.signal,['abort',aborted,{once:true}]);
 	   detach=()=>{Reflect.apply(REMOVE,demand.stop!.signal,['abort',aborted]);demand.stop!.detach();};
 	   const captured=record(options,'native restore demand',['signal'],[]);
 	   if((Object.hasOwn(captured,'signal')?field(captured,'signal','native restore demand'):undefined)!==selected)throw new TypeError('Native restore signal changed during capture.');
 	   const length:unknown=Reflect.apply(SIZE,input,[]);
 	   if(typeof length!=='number'||!Number.isSafeInteger(length)||length<1||length>DESKTOP_SCAPE_READ_HARD_LIMIT_BYTES)throw new RangeError('Native restore requires a bounded actual archive Blob.');
-	   body=Reflect.apply(SLICE,input,[0,length]) as Blob;if(closed)demand.stop.abort();check(demand.stop.signal);
+	   body=Reflect.apply(SLICE,input,[0,length]);if(closed)demand.stop.abort();check(demand.stop.signal);
 	  }catch(error){failed=true;primary=error;}
 	  void(async()=>{
 	   let acknowledged:Readonly<Receipt>|undefined;
@@ -60,8 +60,8 @@ export function createDesktopPhotoLibraryRestoreRuntimeCurrentV1(value:DesktopPh
 	    demand.id=beginReceipt(issued).id;check(demand.stop.signal);
 	    const length=Reflect.apply(SIZE,body,[]) as number,hash=sha256.create();
 	    for(let offset=0;offset<length;offset+=CHUNK){
-	     check(demand.stop.signal);const end=Math.min(offset+CHUNK,length),part=Reflect.apply(SLICE,body,[offset,end]) as Blob;
-	     const bytes=new Uint8Array(await(Reflect.apply(READ,part,[]) as Promise<ArrayBuffer>));
+	     check(demand.stop.signal);const end=Math.min(offset+CHUNK,length),part=Reflect.apply(SLICE,body,[offset,end]);
+	     const bytes=new Uint8Array(await(Reflect.apply(READ,part,[])));
 	     try{check(demand.stop.signal);if(bytes.byteLength!==end-offset)throw new Error('Actual archive Blob returned a short chunk.');hash.update(bytes);
 	      const written=writeReceipt(await call(CHANNELS.write,{id:demand.id,offset,bytes}));if(written!==end)throw new Error('Native archive upload ACK changed offset.');check(demand.stop.signal);
 	     }finally{bytes.fill(0);}

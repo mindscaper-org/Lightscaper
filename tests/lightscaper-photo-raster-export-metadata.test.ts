@@ -21,9 +21,9 @@ function fixture() {
 	let revision = 3, catalogId = 'catalog', metadataCalls = 0;
 	const request: PhotoRasterExportRequest = { photoId: 'photo', versionId: 'master', expectedRevision: 3,
 		fileName: 'original', fileTypeDescription: 'PNG image', output: { sizing: { kind: 'original' }, quality: 'nearest', metadataScope: 'capture' },
-		prepareSave(value) { events.push('picker'); assert.ok(typeof value.suggestedName === 'string'); return { mode: 'blob', target: { browserDownload: true }, fileName: value.suggestedName! }; },
+		prepareSave(value) { events.push('picker'); assert.ok(typeof value.suggestedName === 'string'); return { mode: 'blob', target: { browserDownload: true }, fileName: value.suggestedName }; },
 		saveFile: async value => { events.push('download'); assert.ok(typeof value.suggestedName === 'string'); assert.ok(value.blob); saved.push(new Uint8Array(await value.blob.arrayBuffer()));
-			return { method: 'download', fileName: value.suggestedName!, size: value.blob.size }; },
+			return { method: 'download', fileName: value.suggestedName, size: value.blob.size }; },
 		execute: async (action, signal) => { assert.ok(signal); await action({ signal, isCurrent: () => true, refresh: async () => undefined,
 			acquire: async () => ({ schemaVersion: 2, read: async () => { events.push('revision'); return { schemaVersion: 2, catalogId, photoId: 'photo', revision,
 				activeVersionId: 'master', versionId: 'master', versions: [{ id: 'master', name: 'Master', kind: 'master' }],
@@ -60,20 +60,20 @@ test('default Strip preserves exact codec bytes without a metadata read or compo
 	const f = fixture(); let exact: Uint8Array | null = null;
 	const { output: _output, ...request } = f.request;
 	const work = f.owner.start({ ...request, readMetadata: async () => assert.fail('Strip cannot read metadata'),
-		prepareSave: request => { assert.ok(typeof request.suggestedName === 'string'); return createFileSystemPreparedSave({ fileName: request.suggestedName!, signal: request.signal,
+		prepareSave: request => { assert.ok(typeof request.suggestedName === 'string'); return createFileSystemPreparedSave({ fileName: request.suggestedName, signal: request.signal,
 			target: { createWritable: async () => ({ write: value => { assert.ok(value instanceof Uint8Array); exact = value; }, close: () => undefined, abort: () => undefined }) } }); } });
-	await work; assert.ok(exact); assert.equal((exact as Uint8Array).buffer, f.codec[0]!.buffer); assert.deepEqual(f.source, f.before); assert.equal(f.metadataCalls, 0);
+	await work; assert.ok(exact); assert.equal((exact as Uint8Array).buffer, f.codec[0].buffer); assert.deepEqual(f.source, f.before); assert.equal(f.metadataCalls, 0);
 });
 
 test('Capture reconstructs only stored camera facts at final output dimensions after both frame owners settle', async () => {
-	const f = fixture(), receipt = await f.owner.start(f.request), output = f.saved[0]!;
+	const f = fixture(), receipt = await f.owner.start(f.request), output = f.saved[0];
 	assert.equal(receipt.status, 'download-started'); assert.equal(f.metadataCalls, 1);
 	assert.equal(f.events.indexOf('download') > f.events.indexOf('original-settled'), true);
 	const facts = readImageMetadataV1(output); assert.equal(facts.exif?.cameraMake, 'Saved camera'); assert.equal(facts.exif?.orientation, 1);
 	assert.equal(facts.exif?.artist, null); assert.equal(facts.exif?.description, null); assert.deepEqual(facts.issues, []);
 	const rows = chunks(output); assert.deepEqual(dimensions(rows.find(row => row.kind === 'eXIf')!.bytes), [1, 2]);
 	assert.deepEqual([...inflateSync(Buffer.concat(rows.filter(row => row.kind === 'IDAT').map(row => row.bytes)))], [0, 9, 81, 173, 255, 0, 231, 42, 19, 127]);
-	assert.deepEqual(f.source, f.before); assert.equal(f.codec[0]!.every(byte => byte === 0), true);
+	assert.deepEqual(f.source, f.before); assert.equal(f.codec[0].every(byte => byte === 0), true);
 });
 
 test('a held metadata read keeps Save joined and refuses another catalog with identical photo/revision', async () => {
@@ -94,27 +94,27 @@ test('late renderer/original failure and final revision changes suppress metadat
 			withOriginalFrame: async (request, consume, options) => { const result = await original(request, consume, options);
 				if (mode === 'original') throw primary; if (mode === 'revision') f.setRevision(4); if (mode === 'catalog') f.setCatalog('replacement'); return result; } };
 		await assert.rejects(f.owner.start(request), error => mode === 'original' || mode === 'renderer' ? error === primary : error instanceof Error);
-		assert.deepEqual(f.saved, []); assert.deepEqual(f.source, f.before); assert.equal(f.codec[0]!.every(byte => byte === 0), true);
+		assert.deepEqual(f.saved, []); assert.deepEqual(f.source, f.before); assert.equal(f.codec[0].every(byte => byte === 0), true);
 	}
 });
 
 test('Capture cancellation joins actual native write and abort drain before wiping composed output', async () => {
 	const f = fixture(), writing = deferred<void>(), write = deferred<void>(), aborting = deferred<void>(), abort = deferred<void>();
 	const reason = Symbol('retired capture'); let exposed: Uint8Array | null = null;
-	const work = f.owner.start({ ...f.request, prepareSave: request => { assert.ok(typeof request.suggestedName === 'string'); return createFileSystemPreparedSave({ fileName: request.suggestedName!, signal: request.signal,
+	const work = f.owner.start({ ...f.request, prepareSave: request => { assert.ok(typeof request.suggestedName === 'string'); return createFileSystemPreparedSave({ fileName: request.suggestedName, signal: request.signal,
 		target: { createWritable: async () => ({ write: async value => { assert.ok(value instanceof Uint8Array); exposed = value; writing.resolve(); await write.promise;
 			assert.equal(value.some(byte => byte !== 0), true); }, close: () => assert.fail('Cancelled Capture cannot commit'),
-			abort: async () => { aborting.resolve(); await abort.promise; assert.ok(exposed); assert.equal((exposed as Uint8Array).some(byte => byte !== 0), true); } }) } }); } });
-	const outcome = work.catch((error: unknown) => error); await writing.promise; assert.ok(exposed); assert.notEqual((exposed as Uint8Array).buffer, f.codec[0]!.buffer);
+			abort: async () => { aborting.resolve(); await abort.promise; assert.ok(exposed); assert.equal((exposed).some(byte => byte !== 0), true); } }) } }); } });
+	const outcome = work.catch((error: unknown) => error); await writing.promise; assert.ok(exposed); assert.notEqual((exposed as Uint8Array).buffer, f.codec[0].buffer);
 	const joined = f.owner.cancelAndJoin(reason); await aborting.promise; assert.equal(await remainsPending(joined), true);
 	write.resolve(); assert.equal(await remainsPending(joined), true); abort.resolve(); await joined;
 	assert.equal(await outcome, reason); assert.ok(exposed); assert.equal((exposed as Uint8Array).every(byte => byte === 0), true);
-	assert.equal(f.codec[0]!.every(byte => byte === 0), true); assert.deepEqual(f.source, f.before);
+	assert.equal(f.codec[0].every(byte => byte === 0), true); assert.deepEqual(f.source, f.before);
 });
 
 test('Capture preserves exact primary and cleanup failure identities with one destination abort', async () => {
 	const f = fixture(), primary = Symbol('final read'), cleanup = Symbol('abort failure'); let aborts = 0;
-	await assert.rejects(f.owner.start({ ...f.request, prepareSave: request => { assert.ok(typeof request.suggestedName === 'string'); return createFileSystemPreparedSave({ fileName: request.suggestedName!, signal: request.signal,
+	await assert.rejects(f.owner.start({ ...f.request, prepareSave: request => { assert.ok(typeof request.suggestedName === 'string'); return createFileSystemPreparedSave({ fileName: request.suggestedName, signal: request.signal,
 		target: { createWritable: async () => ({ write: () => { f.setRevision(4); }, close: () => undefined, abort: () => { aborts++; throw cleanup; } }) } }); },
 		execute: async (action, signal) => { assert.ok(signal); try { await action({ signal, isCurrent: () => true, refresh: async () => undefined,
 			acquire: async () => ({ schemaVersion: 2, read: async () => { if (f.events.includes('encoded')) throw primary;
@@ -122,7 +122,7 @@ test('Capture preserves exact primary and cleanup failure identities with one de
 					versions: [{ id: 'master', name: 'Master', kind: 'master' }], develop: defaultImageDevelopStateV2(), history: { cursor: 0, entries: [] }, snapshots: [] }; }, apply: async () => assert.fail('Export cannot edit') }) }); }
 			catch { return 'failed'; } return 'completed'; } }), error => {
 		assert.ok(error instanceof AggregateError); assert.deepEqual(error.errors, [primary, cleanup]); assert.equal(error.cause, primary); return true;
-	}); assert.equal(aborts, 1); assert.equal(f.codec[0]!.every(byte => byte === 0), true);
+	}); assert.equal(aborts, 1); assert.equal(f.codec[0].every(byte => byte === 0), true);
 });
 
 test('metadata scope detaches before the original Save gesture can mutate its source settings', async () => {
@@ -130,20 +130,20 @@ test('metadata scope detaches before the original Save gesture can mutate its so
 	await f.owner.start({ ...f.request, output, prepareSave: request => {
 		output.metadataScope = 'strip'; return f.request.prepareSave(request);
 	} });
-	assert.equal(f.metadataCalls, 1); assert.equal(readImageMetadataV1(f.saved[0]!).exif?.cameraMake, 'Saved camera');
+	assert.equal(f.metadataCalls, 1); assert.equal(readImageMetadataV1(f.saved[0]).exif?.cameraMake, 'Saved camera');
 });
 
 test('completed Capture delivery survives a late borrowed workflow error after its irreversible acknowledgment', async () => {
 	const f = fixture(), primary = Symbol('late observer'), execute = f.request.execute;
 	const result = await f.owner.start({ ...f.request, execute: async (...args) => { await execute(...args); throw primary; } });
-	assert.equal(result.status, 'download-started'); assert.equal(f.saved.length, 1); assert.equal(f.codec[0]!.every(byte => byte === 0), true);
+	assert.equal(result.status, 'download-started'); assert.equal(f.saved.length, 1); assert.equal(f.codec[0].every(byte => byte === 0), true);
 });
 
 test('failed cleanup after metadata refusal preserves both failures when the real workflow reports failed', async () => {
 	const f = fixture(), primary = Symbol('metadata read'), cleanup = Symbol('prepared destination cleanup'), execute = f.request.execute;
 	let aborted = 0;
 	await assert.rejects(f.owner.start({ ...f.request, readMetadata: async () => { throw primary; },
-		prepareSave: request => { assert.ok(typeof request.suggestedName === 'string'); const destination = createFileSystemPreparedSave({ fileName: request.suggestedName!, signal: request.signal,
+		prepareSave: request => { assert.ok(typeof request.suggestedName === 'string'); const destination = createFileSystemPreparedSave({ fileName: request.suggestedName, signal: request.signal,
 			target: { createWritable: async () => assert.fail('Refused metadata cannot open a write') } });
 			return { ...destination, abort: async reason => { aborted++; await destination.abort(reason); throw cleanup; } }; },
 		execute: async (...args) => { try { return await execute(...args); } catch { return 'failed'; } } }), error => {

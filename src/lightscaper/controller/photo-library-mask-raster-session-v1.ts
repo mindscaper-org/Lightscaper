@@ -29,8 +29,8 @@ export function createPhotoLibraryMaskRasterSourceV1(host: Host): Readonly<MaskR
 		try { signal = readPhotoDevelopSignalOptionsV2(options === undefined ? {} : options).signal; }
 		catch (error) { return Promise.reject(error); }
 		let reference!: Readonly<BrushMaskResourceReferenceV1>;
-		return Reflect.apply(operation, host, [async (admitted: AbortSignal) => {
-			await (Reflect.apply(ready, host, []) as Promise<string>); check(admitted);
+		return Reflect.apply(operation, host, [async (admitted) => {
+			await (Reflect.apply(ready, host, [])); check(admitted);
 			if (!resources) throw new Error('Selected brush resources are unavailable.');
 			const selected: unknown = await Reflect.apply(resources, host, []); check(admitted);
 			const source = captureSelectedSource(selected); check(admitted);

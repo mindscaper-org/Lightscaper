@@ -65,7 +65,7 @@ export function createPhotoLibraryHdrMergeSessionCurrentV1(host: PhotoLibraryHdr
 			return canonical.withFrame({ schemaVersion: 1, photoId: photo.id, expectedRevision: photo.revision }, view => consume(view.frame), { signal: admitted ?? signal });
 		} });
 	}
-	return Object.freeze({ schemaVersion: 1 as const,
+	return Object.freeze({ schemaVersion: 1,
 		async readSelection(value: Parameters<PhotoLibraryHdrMergePortCurrentV1['readSelection']>[0], options: Readonly<{ signal?: AbortSignal }> = {}) {
 			const admitted = captureOptions(options, false); let photoIds!: readonly string[];
 			return Reflect.apply(operation, host, [async (signal) => {

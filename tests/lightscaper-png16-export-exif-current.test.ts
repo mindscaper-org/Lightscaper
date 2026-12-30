@@ -75,15 +75,15 @@ test('Current keeps PNG8 composition identical and PNG16 strip preserves exact o
 	const value = await withImageExifContainerCurrentV1(request(source, 'strip'), output => {
 		assert.notEqual(output.buffer, source.buffer); assert.deepEqual(output, bytes); exposed = output; return 19;
 	}, { maximumOutputBytes: source.length });
-	assert.equal(value, 19); assert.ok(exposed); assert.equal((exposed as Uint8Array).every(byte => byte === 0), true); assert.deepEqual(padded, before);
+	assert.equal(value, 19); assert.ok(exposed); assert.equal((exposed).every(byte => byte === 0), true); assert.deepEqual(padded, before);
 });
 
 test('Current PNG16 still refuses unsupported headers, malformed CRC/order, stale metadata and wrong final dimensions', async () => {
-	const bytes = await png16(), parts = chunks(bytes), prefix = bytes.subarray(0, 8), header = parts[0]!.payload;
+	const bytes = await png16(), parts = chunks(bytes), prefix = bytes.subarray(0, 8), header = parts[0].payload;
 	const join = (...values: Uint8Array[]) => new Uint8Array(Buffer.concat(values));
-	const badCrc = bytes.slice(); badCrc[29] = badCrc[29]! ^ 1;
+	const badCrc = bytes.slice(); badCrc[29] = badCrc[29] ^ 1;
 	const variants = [badCrc, bytes.subarray(0, bytes.length - 1), join(bytes, Uint8Array.of(0)),
-		join(prefix, parts[0]!.raw, parts[2]!.raw, parts[1]!.raw, parts[3]!.raw), await compose(bytes)];
+		join(prefix, parts[0].raw, parts[2].raw, parts[1].raw, parts[3].raw), await compose(bytes)];
 	for (const [index, value] of [[8, 12], [9, 2], [12, 1]] as const) {
 		const changed = header.slice(); changed[index] = value; variants.push(join(prefix, chunk('IHDR', changed), ...parts.slice(1).map(row => row.raw)));
 	}
@@ -105,16 +105,16 @@ test('Current PNG16 cancellation joins the held consumer and wipes output while 
 	const outcome = work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 	try {
 		await entered.promise; stop.abort(opaque.proxy); assert.equal(await remainsPending(outcome), true);
-		assert.ok(exposed); assert.equal((exposed as Uint8Array).some(byte => byte !== 0), true); release.resolve();
+		assert.ok(exposed); assert.equal((exposed).some(byte => byte !== 0), true); release.resolve();
 		const result = await outcome; assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, opaque.proxy), true);
-		assert.equal((exposed as Uint8Array).every(byte => byte === 0), true); assert.deepEqual(bytes, before);
+		assert.equal((exposed).every(byte => byte === 0), true); assert.deepEqual(bytes, before);
 	} finally { release.resolve(); await outcome; }
 });
 
 test('Current PNG16 consumer failure is preserved and transferring scoped output refuses successful completion', async () => {
 	const bytes = await png16(), before = bytes.slice(), primary = Symbol('consumer'); let exposed: Uint8Array | undefined;
 	await assert.rejects(withImageExifContainerCurrentV1(request(bytes), output => { exposed = output; throw primary; }), error => Object.is(error, primary));
-	assert.ok(exposed); assert.equal((exposed as Uint8Array).every(byte => byte === 0), true);
+	assert.ok(exposed); assert.equal((exposed).every(byte => byte === 0), true);
 	await assert.rejects(withImageExifContainerCurrentV1(request(bytes), output => { structuredClone(output.buffer, { transfer: [output.buffer] }); }), /detach/iu);
 	assert.deepEqual(bytes, before);
 });

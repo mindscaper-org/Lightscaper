@@ -22,14 +22,14 @@ for (const locale of ['en', 'de']) test(`${locale}: current effect picker author
 		await act(async () => { reactProps(button).onClick?.({}); await settle(); }); await mounted.render(); };
 	try {
 		await mounted.event('select', 'onChange', { currentTarget: { value: 'cube-lut-profile-v1' } }); await click(messages.add);
-		assert.equal(owner.snapshot().draft!.processVersion, 2); assert.equal(owner.snapshot().draft!.effects[0]!.params.lut, null);
-		const ref = currentRecipe().effects[0].params.lut; owner.setEffects([{ ...owner.snapshot().draft!.effects[0]!, enabled: false, params: { lut: ref } }]); await mounted.render();
+		assert.equal(owner.snapshot().draft!.processVersion, 2); assert.equal(owner.snapshot().draft!.effects[0].params.lut, null);
+		const ref = currentRecipe().effects[0].params.lut; owner.setEffects([{ ...owner.snapshot().draft!.effects[0], enabled: false, params: { lut: ref } }]); await mounted.render();
 		await mounted.event('select', 'onChange', { currentTarget: { value: 'white-balance-v1' } }); await click(messages.add);
 		const label = `${messages.shared.videoEffectExactValue}: ${messages.shared.videoEffectParamTemperature}`;
 		const input = mounted.dom.container.querySelectorAll('input').find(element => element.getAttribute('aria-label') === label); assert.ok(input);
 		await act(async () => { reactProps(input).onFocus?.({}); reactProps(input).onChange?.({ currentTarget: { value: '101', valueAsNumber: 101 } });
 			reactProps(input).onKeyDown?.({ key: 'Escape', preventDefault() {}, stopPropagation() {} }); }); await mounted.render();
-		assert.equal(mounted.dom.find('[role="alert"]'), null); assert.deepEqual(owner.snapshot().draft!.effects[0]!.params.lut, ref);
-		assert.equal(owner.snapshot().draft!.effects[1]!.params.temperature, 0); assert.deepEqual(await fixture.repository.loadPhoto('catalog-1', fixture.photos[0].id), before);
+		assert.equal(mounted.dom.find('[role="alert"]'), null); assert.deepEqual(owner.snapshot().draft!.effects[0].params.lut, ref);
+		assert.equal(owner.snapshot().draft!.effects[1].params.temperature, 0); assert.deepEqual(await fixture.repository.loadPhoto('catalog-1', fixture.photos[0].id), before);
 	} finally { await mounted.dispose(); await owner.close(); await fixture.close(); }
 });

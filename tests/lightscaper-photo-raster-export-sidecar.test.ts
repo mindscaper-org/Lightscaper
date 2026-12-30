@@ -25,7 +25,7 @@ function fixture(format: 'png' | 'jpeg' = 'png', pickedName = 'User renamed.png'
 		execute: async (run, signal) => { assert.ok(signal); await run({ signal, isCurrent: () => active, refresh: async () => undefined,
 			acquire: async () => ({ schemaVersion: 2, read: async () => ({ schemaVersion: 2, catalogId: recipe.catalogId, photoId: recipe.id, revision: recipe.revision,
 				activeVersionId: recipe.activeVersionId, versionId: recipe.activeVersionId, versions: recipe.versions.map(({ id, name, kind }) => ({ id, name, kind })),
-				develop: recipe.versions[0]!.develop, history: { cursor: 0, entries: [] }, snapshots: [] }), apply: async () => assert.fail('No edits') }) }); return 'completed'; },
+				develop: recipe.versions[0].develop, history: { cursor: 0, entries: [] }, snapshots: [] }), apply: async () => assert.fail('No edits') }) }); return 'completed'; },
 		withOriginalFrame: async (_request, consume) => { const result = await consume({ photoId: photo.id, revision: photo.revision,
 			frame: { descriptor: { schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels: source } });
 			events.push('original-joined'); return result; },

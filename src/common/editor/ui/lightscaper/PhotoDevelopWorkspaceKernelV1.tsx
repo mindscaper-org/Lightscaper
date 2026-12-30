@@ -148,7 +148,7 @@ export default function PhotoDevelopWorkspaceKernelV1(props: Props) {
 		return closing;
 	}, [tasks, owner, settingsOwner]);
 	useEffect(() => {
-		if (!capability.registerDemandRetirement) return; return Reflect.apply(capability.registerDemandRetirement, capability.receiver, [retire]) as () => void;
+		if (!capability.registerDemandRetirement) return; return Reflect.apply(capability.registerDemandRetirement, capability.receiver, [retire]);
 	}, [capability, retire]);
 	useEffect(() => {
 		let current = true; live.current = true; setEntryFailure({ owner, failed: false });

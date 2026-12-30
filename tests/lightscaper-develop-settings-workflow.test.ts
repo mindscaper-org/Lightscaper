@@ -145,7 +145,7 @@ test('the scalar target plan detaches before held reads and survives mixed per-p
 		revision: 13, versionId: 'master', activeVersionId: 'master', develop: defaultImageDevelopStateV1(), versions: [], history: { cursor: 0, entries: [] }, snapshots: [] });
 	h.port.settings = { ...h.port.settings!, applyBatch: async request => {
 		h.batches.push(request); const before = receipt(request);
-		return { ...before, completion: 'interrupted', outcomes: [before.outcomes[0]!, { ...before.outcomes[1]!, status: 'conflict', revision: null, historyCursor: null, code: 'revision-conflict' }], notices: ['cleanup-failed'] };
+		return { ...before, completion: 'interrupted', outcomes: [before.outcomes[0], { ...before.outcomes[1], status: 'conflict', revision: null, historyCursor: null, code: 'revision-conflict' }], notices: ['cleanup-failed'] };
 	} };
 	const work = h.owner.sync(source(), selected, all, 'Sync'); selected[1] = 'foreign';
 	held.resolve({ schemaVersion: 1, photoId: 'other', revision: 12, versionId: 'alternate', activeVersionId: 'alternate',

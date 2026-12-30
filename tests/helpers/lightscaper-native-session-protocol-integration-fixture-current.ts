@@ -33,7 +33,7 @@ async function create(actual: Parameters<Parameters<typeof nativeSessionRuntimeF
 	let service: Service;
 	try {
 		Object.defineProperty(Scopes.prototype, 'openSessionLease', { ...descriptor, value: function(this: Scopes, ...args: Parameters<Scopes['openSessionLease']>) {
-			return (Reflect.apply(original, this, args) as ReturnType<Scopes['openSessionLease']>).then(lease => { if (this === manager) captured = lease; return lease; });
+			return (Reflect.apply(original, this, args)).then(lease => { if (this === manager) captured = lease; return lease; });
 		} });
 		// Main captures this pass-through method once. Restoring the prototype
 		// immediately leaves all unrelated owners and later fixtures untouched.

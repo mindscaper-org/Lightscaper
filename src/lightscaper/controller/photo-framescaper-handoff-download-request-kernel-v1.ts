@@ -29,7 +29,7 @@ export function readPhotoFramescaperHandoffDownloadRequestForProfileV1<Policy ex
 	const captureValue = field(target, 'capture', name), capture = record(captureValue, name, ['withCapture']);
 	const signal = Object.hasOwn(source, 'signal') ? field(source, 'signal', name) : undefined;
 	if (signal !== undefined) { if (!(signal instanceof AbortSignal)) throw new TypeError('Editable photo copy requires a native signal.'); Reflect.apply(CHECK, signal, []); }
-	const result = Object.freeze({ fileName: text(field(source, 'fileName', name)), fileTypeDescription: text(field(source, 'fileTypeDescription', name)), signal: signal as AbortSignal | undefined,
+	const result = Object.freeze({ fileName: text(field(source, 'fileName', name)), fileTypeDescription: text(field(source, 'fileTypeDescription', name)), signal: signal,
 		target: Object.freeze({ ...(profile === 'current2' ? { schemaVersion: 2 as const } : {}),
 			binding: Object.freeze({ catalogId: id('catalogId'), photoId: id('photoId'), versionId: id('versionId'), expectedRevision: revision as number }),
 			capture: Object.freeze({ withCapture: pin<PhotoLibraryImageHandoffPortV1['withCapture'] | PhotoLibraryImageHandoffPortV2['withCapture']>(field(capture, 'withCapture', name), captureValue) }),

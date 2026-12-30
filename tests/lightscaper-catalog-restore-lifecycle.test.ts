@@ -139,7 +139,7 @@ test('null native cancellation during the upgrade event is retained before any s
 				const create = opening.result.createObjectStore.bind(opening.result);
 				opening.result.createObjectStore = ((...args: Parameters<IDBDatabase['createObjectStore']>) => {
 					created++; return create(...args);
-				}) as IDBDatabase['createObjectStore'];
+				});
 				stop.abort(null); upgrade?.call(opening, event);
 			}; } }); return opening;
 	});

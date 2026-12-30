@@ -105,7 +105,7 @@ function sameCatalog(left: PhotoCatalogRootV1, right: PhotoCatalogRootV1): boole
 	return JSON.stringify(scalars) === JSON.stringify(otherScalars)
 		&& sameHierarchy(folders, otherFolders) && sameHierarchy(keywords, otherKeywords)
 		&& collections.length === otherCollections.length && collections.every((collection, index) => {
-			const other = otherCollections[index]!;
+			const other = otherCollections[index];
 			if (collection.id !== other.id || collection.name !== other.name || collection.kind !== other.kind) return false;
 			return collection.kind === 'manual' || other.kind === 'smart' && JSON.stringify(collection.query) === JSON.stringify(other.query);
 		});
@@ -113,7 +113,7 @@ function sameCatalog(left: PhotoCatalogRootV1, right: PhotoCatalogRootV1): boole
 
 function sameHierarchy(left: readonly PhotoHierarchyNodeV1[], right: readonly PhotoHierarchyNodeV1[]): boolean {
 	return left.length === right.length && left.every((node, index) => {
-		const other = right[index]!;
+		const other = right[index];
 		return node.id === other.id && node.name === other.name && node.parentId === other.parentId;
 	});
 }

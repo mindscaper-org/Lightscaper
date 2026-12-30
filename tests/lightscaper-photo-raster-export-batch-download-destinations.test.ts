@@ -24,7 +24,7 @@ test('initial authority freezes explicit browser targets and the real save servi
 });
 test('borrowed receiver/capabilities are pinned; retirement joins the held native save and blocks new work', async () => {
 	const value = plan(), held = deferred<void>(), calls: string[] = [];
-	const runtime = { prepareSave: async () => ({ mode: 'blob' as const, target: {}, fileName: value.members[0]!.fileName }),
+	const runtime = { prepareSave: async () => ({ mode: 'blob' as const, target: {}, fileName: value.members[0].fileName }),
 		async saveFile(request: { fileName?: unknown }) { assert.equal(this, runtime); calls.push(String(request.fileName)); await held.promise;
 			return { method: 'download' as const, fileName: String(request.fileName), size: 1 }; } };
 	const owner = createPhotoRasterBatchDownloadDestinations(value, runtime);

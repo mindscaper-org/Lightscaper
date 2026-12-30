@@ -48,7 +48,7 @@ function independentFrame(stage: DevelopProxyReferenceStageV1) {
 	for (let y = 0; y < 1536; y++) for (let x = 0; x < 2048; x++) {
 		const row = y === 0 ? 0 : y === 1535 ? 2 : 1, column = x === 0 ? 0 : x === 2047 ? 2 : 1;
 		const gray = table[row * 3 + column][mod3(x + y)], offset = 4 * (y * 2048 + x);
-		pixels.set([gray, gray, gray, 255], offset); bins[gray]!++;
+		pixels.set([gray, gray, gray, 255], offset); bins[gray]++;
 	}
 	return { pixels, bins, sha256: createHash('sha256').update(pixels).digest('hex') };
 }

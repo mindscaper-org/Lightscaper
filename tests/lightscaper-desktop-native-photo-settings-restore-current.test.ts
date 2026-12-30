@@ -52,7 +52,7 @@ test('Lightscaper two independent actual SQLite owners have one atomic pointer/h
 				publishPhotoLibraryRestorePointerV1({ settings: other.settingsRepository, journal: b.journal, admitWrite: () => undefined }),
 			]);
 			assert.equal(results.filter(result => result.outcome === 'acknowledged').length, 1);
-			const winner = results[0]!.outcome === 'acknowledged' ? a : b, loser = winner === a ? b : a;
+			const winner = results[0].outcome === 'acknowledged' ? a : b, loser = winner === a ? b : a;
 			assert.deepEqual(await f.values.get(POINTER), winner.commit.replacementPointer);
 			assert.deepEqual(await other.settingsRepository.get(winner.key), winner.commit);
 			assert.deepEqual(await f.values.readEntry(loser.key), { present: false });

@@ -47,7 +47,7 @@ for (const locale of ['en', 'de']) test(`${locale}: opted-in current workspace p
 	try {
 		await act(async () => { await settle(); }); await change(input(messages.choose, 'select'), 'cube-lut-profile-v1'); await click(button(messages.add)); await click(button(messages.save));
 		await change(input(messages.snapshotName), 'Neutral profile'); await click(button(messages.saveSnapshot)); await change(input(messages.history, 'select'), '0');
-		let photo = (await fixture.repository.loadPhoto('catalog-1', before.id))!; assert.equal(photo.schemaVersion, 2); assert.equal(photo.versions[0]!.develop.processVersion, 1);
+		let photo = (await fixture.repository.loadPhoto('catalog-1', before.id))!; assert.equal(photo.schemaVersion, 2); assert.equal(photo.versions[0].develop.processVersion, 1);
 		const restore = mounted.dom.container.querySelectorAll('button').find(value => value.getAttribute('aria-label') === `${messages.restoreSnapshot}: Neutral profile`); assert.ok(restore); await click(restore);
 		await change(input(messages.copyName), 'Alternative'); await click(button(messages.createCopy));
 		const read = await fixture.develop.read({ schemaVersion: 2, photoId: before.id }); assert.equal(read.develop.processVersion, 2); assert.equal(read.develop.effects[0].params.lut, null);
@@ -80,7 +80,7 @@ test('current workspace imports through actual immutable custody, paints authent
 		assert.deepEqual(painted.slice(-2), [[64, 128, 192, 127], [137, 0, 0, 127]]); assert.equal(mounted.dom.one('[data-photo-develop-preview]').getAttribute('data-state'), 'ready');
 		const lines = mounted.dom.container.querySelectorAll('polyline'); assert.equal(lines.length, 6); assert.equal(lines[3].getAttribute('points')!.split(' ')[137], '137,0');
 		await act(async () => { reactProps(button(messages.save)).onClick?.({}); await settle(); });
-		const after = (await fixture.repository.loadPhoto('catalog-1', before.id))!; assert.equal(after.schemaVersion, 2); assert.equal(after.versions[0]!.develop.processVersion, 2);
+		const after = (await fixture.repository.loadPhoto('catalog-1', before.id))!; assert.equal(after.schemaVersion, 2); assert.equal(after.versions[0].develop.processVersion, 2);
 		const lut = normalizeCubeLutProfileParamsV1(after.versions[0].develop.effects[0].params).lut!; assert.equal(lut.sha256, sha);
 		await resources.resources.verifyPhoto(after); await resources.resources.source.withBytes(lut, bytes => { assert.deepEqual([...bytes], [...body]); });
 		assert.deepEqual(after.original, before.original); assert.deepEqual(after.extractedMetadata, before.extractedMetadata); assert.deepEqual(after.metadata, before.metadata); assert.deepEqual([...pixels], [64, 128, 192, 127]);

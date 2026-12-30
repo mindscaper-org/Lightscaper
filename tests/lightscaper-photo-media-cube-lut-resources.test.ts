@@ -26,7 +26,7 @@ function currentPhoto() {
 		params: { lut: resource().reference } }] };
 	let workspace = createPhotoDevelopWorkspaceV2(photo.versions[0].develop, { label: 'Original', createdAt: CREATED });
 	workspace = commitPhotoDevelopWorkspaceV2(workspace, develop, { label: 'LUT', createdAt: CREATED });
-	workspace = { ...workspace, snapshots: [{ id: 'saved', name: 'Saved', createdAt: CREATED, develop: workspace.entries[1]!.develop }] };
+	workspace = { ...workspace, snapshots: [{ id: 'saved', name: 'Saved', createdAt: CREATED, develop: workspace.entries[1].develop }] };
 	workspace = selectPhotoDevelopHistoryV2(workspace, 0);
 	return normalizePhotoDocumentV2({ ...photo, schemaVersion: 2, versions: [{ ...photo.versions[0], workspace }] });
 }
@@ -178,7 +178,7 @@ test('conflicting complete references across retained history and snapshots refu
 		await resources.importFile(new Blob([TEXT]));
 		let reads = 0;
 		f.raw.onNextGetForStore('analysis', () => { reads++; });
-		const snapshot = workspace.snapshots[0], effect = snapshot.develop.effects[0]!;
+		const snapshot = workspace.snapshots[0], effect = snapshot.develop.effects[0];
 		await assert.rejects(resources.verifyPhoto({ ...photo, versions: [{ ...version, workspace: { ...workspace,
 			snapshots: [{ ...snapshot, develop: { ...snapshot.develop, effects: [{ ...effect,
 				params: { lut: { ...resource().reference, domainMin: [-1, 0, 0] } } }] } }] } }] }), /Conflicting/u);

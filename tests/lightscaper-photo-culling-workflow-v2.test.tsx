@@ -40,7 +40,7 @@ async function fixture() {
 	const native = mediaRestoreFixture(), seeded = await seedCurrentAppPhoto(native.factory), owner = await seeded.createSession();
 	const events: string[] = [], first = page(firstRows, 'old-valid-cursor'), destination = page(nextRows, 'fresh-cursor');
 	const navigation: PhotoLibraryCullingNavigationPortV1 = { async readDestinationPage(_context, options) {
-		events.push(`destination:${options.photoId}`); return options.photoId === firstRows[0]!.id ? first : destination;
+		events.push(`destination:${options.photoId}`); return options.photoId === firstRows[0].id ? first : destination;
 	} };
 	const port = Object.assign(owner, { readPage: async (options: { cursor?: string | null } = {}) => {
 		events.push(`read:${options.cursor ?? 'first'}`); return options.cursor ? destination : first;
@@ -73,7 +73,7 @@ test('current plain auto-off edit refreshes an inclusive page and retains a fres
 	try {
 		await act(async () => { await mounted.current.readPage(); });
 		let receipt: PhotoLibraryCullReceiptV1 | undefined;
-		await act(async () => { receipt = await mounted.current.setRating(firstRows[0]!.id, 4); });
+		await act(async () => { receipt = await mounted.current.setRating(firstRows[0].id, 4); });
 		assert.ok(receipt); if (receipt.outcome !== 'saved') assert.fail('Durable edit must remain saved.');
 		assert.equal(receipt.page, mounted.current.page); assert.equal(receipt.page?.cursor, 'old-valid-cursor');
 		assert.deepEqual(f.events, ['read:first', 'save:photo-000', 'destination:photo-000']);
@@ -84,14 +84,14 @@ test('mounted current workflow and actual culling owner advance across the page 
 	const f = await fixture(), mounted = await mount(async () => f.port);
 	try {
 		await act(async () => { await mounted.current.readPage(); });
-		await act(async () => { mounted.selection.select(firstRows[63]!.id); mounted.selection.focus(firstRows[63]!.id); });
-		await act(async () => { await mounted.selection.cull(firstRows[63]!.id, (signal, advance) => mounted.current.setRating(firstRows[63]!.id, 5, { signal, ...(advance ? { advance } : {}) })); });
-		assert.equal(mounted.selection.snapshot.focusedId, nextRows[0]!.id); assert.deepEqual(mounted.selection.snapshot.selectedIds, [nextRows[0]!.id]);
+		await act(async () => { mounted.selection.select(firstRows[63].id); mounted.selection.focus(firstRows[63].id); });
+		await act(async () => { await mounted.selection.cull(firstRows[63].id, (signal, advance) => mounted.current.setRating(firstRows[63].id, 5, { signal, ...(advance ? { advance } : {}) })); });
+		assert.equal(mounted.selection.snapshot.focusedId, nextRows[0].id); assert.deepEqual(mounted.selection.snapshot.selectedIds, [nextRows[0].id]);
 		assert.equal(mounted.current.page, f.destination);
 		const second = page(nextRows.slice(1), null);
-		f.port.cullingNavigation.readDestinationPage = async (_context, request) => request.photoId === nextRows[1]!.id ? second : f.destination;
-		await act(async () => { await mounted.selection.cull(nextRows[0]!.id, (signal, advance) => mounted.current.applyAttributes(nextRows[0]!.id, { flag: 'pick' }, { signal, ...(advance ? { advance } : {}) })); });
-		assert.equal(mounted.selection.snapshot.focusedId, nextRows[1]!.id); assert.equal(mounted.current.page, f.destination);
+		f.port.cullingNavigation.readDestinationPage = async (_context, request) => request.photoId === nextRows[1].id ? second : f.destination;
+		await act(async () => { await mounted.selection.cull(nextRows[0].id, (signal, advance) => mounted.current.applyAttributes(nextRows[0].id, { flag: 'pick' }, { signal, ...(advance ? { advance } : {}) })); });
+		assert.equal(mounted.selection.snapshot.focusedId, nextRows[1].id); assert.equal(mounted.current.page, f.destination);
 	} finally { await mounted.dispose(); }
 });
 
@@ -101,8 +101,8 @@ test('lookahead failure still saves the requested rating and retains an honest r
 	try {
 		await act(async () => { await mounted.current.readPage(); });
 		let receipt: PhotoLibraryCullReceiptV1 | undefined;
-		await act(async () => { receipt = await mounted.current.setRating(firstRows[63]!.id, 4, { advance: advance().request }); });
-		assert.deepEqual(receipt, { outcome: 'saved', photoId: firstRows[63]!.id, page: null, notice: 'refresh-failed' });
+		await act(async () => { receipt = await mounted.current.setRating(firstRows[63].id, 4, { advance: advance().request }); });
+		assert.deepEqual(receipt, { outcome: 'saved', photoId: firstRows[63].id, page: null, notice: 'refresh-failed' });
 		assert.equal(mounted.current.page?.rows[63]?.rating, 4); assert.equal(mounted.current.page?.cursor, null);
 		assert.equal(f.events.filter(value => value.startsWith('save:')).length, 1);
 	} finally { await mounted.dispose(); }
@@ -114,15 +114,15 @@ test('in-page auto-advance retains all three visible rows for subsequent multi-s
 	f.port.cullingNavigation.readDestinationPage = async (_context, request) => page(rows.slice(rows.findIndex(value => value.id === request.photoId)), null);
 	try {
 		await act(async () => { await mounted.current.readPage(); });
-		await act(async () => { mounted.selection.select(rows[0]!.id); mounted.selection.focus(rows[0]!.id); });
+		await act(async () => { mounted.selection.select(rows[0].id); mounted.selection.focus(rows[0].id); });
 		for (let index = 0; index < 3; index++) {
-			const id = rows[index]!.id;
+			const id = rows[index].id;
 			await act(async () => { await mounted.selection.cull(id, (signal, advance) => mounted.current.setRating(id, index + 1, { signal, advance })); });
 			assert.deepEqual(mounted.current.page?.rows.map(value => value.id), rows.map(value => value.id));
-			assert.equal(mounted.selection.snapshot.focusedId, rows[Math.min(index + 1, 2)]!.id);
+			assert.equal(mounted.selection.snapshot.focusedId, rows[Math.min(index + 1, 2)].id);
 		}
-		await act(async () => { mounted.selection.select(rows[0]!.id, { toggle: true }); });
-		assert.deepEqual(mounted.selection.snapshot.selectedIds, [rows[0]!.id, rows[2]!.id]);
+		await act(async () => { mounted.selection.select(rows[0].id, { toggle: true }); });
+		assert.deepEqual(mounted.selection.snapshot.selectedIds, [rows[0].id, rows[2].id]);
 	} finally { await mounted.dispose(); }
 });
 
@@ -135,17 +135,17 @@ test('queried and saved in-page rating culls keep the edited first row when its 
 			readSnapshot: async (): Promise<PhotoLibrarySavedCollectionSnapshotV1> => Object.freeze({ collectionId: 'saved',
 				context: { catalogId: 'catalog', catalogRevision: 1, indexRevision: 1, collectionStateRevision: 0, collectionCount: 1 },
 				definition: { id: 'saved', revision: 0, name: 'Saved', queryJson: JSON.stringify(query) } }),
-			readQueryStep: async () => Object.freeze({ ...window, scanned: 3, collectionId: 'saved', collectionName: 'Saved', mode: 'ordinary' as const,
+			readQueryStep: async () => Object.freeze({ ...window, scanned: 3, collectionId: 'saved', collectionName: 'Saved', mode: 'ordinary',
 				context: { catalogId: 'catalog', catalogRevision: 1, indexRevision: 1, collectionStateRevision: 0 }, definitionRevision: 0,
 				definitionSha256: 'a'.repeat(64), querySha256: 'b'.repeat(64), stackStateRevision: null }) } });
 		f.port.cullingNavigation.readDestinationPage = async (_context, request) => page(rows.slice(rows.findIndex(value => value.id === request.photoId)), null);
 		try {
 			await act(async () => { if (kind === 'query') await mounted.current.applyQuery(query);
 				else await mounted.current.executeSavedFilters(context => context.activate({ kind: 'saved', collectionId: 'saved' }).then(() => undefined)); });
-			await act(async () => { mounted.selection.select(rows[0]!.id); mounted.selection.focus(rows[0]!.id); });
-			await act(async () => { await mounted.selection.cull(rows[0]!.id, (signal, advance) => mounted.current.setRating(rows[0]!.id, 5, { signal, advance })); });
+			await act(async () => { mounted.selection.select(rows[0].id); mounted.selection.focus(rows[0].id); });
+			await act(async () => { await mounted.selection.cull(rows[0].id, (signal, advance) => mounted.current.setRating(rows[0].id, 5, { signal, advance })); });
 			assert.deepEqual(mounted.current.page?.rows.map(value => value.id), rows.map(value => value.id));
-			assert.equal(mounted.selection.snapshot.focusedId, rows[1]!.id);
+			assert.equal(mounted.selection.snapshot.focusedId, rows[1].id);
 		} finally { await mounted.dispose(); }
 	}
 });
@@ -156,8 +156,8 @@ test('native destination refusal after ACK cannot relabel the rating as cancelle
 	try {
 		await act(async () => { await mounted.current.readPage(); });
 		let receipt: PhotoLibraryCullReceiptV1 | undefined;
-		await act(async () => { receipt = await mounted.current.setRating(firstRows[0]!.id, 3); });
-		assert.deepEqual(receipt, { outcome: 'saved', photoId: firstRows[0]!.id, page: null, notice: 'refresh-failed' });
+		await act(async () => { receipt = await mounted.current.setRating(firstRows[0].id, 3); });
+		assert.deepEqual(receipt, { outcome: 'saved', photoId: firstRows[0].id, page: null, notice: 'refresh-failed' });
 		assert.equal(mounted.current.page?.rows[0]?.rating, 3); assert.equal(mounted.current.page?.cursor, null); assert.equal(mounted.current.busy, false);
 	} finally { await mounted.dispose(); }
 });
@@ -170,11 +170,11 @@ test('one foreground action joins held lookahead and refuses reentry; native por
 	const changes: { flag: 'pick' | 'reject' } = { flag: 'pick' }; let work: Promise<PhotoLibraryCullReceiptV1> | undefined;
 	try {
 		await act(async () => { await mounted.current.readPage(); });
-		work = (await mounted.start(() => mounted.current.applyAttributes(firstRows[63]!.id, changes, { advance: advance().request }))).pending;
+		work = (await mounted.start(() => mounted.current.applyAttributes(firstRows[63].id, changes, { advance: advance().request }))).pending;
 		await entered.promise; assert.equal(await remainsPending(work), true); assert.equal(writes, 0); changes.flag = 'reject';
 		f.port.applyAttributes = async () => { throw new Error('Substituted write invoked.'); };
 		f.port.cullingNavigation.readDestinationPage = async () => { throw new Error('Substituted navigation invoked.'); };
-		await act(async () => { assert.deepEqual(await mounted.current.setRating(firstRows[0]!.id, 1), { outcome: 'busy' }); });
+		await act(async () => { assert.deepEqual(await mounted.current.setRating(firstRows[0].id, 1), { outcome: 'busy' }); });
 		let receipt: PhotoLibraryCullReceiptV1 | undefined;
 		await act(async () => { gate.resolve(f.destination); receipt = await work; });
 		assert.equal(receipt?.outcome, 'saved'); assert.equal(writes, 1); assert.equal(mounted.current.page, f.destination);
@@ -190,14 +190,14 @@ test('sparse query lookahead drains an empty continuation and seeks the first su
 	};
 	f.port.cullingNavigation.readDestinationPage = async (context, request) => {
 		assert.deepEqual(context, { kind: 'query', query, collapsed: false }); f.events.push(`destination:${request.photoId}`);
-		return request.photoId === nextRows[0]!.id ? null : page(nextRows.slice(1), 'fresh-query-cursor');
+		return request.photoId === nextRows[0].id ? null : page(nextRows.slice(1), 'fresh-query-cursor');
 	};
 	try {
 		await act(async () => { await mounted.current.applyQuery(query); });
 		let receipt: PhotoLibraryCullReceiptV1 | undefined;
-		await act(async () => { receipt = await mounted.current.setRating(firstRows[63]!.id, 4, { advance: witness.request }); });
+		await act(async () => { receipt = await mounted.current.setRating(firstRows[63].id, 4, { advance: witness.request }); });
 		assert.equal(receipt?.outcome, 'saved'); assert.deepEqual(witness.ids, nextRows.map(value => value.id));
-		assert.equal(mounted.current.page?.rows[0]?.id, nextRows[1]!.id); assert.equal(mounted.current.page?.cursor, 'fresh-query-cursor');
+		assert.equal(mounted.current.page?.rows[0]?.id, nextRows[1].id); assert.equal(mounted.current.page?.cursor, 'fresh-query-cursor');
 		assert.deepEqual(f.events, ['query:first', 'query:old-valid-cursor', 'query:empty-continuation', 'save:photo-063', 'destination:photo-064', 'destination:photo-065']);
 	} finally { await mounted.dispose(); }
 });
@@ -210,11 +210,11 @@ test('a mutable query changed during a held edit cannot publish a destination fr
 	let work: Promise<PhotoLibraryCullReceiptV1> | undefined;
 	try {
 		await act(async () => { await mounted.current.applyQuery(query); }); const before = mounted.current.page;
-		work = (await mounted.start(() => mounted.current.setRating(firstRows[0]!.id, 5))).pending;
+		work = (await mounted.start(() => mounted.current.setRating(firstRows[0].id, 5))).pending;
 		await entered.promise; query.sort.direction = 'descending';
 		let receipt: PhotoLibraryCullReceiptV1 | undefined;
 		await act(async () => { gate.resolve(f.destination); receipt = await work; });
-		assert.deepEqual(receipt, { outcome: 'saved', photoId: firstRows[0]!.id, page: null, notice: 'refresh-failed' });
+		assert.deepEqual(receipt, { outcome: 'saved', photoId: firstRows[0].id, page: null, notice: 'refresh-failed' });
 		assert.equal(mounted.current.page, before);
 	} finally { gate.resolve(f.destination); await work; await mounted.dispose(); }
 });
@@ -224,7 +224,7 @@ test('same-revision saved definition changes after the edit refuse the old succe
 	const saved = { ...f.port.savedCollections!, readSnapshot: async (): Promise<PhotoLibrarySavedCollectionSnapshotV1> => Object.freeze({
 		collectionId: 'saved', context: Object.freeze({ catalogId: 'catalog', catalogRevision: 1, indexRevision: 1, collectionStateRevision: 3, collectionCount: 1 }),
 		definition: Object.freeze({ id: 'saved', revision: 4, name: 'Saved', queryJson: definition }) }),
-		readQueryStep: async () => Object.freeze({ ...f.first, scanned: 64, collectionId: 'saved', collectionName: 'Saved', mode: 'ordinary' as const,
+		readQueryStep: async () => Object.freeze({ ...f.first, scanned: 64, collectionId: 'saved', collectionName: 'Saved', mode: 'ordinary',
 			context: { catalogId: 'catalog', catalogRevision: 1, indexRevision: 1, collectionStateRevision: 3 }, definitionRevision: 4,
 			definitionSha256: 'a'.repeat(64), querySha256: 'b'.repeat(64), stackStateRevision: null }) };
 	Object.assign(f.port, { savedCollections: saved });
@@ -233,8 +233,8 @@ test('same-revision saved definition changes after the edit refuse the old succe
 	try {
 		await act(async () => { await mounted.current.executeSavedFilters(context => context.activate({ kind: 'saved', collectionId: 'saved' }).then(() => undefined)); });
 		let receipt: PhotoLibraryCullReceiptV1 | undefined;
-		await act(async () => { receipt = await mounted.current.setRating(firstRows[0]!.id, 3); });
-		assert.deepEqual(receipt, { outcome: 'saved', photoId: firstRows[0]!.id, page: null, notice: 'refresh-failed' });
+		await act(async () => { receipt = await mounted.current.setRating(firstRows[0].id, 3); });
+		assert.deepEqual(receipt, { outcome: 'saved', photoId: firstRows[0].id, page: null, notice: 'refresh-failed' });
 		assert.equal(destinations, 0); assert.equal(mounted.current.page?.rows[0]?.rating, 3);
 	} finally { await mounted.dispose(); }
 });
@@ -243,14 +243,14 @@ test('collapsed-stack state changes across ACK refuse old cover witnesses withou
 	const f = await fixture(), mounted = await mount(async () => f.port); let revision = 0, destinations = 0;
 	f.port.readStackQueryStepV2 = async () => Object.freeze({ ...f.first, scanned: 64 });
 	f.port.readStackSnapshot = async () => Object.freeze({ context: Object.freeze({ schemaVersion: 1, catalogId: 'catalog', catalogRevision: 1, indexRevision: 1,
-		stateRevision: revision, stackCount: 1 }), stack: Object.freeze({ id: 'stack', revision: 0, photoIds: [firstRows[0]!.id, 'hidden-member'], coverPhotoId: firstRows[0]!.id }) });
+		stateRevision: revision, stackCount: 1 }), stack: Object.freeze({ id: 'stack', revision: 0, photoIds: [firstRows[0].id, 'hidden-member'], coverPhotoId: firstRows[0].id }) });
 	f.port.setRating = async (photoId, rating) => { revision++; return row(photoId, rating); };
 	f.port.cullingNavigation.readDestinationPage = async () => { destinations++; return f.destination; };
 	try {
 		await act(async () => { await mounted.current.setStackCollapsed(true); });
 		let receipt: PhotoLibraryCullReceiptV1 | undefined;
-		await act(async () => { receipt = await mounted.current.setRating(firstRows[0]!.id, 4); });
-		assert.deepEqual(receipt, { outcome: 'saved', photoId: firstRows[0]!.id, page: null, notice: 'refresh-failed' });
+		await act(async () => { receipt = await mounted.current.setRating(firstRows[0].id, 4); });
+		assert.deepEqual(receipt, { outcome: 'saved', photoId: firstRows[0].id, page: null, notice: 'refresh-failed' });
 		assert.equal(destinations, 0); assert.equal(mounted.current.page?.rows.some(value => value.id === 'hidden-member'), false);
 	} finally { await mounted.dispose(); }
 });
@@ -266,8 +266,8 @@ test('same-root-revision catalog smart predicate changes across ACK refuse obsol
 	try {
 		await act(async () => { await mounted.current.applyQuery(query); });
 		let receipt: PhotoLibraryCullReceiptV1 | undefined;
-		await act(async () => { receipt = await mounted.current.setRating(firstRows[0]!.id, 5); });
-		assert.deepEqual(receipt, { outcome: 'saved', photoId: firstRows[0]!.id, page: null, notice: 'refresh-failed' });
+		await act(async () => { receipt = await mounted.current.setRating(firstRows[0].id, 5); });
+		assert.deepEqual(receipt, { outcome: 'saved', photoId: firstRows[0].id, page: null, notice: 'refresh-failed' });
 		assert.equal(destinations, 0); assert.equal(mounted.current.page?.rows[0]?.rating, 5);
 	} finally { await mounted.dispose(); }
 });
@@ -278,13 +278,13 @@ test('actual manual selection while destination read is held fences both page in
 	let work: Promise<PhotoLibraryCullReceiptV1> | undefined;
 	try {
 		await act(async () => { await mounted.current.readPage(); });
-		await act(async () => { mounted.selection.select(firstRows[63]!.id); mounted.selection.focus(firstRows[63]!.id); });
-		work = (await mounted.start(() => mounted.selection.cull(firstRows[63]!.id, (signal, advance) => mounted.current.setRating(firstRows[63]!.id, 5, { signal, advance })))).pending;
+		await act(async () => { mounted.selection.select(firstRows[63].id); mounted.selection.focus(firstRows[63].id); });
+		work = (await mounted.start(() => mounted.selection.cull(firstRows[63].id, (signal, advance) => mounted.current.setRating(firstRows[63].id, 5, { signal, advance })))).pending;
 		await entered.promise;
-		await act(async () => { mounted.selection.select(firstRows[0]!.id); mounted.selection.focus(firstRows[0]!.id); });
+		await act(async () => { mounted.selection.select(firstRows[0].id); mounted.selection.focus(firstRows[0].id); });
 		await act(async () => { gate.resolve(f.destination); await work; });
 		assert.deepEqual(mounted.current.page?.rows.map(value => value.id), firstRows.map(value => value.id));
-		assert.equal(mounted.selection.snapshot.focusedId, firstRows[0]!.id); assert.deepEqual(mounted.selection.snapshot.selectedIds, [firstRows[0]!.id]);
+		assert.equal(mounted.selection.snapshot.focusedId, firstRows[0].id); assert.deepEqual(mounted.selection.snapshot.selectedIds, [firstRows[0].id]);
 		assert.equal(mounted.current.page?.rows[63]?.rating, 5);
 	} finally { gate.resolve(f.destination); await work; await mounted.dispose(); }
 });
@@ -292,11 +292,11 @@ test('actual manual selection while destination read is held fences both page in
 test('no successor at the true end refreshes the same window without wrapping and a missing optional port retains the legacy flow', async () => {
 	for (const native of [true, false]) {
 		const f = await fixture(), last = page(nextRows, null); f.port.readPage = async () => last;
-		if (native) f.port.cullingNavigation.readDestinationPage = async (_context, request) => { assert.equal(request.photoId, nextRows[0]!.id); return last; };
+		if (native) f.port.cullingNavigation.readDestinationPage = async (_context, request) => { assert.equal(request.photoId, nextRows[0].id); return last; };
 		else Reflect.deleteProperty(f.port, 'cullingNavigation');
 		const mounted = await mount(async () => f.port), witness = advance();
 		try {
-			await act(async () => { await mounted.current.readPage(); await mounted.current.setRating(nextRows[15]!.id, 5, { advance: witness.request }); });
+			await act(async () => { await mounted.current.readPage(); await mounted.current.setRating(nextRows[15].id, 5, { advance: witness.request }); });
 			assert.deepEqual(witness.ids, []); assert.deepEqual(mounted.current.page?.rows.map(value => value.id), nextRows.map(value => value.id));
 			assert.equal(mounted.current.page?.cursor, null);
 		} finally { await mounted.dispose(); }
@@ -319,8 +319,8 @@ test('current App-shaped omitted advance stays compatible for rating and attribu
 	const f = await fixture(), mounted = await mount(async () => f.port), signal = new AbortController().signal;
 	try {
 		await act(async () => { await mounted.current.readPage(); });
-		await act(async () => { assert.equal((await mounted.current.setRating(firstRows[0]!.id, 2, { signal, advance: undefined })).outcome, 'saved');
-			assert.equal((await mounted.current.applyAttributes(firstRows[0]!.id, { flag: 'pick' }, { signal, advance: undefined })).outcome, 'saved'); });
+		await act(async () => { assert.equal((await mounted.current.setRating(firstRows[0].id, 2, { signal, advance: undefined })).outcome, 'saved');
+			assert.equal((await mounted.current.applyAttributes(firstRows[0].id, { flag: 'pick' }, { signal, advance: undefined })).outcome, 'saved'); });
 		assert.equal(f.events.filter(value => value.startsWith('save:')).length, 2);
 	} finally { await mounted.dispose(); }
 });
@@ -440,7 +440,7 @@ test('current page-edge edit captures the next native page before save and publi
 	try {
 		await act(async () => { await mounted.current.readPage(); });
 		let receipt: PhotoLibraryCullReceiptV1 | undefined;
-		await act(async () => { receipt = await mounted.current.setRating(firstRows[63]!.id, 5, { advance: witness.request }); });
+		await act(async () => { receipt = await mounted.current.setRating(firstRows[63].id, 5, { advance: witness.request }); });
 		assert.ok(receipt); if (receipt.outcome !== 'saved') assert.fail('Durable edge edit must remain saved.');
 		assert.deepEqual(witness.ids, nextRows.map(value => value.id)); assert.equal(receipt.page, f.destination);
 		assert.equal(mounted.current.page, f.destination); assert.equal(receipt.notice, null);
@@ -454,11 +454,11 @@ test('manual interaction during held post-ACK navigation keeps the current page 
 	const mounted = await mount(async () => f.port), witness = advance(() => current); let work: Promise<PhotoLibraryCullReceiptV1> | undefined;
 	try {
 		await act(async () => { await mounted.current.readPage(); });
-		work = (await mounted.start(() => mounted.current.setRating(firstRows[63]!.id, 5, { advance: witness.request }))).pending;
+		work = (await mounted.start(() => mounted.current.setRating(firstRows[63].id, 5, { advance: witness.request }))).pending;
 		assert.equal(await remainsPending(work), true); await entered.promise; current = false;
 		let receipt: PhotoLibraryCullReceiptV1 | undefined;
 		await act(async () => { gate.resolve(f.destination); receipt = await work; });
-		assert.deepEqual(receipt, { outcome: 'saved', photoId: firstRows[63]!.id, page: null, notice: 'refresh-failed' });
+		assert.deepEqual(receipt, { outcome: 'saved', photoId: firstRows[63].id, page: null, notice: 'refresh-failed' });
 		assert.deepEqual(mounted.current.page?.rows.map(value => value.id), firstRows.map(value => value.id));
 		assert.equal(mounted.current.page?.rows[63]?.rating, 5);
 	} finally { gate.resolve(f.destination); await work; await mounted.dispose(); }

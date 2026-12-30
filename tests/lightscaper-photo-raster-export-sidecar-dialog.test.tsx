@@ -23,7 +23,7 @@ function fixture() {
 		execute: async (action, signal) => { assert.ok(signal); await action({ signal, isCurrent: () => true, refresh: async () => undefined,
 			acquire: async () => ({ schemaVersion: 2, read: async () => ({ schemaVersion: 2, catalogId: photo.catalogId, photoId: photo.id, revision: photo.revision,
 				activeVersionId: photo.activeVersionId, versionId: photo.activeVersionId, versions: photo.versions.map(({ id, name, kind }) => ({ id, name, kind })),
-				develop: photo.versions[0]!.develop, history: { cursor: 0, entries: [] }, snapshots: [] }), apply: async () => assert.fail('No edits') }) }); return 'completed'; },
+				develop: photo.versions[0].develop, history: { cursor: 0, entries: [] }, snapshots: [] }), apply: async () => assert.fail('No edits') }) }); return 'completed'; },
 		withOriginalFrame: async (_request, consume) => { renders++; return consume({ photoId: photo.id, revision: photo.revision,
 			frame: { descriptor: { schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels: codecSource } }); },
 		loadRenderer: async () => createPhotoDevelopRenderRuntimeV2(),

@@ -50,7 +50,7 @@ test('close during a held native anchor opening joins the actual handle before r
 			Object.defineProperty(opening, 'onsuccess', { configurable: true, set(value: IDBOpenDBRequest['onsuccess']) { success = value; },
 				get: () => (event: Event) => { entered.resolve(); void release.promise.then(() => { success?.call(opening, event); }); } });
 		} return opening;
-	}) as IDBFactory['open'];
+	});
 	const runtime = createPhotoLibraryRestoreRuntimeV1(f.options); let failure: unknown;
 	const work = runtime.restoreArchive(await savedArchiveFixtureV3()).catch((error: unknown) => { failure = error; });
 	try {
@@ -70,7 +70,7 @@ test('pending restore refuses overlapping options before reflection and retains 
 			Object.defineProperty(opening, 'onsuccess', { configurable: true, set(value: IDBOpenDBRequest['onsuccess']) { success = value; },
 				get: () => (event: Event) => { entered.resolve(); void release.promise.then(() => { success?.call(opening, event); }); } });
 		} return opening;
-	}) as IDBFactory['open'];
+	});
 	const runtime = createPhotoLibraryRestoreRuntimeV1(f.options);
 	const reason = new Proxy({}, { get() { inspected++; throw new Error('Opaque reason.'); }, getPrototypeOf() { inspected++; throw new Error('Opaque prototype.'); } });
 	let failure: unknown;

@@ -120,7 +120,7 @@ for (const locale of ['en', 'de']) test(`${locale}: Frame brush keyboard paint/e
 		await f.change(f.modes.displayMode, 'grayscale'); await f.ready(); assert.deepEqual(f.painting.planes.get(overlay)?.pixels, [255, 255, 255, 255, 0, 0, 0, 255]);
 		assert.equal(f.installs(), 0); assert.equal(f.bodies.size, 0); assert.equal(f.applied.length, 0);
 		await f.click(f.text.apply); await f.published();
-		assert.equal(f.installs(), 1); assert.equal(f.applied[0]!.processVersion, 3); if (f.applied[0].processVersion === 3 && f.initial.processVersion === 3) assert.deepEqual(f.applied[0].repairs, f.initial.repairs);
+		assert.equal(f.installs(), 1); assert.equal(f.applied[0].processVersion, 3); if (f.applied[0].processVersion === 3 && f.initial.processVersion === 3) assert.deepEqual(f.applied[0].repairs, f.initial.repairs);
 		assert.equal(Object.hasOwn(f.applied[0], 'maskOverlay'), false); assert.equal(Object.hasOwn(f.applied[0], 'displayMode'), false);
 		assert.ok(f.backings.every(bytes => bytes.every(byte => byte === 0)));
 	} finally { await f.dispose(); }
@@ -171,7 +171,7 @@ for (const nodeKind of ['alpha', 'raster'] as const) test(`Frame re-edit preserv
 		assert.equal(f.control(f.text.width).hasAttribute('disabled'), true); const before = f.bodies.get(prepared.reference.storageKey)!.slice();
 		for (const [label, value] of [[f.text.mode, 'erase'], [f.text.radius, '.25'], [f.text.hardness, '1'], [f.text.opacity, '.5'], [f.text.x, '.75'], [f.text.y, '.5']]) await f.change(label, value);
 		await f.click(f.text.stamp); await f.ready(); await f.click(f.text.apply); await f.published();
-		const authored = f.applied[0]!.masks.find(mask => mask.id === graph.id)!;
+		const authored = f.applied[0].masks.find(mask => mask.id === graph.id)!;
 		assert.equal(authored.schemaVersion, 2); if (authored.schemaVersion === 2) assert.equal(authored.name, graph.name);
 		assert.equal(authored.kind, graph.kind); assert.equal(authored.outputNodeId, graph.outputNodeId); assert.deepEqual(authored.nodes, initial.masks[0].nodes);
 		assert.equal(authored.inputs[0].name, graph.inputs[0].name); assert.equal(authored.inputs[0].kind, nodeKind);
@@ -192,7 +192,7 @@ test('Frame pointer painting uses the grid rectangle and discards cancelled gest
 		assert.equal(captured, false); assert.equal(f.installs(), 0);
 		const before = f.calls(); await act(async () => { reactProps(canvas).onPointerDown?.(event); reactProps(canvas).onPointerMove?.(event); reactProps(canvas).onPointerUp?.(event); await settle(); });
 		await f.ready(before + 1); assert.equal(captured, false); assert.equal(f.installs(), 0); await f.click(f.text.apply);
-		await f.published(); const source = f.applied[0]!.masks[0].inputs[0].sourceRef;
+		await f.published(); const source = f.applied[0].masks[0].inputs[0].sourceRef;
 		const reference = normalizeBrushMaskResourceReferenceV1(source);
 		assert.deepEqual(await f.port.source.withBytes(reference, bytes => withBrushMaskResourceV1({ reference, bytes }, resource => [...resource.alpha])), [0, 255]);
 	} finally { await f.dispose(); }

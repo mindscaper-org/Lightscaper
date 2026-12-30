@@ -48,7 +48,7 @@ function assertDonation(donor: ImageDevelopStateThroughV4, target: ImageDevelopS
 
 test('seed2026102703 generated Packet4 presets preserve explicit RAW selection independently of mixed-process settings', () => {
 	fc.assert(fc.property(rawPropertySpec, rawPropertySpec, selections, fc.constantFrom(1, 2, 3, 4), (source, destination, selection, process) => {
-		const donor = rawPropertyRecipe(source), target = rawPropertyRecipe(destination, undefined, process as 1 | 2 | 3 | 4);
+		const donor = rawPropertyRecipe(source), target = rawPropertyRecipe(destination, undefined, process);
 		const original = JSON.stringify([donor, target]), packet = copyImageDevelopSettingsV4({ schemaVersion: 4, develop: donor, selection });
 		assert.equal(packet.schemaVersion, 4); assert.equal(packet.develop.processVersion, 4);
 		assert.equal(mode(packet.develop), selection.rawDevelopment ? source.mode : 'canonical');
@@ -78,7 +78,7 @@ test('seed2026102704 actual RAW Current4 native presets and Archive8 retain gene
 		const restore = createPhotoLibraryRestoreRuntimeCurrentV1({ name: 'Generated RAW archive', indexedDB: f.native.factory, locks: f.options.locks });
 		try {
 			const targetIndex = await f.addRaw(), donor = rawPropertyRecipe(source, f.resources);
-			const target = rawPropertyRecipe(destination, f.resources, process as 1 | 2 | 3 | 4);
+			const target = rawPropertyRecipe(destination, f.resources, process);
 			await f.record(donor); await f.record(target, targetIndex);
 			const custody = await f.custody(), settings = f.session.develop.settingsCurrent, presets = f.session.develop.presetsCurrent;
 			assert.ok(settings); assert.ok(presets); const savedSource = await f.read();
@@ -98,13 +98,13 @@ test('seed2026102704 actual RAW Current4 native presets and Archive8 retain gene
 				action: { kind: 'preset' as const, presetId: preset.identity.id, expectedPresetRevision: 1 }, label: 'Generated RAW donation', createdAt: RAW_PROPERTY_TIME };
 			const applied = await selectedSettings.applyBatch(batch); assert.equal(applied.completion, 'finished'); assert.deepEqual(applied.notices, []);
 			const result = await f.read(targetIndex); assertDonation(donor, target, selection, result.develop);
-			const repeated = await selectedSettings.applyBatch({ ...batch, targets: [{ ...batch.targets[0]!, expectedRevision: result.revision }] });
+			const repeated = await selectedSettings.applyBatch({ ...batch, targets: [{ ...batch.targets[0], expectedRevision: result.revision }] });
 			assert.equal(repeated.outcomes[0].status, 'unchanged'); assert.equal((await f.read(targetIndex)).revision, result.revision);
 			await f.apply({ type: 'save-develop-snapshot', id: 'retained-raw', name: 'Retained RAW', createdAt: RAW_PROPERTY_TIME });
 			await f.apply({ type: 'select-develop-history', cursor: 0 });
-			const inactive = await f.photo(); assert.equal(inactive.versions[0]!.develop.processVersion, 1);
-			assert.ok(inactive.versions[0]!.workspace!.entries.some(entry => entry.develop.processVersion === 4));
-			assert.deepEqual(inactive.versions[0]!.workspace!.snapshots[0]!.develop, donor);
+			const inactive = await f.photo(); assert.equal(inactive.versions[0].develop.processVersion, 1);
+			assert.ok(inactive.versions[0].workspace!.entries.some(entry => entry.develop.processVersion === 4));
+			assert.deepEqual(inactive.versions[0]!.workspace!.snapshots[0].develop, donor);
 			const photos = await Promise.all(f.ids.map((_id, index) => f.photo(index))), count = (await f.session.readPage()).totalCount;
 			const backup = await f.session.backupCatalog(); assert.ok(backup.blob);
 			const archive = await readRepairBackupArchive(backup.blob); assert.equal(archive.document.schemaVersion, 8);

@@ -7,14 +7,14 @@ import { initializeLightscaperNativeCatalogDatabaseCurrentV1 } from '../desktop/
 import { lightscaperNativeQueryFileNameKeyCurrentV1, readLightscaperNativeQueryRowCurrentV1, readLightscaperNativeQueryBuildCurrentV1 } from '../desktop/lightscaper-native-query-records-current-v1.ts';
 import { getLightscaperNativeQueryBuildCurrentV1, writeLightscaperNativeQueryBuildCurrentV1, writeLightscaperNativeQueryPhotoCurrentV1 } from '../desktop/lightscaper-native-query-write-current-v1.ts';
 import { serializeLightscaperDocumentV1 } from '../src/lightscaper/catalog/documents.ts';
-import { normalizePhotoDocumentCurrentV1, serializePhotoDocumentCurrentV1, upgradePhotoDocumentCurrentV1, type PhotoDocumentCurrentV1 } from '../src/lightscaper/catalog/photo-document-current-v1.ts';
+import { normalizePhotoDocumentCurrentV1, serializePhotoDocumentCurrentV1, upgradePhotoDocumentCurrentV1 } from '../src/lightscaper/catalog/photo-document-current-v1.ts';
 import { upgradePhotoDocumentV2 } from '../src/lightscaper/catalog/photo-document-v2.ts';
 import { PHOTO_QUERY_ROW_LIMITS_V2, projectPhotoQueryRowV2 } from '../src/lightscaper/catalog/photo-query-index-v2.ts';
 import { photoStorageKey, photoSummary } from '../src/lightscaper/catalog/repository-records.ts';
 import { nativeCatalogRootCurrentV1, nativePhotoCurrentV1 } from './helpers/lightscaper-native-catalog-fixture-current.ts';
 
 const current = nativePhotoCurrentV1();
-function nativeRow(photo: PhotoDocumentCurrentV1 = current, changes: Record<string, unknown> = {}) {
+function nativeRow(photo = current, changes: Record<string, unknown> = {}) {
 	const row = projectPhotoQueryRowV2(photo); return { photo_key: row.key, catalog_id: row.catalogId, photo_id: row.photoId,
 		photo_revision: row.photoRevision, row_json: JSON.stringify(row), file_name_key: lightscaperNativeQueryFileNameKeyCurrentV1(row.fileNameSort),
 		capture_bucket: row.captureBucket, capture_sort: row.captureSort, rating_sort: row.ratingSort, ...changes };

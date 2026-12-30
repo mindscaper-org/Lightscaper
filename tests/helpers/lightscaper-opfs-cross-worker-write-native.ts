@@ -254,7 +254,7 @@ export async function runLightscaperOpfsOrphanSweepNative() {
 				let admit!: () => void, intercepted = false;
 				entered = new Promise(resolve => { admit = resolve; });
 				const ready = new Promise<void>(resolve => { releaseStream = resolve; });
-				locks.request = (async (key: string, options: LockOptions, run: LockGrantedCallback<unknown>) => {
+				locks.request = (async (key, options, run: LockGrantedCallback<unknown>) => {
 					if (!intercepted && key === `scape:opfs-write:${JSON.stringify([name, PATH])}`) {
 						intercepted = true;
 						admit();

@@ -8,7 +8,7 @@ const descriptor = { schemaVersion: 1 as const, width: 10, height: 5, sampleForm
 const spot = () => ({ id: 'heal', mode: 'heal' as const, enabled: true, target: { x: .7, y: .5 }, source: { x: .2, y: .5 }, radius: .15, feather: 0, opacity: 1 });
 const recipe = () => ({ schemaVersion: 1, spots: [spot()] });
 test('GPU repair prefix detaches closed controls and enrolls only its actual private identity', () => {
-	const input = recipe(), plan = prepare(input, descriptor); input.spots[0]!.source.x = .7; input.spots.length = 0;
+	const input = recipe(), plan = prepare(input, descriptor); input.spots[0].source.x = .7; input.spots.length = 0;
 	assert.equal(read(plan), plan); assert.equal(plan.spots[0].sourceDelta.x, -5); assert.ok(Object.isFrozen(plan.spots[0].spot.source));
 	const hostile = Proxy.revocable({}, {}); hostile.revoke(); assert.equal(isPrepared(hostile.proxy), false);
 	assert.throws(() => read(hostile.proxy), TypeError); assert.throws(() => read({ ...plan }), TypeError);

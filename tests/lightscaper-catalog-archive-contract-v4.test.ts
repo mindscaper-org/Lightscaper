@@ -63,11 +63,11 @@ test('The manifest authenticates exact kind, encoding, entry, version, count and
 	const document = normalizePhotoCatalogArchiveV4(archive(pack()));
 	assert.doesNotThrow(() => assertPhotoCatalogPackManifestV4(document, manifest()));
 	assert.doesNotThrow(() => assertPhotoCatalogPackManifestV4(normalizePhotoCatalogArchiveV4(archive()), manifest(false)));
-	const boundary = manifest(); boundary.assets[0]!.size = 10_485_760;
+	const boundary = manifest(); boundary.assets[0].size = 10_485_760;
 	assert.doesNotThrow(() => assertPhotoCatalogPackManifestV4(document, boundary));
 	for (const change of [{ sourceId: 'other' }, { entry: 'assets/develop-presets-v2.bin' }, { kind: 'photo-catalog-pack' },
 		{ encoding: 'future' }, { size: 10_485_761 }, { size: 0 }]) {
-		const candidate = manifest(); Object.assign(candidate.assets[0]!, change);
+		const candidate = manifest(); Object.assign(candidate.assets[0], change);
 		assert.throws(() => assertPhotoCatalogPackManifestV4(document, candidate));
 	}
 	const wrongVersion = manifest(); wrongVersion.project.schemaVersion = 3;

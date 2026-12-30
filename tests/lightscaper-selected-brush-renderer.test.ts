@@ -84,7 +84,7 @@ async function fixture() {
 		const input = photoArchiveFixture(), develop = recipe(body.reference.storageKey);
 		photo = normalizePhotoDocumentV2({ ...input.photo, schemaVersion: 2, catalogId: selected.location.catalogId,
 			original: { ...input.photo.original, width: 2, height: 1, hasAlpha: true },
-			versions: [{ ...input.photo.versions[0]!, develop }] });
+			versions: [{ ...input.photo.versions[0], develop }] });
 		const metadata = await media.mediaRepository.writeAsset(photo.original.storageKey, input.original);
 		await media.mediaRepository.catalogOriginals.stage(photo.catalogId, 'fixture-import', [{ photoId: photo.id,
 			assetId: metadata.sourceId, sourceId: photo.original.id, sha256: metadata.sha256, size: metadata.size }]);

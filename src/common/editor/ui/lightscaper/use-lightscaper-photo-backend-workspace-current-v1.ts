@@ -22,7 +22,7 @@ export function useLightscaperPhotoBackendWorkspaceCurrentV1(options: Lightscape
 				if (!root.isConnected || !current.isCurrent() || current.hasPendingWork()) return 'busy';
 				return current.hasOpenSurface() || root.querySelector('[role="dialog"]') ? 'open-surface' : 'ready';
 			},
-			fence: () => { const current = latest.current, captured = current.retireAndJoin; retire = () => Reflect.apply(captured, current, []) as Promise<void>; current.fence(); root.inert = true; },
+			fence: () => { const current = latest.current, captured = current.retireAndJoin; retire = () => Reflect.apply(captured, current, []); current.fence(); root.inert = true; },
 			retireAndJoin: () => { if (!retire) throw new Error('Workspace must be fenced before retirement.'); return retire(); },
 		});
 		const observer = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(() => owner.refresh());

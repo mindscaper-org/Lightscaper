@@ -54,7 +54,7 @@ function observeCloses(factory: IDBFactory) {
 				value.close = () => { closed.push(value.name); close(); }; }
 		} });
 		return opening;
-	}) as IDBFactory['open'];
+	});
 	return closed;
 }
 
@@ -263,7 +263,7 @@ test('held native anchor acquisition cancellation joins and closes its acquired 
 				get: () => (event: Event) => { entered.resolve(); void release.promise.then(() => { success?.call(opening, event); }); } });
 		}
 		return opening;
-	}) as IDBFactory['open'];
+	});
 	const reason = new Error('Stop held anchor.'), opening = createPhotoLibrarySessionV2({ ...f.options, signal: stop.signal });
 	const rejected = assert.rejects(opening, (error: unknown) => error === reason);
 	await entered.promise; stop.abort(reason); assert.equal(await remainsPending(opening), true); assert.deepEqual(closed, []);

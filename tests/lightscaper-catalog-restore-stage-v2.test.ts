@@ -101,7 +101,7 @@ test('native final readiness completion remains joined through Close and its dur
 	await stage.writePhoto(current.record.photo);
 	const db = await database(f.factory), transaction = db.transaction, entered = deferred<void>(), release = deferred<void>();
 	db.transaction = function (...args: Parameters<IDBDatabase['transaction']>) {
-		const result = Reflect.apply(transaction, this, args) as IDBTransaction;
+		const result = Reflect.apply(transaction, this, args);
 		if (args[1] === 'readwrite' && Array.isArray(args[0]) && args[0].length === PHOTO_CATALOG_STORES.length) {
 			let listener: IDBTransaction['oncomplete'] = null;
 			Object.defineProperty(result, 'oncomplete', { configurable: true, get() { return (event: Event) => {
@@ -132,7 +132,7 @@ test('native abort reentry reuses the cached rollback join and starts exactly on
 	const transaction = db.transaction, entered = deferred<void>(), release = deferred<void>();
 	let nested: Promise<void> | undefined, reentered = false;
 	db.transaction = function (...args: Parameters<IDBDatabase['transaction']>) {
-		const result = Reflect.apply(transaction, this, args) as IDBTransaction;
+		const result = Reflect.apply(transaction, this, args);
 		if (args[1] !== 'readwrite' || !Array.isArray(args[0]) || !args[0].includes('photos')) return result;
 		const abort = result.abort;
 		result.abort = () => { if (!reentered) { reentered = true; nested = stage.rollback(); } Reflect.apply(abort, result, []); };

@@ -64,7 +64,7 @@ test('journal is durable before the first candidate schema and reader closure pr
 			const rows = f.raw('lightscaper-photo-media-v2').records('lightscaper-photo-media-v2', 'settings');
 			assert.ok(rows.some(row => row.key === JOURNAL)); checked++;
 		} return open(...args);
-	}) as IDBFactory['open'];
+	});
 	const work = restorePhotoLibraryArchiveV1(source, { ...f.options,
 		readerFactories: { blob: savedArchiveReaderV3(async () => { entered.resolve(); await release.promise; }) } });
 	try {
@@ -180,7 +180,7 @@ test('candidate close failure prevents pointer publication and preserves its rec
 				database.close = () => { close(); throw failure; };
 			} });
 		} return opening;
-	}) as IDBFactory['open'];
+	});
 	try {
 		await assert.rejects(restorePhotoLibraryArchiveV1(await archive(), f.options));
 		assert.deepEqual(await f.settings.get(POINTER), old); assert.equal(await f.settings.get(key), undefined);

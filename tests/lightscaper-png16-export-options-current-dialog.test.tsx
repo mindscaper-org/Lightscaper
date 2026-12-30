@@ -60,7 +60,7 @@ test('actual preset UI saves and reapplies Current PNG16 through the selected na
 		await act(async () => { reactProps(mounted.dom.one('[data-photo-export-preset-select]')).onChange?.({ currentTarget: { value: snapshot.presets[0].id } }); await settle(); });
 		await click('[data-photo-export-preset-apply]');
 		await waitFor(async () => { await act(async () => { await settle(); }); return applied.length === 1; }, 'Current PNG16 preset application');
-		assert.deepEqual(applied[0]!.output, preset.output);
-		assert.equal(restoreRasterExportSettingsCurrentV1(applied[0]!.output, applied[0]!.filenameTemplate, 'png').bitDepth, 16);
+		assert.deepEqual(applied[0].output, preset.output);
+		assert.equal(restoreRasterExportSettingsCurrentV1(applied[0].output, applied[0].filenameTemplate, 'png').bitDepth, 16);
 	} finally { await mounted.dispose(); await Promise.allSettled([...retirements].map(retire => retire())); await f.close(); }
 });

@@ -22,7 +22,7 @@ export function createDesktopPhotoSessionRawClientCurrentV1(c: Calls) {
 	let busy = false, stopped = false, closing: Promise<void> | undefined;
 	const raw = Object.freeze<RawSource>({ withFrame: (...args) => c.own(() => source.raw.withFrame(...args)), withPreview: (...args) => c.own(() => source.raw.withPreview(...args)) });
 	const forInput = (id: string) => {
-		const actual = Reflect.apply(sourceInput, source, [id]) as Readonly<ImportSource>;
+		const actual = Reflect.apply(sourceInput, source, [id]);
 		return Object.freeze<ImportSource>({ withFrame: (...args) => c.own(() => actual.withFrame(...args)) });
 	};
 	const rawImport = Object.freeze<ImportSource>({ withFrame: (borrowed, consume, options) => {
@@ -34,7 +34,7 @@ export function createDesktopPhotoSessionRawClientCurrentV1(c: Calls) {
 			const deliver = async () => {
 				const signal = signalOf(options), selected = request(borrowed); if (signal) Reflect.apply(CHECK, signal, []);
 				const capturedOptions = Object.freeze(signal === undefined ? {} : { signal });
-				if (!await c.send('rawInput', () => ({ operation: 'available' }), boolean, signal)) return Object.freeze({ outcome: 'web-fallback' as const, reason: 'native-unavailable' as const });
+				if (!await c.send('rawInput', () => ({ operation: 'available' }), boolean, signal)) return Object.freeze({ outcome: 'web-fallback', reason: 'native-unavailable' });
 				release = c.reserve(selected.body.size);
 				if (await digest(selected.body, signal) !== selected.contentSha256) throw new Error('RAW input body differs from its complete SHA-256.');
 				const opened = await c.send('rawInput', () => ({ operation: 'begin', expectedBytes: selected.body.size, expectedSha256: selected.contentSha256 }), value => value, signal, false, true);
@@ -46,8 +46,8 @@ export function createDesktopPhotoSessionRawClientCurrentV1(c: Calls) {
 				let sequence = 0;
 				for (let offset = 0; offset < selected.body.size;) {
 					c.assert(); if (signal) Reflect.apply(CHECK, signal, []);
-					const end = Math.min(offset + 1_048_576, selected.body.size), part = Reflect.apply(SLICE, selected.body, [offset, end]) as Blob;
-					const bytes = new Uint8Array(await (Reflect.apply(READ, part, []) as Promise<ArrayBuffer>));
+					const end = Math.min(offset + 1_048_576, selected.body.size), part = Reflect.apply(SLICE, selected.body, [offset, end]);
+					const bytes = new Uint8Array(await (Reflect.apply(READ, part, [])));
 					try { await c.send('rawInput', () => ({ operation: 'write', handle: issued, sequence, offset, bytes }), value => { const ack = record(value, 'native RAW input chunk receipt', ['sequence', 'offset']); if (ack.sequence !== sequence || ack.offset !== end) throw new Error('Native RAW input write acknowledgement changed.'); }, signal); }
 					finally { Reflect.apply(FILL, bytes, [0]); } offset = end; sequence++;
 				}
@@ -71,10 +71,10 @@ export function createDesktopPhotoSessionRawClientCurrentV1(c: Calls) {
 	return Object.freeze({ raw, rawImport, forInput, close() {
 		if (closing) return closing; stopped = true;
 		closing = Promise.resolve().then(async () => {
-			const results = await Promise.allSettled([Reflect.apply(sourceClose, source, []) as Promise<void>, ...operations]);
+			const results = await Promise.allSettled([Reflect.apply(sourceClose, source, []), ...operations]);
 			// Ordinary cancelled import operations have already joined their
 			// cleanup; source.close carries physical output retirement failures.
-			const output = results[0]!; if (output.status === 'rejected') throw output.reason; if (cleanupFailed) throw cleanupFailure;
+			const output = results[0]; if (output.status === 'rejected') throw output.reason; if (cleanupFailed) throw cleanupFailure;
 		}); return closing;
 	} });
 }

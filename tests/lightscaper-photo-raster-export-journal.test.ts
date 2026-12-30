@@ -45,12 +45,12 @@ test('lost insert and replacement acknowledgements reconcile only exact native r
 	settings.putIfAbsent = async function (...args) { await insert.apply(this, args); throw undefined; };
 	settings.replaceIfCurrent = async function (...args) { await replace.apply(this, args); throw Symbol('lost ACK'); };
 	const owner = new PhotoRasterExportJournalOwnerV1(settings, 'catalog'); await owner.create(fixture()); await owner.started('batch:1');
-	assert.equal(owner.current?.members[0]!.state, 'started'); await owner.closeAndJoin();
+	assert.equal(owner.current?.members[0].state, 'started'); await owner.closeAndJoin();
 });
 test('CAS conflicts never overwrite a competing writer or malformed foreign history', async () => {
 	const settings = store(), first = new PhotoRasterExportJournalOwnerV1(settings, 'catalog'), second = new PhotoRasterExportJournalOwnerV1(settings, 'catalog');
 	await first.create(fixture()); await second.load(); await first.started('batch:1'); await assert.rejects(second.started('batch:2'), PhotoRasterExportJournalErrorV1);
-	assert.equal(normalizePhotoRasterExportJournalV1(settings.value).members[1]!.state, 'pending');
+	assert.equal(normalizePhotoRasterExportJournalV1(settings.value).members[1].state, 'pending');
 	settings.value = { foreign: true }; await assert.rejects(first.started('batch:2')); assert.deepEqual(settings.value, { foreign: true });
 	await first.closeAndJoin(); await second.closeAndJoin();
 });
@@ -79,7 +79,7 @@ test('same maintained settings CAS repository reopens acknowledged rows; foreign
 	const values = new KeyValueRepository({ memory: getMemoryDatabase(`journal-${crypto.randomUUID()}`), database: async () => null }, 'settings');
 	const ports = { get: values.get.bind(values), putIfAbsent: values.putIfAbsent.bind(values), replaceIfCurrent: values.replaceIfCurrent.bind(values) };
 	const owner = new PhotoRasterExportJournalOwnerV1(ports, 'catalog'); await owner.create(fixture()); await owner.started('batch:1'); await owner.closeAndJoin();
-	const reopened = new PhotoRasterExportJournalOwnerV1(ports, 'catalog'); assert.equal((await reopened.load())?.members[0]!.state, 'started');
+	const reopened = new PhotoRasterExportJournalOwnerV1(ports, 'catalog'); assert.equal((await reopened.load())?.members[0].state, 'started');
 	const foreign = new PhotoRasterExportJournalOwnerV1(ports, 'other'); assert.throws(() => foreign.create(fixture())); await reopened.closeAndJoin(); await foreign.closeAndJoin();
 });
 test('dense member/resource bounds and UTF-8 journal capacity reject without truncating scalar intent', () => {
@@ -147,8 +147,8 @@ test('companion intent and ACK are separate durable transitions with exact full 
 	const settings = store(), owner = new PhotoRasterExportJournalOwnerV1(settings, 'catalog'); await owner.create(fixture(true));
 	await assert.rejects(owner.sidecarStarted('batch:1')); await owner.started('batch:1');
 	await owner.committed('batch:1', { status: 'download-started', method: 'download', fileName: '01-One.png', size: 4 }); await owner.sidecarStarted('batch:1');
-	assert.equal(owner.current!.members[0]!.sidecar!.state, 'started'); await assert.rejects(owner.sidecarStarted('batch:1'));
+	assert.equal(owner.current!.members[0].sidecar!.state, 'started'); await assert.rejects(owner.sidecarStarted('batch:1'));
 	for (const ack of [{ status: 'download-started', method: 'download', mediaType: 'application/json', fileName: '01-One.lightscaper.json', size: 4 }, { status: 'download-started', method: 'download', mediaType: 'application/json', fileName: '01-One.png.lightscaper.json', size: 2_097_153 }] as const) assert.throws(() => owner.sidecarCommitted('batch:1', ack));
 	await owner.sidecarCommitted('batch:1', { status: 'download-started', method: 'download', mediaType: 'application/json', fileName: '01-One.png.lightscaper.json', size: 4 });
-	assert.deepEqual(owner.current!.members[0]!.sidecar, { state: 'committed', delivery: { status: 'download-started', method: 'download', mediaType: 'application/json' as const, fileName: '01-One.png.lightscaper.json', size: 4 } }); await owner.closeAndJoin();
+	assert.deepEqual(owner.current!.members[0].sidecar, { state: 'committed', delivery: { status: 'download-started', method: 'download', mediaType: 'application/json' as const, fileName: '01-One.png.lightscaper.json', size: 4 } }); await owner.closeAndJoin();
 });

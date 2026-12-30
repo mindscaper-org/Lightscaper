@@ -118,7 +118,7 @@ test('the actual original owner revalidates after encoding, refuses a late Photo
 	}, options), encode: async output => {
 		assert.deepEqual(Array.from(output.pixels), [7, 19, 233, 255]); photo = normalizePhotoDocumentV2({ ...photo, revision: 4 }); return encoded;
 	} }), PhotoCatalogRevisionConflictError);
-	assert.equal(f.events.includes('open'), false); assert.equal(borrowed[0]!.pixels.every(value => value === 0), true);
+	assert.equal(f.events.includes('open'), false); assert.equal(borrowed[0].pixels.every(value => value === 0), true);
 	assert.equal(encoded.every(value => value === 0), true); assert.deepEqual(new Uint8Array(await new Blob([png]).arrayBuffer()), png);
 });
 

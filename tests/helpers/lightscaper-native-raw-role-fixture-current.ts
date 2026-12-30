@@ -98,7 +98,7 @@ export async function nativeRawRoleFixtureCurrentV1<Result>(context: TestContext
    activeChildren: () => children.filter(child => !child.closed).length,
    kill: () => { for (const child of children) if (!child.closed) child.child.kill('SIGKILL'); },
    nativeHashRefusal: () => track(nativeHashRefusal(start(), bytes)),
-   reached: async (promise: Promise<void>) => { await promise; check(context.signal); check(scope.signal); },
+   reached: async (promise) => { await promise; check(context.signal); check(scope.signal); },
   });
   outcome = { value: await run(fixture) };
  } catch (error) { outcome = { error }; }

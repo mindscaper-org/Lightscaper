@@ -24,8 +24,8 @@ export function currentPreset(packet: Readonly<ImageDevelopSettingsPacketV3 | Im
 	const shared = { kind: 'image-develop-preset' as const,
 		identity: normalizeVideoVisualPresetV1({ schemaVersion: 1, kind: 'video-preset', id, name,
 			modelKind: 'adjustment-layer', authoredStateSha256: fingerprintNativeMediaPlan(packet).sha256 }) };
-	return packet.schemaVersion === 3 ? Object.freeze({ ...shared, schemaVersion: 3 as const, settings: packet })
-		: Object.freeze({ ...shared, schemaVersion: 4 as const, settings: packet });
+	return packet.schemaVersion === 3 ? Object.freeze({ ...shared, schemaVersion: 3, settings: packet })
+		: Object.freeze({ ...shared, schemaVersion: 4, settings: packet });
 }
 
 /** The selected Session and additional native settings owners share the exact

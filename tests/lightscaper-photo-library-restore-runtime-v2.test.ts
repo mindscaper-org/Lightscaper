@@ -37,7 +37,7 @@ function holdFirstOpen(f: ReturnType<typeof fixture>) {
 			Object.defineProperty(request, 'onsuccess', { configurable: true, set(value: IDBOpenDBRequest['onsuccess']) { success = value; },
 				get: () => (event: Event) => { entered.resolve(); void release.promise.then(() => { success?.call(request, event); }); } });
 		} return request;
-	}) as IDBFactory['open'];
+	});
 	return { entered, release };
 }
 

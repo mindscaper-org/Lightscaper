@@ -50,7 +50,7 @@ function fixture() {
 	const exposures = [.25, 1, 4], exposed: Uint16Array<ArrayBuffer>[] = [], events: string[] = [];
 	const inputs = codes.map((_, index) => ({ product: 'lightscaper' as const, ownerId: 'catalog', sourceId: `photo-${index}`, revision: index + 1,
 		original: { fileName: `Bracket ${index}.dng`, mimeType: 'image/x-adobe-dng', sha256: String(index + 1).repeat(64), byteLength: 2048, width: 3, height: 1 },
-		descriptor, exposureMultiplier: exposures[index]! }));
+		descriptor, exposureMultiplier: exposures[index] }));
 	const request = { schemaVersion: 1, referenceIndex: 1, alignment: 'none', deghost: { mode: 'off', threshold: .15 }, inputs };
 	let active = 0;
 	const ports = {
@@ -141,7 +141,7 @@ test('actual Ward guides produce recorded translations and exact overlap rather 
 
 test('staged tiles preserve two-pixel deghost dilation across the256 boundary and retain distant reconstructed HDR', async () => {
 	const width = 520, height = 7, stage = stagedModel(), f = fixture(), exposures = [.25, 1, 4], positions = [249, 257, 265];
-	const descriptor = { ...f.request.inputs[0]!.descriptor, width, height };
+	const descriptor = { ...f.request.inputs[0].descriptor, width, height };
 	const inputs = f.request.inputs.map(input => ({ ...input, descriptor, original: { ...input.original, width, height } }));
 	const sources = exposures.map((exposure, index) => Uint16Array.from(Array.from({ length: width * height }, (_, at) => {
 		const x = at % width, y = Math.floor(at / width), n = x >= positions[index] && x < positions[index] + 3 && y >= 2 && y <= 4 ? .8 : x >= 500 ? 3 : .2;
@@ -168,7 +168,7 @@ test('full request facts and receiver capabilities are captured before first sta
 		assert.equal(view.provenance.inputs[0].original.fileName, 'Bracket 0.dng');
 		assert.equal(view.provenance.inputs[0].exposureMultiplier, .25); assert.equal(view.provenance.deghost.threshold, .15);
 	});
-	await entered.promise; f.request.inputs[0]!.original.fileName = 'Changed'; f.request.inputs[0]!.exposureMultiplier = 2; f.request.deghost.threshold = .99;
+	await entered.promise; f.request.inputs[0].original.fileName = 'Changed'; f.request.inputs[0].exposureMultiplier = 2; f.request.deghost.threshold = .99;
 	ports.withCanonicalFrame = () => { throw new Error('Replaced canonical capability was consulted.'); };
 	try { release.resolve(); await work; } finally { release.resolve(); await work.catch(() => undefined); ports.withCanonicalFrame = originalRead; }
 });
@@ -201,14 +201,14 @@ test('held canonical cancellation joins native retirement and staging cleanup be
 test('canonical source admission charges its full physical backing before staging and consults metadata before source pixels', async () => {
 	const f = fixture(), stage = stagedModel(); let reads = 0;
 	const ports = withPorts(f, stage.withStaging.bind(stage));
-	ports.withCanonicalFrame = async (_index, consume) => consume({ descriptor: { ...f.request.inputs[0]!.descriptor, width: 4 },
+	ports.withCanonicalFrame = async (_index, consume) => consume({ descriptor: { ...f.request.inputs[0].descriptor, width: 4 },
 		get pixels(): never { reads++; return assert.fail('changed descriptor consulted pixels'); } });
 	await assert.rejects(withMergedImageHdrOriginalCurrentV1(f.request, ports, () => assert.fail('metadata mismatch reached output')), /descriptor/iu);
 	assert.equal(reads, 0); assert.equal(stage.ranges.length, 0);
 	const other = stagedModel(), padded = new ArrayBuffer(512 * 1024 * 1024);
 	const words = new Uint16Array(padded, 64, 12); words.set([1, 1, 1, 65535, 2, 2, 2, 65535, 3, 3, 3, 65535]);
 	const paddedPorts = withPorts(f, other.withStaging.bind(other));
-	paddedPorts.withCanonicalFrame = (_index, consume) => Promise.resolve(consume({ descriptor: f.request.inputs[0]!.descriptor, pixels: words }));
+	paddedPorts.withCanonicalFrame = (_index, consume) => Promise.resolve(consume({ descriptor: f.request.inputs[0].descriptor, pixels: words }));
 	await assert.rejects(withMergedImageHdrOriginalCurrentV1(f.request, paddedPorts, () => assert.fail('padded physical source reached output')), /physical|phase|budget/iu);
 	assert.equal(other.ranges.length, 0);
 });
@@ -231,7 +231,7 @@ test('pre-abort wins hostile request metadata, and unsupported source extent/pro
 	const hostile = Object.defineProperty({ signal: stop.signal }, 'inputs', { enumerable: true, get() { reads++; throw new Error('input getter'); } });
 	try { await withMergedImageHdrOriginalCurrentV1(hostile, withPorts(f, stage.withStaging.bind(stage)), () => assert.fail('pre-abort reached result')); assert.fail('pre-abort must reject'); }
 	catch (error) { assert.ok(Object.is(error, reason)); } assert.equal(reads, 0); assert.equal(stage.closed, false);
-	for (const descriptor of [{ ...f.request.inputs[0]!.descriptor, sampleFormat: 'float32' }, { ...f.request.inputs[0]!.descriptor, width: 8193 }, { ...f.request.inputs[0]!.descriptor, primaries: 'display-p3' }]) {
+	for (const descriptor of [{ ...f.request.inputs[0].descriptor, sampleFormat: 'float32' }, { ...f.request.inputs[0].descriptor, width: 8193 }, { ...f.request.inputs[0].descriptor, primaries: 'display-p3' }]) {
 		await assert.rejects(withMergedImageHdrOriginalCurrentV1({ ...f.request, inputs: f.request.inputs.map(input => ({ ...input, descriptor })) },
 			withPorts(f, stage.withStaging.bind(stage)), () => assert.fail('invalid metadata reached result')));
 	}

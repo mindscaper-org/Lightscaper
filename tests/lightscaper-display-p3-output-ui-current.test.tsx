@@ -73,8 +73,8 @@ test('actual selected preset UI saves and reapplies Output3 through the native C
 		await act(async () => { reactProps(mounted.dom.one('[data-photo-export-preset-select]')).onChange?.({ currentTarget: { value: snapshot.presets[0].id } }); await settle(); });
 		await click('[data-photo-export-preset-apply]');
 		await waitFor(async () => { await act(async () => { await settle(); }); return applied.length === 1; }, 'P3 preset application');
-		assert.deepEqual(applied[0]!.output, preset.output);
-		const restored = restoreRasterExportSettingsCurrentV1(applied[0]!.output, applied[0].filenameTemplate, 'png');
+		assert.deepEqual(applied[0].output, preset.output);
+		const restored = restoreRasterExportSettingsCurrentV1(applied[0].output, applied[0].filenameTemplate, 'png');
 		assert.equal(Reflect.get(restored, 'profile'), 'display-p3'); assert.equal(restored.bitDepth, 16); assert.deepEqual(await f.inspect(), before);
 	} finally { await mounted.dispose(); await Promise.allSettled([...retirements].map(retire => retire())); await f.close(); }
 });

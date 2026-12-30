@@ -99,7 +99,7 @@ export async function rasterExportMatrixFixture() {
 			...repairs, effects: [createVideoEffect('develop-geometry-v1', { id: 'matrix-flip', params: { flipHorizontal: 1 } })],
 			repairs: { schemaVersion: 1, spots: [{ ...repairs.repairs.spots[0], target: { x: .5, y: .25 }, source: { x: 1 / 6, y: .25 } }] },
 		} });
-		assert.equal(photo.schemaVersion, 3); assert.equal(photo.versions[0]!.develop.processVersion, 3);
+		assert.equal(photo.schemaVersion, 3); assert.equal(photo.versions[0].develop.processVersion, 3);
 		assert.equal(photo.extractedMetadata?.exif?.cameraMake, 'Matrix camera');
 		const metadata = await media.mediaRepository.writeAsset(photo.original.storageKey, seed.original);
 		await media.mediaRepository.catalogOriginals.stage(photo.catalogId, 'matrix-seed', [{ photoId: photo.id, sourceId: photo.original.id,

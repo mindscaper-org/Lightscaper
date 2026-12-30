@@ -53,7 +53,7 @@ void test('Installed Main host and private preload compose actual complete nativ
 		try {
 			assert.equal((await session.readPage()).totalCount, 3);
 			assert.equal((await session.setRating(f.photos[0].id, 5)).rating, 5);
-			assert.equal((await session.readPreview(f.photos[2]!.id, 'thumbnail')).outcome, 'ready');
+			assert.equal((await session.readPreview(f.photos[2].id, 'thumbnail')).outcome, 'ready');
 			await session.close(); await b.close(); assert.deepEqual(b.failures, []); assert.equal(f.storage.counts().stages, 0);
 		} finally { await session.close(); await b.close(); }
 	});

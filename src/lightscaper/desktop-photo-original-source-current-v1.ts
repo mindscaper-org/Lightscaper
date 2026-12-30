@@ -53,9 +53,9 @@ export class DesktopPhotoOriginalSourceCurrentV1 implements PhotoLibraryOriginal
 		const read = field(input, 'read', 'desktop Original transport') as DesktopPhotoOriginalTransportCurrentV1['read'];
 		const close = field(input, 'close', 'desktop Original transport') as DesktopPhotoOriginalTransportCurrentV1['close'];
 		if (typeof open !== 'function' || typeof read !== 'function' || typeof close !== 'function') throw new TypeError('Complete bounded native Original transport is required.');
-		this.#transport = Object.freeze<DesktopPhotoOriginalTransportCurrentV1>({ open: value => Reflect.apply(open, transport, [value]) as Promise<unknown>,
-			read: (value, offset, length) => Reflect.apply(read, transport, [value, offset, length]) as Promise<unknown>,
-			close: value => Reflect.apply(close, transport, [value]) as Promise<void> });
+		this.#transport = Object.freeze<DesktopPhotoOriginalTransportCurrentV1>({ open: value => Reflect.apply(open, transport, [value]),
+			read: (value, offset, length) => Reflect.apply(read, transport, [value, offset, length]),
+			close: value => Reflect.apply(close, transport, [value]) });
 		const groups = ['openGroup', 'readGroup', 'closeGroup'].map(key => Object.hasOwn(input, key) ? field(input, key, 'desktop Original transport') : undefined);
 		if (groups.some(value => value !== undefined)) {
 			if (groups.some(value => typeof value !== 'function')) throw new TypeError('Original group transport requires all three own callable methods.');

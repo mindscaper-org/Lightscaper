@@ -23,7 +23,7 @@ function fixture(processVersion: 1 | 2 = 2, geometry = false) {
 		receipt: { schemaVersion: 1, orientation: 8, decoder: { id: 'browser-native', version: 'fixture' } },
 		width: 4, height: 2, timingMode: 'fallback', frames: [{ presentationTicks: 0n, durationTicks: 5_000_000n, rgba: pixels }] });
 	const base = photoArchiveFixture(1, originalBytes).photo;
-	const develop = normalizeImageDevelopStateV1OrV2({ ...base.versions[0]!.develop, processVersion,
+	const develop = normalizeImageDevelopStateV1OrV2({ ...base.versions[0].develop, processVersion,
 		geometry: { crop: { x: .5, y: 0, width: .5, height: 1 }, rotationDegrees: 90, flipHorizontal: true, flipVertical: false },
 		effects: geometry ? [normalizeImageGeometryVideoEffectV1({ id: 'second-crop', type: 'develop-geometry-v1', enabled: true,
 			params: { cropWidth: .5, cropHeight: 1 } }), normalizeImageGeometryVideoEffectV1({ id: 'disabled-crop', type: 'develop-geometry-v1', enabled: false,

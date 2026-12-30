@@ -57,7 +57,7 @@ test('passive native transaction observation delegates exact receiver/arguments 
 		const options = { durability: 'strict' as const };
 		const first = database.transaction(scope, 'readonly', options);
 		assert.equal(first, transactions[0]); assert.equal(receivers[0], database);
-		assert.equal(calls[0][0], scope); assert.equal(calls[0]![2], options);
+		assert.equal(calls[0][0], scope); assert.equal(calls[0][2], options);
 		transactions[0].dispatchEvent(new Event('error')); assert.equal(observer.snapshot().active, 1);
 		transactions[0].dispatchEvent(new Event('complete')); transactions[0].dispatchEvent(new Event('abort'));
 		assert.deepEqual(observer.snapshot(), { started: 1, completed: 1, aborted: 0, active: 0, maximumActive: 1, nativeDurationMs: 0 });

@@ -20,8 +20,8 @@ const TIME = '2026-10-10T00:00:00.000Z';
 function fixture(bytes = PNG, processVersion: 1 | 2 = 2, width = 1, height = 1) {
 	const base = photoArchiveFixture(1, bytes).photo;
 	const photo = normalizePhotoDocumentV1OrV2({ ...base, schemaVersion: processVersion, original: { ...base.original, name: 'e\u0301.png', width, height,
-		mimeType: bytes === PNG ? 'image/png' : 'image/jpeg' }, versions: [{ ...base.versions[0]!, createdAt: TIME,
-		develop: processVersion === 2 ? currentRecipe() : base.versions[0]!.develop }], extractedMetadata: readImageMetadataV1(bytes) });
+		mimeType: bytes === PNG ? 'image/png' : 'image/jpeg' }, versions: [{ ...base.versions[0], createdAt: TIME,
+		develop: processVersion === 2 ? currentRecipe() : base.versions[0].develop }], extractedMetadata: readImageMetadataV1(bytes) });
 	const signal = new AbortController();
 	const capture = { signal: signal.signal, originalBlob: new Blob([bytes], { type: photo.original.mimeType }),
 		factsJson: serializePhotoExportSidecarV1(createPhotoExportSidecarV1(photo,
@@ -47,7 +47,7 @@ for (const processVersion of [1, 2] as const) test(`Light selected Photo${proces
 	const f = fixture(PNG, processVersion), original = f.bytes.slice(), pixels = f.rgba.slice();
 	const result = await decodePhotoImageHandoffSourceV1(f.capture, 'new-source', { openImage: f.openImage });
 	assert.equal(result.source.develop.processVersion, processVersion);
-	assert.deepEqual(result.source.develop, f.photo.versions[0]!.develop); assert.deepEqual(result.source.developed, { width: 1, height: 1 });
+	assert.deepEqual(result.source.develop, f.photo.versions[0].develop); assert.deepEqual(result.source.developed, { width: 1, height: 1 });
 	assert.equal(result.source.provenance.original.exactName, 'e\u0301.png');
 	const reader = await unpack(result); assert.deepEqual(await reader.readOriginal(), original); assert.deepEqual(await reader.readFrame(0), pixels);
 	assert.deepEqual(f.events, ['open', 'decode', 'close']); assert.deepEqual(f.bytes, original); assert.deepEqual(f.rgba, pixels);

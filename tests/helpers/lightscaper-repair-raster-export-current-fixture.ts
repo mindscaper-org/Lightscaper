@@ -91,7 +91,7 @@ function codecBoundary() {
 			close() { calls.closes++; value.pixels.fill(0); } };
 		calls.opens++; decoded.push(value.pixels); bitmaps.set(bitmap, value.pixels); return bitmap;
 	};
-	for (const [index, value] of [InstrumentedKeyRange, undefined, createImageBitmap, Canvas, Image].entries()) Object.defineProperty(globalThis, keys[index]!, { configurable: true, value });
+	for (const [index, value] of [InstrumentedKeyRange, undefined, createImageBitmap, Canvas, Image].entries()) Object.defineProperty(globalThis, keys[index], { configurable: true, value });
 	return { calls, decoded, encodedInputs, restore() { for (const [index, key] of keys.entries()) {
 		const saved = previous[index]; if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key);
 	} } };

@@ -39,7 +39,7 @@ function photo(index: number) {
 }
 function stack(ids = [photo(0).id, photo(1).id], id = 'stack') {
 	return { schemaVersion: 1 as const, kind: 'photo-stack' as const, catalogId: 'catalog', id, revision: 0,
-		photoIds: ids, coverPhotoId: ids[0]! };
+		photoIds: ids, coverPhotoId: ids[0] };
 }
 function repository(indexedDB: Harness) {
 	return new PhotoCatalogRepositoryV1({ indexedDB: indexedDB as unknown as IDBFactory, databaseName,

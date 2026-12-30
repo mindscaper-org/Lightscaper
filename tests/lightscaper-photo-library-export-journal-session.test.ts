@@ -27,7 +27,7 @@ test('actual selected runtime persists a separate export journal across Session 
 	const reopened = await seeded.createSession();
 	try {
 		const access = await reopened.exportJournal!.open(), owner = new PhotoRasterExportJournalOwnerV1(access.settings, access.catalogId);
-		assert.equal((await owner.load())?.members[0]!.state, 'started');
+		assert.equal((await owner.load())?.members[0].state, 'started');
 		await assert.rejects(access.settings.get('photo-library:managed-import'), /journal/u);
 		await assert.rejects(access.settings.putIfAbsent(`photo-library:raster-export-journal:v1:other`, journal('other')), /journal/u);
 		await owner.closeAndJoin();

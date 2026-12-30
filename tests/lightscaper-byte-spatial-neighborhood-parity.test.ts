@@ -23,7 +23,7 @@ function source(width: number, height: number, phase: number): Frame {
 		pixels[offset] = (13 + 71 * x + 37 * y + phase * 19) % 256;
 		pixels[offset + 1] = (241 + 23 * x + 89 * y + phase * 11) % 256;
 		pixels[offset + 2] = (47 + 109 * x + 17 * y + phase * 31) % 256;
-		pixels[offset + 3] = ALPHAS[(index + phase) % ALPHAS.length]!;
+		pixels[offset + 3] = ALPHAS[(index + phase) % ALPHAS.length];
 	}
 	return { descriptor: { schemaVersion: 1, width, height, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels };
 }

@@ -73,7 +73,7 @@ function literalPack(photo: unknown, magic = 'LSCPACK4', original = new Uint8Arr
 
 test('Pack4 preserves full Photo3 active legacy, inactive repairs, redo and snapshots with independently framed Original bytes', async () => {
 	const f = fixture(), literal = literalPack(f.record.photo), delivered: unknown[] = [];
-	assert.equal(f.record.photo.versions[0]!.develop.processVersion, 1);
+	assert.equal(f.record.photo.versions[0].develop.processVersion, 1);
 	assert.equal(measure(f.record.photo), 12 + new TextEncoder().encode(serializePhotoDocumentCurrentV1(f.record.photo)).byteLength + 3);
 	assert.deepEqual(await collect(encode([f.record])), literalPack(f.record.photo, 'LSCPACK4', new Uint8Array([1, 2, 3]), serializePhotoDocumentCurrentV1(f.record.photo)));
 	for (const span of [1, 7, 65_536]) {

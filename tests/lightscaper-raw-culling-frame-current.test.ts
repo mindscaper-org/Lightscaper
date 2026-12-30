@@ -27,13 +27,13 @@ function jpegExtent(bytes: Uint8Array): readonly [number, number] {
 	assert.deepEqual([...bytes.subarray(0, 2)], [255, 216]);
 	for (let offset = 2; offset < bytes.length;) {
 		assert.equal(bytes[offset++], 255); while (bytes[offset] === 255) offset++;
-		const marker = bytes[offset++]!;
+		const marker = bytes[offset++];
 		if (marker === 218 || marker === 217) break;
 		if (marker === 1 || marker >= 208 && marker <= 215) continue;
-		const length = bytes[offset]! * 256 + bytes[offset + 1]!; assert.ok(length >= 2 && offset + length <= bytes.length);
+		const length = bytes[offset] * 256 + bytes[offset + 1]; assert.ok(length >= 2 && offset + length <= bytes.length);
 		if ([192, 193, 194].includes(marker)) {
 			assert.equal(bytes[offset + 2], 8);
-			return [bytes[offset + 5]! * 256 + bytes[offset + 6]!, bytes[offset + 3]! * 256 + bytes[offset + 4]!];
+			return [bytes[offset + 5] * 256 + bytes[offset + 6], bytes[offset + 3] * 256 + bytes[offset + 4]];
 		}
 		offset += length;
 	}
@@ -85,7 +85,7 @@ function jpeg(orientation = 1) {
 		255, 218, 0, 12, 3, 1, 0, 2, 0, 3, 0, 0, 63, 0, 0, 255, 217]);
 }
 function modeledPorts(jpegOrientation = 1, rawOrientation = 1) {
-	const compressed = jpeg(jpegOrientation), pixels = rgba(ORDERS[jpegOrientation]!);
+	const compressed = jpeg(jpegOrientation), pixels = rgba(ORDERS[jpegOrientation]);
 	let closed = 0, fallback = 0, preview = 0;
 	const ports: PhotoCullingFramePortsCurrentV1 = {
 		async withRawPreview(_value, consume) {
@@ -160,7 +160,7 @@ test('Actual no-preview DNG joins preview extraction before the actual neutral O
 			assert.equal(provenance.representation, 'neutral-original'); assert.equal(provenance.orientation, 6);
 			assert.deepEqual([value.descriptor.width, value.descriptor.height, value.descriptor.sampleFormat, value.descriptor.transfer], [32, 32, 'unorm8', 'srgb']);
 			assert.equal(workers.active(), 0); assert.equal(workers.statistics.joined, 2);
-			assert.ok(value.pixels[(8 * 32 + 8) * 4 + 2]! > value.pixels[(8 * 32 + 8) * 4]!, 'Real oriented Bayer blue patch remains blue.');
+			assert.ok(value.pixels[(8 * 32 + 8) * 4 + 2] > value.pixels[(8 * 32 + 8) * 4], 'Real oriented Bayer blue patch remains blue.');
 		}, ports);
 		assert.deepEqual(jobs, ['preview', 'original']); assert.equal(workers.statistics.created, 2);
 	} finally { await workers.close(); }
@@ -170,7 +170,7 @@ test('Camera orientation is applied exactly once for all native RAW flips and al
 	for (let exif = 1; exif <= 8; exif++) for (let orientation = 1; orientation <= 8; orientation++) {
 		const model = modeledPorts(exif, orientation); let output: Uint8Array | undefined;
 		await withPhotoCullingFrameCurrentV1(request(rawDngFixtureV1().bytes), async (value, provenance) => {
-			assert.deepEqual([...value.pixels], [...rgba(ORDERS[orientation]!)], `EXIF ${exif}, native ${orientation}`);
+			assert.deepEqual([...value.pixels], [...rgba(ORDERS[orientation])], `EXIF ${exif}, native ${orientation}`);
 			assert.deepEqual([value.descriptor.width, value.descriptor.height], orientation >= 5 ? [3, 2] : [2, 3]);
 			assert.equal(provenance.orientation, orientation); assert.equal(provenance.representation, 'camera-embedded');
 			assert.equal(model.closed(), 1); assert.ok(model.pixels.every(byte => byte === 0)); assert.ok(model.compressed.every(byte => byte === 0));
@@ -202,7 +202,7 @@ test('Legacy non-RAW bytes delegate to the pinned neutral Original capability wi
 	const old = ports.withOriginalFrame!;
 	const owned = { ...ports, async withRawPreview() { assert.fail('Legacy bytes must not open LibRaw.'); },
 		withOriginalFrame: function<Value>(value: unknown, consume: Parameters<typeof withPhotoPreviewOriginalFrameCurrentV1<Value>>[1]) {
-			assert.equal(this, owned); calls++; return Reflect.apply(old, ports, [value, consume]) as Promise<Value>;
+			assert.equal(this, owned); calls++; return Reflect.apply(old, ports, [value, consume]);
 		} };
 	await withPhotoCullingFrameCurrentV1(request(bytes, 1, 1), async (_value, provenance) => { assert.equal(provenance.representation, 'neutral-original'); }, owned);
 	assert.equal(calls, 1);
@@ -241,10 +241,10 @@ test('Camera preview failure and native cleanup failure retain both opaque autho
 	});
 	const result = await observe(withPhotoCullingFrameCurrentV1(request(rawDngFixtureV1().bytes), async () => assert.fail('Failed preview cannot publish.'), {
 		withRawPreview<Value>(value: unknown, consume: Parameters<typeof withRawEmbeddedPreviewV1<Value>>[1]) {
-			return Reflect.apply(model.ports.withRawPreview!, model.ports, [value, consume]) as Promise<Value>;
+			return Reflect.apply(model.ports.withRawPreview!, model.ports, [value, consume]);
 		}, openImage,
 		withOriginalFrame<Value>(value: unknown, consume: Parameters<typeof withPhotoPreviewOriginalFrameCurrentV1<Value>>[1]) {
-			return Reflect.apply(model.ports.withOriginalFrame!, model.ports, [value, consume]) as Promise<Value>;
+			return Reflect.apply(model.ports.withOriginalFrame!, model.ports, [value, consume]);
 		},
 	}));
 	assert.equal(result.ok, false);
@@ -265,7 +265,7 @@ test('Native decoder methods and receiver are pinned before a held RAW preview y
 	const ports: PhotoCullingFramePortsCurrentV1 = {
 		async withRawPreview<Value>(value: unknown, consume: Parameters<typeof withRawEmbeddedPreviewV1<Value>>[1]): Promise<Value> {
 			assert.equal(this, ports); entered.resolve(undefined); await release.promise;
-			return await (Reflect.apply(model.ports.withRawPreview!, model.ports, [value, consume]) as Promise<Value>);
+			return await (Reflect.apply(model.ports.withRawPreview!, model.ports, [value, consume]));
 		},
 		openImage(value) { assert.equal(this, ports); return Reflect.apply(model.ports.openImage!, model.ports, [value]) as ReturnType<OpenFramescaperBrowserNativeImageV1>; },
 		async withOriginalFrame() { assert.fail('The admitted JPEG never requires fallback.'); },

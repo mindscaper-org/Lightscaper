@@ -20,11 +20,11 @@ async function fixture() {
 	const plan = capturePhotoRasterExportBatchV1({ schemaVersion: 1, batchId: 'pair', format: 'jpeg', filenameTemplate: '{name}', sidecarEnabled: true,
 		members: [{ photoId: photo.id, versionId: photo.activeVersionId, expectedRevision: photo.revision, sourceFileName: photo.metadata.fileName }] });
 	const value = createPhotoRasterExportJournalV1(plan, { catalogId: photo.catalogId, filenameTemplate: '{name}', bindings: [await readPhotoRasterExportBinding(binding, read, stop.signal, true)] });
-	const member = { ...value.members[0]!, state: 'committed' as const, delivery: { status: 'download-started' as const, method: 'download' as const, fileName: plan.members[0]!.fileName, size: 37 } };
+	const member = { ...value.members[0], state: 'committed' as const, delivery: { status: 'download-started' as const, method: 'download' as const, fileName: plan.members[0].fileName, size: 37 } };
 	const execute: ExecutePhotoDevelopV2 = async (run, signal) => {
 		assert.ok(signal); await run({ signal, isCurrent: () => current, refresh: async () => undefined, acquire: async () => ({ schemaVersion: 2,
 			read: async () => { events.push('saved-read'); return { schemaVersion: 2, catalogId: photo.catalogId, photoId: photo.id, revision: photo.revision,
-				activeVersionId: photo.activeVersionId, versionId: photo.activeVersionId, versions: [], develop: photo.versions[0]!.develop, history: { cursor: 0, entries: [] }, snapshots: [] }; },
+				activeVersionId: photo.activeVersionId, versionId: photo.activeVersionId, versions: [], develop: photo.versions[0].develop, history: { cursor: 0, entries: [] }, snapshots: [] }; },
 			apply: async () => assert.fail('Recovery must not edit') }) }); return 'completed';
 	};
 	const runtime = { execute, read, async save(request: BrowserFileSaveRequest) {

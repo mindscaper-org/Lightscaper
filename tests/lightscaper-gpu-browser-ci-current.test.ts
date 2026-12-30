@@ -82,7 +82,7 @@ test('Lightscaper software GPU project owns exactly color, LUT, geometry, optics
 		}
 		assert.ok(config.projects);
 		assert.equal(config.projects.length, 1);
-		const project = config.projects[0]!;
+		const project = config.projects[0];
 		assert.equal(project.name, PROJECT);
 		assert.equal(project.use?.browserName, 'chromium');
 		assert.equal(project.testMatch, undefined);
@@ -117,7 +117,7 @@ for (const [workflowName, buildJob] of [['quality-suites.yml', 'build']] as cons
 			'the finite conformance job must not be optional or expand across the ordinary suite');
 		const uses = [...job.matchAll(/^ +uses: (actions\/[a-z-]+)@([^\s]+).*$/gmu)];
 		assert.ok(uses.length >= 5);
-		for (const [, action, pin] of uses) assert.equal(pin, ACTIONS.get(action!), `reuse the existing ${action} action pin`);
+		for (const [, action, pin] of uses) assert.equal(pin, ACTIONS.get(action), `reuse the existing ${action} action pin`);
 		assert.ok(uses.some(([, action]) => action === 'actions/checkout'));
 		assert.ok(uses.some(([, action]) => action === 'actions/setup-node'));
 		assert.match(job, /node-version-file: \.nvmrc/u);
@@ -129,10 +129,10 @@ for (const [workflowName, buildJob] of [['quality-suites.yml', 'build']] as cons
 		assert.equal(downloads.length, 4, 'only the two verified sites and their sibling maps belong to this job');
 		assert.deepEqual(downloads.map(step => /^ {10}name: (\S+)-\$\{\{ inputs\.scope \}\}$/mu.exec(step)?.[1]),
 			['verified-lightscaper-site-build', 'verified-lightscaper-site-source-maps', 'verified-framescaper-site-build', 'verified-framescaper-site-source-maps']);
-		assert.match(downloads[0]!, /^ {10}path: \.wrangler\/browser-products\/lightscaper\/?$/mu);
-		assert.match(downloads[1]!, /^ {10}path: \.wrangler\/browser-products\/lightscaper-source-maps\/?$/mu);
-		assert.match(downloads[2]!, /^ {10}path: \.wrangler\/browser-products\/framescaper\/?$/mu);
-		assert.match(downloads[3]!, /^ {10}path: \.wrangler\/browser-products\/framescaper-source-maps\/?$/mu);
+		assert.match(downloads[0], /^ {10}path: \.wrangler\/browser-products\/lightscaper\/?$/mu);
+		assert.match(downloads[1], /^ {10}path: \.wrangler\/browser-products\/lightscaper-source-maps\/?$/mu);
+		assert.match(downloads[2], /^ {10}path: \.wrangler\/browser-products\/framescaper\/?$/mu);
+		assert.match(downloads[3], /^ {10}path: \.wrangler\/browser-products\/framescaper-source-maps\/?$/mu);
 		const verification = steps.find(step => step.includes("verifyBrowserProductSite(browserProductSiteForBuild('lightscaper'), { sourceMaps: true })"));
 		assert.ok(verification, 'downloaded bytes must be authenticated before the server starts');
 		assert.ok(verification.includes("'./scripts/lib/browser-product-site-plan.mjs'"));
@@ -141,11 +141,11 @@ for (const [workflowName, buildJob] of [['quality-suites.yml', 'build']] as cons
 		const run = steps.find(step => step.includes('npx playwright test'));
 		assert.ok(run);
 		assert.match(run, new RegExp(`^ +run: npx playwright test --config=${CONFIG.replaceAll('.', '\\.')} --project=${PROJECT} --workers=1$`, 'mu'));
-		assert.ok(steps.indexOf(downloads[1]!) < steps.indexOf(verification));
+		assert.ok(steps.indexOf(downloads[1]) < steps.indexOf(verification));
 		assert.ok(steps.indexOf(verification) < steps.indexOf(run));
 		const frameVerification = steps.find(step => step.includes("verifyBrowserProductSite(browserProductSiteForBuild('framescaper'), { sourceMaps: true })"));
 		assert.ok(frameVerification);
-		assert.ok(steps.indexOf(downloads[3]!) < steps.indexOf(frameVerification));
+		assert.ok(steps.indexOf(downloads[3]) < steps.indexOf(frameVerification));
 		assert.ok(steps.indexOf(frameVerification) < steps.indexOf(run));
 		assert.doesNotMatch(job, /npm run test:browser:built|playwright install|--shard|--grep|--pass-with-no-tests|provision-|build:browser:/u);
 		assert.doesNotMatch(run, /continue-on-error|if:/u);
@@ -226,7 +226,7 @@ for (const spec of SPECS) test(`${spec} preserves its declared native or capabil
 		assert.match(source, /expect\(value\.nativeWebgl2\)\.toBe\(true\)/u);
 	} else {
 		assert.equal(guards.length, 1, 'use one declarative project guard before any suite fixture preparation');
-		const guard = guards[0]!, body = guard.arguments[0];
+		const guard = guards[0], body = guard.arguments[0];
 		assert.ok(body && isArrowFunction(body));
 		assert.equal(body.parameters.length, 1, 'Playwright modifiers receive only their fixture argument');
 		const beforeAll = calls.find(call => isPropertyAccessExpression(call.expression) && call.expression.getText(ast) === 'test.beforeAll');

@@ -99,7 +99,7 @@ export async function qualifyPhotoPreviewCacheNativeV1(mode: 'reopen' | 'fault')
 
 async function retainedState(owners: { media: PhotoMediaStoreV1; catalog: PhotoCatalogRepositoryV1 }, names: { media: string },
 	photos: ReturnType<typeof normalizePhotoDocumentV1>[], bytes: Uint8Array) {
-	const first = photos[0]!;
+	const first = photos[0];
 	const roots = await owners.media.mediaRepository.catalogOriginals.readPage({ catalogId: first.catalogId });
 	const stages = await owners.media.mediaRepository.catalogOriginals.readPage({ catalogId: first.catalogId, importId: 'preserved-import' });
 	const current = await Promise.all(photos.map(photo => owners.catalog.loadPhoto(photo.catalogId, photo.id)));

@@ -30,7 +30,7 @@ export async function nativeRawInputFixtureCurrentV1<Value>(context: TestContext
      if (failed) throw primary; return result;
     } });
    const actualOwner = owner;
-   const source: Readonly<Source> = Object.freeze<Source>({ withFrame: async (request, accept, options) => {
+   const source = Object.freeze<Source>({ withFrame: async (request, accept, options) => {
     const bytes = new Uint8Array(await Blob.prototype.arrayBuffer.call(request.body));
     try { assert.equal(hash(bytes), request.contentSha256); const id = await input(bytes); return await actualOwner.withFrame(id, accept, options); }
     finally { bytes.fill(0); }

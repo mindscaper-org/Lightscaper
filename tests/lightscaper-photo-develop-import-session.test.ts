@@ -116,7 +116,7 @@ test('partial Develop preset import merges the selected groups and retains unrel
 		assert.deepEqual(photo.versions[0].develop, mergeImageDevelopSettingsV1({ schemaVersion: 1, target, settings: f.row.presets[1].settings }));
 		assert.deepEqual(photo.versions[0].develop.geometry, target.geometry);
 		assert.deepEqual(photo.versions[0].develop.effects[0], target.effects[0]);
-		assert.deepEqual(photo.versions[0].workspace?.entries[0]!.develop, target);
+		assert.deepEqual(photo.versions[0].workspace?.entries[0].develop, target);
 	} finally { await f.session.close(); }
 });
 

@@ -65,7 +65,7 @@ test('a Current preset excluding repairs retains honest Photo1 and Photo2 recipe
 		assert.deepEqual(first.original, legacy.original);
 		const second = normalizePhotoDocumentCurrentV1({ ...legacy, schemaVersion: 2,
 			versions: legacy.versions.map(version => ({ ...version, develop: defaultImageDevelopStateV2() })) });
-		const retained = await apply(second); assert.equal(retained.schemaVersion, 2); assert.equal(retained.versions[0]!.develop.processVersion, 2);
+		const retained = await apply(second); assert.equal(retained.schemaVersion, 2); assert.equal(retained.versions[0].develop.processVersion, 2);
 		assert.deepEqual(retained.original, second.original);
 	} finally { await f.close(); }
 });
@@ -77,8 +77,8 @@ test('a genuine retained Photo3 with a selected legacy process remains Photo3 du
 		const seed = unpublished(f), photo = normalizePhotoDocumentCurrentV1({ ...seed, schemaVersion: 3,
 			versions: seed.versions.map(version => ({ ...version, develop: defaultImageDevelopStateV2() })) });
 		const result = await (await capture(f))(photo);
-		assert.equal(result.schemaVersion, 3); assert.equal(result.versions[0]!.develop.processVersion, 2);
-		assert.equal(result.versions[0]!.workspace?.schemaVersion, 2); assert.deepEqual(result.original, photo.original);
+		assert.equal(result.schemaVersion, 3); assert.equal(result.versions[0].develop.processVersion, 2);
+		assert.equal(result.versions[0].workspace?.schemaVersion, 2); assert.deepEqual(result.original, photo.original);
 	} finally { await f.close(); }
 });
 

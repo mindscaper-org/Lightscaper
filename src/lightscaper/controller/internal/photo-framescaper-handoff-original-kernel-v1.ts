@@ -68,7 +68,7 @@ async function prepare(source: Readonly<EditableSource>, originalBlob: Blob, can
 	let failed = false, primary: unknown, result: Readonly<PhotoFramescaperHandoffOriginalV1> | undefined;
 	const cleanup: unknown[] = [];
 	try {
-		check(signal); bytes = new Uint8Array(await (Reflect.apply(READ, originalBlob, []) as Promise<ArrayBuffer>)); check(signal);
+		check(signal); bytes = new Uint8Array(await (Reflect.apply(READ, originalBlob, []))); check(signal);
 		if (digest(bytes) !== source.original.sha256 || Reflect.apply(LENGTH, bytes, []) !== source.original.byteLength) throw new RangeError('Retained handoff original SHA-256 or length differs from its binding.');
 		const admission = admitPhotoSourceV1(bytes), extracted = readImageMetadataV1(bytes), orientation = extracted.exif?.orientation ?? 1;
 		if (admission.format !== source.original.recognizedFormat) throw new RangeError('Retained original signature differs from its declared format.');
@@ -107,5 +107,5 @@ function metadata(exactName: string, format: string, byteLength: number,
 		if (!fileName.trim()) fileName = `Imported image.${format}`;
 	}
 	const facts = adaptPhotoImportMetadataV1({ fileName, modifiedTime: null, byteLength, extractedMetadata });
-	return aliased ? Object.freeze({ ...facts, notices: Object.freeze([...facts.notices, Object.freeze({ field: 'fileName' as const, reason: 'display-bound' as const })]) }) : facts;
+	return aliased ? Object.freeze({ ...facts, notices: Object.freeze([...facts.notices, Object.freeze({ field: 'fileName', reason: 'display-bound' })]) }) : facts;
 }

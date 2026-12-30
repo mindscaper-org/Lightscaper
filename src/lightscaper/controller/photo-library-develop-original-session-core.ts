@@ -48,7 +48,7 @@ export function createPhotoLibraryDevelopOriginalSessionCore(host: PhotoLibraryD
 			const expectedRevision = integer(field(input, 'expectedRevision'), 0, Number.MAX_SAFE_INTEGER, 'develop original revision');
 			if (typeof consume !== 'function') throw new TypeError('Develop original pixels require a scoped consumer.');
 			const { signal } = readPhotoStackSignalOptionsV1(options);
-			return Reflect.apply(operation, host, [async (admitted: AbortSignal) => {
+			return Reflect.apply(operation, host, [async (admitted) => {
 				const catalogId = await ready(); check(admitted);
 				const read = async () => {
 					const raw = await loadPhoto(catalogId, photoId); check(admitted);
@@ -71,7 +71,7 @@ export function createPhotoLibraryDevelopOriginalSessionCore(host: PhotoLibraryD
 						await current(); check(admitted);
 						const result = await consume(Object.freeze({ photoId, revision: expectedRevision, frame }));
 						check(admitted); await current(); check(admitted); return result;
-					}]) as Promise<Result>);
+					}]));
 					// Decoder retirement may itself await native work. Publication still
 					// belongs to this revision after every frame has physically retired.
 					check(admitted); await current(); check(admitted); return result;

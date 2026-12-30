@@ -118,7 +118,7 @@ export function readPhotoCatalogDefinitionPageV1(value: unknown, request: unknow
 	let start = 0;
 	if (cursor) {
 		const anchor = definitionIndex(entries, cursor.afterId);
-		if (anchor < 0 || !inScope(entries[anchor]!, parentId)) {
+		if (anchor < 0 || !inScope(entries[anchor], parentId)) {
 			throw new ReferenceError('Definition continuation refers to a missing node in this scope.');
 		}
 		start = anchor + 1;
@@ -126,7 +126,7 @@ export function readPhotoCatalogDefinitionPageV1(value: unknown, request: unknow
 	const items: PhotoCatalogDefinitionRowV1[] = [];
 	let more = false;
 	for (let index = start; index < entries.length; index++) {
-		const entry = entries[index]!;
+		const entry = entries[index];
 		if (!inScope(entry, parentId)) continue;
 		if (items.length === PHOTO_CATALOG_DEFINITION_LIMITS_V1.pageSize) { more = true; break; }
 		if ('parentId' in entry) {

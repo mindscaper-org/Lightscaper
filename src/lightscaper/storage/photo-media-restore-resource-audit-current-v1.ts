@@ -41,7 +41,7 @@ export async function auditPhotoMediaRestoreResourcesForProfileV1(profile: 'curr
 		|| JSON.stringify(reached.brushes) !== JSON.stringify(masks.map(row => row.reference))) throw new Error('Restore reachable and declared resource inventories differ.');
 	await catalogTransaction(media, ['settings', 'analysis'], 'readonly', async stores => {
 		await assertMediaRestoreOwnerV1(stores, allocation);
-		await assertPhotoMediaRestoreLutsV1(stores.analysis!, luts, signal);
-		await assertPhotoMediaRestoreMaskRastersV1(stores.analysis!, masks, signal);
+		await assertPhotoMediaRestoreLutsV1(stores.analysis, luts, signal);
+		await assertPhotoMediaRestoreMaskRastersV1(stores.analysis, masks, signal);
 	}, signal);
 }

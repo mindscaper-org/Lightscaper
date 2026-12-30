@@ -55,7 +55,7 @@ export function mediaRestoreFixture() {
 			const opening = factory.open(name), database = await new Promise<IDBDatabase>((resolve, reject) => {
 				opening.onsuccess = () => { resolve(opening.result); }; opening.onerror = () => { reject(opening.error); };
 			});
-			try { await transact(database, store, 'readwrite', stores => request(stores[store]!.delete(key))); }
+			try { await transact(database, store, 'readwrite', stores => request(stores[store].delete(key))); }
 			finally { database.close(); }
 		},
 		async catalog(photos: readonly PhotoDocumentV1[], finish = true) {

@@ -90,7 +90,7 @@ test('retained range matte editing preserves IDs and unrelated gradients, and re
 		assert.deepEqual(mask.nodes, [{ id: 'range', kind: 'luminance-range', lower: 0, upper: 1, falloff: 0 }]);
 		for (const id of ['linear', 'rectangle']) assert.deepEqual(edited.masks.find(value => value.id === id), initial.masks.find(value => value.id === id));
 		assert.equal(JSON.stringify(initial), wire);
-		await f.click(f.text.remove); assert.equal(f.applied.length, 2); assert.deepEqual(f.applied[1]!.value.masks.map(value => value.id), ['linear', 'rectangle']);
+		await f.click(f.text.remove); assert.equal(f.applied.length, 2); assert.deepEqual(f.applied[1].value.masks.map(value => value.id), ['linear', 'rectangle']);
 		assert.deepEqual(f.applied[1].value.maskBindings, [{ effectId: 'detail', maskId: 'linear' }]);
 	} finally { await f.dispose(); }
 });
@@ -108,7 +108,7 @@ test('range overlay requires an explicit bound effect and invalid intervals cann
 		await f.change(f.text.lower, '0.1'); await f.change(f.text.showOverlay, true); assert.equal(f.control(f.text.overlayEffect).value, '');
 		await f.click(f.text.apply); assert.equal(f.applied.length, 0);
 		await f.change(f.text.overlayEffect, 'warm'); await f.click(f.text.apply);
-		assert.deepEqual(f.applied[0].overlay, { maskId: f.applied[0]!.value.masks[0].id, effectId: 'warm' });
+		assert.deepEqual(f.applied[0].overlay, { maskId: f.applied[0].value.masks[0].id, effectId: 'warm' });
 	} finally { await f.dispose(); }
 });
 

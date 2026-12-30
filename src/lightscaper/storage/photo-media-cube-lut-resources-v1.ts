@@ -49,7 +49,7 @@ export function createPhotoMediaCubeLutResourcesV1(
 			const size = Number(Reflect.apply(BLOB_SIZE, file, []));
 			if (size < 1 || size > VIDEO_COLOR_LIMITS_V1.maximumCubeLutBytes) throw new RangeError('LUT file exceeds its fixed byte bound.');
 			open();
-			const buffer = await (Reflect.apply(BLOB_READ, file, []) as Promise<ArrayBuffer>), bytes = new Uint8Array(buffer);
+			const buffer = await (Reflect.apply(BLOB_READ, file, [])), bytes = new Uint8Array(buffer);
 			try {
 				check(signal); open();
 				if (Reflect.apply(BUFFER_SIZE, buffer, []) !== size) throw new RangeError('LUT file body differs from its admitted byte bound.');

@@ -128,7 +128,7 @@ test('a new capture or admitted undo retires the prior receipt while preserving 
 
 test('pre-ack abort is cancelled while an already-returned partial cancellation stays acknowledged', async () => {
 	const { owner, mounted } = await prepare(), cancellation = new AbortController(); cancellation.abort(); let saves = 0;
-	owner.renamePhotos = async () => { saves++; return receipt({ completion: 'cancelled', items: [receipt().items[0]!], undo: { ...undo, items: [undo.items[0]!] } }); };
+	owner.renamePhotos = async () => { saves++; return receipt({ completion: 'cancelled', items: [receipt().items[0]], undo: { ...undo, items: [undo.items[0]] } }); };
 	try {
 		await act(async () => { assert.equal((await mounted.current.renamePhotos(plan, { signal: cancellation.signal })).outcome, 'cancelled'); });
 		assert.equal(saves, 0);
@@ -165,7 +165,7 @@ test('a hostile pre-ack failure cannot throw from diagnostics or keep the workfl
 test('partial undo retains exact remaining fences and a completed undo clears only its inverse', async () => {
 	const { owner, mounted } = await prepare(), remaining = Object.freeze({ ...undo, items: Object.freeze([undo.items[1]]) });
 	let received: PhotoLibraryBatchRenameUndoV1 | undefined;
-	owner.undoBatchRename = async value => { received = value; return restoration({ completion: 'cancelled', undo: remaining, items: [restoration().items[0]!] }); };
+	owner.undoBatchRename = async value => { received = value; return restoration({ completion: 'cancelled', undo: remaining, items: [restoration().items[0]] }); };
 	try {
 		await act(async () => { await mounted.current.renamePhotos(plan); await mounted.current.undoBatchRename(undo); });
 		assert.equal(received, undo); assert.equal(mounted.current.batchRenameUndo, remaining);

@@ -134,7 +134,7 @@ test('Current Frame draft captures recovery with Clone, masked exposure and crop
 			}
 			assert.deepEqual(observed, { width: 64, height: 48, pixels, coverage }); assert.equal(owner.commands.length, 0);
 			session.apply(develop); assert.equal(owner.commands.length, 1);
-			const committed = owner.controller.project.sources[0]!; assert.ok(committed.kind === 'image' && committed.schemaVersion === 4);
+			const committed = owner.controller.project.sources[0]; assert.ok(committed.kind === 'image' && committed.schemaVersion === 4);
 			assert.deepEqual(committed.develop, develop); assert.deepEqual(committed.raw, f.raw);
 			assert.deepEqual(committed.original, owner.source.original); assert.equal(committed.contentSha256, owner.source.contentSha256);
 			owner.undo(); assert.deepEqual(owner.controller.project.sources, [owner.source]); owner.redo(); assert.deepEqual(owner.controller.project.sources, [committed]);

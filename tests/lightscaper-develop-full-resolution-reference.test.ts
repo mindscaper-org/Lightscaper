@@ -58,7 +58,7 @@ function independentFrame(stage: DevelopFullResolutionReferenceStageV1) {
 		const row = table[axisClass(y, HEIGHT)];
 		for (let x = 0; x < WIDTH; x++) {
 			const gray = row[axisClass(x, WIDTH)], offset = 4 * (y * WIDTH + x);
-			pixels[offset] = gray; pixels[offset + 1] = gray; pixels[offset + 2] = gray; pixels[offset + 3] = 255; bins[gray]!++;
+			pixels[offset] = gray; pixels[offset + 1] = gray; pixels[offset + 2] = gray; pixels[offset + 3] = 255; bins[gray]++;
 		}
 	}
 	return { pixels, bins, sha256: createHash('sha256').update(pixels).digest('hex') };

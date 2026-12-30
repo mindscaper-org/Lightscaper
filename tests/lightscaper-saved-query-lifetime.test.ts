@@ -61,7 +61,7 @@ test('saved request detaches during held lazy open and close joins acquisition w
 	const factory = { open(name: string, version?: number) {
 		requested = true; const native = nativeOpen(name, version), request = native as unknown as IDBOpenDBRequest;
 		let success: IDBOpenDBRequest['onsuccess'] = null;
-		request.onsuccess = event => { release = () => success?.call(request, event as Event); };
+		request.onsuccess = event => { release = () => success?.call(request, event); };
 		return new Proxy(request, { set(target, key, value: unknown) {
 			if (key === 'onsuccess') { success = value as IDBOpenDBRequest['onsuccess']; return true; }
 			return Reflect.set(target, key, value);

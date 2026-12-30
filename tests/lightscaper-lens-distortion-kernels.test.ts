@@ -10,7 +10,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 const LIMITS = Object.freeze({ maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumBytes: 268_435_456 });
-const BYTE = Object.freeze({ schemaVersion: 1, width: 3, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const);
+const BYTE = Object.freeze({ schemaVersion: 1, width: 3, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' });
 const LINEAR = Object.freeze({ ...BYTE, sampleFormat: 'float32', transfer: 'linear' } as const);
 function bytes(values: readonly number[], width = values.length / 4): PixelFrameV1 {
 	return { descriptor: { ...BYTE, width }, pixels: Uint8Array.from(values) };

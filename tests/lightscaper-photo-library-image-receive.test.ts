@@ -105,7 +105,7 @@ for (const scope of ['timeline', 'bin'] as const) test(`Light ordinary receive p
 		assert.equal(result.status, 'imported'); assert.equal(result.settlement, 'complete'); assert.equal(result.revision, 0);
 		const photo = normalizePhotoDocumentV1OrV2(await f.recipient.catalog.loadPhoto(result.catalogId, result.photoId));
 		assert.equal(photo.versions.length, 1); assert.equal(photo.versions[0].kind, 'master'); assert.equal(photo.activeVersionId, result.activeVersionId);
-		assert.deepEqual(photo.versions[0]!.develop, { processVersion: 1, effects: [], masks: [], maskBindings: [],
+		assert.deepEqual(photo.versions[0].develop, { processVersion: 1, effects: [], masks: [], maskBindings: [],
 			geometry: { crop: null, rotationDegrees: 0, flipHorizontal: false, flipVertical: false } });
 		assert.equal(photo.original.contentSha256, f.photo.original.contentSha256); assert.equal(photo.original.name, f.photo.original.name.normalize('NFC'));
 		assert.equal(photo.original.mimeType, 'image/png'); assert.equal(photo.original.width, 1); assert.equal(photo.original.height, 1);
