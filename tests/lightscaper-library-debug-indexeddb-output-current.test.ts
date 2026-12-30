@@ -11,7 +11,7 @@ const NAME = 'lightscaper-library-debug-outputs-v1', LIMIT = 8 * 1024 * 1024;
 const TOKEN = '99c26fd4-dd16-4a70-9477-f084ac1d3477', OTHER = 'a8866c21-8ae4-4932-8be3-656282828228';
 type Harness = ReturnType<typeof createInstrumentedIndexedDB>;
 type Row = Readonly<{ token: string; bytes: ArrayBuffer | null }>;
-const rows = (raw: Harness) => raw.records(NAME, 'outputs') as unknown as readonly Row[];
+const rows = (raw: Harness) => raw.records(NAME, 'outputs') as readonly Row[];
 
 function factoryFor(raw: Harness, inspect: (database: IDBDatabase) => void) {
 	return { open(name: string, version?: number) {

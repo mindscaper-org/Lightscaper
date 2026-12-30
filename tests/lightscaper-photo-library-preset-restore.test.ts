@@ -22,7 +22,7 @@ async function fixture() {
 	const locks = { async request(name: string, _options: unknown, run: (lock: Lock | null) => Promise<unknown>) {
 		assert.equal(active.has(name), false); active.add(name);
 		try { return await run({ name, mode: 'exclusive' }); } finally { active.delete(name); }
-	} } as unknown as LockManager;
+	} } as LockManager;
 	const anchor = new PhotoMediaStoreV1({ indexedDB: f.factory, locks, preferOpfs: false }); await anchor.ready();
 	await anchor.settingsRepository.put(POINTER, old); await anchor.settingsRepository.put(key, row(7, 1, 'Old anchor'));
 	let allocated = 0; const settings = { ...anchor.settingsRepository };

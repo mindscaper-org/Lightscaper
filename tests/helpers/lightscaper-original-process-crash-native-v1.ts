@@ -110,7 +110,7 @@ export async function prepareOriginalProcessCrashNativeV1(): Promise<Readonly<Or
 	if (cleanup.length) throw new AggregateError([...(failed ? [primary] : []), ...cleanup], 'Crash prefix preparation cleanup failed.', failed ? { cause: primary } : undefined);
 	if (failed) throw primary; throw new Error('Crash prefix preparation produced no result.');
 
-	function observe(): void {
+	function observe() {
 		const original = MediaRepository.prototype.writeAsset;
 		replace(MediaRepository.prototype, 'writeAsset', function(this: MediaRepository, ...args: Parameters<typeof original>) {
 			if (armed && args[2]?.name === 'original-process-crash-current.png') {

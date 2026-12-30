@@ -11,7 +11,7 @@ import { captureLightscaperNativePhotoMediaWriteCurrentV1 as capture,
 import { installLightscaperNativePhotoMediaAssetCurrentV1 as install } from '../../desktop/lightscaper-native-photo-media-assets-current-v1.ts';
 
 export interface NativeMediaAssetFixtureCurrentV1 { readonly appDataPath: string; readonly originals: Originals; readonly db: DatabaseSync }
-export async function nativeMediaAssetFixtureCurrentV1(run: (f: NativeMediaAssetFixtureCurrentV1) => Promise<void>): Promise<void> {
+export async function nativeMediaAssetFixtureCurrentV1(run: (f: NativeMediaAssetFixtureCurrentV1) => Promise<void>) {
 	const appDataPath = await mkdtemp(join(tmpdir(), 'lightscaper-native-media-assets-'));
 	let originals: Originals | undefined, db: DatabaseSync | undefined, failed = false, failure: unknown;
 	try {

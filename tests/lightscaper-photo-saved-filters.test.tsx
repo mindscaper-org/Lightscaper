@@ -139,7 +139,7 @@ test('malformed commands, IDs and cursors refuse before acquisition and never in
 		const unsafe = { ...update(), get queryJson(): string { probes++; throw new Error('Do not read'); } };
 		await act(async () => {
 			assert.deepEqual(await mounted.filters.apply(unsafe), { outcome: 'failed' });
-			assert.deepEqual(await mounted.filters.apply({ ...update(), context: { ...context, future: true } } as unknown as PhotoLibrarySavedCollectionCommandV1), { outcome: 'failed' });
+			assert.deepEqual(await mounted.filters.apply({ ...update(), context: { ...context, future: true } } as PhotoLibrarySavedCollectionCommandV1), { outcome: 'failed' });
 			await mounted.filters.readPage('x'.repeat(4097)); assert.equal(await mounted.filters.readSnapshot('../saved'), null);
 			await mounted.filters.use('../saved');
 		});

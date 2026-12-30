@@ -13,7 +13,7 @@ export const LIGHTSCAPER_ORIGINAL_V2_DDL_FIXTURE_CURRENT = [
 	"CREATE INDEX native_photo_media_roots_asset ON native_photo_media_roots(asset_id,root_key)",
 	"CREATE INDEX native_photo_media_roots_scope ON native_photo_media_roots(scope_key,root_key)",
 ] as const;
-export function initializeHistoricalLightscaperOriginalV2Current(db: DatabaseSync): void {
+export function initializeHistoricalLightscaperOriginalV2Current(db: DatabaseSync) {
 	for (const sql of LIGHTSCAPER_ORIGINAL_V2_DDL_FIXTURE_CURRENT) db.exec(sql);
 	db.exec('PRAGMA application_id=1280525136; PRAGMA user_version=2');
 }

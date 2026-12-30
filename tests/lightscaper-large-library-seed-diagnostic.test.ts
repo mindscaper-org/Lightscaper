@@ -68,7 +68,7 @@ test('passive native transaction observation delegates exact receiver/arguments 
 		assert.equal(observer.snapshot().started, 1);
 		const pending = database.transaction(scope, 'readonly'); assert.equal(observer.snapshot().active, 1);
 		observer.stop(); assert.equal(host.transaction, native);
-		(pending as unknown as EventTarget).dispatchEvent(new Event('abort'));
+		(pending as EventTarget).dispatchEvent(new Event('abort'));
 		assert.equal(observer.snapshot().aborted, 1); assert.equal(observer.snapshot().active, 0);
 		Reflect.apply(captured, database, [scope, 'readonly']); assert.equal(observer.snapshot().started, 2);
 	} finally { observer.stop(); }

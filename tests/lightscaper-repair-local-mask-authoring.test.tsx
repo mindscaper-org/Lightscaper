@@ -63,8 +63,8 @@ for (const locale of ['en', 'de']) for (const kind of ['linear-gradient', 'radia
 		let props = { develop: initial, locale, isCurrent: () => true, onApply: (value: Readonly<ImageDevelopStateCurrentV1>) => { applied.push(value); }, onClose: () => undefined };
 		// The old component receives the actual new envelope; this cast grants no admission.
 		const render = () => kind === 'linear-gradient' || kind === 'radial-gradient'
-			? <PhotoDevelopGradientDialogV1 {...props as unknown as React.ComponentProps<typeof PhotoDevelopGradientDialogV1>} kind={kind} />
-			: <PhotoDevelopRangeMaskDialogV1 {...props as unknown as React.ComponentProps<typeof PhotoDevelopRangeMaskDialogV1>} kind={kind} />;
+			? <PhotoDevelopGradientDialogV1 {...props as React.ComponentProps<typeof PhotoDevelopGradientDialogV1>} kind={kind} />
+			: <PhotoDevelopRangeMaskDialogV1 {...props as React.ComponentProps<typeof PhotoDevelopRangeMaskDialogV1>} kind={kind} />;
 		const mounted = await mountPhotoImportUi(() => <StrictMode>{render()}</StrictMode>);
 		try {
 			const f = controls(mounted.dom.container); await f.change(text.gradient, 'chosen');

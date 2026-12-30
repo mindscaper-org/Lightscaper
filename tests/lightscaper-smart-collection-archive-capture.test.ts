@@ -38,7 +38,7 @@ test('repository capture closes admission before lazy open and never evaluates h
 	const f = await fixture(); let getterCalls = 0, opens = 0;
 	const nativeOpen = f.factory.open.bind(f.factory), factory = { open: ((name: string, version?: number) => {
 		opens++; return nativeOpen(name, version);
-	}) } as unknown as IDBFactory;
+	}) } as IDBFactory;
 	const repository = new PhotoCatalogRepositoryV1({ indexedDB: factory, databaseName: AUDIT_DATABASE, verifyOriginal: async () => undefined });
 	try {
 		for (const options of [{ unexpected: true }, { signal: {} }, { get signal() { getterCalls++; throw new Error('getter'); } }]) {

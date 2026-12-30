@@ -45,11 +45,11 @@ function fixture({ deleteFailure, deleteGate }: { deleteFailure?: unknown; delet
 			deletes.push(databaseName);
 			const removal = { onsuccess: null as IDBOpenDBRequest['onsuccess'], onerror: null as IDBOpenDBRequest['onerror'],
 				onblocked: null as IDBOpenDBRequest['onblocked'], error: deleteFailure ?? null };
-			queueMicrotask(() => { removal.onblocked?.call(removal as unknown as IDBOpenDBRequest,
+			queueMicrotask(() => { removal.onblocked?.call(removal as IDBOpenDBRequest,
 				Object.assign(new Event('blocked'), { oldVersion: 2, newVersion: null })); });
 			void (deleteGate?.promise ?? Promise.resolve()).then(() => {
-				if (deleteFailure === undefined) { backing.delete(databaseName); removal.onsuccess?.call(removal as unknown as IDBOpenDBRequest, new Event('success')); }
-				else removal.onerror?.call(removal as unknown as IDBOpenDBRequest, new Event('error'));
+				if (deleteFailure === undefined) { backing.delete(databaseName); removal.onsuccess?.call(removal as IDBOpenDBRequest, new Event('success')); }
+				else removal.onerror?.call(removal as IDBOpenDBRequest, new Event('error'));
 			}); return removal;
 		},
 	} as unknown as IDBFactory;
@@ -250,7 +250,7 @@ test('closed admissions and already aborted opaque signals refuse before opening
 	const f = fixture(), base = { indexedDB: f.factory, allocation: allocation() }; let getters = 0;
 	for (const value of [{ ...base, extra: true }, { ...base, get allocation() { getters++; throw new Error('getter'); } },
 		{ ...base, allocation: { ...allocation(), ownerToken: 'a'.repeat(32) } }, { ...base, signal: {} }]) {
-		await assert.rejects(createPhotoMediaRestoreNamespaceV1(value as unknown as Parameters<typeof createPhotoMediaRestoreNamespaceV1>[0]));
+		await assert.rejects(createPhotoMediaRestoreNamespaceV1(value as Parameters<typeof createPhotoMediaRestoreNamespaceV1>[0]));
 	}
 	const stop = new AbortController(), reason = Object.freeze({ opaque: true }); stop.abort(reason);
 	Object.defineProperty(stop.signal, 'throwIfAborted', { get() { getters++; throw new Error('shadow'); } });

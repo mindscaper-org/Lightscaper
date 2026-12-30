@@ -14,7 +14,7 @@ export function originalStageRequestCurrentV1(bytes = Uint8Array.of(1, 2, 3, 4, 
 		name: 'Original Ω.png', mimeType: 'image/png', storageKey: 'asset', contentSha256: shaOriginalStageCurrentV1(bytes),
 		width: 1, height: 1, hasAlpha: false, byteLength: bytes.byteLength, retention: 'managed' }) };
 }
-export function shaOriginalStageCurrentV1(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+export function shaOriginalStageCurrentV1(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
 export interface OriginalStageControlsCurrentV1 {
 	readonly openGate?: ReturnType<typeof deferred<void>>;
 	readonly readGate?: ReturnType<typeof deferred<void>>;

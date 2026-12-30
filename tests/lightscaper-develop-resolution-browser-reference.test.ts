@@ -48,6 +48,6 @@ test('the actual full product runtime agrees byte-for-byte with independent spat
 });
 function crc(bytes: Uint8Array): number {
 	let value = 0xffffffff;
-	for (const byte of bytes) { value ^= byte; for (let n = 0; n < 8; n++) value = (value & 1) ? (value >>> 1) ^ 0xedb88320 : value >>> 1; }
+	for (const byte of bytes) { value ^= byte; for (let n = 0; n < 8; n++) value = value & 1 ? (value >>> 1) ^ 0xedb88320 : value >>> 1; }
 	return (value ^ 0xffffffff) >>> 0;
 }

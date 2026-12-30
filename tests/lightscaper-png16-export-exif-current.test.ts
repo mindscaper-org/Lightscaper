@@ -20,7 +20,7 @@ const request = (bytes: Uint8Array, scope = 'capture') => ({ format: 'png', byte
 const compose = (bytes: Uint8Array, options: unknown = {}) => withImageExifContainerCurrentV1(request(bytes), output => output.slice(), options);
 function crc(bytes: Uint8Array): number {
 	let value = 0xffffffff;
-	for (const byte of bytes) { value ^= byte; for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ ((value & 1) ? 0xedb88320 : 0); }
+	for (const byte of bytes) { value ^= byte; for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ (value & 1 ? 0xedb88320 : 0); }
 	return (value ^ 0xffffffff) >>> 0;
 }
 function chunk(kind: string, payload: Uint8Array) {

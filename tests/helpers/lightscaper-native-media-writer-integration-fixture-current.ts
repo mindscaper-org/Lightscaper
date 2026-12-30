@@ -41,7 +41,7 @@ export function nativeWriterInputCurrentV1(index = 601, length = NATIVE_WRITER_C
 		metadata: { name, mimeType: 'image/x-adobe-dng', lastModified: 17 } };
 }
 
-export async function writeNativeWriterInputCurrentV1(writer: MediaAssetWriter, bytes: Uint8Array): Promise<void> {
+export async function writeNativeWriterInputCurrentV1(writer: MediaAssetWriter, bytes: Uint8Array) {
 	for (let offset = 0; offset < bytes.length; offset += NATIVE_WRITER_CHUNK_CURRENT_V1) {
 		await writer.write(bytes.subarray(offset, Math.min(bytes.length, offset + NATIVE_WRITER_CHUNK_CURRENT_V1)));
 	}

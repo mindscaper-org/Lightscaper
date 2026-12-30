@@ -26,7 +26,7 @@ function lockManager() {
 		if (active.has(name)) return run(null);
 		active.add(name);
 		try { return await run({ name, mode: 'exclusive' }); } finally { active.delete(name); }
-	} } as unknown as LockManager;
+	} } as LockManager;
 }
 function brushBody() {
 	const bytes = new Uint8Array([83, 67, 77, 65, 83, 75, 48, 49, 2, 0, 0, 0, 2, 0, 0, 0, 0, 64, 128, 255]);

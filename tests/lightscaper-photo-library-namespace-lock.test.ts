@@ -24,7 +24,7 @@ function fixture(refuse?: string) {
 			return result;
 		} finally { releases.push(name); }
 	} };
-	return { port: port as unknown as Pick<LockManager, 'request'>, calls, releases,
+	return { port: port as Pick<LockManager, 'request'>, calls, releases,
 		hold: (promise: Promise<void>) => { terminal = promise; }, fail: (error: unknown) => { terminalFailure = error; } };
 }
 

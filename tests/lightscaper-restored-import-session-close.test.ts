@@ -43,7 +43,7 @@ function locks() {
 	return { async request(name: string, _options: unknown, run: (lock: unknown) => Promise<unknown>) {
 		if (active.has(name)) return run(null);
 		active.add(name); try { return await run({ name, mode: 'exclusive' }); } finally { active.delete(name); }
-	} } as unknown as LockManager;
+	} } as LockManager;
 }
 function outcome<Value>(work: Promise<Value>) {
 	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));

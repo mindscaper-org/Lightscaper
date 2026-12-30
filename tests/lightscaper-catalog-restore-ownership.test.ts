@@ -47,7 +47,7 @@ function fixture() {
 	},
 		deleteDatabase(name: string) {
 			deleted.push(name); const removal = { onsuccess: null as IDBOpenDBRequest['onsuccess'], onerror: null, onblocked: null, error: null };
-			queueMicrotask(() => removal.onsuccess?.call(removal as unknown as IDBOpenDBRequest, new Event('success'))); return removal;
+			queueMicrotask(() => removal.onsuccess?.call(removal as IDBOpenDBRequest, new Event('success'))); return removal;
 		} } as unknown as IDBFactory;
 	return { raw, factory, deleted, opens, ownerProfile };
 }

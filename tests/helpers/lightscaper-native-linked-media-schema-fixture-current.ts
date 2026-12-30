@@ -14,7 +14,7 @@ export const linkedSchemaHashCurrentV1 = (bytes: Uint8Array) => createHash('sha2
 
 /** These rows prove migration and SQL constraints only. They grant no actual
  * managed/linked body, Photo/custody, decoder, native root or file authority. */
-export function seedHistoricalLinkedSchemaCurrentV1(db: DatabaseSync, version: 1 | 2 | 3, large = false): void {
+export function seedHistoricalLinkedSchemaCurrentV1(db: DatabaseSync, version: 1 | 2 | 3, large = false) {
 	(version === 1 ? initializeHistoricalLightscaperOriginalV1Current : version === 2 ? initializeHistoricalLightscaperOriginalV2Current : initializeHistoricalLightscaperOriginalV3Current)(db);
 	db.exec('PRAGMA foreign_keys=ON');
 	const binding = db.prepare('INSERT INTO native_photo_original_bindings VALUES(?,?,?)');
@@ -37,16 +37,16 @@ export function seedHistoricalLinkedSchemaCurrentV1(db: DatabaseSync, version: 1
 	}
 }
 
-export function insertLinkedSchemaAssetCurrentV1(db: DatabaseSync, key: string, sha: string, size: number, count = 0, metadata: Uint8Array = Uint8Array.of(1)): void {
+export function insertLinkedSchemaAssetCurrentV1(db: DatabaseSync, key: string, sha: string, size: number, count = 0, metadata: Uint8Array = Uint8Array.of(1)) {
 	db.prepare('INSERT INTO native_photo_media_assets VALUES(?,?,?,?,?,?,?,?)').run(key, sha, size, LINKED_SCHEMA_TOKEN_CURRENT_V1,
 		metadata, count, '2026-10-18T12:00:00.000Z', '2026-10-19T12:00:00.000Z');
 }
 
-export function insertLinkedSchemaIdentityCurrentV1(db: DatabaseSync, key: string, kind: 'managed' | 'linked', sha = LINKED_SCHEMA_SHA_CURRENT_V1, size = 3): void {
+export function insertLinkedSchemaIdentityCurrentV1(db: DatabaseSync, key: string, kind: 'managed' | 'linked', sha = LINKED_SCHEMA_SHA_CURRENT_V1, size = 3) {
 	db.prepare('INSERT INTO native_photo_media_identities(source_id,kind,sha256,size,managed_key,linked_key) VALUES(?,?,?,?,?,?)')
 		.run(key, kind, sha, size, kind === 'managed' ? key : null, kind === 'linked' ? key : null);
 }
-export function insertLinkedSchemaLeafCurrentV1(db: DatabaseSync, key: string, bytes: Uint8Array = Uint8Array.of(83, 67, 1, 0, 216, 0, 255)): void {
+export function insertLinkedSchemaLeafCurrentV1(db: DatabaseSync, key: string, bytes: Uint8Array = Uint8Array.of(83, 67, 1, 0, 216, 0, 255)) {
 	db.prepare('INSERT INTO native_photo_linked_original_bindings(storage_key,content_sha256,byte_length,grant_id,locator_id,revision,locator) VALUES(?,?,?,?,?,?,?)')
 		.run(key, LINKED_SCHEMA_SHA_CURRENT_V1, 3, '1'.repeat(64), '2'.repeat(64), 0, bytes);
 }

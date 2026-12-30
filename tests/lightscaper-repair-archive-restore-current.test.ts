@@ -261,7 +261,7 @@ async function restoration() {
 	const locks = { async request(name: string, _options: unknown, consume: (lock: Lock | null) => Promise<unknown>) {
 		if (active.has(name)) return consume(null); active.add(name);
 		try { return await consume({ name, mode: 'exclusive' }); } finally { active.delete(name); }
-	} } as unknown as LockManager;
+	} } as LockManager;
 	const anchor = new PhotoMediaStoreV1({ indexedDB: native.factory, locks, preferOpfs: false }); await anchor.ready();
 	await anchor.settingsRepository.put(POINTER, OLD_POINTER); let count = 0;
 	const settings = { ...anchor.settingsRepository }, options = { name: 'Restored repairs', indexedDB: native.factory, locks, settings,

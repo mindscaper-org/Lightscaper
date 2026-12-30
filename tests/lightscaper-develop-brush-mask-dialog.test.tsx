@@ -100,7 +100,7 @@ function heldDisplay() {
 	const original = prototype.withDisplay, entered = deferred<void>(), release = deferred<void>();
 	const state: { armed: boolean; used: boolean; backing?: ArrayBuffer; work?: Promise<unknown> } = { armed: false, used: false };
 	Object.defineProperty(prototype, 'withDisplay', { ...descriptor, value: function <Result>(this: PhotoLibraryBrushMaskAuthoringV1,
-		consume: (alpha: Uint8Array<ArrayBuffer>, view: Readonly<PhotoLibraryBrushMaskDisplayV1>) => Result | Promise<Result>): Promise<Result> {
+		consume: (alpha: Uint8Array<ArrayBuffer>, view: Readonly<PhotoLibraryBrushMaskDisplayV1>) => Result | Promise<Result>) {
 		const work = Reflect.apply(original, this, [async (alpha, view) => {
 			const result = await Reflect.apply(consume, undefined, [alpha, view]) as Result;
 			if (state.armed && !state.used && alpha.some(value => value !== 0)) { state.used = true; state.backing = alpha.buffer; entered.resolve(); await release.promise; }

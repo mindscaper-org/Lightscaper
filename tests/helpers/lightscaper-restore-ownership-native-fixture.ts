@@ -202,7 +202,7 @@ export async function qualifyNativeRestoreOwnershipV1(mode: string, workerPath: 
 export async function retireAtNativeRestoreCreationV1(allocation: unknown, component: PhotoLibraryRestoreOwnerComponentV1) {
 	const value = normalizePhotoLibraryRestoreAllocationV1(allocation), physical = photoLibraryRestoreNamespacesV1(value);
 	const name = component === 'catalog' ? physical.catalogDatabaseName : physical.mediaDatabaseName;
-	const worker = globalThis as unknown as { postMessage(value: unknown): void; close(): void };
+	const worker = globalThis as { postMessage(value: unknown): void; close(): void };
 	const factory = { open(databaseName: string, version?: number) {
 		const opening = version === undefined ? indexedDB.open(databaseName) : indexedDB.open(databaseName, version); let fresh = false;
 		if (databaseName === name) {

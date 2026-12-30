@@ -29,7 +29,7 @@ function fixture() {
 		} };
 	const locks = { async request(name: string, _options: unknown, run: (lock: Lock) => Promise<unknown>) {
 		calls.push(`lock:${name}`); return run({ name, mode: 'exclusive' });
-	} } as unknown as Pick<LockManager, 'request'>;
+	} } as Pick<LockManager, 'request'>;
 	return { values, calls, statuses, names, hook: (value: (key: string) => void) => { readHook = value; },
 		options: { settings, locks, namespaces: {
 			async inspect(name: string) { calls.push(`inspect:${name}`); return statuses.get(name)!; },

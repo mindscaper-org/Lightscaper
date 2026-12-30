@@ -14,7 +14,7 @@ export const ORIGINAL_HEAD_ID_CURRENT_V1 = 'b'.repeat(64);
 /** Genuine scalar-only SQLite fixture, not body/custody provenance. All
  * handles join before rm; a failed close retains its private file evidence. */
 export async function originalHeadFixtureCurrentV1(context: TestContext,
-	run: (database: DatabaseSync, path: string, directory: string) => void | Promise<void>): Promise<void> {
+	run: (database: DatabaseSync, path: string, directory: string) => void | Promise<void>) {
 	context.signal.throwIfAborted();
 	const directory = await mkdtemp(join(tmpdir(), 'lightscaper-native-original-head-'));
 	const path = join(directory, 'originals.sqlite3'); let database: DatabaseSync | undefined, failed = false, primary: unknown;

@@ -102,7 +102,7 @@ test('future definition admission refuses before touching an unsupported nested 
 	const query = new Proxy({}, { getPrototypeOf() { visits += 1; throw new Error('nested query traversed'); } });
 	const future = { ...definition(), schemaVersion: 2, query };
 	assert.throws(() => measurePhotoSmartCollectionPackRecordV1(future), /version/iu);
-	await assert.rejects(bytes(encodePhotoSmartCollectionPackV1([future as unknown as PhotoSmartCollectionV1])), /version/iu);
+	await assert.rejects(bytes(encodePhotoSmartCollectionPackV1([future as PhotoSmartCollectionV1])), /version/iu);
 	assert.equal(visits, 0);
 });
 

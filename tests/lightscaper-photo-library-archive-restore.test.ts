@@ -27,7 +27,7 @@ async function fixture(cold = false) {
 	const locks = { async request(name: string, _options: unknown, run: (lock: Lock | null) => Promise<unknown>) {
 		calls.push(name); if (active.has(name)) return run(null); active.add(name);
 		try { return await run({ name, mode: 'exclusive' }); } finally { active.delete(name); }
-	} } as unknown as LockManager;
+	} } as LockManager;
 	const anchor = new PhotoMediaStoreV1({ indexedDB: native.factory, locks, preferOpfs: false }); await anchor.ready();
 	if (!cold) await anchor.settingsRepository.put(POINTER, old);
 	let token = 0; const settings = { ...anchor.settingsRepository };

@@ -286,6 +286,6 @@ test('future database6 refuses without mutation and blocked late-success closes 
 		});
 		return opening;
 	} };
-	await assert.rejects(openPhotoCatalogDatabaseV1(factory as unknown as IDBFactory, 'blocked', () => undefined), { code: 'STORE_BLOCKED' });
+	await assert.rejects(openPhotoCatalogDatabaseV1(factory as IDBFactory, 'blocked', () => undefined), { code: 'STORE_BLOCKED' });
 	await setImmediate(); assert.equal(closes, 1); assert.equal(indexedDB.stats.activeTransactions, 0);
 });

@@ -32,7 +32,7 @@ test('server presentation remains inert and its opt-in canvases start with zero 
 		thumbnailsVisible={false} fitScreenPhotoId={null}>{view => <>{view.renderThumbnail('photo-1', 'Photo one')}{view.renderLoupe('Loupe')}</>}</PhotoPreviewPresentation>);
 	assert.equal(inert, ''); assert.equal(calls, 0);
 	const enabled = renderToStaticMarkup(<PhotoPreviewPresentation readPreview={readPreview} photoIds={['photo-1']}
-		thumbnailsVisible={true} fitScreenPhotoId="photo-1">{view => <>{view.renderThumbnail('photo-1', 'Photo one')}{view.renderLoupe('Loupe')}</>}</PhotoPreviewPresentation>);
+		thumbnailsVisible fitScreenPhotoId="photo-1">{view => <>{view.renderThumbnail('photo-1', 'Photo one')}{view.renderLoupe('Loupe')}</>}</PhotoPreviewPresentation>);
 	assert.equal(calls, 0); assert.equal((enabled.match(/<canvas /gu) ?? []).length, 2);
 	assert.equal((enabled.match(/width="0" height="0"/gu) ?? []).length, 2);
 	assert.equal((enabled.match(/role="img"/gu) ?? []).length, 2);

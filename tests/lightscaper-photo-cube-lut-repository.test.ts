@@ -166,7 +166,7 @@ test('closed options and intrinsic cancellation refuse before lazy work without 
 		await exactFailure(repository.withBytes(input.reference, () => undefined, { signal: stop.signal }), failure.reason);
 		const accessor = Object.defineProperty({}, 'signal', { enumerable: true, get() { getters++; return undefined; } });
 		await assert.rejects(repository.put(input.reference, input.bytes, accessor), TypeError);
-		await assert.rejects(repository.put(input.reference, input.bytes, { extra: true } as unknown as { signal?: AbortSignal }), TypeError);
+		await assert.rejects(repository.put(input.reference, input.bytes, { extra: true } as { signal?: AbortSignal }), TypeError);
 		assert.equal(opened, 0); assert.equal(methods, 0); assert.equal(getters, 0); assert.equal(failure.traps(), 0);
 	} finally { await repository.close(); }
 });

@@ -29,7 +29,7 @@ function locks() {
 		if (active.has(name)) return run(null);
 		active.add(name);
 		try { return await run({ name, mode: 'exclusive' }); } finally { active.delete(name); }
-	} } as unknown as LockManager;
+	} } as LockManager;
 }
 
 async function seed(restored: boolean) {

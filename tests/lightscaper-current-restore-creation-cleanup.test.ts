@@ -62,7 +62,7 @@ for (const failedDeletion of [false, true]) test(`Current restore creation joins
 		assert.equal(this, f.factory); deletions.push(name); entered.resolve();
 		if (failedDeletion) {
 			const removal = { onsuccess: null as IDBOpenDBRequest['onsuccess'], onerror: null as IDBOpenDBRequest['onerror'],
-				onblocked: null as IDBOpenDBRequest['onblocked'], error: cleanup } as unknown as IDBOpenDBRequest;
+				onblocked: null as IDBOpenDBRequest['onblocked'], error: cleanup } as IDBOpenDBRequest;
 			void release.promise.then(() => { removal.onerror?.call(removal, new Event('error')); });
 			return removal;
 		}

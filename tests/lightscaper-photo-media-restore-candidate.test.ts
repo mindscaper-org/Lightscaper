@@ -74,7 +74,7 @@ test('actual 4MiB plus tail is durably chunked and independently hashed without 
 		const before = raw.stats.getAllRequests.length;
 		assert.equal((await candidate.finish()).originalByteLength, bytes.byteLength);
 		assert.equal(raw.stats.getAllRequests.length, before);
-		assert.ok((raw.stats.getRequests as unknown as readonly { store: string }[]).some(row => row.store === 'mediaAssetChunks'));
+		assert.ok((raw.stats.getRequests as readonly { store: string }[]).some(row => row.store === 'mediaAssetChunks'));
 	} finally { await candidate.rollback(); await catalog.rollback(); }
 });
 
@@ -295,7 +295,7 @@ test('failed final audit also retains a one-shot read cleanup failure for explic
 test('one mutable archived photo is detached synchronously before its first borrowed native await', async () => {
 	const f = mediaRestoreFixture(), photo = mediaRestorePhoto(), mutable = structuredClone(photo), candidate = await createPhotoMediaRestoreCandidateV1(options(f, 1)), catalog = await f.catalog([photo]);
 	const work = candidate.writeOriginal(mutable, mediaRestoreChunks(new Uint8Array([1, 2, 3])));
-	(mutable.original as unknown as { storageKey: string }).storageKey = 'replaced-before-native-await';
+	(mutable.original as { storageKey: string }).storageKey = 'replaced-before-native-await';
 	try { assert.equal((await work).assetId, photo.original.storageKey); assert.equal((await candidate.finish()).photoCount, 1); }
 	finally { await candidate.rollback(); await catalog.rollback(); }
 });

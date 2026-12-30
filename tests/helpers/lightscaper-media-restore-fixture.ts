@@ -46,7 +46,7 @@ export function mediaRestoreFixture() {
 		return opening;
 	}, deleteDatabase(name: string) {
 		deleted.push(name); const removal = { onsuccess: null as IDBOpenDBRequest['onsuccess'], onerror: null, onblocked: null, error: null };
-		queueMicrotask(() => { databases.delete(name); removal.onsuccess?.call(removal as unknown as IDBOpenDBRequest, new Event('success')); }); return removal;
+		queueMicrotask(() => { databases.delete(name); removal.onsuccess?.call(removal as IDBOpenDBRequest, new Event('success')); }); return removal;
 	} } as unknown as IDBFactory;
 	const names = photoLibraryRestoreNamespacesV1(mediaRestoreAllocation());
 	return { factory, raw, deleted, opens, names,

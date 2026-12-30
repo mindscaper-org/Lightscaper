@@ -36,7 +36,7 @@ export function hdrOpfsStagingFixture() {
 		},
 	};
 	const root = { async getDirectoryHandle(name: string) { assert.equal(name, 'audio-editor-exports'); return directory; } };
-	const repository = new OpfsRepository({ preferOpfs: true, opfsRoot: root as unknown as FileSystemDirectoryHandle,
+	const repository = new OpfsRepository({ preferOpfs: true, opfsRoot: root as FileSystemDirectoryHandle,
 		opfsDirectoryName: 'audio-editor-exports', syncWorkerClient: null });
 	const backend = {
 		async ready() { return Boolean(await repository.directory()); },

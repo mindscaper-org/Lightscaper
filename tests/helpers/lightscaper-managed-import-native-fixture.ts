@@ -252,7 +252,7 @@ function observeInventories(names: Readonly<{ media: string; catalog: string }>)
 	return { calls, restore: () => { Object.defineProperty(IDBObjectStore.prototype, 'getAll', descriptor); } };
 }
 
-async function countRecords(databaseName: string, store: string): Promise<number> {
+async function countRecords(databaseName: string, store: string) {
 	const database = await new Promise<IDBDatabase>((resolve, reject) => {
 		const opening = indexedDB.open(databaseName);
 		opening.onsuccess = () => { resolve(opening.result); }; opening.onerror = () => { reject(opening.error); };

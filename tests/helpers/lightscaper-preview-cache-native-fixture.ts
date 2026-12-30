@@ -112,7 +112,7 @@ async function retainedState(owners: { media: PhotoMediaStoreV1; catalog: PhotoC
 		stagedPhotos: stages.roots.map(root => root.photoId), assets: await count(names.media, 'mediaAssets'), deletionRefused };
 }
 
-async function count(databaseName: string, store: string): Promise<number> {
+async function count(databaseName: string, store: string) {
 	const database = await openDatabase(databaseName);
 	try { return await new Promise<number>((resolve, reject) => {
 		const transaction = database.transaction(store, 'readonly'), request = transaction.objectStore(store).count();

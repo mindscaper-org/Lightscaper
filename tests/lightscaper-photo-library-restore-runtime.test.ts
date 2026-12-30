@@ -17,7 +17,7 @@ function fixture() {
 	const locks = { async request(name: string, _options: unknown, run: (lock: Lock | null) => Promise<unknown>) {
 		if (active.has(name)) return run(null); active.add(name);
 		try { return await run({ name, mode: 'exclusive' }); } finally { active.delete(name); }
-	} } as unknown as LockManager;
+	} } as LockManager;
 	return { ...f, active, options: { name: 'Photo library', indexedDB: f.factory, locks } };
 }
 

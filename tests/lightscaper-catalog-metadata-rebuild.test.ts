@@ -84,7 +84,7 @@ test('additive upgrades 1/2/3 create V2 stores without scanning or rewriting any
 		const { indexedDB, database, repository } = await legacy([queryPhotoV1()], version);
 		assert.equal(database.version, 5); assert.equal(indexedDB.stats.cursorRequests.length, 0);
 		assert.equal(indexedDB.stats.getAllRequests.length, 0); assert.equal(indexedDB.stats.countRequests.length, 0);
-		assert.deepEqual((await repository.loadPhoto('catalog', queryPhotoV1().id)), queryPhotoV1());
+		assert.deepEqual(await repository.loadPhoto('catalog', queryPhotoV1().id), queryPhotoV1());
 		assert.equal(indexedDB.recordCount('metadata-query', 'photoQueryRowsV2'), 0); await repository.close();
 	}
 });
@@ -177,7 +177,7 @@ test('V2 rebuild resumes after reopen and updates already-indexed and inserted r
 	assert.equal(indexedDB.recordCount('metadata-query', 'photoQueryRowsV2'), 44);
 	assert.equal((indexedDB.records('metadata-query', 'photoQueryRowsV2')[0] as { cameraMake: string }).cameraMake, 'Current');
 	assert.deepEqual(await resumed.rebuildQueryIndexPageV2('catalog'), { processed: 0, bytes: 0, derivedBytes: 0, ready: true });
-	assert.deepEqual((await resumed.loadPhoto('catalog', queryPhotoV1(2).id)), (before[2] as { document: PhotoDocumentV1 }).document);
+	assert.deepEqual(await resumed.loadPhoto('catalog', queryPhotoV1(2).id), (before[2] as { document: PhotoDocumentV1 }).document);
 	assert.equal(indexedDB.stats.getAllRequests.length, 0); assert.equal(indexedDB.stats.countRequests.length, 0); await resumed.close();
 });
 

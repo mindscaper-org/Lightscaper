@@ -53,7 +53,7 @@ interface CaptureFacts { readonly shutterDenominator: number; readonly aperture:
 /** Literal TIFF extension, independent of the application metadata writer.
  * A new IFD0 retains all existing absolute Bayer/DNG offsets and adds an Exif
  * directory. The original sensor payload is copied byte for byte. */
-function dngWithCaptureFacts(bytes: Uint8Array<ArrayBuffer>, facts: CaptureFacts): Uint8Array<ArrayBuffer> {
+function dngWithCaptureFacts(bytes: Uint8Array<ArrayBuffer>, facts: CaptureFacts) {
 	const original = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), oldIfd = original.getUint32(4, true), count = original.getUint16(oldIfd, true);
 	assert.ok(count < 128); const ifd = (bytes.length + 1) & ~1, exif = ifd + 2 + (count + 1) * 12 + 4, rational = exif + 2 + 3 * 12 + 4;
 	const result = new Uint8Array(rational + 16), view = new DataView(result.buffer); result.set(bytes); view.setUint32(4, ifd, true);

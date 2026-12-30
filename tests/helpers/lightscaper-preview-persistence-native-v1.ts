@@ -101,7 +101,7 @@ export async function qualifyPhotoPreviewPersistenceNativeV1(kind: PhotoPreviewP
 		const cleanupErrorsExact = kind === 'cleanup-ack'
 			? receipt?.cleanupErrors?.length === 1 && receipt.cleanupErrors[0] === cut.cleanupFailure
 			: receipt === null || receipt.cleanupErrors === undefined;
-		const exactCancellation = (kind === 'after-write' || kind === 'after-close') ? refusal === cut.reason : null;
+		const exactCancellation = kind === 'after-write' || kind === 'after-close' ? refusal === cut.reason : null;
 		const replaced = previousToken === null ? null : afterCut.pair?.cacheToken !== previousToken && afterCut.pair?.path !== cut.oldPath;
 		await closeConnections(); owners = openOwners();
 		database = await openDatabase(indexedDB, names.media); binary = openBinary();

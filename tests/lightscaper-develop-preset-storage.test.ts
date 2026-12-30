@@ -128,7 +128,7 @@ test('Row admission is closed, catalog-bound, sorted, unique and refuses unsuppo
 	let invoked = 0;
 	const hostile = Object.defineProperty(save(), 'preset', { enumerable: true, get() { invoked++; return make(); } });
 	assert.throws(() => normalizePhotoDevelopPresetCommandV1(hostile));
-	assert.throws(() => photoDevelopPresetsKeyV1({ toString() { invoked++; return 'catalog'; } } as unknown as string));
+	assert.throws(() => photoDevelopPresetsKeyV1({ toString() { invoked++; return 'catalog'; } } as string));
 	assert.equal(invoked, 0);
 });
 

@@ -21,7 +21,7 @@ function lockManager() {
 		if (active.has(name)) return run(null);
 		active.add(name);
 		try { return await run({ name, mode: 'exclusive' }); } finally { active.delete(name); }
-	} } as unknown as LockManager;
+	} } as LockManager;
 }
 
 test('actual runtime3 opens current Session2 and installs exact LUT bytes in its selected durable media namespace', async () => {

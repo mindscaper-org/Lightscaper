@@ -19,7 +19,7 @@ function fixture(deleteFailure?: unknown) {
 				onblocked: null, error: deleteFailure ?? null };
 			queueMicrotask(() => {
 				const callback = deleteFailure === undefined ? removal.onsuccess : removal.onerror;
-				callback?.call(removal as unknown as IDBOpenDBRequest, new Event(deleteFailure === undefined ? 'success' : 'error'));
+				callback?.call(removal as IDBOpenDBRequest, new Event(deleteFailure === undefined ? 'success' : 'error'));
 			}); return removal;
 		} } as unknown as IDBFactory;
 	const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
@@ -185,7 +185,7 @@ test('closed descriptors and native abort reasons refuse admission before any da
 		const base = { indexedDB: f.factory, databaseName: DATABASE, root: savedArchiveRootV3(0), savedState: null };
 		for (const options of [{ ...base, extra: true }, { ...base, get root() { inspections++; throw new Error('Getter invoked.'); } },
 			{ ...base, signal: {} }, { ...base, savedState: undefined }]) {
-			await assert.rejects(createPhotoCatalogRestoreStageV1(options as unknown as Parameters<typeof createPhotoCatalogRestoreStageV1>[0]));
+			await assert.rejects(createPhotoCatalogRestoreStageV1(options as Parameters<typeof createPhotoCatalogRestoreStageV1>[0]));
 		}
 		const stop = new AbortController(), reason = new Proxy({}, { get() { inspections++; throw new Error('Reason inspected.'); } });
 		stop.abort(reason); Object.defineProperty(stop.signal, 'throwIfAborted', { get() { inspections++; throw new Error('Signal getter.'); } });

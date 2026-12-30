@@ -95,17 +95,17 @@ export class WriterAcquisitionFixture {
 		resolve: (directory: unknown) => Promise.resolve(directory === this.directory ? [this.directory.name] : null),
 	};
 
-	arm(cut: AcquisitionCut): void { assert.equal(this.cut, null); this.cut = cut; }
-	seed(path: string, bytes: Uint8Array): void { const file = new ControlledFile(bytes); this.files.set(path, file); this.entries.set(path, file); }
-	async pause(cut: AcquisitionCut, path: string): Promise<void> {
+	arm(cut: AcquisitionCut) { assert.equal(this.cut, null); this.cut = cut; }
+	seed(path: string, bytes: Uint8Array) { const file = new ControlledFile(bytes); this.files.set(path, file); this.entries.set(path, file); }
+	async pause(cut: AcquisitionCut, path: string) {
 		if (this.cut !== cut || path !== this.path || this.#held) return;
 		this.#held = true; this.entered.resolve(); await this.release.promise;
 	}
 	createWorker(): ControlledOpfsWorker { const worker = new ControlledOpfsWorker(this); this.workers.push(worker); return worker; }
 	client(timeoutMs?: number) { const worker = this.createWorker(); return { worker, client: new OpfsSyncWorkerClient({ workerFactory: () => worker, timeoutMs }) }; }
 	file(): ControlledFile { assert.ok(this.path); const file = this.entries.get(this.path); assert.ok(file); return file; }
-	releaseAll(): void { this.release.resolve(); this.removalRelease.resolve(); }
-	async dispose(): Promise<void> {
+	releaseAll() { this.release.resolve(); this.removalRelease.resolve(); }
+	async dispose() {
 		this.releaseAll(); this.acquisitionFailure = undefined; this.removeFailure = undefined;
 		for (const worker of this.workers) await worker.drain();
 		// Test cleanup is deliberately after all assertions. It cannot serve as
@@ -129,10 +129,10 @@ export class ControlledOpfsWorker implements OpfsWorkerLike {
 		const options = { supportsSyncAccessHandles: () => true, mutationLocks: fixture.mutationLocks };
 		this.runtime = new OpfsSyncWorkerRuntime(options);
 	}
-	addEventListener(type: string, listener: (event: MessageEvent) => void): void {
+	addEventListener(type: string, listener: (event: MessageEvent) => void) {
 		const listeners = this.#listeners.get(type) ?? []; listeners.push(listener); this.#listeners.set(type, listeners);
 	}
-	postMessage(value: unknown, _transfer?: readonly Transferable[]): void {
+	postMessage(value: unknown, _transfer?: readonly Transferable[]) {
 		assert.equal(this.terminated, 0, 'A retired controlled worker received new work.');
 		assert.ok(value && typeof value === 'object'); const request = value as Readonly<Record<string, unknown>>;
 		assert.equal(typeof request.id, 'string'); const id = request.id as string;
@@ -161,9 +161,9 @@ export class ControlledOpfsWorker implements OpfsWorkerLike {
 		for (const listener of this.#listeners.get('message') ?? []) listener({ data: response } as MessageEvent);
 		this.fixture.events.push(`delivered:${String(request.type)}`);
 	}
-	terminate(): void { if (this.terminated === 0) { this.terminated++; this.fixture.events.push('terminate'); } }
-	fail(error: Error): void { for (const listener of this.#listeners.get('error') ?? []) listener({ error, message: error.message } as unknown as MessageEvent); }
-	async drain(): Promise<void> { while (this.#tasks.size) await Promise.allSettled([...this.#tasks]); assert.deepEqual(this.deliveryErrors, []); }
+	terminate() { if (this.terminated === 0) { this.terminated++; this.fixture.events.push('terminate'); } }
+	fail(error: Error) { for (const listener of this.#listeners.get('error') ?? []) listener({ error, message: error.message } as unknown as MessageEvent); }
+	async drain() { while (this.#tasks.size) await Promise.allSettled([...this.#tasks]); assert.deepEqual(this.deliveryErrors, []); }
 }
 
 export function controlledLocks(): LockManager {
@@ -171,7 +171,7 @@ export function controlledLocks(): LockManager {
 	return { async request(name: string, _options: unknown, run: (lock: unknown) => Promise<unknown>) {
 		if (active.has(name)) return run(null); active.add(name);
 		try { return await run({ name, mode: 'exclusive' }); } finally { active.delete(name); }
-	} } as unknown as LockManager;
+	} } as LockManager;
 }
 
 export function installAcquisitionPlatform(fixture: WriterAcquisitionFixture, locks: LockManager): () => void {

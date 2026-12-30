@@ -26,20 +26,20 @@ class TransportWorker implements LibRawWorkerPortV1 {
 	retired = false;
 	terminations = 0;
 	constructor(hold = false) { if (!hold) this.retirement.resolve(); }
-	addEventListener(type: EventName, listener: Listener): void {
+	addEventListener(type: EventName, listener: Listener) {
 		let group = this.listeners.get(type); if (!group) { group = new Set(); this.listeners.set(type, group); } group.add(listener);
 	}
-	removeEventListener(type: EventName, listener: Listener): void { this.listeners.get(type)?.delete(listener); }
-	postMessage(message: unknown, transfer: Transferable[]): void {
+	removeEventListener(type: EventName, listener: Listener) { this.listeners.get(type)?.delete(listener); }
+	postMessage(message: unknown, transfer: Transferable[]) {
 		const delivered: unknown = structuredClone(message, { transfer });
 		assert.ok(typeof delivered === 'object' && delivered !== null);
 		const bytes: unknown = Object.getOwnPropertyDescriptor(delivered, 'bytes')?.value;
 		assert.ok(bytes instanceof Uint8Array); this.input = bytes; this.posted.resolve();
 	}
-	async terminate(): Promise<void> {
+	async terminate() {
 		this.terminations++; this.retiring.resolve(); await this.retirement.promise; this.input?.fill(0); this.retired = true;
 	}
-	reply(value: unknown): void { for (const listener of this.listeners.get('message') ?? []) listener({ data: value }); }
+	reply(value: unknown) { for (const listener of this.listeners.get('message') ?? []) listener({ data: value }); }
 }
 function options(worker: TransportWorker): Readonly<LibRawRuntimeOptionsV1> {
 	return { loadModule: async () => MODULE, createWorker: () => worker };

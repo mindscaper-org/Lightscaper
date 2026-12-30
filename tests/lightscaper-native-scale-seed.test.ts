@@ -22,7 +22,7 @@ function fixture(hold = false) {
 				return { put(value: unknown) {
 					puts++; writes++;
 					const values = pending.get(name) ?? []; values.push(structuredClone(value)); pending.set(name, values);
-				} } as unknown as IDBObjectStore;
+				} } as IDBObjectStore;
 			},
 			commit() { commits++; entered.resolve(); void finish(); },
 			abort() { aborts++; aborted = true; transaction.error = new DOMException('Fixture aborted.', 'AbortError'); entered.resolve(); void finish(); },
@@ -30,13 +30,13 @@ function fixture(hold = false) {
 		async function finish() {
 			if (hold) await release.promise;
 			else await Promise.resolve();
-			if (aborted) transaction.onabort?.call(transaction as unknown as IDBTransaction, new Event('abort'));
+			if (aborted) transaction.onabort?.call(transaction as IDBTransaction, new Event('abort'));
 			else {
 				for (const [name, values] of pending) records.set(name, [...(records.get(name) ?? []), ...values]);
-				batchRows.push(writes); transaction.oncomplete?.call(transaction as unknown as IDBTransaction, new Event('complete'));
+				batchRows.push(writes); transaction.oncomplete?.call(transaction as IDBTransaction, new Event('complete'));
 			}
 		}
-		return transaction as unknown as IDBTransaction;
+		return transaction as IDBTransaction;
 	} } as unknown as Pick<IDBDatabase, 'transaction'>;
 	return { database, entered, release, records, batchRows, stats: () => ({ transactions, lookups, puts, aborts, commits }) };
 }

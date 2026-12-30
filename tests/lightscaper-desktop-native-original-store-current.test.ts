@@ -125,7 +125,7 @@ test('Lightscaper native Original writer refuses oversized and non-byte chunks a
 		await owned(async (store, appDataPath) => {
 			let returned = false;
 			async function* bad(): AsyncGenerator<unknown> { try { yield value; } finally { returned = true; } }
-			await assert.rejects(store.store(original(), bad() as unknown as AsyncIterable<Uint8Array>));
+			await assert.rejects(store.store(original(), bad() as AsyncIterable<Uint8Array>));
 			assert.equal(returned, true);
 			assert.deepEqual(await readdir(deriveLightscaperNativePhotoOriginalPathsCurrentV1(appDataPath).stagingRoot), []);
 		});

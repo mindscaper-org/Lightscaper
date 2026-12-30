@@ -8,7 +8,7 @@ import type { PhotoMediaCubeLutResourcesV1 } from '../../src/lightscaper/storage
 import type { PhotoMediaMaskRasterResourcesV1 } from '../../src/lightscaper/storage/photo-media-mask-raster-resources-v1.ts';
 import { parseCubeLutV1 } from '../../src/common/imaging/cube-lut-v1.ts';
 
-export async function nativeResourceFixtureCurrentV1(run: (appDataPath: string) => Promise<void>): Promise<void> {
+export async function nativeResourceFixtureCurrentV1(run: (appDataPath: string) => Promise<void>) {
 	const path = await mkdtemp(join(tmpdir(), 'lightscaper-native-resources-'));
 	try { await run(path); } finally { await rm(path, { recursive: true, force: true }); }
 }
@@ -33,7 +33,7 @@ export function nativeResourceOpaqueCurrentV1() {
 	return { reason, traps: () => traps };
 }
 
-export async function nativeResourceExactFailureCurrentV1(work: Promise<unknown>, reason: unknown): Promise<void> {
+export async function nativeResourceExactFailureCurrentV1(work: Promise<unknown>, reason: unknown) {
 	let refused = false;
 	await work.then(() => undefined, (error: unknown) => { refused = true; if (!Object.is(error, reason)) throw new Error('The owning reason was replaced.'); });
 	if (!refused) throw new Error('Expected the exact owning refusal.');

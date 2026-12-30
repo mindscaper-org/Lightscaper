@@ -142,6 +142,6 @@ test('a throwing scalar observer cannot strand an operation or erase a known ACK
 
 test('non-scalar photo identity refuses before acquisition without coercion or caller code', async () => {
 	const h = host(); let calls = 0;
-	await h.owner.open({ toString() { calls++; return 'photo'; } } as unknown as string);
+	await h.owner.open({ toString() { calls++; return 'photo'; } } as string);
 	assert.equal(calls, 0); assert.equal(h.acquired, 0); await h.owner.close();
 });

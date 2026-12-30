@@ -163,7 +163,7 @@ test('Lightscaper native catalog derived publication checks actual source revisi
 test('Lightscaper native catalog admission binds database and purpose and captures candidates before a joined verifier wait', async () => {
 	const db = database(), foreign = database(), entered = deferred<void>(), release = deferred<void>(), cancel = new AbortController();
 	try {
-		create(db, root()); const value = structuredClone(photo()) as unknown as { metadata: { title: string } };
+		create(db, root()); const value = structuredClone(photo()) as { metadata: { title: string } };
 		const expected = normalizePhotoDocumentCurrentV1(value);
 		const options = { async verifyOriginal() { entered.resolve(); await release.promise; } };
 		const work = admitLightscaperNativeCatalogPhotosCurrentV1(db, [value], 'import', options, cancel.signal);

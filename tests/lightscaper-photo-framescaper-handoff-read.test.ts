@@ -144,7 +144,7 @@ test('Light ordinary reader authenticates pack bytes and retains downstream sign
 		const bytes = files.get(name)!; bytes[bytes.length - 1] = bytes[bytes.length - 1] ^ 1; });
 	await assert.rejects(withPhotoFramescaperHandoffReadV1({ archive: corrupt, sourceId: f.sourceId, imageClipId: f.clipId }, () => { consumers++; }), /SHA|digest|verification/iu);
 	const mislabeled = await projectEdit(f.archive, project => {
-		((project.sources as { original: Record<string, unknown> }[])[0].original).recognizedFormat = 'jpeg';
+		(project.sources as { original: Record<string, unknown> }[])[0].original.recognizedFormat = 'jpeg';
 	});
 	await withPhotoFramescaperHandoffReadV1({ archive: mislabeled, sourceId: f.sourceId, imageClipId: f.clipId }, async view => {
 		assert.equal(view.source.original.mimeType, 'image/jpeg');

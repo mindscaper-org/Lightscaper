@@ -34,7 +34,7 @@ export function developPresetArchiveRichRow() {
 
 /** Authenticated synthetic ZIPs exercise codec authority; they are not production export evidence. */
 export async function developPresetArchiveFixture(row: unknown = developPresetArchiveRow(),
-	header?: Readonly<{ revision: number; presetCount: number }>): Promise<Blob> {
+	header?: Readonly<{ revision: number; presetCount: number }>) {
 	return rewriteStackArchive(await savedArchiveFixtureV3([[savedArchiveDefinitionV3()]]), entries => {
 		const manifest = JSON.parse(new TextDecoder().decode(entries.get('manifest.json'))) as ScapeManifest;
 		const entry = 'assets/develop-presets-v1.bin';

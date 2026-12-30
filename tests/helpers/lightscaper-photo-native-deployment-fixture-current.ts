@@ -19,7 +19,7 @@ export { Payloads, Filesystem, Raw, verify, verifyStage };
 export const PHOTO_NATIVE_TEST_CURRENT_V1 = Object.freeze({ concurrency: false, timeout: 15000 });
 export const PHOTO_NATIVE_MANIFEST_CURRENT_V1 = 'config/lightscaper-native-photo-payload-current-v1.json';
 export const PHOTO_NATIVE_BUILD_RESULT_CURRENT_V1 = 'build-result.json';
-export const photoNativeHashCurrentV1 = (value: Uint8Array): string => createHash('sha256').update(value).digest('hex');
+export const photoNativeHashCurrentV1 = (value: Uint8Array) => createHash('sha256').update(value).digest('hex');
 export function photoNativeTargetCurrentV1(): 'linux-x64' | 'linux-arm64' | 'mac-arm64' | 'win-x64' | 'win-arm64' {
 	if (process.platform === 'linux' && process.arch === 'x64') return 'linux-x64';
 	if (process.platform === 'linux' && process.arch === 'arm64') return 'linux-arm64';
@@ -94,7 +94,7 @@ function fixtureFor(input: Readonly<{ context: TestContext; directory: string; r
 		track<Value>(work: Promise<Value>): Promise<Value> { input.tasks.add(work); void work.then(() => { input.tasks.delete(work); }, () => { input.tasks.delete(work); }); return work; },
 		gate(): Gate { let release!: () => void; const promise = new Promise<void>(resolve => { release = resolve; }); input.gates.add(release); return Object.freeze({ promise, release }); },
 		async openPayload() { const value = await Payloads.open({ applicationRoot: input.applicationRoot, resourcesPath: join(input.directory, 'resources'), packaged: false, signal: input.scope.signal }); input.payloads.add(value); return value; },
-		async reached(barrier: Promise<void>, accepted: Promise<unknown>): Promise<void> {
+		async reached(barrier: Promise<void>, accepted: Promise<unknown>) {
 			await Promise.race([barrier, accepted.then(() => { throw new Error('Real operation ended before its owned barrier.'); }, error => { throw error; })]); input.context.signal.throwIfAborted();
 		},
 		async inputFile(bytes: Uint8Array<ArrayBuffer>) {
@@ -109,7 +109,7 @@ function fixtureFor(input: Readonly<{ context: TestContext; directory: string; r
 }
 /** A pass-through observer of actual FileHandle.sync. It never supplies a fake
  * success/result; the foreign actor runs only after genuine file sync joined. */
-export async function withPhotoNativeFileSyncCurrentV1(directory: string, observe: () => Promise<void>, work: () => Promise<void>): Promise<void> {
+export async function withPhotoNativeFileSyncCurrentV1(directory: string, observe: () => Promise<void>, work: () => Promise<void>) {
 	const probe = await open(join(directory, 'sync-probe'), 'wx'); const prototype: object = Object.getPrototypeOf(probe) as object; await probe.close();
 	const descriptor = Object.getOwnPropertyDescriptor(prototype, 'sync'); assert.ok(descriptor && typeof descriptor.value === 'function');
 	const sync = descriptor.value as (...args: unknown[]) => Promise<void>; let entered = false;
@@ -119,4 +119,4 @@ export async function withPhotoNativeFileSyncCurrentV1(directory: string, observ
 	try { await work(); assert.equal(entered, true, 'The real staging artifact must reach its native file-sync boundary.'); }
 	finally { Object.defineProperty(prototype, 'sync', descriptor); }
 }
-export async function readPhotoNativeBuildJsonCurrentV1(root: string): Promise<unknown> { return JSON.parse((await readFile(join(root, PHOTO_NATIVE_BUILD_RESULT_CURRENT_V1))).toString('utf8')) as unknown; }
+export async function readPhotoNativeBuildJsonCurrentV1(root: string) { return JSON.parse((await readFile(join(root, PHOTO_NATIVE_BUILD_RESULT_CURRENT_V1))).toString('utf8')) as unknown; }

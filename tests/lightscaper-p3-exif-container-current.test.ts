@@ -24,7 +24,7 @@ type Request = Readonly<{ format: 'png' | 'jpeg'; bytes: Uint8Array; exif: Reado
 
 function crc(bytes: Uint8Array) {
 	let value = 0xffffffff;
-	for (const byte of bytes) { value ^= byte; for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ ((value & 1) ? 0xedb88320 : 0); }
+	for (const byte of bytes) { value ^= byte; for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ (value & 1 ? 0xedb88320 : 0); }
 	return (value ^ 0xffffffff) >>> 0;
 }
 function chunk(type: string, payload: Uint8Array) {

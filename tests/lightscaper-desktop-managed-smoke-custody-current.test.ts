@@ -15,7 +15,7 @@ test('Lightscaper smoke reads only the recorded OPFS body with create:false and 
 	const calls: unknown[] = [];
 	const directory = { async getDirectoryHandle(name: string, options: unknown) { calls.push(['directory', name, options]); return {
 		async getFileHandle(path: string, options: unknown) { calls.push(['file', path, options]); return { async getFile() { return new Blob([bytes]); } }; },
-	}; } } as unknown as FileSystemDirectoryHandle;
+	}; } } as FileSystemDirectoryHandle;
 	const actual = await readLightscaperSmokeOriginalBodyCurrentV1({ sourceId: 'owned-original', size: 4, sha256: fixture.sha256,
 		storage: 'opfs', path: 'owned.blob' }, original, fixture, async () => directory);
 	assert.deepEqual(actual, { byteLength: 4, sha256: fixture.sha256, storage: 'opfs' });
@@ -41,7 +41,7 @@ test('Lightscaper smoke never initializes a missing native database', async () =
 	const factory = { open(name: string, version?: number) {
 		assert.equal(name, 'lightscaper-absent'); assert.equal(version, undefined);
 		queueMicrotask(() => pending.onupgradeneeded?.()); return pending;
-	} } as unknown as IDBFactory;
+	} } as IDBFactory;
 	await assert.rejects(openLightscaperSmokeExistingDatabaseCurrentV1(factory, 'lightscaper-absent'));
 	assert.equal(aborted, true);
 });

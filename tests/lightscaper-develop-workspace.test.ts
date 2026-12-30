@@ -56,7 +56,7 @@ test('generated ordered stacks survive persistence and history branching without
 	for (let index = 0; index < 140; index++) {
 		const effects = [createVideoEffect('white-balance-v1', { id: 'wb', params: {
 			temperature: ((index * 37) % 201) - 100, tint: ((index * 53) % 201) - 100,
-		} }), createVideoEffect('tone-ladder-v1', { id: 'tone', params: { exposure: ((index % 11) - 5) } })];
+		} }), createVideoEffect('tone-ladder-v1', { id: 'tone', params: { exposure: (index % 11) - 5 } })];
 		const candidate = { ...defaultPhotoDevelopV1(), effects };
 		workspace = commitPhotoDevelopWorkspaceV1(workspace, candidate, step(`Edit ${index}`));
 		const restored = parsePhotoDevelopWorkspaceV1(serializePhotoDevelopWorkspaceV1(workspace));

@@ -12,7 +12,7 @@ import { deferred, settle } from './helpers/async-test-control.ts';
 import type { PixelPreviewPresentationReaderV1 } from '../src/common/editor/controller/shared/pixel-preview-presentation-v1.ts';
 
 function valueOf(node: Parameters<typeof reactProps>[0]): unknown {
-	return (reactProps(node) as unknown as Readonly<{ value: unknown }>).value;
+	return (reactProps(node) as Readonly<{ value: unknown }>).value;
 }
 
 async function fixture(locale = 'en', cleanupFailure?: Error) {

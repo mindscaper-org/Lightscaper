@@ -56,7 +56,7 @@ test('Lightscaper native resource authentication retains the exact SCMASK01 head
 
 test('Lightscaper native resource byte admission rejects shared resizable shadowed detached and oversized backing', async () => {
 	const input = lut(); let calls = 0;
-	const ResizableBuffer = ArrayBuffer as unknown as new (size: number, options: { maxByteLength: number }) => ArrayBuffer;
+	const ResizableBuffer = ArrayBuffer as new (size: number, options: { maxByteLength: number }) => ArrayBuffer;
 	const shadow = input.bytes.slice(); Object.defineProperty(shadow, 'buffer', { get() { calls++; throw Error('borrowed buffer'); } });
 	const detached = input.bytes.slice(); structuredClone(detached.buffer, { transfer: [detached.buffer] });
 	for (const bytes of [shadow, detached, new Proxy(input.bytes, {}), new Uint8Array(new SharedArrayBuffer(input.bytes.length)),

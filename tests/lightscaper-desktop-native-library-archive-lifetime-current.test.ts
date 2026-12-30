@@ -15,7 +15,7 @@ import { remainsPending } from './helpers/async-test-control.ts';
 function reader(close: () => Promise<void>): ScapeArchiveReaderFactory {
 	return (blob, signal) => {
 		const zip = new ZipReader(new BlobReader(blob), { useWebWorkers: false, signal });
-		return { getEntriesGenerator: options => zip.getEntriesGenerator(options) as unknown as ReturnType<ScapeArchiveReader['getEntriesGenerator']>,
+		return { getEntriesGenerator: options => zip.getEntriesGenerator(options) as ReturnType<ScapeArchiveReader['getEntriesGenerator']>,
 			async close() { try { await close(); } finally { await zip.close(); } } };
 	};
 }

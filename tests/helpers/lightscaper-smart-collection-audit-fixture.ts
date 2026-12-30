@@ -14,7 +14,7 @@ import { InstrumentedKeyRange } from './instrumented-indexeddb-keys.ts';
 
 Object.defineProperty(globalThis, 'IDBKeyRange', { value: InstrumentedKeyRange, configurable: true });
 export const AUDIT_DATABASE = 'smart-collection-audit';
-export function auditRootV1(): PhotoCatalogRootV1 {
+export function auditRootV1() {
 	return normalizePhotoCatalogRootV1({ schemaFamily: 'lightscaper', schemaVersion: 1, kind: 'photo-catalog',
 		id: 'catalog', name: 'Audit', revision: 0, photoCount: 0,
 		folders: [{ id: 'folder', name: 'Folder', parentId: null }],

@@ -44,7 +44,7 @@ export async function stackMetadataQueryFixtureV2(count = 130, patch: (index: nu
 		async close() { database.close(); await repository.close(); } };
 }
 
-export async function mutateStackQueryStoreV2(database: IDBDatabase, storeName: string, operation: (store: IDBObjectStore) => void): Promise<void> {
+export async function mutateStackQueryStoreV2(database: IDBDatabase, storeName: string, operation: (store: IDBObjectStore) => void) {
 	await new Promise<void>((resolve, reject) => {
 		const transaction = database.transaction(storeName, 'readwrite');
 		transaction.oncomplete = () => resolve(); transaction.onabort = () => reject(transaction.error ?? new Error('Raw query witness mutation failed.'));

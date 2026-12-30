@@ -234,7 +234,7 @@ test('a failed lazy database open can retry without a new Photo media owner', as
 	const failure = new DOMException('temporarily denied', 'SecurityError');
 	let attempts = 0;
 	const factory = { open(name: string, version: number) { if (++attempts === 1) throw failure; return setup.factory.open(name, version); } };
-	const store = new PhotoMediaStoreV1({ indexedDB: factory as unknown as IDBFactory, databaseName: setup.databaseName, locks: null, preferOpfs: false });
+	const store = new PhotoMediaStoreV1({ indexedDB: factory as IDBFactory, databaseName: setup.databaseName, locks: null, preferOpfs: false });
 	await assert.rejects(store.ready(), (error: unknown) => error === failure);
 	assert.equal(await store.ready(), store);
 	assert.equal(attempts, 2);
@@ -360,7 +360,7 @@ test('a blocked opening closes late success even after the owner has closed', as
 		queueMicrotask(() => { request.onblocked?.(new Event('blocked') as IDBVersionChangeEvent); });
 		return request;
 	} };
-	const store = new PhotoMediaStoreV1({ indexedDB: factory as unknown as IDBFactory, databaseName: setup.databaseName,
+	const store = new PhotoMediaStoreV1({ indexedDB: factory as IDBFactory, databaseName: setup.databaseName,
 		locks: null, preferOpfs: false });
 	await assert.rejects(store.ready(), { code: 'STORE_BLOCKED' });
 	await setup.started;

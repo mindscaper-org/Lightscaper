@@ -15,7 +15,7 @@ void test('actual retained native root/file yields exact bounded Original bytes 
 	const first = await f.read(0, 7), rest = await f.read(7, f.bytes.length - 7);
 	assert.equal(sha(Buffer.concat([first, rest])), sha(f.bytes));
 	assert.equal(await f.request('FILE_CLOSE'), 'CLOSED'); assert.equal(await f.request('FILE_CLOSE'), 'CLOSED');
-	assert.equal((await f.request('READ 0 1')), `ERROR ${String(error.closed)}`);
+	assert.equal(await f.request('READ 0 1'), `ERROR ${String(error.closed)}`);
 	assert.equal(JSON.stringify((await readdir(f.root)).sort()), JSON.stringify(['nested', 'photo.bin']));
 }));
 

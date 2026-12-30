@@ -39,7 +39,7 @@ export const LIGHTSCAPER_NATIVE_CATALOG_V1_SCHEMA_FIXTURE_CURRENT = Object.freez
 	}
 ] as const);
 
-export function initializeLightscaperNativeCatalogV1FixtureCurrent(database: DatabaseSync): void {
+export function initializeLightscaperNativeCatalogV1FixtureCurrent(database: DatabaseSync) {
 	database.exec('PRAGMA foreign_keys=ON');
 	for (const entry of LIGHTSCAPER_NATIVE_CATALOG_V1_SCHEMA_FIXTURE_CURRENT) database.exec(entry.sql);
 	database.exec('PRAGMA application_id=1280525123; PRAGMA user_version=1');

@@ -190,7 +190,7 @@ test('loader replacement retires Survey callbacks and joins the old Session befo
 	let oldSignal: AbortSignal | undefined;
 	old.port.readPreview = async (_id, _tier, options) => { oldSignal = options?.signal; return heldRead.promise; };
 	old.port.close = async () => { closeEntered.resolve(); await heldRead.promise; await heldClose.promise; };
-	const factory = async () => (++opens === 1 ? old.port : current.port);
+	const factory = async () => ++opens === 1 ? old.port : current.port;
 	const mounted = await mountSurveyApp(factory);
 	try {
 		await mounted.menu(mounted.copy.photoShowLibrary); await mounted.photo('a'); await mounted.photo('b', true);

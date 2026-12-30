@@ -27,7 +27,7 @@ test('Lightscaper native saved signer normalizes property order and owns nested 
 	try {
 		const original = body('collapsed'), reversed = Object.fromEntries(Object.entries(original).reverse()) as unknown as ReturnType<typeof body>;
 		const token = issue(db, reversed);
-		authenticate(db, Object.fromEntries(Object.entries(token).reverse()) as unknown as PhotoSavedQueryContinuationV1); assert.ok(Object.isFrozen(token.pending));
+		authenticate(db, Object.fromEntries(Object.entries(token).reverse()) as PhotoSavedQueryContinuationV1); assert.ok(Object.isFrozen(token.pending));
 		let calls = 0; assert.throws(() => issue(db, { ...body(), get sort() { calls++; return body().sort; } })); assert.equal(calls, 0);
 	} finally { retire(db); db.close(); }
 });

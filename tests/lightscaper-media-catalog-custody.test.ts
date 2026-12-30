@@ -302,7 +302,7 @@ test('v2 migration failure preserves v1 rows and schema for a clean retry', asyn
 			return true;
 		} });
 	} };
-	await assert.rejects(openDatabase(factory as unknown as IDBFactory, databaseName), (error: unknown) => error === planned);
+	await assert.rejects(openDatabase(factory as IDBFactory, databaseName), (error: unknown) => error === planned);
 	assert.deepEqual(indexedDB.records(databaseName, 'mediaAssets'), [row]);
 	const previous = await openDatabase({ open: (name: string) => indexedDB.open(name, 1) } as unknown as IDBFactory, databaseName);
 	assert.equal(previous.version, 1);

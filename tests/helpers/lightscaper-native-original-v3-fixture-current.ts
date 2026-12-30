@@ -24,7 +24,7 @@ export const LIGHTSCAPER_ORIGINAL_V3_ADDITIONS_FIXTURE_CURRENT = [
 	'CREATE INDEX native_photo_original_bindings_digest ON native_photo_original_bindings(content_sha256,byte_length,storage_key)',
 ] as const;
 
-export function initializeHistoricalLightscaperOriginalV3Current(database: DatabaseSync): void {
+export function initializeHistoricalLightscaperOriginalV3Current(database: DatabaseSync) {
 	initializeHistoricalLightscaperOriginalV2Current(database);
 	for (const sql of LIGHTSCAPER_ORIGINAL_V3_ADDITIONS_FIXTURE_CURRENT) database.exec(sql);
 	database.exec('PRAGMA user_version=3');

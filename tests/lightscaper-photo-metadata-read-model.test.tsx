@@ -199,7 +199,7 @@ test('authored saves retain only the original seven fields and never mutate or s
 		assert.deepEqual(mounted.saved, [['photo', 7, { fileName: 'Authored.jpg', title: 'Saved title', caption: 'Authored caption',
 			creator: 'Authored creator', copyright: 'Authored rights', location: 'Authored location', captureTime: { local: '2026-10-09T10:11:00', offsetMinutes: null } }]]);
 		assert.equal(JSON.stringify(source), before);
-		await mounted.render(() => <PhotoMetadataDialog locale="en" snapshot={source} busy={true} error={null} onClose={() => undefined}
+		await mounted.render(() => <PhotoMetadataDialog locale="en" snapshot={source} busy error={null} onClose={() => undefined}
 			onSave={() => { throw new Error('Busy save admitted.'); }} />);
 		assert.equal(reactProps(mounted.dom.one('fieldset')).disabled, true);
 		await mounted.event('form', 'onSubmit', { preventDefault() {}, currentTarget: mounted.dom.one('form') });

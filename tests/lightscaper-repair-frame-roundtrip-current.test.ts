@@ -46,7 +46,7 @@ test('genuine saved Photo2 brush uses Source3 with truthful origin2 and exact pr
 test('Current reverse archive reader refuses physically corrupted unused brush bytes before delivery', async () => {
 	const f = await repairFrameHandoffFixture('active', true); let consumers = 0;
 	try { const result = await f.archive(); let sourceId = '';
-		const changed = await rewriteRepairFrameArchive(result.blob, (project, files) => { sourceId = ((project.sources as { id: string }[])[0]).id;
+		const changed = await rewriteRepairFrameArchive(result.blob, (project, files) => { sourceId = (project.sources as { id: string }[])[0].id;
 			const key = `assets/masks/${f.references[1].sha256}.scmask`, bytes = files.get(key)!; assert.ok(bytes); bytes[bytes.length - 1] = bytes.at(-1)! ^ 1; });
 		await assert.rejects(f.read(changed, sourceId, () => { consumers++; })); assert.equal(consumers, 0);
 	} finally { await f.close(); }

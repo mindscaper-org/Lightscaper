@@ -15,7 +15,7 @@ export const LIGHTSCAPER_ORIGINAL_V1_DDL_FIXTURE_CURRENT = `CREATE TABLE native_
 	byte_length INTEGER NOT NULL CHECK (byte_length BETWEEN 1 AND 205520896)
 ) STRICT`;
 
-export function initializeHistoricalLightscaperOriginalV1Current(db: DatabaseSync): void {
+export function initializeHistoricalLightscaperOriginalV1Current(db: DatabaseSync) {
 	db.exec(LIGHTSCAPER_ORIGINAL_V1_DDL_FIXTURE_CURRENT);
 	db.exec('PRAGMA application_id=1280525136; PRAGMA user_version=1');
 }

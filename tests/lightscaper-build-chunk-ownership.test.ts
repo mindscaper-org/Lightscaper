@@ -28,7 +28,7 @@ const currentPhotoOwners = [
 
 for (const [module, owner] of currentPhotoOwners) test(`current Photo exact chunk owner: ${module}`, () => {
 	for (const separator of ['/', '\\']) {
-		const path = (modulePath(module)).replaceAll('/', separator);
+		const path = modulePath(module).replaceAll('/', separator);
 		assert.equal(chunkGroupForModulePath(path), owner, path);
 		for (const impostor of [path + '.foreign', path.replace('-v2.ts', '-future-v2.ts'), path.replace('-v2.ts', '-v999.ts')]) {
 			assert.notEqual(chunkGroupForModulePath(impostor), owner, impostor);
@@ -67,7 +67,7 @@ test('fixed closed effect families own one exact imaging leaf without foreign re
 
 test('scalar color wheels own exact imaging contracts without foreign suffix or timeline passengers', () => {
 	for (const path of ['video-color-wheels-v1.ts', 'video-color-wheels-scalar-v1.ts']) {
-		for (const candidate of [modulePath(path), (modulePath(path)).replaceAll('/', '\\')]) assert.equal(chunkGroupForModulePath(candidate), 'editor-imaging');
+		for (const candidate of [modulePath(path), modulePath(path).replaceAll('/', '\\')]) assert.equal(chunkGroupForModulePath(candidate), 'editor-imaging');
 		assert.notEqual(chunkGroupForModulePath(modulePath(path) + '.foreign'), 'editor-imaging');
 	}
 });
@@ -188,7 +188,7 @@ test('scalar and closed-value owners are exact nonrecursive groups with their ac
 	] as const) {
 		for (const path of paths) {
 			assert.equal(chunkGroupForModulePath(modulePath(path)), owner);
-			assert.equal(chunkGroupForModulePath((modulePath(path)).replaceAll('/', '\\')), owner);
+			assert.equal(chunkGroupForModulePath(modulePath(path).replaceAll('/', '\\')), owner);
 			assert.notEqual(chunkGroupForModulePath(modulePath(path) + '.foreign'), owner);
 		}
 		const group = chunkGroups.find(candidate => candidate.name === owner); assert.ok(group);

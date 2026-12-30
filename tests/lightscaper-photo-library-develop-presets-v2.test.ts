@@ -16,7 +16,7 @@ test('current preset host authenticates detached full body under the borrowed wr
 		assert.equal(ack.snapshot.schemaVersion, 2); assert.deepEqual(ack.notices, ['cleanup-failed']); assert.equal(f.calls.resources, 1);
 		const body = await presets.read({ schemaVersion: 2, catalogId: 'catalog-1', presetId: 'lut', expectedRevision: 1 });
 		assert.deepEqual(body.preset, preset); assert.deepEqual(presets.parse(presets.serialize(body.preset)), preset);
-		assert.deepEqual((await f.repository.loadPhoto('catalog-1', 'photo-1')), f.photos[0]);
+		assert.deepEqual(await f.repository.loadPhoto('catalog-1', 'photo-1'), f.photos[0]);
 	} finally { await f.close(); }
 });
 

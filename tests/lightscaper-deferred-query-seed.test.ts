@@ -30,22 +30,22 @@ function fixture(existingVersion = 0, holdUpgrade = false) {
 		async function begin() {
 			if (requested < version) {
 				request.error = new DOMException('Future fixture.', 'VersionError');
-				request.onerror?.call(request as unknown as IDBOpenDBRequest, new Event('error')); return;
+				request.onerror?.call(request as IDBOpenDBRequest, new Event('error')); return;
 			}
 			const old = version; let aborted = false;
 			if (requested > version) {
 				version = requested; upgrades++;
 				request.transaction = { objectStore: store, abort() { aborted = true; aborts++; } } as unknown as IDBTransaction;
 				const event: IDBVersionChangeEvent = Object.assign(new Event('upgradeneeded'), { oldVersion: old, newVersion: requested });
-				request.onupgradeneeded?.call(request as unknown as IDBOpenDBRequest, event);
+				request.onupgradeneeded?.call(request as IDBOpenDBRequest, event);
 				if (requested === 5 && holdUpgrade) { entered.resolve(); await release.promise; }
 			}
 			if (aborted) {
 				version = old; request.error = new DOMException('Upgrade aborted.', 'AbortError');
-				request.onerror?.call(request as unknown as IDBOpenDBRequest, new Event('error'));
-			} else request.onsuccess?.call(request as unknown as IDBOpenDBRequest, new Event('success'));
+				request.onerror?.call(request as IDBOpenDBRequest, new Event('error'));
+			} else request.onsuccess?.call(request as IDBOpenDBRequest, new Event('success'));
 		}
-		return request as unknown as IDBOpenDBRequest;
+		return request as IDBOpenDBRequest;
 	} } as unknown as IDBFactory;
 	return { factory, stores, entered, release, opens, stats: () => ({ version, closes, upgrades, aborts }) };
 }

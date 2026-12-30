@@ -39,7 +39,7 @@ function locks() {
 		if (active.has(name)) return run(null);
 		active.add(name);
 		try { return await run({ name, mode: 'exclusive' }); } finally { active.delete(name); }
-	} } as unknown as LockManager;
+	} } as LockManager;
 }
 function outcome<Value>(operation: Promise<Value>) {
 	return operation.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
@@ -196,7 +196,7 @@ test('V5 restored allocated runtime3 Close preserves opaque held-read failure, c
 function transactionEventPort() {
 	const target = new EventTarget(), events: string[] = [];
 	let error: DOMException | null = null, abortRequests = 0;
-	const native = target as unknown as IDBTransaction;
+	const native = target as IDBTransaction;
 	Object.defineProperties(native, {
 		error: { get: () => error },
 		oncomplete: { value: null, writable: true }, onabort: { value: null, writable: true }, onerror: { value: null, writable: true },

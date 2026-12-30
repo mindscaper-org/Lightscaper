@@ -15,7 +15,7 @@ export const legacyQueryFixtureCurrentV1 = nativeStackQueryFixtureCurrentV1;
 export interface NativeLegacyQuerySeedOptionsCurrentV1 extends NativeStackQuerySeedOptionsCurrentV1 {
 	readonly ready?: boolean; readonly rows?: boolean; readonly afterKey?: string | null;
 }
-export function legacyQueryCurrentV1(changes: Readonly<Record<string, unknown>> = {}): PhotoCatalogQueryV1 { return normalizePhotoCatalogQueryV1(changes); }
+export function legacyQueryCurrentV1(changes: Readonly<Record<string, unknown>> = {}) { return normalizePhotoCatalogQueryV1(changes); }
 export function seedNativeLegacyQueryCurrentV1(database: DatabaseSync, count = 130, options: NativeLegacyQuerySeedOptionsCurrentV1 = {}) {
 	const f = seedNativeStackQueryCurrentV1(database, count, options), legacyRows = options.rows === false ? [] : f.photos.map(projectPhotoQueryRowV1);
 	legacyTransactionCurrentV1(database, () => {
@@ -25,13 +25,13 @@ export function seedNativeLegacyQueryCurrentV1(database: DatabaseSync, count = 1
 	});
 	return { ...f, legacyRows };
 }
-export function putLegacyQueryRowCurrentV1(database: DatabaseSync, row: PhotoQueryRowV1): void {
+export function putLegacyQueryRowCurrentV1(database: DatabaseSync, row: PhotoQueryRowV1) {
 	database.prepare(`INSERT INTO native_photo_query_rows_v1(photo_key,catalog_id,photo_id,photo_revision,row_json,file_name_key,capture_bucket,capture_sort,rating_sort)
 		VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(photo_key) DO UPDATE SET photo_revision=excluded.photo_revision,row_json=excluded.row_json,
 		file_name_key=excluded.file_name_key,capture_bucket=excluded.capture_bucket,capture_sort=excluded.capture_sort,rating_sort=excluded.rating_sort`)
 		.run(row.key, row.catalogId, row.photoId, row.summary.photoRevision, json(row), lightscaperNativeQueryFileNameKeyCurrentV1(row.fileNameSort), row.captureBucket, row.captureSort, row.ratingSort);
 }
-export function replaceLegacyQuerySourceCurrentV1(database: DatabaseSync, photo: PhotoDocumentCurrentV1): void {
+export function replaceLegacyQuerySourceCurrentV1(database: DatabaseSync, photo: PhotoDocumentCurrentV1) {
 	const key = photoStorageKey(photo.catalogId, photo.id);
 	database.prepare('UPDATE native_photos SET revision=?,document=?,summary=? WHERE photo_key=?').run(photo.revision, json(photo), json(photoSummary(photo)), key);
 }

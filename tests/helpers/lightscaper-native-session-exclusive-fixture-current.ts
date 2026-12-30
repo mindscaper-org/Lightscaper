@@ -13,7 +13,7 @@ export async function nativeSessionExclusiveFixtureCurrentV1(context: TestContex
 	lease: Readonly<Lease>; appDataPath: string; signal: AbortSignal;
 	track<T>(work: Promise<T>): Promise<T>; gate(): Readonly<{ entered: Promise<void>; enter(): void; wait: Promise<void>; release(): void }>;
 	reopen(): Promise<Readonly<Lease>>;
-}>) => Promise<void>): Promise<void> {
+}>) => Promise<void>) {
 	const controller = new AbortController(), releases = new Set<() => void>(), active = new Set<Promise<unknown>>();
 	const leases = new Set<Readonly<Lease>>(), managers = new Set<Scopes>(); let directory: string | undefined, failed = false, primary: unknown;
 	const cancel = () => { controller.abort(context.signal.reason); for (const release of releases) release(); for (const lease of leases) lease.stop(); };

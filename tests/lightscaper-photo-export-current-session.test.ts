@@ -311,7 +311,7 @@ test('Sidecar2 JSON readers admit the exact 2 MiB boundary and refuse larger UTF
 		for (const parse of [parsePhotoExportSidecarV2, parsePhotoExportSidecarCurrentV1]) {
 			assert.throws(() => parse(`${padded} `), /byte budget/u);
 			assert.throws(() => parse(`"${'é'.repeat(1_048_576)}"`), /byte budget/u);
-			assert.throws(() => parse({ toString() { coerced++; return text; } } as unknown as string));
+			assert.throws(() => parse({ toString() { coerced++; return text; } } as string));
 			assert.throws(() => parse('{'));
 		}
 		assert.equal(coerced, 0);

@@ -61,7 +61,7 @@ test('rebuild resumes after reopen and atomically covers new writes behind the s
 	assert.equal(page.items.length, 44); assert.ok(page.items.some((item) => item.photoId === extra.id));
 	assert.equal(page.items.find((item) => item.photoId === first.id)!.rating, 5);
 	assert.equal(indexedDB.recordCount('legacy-query', 'photoQueryRows'), 44);
-	assert.deepEqual((await resumed.rebuildQueryIndexPage('catalog')), { processed: 0, bytes: 0, ready: true });
+	assert.deepEqual(await resumed.rebuildQueryIndexPage('catalog'), { processed: 0, bytes: 0, ready: true });
 	assert.equal((await resumed.loadPhoto('catalog', first.id))!.original.contentSha256, first.original.contentSha256);
 	await resumed.close();
 });

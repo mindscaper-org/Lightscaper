@@ -48,7 +48,7 @@ test('native resource pre-abort, closed records and byte geometry refuse without
 	await nativeResourceFixtureCurrentV1(async appDataPath => {
 		const owner = await LightscaperNativePhotoResourcesCurrentV1.open({ appDataPath }), resources = await owner.maskRasterResources(), input = nativeBrushResourceCurrentV1();
 		const caller = new AbortController(), opaque = nativeResourceOpaqueCurrentV1(); let getters = 0;
-		const ResizableBuffer = ArrayBuffer as unknown as new (size: number, options: { maxByteLength: number }) => ArrayBuffer;
+		const ResizableBuffer = ArrayBuffer as new (size: number, options: { maxByteLength: number }) => ArrayBuffer;
 		try {
 			caller.abort(opaque.reason);
 			await nativeResourceExactFailureCurrentV1(resources.put(input.reference, input.bytes, { signal: caller.signal }), opaque.reason);

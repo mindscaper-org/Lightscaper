@@ -64,7 +64,7 @@ async function editor(locale = 'en', frameDialog = false, develop: ImageDevelopS
 		onApply: value => { applied.push(value); }, onClose: () => { closes++; }, registerRetirement: retire => { retirees.add(retire); return () => { retirees.delete(retire); }; } };
 	const mounted = await mountPhotoImportUi(() => frameDialog
 		? <FramescaperImageDevelopDialogV1 {...props} kind="repairs" onApply={value => { if (value.processVersion === 4) assert.fail('This repair fixture must preserve its historical recipe.'); unchanged.push(value); }} />
-		: <ImageRepairSpotsEditorV1 {...props as unknown as React.ComponentProps<typeof ImageRepairSpotsEditorV1>} />)
+		: <ImageRepairSpotsEditorV1 {...props as React.ComponentProps<typeof ImageRepairSpotsEditorV1>} />)
 		.catch((error: unknown) => { restore(); throw error; });
 	const text = photoDevelopRepairSpotsCopy(locale), control = (label: string) => {
 		const node = mounted.dom.container.querySelectorAll('input,select').find(value => value.getAttribute('aria-label') === label); assert.ok(node, label); return node;
@@ -80,7 +80,7 @@ async function editor(locale = 'en', frameDialog = false, develop: ImageDevelopS
 
 test('product-neutral repair owner accepts a bounded Original callback without granting or inventing a Photo identity', async () => {
 	const f = original(), options = { withOriginalFrame: f.read, develop: defaultImageDevelopStateV2(), isCurrent: () => true };
-	const owner = new ImageRepairSpotsAuthoringV1(options as unknown as ConstructorParameters<typeof ImageRepairSpotsAuthoringV1>[0]);
+	const owner = new ImageRepairSpotsAuthoringV1(options as ConstructorParameters<typeof ImageRepairSpotsAuthoringV1>[0]);
 	try { await owner.open(); assert.equal(owner.snapshot().width, 11); assert.equal(owner.snapshot().height, 3);
 		assert.deepEqual(Object.keys(options), ['withOriginalFrame', 'develop', 'isCurrent']); assert.ok(f.borrowed.every(bytes => bytes.every(byte => byte === 0)));
 	} finally { await owner.cancelAndJoin(); }
@@ -125,7 +125,7 @@ test('neutral repair Close joins a held Original validation, blocks retained App
 test('neutral repair owner joins its held consumer before Close and preserves the exact opaque native reason', async () => {
 	const f = original(), entered = deferred<void>(), release = deferred<void>(), stop = new AbortController(), opaque = Symbol('repair-cancel');
 	const options = { withOriginalFrame: f.read, develop: defaultImageDevelopStateV2(), isCurrent: () => true, signal: stop.signal };
-	const owner = new ImageRepairSpotsAuthoringV1(options as unknown as ConstructorParameters<typeof ImageRepairSpotsAuthoringV1>[0]);
+	const owner = new ImageRepairSpotsAuthoringV1(options as ConstructorParameters<typeof ImageRepairSpotsAuthoringV1>[0]);
 	let work: Promise<unknown> | undefined;
 	try { await owner.open(); work = owner.withOriginalFrame(async () => { entered.resolve(); await release.promise; }); void work.catch(() => undefined); await entered.promise;
 		stop.abort(opaque); const closing = owner.cancelAndJoin(); assert.equal(owner.cancelAndJoin(), closing); assert.equal(await remainsPending(closing), true);
