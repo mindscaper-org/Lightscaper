@@ -47,7 +47,7 @@ export function usePhotoLibraryWorkflowHdrMergeCurrentV1(execute: ExecutePhotoHd
 			}
 			return methods!;
 		};
-		const run = async <Result,>(action: (host: Readonly<PhotoHdrMergeWorkflowHostCurrentV1>) => Promise<Result>, signal?: AbortSignal): Promise<Result> => {
+		const run = async <Result,>(action: (host: Readonly<PhotoHdrMergeWorkflowHostCurrentV1>) => Promise<Result>, signal?: AbortSignal) => {
 			const state: { outcome?: Readonly<{ value: Result }> | Readonly<{ error: unknown }> } = {};
 			const status = await execute(async host => { try { state.outcome = { value: await action(host) }; } catch (error) { state.outcome = { error }; throw error; } }, signal);
 			if (state.outcome) { if ('error' in state.outcome) throw state.outcome.error; return state.outcome.value; }
@@ -55,8 +55,8 @@ export function usePhotoLibraryWorkflowHdrMergeCurrentV1(execute: ExecutePhotoHd
 		};
 		const request = (options: Readonly<ImageHdrMergeAuthoringOptionsCurrentV1>) => {
 			if (!selection || selection.sources.length !== options.exposureMultipliers.length) throw new Error('HDR source facts have not been captured.');
-			return Object.freeze({ schemaVersion: 1 as const, inputs: Object.freeze(selection.sources.map((source, index) => Object.freeze({
-				photoId: source.photoId, expectedRevision: source.revision, exposureMultiplier: options.exposureMultipliers[index]!,
+			return Object.freeze({ schemaVersion: 1, inputs: Object.freeze(selection.sources.map((source, index) => Object.freeze({
+				photoId: source.photoId, expectedRevision: source.revision, exposureMultiplier: options.exposureMultipliers[index],
 			}))), referenceIndex: options.referenceIndex, alignment: options.alignment, deghost: options.deghost, fileName: options.fileName });
 		};
 		return Object.freeze<ImageHdrMergeAuthoringPortCurrentV1<PhotoLibraryImportItemV1>>({ schemaVersion: 1,
@@ -105,7 +105,7 @@ export function usePhotoLibraryWorkflowHdrMergeCurrentV1(execute: ExecutePhotoHd
 		});
 	}, [execute]);
 }
-function id(value: unknown): string { if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('HDR requires a selected photo identity.'); return value; }
+function id(value: unknown) { if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('HDR requires a selected photo identity.'); return value; }
 function receipt(value: unknown): Readonly<PhotoLibraryImportItemV1> {
 	const label = 'HDR native acknowledgement', input = record(value, label, ['index', 'fileName', 'photoId', 'status', 'reusedOriginal', 'message', 'hasMetadataNotices']);
 	const index = field(input, 'index', label), fileName = field(input, 'fileName', label), message = field(input, 'message', label), reusedOriginal = field(input, 'reusedOriginal', label), hasMetadataNotices = field(input, 'hasMetadataNotices', label);

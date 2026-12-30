@@ -32,8 +32,8 @@ const CHECK = AbortSignal.prototype.throwIfAborted;
 const ABORTED = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'aborted')!.get!;
 const SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength')!.get!;
 const FILL = Uint8Array.prototype.fill;
-function check(signal?: AbortSignal): void { if (signal) Reflect.apply(CHECK, signal, []); }
-function retireOwnedInput(backing: ArrayBuffer | undefined, allocationBytes: number | undefined): void {
+function check(signal?: AbortSignal) { if (signal) Reflect.apply(CHECK, signal, []); }
+function retireOwnedInput(backing: ArrayBuffer | undefined, allocationBytes: number | undefined) {
 	if (!backing) return;
 	if (Reflect.apply(SIZE, backing, []) !== allocationBytes) throw new TypeError('Photo input was detached or changed before physical retirement.');
 	Reflect.apply(FILL, new Uint8Array(backing), [0]);
@@ -62,13 +62,13 @@ async function* prepare(plan: PhotoImportPreparationPlanV1, open: OpenFramescape
 		let bytes: Uint8Array<ArrayBuffer> | undefined;
 		let backing: ArrayBuffer | undefined, allocationBytes: number | undefined, failure: { error: unknown } | undefined;
 		try {
-			backing = await Blob.prototype.arrayBuffer.call(selected.file) as ArrayBuffer;
+			backing = await Blob.prototype.arrayBuffer.call(selected.file);
 			allocationBytes = Number(Reflect.apply(SIZE, backing, []));
 			bytes = new Uint8Array(backing); check(signal);
 			if (bytes.length !== selected.byteLength) throw new RangeError('Selected original bytes disagree with its File length.');
 			const admission = probeRawSourceV1(bytes);
-			outcome = admission ? await prepareRaw(selected, index, plan.templates[index]!, bytes, admission, signal, raw, receiver, rawImport)
-				: await preparePhotoRasterOriginalV1(selected, index, plan.templates[index]!, open, signal, bytes);
+			outcome = admission ? await prepareRaw(selected, index, plan.templates[index], bytes, admission, signal, raw, receiver, rawImport)
+				: await preparePhotoRasterOriginalV1(selected, index, plan.templates[index], open, signal, bytes);
 		} catch (error) { failure = { error }; }
 		finally {
 			try { retireOwnedInput(backing, allocationBytes); }
@@ -93,7 +93,7 @@ async function prepareRaw(selected: SelectedPhotoOriginalV1, index: number, temp
 		: { schemaVersion: 1, container: 'unsupported', exif: null, iptc: null, issues: [] };
 	const facts = adaptPhotoImportMetadataV1({ fileName: selected.fileName, modifiedTime: selected.modifiedTime,
 		byteLength: selected.byteLength, extractedMetadata });
-	const accept = (view: Readonly<{ frame: unknown; rawFlip: unknown }>): PhotoDocumentV1 => {
+	const accept = (view: Readonly<{ frame: unknown; rawFlip: unknown }>) => {
 		check(signal);
 		const frame = readPixelFrameV1(view.frame, RAW_LIMITS);
 		if (frame.descriptor.sampleFormat !== 'unorm16' || frame.descriptor.primaries !== 'srgb' || frame.descriptor.transfer !== 'linear') {
@@ -112,7 +112,7 @@ async function prepareRaw(selected: SelectedPhotoOriginalV1, index: number, temp
 	}
 	// A classified native refusal has already joined the entire input/child
 	// scope. The permanent decoder then owns the whole Web fallback.
-	photo ??= await Reflect.apply(raw, receiver, [{ bytes, signal }, accept]) as PhotoDocumentV1;
+	photo ??= await Reflect.apply(raw, receiver, [{ bytes, signal }, accept]);
 	check(signal);
 	if (bytesToHex(sha256(bytes)) !== digest || original.size !== selected.byteLength) throw new RangeError('RAW decoder replaced the selected Original binding.');
 	return Object.freeze({ outcome: 'prepared', index, fileName: selected.fileName, photo, original,

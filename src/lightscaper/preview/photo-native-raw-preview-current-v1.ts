@@ -6,7 +6,7 @@ import { planPixelFrameV1, readPixelFrameDescriptorV1, type PixelFrameDescriptor
 import { fitPixelSizeV1 } from '../../common/editor/imaging/pixel-frame-resize-v1.ts';
 import { normalizePhotoPreviewOriginalBindingV1, type PhotoPreviewOriginalBindingV1, type PhotoPreviewTierV1 } from './photo-preview-plan-v1.ts';
 import type { PhotoLibraryRawDecoderCurrentV1, PhotoLibraryRawPreviewCurrentV1 } from '../controller/photo-library-raw-source-current-v1.ts';
-export const PHOTO_NATIVE_RAW_PREVIEW_RECIPE_CURRENT_V1 = Object.freeze({ id: 'lightscaper.native-original-preview.rgba8-nearest', version: 1 as const });
+export const PHOTO_NATIVE_RAW_PREVIEW_RECIPE_CURRENT_V1 = Object.freeze({ id: 'lightscaper.native-original-preview.rgba8-nearest', version: 1 });
 export const PHOTO_NATIVE_RAW_PREVIEW_DECODER_CURRENT_V1: Readonly<PhotoLibraryRawDecoderCurrentV1> = Object.freeze({ schemaVersion: 1, engine: 'lightscaper-libraw-native', engineVersion: 1,
  upstream: '0.22.2', profile: 'neutral-linear-srgb16', profileVersion: 1 });
 export interface PhotoNativeRawPreviewPlanCurrentV1 {
@@ -33,7 +33,7 @@ export function planPhotoNativeRawPreviewCurrentV1(value: unknown): Readonly<Pho
  const source = planPixelFrameV1({ schemaVersion: 1, width: binding.width, height: binding.height, sampleFormat: 'unorm16', primaries: 'srgb', transfer: 'linear' },
   { maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumBytes: 128 * 1024 * 1024 }).descriptor;
  const side = tier === 'thumbnail' ? 512 : 2048, fitted = fitPixelSizeV1(binding.width, binding.height, side, side);
- const output = Object.freeze({ schemaVersion: 1 as const, ...fitted, sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const });
+ const output = Object.freeze({ schemaVersion: 1, ...fitted, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' });
  const byteLength = planPixelFrameV1(output, { maximumSidePixels: side, maximumPixels: side * side, maximumBytes: side * side * 4 }).byteLength;
  const decoder = PHOTO_NATIVE_RAW_PREVIEW_DECODER_CURRENT_V1, recipe = PHOTO_NATIVE_RAW_PREVIEW_RECIPE_CURRENT_V1;
  const key = `photo-preview-sha256:${bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(['lightscaper-native-raw-preview', 1, binding, source, decoder, tier, recipe, output]))))}`;
@@ -59,7 +59,7 @@ export function preparePhotoNativeRawPreviewCurrentV1(planValue: unknown, native
   recipe: plan.recipe, descriptor: plan.output, byteLength: plan.byteLength, outputSha256: native.contentSha256, body });
 }
 
-export function assertPhotoNativeRawPreviewMetadataCurrentV1(value: unknown, expected: object, label: string): void {
+export function assertPhotoNativeRawPreviewMetadataCurrentV1(value: unknown, expected: object, label: string) {
  const input = record(value, label, Object.keys(expected));
  for (const [key, scalar] of Object.entries(expected)) if (field(input, key, label) !== scalar) throw new RangeError(`${label} changed.`);
 }

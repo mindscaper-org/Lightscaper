@@ -22,7 +22,7 @@ export async function publishPhotosKernelV2(database: IDBDatabase, catalogId: st
 	signal?: AbortSignal, guardValue?: Readonly<PhotoDerivedPublicationGuardCurrentV1>): Promise<PhotoCatalogRootV1> {
 	const photos = values.map(value => readPhoto(value, mode));
 	const guard = guardValue === undefined ? undefined : readPhotoDerivedPublicationGuardCurrentV1(guardValue);
-	if (guard && (mode !== 'current3' || guard.catalogId !== catalogId || photos.length !== 1 || guard.resultPhotoId !== photos[0]!.id)) {
+	if (guard && (mode !== 'current3' || guard.catalogId !== catalogId || photos.length !== 1 || guard.resultPhotoId !== photos[0].id)) {
 		throw new TypeError('Derived source authority requires its single Current result and selected catalog.');
 	}
 	return catalogTransaction(database, PHOTO_CATALOG_STORES, 'readwrite', async (stores) => {
@@ -83,7 +83,7 @@ async function requiredRoot(stores: Readonly<Record<string, IDBObjectStore>>, ca
 	return root;
 }
 
-function validatedRoot(value: unknown): PhotoCatalogRootV1 {
+function validatedRoot(value: unknown) {
 	return readValidatedPhotoCatalogRootV1(value);
 }
 
@@ -109,7 +109,7 @@ async function writePhoto(stores: Readonly<Record<string, IDBObjectStore>>, phot
 	for (const membership of photoMemberships(photo)) await request(stores.memberships.put(membership));
 }
 
-async function retireLegacyQueryProfile(stores: Readonly<Record<string, IDBObjectStore>>, catalogId: string): Promise<void> {
+async function retireLegacyQueryProfile(stores: Readonly<Record<string, IDBObjectStore>>, catalogId: string) {
 	const raw: unknown = await request(stores.photoQueryBuildStates.get(catalogId));
 	const build = readPhotoQueryBuildStateV1(raw === undefined ? { id: catalogId, schemaVersion: 1, ready: false, afterKey: null, indexedCount: 0 } : raw, catalogId);
 	if (raw === undefined && await request(stores.photoQueryRows.index('catalogId').getKey(catalogId)) !== undefined) throw new TypeError('Existing query rows require a consistent build state.');

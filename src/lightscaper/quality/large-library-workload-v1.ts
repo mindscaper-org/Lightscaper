@@ -17,7 +17,7 @@ export const PHOTO_LARGE_LIBRARY_SPECIFICATION_V1 = Object.freeze({
 const SPEC = PHOTO_LARGE_LIBRARY_SPECIFICATION_V1;
 const COLORS = ['none', 'red', 'yellow', 'green', 'blue', 'purple'] as const;
 
-export function largeLibraryPhotoIdV1(index: unknown): string {
+export function largeLibraryPhotoIdV1(index: unknown) {
 	return `large-photo-${String(integer(index, 0, SPEC.photoCount - 1, 'fixture photo index')).padStart(5, '0')}`;
 }
 
@@ -25,7 +25,7 @@ export function largeLibraryPhotoIdV1(index: unknown): string {
 export function createLargeLibraryPhotoBatchV1(template: unknown, offset: unknown): readonly PhotoDocumentV1[] {
 	const start = integer(offset, 0, SPEC.photoCount - 1, 'fixture batch offset');
 	const source = normalizePhotoDocumentV1(template), original = source.original;
-	if (source.revision !== 0 || source.versions.length !== 1 || source.versions[0]!.kind !== 'master'
+	if (source.revision !== 0 || source.versions.length !== 1 || source.versions[0].kind !== 'master'
 		|| original.width !== SPEC.width || original.height !== SPEC.height || original.byteLength !== SPEC.sourceByteLength
 		|| original.contentSha256 !== SPEC.sourceSha256 || original.mimeType !== 'image/png' || original.retention !== 'managed') {
 		throw new RangeError('Large-library fixture requires its exact pinned initial source.');

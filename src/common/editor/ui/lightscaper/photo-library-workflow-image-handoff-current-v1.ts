@@ -7,7 +7,7 @@ import { capturePhotoLibraryDevelopPortCurrentV1 } from './photo-library-workflo
 import { readPhotoDevelopSignalOptionsV2 } from '../../../../lightscaper/storage/photo-develop-preset-read-v2.ts';
 
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 
 /** Capture the actual Current child before saved reads yield. Rechecks stay
  * within the selected generation and never borrow a legacy Develop projection. */

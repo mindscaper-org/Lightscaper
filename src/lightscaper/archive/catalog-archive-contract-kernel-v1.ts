@@ -93,13 +93,13 @@ export function normalizePhotoCatalogArchiveForVersion<Version extends 6 | 7 | 8
 	return Object.freeze({ ...previous, schemaVersion: version, developPresetPack, lutResources: Object.freeze(lutResources), maskRasters: Object.freeze(maskRasters) });
 }
 
-export function serializePhotoCatalogArchiveForVersion<Version extends 6 | 7 | 8>(version: Version, value: unknown): string {
+export function serializePhotoCatalogArchiveForVersion<Version extends 6 | 7 | 8>(version: Version, value: unknown) {
 	const text = serializeScapeProjectDocument(normalizePhotoCatalogArchiveForVersion(version, value), { currentProjectSchemaFamily: 'lightscaper' });
 	if (text.length > LIMITS.maximumDocumentBytes || new TextEncoder().encode(text).byteLength > LIMITS.maximumDocumentBytes) throw new RangeError('Photo archive document exceeds its byte limit.');
 	return text;
 }
 
-export function assertPhotoCatalogPackManifestForVersion<Version extends 6 | 7 | 8>(version: Version, document: PhotoCatalogArchiveDocumentForVersion<Version>, manifest: ScapeManifest): void {
+export function assertPhotoCatalogPackManifestForVersion<Version extends 6 | 7 | 8>(version: Version, document: PhotoCatalogArchiveDocumentForVersion<Version>, manifest: ScapeManifest) {
 	assertVersion(version);
 	if (manifest.project.schemaFamily !== 'lightscaper' || manifest.project.schemaVersion !== version) throw new TypeError('Archive manifest schema differs from its document.');
 	const preset = document.developPresetPack, count = document.packs.length + document.stackPacks.length
@@ -120,11 +120,11 @@ export function assertPhotoCatalogPackManifestForVersion<Version extends 6 | 7 |
 		if (asset!.size !== row.reference.byteLength || asset!.sha256 !== row.reference.sha256) throw new TypeError('Archive mask descriptor differs from its pinned body identity.');
 	}
 }
-function assertPack(asset: ScapeAssetDescriptor | undefined, entry: string, kind: string, encoding: string, maximum: number): void {
+function assertPack(asset: ScapeAssetDescriptor | undefined, entry: string, kind: string, encoding: string, maximum: number) {
 	if (!asset || asset.entry !== entry || asset.kind !== kind || asset.encoding !== encoding
 		|| !Number.isSafeInteger(asset.size) || asset.size < 1 || asset.size > maximum) throw new TypeError('Archive asset descriptor differs from its declared profile.');
 }
 
-function assertVersion(value: unknown): void {
+function assertVersion(value: unknown) {
 	if (value !== 6 && value !== 7 && value !== 8) throw new RangeError('Unsupported fixed catalog archive version.');
 }

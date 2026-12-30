@@ -91,12 +91,12 @@ function prepared(plan: Readonly<PhotoPreviewPlanV1>, body: Blob, outputSha256: 
 		recipe: plan.recipe, descriptor: plan.output, byteLength: plan.byteLength, outputSha256, body });
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Photo preview requires a lowercase output SHA-256.');
 	return value;
 }
 
-function checkSignal(signal?: AbortSignal): void {
+function checkSignal(signal?: AbortSignal) {
 	if (signal !== undefined) {
 		if (!(signal instanceof AbortSignal)) throw new TypeError('Photo preview cache requires a cancellation signal.');
 		Reflect.apply(throwIfAborted, signal, []);

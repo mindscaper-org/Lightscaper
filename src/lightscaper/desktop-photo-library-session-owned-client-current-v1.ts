@@ -35,12 +35,12 @@ export async function createDesktopPhotoSessionArchiveCurrentV1(c: Calls, signal
 				returning = c.own(async () => {
 					await pending?.catch(() => undefined); await verifying?.catch(() => undefined);
 					if (!terminal) { await c.send('archive', () => ({ operation: 'return', handle: issued }), empty, undefined, true, true); terminal = true; release(); }
-					return { done: true as const, value: undefined };
+					return { done: true, value: undefined };
 				}, true); void returning.catch(error => c.notice(error)); return returning;
 			},
 		});
 		return Object.freeze({ context, definitions: Object.freeze({ [Symbol.asyncIterator]() { c.assert(); if (claimed) throw new Error('Saved archive source is single use.'); claimed = true; return iterator; } }),
-			verify(): Promise<void> {
+			verify() {
 				if (verifying) return verifying;
 				verifying = c.own(async () => { if (returning || terminal) throw new Error('Saved archive source is retired.'); await pending;
 					await c.send('archive', () => ({ operation: 'verify', handle: issued }), empty, signal); terminal = true; release(); }); return verifying;
@@ -61,7 +61,7 @@ export function createDesktopPhotoSessionExclusiveCurrentV1(c: Calls): Storage['
 			c.catalog(catalogId); if (typeof operation !== 'function') throw new TypeError('Catalog writer callback required.');
 			const caller = signalOf(signal === undefined ? {} : { signal }); release = c.reserve(0);
 			for (const source of [c.signal, ...(caller ? [caller] : [])]) {
-				const abort = (): void => Reflect.apply(ABORT, controller, [Reflect.apply(REASON, source, [])]);
+				const abort = () => Reflect.apply(ABORT, controller, [Reflect.apply(REASON, source, [])]);
 				Reflect.apply(ADD, source, ['abort', abort, { once: true }]); detachers.push(() => Reflect.apply(REMOVE, source, ['abort', abort])); if (source.aborted) abort();
 			}
 			controller.signal.throwIfAborted();

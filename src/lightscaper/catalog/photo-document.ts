@@ -22,7 +22,7 @@ export function normalizePhotoDocumentV1(value: unknown): PhotoDocumentV1 {
 }
 
 /** Run at the catalog transaction boundary, after independently reading one photo row. */
-export function validatePhotoCatalogReferencesV1(photo: PhotoCatalogIndexSourceV1, root: PhotoCatalogRootV1): void {
+export function validatePhotoCatalogReferencesV1(photo: PhotoCatalogIndexSourceV1, root: PhotoCatalogRootV1) {
 	if (photo.catalogId !== root.id) throw new ReferenceError('Photo belongs to a different catalog.');
 	const folders = new Set(root.folders.map((folder) => folder.id));
 	const keywords = new Set(root.keywords.map((keyword) => keyword.id));
@@ -41,7 +41,7 @@ function normalizeVersions(value: unknown): readonly PhotoVersionV1[] {
 		const input = record(candidate, 'photo version', ['id', 'kind', 'name', 'createdAt', 'develop', 'workspace'], ['id', 'kind', 'name', 'createdAt', 'develop']);
 		const develop = normalizePhotoDevelopV1(field(input, 'develop'));
 		const workspace = Object.hasOwn(input, 'workspace') ? normalizePhotoDevelopWorkspaceV1(field(input, 'workspace')) : undefined;
-		if (workspace && JSON.stringify(workspace.entries[workspace.cursor]!.develop) !== JSON.stringify(develop)) {
+		if (workspace && JSON.stringify(workspace.entries[workspace.cursor].develop) !== JSON.stringify(develop)) {
 			throw new RangeError('Active develop settings must match the selected version history state.');
 		}
 		return Object.freeze({

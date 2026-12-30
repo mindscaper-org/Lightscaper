@@ -25,7 +25,7 @@ export function createLightscaperFileSaveServiceCurrentV1(options: LightscaperFi
 	const files = createBrowserFileSaveService({ ...options, scope });
 	const opportunity = desktopDownload ? null : capturePhotoBrowserDownloadOpportunityCurrentV1(scope,
 		options.document === undefined ? scope.document : options.document);
-	const requestForDelivery = (request: BrowserFileSaveRequest): BrowserFileSaveRequest => desktopDownload
+	const requestForDelivery = (request: BrowserFileSaveRequest) => desktopDownload
 		? { ...request, useFileSystemAccess: false } : request;
 	return Object.freeze({
 		prepareSave: (request: BrowserFileSaveRequest = {}) => files.prepareSave(requestForDelivery(request)),

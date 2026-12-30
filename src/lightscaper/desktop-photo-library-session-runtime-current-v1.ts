@@ -37,10 +37,10 @@ const CHECK = AbortSignal.prototype.throwIfAborted;
 export async function createDesktopPhotoLibrarySessionCurrentV1(options: DesktopPhotoLibrarySessionRuntimeOptionsCurrentV1): Promise<Session> {
 	const owner = new Owner(); let storage: Readonly<Storage> | undefined, closeNative: (() => Promise<void>) | undefined;
 	let closing: Promise<void> | undefined;
-	const close = (): Promise<void> => {
+	const close = () => {
 		if (closing) return closing;
 		let resolve!: () => void, reject!: (failure: unknown) => void;
-		closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+		closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 		const failures: unknown[] = [];
 		try { owner.stop(); } catch (failure) { failures.push(failure); }
 		let actual: Promise<void>;
@@ -64,10 +64,10 @@ export async function createDesktopPhotoLibrarySessionCurrentV1(options: Desktop
 		if (typeof open !== 'function') throw new TypeError('Desktop Current Session requires its actual selected storage service.');
 		const sourceOptions = captureSourceOptions(Object.hasOwn(input, 'originalSourceOptions') ? field(input, 'originalSourceOptions', 'desktop Current Session') : undefined);
 		owner.assertAccepting();
-		storage = await Reflect.apply(open, service, [{ name: catalogName, signal: owner.signal }, owner]) as Readonly<Storage>;
+		storage = await Reflect.apply(open, service, [{ name: catalogName, signal: owner.signal }, owner]);
 		const actual = storage, retire = actual.close;
 		if (typeof retire !== 'function') throw new TypeError('Native selected storage requires its actual close.');
-		closeNative = () => Reflect.apply(retire, actual, []) as Promise<void>;
+		closeNative = () => Reflect.apply(retire, actual, []);
 		owner.assertAccepting(); check(actual.signal);
 		let linked: LinkedLibrary | undefined, availability: Availability | undefined;
 		const session = owner.construct(() => {
@@ -98,7 +98,7 @@ export async function createDesktopPhotoLibrarySessionCurrentV1(options: Desktop
 		// Native Close starts writer quiescence before its local barrier. Also
 		// join the local owner if admission failed before native storage delivery.
 		const results = await Promise.allSettled([close(), owner.close()]);
-		const failures: unknown[] = [primary];
+		const failures = [primary];
 		for (const result of results) if (result.status === 'rejected' && !failures.some(held => Object.is(held, result.reason))) failures.push(result.reason as unknown);
 		if (failures.length === 1) throw primary;
 		throw new AggregateError(failures, 'Native Current Session construction and actual retirement failed.', { cause: caught });
@@ -181,4 +181,4 @@ function assertComplete(session: Session): void {
 		throw new TypeError('Native Current Session composition lacks a complete Current or strict legacy child.');
 	}
 }
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }

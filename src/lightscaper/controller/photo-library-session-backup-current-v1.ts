@@ -27,14 +27,14 @@ export async function backupPhotoLibrarySessionCurrentV1(host: Host, options: Ph
 	catch (error) { if (firstSignal !== undefined) Reflect.apply(CHECK, firstSignal, []); throw error; }
 	const { ports, presetSettings } = host, mutate = host.mutate;
 	if (typeof mutate !== 'function') throw new TypeError('Current backup requires the selected native mutation owner.');
-	const mutation: typeof mutate = <Result>(run: (catalogId: string, signal: AbortSignal) => Promise<Result>, signal?: AbortSignal) => Reflect.apply(mutate<Result>, host, [run, signal]);
+	const mutation = <Result>(run: (catalogId: string, signal: AbortSignal) => Promise<Result>, signal?: AbortSignal) => Reflect.apply(mutate<Result>, host, [run, signal]);
 	const backup = ports.backup, stacks = ports.stacks, catalog = ports.catalog, resources = ports.cubeLutResources,
 		maskResources = ports.maskRasterResources;
 	if (!backup || !stacks || !presetSettings || !resources) throw new Error('Photo catalog backup is unavailable.');
 	const snapshot = backup.readSnapshot, capture = backup.captureSmartCollectionArchiveV1, loadOriginal = backup.loadOriginal,
 		summaries = catalog.readSummaryPage, photo = catalog.loadPhoto;
 	const originalSource = capturePhotoLibraryOriginalSourceCurrentV1(ports.originalSource, typeof loadOriginal === 'function'
-		? (original, signal) => Reflect.apply(loadOriginal, backup, [original, signal]) as Promise<unknown> : undefined);
+		? (original, signal) => Reflect.apply(loadOriginal, backup, [original, signal]) : undefined);
 	const borrowed = borrowPhotoLibraryBackupInventoryPortsCurrentV1({ catalog: {
 		readSnapshot: (...args) => Reflect.apply(snapshot, backup, args),
 		captureSmartCollectionArchiveV1: (...args) => Reflect.apply(capture, backup, args),
@@ -65,7 +65,7 @@ export async function backupPhotoLibrarySessionCurrentV1(host: Host, options: Ph
 		return Object.freeze({ ...completed.result, notices: Object.freeze(['cleanup-failed'] as const) });
 	}
 
-	async function acquireMaskSource(): Promise<Readonly<MaskRasterSourcePortV1>> {
+	async function acquireMaskSource() {
 		if (typeof maskResources !== 'function') throw new Error('Photo brush backup requires its selected mask body source.');
 		const resources = await Reflect.apply(maskResources, ports, []) as unknown;
 		if (typeof resources !== 'object' || resources === null) throw new TypeError('Photo brush backup requires selected resources.');

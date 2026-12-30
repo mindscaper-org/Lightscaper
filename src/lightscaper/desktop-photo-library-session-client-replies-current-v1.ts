@@ -17,9 +17,9 @@ import { readPhotoStackQueryContinuationV2 } from './catalog/photo-stack-query-t
 import { readPhotoSavedQueryContinuationV1 } from './catalog/photo-smart-collection-query-types-v1.ts';
 
 type Catalog = Storage['components']['catalog'];
-const n = (value: unknown): number => integer(value, 0, Number.MAX_SAFE_INTEGER, 'desktop count/revision');
-const scalar = (value: unknown): string => text(value, 'desktop scalar', 16_384);
-const nullable = <Value>(value: unknown, read: (value: unknown) => Value): Value | null => value === null ? null : read(value);
+const n = (value: unknown) => integer(value, 0, Number.MAX_SAFE_INTEGER, 'desktop count/revision');
+const scalar = (value: unknown) => text(value, 'desktop scalar', 16_384);
+const nullable = <Value>(value: unknown, read: (value: unknown) => Value) => value === null ? null : read(value);
 export function readDesktopPhotoSessionCatalogReplyCurrentV1<Method extends keyof Catalog>(method: Method, value: unknown,
 	catalog: string, packet: Readonly<Record<string, unknown>>): Awaited<ReturnType<Catalog[Method]>> {
 	const result = read(method, value, catalog, packet);
@@ -80,14 +80,14 @@ function read(method: keyof Catalog, value: unknown, catalog: string, packet: Re
 	}
 }
 function request(packet: Readonly<Record<string, unknown>>): Record<string, unknown> { return record(packet.request ?? {}, 'query request', ['query', 'continuation', 'filter', 'photoIds'], []); }
-function scoped<Value extends { readonly catalogId: string }>(value: Value, catalog: string): Value { if (value.catalogId !== catalog) throw new TypeError('Foreign desktop result.'); return value; }
+function scoped<Value extends { readonly catalogId: string }>(value: Value, catalog: string) { if (value.catalogId !== catalog) throw new TypeError('Foreign desktop result.'); return value; }
 function root(value: unknown, catalog: string) { const r = readValidatedPhotoCatalogRootV1(value); if (r.id !== catalog) throw new TypeError('Foreign catalog result.'); return r; }
 function photo(value: unknown, catalog: string) { return scoped(normalizePhotoDocumentCurrentV1(value), catalog); }
 function summaries(value: unknown, catalog: string) { return Object.freeze(array(value, 'query summaries', 0, 64).map(v => { const s = scoped(readPhotoSummary(v), catalog); if (s.key !== photoStorageKey(catalog, s.photoId)) throw new TypeError('Foreign summary key.'); return s; })); }
-function kind(row: Readonly<Record<string, unknown>>, version: number, expected: string, catalog?: string): void { if (field(row, 'schemaVersion') !== version || field(row, 'kind') !== expected || (catalog !== undefined && field(row, 'catalogId') !== catalog)) throw new TypeError('Foreign desktop reply profile.'); }
+function kind(row: Readonly<Record<string, unknown>>, version: number, expected: string, catalog?: string) { if (field(row, 'schemaVersion') !== version || field(row, 'kind') !== expected || (catalog !== undefined && field(row, 'catalogId') !== catalog)) throw new TypeError('Foreign desktop reply profile.'); }
 export function readDesktopPhotoArchiveContextCurrentV1(value: unknown, catalog: string) {
 	const row = record(value, 'saved archive context', ['schemaVersion', 'kind', 'catalogId', 'catalogRevision', 'indexRevision', 'state']); kind(row, 1, 'photo-smart-collection-archive-context', catalog);
-	return Object.freeze({ schemaVersion: 1 as const, kind: 'photo-smart-collection-archive-context' as const, catalogId: catalog, catalogRevision: n(field(row, 'catalogRevision')), indexRevision: n(field(row, 'indexRevision')), state: nullable(field(row, 'state'), v => scoped(normalizePhotoSmartCollectionsStateV1(v), catalog)) });
+	return Object.freeze({ schemaVersion: 1, kind: 'photo-smart-collection-archive-context', catalogId: catalog, catalogRevision: n(field(row, 'catalogRevision')), indexRevision: n(field(row, 'indexRevision')), state: nullable(field(row, 'state'), v => scoped(normalizePhotoSmartCollectionsStateV1(v), catalog)) });
 }
 function query(method: keyof Catalog, value: unknown, catalog: string, packet: Readonly<Record<string, unknown>>) {
 	const v2 = method === 'readQueryPageV2' || method === 'readStackQueryPageV2', collapsed = method === 'readStackQueryPage' || method === 'readStackQueryPageV2';
@@ -104,7 +104,7 @@ function query(method: keyof Catalog, value: unknown, catalog: string, packet: R
 function savedQuery(value: unknown, catalog: string, collection: string, mode: 'ordinary' | 'collapsed') {
 	const row = record(value, 'saved query page', ['schemaVersion', 'kind', 'mode', 'catalogId', 'catalogName', 'totalCount', 'catalogRevision', 'indexRevision', 'collectionId', 'collectionName', 'definitionRevision', 'collectionStateRevision', 'definitionSha256', 'querySha256', 'stackStateRevision', 'items', 'scanned', 'continuation']);
 	kind(row, 1, 'saved-photo-query-page', catalog); if (field(row, 'mode') !== mode || field(row, 'collectionId') !== collection) throw new TypeError('Foreign saved page.');
-	const digest = (key: string): string => { const v = field(row, key); if (typeof v !== 'string' || !/^[a-f0-9]{64}$/u.test(v)) throw new TypeError('Invalid saved digest.'); return v; };
+	const digest = (key: string) => { const v = field(row, key); if (typeof v !== 'string' || !/^[a-f0-9]{64}$/u.test(v)) throw new TypeError('Invalid saved digest.'); return v; };
 	return Object.freeze({ schemaVersion: 1, kind: 'saved-photo-query-page', mode, catalogId: catalog, catalogName: scalar(field(row, 'catalogName')), totalCount: n(field(row, 'totalCount')),
 		catalogRevision: n(field(row, 'catalogRevision')), indexRevision: n(field(row, 'indexRevision')), collectionId: collection, collectionName: scalar(field(row, 'collectionName')),
 		definitionRevision: n(field(row, 'definitionRevision')), collectionStateRevision: n(field(row, 'collectionStateRevision')), definitionSha256: digest('definitionSha256'), querySha256: digest('querySha256'),

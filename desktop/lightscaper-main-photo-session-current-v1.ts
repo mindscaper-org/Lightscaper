@@ -66,24 +66,24 @@ export function installLightscaperMainPhotoSessionCurrentV1(options: Options) {
   });
 		void library.catch(() => undefined); return library;
 	};
-	const ownerFor = (event: unknown): Document => {
+	const ownerFor = (event: unknown) => {
 		const actual = event as { sender: Contents; processId: number; frameId: number };
 		const owner = ownership.ownerFor({ sender: actual.sender, processId: actual.processId, frameId: actual.frameId }) as object;
 		const document = documents.get(owner); if (!document?.active) throw new Error('Native Photo request belongs to a retired document.'); return document;
 	};
 
- const currentDocument = (event: unknown, document: Document): void => {
+ const currentDocument = (event: unknown, document: Document) => {
   if (closing || ownerFor(event) !== document || document.controller.signal.aborted) throw new Error('Native Photo document is closing or no longer current.');
  };
- const releaseRestore = (job: RestoreJob): void => {
+ const releaseRestore = (job: RestoreJob) => {
   if (!job.retired || job.failed || job.active.size) return;
   if (restoring === job) restoring = undefined;
   if (job.document.restore === job) job.document.restore = undefined;
  };
- const retireRestore = (job: RestoreJob): Promise<void> => {
+ const retireRestore = (job: RestoreJob) => {
   if (job.retiring) return job.retiring;
   let resolve!: () => void, reject!: (error: unknown) => void;
-  job.retiring = new Promise<void>((yes, no) => { resolve = yes; reject = no; }); job.stopped = true;
+  job.retiring = new Promise((yes, no) => { resolve = yes; reject = no; }); job.stopped = true;
   let work: Promise<void>;
   try { work = loaded ? loaded.restore.close(job.owner) : library ? library.then(actual => actual.restore.close(job.owner)) : Promise.resolve(); }
   catch (error) { work = Promise.reject(error); }
@@ -91,15 +91,15 @@ export function installLightscaperMainPhotoSessionCurrentV1(options: Options) {
    job.failed = true; job.failure = error; QUARANTINE.add({ job, library }); reject(error);
   }); return job.retiring;
  };
- const closeRestore = (job: RestoreJob): Promise<void> => {
+ const closeRestore = (job: RestoreJob) => {
   if (job.closing) return job.closing;
   let resolve!: () => void, reject!: (error: unknown) => void;
-  job.closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; }); job.stopped = true;
+  job.closing = new Promise((yes, no) => { resolve = yes; reject = no; }); job.stopped = true;
   const physical = retireRestore(job); void physical.catch(() => undefined);
   void Promise.allSettled([...job.active]).then(async () => { await physical; releaseRestore(job); }).then(resolve, reject); return job.closing;
  };
  const restoreData = <Value>(job: RestoreJob, run: () => Promise<Value>, admitted: () => boolean,
-  finish?: (value: Value) => Promise<Value>): Promise<Value> => {
+  finish?: (value: Value) => Promise<Value>) => {
   let resolve!: (value: Value) => void, reject!: (error: unknown) => void;
   const work = new Promise<Value>((yes, no) => { resolve = yes; reject = no; }); job.active.add(work);
   let actual: Promise<Value>; try { actual = run(); } catch (error) { actual = Promise.reject(error); }
@@ -108,10 +108,10 @@ export function installLightscaperMainPhotoSessionCurrentV1(options: Options) {
    throw primary;
   }).then(value => { job.active.delete(work); releaseRestore(job); resolve(value); }, error => { job.active.delete(work); releaseRestore(job); reject(error); }); return work;
  };
-	const closeSession = (document: Document): Promise<void> => {
+	const closeSession = (document: Document) => {
 		if (document.sessionClosing) return document.sessionClosing;
 		let resolve!: () => void, reject!: (error: unknown) => void;
-		document.sessionClosing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+		document.sessionClosing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 		const failures: unknown[] = [];
 		try { document.opening?.abort(); } catch (error) { failures.push(error); }
 		try {
@@ -123,10 +123,10 @@ export function installLightscaperMainPhotoSessionCurrentV1(options: Options) {
 		} catch (error) { reject(error); }
 		return document.sessionClosing;
 	};
-	const closeDocument = (document: Document): Promise<void> => {
+	const closeDocument = (document: Document) => {
 		if (document.closing) return document.closing;
   let resolve!: () => void, reject!: (error: unknown) => void;
-  document.closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+  document.closing = new Promise((yes, no) => { resolve = yes; reject = no; });
   const work = [closeSession(document), ...(document.restore ? [closeRestore(document.restore)] : [])];
   void Promise.allSettled(work).then(results => {
    const errors = [...document.failures, ...results.flatMap(result => result.status === 'rejected' ? [result.reason as unknown] : [])];
@@ -138,7 +138,7 @@ export function installLightscaperMainPhotoSessionCurrentV1(options: Options) {
 		}, options.reportError);
 		return document.closing;
 	};
-	const revoke = (contents: Contents, exited = false): void => {
+	const revoke = (contents: Contents, exited = false) => {
 		const owner = ownership.revoke(contents) as object | null; if (!owner) return;
 		const document = documents.get(owner); if (!document) return;
 		document.active = false;
@@ -240,7 +240,7 @@ export function installLightscaperMainPhotoSessionCurrentV1(options: Options) {
 		return document.local.respond(args[0]);
 	});
 	return Object.freeze({
-		activate(contents: Contents, processId: number, frameId: number): void {
+		activate(contents: Contents, processId: number, frameId: number) {
 			if (closing) throw new Error('Native Photo host is closing.');
 			revoke(contents); const actual = ownership.activate({ webContents: contents, processId, frameId }), owner = actual.owner as object;
 			const osProcessId = contents.getOSProcessId(); if (!Number.isSafeInteger(osProcessId) || osProcessId <= 0) throw new Error('Native document requires its actual renderer process.');
@@ -255,10 +255,10 @@ export function installLightscaperMainPhotoSessionCurrentV1(options: Options) {
 			for (const document of held) { document.local.confirmProcessExit(); if (document.lossTimer) clearTimeout(document.lossTimer); }
 			return Promise.all(held.map(closeDocument)).then(() => undefined);
 		},
-		close(): Promise<void> {
+		close() {
 			if (closing) return closing;
 			let resolve!: () => void, reject!: (error: unknown) => void;
-			closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+			closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 			const pendingRestore = restoring ? closeRestore(restoring) : undefined; void pendingRestore?.catch(() => undefined);
 			const errors: unknown[] = [];
 			for (const document of documents.values()) for (const stop of [() => document.opening?.abort(), () => loaded?.service.stop(document.owner),

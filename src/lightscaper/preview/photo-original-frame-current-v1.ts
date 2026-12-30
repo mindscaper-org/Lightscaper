@@ -21,10 +21,10 @@ export interface PhotoOriginalFramePortsCurrentV1 extends PhotoOriginalHdrFrameP
 	readonly withRawFrame?: typeof withDecodedRawOriginalV1;
 }
 const CHECK = AbortSignal.prototype.throwIfAborted, FILL = Uint8Array.prototype.fill;
-function check(signal?: AbortSignal): void { if (signal) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal) Reflect.apply(CHECK, signal, []); }
 
 /** Conservative Current source preflight before loading any retained body. */
-export function admitPhotoOriginalFrameBindingCurrentV1(binding: Readonly<PhotoPreviewOriginalBindingV1>): void {
+export function admitPhotoOriginalFrameBindingCurrentV1(binding: Readonly<PhotoPreviewOriginalBindingV1>) {
 	const admitted = normalizePhotoOriginalBindingCurrentV1(binding);
 	if (isPhotoHdrOriginalBindingCurrentV1(admitted)) { admitPhotoOriginalHdrBindingCurrentV1(admitted); return; }
 	planPixelFrameV1({ schemaVersion: 1, width: admitted.width, height: admitted.height,

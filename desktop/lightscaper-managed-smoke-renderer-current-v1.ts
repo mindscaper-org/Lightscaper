@@ -13,8 +13,8 @@ import type { LightscaperSmokeFileCurrentV1, LightscaperSmokeRendererPlanCurrent
 	* application's menus/controllers and native File input boundary. */
 let mailbox: LightscaperManagedSmokeMailboxCurrentV1 | undefined;
 export function takeLightscaperManagedSmokeCustodyCurrentV1() { return mailbox?.take() ?? null; }
-export function deliverLightscaperManagedSmokeCustodyCurrentV1(id: number, value: LightscaperSmokeRendererReportCurrentV1['final']): void { if (!mailbox) throw new Error('Native smoke mailbox is absent.'); mailbox.deliver(id, value); }
-export function rejectLightscaperManagedSmokeCustodyCurrentV1(id: number): void { mailbox?.reject(id, 'Actual native smoke custody observation failed.'); }
+export function deliverLightscaperManagedSmokeCustodyCurrentV1(id: number, value: LightscaperSmokeRendererReportCurrentV1['final']) { if (!mailbox) throw new Error('Native smoke mailbox is absent.'); mailbox.deliver(id, value); }
+export function rejectLightscaperManagedSmokeCustodyCurrentV1(id: number) { mailbox?.reject(id, 'Actual native smoke custody observation failed.'); }
 
 /** Main calls this only after genuine renderer-ready ACK and before OS archive
 	* admission, so an open Restore dialog cannot block the explicit File choice. */
@@ -118,13 +118,13 @@ export async function runLightscaperManagedSmokeCurrentV1(plan: LightscaperSmoke
 	mailbox?.retire();
 	return { backend,scenario:'managed', nonce: plan.nonce, stage: plan.stage, initial, final, preview, rawRuntimeRequests, publicBridgeKeys, nodeExposed, externalArchiveOpen: plan.stage === 2 };
 
-	function rawName(): string { const file = plan.fixtures.find(value => value.name.endsWith('.dng')); if (!file) throw new Error('Owned DNG missing.'); return file.name; }
+	function rawName() { const file = plan.fixtures.find(value => value.name.endsWith('.dng')); if (!file) throw new Error('Owned DNG missing.'); return file.name; }
 	async function menu(name: string): Promise<void> {
 		const summary = await wait(() => [...app.querySelectorAll<HTMLElement>('summary')].find(value => text(value) === name), `menu ${name}`);
 		if (!(summary.parentElement instanceof HTMLDetailsElement)) throw new Error('Photo menu has no native details owner.');
 		if (!summary.parentElement.open) summary.click();
 	}
-	async function action(name: string, nested = false): Promise<void> { await menu(copy.photoFileMenu); if (nested) await menu(copy.photoPhotoMenu); await clickButton(app, name); }
+	async function action(name: string, nested = false) { await menu(copy.photoFileMenu); if (nested) await menu(copy.photoPhotoMenu); await clickButton(app, name); }
 	async function library(): Promise<void> {
 		if (!app.querySelector('[data-photo-library]')) { await menu(copy.photoViewMenu); await clickButton(app, copy.photoShowLibrary); }
 		await wait(() => { const node = app.querySelector('[data-photo-library]'); return node?.getAttribute('aria-busy') === 'false' && node.querySelectorAll('[data-photo-id]').length === 2; }, 'two actual resident Photo cards');
@@ -136,7 +136,7 @@ export async function runLightscaperManagedSmokeCurrentV1(plan: LightscaperSmoke
 		const card = await wait(() => [...app.querySelectorAll<HTMLButtonElement>('[data-photo-library] [data-photo-id]')].find(value => value.querySelector('strong')?.textContent === rawName()), 'owned DNG Photo card');
 		card.click(); await wait(() => card.getAttribute('aria-pressed') === 'true', 'actual DNG selection');
 	}
-	async function exportRaw(): Promise<void> {
+	async function exportRaw() {
 		await selectRaw(); await menu(copy.photoFileMenu); await clickSelector(app, '[data-photo-png-export-menu]');
 		const surface = await wait(() => document.querySelector<HTMLElement>('[data-photo-png-export-dialog]'), 'actual PNG output settings');
 		const owner = surface.closest<HTMLElement>('[role="dialog"]'); if (!owner) throw new Error('PNG surface lost its dialog owner.');
@@ -158,7 +158,7 @@ export async function runLightscaperManagedSmokeCurrentV1(plan: LightscaperSmoke
 		return { width: canvas.width, height: canvas.height, pixels: [...context.getImageData(0, 0, canvas.width, canvas.height).data] };
 	}
 }
-function assertSavedExposure(value: LightscaperSmokeRendererReportCurrentV1['final']): void {
+function assertSavedExposure(value: LightscaperSmokeRendererReportCurrentV1['final']) {
 	const raw = value.photos.find(photo => {
 		const document = photo.document as { metadata?: { fileName?: string } }; return document.metadata?.fileName?.endsWith('.dng');
 	});
@@ -167,7 +167,7 @@ function assertSavedExposure(value: LightscaperSmokeRendererReportCurrentV1['fin
 	const effects = photo.versions.find(version => version.id === photo.activeVersionId)?.develop.effects;
 	if (!effects || effects.length !== 1 || effects[0]?.type !== 'tone-ladder-v1' || effects[0].params.exposure !== -1) throw new Error('Saved active RAW Develop recipe differs from the authored exposure.');
 }
-function text(node: Element): string { return (node.getAttribute('aria-label') ?? node.textContent ?? '').trim().replace(/\s+/gu, ' '); }
+function text(node: Element) { return (node.getAttribute('aria-label') ?? node.textContent ?? '').trim().replace(/\s+/gu, ' '); }
 function findLabel<Value extends HTMLElement>(root: ParentNode, selector: string, name: string): Value | undefined {
 	return [...root.querySelectorAll<Value>(selector)].find(value => {
 		if (value.getAttribute('aria-label') === name) return true;
@@ -193,7 +193,7 @@ async function clickSelector(root: ParentNode, selector: string): Promise<void> 
 	const node = await wait(() => { const value = root.querySelector<HTMLButtonElement>(selector); return value && !value.disabled ? value : undefined; }, `enabled ${selector}`);
 	node.focus(); node.click();
 }
-async function setValue(node: HTMLInputElement | HTMLSelectElement, value: string): Promise<void> {
+async function setValue(node: HTMLInputElement | HTMLSelectElement, value: string) {
 	const prototype = node instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLSelectElement.prototype;
 	const setter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
 	if (!setter) throw new Error('Native form setter unavailable.');
@@ -202,7 +202,7 @@ async function setValue(node: HTMLInputElement | HTMLSelectElement, value: strin
 	// Let React commit this controlled field before automating the next action.
 	await new Promise<void>(resolve => { requestAnimationFrame(() => { resolve(); }); });
 }
-function assignFiles(node: HTMLInputElement, files: readonly LightscaperSmokeFileCurrentV1[]): void {
+function assignFiles(node: HTMLInputElement, files: readonly LightscaperSmokeFileCurrentV1[]) {
 	const transfer = new DataTransfer();
 	for (const input of files) {
 		const binary = atob(input.base64); if (binary.length !== input.byteLength || binary.length > 1_048_576) throw new RangeError('Owned File input exceeds its bound.');

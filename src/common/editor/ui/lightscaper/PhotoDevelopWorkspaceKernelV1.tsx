@@ -93,7 +93,7 @@ export default function PhotoDevelopWorkspaceKernelV1(props: Props) {
 	const [snapshotAcknowledgement, setSnapshotAcknowledgement] = useState<Readonly<{ receipt: NonNullable<typeof snapshot.receipt>; message: string }> | null>(null);
 	const [stoppedAutoSync, setStoppedAutoSync] = useState<typeof owner | null>(null);
 	const versionChooser = useRef<HTMLSelectElement | null>(null), restoreVersionFocus = useRef<typeof owner | null>(null);
-	const predecessor = useRef<Promise<void>>(Promise.resolve());
+	const predecessor = useRef(Promise.resolve());
 	const [entryFailure, setEntryFailure] = useState(() => ({ owner, failed: false }));
 	const [resolution, setResolution] = useState(() => ({ owner, photoId: props.photoId, value: 'proxy' as PhotoDevelopResolutionV1 }));
 	const selectedResolution = resolution.owner === owner && resolution.photoId === props.photoId ? resolution : { owner, photoId: props.photoId, value: 'proxy' as const };
@@ -467,7 +467,7 @@ export default function PhotoDevelopWorkspaceKernelV1(props: Props) {
 	</AudioEditorDialogShell>;
 }
 
-function pin<Method extends (...args: never[]) => unknown>(method: Method, receiver: unknown): Method {
+function pin<Method extends (...args: never[]) => unknown>(method: Method, receiver: unknown) {
 	return ((...args: unknown[]): unknown => Reflect.apply(method, receiver, args) as unknown) as unknown as Method;
 }
 

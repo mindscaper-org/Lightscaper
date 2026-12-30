@@ -55,7 +55,7 @@ export function createPhotoVersionForProfileV1<Profile extends PhotoHistoryProfi
 	return readPhoto(profile, { ...photo, activeVersionId: request.id, versions: [...photo.versions,
 		{ id: request.id, name: request.name, createdAt: request.createdAt, kind: 'virtual-copy', develop: source.develop }] });
 }
-function assertProfile(profile: PhotoHistoryProfileV1): void {
+function assertProfile(profile: PhotoHistoryProfileV1) {
 	if (profile !== 'legacy2' && profile !== 'current3' && profile !== 'current4') throw new TypeError('Unsupported fixed photo history profile.');
 }
 function readPhoto<Profile extends PhotoHistoryProfileV1>(profile: Profile, value: unknown): Photo<Profile> {
@@ -64,7 +64,7 @@ function readPhoto<Profile extends PhotoHistoryProfileV1>(profile: Profile, valu
 	const photo = normalizePhotoDocumentCurrentV1(value);
 	return (profile === 'current3' && photo.schemaVersion === 3 ? normalizePhotoDocumentV3(photo) : photo) as Photo<Profile>;
 }
-function readHistory<Profile extends PhotoHistoryProfileV1>(profile: Profile, value: PhotoHistoryForProfileV1<Profile>): PhotoHistoryForProfileV1<Profile> {
+function readHistory<Profile extends PhotoHistoryProfileV1>(profile: Profile, value: PhotoHistoryForProfileV1<Profile>) {
 	assertProfile(profile);
 	// Legacy public APIs retain their existing typed-history behavior. Current
 	// outputs are already detached/frozen; native identity avoids recopying them.
@@ -82,7 +82,7 @@ function readHistory<Profile extends PhotoHistoryProfileV1>(profile: Profile, va
 	const result = Object.freeze({ present, past: retained('past'), future: retained('future'), capacity });
 	issued.set(result, profile); return result;
 }
-function assertSameOriginal(previous: PhotoDocumentCurrentV1, next: PhotoDocumentCurrentV1): void {
+function assertSameOriginal(previous: PhotoDocumentCurrentV1, next: PhotoDocumentCurrentV1) {
 	if (previous.id !== next.id || previous.catalogId !== next.catalogId) throw new RangeError('Photo history cannot change catalog or photo identity.');
 	if (JSON.stringify(previous.original) !== JSON.stringify(next.original)) throw new RangeError('Photo history cannot mutate the retained original.');
 	if (JSON.stringify(previous.extractedMetadata) !== JSON.stringify(next.extractedMetadata)) throw new RangeError('Photo history cannot replace extracted import facts.');
@@ -112,7 +112,7 @@ function freezeHistory<Profile extends PhotoHistoryProfileV1>(profile: Profile, 
 	issued.set(result, profile); return result;
 }
 /** Current history retains only detached, immutable photos admitted by readPhoto. */
-function admittedPhotoByteLength(photo: PhotoDocumentCurrentV1): number {
+function admittedPhotoByteLength(photo: PhotoDocumentCurrentV1) {
 	const cached = admittedPhotoBytes.get(photo);
 	if (cached !== undefined) return cached;
 	const bytes = new TextEncoder().encode(canonicalPhotoDocumentJsonV1(photo)).byteLength;

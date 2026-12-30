@@ -87,7 +87,7 @@ export async function applyPhotoLibraryDefinitionV1(
 	return Object.freeze({ rootRevision: saved.revision, row: definitionRow(saved, kind, key) });
 }
 
-async function readRoot(repository: Pick<PhotoCatalogRepositoryV1, 'loadCatalog'>, catalogId: string, options: Readonly<{ signal?: AbortSignal }>): Promise<PhotoCatalogRootV1> {
+async function readRoot(repository: Pick<PhotoCatalogRepositoryV1, 'loadCatalog'>, catalogId: string, options: Readonly<{ signal?: AbortSignal }>) {
 	const value = await repository.loadCatalog(catalogId); admitPhotoLibraryQueryBuildRequestV1({ signal: options.signal });
 	const root = readValidatedPhotoCatalogRootV1(value);
 	if (root.id !== catalogId) throw new TypeError('Organization requires the selected catalog root.');

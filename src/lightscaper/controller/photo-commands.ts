@@ -66,7 +66,7 @@ export function applyPhotoCommandV1(value: unknown, command: unknown): PhotoDocu
 		activeVersionId: photo.activeVersionId === versionId ? master.id : photo.activeVersionId });
 }
 
-function readPhoto(value: unknown): PhotoDocumentV1 {
+function readPhoto(value: unknown) {
 	const photo = validateLightscaperDocumentV1(value);
 	if (photo.kind !== 'photo') throw new TypeError('Photo commands require one photo document.');
 	return photo;
@@ -78,7 +78,7 @@ function requireVersion(photo: PhotoDocumentV1, versionId: string) {
 	return version;
 }
 
-function requiredText(value: unknown, label: string): string {
+function requiredText(value: unknown, label: string) {
 	if (typeof value !== 'string') throw new TypeError(`${label} requires text.`);
 	return value;
 }

@@ -77,7 +77,7 @@ export function normalizePhotoBatchRenamePlanV1(value: unknown): PhotoBatchRenam
 	const plan = planPhotoBatchRenameV1({ schemaVersion: field(input, 'schemaVersion'), catalogId: field(input, 'catalogId'), rename: field(input, 'rename'),
 		selection: items.map(item => ({ photoId: field(item, 'photoId'), expectedRevision: field(item, 'expectedRevision'), fileName: field(item, 'sourceFileName') })) });
 	for (const item of plan.items) {
-		if (field(items[item.index]!, 'fileName') !== item.fileName) throw new RangeError('Photo batch rename output differs from its recipe binding.');
+		if (field(items[item.index], 'fileName') !== item.fileName) throw new RangeError('Photo batch rename output differs from its recipe binding.');
 	}
 	return plan;
 }
@@ -87,7 +87,7 @@ export async function applyPhotoBatchRenameItemV1(
 	owner: PhotoCommandOwnerV1, value: unknown, selectedIndex: number, options: unknown = {},
 ): Promise<PhotoBatchRenameAcknowledgementV1> {
 	const plan = normalizePhotoBatchRenamePlanV1(value);
-	const item = plan.items[integer(selectedIndex, 0, plan.items.length - 1, 'batch rename selected index')]!;
+	const item = plan.items[integer(selectedIndex, 0, plan.items.length - 1, 'batch rename selected index')];
 	const cancellation = admitPhotoLibraryQueryBuildRequestV1(options);
 	const current = validateLightscaperDocumentV1(owner.history.present);
 	if (current.kind !== 'photo' || current.catalogId !== plan.catalogId || current.id !== item.photoId) {

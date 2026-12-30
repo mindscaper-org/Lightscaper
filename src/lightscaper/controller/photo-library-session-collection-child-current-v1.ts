@@ -11,7 +11,7 @@ interface Host {
 	operation<Result>(run: (signal: AbortSignal) => Promise<Result>, signal?: AbortSignal, admit?: () => void): Promise<Result>;
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 
 /** The Current collection borrows the parent's actual operation and ports;
  * it owns no independent queue, writer lease or native connection. */

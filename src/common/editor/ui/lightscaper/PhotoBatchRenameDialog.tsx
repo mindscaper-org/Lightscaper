@@ -138,7 +138,7 @@ function RenameDraft(props: PhotoBatchRenameDialogPropsV1 & Readonly<{ snapshot:
 	</form>;
 }
 
-function failureMessage(failure: unknown, fallback: string): string {
+function failureMessage(failure: unknown, fallback: string) {
 	try {
 		const descriptor = failure && typeof failure === 'object' ? Object.getOwnPropertyDescriptor(failure, 'message') : undefined;
 		const text = descriptor && 'value' in descriptor && typeof descriptor.value === 'string'

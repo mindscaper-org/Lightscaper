@@ -42,9 +42,9 @@ export function openPhotoLibraryExportJournalForProfileV1(profile: 'legacy2' | '
 	const remove = store.deleteIfCurrent;
 	const catalog = host.catalog, loadPhoto = catalog.loadPhoto, loadOriginal = host.loadOriginal, verifyResources = host.verifyResources, scoped = host.originalSource;
 	const source = scoped === undefined && loadOriginal === undefined ? undefined : capturePhotoLibraryOriginalSourceCurrentV1(scoped,
-		loadOriginal === undefined ? undefined : (original, signal) => Reflect.apply(loadOriginal, host, [original, signal]) as Promise<unknown>);
+		loadOriginal === undefined ? undefined : (original, signal) => Reflect.apply(loadOriginal, host, [original, signal]));
 	if ([get, insert, replace, run, initialize].some(method => typeof method !== 'function')) throw new TypeError('Photo export journal Session requires selected CAS capabilities.');
-	const ready = () => Reflect.apply(initialize, host, []) as Promise<string>;
+	const ready = () => Reflect.apply(initialize, host, []);
 	const operation: Host['operation'] = (...args) => Reflect.apply(run, host, args);
 	return operation(async admitted => {
 		const catalogId = await ready(); check(admitted); const key = photoRasterExportJournalKeyV1(catalogId);
@@ -72,9 +72,9 @@ export function openPhotoLibraryExportJournalForProfileV1(profile: 'legacy2' | '
 						return withPhotoLibraryOriginalCurrentV1(source, { catalogId, photoId: photo.id, original: photo.original }, async body => {
 							try {
 								if (Reflect.apply(BLOB_SIZE, body, []) !== photo.original.byteLength) throw new Error('Photo export journal original length changed.');
-								const bytes = new Uint8Array(await Reflect.apply(BLOB_BYTES, body, []) as ArrayBuffer);
+								const bytes = new Uint8Array(await Reflect.apply(BLOB_BYTES, body, []));
 								try {
-									check(current); const digest = await Reflect.apply(DIGEST, crypto.subtle, ['SHA-256', bytes]) as ArrayBuffer; check(current);
+									check(current); const digest = await Reflect.apply(DIGEST, crypto.subtle, ['SHA-256', bytes]); check(current);
 									if ([...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('') !== photo.original.contentSha256) throw new Error('Photo export journal original hash changed.');
 								} finally { Reflect.apply(FILL, bytes, [0]); }
 								if (profile === 'current3' || photo.schemaVersion === 2) { if (!verifyResources) throw new Error('Photo export journal LUT verification is unavailable.'); await Reflect.apply(verifyResources, host, [photo, current]); check(current); }
@@ -91,7 +91,7 @@ export function openPhotoLibraryExportJournalForProfileV1(profile: 'legacy2' | '
 			}, settings: Object.freeze<PhotoLibraryExportJournalSettings>({
 			...(remove === undefined ? {} : { deleteIfCurrent(candidate: string, expected: unknown) {
 				let before: ReturnType<typeof admitValue>;
-				return operation(async current => { await checked(current); const ack = await Reflect.apply(remove, store, [key, before]) as boolean; if (profile === 'legacy2' || ack !== true) check(current); return ack; }, signal,
+				return operation(async current => { await checked(current); const ack = await Reflect.apply(remove, store, [key, before]); if (profile === 'legacy2' || ack !== true) check(current); return ack; }, signal,
 					() => { admitKey(candidate); before = admitValue(expected); });
 			} }),
 			get(candidate) { return operation(async current => {
@@ -100,12 +100,12 @@ export function openPhotoLibraryExportJournalForProfileV1(profile: 'legacy2' | '
 			}, signal, () => { admitKey(candidate); }); },
 			putIfAbsent(candidate, value) {
 				let next: ReturnType<typeof admitValue>;
-				return operation(async current => { await checked(current); const ack = await Reflect.apply(insert, store, [key, next]) as boolean; if (profile === 'legacy2' || ack !== true) check(current); return ack; }, signal,
+				return operation(async current => { await checked(current); const ack = await Reflect.apply(insert, store, [key, next]); if (profile === 'legacy2' || ack !== true) check(current); return ack; }, signal,
 					() => { admitKey(candidate); next = admitValue(value); });
 			},
 			replaceIfCurrent(candidate, expected, value) {
 				let before: ReturnType<typeof admitValue>, next: ReturnType<typeof admitValue>;
-				return operation(async current => { await checked(current); const ack = await Reflect.apply(replace, store, [key, before, next]) as boolean; if (profile === 'legacy2' || ack !== true) check(current); return ack; }, signal,
+				return operation(async current => { await checked(current); const ack = await Reflect.apply(replace, store, [key, before, next]); if (profile === 'legacy2' || ack !== true) check(current); return ack; }, signal,
 					() => { admitKey(candidate); before = admitValue(expected); next = admitValue(value);
 						if (next.revision !== before.revision + 1) throw new TypeError('Photo export journal CAS revision must advance exactly once.'); });
 			},

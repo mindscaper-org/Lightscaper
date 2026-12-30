@@ -18,11 +18,11 @@ export function associationRecordCurrentV1(value: unknown, keys: readonly string
 	}
 	return row;
 }
-export function associationAbsoluteCurrentV1(value: string): string {
+export function associationAbsoluteCurrentV1(value: string) {
 	if (typeof value !== 'string' || !isAbsolute(value) || resolve(value) !== value || value.includes('\0')) throw new TypeError('Association path must be an absolute canonical spelling.');
 	return value;
 }
-export function associationShaCurrentV1(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+export function associationShaCurrentV1(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
 export async function associationFileCurrentV1(path: string, maximum: number) {
 	associationAbsoluteCurrentV1(path);
 	const before = await lstat(path);
@@ -89,7 +89,7 @@ export function createLightscaperAssociationProcessOwnerCurrentV1(options: Reado
 		return receipt;
 	} });
 }
-export function associationMissingCurrentV1(error: unknown): boolean { return !!error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT'; }
-function same(a: Readonly<{ dev: number; ino: number; size: number; mtimeMs: number; ctimeMs: number }>, b: Readonly<{ dev: number; ino: number; size: number; mtimeMs: number; ctimeMs: number }>): boolean {
+export function associationMissingCurrentV1(error: unknown) { return !!error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT'; }
+function same(a: Readonly<{ dev: number; ino: number; size: number; mtimeMs: number; ctimeMs: number }>, b: Readonly<{ dev: number; ino: number; size: number; mtimeMs: number; ctimeMs: number }>) {
 	return a.dev === b.dev && a.ino === b.ino && a.size === b.size && a.mtimeMs === b.mtimeMs && a.ctimeMs === b.ctimeMs;
 }

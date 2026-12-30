@@ -26,8 +26,8 @@ export default function PhotoDevelopEffects(props: Readonly<{ effects: readonly 
 		const params = { [name]: value };
 		if (!currentEffect(effect)) return false;
 		try { normalizeVideoEffect({ ...effect, params: { ...effect.params, ...params } }); }
-		catch { refusal.current = { effect, name }; setError(effect.type === 'parametric-curves-v1' ? messages.shared.videoEffectCurveParametersInvalid!
-			: effect.type === 'post-crop-vignette-v1' ? messages.shared.videoEffectPostCropVignetteInvalid! : messages.shared.videoEffectParametersInvalid!); return false; }
+		catch { refusal.current = { effect, name }; setError(effect.type === 'parametric-curves-v1' ? messages.shared.videoEffectCurveParametersInvalid
+			: effect.type === 'post-crop-vignette-v1' ? messages.shared.videoEffectPostCropVignetteInvalid : messages.shared.videoEffectParametersInvalid); return false; }
 		refusal.current = null; setError(''); owner.previewEffect(effect.id, params); return true;
 	};
 	const settleGesture = (effect: VideoEffectLeaf, name: string, cancel = false) => {
@@ -53,10 +53,10 @@ export default function PhotoDevelopEffects(props: Readonly<{ effects: readonly 
 						set(effects.map(candidate => candidate.id === effect.id ? { ...candidate, enabled: event.currentTarget.checked } : candidate));
 					}} />{title}</label>
 					<EditorButton type="button" disabled={index === 0} aria-label={`${messages.up}: ${title}`} onClick={() => {
-						const next = [...effects]; [next[index - 1], next[index]] = [next[index]!, next[index - 1]!]; set(next);
+						const next = [...effects]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; set(next);
 					}}>↑</EditorButton>
 					<EditorButton type="button" disabled={index === effects.length - 1} aria-label={`${messages.down}: ${title}`} onClick={() => {
-						const next = [...effects]; [next[index], next[index + 1]] = [next[index + 1]!, next[index]!]; set(next);
+						const next = [...effects]; [next[index], next[index + 1]] = [next[index + 1], next[index]]; set(next);
 					}}>↓</EditorButton>
 					<EditorButton type="button" aria-label={`${messages.remove}: ${title}`} onClick={() => { set(effects.filter(candidate => candidate.id !== effect.id)); }}>×</EditorButton>
 					{!supported && <p>{messages.unsupported}</p>}
@@ -67,8 +67,8 @@ export default function PhotoDevelopEffects(props: Readonly<{ effects: readonly 
 						if (parameter.control === 'curve') {
 							if (typeof value === 'number') throw new TypeError('Curve controls require owning point parameters.');
 							return <VideoCurveControl key={name} label={text} points={value} disabled={disabled || !effect.enabled} isCurrent={() => currentEffect(effect)}
-								messages={{ addPoint: messages.shared.videoEffectCurveAddPoint!, removePoint: messages.shared.videoEffectCurveRemovePoint!,
-									input: messages.shared.videoEffectCurveInput!, output: messages.shared.videoEffectCurveOutput!, invalid: messages.shared.videoEffectCurveInvalid! }}
+								messages={{ addPoint: messages.shared.videoEffectCurveAddPoint, removePoint: messages.shared.videoEffectCurveRemovePoint,
+									input: messages.shared.videoEffectCurveInput, output: messages.shared.videoEffectCurveOutput, invalid: messages.shared.videoEffectCurveInvalid }}
 								onBegin={() => { if (currentEffect(effect)) owner.beginGesture(); }} onPreview={points => { if (currentEffect(effect)) owner.previewEffect(effect.id, { [name]: points }); }}
 								onCommit={() => { if (currentEffect(effect)) owner.commitGesture(); }} onCancel={() => { if (currentEffect(effect)) owner.cancelGesture(); }}
 								onChange={points => { if (!currentEffect(effect)) return; owner.commitGesture();

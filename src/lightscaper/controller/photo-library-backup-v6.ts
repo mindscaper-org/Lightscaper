@@ -17,7 +17,7 @@ export interface PhotoLibraryBackupPortsV6 extends PhotoLibraryBackupPortsV5 {
 	readonly maskRasters: MaskRasterSourcePortV1;
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 
 /** Selected backup chooses V6 only for a complete retained brush closure.
  * Before destination/original demand, independently authenticate every body

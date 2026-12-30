@@ -55,4 +55,4 @@ export async function readPhotoDevelopPresetPackV1(source: AsyncIterable<Uint8Ar
 		primaryIsAbort ? { primaryIsAbort: true } : undefined);
 	if (cleanup.length) throw cleanup[0]; return result!;
 }
-function check(signal?: AbortSignal): void { if (signal) Reflect.apply(nativeAbort, signal, []); }
+function check(signal?: AbortSignal) { if (signal) Reflect.apply(nativeAbort, signal, []); }

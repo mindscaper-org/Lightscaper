@@ -26,12 +26,12 @@ export async function capturePhotoDevelopPresetsArchiveV1(repository: PhotoDevel
 		if (digest(current) !== expectedDigest) throw new PhotoDevelopPresetRevisionConflictError();
 	} });
 
-	async function snapshot(): Promise<PhotoDevelopPresetRowV1 | null> {
+	async function snapshot() {
 		check(); const entry = await read(key); check(); const raw = photoDevelopPresetEntryValue(entry);
 		return raw === undefined ? null : normalizePhotoDevelopPresetRowV1(raw, catalogId);
 	}
-	function check(): void { if (signal) Reflect.apply(nativeAbort, signal, []); }
+	function check() { if (signal) Reflect.apply(nativeAbort, signal, []); }
 }
-function digest(row: PhotoDevelopPresetRowV1 | null): string | null {
+function digest(row: PhotoDevelopPresetRowV1 | null) {
 	return row === null ? null : digestScapeBytes(new TextEncoder().encode(JSON.stringify(row)));
 }

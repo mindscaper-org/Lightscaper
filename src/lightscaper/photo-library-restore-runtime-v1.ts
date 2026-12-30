@@ -59,5 +59,5 @@ export function createPhotoLibraryRestoreRuntimeV1(options: PhotoLibraryRestoreR
 			return closing;
 		},
 	});
-	function finish(): void { cancellation?.detach(); cancellation = null; active = null; }
+	function finish() { cancellation?.detach(); cancellation = null; active = null; }
 }

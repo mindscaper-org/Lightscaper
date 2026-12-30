@@ -12,10 +12,10 @@ import { normalizePhotoPreviewOriginalBindingV1, PHOTO_PREVIEW_SOURCE_LIMITS_V1,
 import { oneOf } from '../catalog/value-validation.ts';
 
 export const PHOTO_CULLING_PREVIEW_RECIPE_CURRENT_V1 = Object.freeze({
-	id: 'lightscaper.raw-culling.camera-embedded.rgba8-contain-nearest', version: 1 as const,
-	decoder: Object.freeze({ id: 'libraw' as const, version: '0.22.2' as const, abiVersion: 1 as const, sha256: manifest.runtime.sha256 }),
-	orientation: 'already-oriented-exif-v1' as const, cameraFit: 'contain-centered-round-v1' as const,
-	sampling: 'nearest-top-left-v1' as const, background: 'opaque-black' as const, fallback: 'original-extent-nearest-v1' as const,
+	id: 'lightscaper.raw-culling.camera-embedded.rgba8-contain-nearest', version: 1,
+	decoder: Object.freeze({ id: 'libraw', version: '0.22.2', abiVersion: 1, sha256: manifest.runtime.sha256 }),
+	orientation: 'already-oriented-exif-v1', cameraFit: 'contain-centered-round-v1',
+	sampling: 'nearest-top-left-v1', background: 'opaque-black', fallback: 'original-extent-nearest-v1',
 });
 const SIDES = Object.freeze({ thumbnail: 512, 'fit-screen': 2048 });
 const FIELDS = ['schemaVersion', 'kind', 'key', 'binding', 'source', 'originalExtent', 'tier', 'recipe', 'output', 'byteLength'];
@@ -41,8 +41,8 @@ export function planPhotoCullingPreviewCurrentV1(value: unknown): Readonly<Photo
 		{ limits: PHOTO_PREVIEW_SOURCE_LIMITS_V1 });
 	const tier = oneOf(field(input, 'tier', 'Current culling preview request'), ['thumbnail', 'fit-screen'] as const, 'Current culling tier');
 	const originalExtent = Object.freeze({ width: binding.width, height: binding.height });
-	const output = Object.freeze({ schemaVersion: 1 as const, ...fitPixelSizeV1(binding.width, binding.height, SIDES[tier], SIDES[tier]),
-		sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const });
+	const output = Object.freeze({ schemaVersion: 1, ...fitPixelSizeV1(binding.width, binding.height, SIDES[tier], SIDES[tier]),
+		sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' });
 	const byteLength = admitPixelFrameV1(output, { limits: { maximumSidePixels: SIDES[tier], maximumPixels: SIDES[tier] ** 2, maximumBytes: SIDES[tier] ** 2 * 4 } }).byteLength;
 	const recipe = PHOTO_CULLING_PREVIEW_RECIPE_CURRENT_V1;
 	const key = `photo-preview-sha256:${bytesToHex(sha256(UTF8.encode(JSON.stringify(['lightscaper-photo-culling-preview', 1, binding, source, originalExtent, tier, recipe, output]))))}`;

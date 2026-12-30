@@ -75,8 +75,8 @@ export function createPhotoLibraryDevelopSessionForProfileV1(profile: Profile, h
 	const initialize = host.ready, readPhoto = repository.loadPhoto, borrowedOperation = host.operation, borrowedEdit = host.edit;
 	const borrowedMutate = legacy?.mutate;
 	if ([initialize, readPhoto, borrowedOperation, borrowedEdit].some(method => typeof method !== 'function')) throw new TypeError('Complete Develop host capabilities are required.');
-	const ready = (): Promise<string> => Reflect.apply(initialize, host, []) as Promise<string>;
-	const operation = <Result>(run: (signal: AbortSignal) => Promise<Result>, signal?: AbortSignal): Promise<Result> => Reflect.apply(borrowedOperation<Result>, host, [run, signal]);
+	const ready = () => Reflect.apply(initialize, host, []);
+	const operation = <Result>(run: (signal: AbortSignal) => Promise<Result>, signal?: AbortSignal) => Reflect.apply(borrowedOperation<Result>, host, [run, signal]);
 	const edit = <Result>(photoId: string, run: (owner: Owner, signal: AbortSignal) => Promise<Result>, signal?: AbortSignal): Promise<Result> => Reflect.apply(borrowedEdit, host, [photoId, run, signal]);
 	const loadPhoto = (catalogId: string, photoId: string) => Reflect.apply(readPhoto, repository, [catalogId, photoId]) as ReturnType<typeof readPhoto>;
 	const original = legacy ? undefined : supplied === undefined ? originalSource ? currentOriginal(originalSource, ready, operation, loadPhoto) : undefined : captureDerivedOriginal(supplied);
@@ -203,7 +203,7 @@ function request(profile: Profile, value: unknown, allowed: readonly string[], r
 	return input;
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal) Reflect.apply(CHECK, signal, []); }
 function assertProfile(value: unknown): asserts value is Profile {
 	if (value !== 'legacy2' && value !== 'current3' && value !== 'current4') throw new RangeError('Unsupported Develop Session profile.');
 }
@@ -219,7 +219,7 @@ function photoForProfile(profile: Profile, value: unknown) {
 }
 function captureDerivedOriginal(value: PhotoLibraryDevelopOriginalPortCurrentV1): Readonly<PhotoLibraryDevelopOriginalPortCurrentV1> {
 	const input = record(value, 'Current derived Original capability', ['withFrame', 'withDerivedFrame']);
-	const bind = <Method extends (...args: never[]) => unknown>(method: Method): Method => {
+	const bind = <Method extends (...args: never[]) => unknown>(method: Method) => {
 		if (typeof method !== 'function') throw new TypeError('Current Original requires complete callable capabilities.');
 		return ((...args: unknown[]) => Reflect.apply(method, value, args)) as unknown as Method;
 	};

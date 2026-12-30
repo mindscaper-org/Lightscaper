@@ -16,7 +16,6 @@ import { admitPhotoSmartCollectionSaveV1, assertPhotoSmartCollectionContextV1, P
 	type PhotoSmartCollectionWriteOptionsV1, type PhotoSmartCollectionSignalOptionsV1, type PhotoSmartCollectionWriteReceiptV1 } from './photo-smart-collection-repository-types-v1.ts';
 import { assertPhotoStackQuerySignalV1, withPhotoStackQuerySignalV1 } from './photo-stack-query-signal-v1.ts';
 import { id } from './value-validation.ts';
-import type { PhotoCatalogRootV1 } from './types.ts';
 
 const nativeAborted = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'aborted')!.get!;
 const nativeReason = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
@@ -58,7 +57,7 @@ export async function withPhotoSmartCollectionWriteSignalV1<Result>(signal: Abor
 	if (signal === undefined) return run(undefined);
 	assertPhotoStackQuerySignalV1(signal);
 	const stop = new NativeAbortController();
-	const forward = (): void => { const reason: unknown = Reflect.apply(nativeReason, signal, []); Reflect.apply(nativeAbort, stop, [reason]); };
+	const forward = () => { const reason: unknown = Reflect.apply(nativeReason, signal, []); Reflect.apply(nativeAbort, stop, [reason]); };
 	try {
 		Reflect.apply(nativeAdd, signal, ['abort', forward, { once: true }]);
 		if (Reflect.apply(nativeAborted, signal, []) === true) forward();
@@ -104,8 +103,8 @@ async function write(database: IDBDatabase, catalogId: string, collectionId: str
 		}, signal);
 	});
 }
-function increment(value: number): number { return smartCollectionRevisionV1(value + 1); }
-function nextRoot(context: PhotoSmartCollectionStorageContextV1): PhotoCatalogRootV1 {
+function increment(value: number) { return smartCollectionRevisionV1(value + 1); }
+function nextRoot(context: PhotoSmartCollectionStorageContextV1) {
 	const root = validateLightscaperDocumentV1({ ...context.root, revision: increment(context.root.revision) });
 	if (root.kind !== 'photo-catalog') throw new TypeError('A catalog root is required.'); return root;
 }

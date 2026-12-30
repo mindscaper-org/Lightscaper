@@ -23,11 +23,11 @@ export class LightscaperManagedSmokeMailboxCurrentV1 {
 		console.debug(`LightscaperManagedCustody:${this.#nonce}:${id}`); return work;
 	}
 	take(): Readonly<{ id: number; photoIds: readonly string[] }> | null { const current = this.#pending; return current ? Object.freeze({ id: current.id, photoIds: current.photoIds }) : null; }
-	deliver(id: number, value: Custody): void {
+	deliver(id: number, value: Custody) {
 		const current = this.#pending;
 		if (!current || current.id !== id || JSON.stringify(value).length > 512 * 1024) throw new TypeError('Smoke custody reply does not own its bounded checkpoint.');
 		this.#pending = undefined; clearTimeout(current.timer); current.resolve(value);
 	}
-	reject(id: number, message: string): void { const current = this.#pending; if (!current || current.id !== id) return; this.#pending = undefined; clearTimeout(current.timer); current.reject(new Error(message.slice(0, 2048))); }
-	retire(): void { this.#closed = true; if (this.#pending) this.reject(this.#pending.id, 'Smoke custody checkpoint retired.'); }
+	reject(id: number, message: string) { const current = this.#pending; if (!current || current.id !== id) return; this.#pending = undefined; clearTimeout(current.timer); current.reject(new Error(message.slice(0, 2048))); }
+	retire() { this.#closed = true; if (this.#pending) this.reject(this.#pending.id, 'Smoke custody checkpoint retired.'); }
 }

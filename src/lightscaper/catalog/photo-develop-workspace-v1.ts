@@ -35,7 +35,7 @@ export function normalizePhotoDevelopWorkspaceV1(value: unknown): PhotoDevelopWo
 	if (field(input, 'schemaVersion') !== 1) throw new RangeError('Unsupported photo develop workspace version.');
 	if (field(input, 'kind') !== 'photo-develop-workspace') throw new RangeError('Unsupported photo develop workspace kind.');
 	let admittedBytes = 0;
-	const admit = <Value>(candidate: Value): Value => {
+	const admit = <Value>(candidate: Value) => {
 		admittedBytes += byteLength(candidate);
 		assertByteLength(admittedBytes);
 		return candidate;
@@ -57,7 +57,7 @@ export function createPhotoDevelopWorkspaceV1(develop: unknown, step: Step): Pho
 export function commitPhotoDevelopWorkspaceV1(value: unknown, develop: unknown, step: Step): PhotoDevelopWorkspaceV1 {
 	const workspace = normalizePhotoDevelopWorkspaceV1(value);
 	const next = normalizeEntry({ ...readStep(step), develop });
-	if (JSON.stringify(next.develop) === JSON.stringify(workspace.entries[workspace.cursor]!.develop)) return workspace;
+	if (JSON.stringify(next.develop) === JSON.stringify(workspace.entries[workspace.cursor].develop)) return workspace;
 	const entries = [...workspace.entries.slice(0, workspace.cursor + 1), next].slice(-LIMITS.maximumHistoryEntries);
 	while (byteLength(workspaceValue(entries, entries.length - 1, workspace.snapshots)) > LIMITS.maximumDocumentBytes) {
 		if (entries.length === 1) throw new RangeError('Photo develop workspace exceeds its byte budget.');
@@ -79,7 +79,7 @@ export function savePhotoDevelopSnapshotV1(value: unknown,
 	const workspace = normalizePhotoDevelopWorkspaceV1(value);
 	const input = record(request, 'photo develop snapshot request', ['id', 'name', 'createdAt']);
 	const snapshot = normalizeSnapshot({ id: field(input, 'id'), name: field(input, 'name'), createdAt: field(input, 'createdAt'),
-		develop: workspace.entries[workspace.cursor]!.develop });
+		develop: workspace.entries[workspace.cursor].develop });
 	if (workspace.snapshots.some(candidate => candidate.id === snapshot.id)) throw new RangeError('Duplicate photo develop snapshot ID.');
 	if (workspace.snapshots.length === MAXIMUM_SNAPSHOTS) throw new RangeError('Photo develop snapshot capacity is exhausted.');
 	return freezeWorkspace(workspace.entries, workspace.cursor, [...workspace.snapshots, snapshot]);
@@ -104,7 +104,7 @@ export function deletePhotoDevelopSnapshotV1(value: unknown, snapshotIdValue: st
 	return freezeWorkspace(workspace.entries, workspace.cursor, workspace.snapshots.filter(snapshot => snapshot.id !== snapshotId));
 }
 
-export function serializePhotoDevelopWorkspaceV1(value: unknown): string {
+export function serializePhotoDevelopWorkspaceV1(value: unknown) {
 	return JSON.stringify(normalizePhotoDevelopWorkspaceV1(value));
 }
 
@@ -149,10 +149,10 @@ function freezeWorkspace(entries: readonly PhotoDevelopHistoryEntryV1[], cursor:
 	return result;
 }
 
-function byteLength(value: unknown): number { return new TextEncoder().encode(JSON.stringify(value)).byteLength; }
-function historyTime(value: unknown): string | null {
+function byteLength(value: unknown) { return new TextEncoder().encode(JSON.stringify(value)).byteLength; }
+function historyTime(value: unknown) {
 	return value === null ? null : utcTimestamp(value, 'photo develop history time');
 }
-function assertByteLength(value: number): void {
+function assertByteLength(value: number) {
 	if (value > LIMITS.maximumDocumentBytes) throw new RangeError('Photo develop workspace exceeds its byte budget.');
 }

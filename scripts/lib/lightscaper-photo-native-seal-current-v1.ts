@@ -5,7 +5,7 @@ import type { PhotoNativeTargetCurrentV1 } from '../../src/lightscaper/desktop-p
 /** Seal before inventory capture. Electron packaging preserves these final nested
  * bytes; app/installer signing is independent. Windows PE helpers carry no
  * Authenticode claim and are authenticated by the protected app inventory. */
-export async function sealPhotoNativeCodeCurrentV1(root: string, target: PhotoNativeTargetCurrentV1, names: readonly string[], signal?: AbortSignal): Promise<void> {
+export async function sealPhotoNativeCodeCurrentV1(root: string, target: PhotoNativeTargetCurrentV1, names: readonly string[], signal?: AbortSignal) {
  if (target !== 'mac-arm64') return;
  const release = process.env.SCAPE_MAC_SIGNING === 'true', identity = release ? process.env.CSC_NAME : '-';
  if (!identity || (release && (!identity.startsWith('Developer ID Application: ') || !/^[A-Z0-9]{10}$/u.test(process.env.APPLE_TEAM_ID ?? '')))) throw new Error('Photo native release sealing requires the configured Developer ID and team.');
@@ -15,7 +15,7 @@ export async function sealPhotoNativeCodeCurrentV1(root: string, target: PhotoNa
  }
  await verifyPhotoNativeCodeCurrentV1(root, target, names, signal);
 }
-export async function verifyPhotoNativeCodeCurrentV1(root: string, target: PhotoNativeTargetCurrentV1, names: readonly string[], signal?: AbortSignal): Promise<void> {
+export async function verifyPhotoNativeCodeCurrentV1(root: string, target: PhotoNativeTargetCurrentV1, names: readonly string[], signal?: AbortSignal) {
  if (target !== 'mac-arm64') return;
  for (const name of names) await tool('/usr/bin/codesign', ['--verify', '--strict', '--verbose=2', ...(process.env.SCAPE_MAC_SIGNING === 'true'
   ? ['--test-requirement', `anchor apple generic and certificate leaf[subject.OU] = "${process.env.APPLE_TEAM_ID ?? ''}"`] : []), join(root, name)], signal);

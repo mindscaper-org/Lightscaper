@@ -56,6 +56,6 @@ export async function prepareLightscaperDesktopCurrentV1(repositoryRoot: string,
 	console.log(`Prepared Lightscaper ${metadata.applicationVersion} for ${target.platform}-${target.arch} at ${buildRoot}.`);
 }
 
-async function writeJson(path: string, value: unknown): Promise<void> {
+async function writeJson(path: string, value: unknown) {
 	await writeFile(path, `${JSON.stringify(value, null, '\t')}\n`, { flag: 'wx' });
 }

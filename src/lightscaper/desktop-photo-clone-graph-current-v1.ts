@@ -25,7 +25,7 @@ export function transformDesktopPhotoCloneGraphCurrentV1(value: unknown, hosts: 
 	const pending: object[] = [], seen = new Set<object>(), replacements = new Map<object, object>();
 	const found: DesktopPhotoCloneHostCurrentV1[] = [], used = new Set<object>();
 	let bytes = initialBytes, fields = 0;
-	const charge = (count: number): void => {
+	const charge = (count: number) => {
 		bytes += count; if (!Number.isSafeInteger(bytes) || bytes > DESKTOP_PHOTO_CLONE_LIMITS_CURRENT_V1.maximumBytes) throw new RangeError('Desktop Photo clone exceeds its transfer byte capacity.');
 	};
 	const visit = (entry: unknown): unknown => {

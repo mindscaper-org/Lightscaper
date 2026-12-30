@@ -94,7 +94,7 @@ export function createLightscaperManagedSmokeHooksCurrentV1(options: Readonly<{
 	const resultPath = join(root, `${plan.nonce}.stage-${plan.stage}.result.json`);
 	const timeout = setTimeout(() => { options.reportFailure(new Error(`Managed desktop stage ${plan.stage} timed out; downloads ${JSON.stringify(observedDownloads)}`)); }, 180_000);
 	return Object.freeze({
-		...(linked?{chooseLinkedRoot:async(signal?:AbortSignal)=>{signal?.throwIfAborted();const metadata=lstatSync(linkedRoot);if(!metadata.isDirectory()||metadata.isSymbolicLink()||realpathSync(linkedRoot)!==linkedRoot)throw new Error('Owned linked chooser directory changed.');return Object.freeze({path:Object.freeze({encoding:process.platform==='win32'?'windows-utf16le' as const:'posix-bytes' as const,bytes:new Uint8Array(Buffer.from(linkedRoot,process.platform==='win32'?'utf16le':'utf8'))}),displayName:'Owned linked sources'});}}:{}),
+		...(linked?{chooseLinkedRoot:async(signal?:AbortSignal)=>{signal?.throwIfAborted();const metadata=lstatSync(linkedRoot);if(!metadata.isDirectory()||metadata.isSymbolicLink()||realpathSync(linkedRoot)!==linkedRoot)throw new Error('Owned linked chooser directory changed.');return Object.freeze({path:Object.freeze({encoding:process.platform==='win32'?'windows-utf16le':'posix-bytes',bytes:new Uint8Array(Buffer.from(linkedRoot,process.platform==='win32'?'utf16le':'utf8'))}),displayName:'Owned linked sources'});}}:{}),
 		beforeArchiveReady: async (window: BrowserWindow) => {
 			try { await prepareLightscaperManagedSmokeRendererCurrentV1(window, options.rendererScript, plan.renderer); }
 			catch (primary) { try { await native?.close();await raw?.close(); } catch (cleanup) { throw new AggregateError([primary, cleanup], 'Smoke native preparation and observer retirement failed.', { cause: cleanup }); } throw primary; }
@@ -214,7 +214,7 @@ function record(value: unknown, keys: readonly string[], optional: readonly stri
 	}
 	return output;
 }
-function hash(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+function hash(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
 function deferred<Value>() {
 	let resolve!: (value: Value) => void, reject!: (error: unknown) => void;
 	const promise = new Promise<Value>((yes, no) => { resolve = yes; reject = no; });

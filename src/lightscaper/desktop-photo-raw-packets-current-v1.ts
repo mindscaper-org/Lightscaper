@@ -4,7 +4,7 @@ import { readDesktopPhotoRawRequestCurrentV1 as request, readDesktopPhotoRawTick
 import { readDesktopPhotoLibrarySessionHandleCurrentV1 as handle } from './desktop-photo-library-session-protocol-current-v1.ts';
 import { copyDesktopPhotoBytesCurrentV1 as copy, desktopPhotoDigestCurrentV1 as digest } from './desktop-photo-transfer-bytes-current-v1.ts';
 const FIELDS: Readonly<Record<string, readonly string[]>> = Object.freeze({ available: [], begin: ['expectedBytes', 'expectedSha256'], write: ['handle', 'sequence', 'offset', 'bytes'], finish: ['handle'], close: ['handle'] });
-function integer(value: unknown, maximum: number, minimum = 0): number {
+function integer(value: unknown, maximum: number, minimum = 0) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || Object.is(value, -0) || value < minimum || value > maximum) throw new RangeError('Native RAW packet exceeds its fixed integer bound.'); return value;
 }
 /** Four fixed purpose channels. RAW output never uses the encoded-body budget. */
@@ -12,7 +12,7 @@ export function readDesktopPhotoRawPacketCurrentV1(family: string, value: unknow
 	if (family === 'raw-input') {
 		const operation = field(value as Record<string, unknown>, 'operation', 'native RAW input packet');
 		if (typeof operation !== 'string' || !Object.hasOwn(FIELDS, operation)) throw new TypeError('Unknown fixed native RAW input operation.');
-		const p = record(value, 'native RAW input packet', ['operation', ...FIELDS[operation]!]);
+		const p = record(value, 'native RAW input packet', ['operation', ...FIELDS[operation]]);
 		if (operation === 'available') return Object.freeze({ operation });
 		if (operation === 'begin') return Object.freeze({ operation, expectedBytes: integer(p.expectedBytes, 67_108_864, 1), expectedSha256: digest(p.expectedSha256) });
 		const selected = handle(p.handle, 'raw-input');

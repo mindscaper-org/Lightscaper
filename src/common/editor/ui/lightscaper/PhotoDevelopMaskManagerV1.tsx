@@ -37,7 +37,7 @@ type Form = Readonly<{ source: ImageDevelopStateCurrentV1; draft: ImageDevelopSt
  * Develop owner; this dialog never acquires a mask resource. */
 export default function PhotoDevelopMaskManagerV1(props: PhotoDevelopMaskManagerPropsV1) {
 	const text = photoDevelopMaskManagementCopy(props.locale), messages = photoDevelopCopy(props.locale);
-	const [form, setForm] = useState<Form>(() => initial(props.develop));
+	const [form, setForm] = useState(() => initial(props.develop));
 	if (form.source !== props.develop) setForm(initial(props.develop));
 	const latest = useRef(props); latest.current = props;
 	const rendered = useRef(form); rendered.current = form;

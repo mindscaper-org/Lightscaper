@@ -12,7 +12,7 @@ export class PhotoCommandOwnerCurrentV1 extends PhotoCommandOwnerKernel<'current
 		super('current4', repository, photo, capacity);
 	}
 	static async open(repository: PhotoCommandRepositoryPortCurrentV1, catalogId: string, photoId: string, capacity = 20): Promise<PhotoCommandOwnerCurrentV1> {
-		const opened = await loadPhotoCommandRepositoryV1<'current4'>(repository, catalogId, photoId);
+		const opened = await loadPhotoCommandRepositoryV1(repository, catalogId, photoId);
 		return new PhotoCommandOwnerCurrentV1(opened.repository, opened.photo, capacity);
 	}
 }

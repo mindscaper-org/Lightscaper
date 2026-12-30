@@ -38,7 +38,7 @@ export function readPhotoSmartCollectionSummaryRecordV1(value: unknown, catalogI
 	return document;
 }
 
-function checkSummaryBudget(value: PhotoSmartCollectionSummaryRecordV1): void {
+function checkSummaryBudget(value: PhotoSmartCollectionSummaryRecordV1) {
 	if (new TextEncoder().encode(JSON.stringify(value)).byteLength > PHOTO_SMART_COLLECTION_LIMITS_V1.maximumSummaryBytes) {
 		throw new RangeError('Stored smart collection summary exceeds its 4096 byte budget.');
 	}
@@ -89,7 +89,7 @@ export interface PhotoSmartCollectionArchiveCaptureV1 {
 	readonly verify: () => Promise<void>;
 }
 /** Query2 defaults are useful for transient callers, but cannot repair an incomplete archived recipe. */
-export function assertPhotoSmartCollectionArchiveQueryV1(_document: PhotoSmartCollectionV1, raw: unknown): void {
+export function assertPhotoSmartCollectionArchiveQueryV1(_document: PhotoSmartCollectionV1, raw: unknown) {
 	const input = record(raw, 'archive saved collection record', ['key', 'catalogId', 'referenceKeys', 'document']);
 	const definition = record(field(input, 'document'), 'archive saved collection definition',
 		['schemaVersion', 'kind', 'catalogId', 'id', 'name', 'revision', 'query']);

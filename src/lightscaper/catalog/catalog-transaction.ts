@@ -3,7 +3,7 @@
 import { transact } from '../../common/media/indexeddb.ts';
 const nativeThrowIfAborted = AbortSignal.prototype.throwIfAborted;
 
-export function assertNotAborted(signal?: AbortSignal): void {
+export function assertNotAborted(signal?: AbortSignal) {
 	if (signal) Reflect.apply(nativeThrowIfAborted, signal, []);
 }
 
@@ -16,7 +16,7 @@ export async function catalogTransaction<Result>(
 ): Promise<Result> {
 	assertNotAborted(signal);
 	let active: IDBTransaction | undefined;
-	const abort = (): void => { try { active?.abort(); } catch { /* A completed transaction is already closed. */ } };
+	const abort = () => { try { active?.abort(); } catch { /* A completed transaction is already closed. */ } };
 	signal?.addEventListener('abort', abort, { once: true });
 	try {
 		return await transact(database, stores, mode, (stores, transaction) => {

@@ -52,7 +52,7 @@ export function planPhotoImportSettingsV1(files: unknown, catalog: unknown, valu
 export function applyPhotoImportSettingsV1(value: unknown, plan: Readonly<PhotoImportSettingsPlanV1>, selectedIndex: number): PhotoDocumentV1 {
 	if (!plan || !plans.has(plan)) throw new TypeError('Photo import requires its admitted transient settings plan.');
 	const index = integer(selectedIndex, 0, plan.names.length - 1, 'selected photo index');
-	const selected = plan.names[index]!;
+	const selected = plan.names[index];
 	const photo = validateLightscaperDocumentV1(value);
 	if (photo.kind !== 'photo' || photo.catalogId !== plan.catalogId || photo.revision !== 0
 		|| photo.original.name !== selected.sourceName || photo.metadata.fileName !== selected.sourceName) {

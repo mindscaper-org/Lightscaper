@@ -19,7 +19,7 @@ const SIZE = Object.getOwnPropertyDescriptor(Blob.prototype, 'size')!.get!;
  * independently read it back before their own output is removed. */
 export async function createDebugOutputCurrentV1(storage: Storage | undefined, signal: AbortSignal): Promise<DebugOutputStageCurrentV1> {
 	check(signal); const token = crypto.randomUUID();
-	const indexed = async (): Promise<DebugOutputStageCurrentV1> => {
+	const indexed = async () => {
 		check(signal);
 		const { createIndexedDbDebugOutputCurrentV1 } = await import('./photo-library-debug-indexeddb-output-current-v1.ts');
 		return createIndexedDbDebugOutputCurrentV1(globalThis.indexedDB, token);

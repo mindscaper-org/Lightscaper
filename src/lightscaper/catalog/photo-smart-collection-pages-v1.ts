@@ -41,8 +41,8 @@ export async function readPhotoSmartCollectionPageV1(database: IDBDatabase, cata
 				if (items.length === LIMITS.maximumPageItems) resolve(); else current.continue();
 			}
 		});
-		const continuation = items.length === LIMITS.maximumPageItems && lastKey !== null ? Object.freeze({ schemaVersion: 1 as const,
-			kind: 'photo-smart-collection-page' as const, scope: 'smart-collections' as const, catalogId: catalog,
+		const continuation = items.length === LIMITS.maximumPageItems && lastKey !== null ? Object.freeze({ schemaVersion: 1,
+			kind: 'photo-smart-collection-page', scope: 'smart-collections', catalogId: catalog,
 			catalogRevision: context.root.revision, indexRevision: context.index.indexRevision, stateRevision: context.state.revision, afterKey: lastKey }) : null;
 		return Object.freeze({ items: Object.freeze(items), continuation });
 	}, signal));

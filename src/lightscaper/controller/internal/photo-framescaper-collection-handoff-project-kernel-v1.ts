@@ -42,7 +42,7 @@ export function createPhotoFramescaperCollectionHandoffProjectForProfileV1(
 		if (source.canonical.frameCount !== 1) throw new RangeError('Collection handoff requires single still sources.');
 		const frameCount = (BigInt(source.canonical.durationTicks) * 30n + denominator - 1n) / denominator;
 		if (nextFrame + frameCount > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError('Collection sequence frame range is unsafe.');
-		const clipId = clipIds[index]!;
+		const clipId = clipIds[index];
 		commands.push({ type: 'image-source/set', sourceId: source.id, expectedSource: null, source },
 			{ type: 'image-clip/set', clipId, expectedClip: null, expectedPlacement: null,
 				clip: { schemaVersion: 1, kind: 'image', id: clipId, sourceId: source.id, sequenceId,

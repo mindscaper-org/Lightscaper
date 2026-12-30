@@ -163,18 +163,18 @@ export function usePhotoSavedFilters({ generation, execute }: Options) {
 		busy, readPage, readSnapshot, apply, use, showAll };
 }
 function empty(generation: unknown): View { return { generation, page: null, loaded: null, receipt: null, notice: null, error: null }; }
-function checkSignal(signal: AbortSignal): void { Reflect.apply(nativeThrow, signal, []); }
-function cancelled(signal: AbortSignal, value: unknown): boolean {
+function checkSignal(signal: AbortSignal) { Reflect.apply(nativeThrow, signal, []); }
+function cancelled(signal: AbortSignal, value: unknown) {
 	return Reflect.apply(nativeAborted, signal, []) === true && value === Reflect.apply(nativeReason, signal, []);
 }
 function savedPort(session: Pick<PhotoLibrarySessionPortV1, 'savedCollections'>) {
 	if (!session.savedCollections) throw new Error('Saved photo filters are unavailable.');
 	return session.savedCollections;
 }
-function stableId(value: string): void {
+function stableId(value: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Saved filter requires a stable ID.');
 }
-function boundedCursor(value: string | null): void {
+function boundedCursor(value: string | null) {
 	if (value !== null && (typeof value !== 'string' || new TextEncoder().encode(value).byteLength > LIMITS.maximumCursorBytes)) {
 		throw new TypeError('Saved filter page requires a bounded opaque cursor.');
 	}
@@ -196,7 +196,7 @@ function copyReceipt(receipt: PhotoLibrarySavedCollectionAcknowledgementV1): Pho
 	return Object.freeze({ outcome: receipt.outcome, collectionId: receipt.collectionId, context: copyContext(receipt.context),
 		summary: receipt.summary === null ? null : copySummary(receipt.summary), notices: Object.freeze([...receipt.notices]) });
 }
-function message(value: unknown): string {
+function message(value: unknown) {
 	try {
 		const descriptor = value && typeof value === 'object' ? Object.getOwnPropertyDescriptor(value, 'message') : undefined;
 		if (descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string') return descriptor.value.slice(0, 2048);

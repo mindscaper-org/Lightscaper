@@ -25,7 +25,7 @@ const ABORT = AbortController.prototype.abort, REASON = Object.getOwnPropertyDes
 export function createDesktopPhotoLibrarySessionServiceCurrentV1(transport: Readonly<DesktopPhotoLibrarySessionClientTransportCurrentV1>): Service {
 	const invokeMethod = transport.invoke, install = transport.installRetirement;
 	if (typeof invokeMethod !== 'function' || typeof install !== 'function') throw new TypeError('Installed native Session transport required.');
-	const invoke: Invoke = (channel, value) => Reflect.apply(invokeMethod, transport, [channel, value]) as Promise<unknown>;
+	const invoke: Invoke = (channel, value) => Reflect.apply(invokeMethod, transport, [channel, value]);
 	let opening = false;
 	return Object.freeze<Service>({ open(options, localOwner) {
 		if (opening) return Promise.reject(new Error('A desktop selected Session already owns this connection.'));
@@ -34,10 +34,10 @@ export function createDesktopPhotoLibrarySessionServiceCurrentV1(transport: Read
 		let rawOwner: ReturnType<typeof rawClient> | undefined;
 		let calls: Calls | undefined, closing: Promise<void> | undefined, stopSent: Promise<unknown> | undefined;
 		const controller = new AbortController(), openId = randomId();
-		const stopLocal = (): Promise<void> => {
+		const stopLocal = () => {
 			calls?.fence();
 			if (localClosing) return localClosing;
-			let resolve!: () => void, reject!: (reason: unknown) => void; localClosing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+			let resolve!: () => void, reject!: (reason: unknown) => void; localClosing = new Promise((yes, no) => { resolve = yes; reject = no; });
 			try { if (!localClose) throw new Error('Native Session local owner is not captured.'); const joins = [localClose(), ...(rawOwner ? [rawOwner.close()] : [])]; void Promise.allSettled(joins).then(results => { const errors = results.flatMap(r => r.status === 'rejected' ? [r.reason as unknown] : []); if (errors.length) reject(new AggregateError(errors, 'Native local Session and RAW owners did not retire.')); else resolve(); }); } catch (error) { reject(error); }
 			if (!controller.signal.aborted) Reflect.apply(ABORT, controller, [new DOMException('The native Session is retiring.', 'AbortError')]);
 			void localClosing.catch(() => undefined); return localClosing;
@@ -45,14 +45,14 @@ export function createDesktopPhotoLibrarySessionServiceCurrentV1(transport: Read
 		let admitted: { name: string; signal?: AbortSignal };
 		try {
 			const close = localOwner.close; if (typeof close !== 'function') throw new TypeError('Actual local Session retirement owner required.');
-			localClose = () => Reflect.apply(close, localOwner, []) as Promise<void>;
-			remove = Reflect.apply(install, transport, [openId, (_kind: 'stop' | 'retire') => stopLocal()]) as () => void;
+			localClose = () => Reflect.apply(close, localOwner, []);
+			remove = Reflect.apply(install, transport, [openId, (_kind) => stopLocal()]);
 			if (typeof remove !== 'function') throw new TypeError('Installed lifecycle connection must return its detach owner.');
 			const row = record(options, 'desktop Session open', ['name', 'signal'], ['name']);
 			const signal = signalOf(Object.hasOwn(row, 'signal') ? { signal: field(row, 'signal', 'desktop Session open') } : {});
 			admitted = { name: name(field(row, 'name', 'desktop Session open'), 'native Session name'), ...(signal ? { signal } : {}) };
 			if (signal) {
-				const abort = (): void => { Reflect.apply(ABORT, controller, [Reflect.apply(REASON, signal, [])]); void stopLocal().catch(() => undefined);
+				const abort = () => { Reflect.apply(ABORT, controller, [Reflect.apply(REASON, signal, [])]); void stopLocal().catch(() => undefined);
 					stopSent ??= invoke(CHANNELS.stop, { openId }); void stopSent.catch(error => calls?.notice(error)); };
 				Reflect.apply(ADD, signal, ['abort', abort, { once: true }]); detach = () => Reflect.apply(REMOVE, signal, ['abort', abort]); if (signal.aborted) abort();
 			}
@@ -75,10 +75,10 @@ export function createDesktopPhotoLibrarySessionServiceCurrentV1(transport: Read
 			try { await close(); } catch (cleanup) { if (!Object.is(primary, cleanup)) throw new AggregateError([primary, cleanup], 'Native Session opening and retirement failed.', { cause: cleanup }); }
 			throw primary;
 		})();
-		function stop(): void { void stopLocal().catch(error => calls?.notice(error)); stopSent ??= invoke(CHANNELS.stop, { openId }); void stopSent.catch(error => calls?.notice(error)); }
+		function stop() { void stopLocal().catch(error => calls?.notice(error)); stopSent ??= invoke(CHANNELS.stop, { openId }); void stopSent.catch(error => calls?.notice(error)); }
 		function close(): Promise<void> {
 			if (closing) return closing;
-			let resolve!: () => void, reject!: (reason: unknown) => void; closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+			let resolve!: () => void, reject!: (reason: unknown) => void; closing = new Promise((yes, no) => { resolve = yes; reject = no; });
 			const local = stopLocal();
 			void (async () => { const errors: unknown[] = [];
 				try { await invoke(CHANNELS.close, { openId }); } catch (error) { errors.push(error); }
@@ -90,4 +90,4 @@ export function createDesktopPhotoLibrarySessionServiceCurrentV1(transport: Read
 		}
 	} });
 }
-function randomId(): string { const bytes = new Uint8Array(32); Reflect.apply(RANDOM, crypto, [bytes]); return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join(''); }
+function randomId() { const bytes = new Uint8Array(32); Reflect.apply(RANDOM, crypto, [bytes]); return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join(''); }

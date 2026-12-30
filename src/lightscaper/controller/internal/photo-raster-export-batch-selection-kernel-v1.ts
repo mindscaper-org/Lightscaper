@@ -55,7 +55,7 @@ export async function preparePhotoRasterBatchSelectionForProfileV1(profile: Phot
 	if (outcome !== 'completed' || catalogId === null || members.length !== selection.length) throw new DOMException('Photo export catalog changed.', 'AbortError');
 	return Object.freeze({ catalogId, members: Object.freeze(members) });
 }
-function identity(value: unknown): string {
+function identity(value: unknown) {
 	if (typeof value !== 'string' || value.length > 128 || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/u.test(value)) throw new TypeError('Photo export requires stable identity.');
 	return value;
 }

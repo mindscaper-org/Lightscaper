@@ -16,7 +16,7 @@ export function readLightscaperManagedSmokeOptionsCurrentV1(args: readonly strin
 	const paths = new Set(['--executable', '--runtime-root', '--output-root', '--windows-job-helper']);
 	const values = new Map<string, string>(); let allowNoSandbox = false;
 	for (let at = 0; at < args.length; at++) {
-		const name = args[at]!;
+		const name = args[at];
 		if (name === '--allow-no-sandbox') {
 			if (allowNoSandbox) throw new Error('Duplicate no-sandbox option.');
 			allowNoSandbox = true; continue;

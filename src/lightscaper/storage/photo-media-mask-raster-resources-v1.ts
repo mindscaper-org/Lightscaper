@@ -61,7 +61,7 @@ export function createPhotoMediaMaskRasterResourcesV1(
 			} finally { verifying = false; }
 		});
 	}
-	function close(): Promise<void> {
+	function close() {
 		if (closing) return closing;
 		closed = true;
 		closing = Promise.resolve().then(async () => { await Promise.all([render.close(), verify.close(), writer.close()]); });
@@ -69,9 +69,9 @@ export function createPhotoMediaMaskRasterResourcesV1(
 	}
 }
 
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 
-function admitReference(value: unknown): Readonly<BrushMaskResourceReferenceV1> {
+function admitReference(value: unknown) {
 	const fields = ['storageKey', 'sha256', 'width', 'height', 'byteLength'] as const;
 	const input = record(value, 'selected brush reference', fields), reference = normalizeBrushMaskResourceReferenceV1(field(input, 'storageKey', 'selected brush reference'));
 	for (const key of fields) if (field(input, key, 'selected brush reference') !== reference[key]) throw new TypeError('Selected brush reference differs from its canonical key.');

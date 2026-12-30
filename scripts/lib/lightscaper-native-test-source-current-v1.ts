@@ -7,7 +7,7 @@ import manifest from '../../config/lightscaper-libraw-runtime-manifest.json' wit
 
 /** Fresh test-owned extraction of the exact committed upstream archive. It is
  * removed with the fixture root after the runner joins all native consumers. */
-export function prepareLightscaperNativeTestSourceCurrentV1(repositoryRoot: string, fixtureRoot: string): string {
+export function prepareLightscaperNativeTestSourceCurrentV1(repositoryRoot: string, fixtureRoot: string) {
 	const pin = manifest.upstream.sourceArchive, bytes = readFileSync(join(repositoryRoot, pin.path));
 	if (bytes.byteLength !== pin.byteLength || createHash('sha256').update(bytes).digest('hex') !== pin.sha256) throw new Error('Native RAW test source archive differs from its pin.');
 	const directory = join(fixtureRoot, 'libraw-source'), archive = join(directory, 'source.tar.gz');

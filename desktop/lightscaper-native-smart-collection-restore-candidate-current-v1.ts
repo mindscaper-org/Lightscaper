@@ -58,7 +58,7 @@ export async function createLightscaperNativeSmartCollectionRestoreCandidateCurr
 			.run(root.id, document, root.revision, root.photoCount, indexRevision);
 		check(signal); return ownCandidate(database, directory);
 	} catch (error) {
-		const failures: unknown[] = [error];
+		const failures = [error];
 		if (reserved !== undefined) { try { await reserved.close(); } catch (cleanup) { failures.push(cleanup); } }
 		if (database !== undefined) { try { database.close(); } catch (cleanup) { failures.push(cleanup); } }
 		// Keep files whenever a handle retirement failed; the caller receives
@@ -86,7 +86,7 @@ function ownCandidate(database: DatabaseSync, directory: string): LightscaperNat
 	const binding: Binding = { database, controller: new AbortController(), registered, registrationDone, closing: false, claimed: false, retire: null };
 	const permit = Object.freeze({}) as LightscaperNativeSmartCollectionRestoreCandidatePermitCurrentV1; permits.set(permit, binding);
 	let closing: Promise<void> | null = null;
-	const close = (): Promise<void> => {
+	const close = () => {
 		if (closing !== null) return closing;
 		binding.closing = true;
 		closing = Promise.resolve().then(async () => {
@@ -100,4 +100,4 @@ function ownCandidate(database: DatabaseSync, directory: string): LightscaperNat
 	};
 	return Object.freeze({ database, permit, directory, close });
 }
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(nativeThrowIfAborted, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(nativeThrowIfAborted, signal, []); }

@@ -42,7 +42,7 @@ export function admitPhotoImportPreparationPlanV1(value: unknown): PhotoImportPr
 		if (typeof byteLength !== 'number' || typeof modified !== 'number' || typeof mime !== 'string') throw new TypeError('Photo selection requires genuine File metadata.');
 		const modifiedDate = new Date(modified), year = modifiedDate.getUTCFullYear();
 		const modifiedTime = year >= 0 && year <= 9_999 ? modifiedDate.toISOString() : null;
-		return Object.freeze({ ...owners[index]!, file: candidate as File, fileName, byteLength, mimeTypeHint: mime || null, modifiedTime });
+		return Object.freeze({ ...owners[index], file: candidate as File, fileName, byteLength, mimeTypeHint: mime || null, modifiedTime });
 	});
 	admitImageImportGesture({ fileByteLengths: originals.map(original => original.byteLength) });
 	const templates = originals.map(original => {

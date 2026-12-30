@@ -255,7 +255,7 @@ export class PhotoCatalogRepositoryV1 {
 	}
 }
 
-function readPhoto(value: unknown): PhotoDocumentV1 {
+function readPhoto(value: unknown) {
 	const document = validateLightscaperDocumentV1(value);
 	if (document.kind !== 'photo') throw new TypeError('A photo document is required.');
 	return document;

@@ -16,7 +16,7 @@ export function installLightscaperManagedSmokeNativeObserverCurrentV1(options:Re
 	let current: Readonly<{ scopes: Scopes; lease: Readonly<Lease> }> | undefined, closed = false, closing: Promise<void> | undefined;
 	const active = new Set<Promise<Custody>>();
 	const wrapper: typeof original = function (this: Scopes, scope, local, options) {
-		const work = Reflect.apply(original, this, [scope, local, options]) as ReturnType<typeof original>;
+		const work = Reflect.apply(original, this, [scope, local, options]);
 		void work.then(lease => { if (!closed) current = { scopes: this, lease }; }, () => undefined); return work;
 	};
 	Scopes.prototype.openSessionLease = wrapper;
@@ -72,4 +72,4 @@ async function read(scopes: Scopes, lease: Readonly<Lease>, photoIds: readonly s
 	let linkedInventory:Custody['linked'];if(linked&&options.appDataPath){if(namespace!==null)throw new Error('Linked smoke unexpectedly selected a restored generation.');const db=new DatabaseSync(paths(options.appDataPath).databasePath,{readOnly:true,allowExtension:false,enableDoubleQuotedStringLiterals:false});try{const rows=db.prepare("SELECT CASE WHEN typeof(i.kind)='text' AND length(CAST(i.kind AS BLOB))<=16 THEN i.kind END AS kind,l.revision,EXISTS(SELECT 1 FROM native_photo_original_bindings b WHERE b.storage_key=i.source_id) AS managed FROM native_photo_media_identities i JOIN native_photo_linked_original_bindings l ON l.storage_key=i.linked_key WHERE i.source_id IN (?,?) ORDER BY i.source_id").all(...photos.map(photo=>photo.document.original.storageKey));if(rows.length!==2||rows.some(row=>row.kind!=='linked'||row.managed!==0||typeof row.revision!=='number'||!Number.isSafeInteger(row.revision)||row.revision<0))throw new Error('Actual linked typed identities/locator revisions differ.');linkedInventory=Object.freeze({identities:2,managedBindings:0,locatorRevisions:Object.freeze(rows.map(row=>row.revision as number))});}finally{db.close();}}
 	return { root, namespace, photos, fingerprint,...linkedInventory?{linked:linkedInventory}:{} };
 }
-function hash(value: Uint8Array): string { return createHash('sha256').update(value).digest('hex'); }
+function hash(value: Uint8Array) { return createHash('sha256').update(value).digest('hex'); }

@@ -31,7 +31,7 @@ export async function createLightscaperAssociationProfileCurrentV1(options: Read
 	// diagnosis; it never grants authority over a preexisting directory.
 	await writeFile(markerPath, marker, { flag: 'wx', mode: 0o600 });
 	let closed = false;
-	return Object.freeze({ profilePath, markerPath, async close(readersRetired: boolean): Promise<void> {
+	return Object.freeze({ profilePath, markerPath, async close(readersRetired: boolean) {
 		if (closed) return;
 		if (readersRetired !== true) throw new Error('Association profile readers have not actually retired.');
 		const current = await directory(profilePath);
@@ -71,11 +71,11 @@ export async function waitLightscaperAssociationReadyCurrentV1(filePath: string,
 		await delay(Math.min(25, Math.max(1, until - Date.now())));
 	}
 }
-function identity(value: Identity): void {
+function identity(value: Identity) {
 	absolute(value.profilePath);
 	if (!/^[a-f0-9]{32}$/u.test(value.nonce) || !/^[a-f0-9]{40}$/u.test(value.sourceRevision)) throw new TypeError('Association identity requires its exact nonce and source.');
 }
-function absolute(value: string): string {
+function absolute(value: string) {
 	if (typeof value !== 'string' || !isAbsolute(value) || resolve(value) !== value || value.includes('\0')) throw new TypeError('Association path must be canonical and absolute.');
 	return value;
 }
@@ -85,7 +85,7 @@ async function directory(path: string) {
 		|| process.getuid && metadata.uid !== process.getuid()) throw new Error('Association owner requires a canonical current-user directory.');
 	return metadata;
 }
-async function regularText(path: string): Promise<string> {
+async function regularText(path: string) {
 	const before = await lstat(path);
 	if (!before.isFile() || before.isSymbolicLink() || before.size < 1 || before.size > 4096 || await realpath(path) !== path
 		|| process.getuid && (before.uid !== process.getuid() || (before.mode & 0o077) !== 0)) throw new Error('Association evidence must be one bounded private regular file.');
@@ -99,7 +99,7 @@ async function regularText(path: string): Promise<string> {
 		return text;
 	} finally { await handle.close(); }
 }
-function record(value: unknown, keys: readonly string[]): Record<string, unknown> {
+function record(value: unknown, keys: readonly string[]) {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || Object.getPrototypeOf(value) !== Object.prototype
 		|| Reflect.ownKeys(value).length !== keys.length) throw new TypeError('Association readiness requires a closed record.');
 	const row: Record<string, unknown> = {};
@@ -110,4 +110,4 @@ function record(value: unknown, keys: readonly string[]): Record<string, unknown
 	}
 	return row;
 }
-function missing(error: unknown): boolean { return !!error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT'; }
+function missing(error: unknown) { return !!error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT'; }

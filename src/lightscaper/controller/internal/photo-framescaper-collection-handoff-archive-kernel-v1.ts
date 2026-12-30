@@ -45,7 +45,7 @@ export interface PhotoFramescaperCollectionHandoffArchiveV1 {
 const MAXIMUM_BODIES = 128 * 1024 * 1024, MAXIMUM_ARCHIVE = 256 * 1024 * 1024, MAXIMUM_FACTS = 2 * 1024 * 1024;
 const CHECK = AbortSignal.prototype.throwIfAborted, ANY = AbortSignal.any;
 const SIZE = Object.getOwnPropertyDescriptor(Blob.prototype, 'size')!.get!;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 
 /** Export one unpublished sequence in native collection order. Every Photo
  * owns a distinct image pack entry even when original bodies alias. Retained
@@ -79,7 +79,7 @@ export async function exportPhotoFramescaperCollectionHandoffArchiveForProfileV1
 	const projectId = id(createId(), 'collection project ID'), sequenceId = id(createId(), 'collection sequence ID'), trackId = id(createId(), 'collection track ID'), timestampValue = now();
 	if (typeof timestampValue !== 'string' || !Number.isFinite(Date.parse(timestampValue))) throw new TypeError('Collection archive timestamp is invalid.');
 	const timestamp = timestampValue;
-	const result = await joinedDelivery<Readonly<PhotoLibraryCollectionHandoffViewV1 | PhotoLibraryCollectionHandoffViewV2>, Readonly<PhotoFramescaperCollectionHandoffArchiveV1>>(
+	const result = await joinedDelivery(
 		consume => Reflect.apply(withCapture, capture, [binding, consume, options]) as Promise<unknown>, build, 'Collection capture');
 	if (options.signal) check(options.signal);
 	return result;
@@ -161,7 +161,7 @@ export async function exportPhotoFramescaperCollectionHandoffArchiveForProfileV1
 		const maskMethod = profile === 'current3' ? field(view, 'withMaskRasterBytes', label) : undefined;
 		if (profile === 'current3' && typeof maskMethod !== 'function') throw new TypeError('Collection archive requires its scoped brush reader.');
 		if (typeof originalMethod !== 'function' || typeof lutMethod !== 'function') throw new TypeError('Collection archive requires its scoped original and LUT readers.');
-		const joined = Reflect.apply(ANY, AbortSignal, [[rawSignal, ...(options.signal ? [options.signal] : [])]]) as AbortSignal, lifetime = new PhotoLibrarySessionLifetime();
+		const joined = Reflect.apply(ANY, AbortSignal, [[rawSignal, ...(options.signal ? [options.signal] : [])]]), lifetime = new PhotoLibrarySessionLifetime();
 		try { return await lifetime.operation(async signal => {
 			const decoded: Readonly<PhotoImageHandoffSourceForProfileV1>[] = [];
 			for (const photo of photos) {
@@ -272,7 +272,7 @@ function admitCurrentWork(develop: Readonly<ImageDevelopStateThroughV4>, origina
 /** Pin exactly one callback delivery before entering its work, and join it
  * independently of a transport that ignores its return value or rejects. */
 async function joinedDelivery<Input, Result>(invoke: (consume: (input: Input) => Promise<Result>) => Promise<unknown>,
-	consume: (input: Input) => Result | Promise<Result>, label: string): Promise<Result> {
+	consume: (input: Input) => Result | Promise<Result>, label: string) {
 	type Outcome = { ok: true; value: Result } | { ok: false; reason: unknown };
 	let accepting = true, entered = false, settled: Promise<Outcome> | null = null, failed = false, primary: unknown;
 	try { await invoke(input => {

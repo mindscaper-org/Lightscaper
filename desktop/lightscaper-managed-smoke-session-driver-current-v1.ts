@@ -7,9 +7,9 @@ type Observer = ReturnType<typeof installLightscaperManagedSmokeNativeObserverCu
 const GLOBAL = 'LightscaperManagedSmokeCurrentV1';
 function documentOwner(window: BrowserWindow) {
 	const contents = window.webContents, frame = contents.mainFrame, url = contents.getURL(); let navigated = false;
-	const changed = (_event: unknown, _url: string, _inPlace: boolean, main: boolean): void => { if (main) navigated = true; };
+	const changed = (_event: unknown, _url: string, _inPlace: boolean, main: boolean) => { if (main) navigated = true; };
 	contents.on('did-start-navigation', changed);
-	const check = (): void => { if (navigated || window.isDestroyed() || contents.isDestroyed() || contents.mainFrame !== frame || contents.getURL() !== url) throw new Error('Managed smoke document retired during an actual native operation.'); };
+	const check = () => { if (navigated || window.isDestroyed() || contents.isDestroyed() || contents.mainFrame !== frame || contents.getURL() !== url) throw new Error('Managed smoke document retired during an actual native operation.'); };
 	return { check, detach: () => { contents.removeListener('did-start-navigation', changed); },
 		async execute<Value>(source: string): Promise<Value> { check(); const result: unknown = await contents.executeJavaScript(source, true); check(); return result as Value; } };
 }
@@ -23,7 +23,7 @@ export async function prepareLightscaperManagedSmokeRendererCurrentV1(window: Br
 export async function runLightscaperManagedSmokeRendererCurrentV1(window: BrowserWindow, plan: Plan, observer: Observer | undefined): Promise<Report> {
 	const owner = documentOwner(window), tasks = new Set<Promise<void>>(), seen = new Set<number>();
 	const prefix = `LightscaperManagedCustody:${plan.nonce}:`; let failed = false, primary: unknown;
-	const wake = (details: Electron.Event<Electron.WebContentsConsoleMessageEventParams>): void => {
+	const wake = (details: Electron.Event<Electron.WebContentsConsoleMessageEventParams>) => {
 		if (!details.message.startsWith(prefix)) return;
 		const id = Number(details.message.slice(prefix.length));
 		if (!Number.isSafeInteger(id) || id < 1 || id > 3 || seen.has(id)) return;

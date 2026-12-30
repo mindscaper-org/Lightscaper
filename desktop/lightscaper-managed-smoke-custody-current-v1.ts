@@ -59,7 +59,7 @@ export function openLightscaperSmokeExistingDatabaseCurrentV1(factory: IDBFactor
 	});
 }
 
-function readRow(database: IDBDatabase, store: string, key: string): Promise<unknown> {
+function readRow(database: IDBDatabase, store: string, key: string) {
 	return new Promise((resolve, reject) => {
 		const transaction = database.transaction(store, 'readonly');
 		const request: IDBRequest<unknown> = transaction.objectStore(store).get(key);
@@ -124,10 +124,10 @@ function countChunks(database: IDBDatabase, token: string): Promise<number> {
 		transaction.onabort = () => { reject(transaction.error ?? new Error('Restored media inventory observation aborted.')); };
 	});
 }
-function dataRecord(value: unknown, label: string): Readonly<Record<string, unknown>> {
+function dataRecord(value: unknown, label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${label} requires a native record.`);
 	return value as Readonly<Record<string, unknown>>;
 }
-export async function browserSha256(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+export async function browserSha256(bytes: Uint8Array<ArrayBuffer>) {
 	return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), byte => byte.toString(16).padStart(2, '0')).join('');
 }

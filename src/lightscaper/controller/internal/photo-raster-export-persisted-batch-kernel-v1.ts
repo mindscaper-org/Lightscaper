@@ -79,7 +79,7 @@ export class PhotoRasterPersistedBatchKernelV1 {
 	}
 	get journal() { return this.#journal.current; }
 	get prepared() { return this.#fresh?.selection ?? null; }
-	discardUnfinished(review: unknown): Promise<void> { this.#options.signal.throwIfAborted(); return this.#journal.discardUnfinished(review); }
+	discardUnfinished(review: unknown) { this.#options.signal.throwIfAborted(); return this.#journal.discardUnfinished(review); }
 	async prepareAfterDiscard(): Promise<void> {
 		if (this.journal) throw new Error('Fresh export preparation requires the reviewed journal to be discarded.');
 		const fresh = await prepareFreshSelection(this.#profile, this.#options, this.#journal.catalogId);
@@ -118,7 +118,7 @@ export class PhotoRasterPersistedBatchKernelV1 {
 		this.#options.signal.throwIfAborted();
 		const fresh = this.#fresh;
 		if (!fresh || plan.members.length !== fresh.selection.members.length || plan.members.some((member, index) => {
-			const original = fresh.selection.members[index]!;
+			const original = fresh.selection.members[index];
 			return member.photoId !== original.photoId || member.versionId !== original.versionId || member.expectedRevision !== original.expectedRevision || member.sourceFileName !== original.sourceFileName;
 		})) throw new TypeError('Photo export plan differs from its captured selection.');
 		if (this.journal && (!replaceCompleted || this.journal.members.some(member => !isPhotoRasterExportMemberCompleteV1(member)))) throw new TypeError('Existing export history requires explicit completed replacement.');
@@ -188,7 +188,7 @@ function captureOptions(value: unknown): Readonly<Options> {
 	const input = record(value, 'Photo persisted batch capabilities', ['selection', 'execute', 'readSidecar', 'openJournal', 'signal']);
 	const selection = array(field(input, 'selection', 'batch'), 'Photo persisted batch selection', 0, 64);
 	const signal = field(input, 'signal', 'batch') as AbortSignal; Reflect.apply(AbortSignal.prototype.throwIfAborted, signal, []);
-	const method = <Method>(key: string): Method => {
+	const method = <Method>(key: string) => {
 		const fn = field(input, key, 'Photo persisted batch capability');
 		if (typeof fn !== 'function') throw new TypeError('Photo persisted batch requires own callable capabilities.');
 		return ((...args: unknown[]) => Reflect.apply(fn, value, args) as unknown) as Method;

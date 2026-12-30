@@ -28,7 +28,7 @@ export async function withPhotoStackQuerySignalV1<Result>(signal: AbortSignal | 
 	if (signal === undefined) return await run(undefined);
 	assertPhotoStackQuerySignalV1(signal);
 	const stop = new NativeAbortController();
-	const forward = (): void => {
+	const forward = () => {
 		const reason: unknown = Reflect.apply(nativeReason, signal, []);
 		Reflect.apply(nativeAbort, stop, [reason]);
 	};

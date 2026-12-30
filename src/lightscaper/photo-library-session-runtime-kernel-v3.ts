@@ -47,7 +47,7 @@ export async function createPhotoLibrarySessionForProfileV1(profile: 'legacy2' |
 		let media: PhotoMediaStoreV1 | null = null, catalog: PhotoCatalogRepositoryV2 | PhotoCatalogRepositoryCurrentV1 | null = null;
 		const selectedMediaResources = async () => { if (!media) throw new Error('Selected photo media is unavailable.'); return media.getCubeLutResources(); };
 		const resourceHost = { cubeLutResources: selectedMediaResources, maskRasterResources: async () => { if (!media) throw new Error('Selected photo media is unavailable.'); return media.getMaskRasterResources(); } };
-		const verifyResources = async (value: unknown, signal?: AbortSignal): Promise<void> => {
+		const verifyResources = async (value: unknown, signal?: AbortSignal) => {
 			if (profile === 'current3') return verifyPhotoResourcesCurrentV1(value, resourceHost, signal);
 			const photo = normalizePhotoDocumentV1OrV2(value), masks = createPhotoMaskRasterReachabilityV1(); masks.addPhoto(photo);
 			await (await selectedMediaResources()).verifyPhoto(photo, signal);

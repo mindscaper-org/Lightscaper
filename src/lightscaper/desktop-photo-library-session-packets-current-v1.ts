@@ -32,19 +32,19 @@ export function readDesktopPhotoLibrarySessionPacketCurrentV1(channel: string, v
 	if (channel === channels.linked) return linkedPacket(value, catalog);
 	if ([channels.rawOpen, channels.rawRead, channels.rawClose, channels.rawInput].some(name => name === channel)) return rawPacket(channel.slice(channel.lastIndexOf(':') + 1), value, catalog);
 	if (Object.hasOwn(ORIGINAL_FIELDS, channel)) {
-		const input = record(value, 'native Original packet', ORIGINAL_FIELDS[channel]!);
+		const input = record(value, 'native Original packet', ORIGINAL_FIELDS[channel]);
 		return Object.freeze(CLONE(admitDesktopPhotoSessionDomainsCurrentV1(channel, { ...input }, catalog)));
 	}
 	if (channel === channels.cancel) return Object.freeze(CLONE(admitDesktopPhotoSessionDomainsCurrentV1(channel, { ...record(value, 'native request cancellation', ['requestId']) }, catalog)));
 	const family = Object.entries(channels).find(([, name]) => name === channel)?.[0];
 	if (!family || !Object.hasOwn(FIELDS, family)) throw new TypeError('Unknown fixed native Session family.');
 	const operation = field(value as Record<string, unknown>, 'operation', 'native Session packet');
-	if (typeof operation !== 'string' || !Object.hasOwn(FIELDS[family]!, operation)) throw new TypeError('Unknown fixed native Session operation.');
-	const input = record(value, 'native Session packet', ['operation', ...FIELDS[family]![operation]!]);
+	if (typeof operation !== 'string' || !Object.hasOwn(FIELDS[family], operation)) throw new TypeError('Unknown fixed native Session operation.');
+	const input = record(value, 'native Session packet', ['operation', ...FIELDS[family][operation]]);
 	return Object.freeze(CLONE(admitDesktopPhotoSessionDomainsCurrentV1(channel, { ...input }, catalog)));
 }
 /** Only routing/capacity selection; no nested borrowed member is touched. */
-export function desktopPhotoSessionOperationCurrentV1(value: unknown): string {
+export function desktopPhotoSessionOperationCurrentV1(value: unknown) {
 	const operation = field(value as Record<string, unknown>, 'operation', 'native Session packet');
 	if (typeof operation !== 'string') throw new TypeError('A fixed Session operation is required.'); return operation;
 }

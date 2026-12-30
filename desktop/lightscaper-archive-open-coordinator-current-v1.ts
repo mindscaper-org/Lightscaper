@@ -45,25 +45,25 @@ export function createLightscaperArchiveOpenCoordinatorCurrentV1(ports: Lightsca
 	let transition = Promise.resolve(), revision = 0, closed = false, fenced = false, failure: unknown;
 	let closing: Promise<void> | null = null;
 
-	function publish(): void {
+	function publish() {
 		const epoch = current;
 		if (!epoch) return;
 		const event = Object.freeze({ available: !closed && !fenced && !delivery && paths.length > 0 });
 		try { ports.notify(epoch.owner, event); }
 		catch { /* Renderer destruction can race a wakeup; native queued custody remains. */ }
 	}
-	function fence(error: unknown): void {
+	function fence(error: unknown) {
 		if (!fenced) failure = error;
 		else if (failure !== error) failure = new AggregateError([failure, error], 'Archive operation and cleanup failed.');
 		fenced = true; publish();
 	}
-	function revoke(epoch: Epoch): Promise<void> {
+	function revoke(epoch: Epoch) {
 		if (epoch.revocation) return epoch.revocation;
 		try { epoch.revocation = Promise.resolve(ports.revokeOwner(epoch.owner)); }
 		catch (error) { epoch.revocation = Promise.reject(error); }
 		return epoch.revocation;
 	}
-	function requeue(path: string): void {
+	function requeue(path: string) {
 		const key = lightscaperArchiveOpenPathKeyCurrentV1(path);
 		if (!paths.some(value => lightscaperArchiveOpenPathKeyCurrentV1(value) === key)) paths.unshift(path);
 	}
@@ -75,7 +75,7 @@ export function createLightscaperArchiveOpenCoordinatorCurrentV1(ports: Lightsca
 		current = null;
 		const nativeRetirement = previous ? revoke(previous) : Promise.resolve();
 		const prior = transition;
-		const work = (async (): Promise<void> => {
+		const work = (async () => {
 			const results = await Promise.allSettled([prior, nativeRetirement,
 				selected?.registration.catch(() => undefined), selected?.finish?.catch(() => undefined)]);
 			const errors = results.slice(0, 2).flatMap(result => result.status === 'rejected' ? [result.reason as unknown] : []);
@@ -93,7 +93,7 @@ export function createLightscaperArchiveOpenCoordinatorCurrentV1(ports: Lightsca
 		transition = work;
 		return work;
 	}
-	async function release(selected: Delivery): Promise<void> {
+	async function release(selected: Delivery) {
 		if (!selected.descriptor) throw new Error('Archive reader has no issued descriptor.');
 		const result = await ports.release(selected.descriptor.id, selected.epoch.owner);
 		// Cancellation/error in the existing range protocol may already have
@@ -101,7 +101,7 @@ export function createLightscaperArchiveOpenCoordinatorCurrentV1(ports: Lightsca
 		// promise/rejection in ReadCapabilityStore; absence is idempotent here.
 		if (typeof result !== 'boolean') throw new TypeError('Archive native retirement returned an invalid acknowledgement.');
 	}
-	async function register(selected: Delivery): Promise<Readonly<DesktopLightscaperArchiveOpenDescriptorCurrentV1> | null> {
+	async function register(selected: Delivery) {
 		let raw: unknown;
 		try { raw = await ports.register(selected.path, selected.epoch.owner); }
 		catch (error) {
@@ -158,7 +158,7 @@ export function createLightscaperArchiveOpenCoordinatorCurrentV1(ports: Lightsca
 			if (!selected?.descriptor || selected.descriptor.id !== id || selected.epoch.owner !== owner || current !== selected.epoch) {
 				return Promise.reject(new Error('Archive finish is not owned by the current issued reader.'));
 			}
-			selected.finish ??= (async (): Promise<void> => {
+			selected.finish ??= (async () => {
 				try { await release(selected); }
 				catch (error) { fence(error); throw error; }
 				if (current === selected.epoch && !selected.epoch.revocation && !closed) selected.acknowledged = true;
@@ -166,7 +166,7 @@ export function createLightscaperArchiveOpenCoordinatorCurrentV1(ports: Lightsca
 			})();
 			return selected.finish;
 		},
-		close(): Promise<void> {
+		close() {
 			if (closing) return closing;
 			closed = true; paths.length = 0;
 			closing = changeOwner(null);

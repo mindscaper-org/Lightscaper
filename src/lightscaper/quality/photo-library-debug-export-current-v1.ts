@@ -53,7 +53,7 @@ export async function exportDebugPhotoCurrentV1(session: Session, snapshot: Snap
 		if (receipt.status !== 'saved' || !encodedPixels) { check(signal); throw new Error('Diagnostic PNG did not commit its actual destination.'); }
 		const body: unknown = await getFile(), size = Number(Reflect.apply(SIZE, body, []));
 		if (size !== receipt.byteLength || size < 1 || size > 8 * 1024 * 1024) throw new RangeError('Diagnostic committed PNG length differs.');
-		const bytes = new Uint8Array(await Reflect.apply(READ, body, []) as ArrayBuffer);
+		const bytes = new Uint8Array(await Reflect.apply(READ, body, []));
 		try { check(signal); const readback = readDebugPngCurrentV1(bytes);
 			if (readback.width !== receipt.width || readback.height !== receipt.height || readback.pixelsSha256 !== encodedPixels) throw new Error('Diagnostic committed PNG pixels differ from the actual encoder input.');
 			output = Object.freeze({ iteration, photoId: snapshot.photoId, byteLength: bytes.length, sha256: hash(bytes), ...readback });

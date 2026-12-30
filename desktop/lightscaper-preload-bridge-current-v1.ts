@@ -30,7 +30,7 @@ export interface LightscaperPreloadBridgeCurrentV1 extends DesktopLightscaperArc
 
 /** Closed shell and Photo library ports expose no IPC objects or native paths. */
 export function createLightscaperPreloadBridgeCurrentV1(ipc: LightscaperPreloadIpcCurrentV1): Readonly<LightscaperPreloadBridgeCurrentV1> {
-	function subscribe<Value>(channel: string, listener: (value: Value) => void, read: (value: unknown) => Value): () => void {
+	function subscribe<Value>(channel: string, listener: (value: Value) => void, read: (value: unknown) => Value) {
 		if (typeof listener !== 'function') throw new TypeError('Lightscaper subscription requires a listener.');
 		let attached = true;
 		const wire: WireListener = (_event, value) => { if (attached) listener(read(value)); };
@@ -44,7 +44,7 @@ export function createLightscaperPreloadBridgeCurrentV1(ipc: LightscaperPreloadI
 			const result = await ipc.invoke(CHANNELS.archiveTake);
 			return result === null ? null : readDesktopLightscaperArchiveOpenDescriptorCurrentV1(result);
 		},
-		async finishArchive(request: unknown): Promise<void> {
+		async finishArchive(request: unknown) {
 			const value = readDesktopLightscaperArchiveOpenFinishCurrentV1(request);
 			if (await ipc.invoke(CHANNELS.archiveFinish, value) !== true) throw new Error('Lightscaper archive retirement was not acknowledged.');
 		},
@@ -52,22 +52,22 @@ export function createLightscaperPreloadBridgeCurrentV1(ipc: LightscaperPreloadI
 			if (typeof listener !== 'function') throw new TypeError('Lightscaper archive subscription requires a listener.');
 			return subscribe(CHANNELS.archiveAvailable, value => { if (value.available) listener(); }, readDesktopLightscaperArchiveOpenAvailabilityCurrentV1);
 		},
-		async getEnvironment(): Promise<Readonly<LightscaperShellEnvironmentCurrentV1>> {
+		async getEnvironment() {
 			return readLightscaperEnvironmentCurrentV1(await ipc.invoke(CHANNELS.environment));
 		},
-		signalReady(): Promise<void> { return acknowledge(ipc.invoke(CHANNELS.ready)); },
-		respondToClose(response: unknown): Promise<void> {
+		signalReady() { return acknowledge(ipc.invoke(CHANNELS.ready)); },
+		respondToClose(response: unknown) {
 			const captured = readLightscaperCloseResponseCurrentV1(response);
 			return acknowledge(ipc.invoke(CHANNELS.respond, captured));
 		},
-		onCloseRequested(listener: (request: Readonly<LightscaperCloseRequestCurrentV1>) => void): () => void {
+		onCloseRequested(listener: (request: Readonly<LightscaperCloseRequestCurrentV1>) => void) {
 			return subscribe(CHANNELS.closeRequested, listener, readLightscaperCloseRequestCurrentV1);
 		},
-		onMenuCommand(listener: (request: Readonly<{ command: 'preferences' }>) => void): () => void {
+		onMenuCommand(listener: (request: Readonly<{ command: 'preferences' }>) => void) {
 			return subscribe(CHANNELS.menuCommand, listener, readLightscaperMenuCommandCurrentV1);
 		},
 	});
 }
-async function acknowledge(work: Promise<unknown>): Promise<void> {
+async function acknowledge(work: Promise<unknown>) {
 	if (typeof await work !== 'boolean') throw new TypeError('Invalid Lightscaper lifecycle acknowledgement.');
 }

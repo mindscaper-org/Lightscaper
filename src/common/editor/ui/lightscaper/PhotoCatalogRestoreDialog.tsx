@@ -26,7 +26,7 @@ export interface PhotoCatalogRestoreDialogPropsV1 {
 
 /** Closing hides presentation only; explicit Cancel belongs to the stable restore owner. */
 export default function PhotoCatalogRestoreDialog(props: PhotoCatalogRestoreDialogPropsV1) {
-	const [file, setFile] = useState<File | null>(props.selectedFile ?? null), { copy: messages, receipt } = props;
+	const [file, setFile] = useState(props.selectedFile ?? null), { copy: messages, receipt } = props;
 	const previousSelection = useRef(props.selectedFile ?? null);
 	useEffect(() => {
 		const previous = previousSelection.current, next = props.selectedFile ?? null;

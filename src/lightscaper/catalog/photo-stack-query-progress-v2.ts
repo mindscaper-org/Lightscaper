@@ -10,7 +10,7 @@ type Progress = Omit<PhotoStackQueryContinuationV2, 'progressSha256'>;
 const keys = new WeakMap<IDBDatabase, Uint8Array>();
 
 /** Bounded V2 signature authority belongs to the actual issuing connection, without retained query inventories. */
-function signature(database: IDBDatabase, progress: Progress): string {
+function signature(database: IDBDatabase, progress: Progress) {
 	let key = keys.get(database);
 	if (!key) { key = crypto.getRandomValues(new Uint8Array(32)); keys.set(database, key); }
 	return bytesToHex(hmac(sha256, key, new TextEncoder().encode(JSON.stringify(progress))));
@@ -22,7 +22,7 @@ export function issuePhotoStackQueryProgressV2(database: IDBDatabase, progress: 
 	return Object.freeze({ ...body, progressSha256: signature(database, body) });
 }
 
-export function authenticatePhotoStackQueryProgressV2(database: IDBDatabase, continuation: PhotoStackQueryContinuationV2 | null): void {
+export function authenticatePhotoStackQueryProgressV2(database: IDBDatabase, continuation: PhotoStackQueryContinuationV2 | null) {
 	if (!continuation) return;
 	const { progressSha256, ...body } = continuation;
 	if (signature(database, body) !== progressSha256) throw new TypeError('Collapsed query V2 progress signature authentication failed.');

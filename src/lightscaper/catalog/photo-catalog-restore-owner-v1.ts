@@ -15,11 +15,11 @@ export interface PhotoCatalogRestoreNamespaceInspectionOptionsV1 {
 	readonly signal?: AbortSignal;
 }
 
-export function photoCatalogRestoreNamespaceStoresV1(allocation?: PhotoLibraryRestoreAllocationV1): readonly string[] {
+export function photoCatalogRestoreNamespaceStoresV1(allocation?: PhotoLibraryRestoreAllocationV1) {
 	return allocation === undefined ? PHOTO_CATALOG_STORES : Object.freeze([...PHOTO_CATALOG_STORES, PHOTO_CATALOG_RESTORE_OWNER_STORE_V1]);
 }
 
-export function assertPhotoCatalogRestoreNamespaceProfileV1(database: IDBDatabase, allocation?: PhotoLibraryRestoreAllocationV1): void {
+export function assertPhotoCatalogRestoreNamespaceProfileV1(database: IDBDatabase, allocation?: PhotoLibraryRestoreAllocationV1) {
 	const expected = photoCatalogRestoreNamespaceStoresV1(allocation), seen = new Set<string>();
 	if (database.version !== PHOTO_CATALOG_DATABASE_VERSION) throw new TypeError('Catalog restore ownership requires its exact physical schema version.');
 	for (const store of database.objectStoreNames) {
@@ -72,7 +72,7 @@ export async function inspectPhotoCatalogRestoreNamespaceV1(optionsValue: PhotoC
 		try {
 			try { assertPhotoCatalogRestoreNamespaceProfileV1(database, allocation); } catch { return 'foreign'; }
 			return await catalogTransaction(database, [PHOTO_CATALOG_RESTORE_OWNER_STORE_V1], 'readonly', async stores => {
-				const store = stores[PHOTO_CATALOG_RESTORE_OWNER_STORE_V1]!;
+				const store = stores[PHOTO_CATALOG_RESTORE_OWNER_STORE_V1];
 				if (!ownerGeometry(store) || await request(store.count()) !== 1) return 'foreign';
 				const marker: unknown = await request(store.get(PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1));
 				try { assertPhotoLibraryRestoreOwnerMarkerV1(marker, allocation, 'catalog'); return 'owned'; } catch { return 'foreign'; }
@@ -81,6 +81,6 @@ export async function inspectPhotoCatalogRestoreNamespaceV1(optionsValue: PhotoC
 	});
 }
 
-function ownerGeometry(store: IDBObjectStore): boolean {
+function ownerGeometry(store: IDBObjectStore) {
 	return store.keyPath === 'key' && store.autoIncrement === false && store.indexNames.length === 0;
 }

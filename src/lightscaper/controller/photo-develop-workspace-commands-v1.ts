@@ -66,7 +66,7 @@ export function applyPhotoDevelopWorkspaceCommandV1(photo: PhotoDocumentV1, valu
 	else if (command.type === 'save-develop-snapshot') workspace = savePhotoDevelopSnapshotV1(initial, { id: command.id, name: command.name, createdAt: command.createdAt });
 	else if (command.type === 'delete-develop-snapshot') workspace = deletePhotoDevelopSnapshotV1(initial, command.snapshotId);
 	else workspace = restorePhotoDevelopSnapshotV1(initial, { snapshotId: command.snapshotId, label: command.label, createdAt: command.createdAt });
-	const develop = workspace.entries[workspace.cursor]!.develop;
+	const develop = workspace.entries[workspace.cursor].develop;
 	return normalizePhotoDocumentV1({ ...photo, versions: photo.versions.map(candidate => candidate.id === versionId ? { ...candidate, develop, workspace } : candidate) });
 }
 
@@ -74,5 +74,5 @@ export function applyPhotoDevelopWorkspaceCommandV1(photo: PhotoDocumentV1, valu
 export function applyLegacyPhotoDevelopToVersionV1(version: PhotoVersionV1, develop: PhotoDevelopV1): PhotoVersionV1 {
 	if (!version.workspace) return Object.freeze({ ...version, develop });
 	const workspace = commitPhotoDevelopWorkspaceV1(version.workspace, develop, { label: 'Develop settings', createdAt: null });
-	return Object.freeze({ ...version, develop: workspace.entries[workspace.cursor]!.develop, workspace });
+	return Object.freeze({ ...version, develop: workspace.entries[workspace.cursor].develop, workspace });
 }

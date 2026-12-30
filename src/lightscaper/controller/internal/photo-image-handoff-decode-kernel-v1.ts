@@ -61,12 +61,12 @@ export async function decodePhotoImageHandoffSourceForProfileV1(profile: Handoff
 	const lifetime = new PhotoLibrarySessionLifetime();
 	try {
 		return await lifetime.operation(async signal => {
-			const bytes = new Uint8Array(await Reflect.apply(READ, body, []) as ArrayBuffer);
+			const bytes = new Uint8Array(await Reflect.apply(READ, body, []));
 			let packed: Uint8Array | undefined;
 			const deadline = new AbortController(), timer = setTimeout(() => { deadline.abort(new DOMException('Photo handoff exceeded its decode deadline.', 'TimeoutError')); }, IMAGE_IMPORT_LIMITS.maximumDecodeMillisecondsPerFile);
 			// Both sources are private native signals. Keep the first caller or
 			// deadline reason while the existing decoder joins its native work.
-			const joined = Reflect.apply(ANY, AbortSignal, [[signal, deadline.signal]]) as AbortSignal;
+			const joined = Reflect.apply(ANY, AbortSignal, [[signal, deadline.signal]]);
 			const cleanup: { failure?: { reason: unknown } } = {};
 			try {
 				Reflect.apply(CHECK, joined, []);
@@ -105,7 +105,7 @@ export async function decodePhotoImageHandoffSourceForProfileV1(profile: Handoff
 				packed = result.publication.bytes; Reflect.apply(CHECK, joined, []);
 				if (cleanup.failure) throw cleanup.failure.reason;
 				return await createPhotoImageHandoffSourceForProfileV1(profile, { sourceId, factsJson,
-					original: { ...original, mimeType: original.mimeType as string, hasAlpha: original.hasAlpha as boolean }, pack: result.publication, signal: joined });
+					original: { ...original, mimeType: original.mimeType, hasAlpha: original.hasAlpha as boolean }, pack: result.publication, signal: joined });
 			} catch (primary) {
 				if (cleanup.failure && cleanup.failure.reason !== primary) throw new AggregateError([primary, cleanup.failure.reason], 'Photo image decode and native cleanup failed.', { cause: primary });
 				throw primary;
@@ -117,7 +117,7 @@ export async function decodePhotoImageHandoffSourceForProfileV1(profile: Handoff
 	} finally { await lifetime.close(async () => undefined); }
 }
 
-function wipe(bytes: Uint8Array): void {
+function wipe(bytes: Uint8Array) {
 	// A native borrower can detach our transport backing before rejecting.
 	if (Reflect.apply(LENGTH, bytes, []) as number > 0) Reflect.apply(FILL, bytes, [0]);
 }

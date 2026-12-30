@@ -88,10 +88,10 @@ export function readDesktopPhotoLibrarySessionHandleCurrentV1<Kind extends Deskt
 	return Object.freeze({ kind: expectedKind, id: hexadecimal(field(input, 'id', label), 64) });
 }
 
-function version(value: unknown): void {
+function version(value: unknown) {
 	if (value !== 1) throw new RangeError('Unsupported desktop Photo Session wire version.');
 }
-function hexadecimal(value: unknown, length: 32 | 64): string {
+function hexadecimal(value: unknown, length: 32 | 64) {
 	if (typeof value !== 'string' || value.length !== length || !/^[0-9a-f]+$/u.test(value))
 		throw new TypeError('Desktop Photo Session requires an exact lowercase opaque token.');
 	return value;

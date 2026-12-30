@@ -10,7 +10,7 @@ export async function runPhotoNativeToolCurrentV1(command: string, arguments_: r
  // Cancellation fences later build steps and joins the accepted trusted tool.
  // Never kill CMake alone and orphan its compiler children; the outer actual
  // build-job owner supplies process-tree termination if forced retirement is needed.
- const refuse = (reason: unknown): void => { if (!failed) { failed = true; primary = reason; } };
+ const refuse = (reason: unknown) => { if (!failed) { failed = true; primary = reason; } };
  child.once('error', refuse); child.stdout.on('data', (value: Buffer) => { bytes += value.byteLength; if (bytes > 4 * 1024 * 1024) refuse(new RangeError('Photo native build stdout exceeded its bounded control capacity.')); else output.push(Buffer.from(value)); });
  child.stderr.on('data', (value: Buffer) => { diagnostic += value.byteLength; if (diagnostic > 4 * 1024 * 1024) refuse(new RangeError('Photo native build diagnostics exceeded their bound.')); else errors.push(Buffer.from(value)); });
  child.stdin.end();
@@ -19,7 +19,7 @@ export async function runPhotoNativeToolCurrentV1(command: string, arguments_: r
   if (outcome.code !== 0 || outcome.signal !== null) {
    const stdout = Buffer.concat(output).toString('utf8'), stderr = Buffer.concat(errors).toString('utf8');
    // Keep the first real compiler failures even when later warnings drown the tail.
-   const selected = (text: string): string => text.split(/\r?\n/u).filter(line => /\b(?:fatal\s+)?error(?:\s+[A-Z]+[0-9]+)?\s*:|\bCMake Error\b|(?:^|\s)(?:FAILED:|Build FAILED\.?)(?:\s|$)/iu.test(line))
+   const selected = (text: string) => text.split(/\r?\n/u).filter(line => /\b(?:fatal\s+)?error(?:\s+[A-Z]+[0-9]+)?\s*:|\bCMake Error\b|(?:^|\s)(?:FAILED:|Build FAILED\.?)(?:\s|$)/iu.test(line))
     .slice(0, 16).map(line => line.slice(0, 512)).join('\n').slice(0, 4096);
    const important = [["stdout", selected(stdout)], ["stderr", selected(stderr)]].filter(([, text]) => text)
     .map(([stream, text]) => `\n${stream} compiler errors (bounded):\n${text}`).join('');

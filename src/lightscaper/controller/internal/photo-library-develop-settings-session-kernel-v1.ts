@@ -52,7 +52,7 @@ export function createPhotoLibraryDevelopSettingsSessionForProfileV1(profile: Pr
 	assertProfile(profile); const mutate = host.mutate, withPhoto = host.withPhoto;
 	if (typeof mutate !== 'function' || typeof withPhoto !== 'function') throw new TypeError('Develop batches require the Session writer and photo owner.');
 	const presetStorage = profile !== 'legacy2' ? (host as PhotoLibraryDevelopSettingsSessionHostCurrentV1).presetStorage : undefined;
-	const pinned = { ...(presetStorage ? { presetStorage: pinPresetStorage(presetStorage) } : {}), mutate: (run: Parameters<typeof mutate>[0], signal?: AbortSignal) => Reflect.apply(mutate, host, [run, signal]) as Promise<unknown>,
+	const pinned = { ...(presetStorage ? { presetStorage: pinPresetStorage(presetStorage) } : {}), mutate: (run: Parameters<typeof mutate>[0], signal?: AbortSignal) => Reflect.apply(mutate, host, [run, signal]),
 		withPhoto: (catalogId: string, photoId: string, signal: AbortSignal, run: (owner: Owner, signal: AbortSignal) => Promise<void>) => Reflect.apply(withPhoto, host, [catalogId, photoId, signal, run]) as Promise<void> };
 	const selected = profile === 'legacy2' ? undefined : profile === 'current3'
 		? createPhotoDevelopSelectedSettingsForProfileV1('current3', host as PhotoLibraryDevelopSettingsSessionHostCurrentV1)
@@ -128,7 +128,7 @@ async function applyBatch(profile: Profile, host: { readonly presetStorage?: Rea
 			}
 			started = true; activeSignal = signal;
 			for (let index = 0; index < request.targets.length; index++) {
-				const target = request.targets[index]!, slot = outcomes[index]!;
+				const target = request.targets[index], slot = outcomes[index];
 				try {
 					Reflect.apply(nativeAbort, signal, []);
 					if (preset) await preset.recheck();
@@ -156,7 +156,7 @@ async function applyBatch(profile: Profile, host: { readonly presetStorage?: Rea
 						}
 						if (preset) { await preset.recheck(); Reflect.apply(nativeAbort, admitted, []); }
 						const saved = await Reflect.apply(owner.execute, owner, [{ type: 'record-develop', versionId: target.versionId, develop,
-							label: request.label, createdAt: request.createdAt }, { signal: admitted }]) as PhotoCommandOwnerCurrentV1['history']['present'];
+							label: request.label, createdAt: request.createdAt }, { signal: admitted }]);
 						// Capture the durable ACK before surrounding cleanup or cancellation can fail.
 						outcomes[index] = { ...slot, status: 'applied', revision: saved.revision,
 							historyCursor: saved.versions.find(version => version.id === target.versionId)!.workspace!.cursor };
@@ -176,15 +176,15 @@ async function applyBatch(profile: Profile, host: { readonly presetStorage?: Rea
 		completion = cancelled ? 'cancelled' : 'interrupted';
 		if (completion === 'interrupted') notices.push('cleanup-failed');
 	}
-	const receipt = Object.freeze({ schemaVersion: profile === 'legacy2' ? 2 as const : 3 as const, catalogId: request.catalogId, completion,
+	const receipt = Object.freeze({ schemaVersion: profile === 'legacy2' ? 2 : 3, catalogId: request.catalogId, completion,
 		outcomes: Object.freeze(outcomes.map(outcome => Object.freeze(outcome))), notices: Object.freeze(notices) });
 	// 64 scalar outcomes fit comfortably; no settings/document/media inventory is returned.
 	if (new TextEncoder().encode(JSON.stringify(receipt)).byteLength > 65_536) throw new RangeError('Develop batch receipt exceeded its scalar bound.');
 	return receipt as Receipt;
 }
 
-function aborted(signal?: AbortSignal): boolean { return signal !== undefined && Reflect.apply(nativeAborted, signal, []) === true; }
-function revisionConflict(error: unknown, profile: Profile): boolean {
+function aborted(signal?: AbortSignal) { return signal !== undefined && Reflect.apply(nativeAborted, signal, []) === true; }
+function revisionConflict(error: unknown, profile: Profile) {
 	try {
 		if (!error || typeof error !== 'object') return false;
 		const descriptor = Object.getOwnPropertyDescriptor(error, 'code');
@@ -192,7 +192,7 @@ function revisionConflict(error: unknown, profile: Profile): boolean {
 	} catch { return false; }
 }
 
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(nativeAbort, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(nativeAbort, signal, []); }
 function assertProfile(profile: unknown): asserts profile is Profile {
 	if (profile !== 'legacy2' && profile !== 'current3' && profile !== 'current4') throw new TypeError('Unsupported fixed settings Session profile.');
 }

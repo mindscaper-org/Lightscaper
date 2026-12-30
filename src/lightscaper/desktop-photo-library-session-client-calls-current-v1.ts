@@ -30,8 +30,8 @@ export class DesktopPhotoSessionClientCallsCurrentV1 {
 	constructor(descriptor: Readonly<Descriptor>, controller: AbortController, invoke: Invoke) {
 		this.descriptor = descriptor; this.signal = controller.signal; this.#controller = controller; this.#invoke = invoke;
 	}
-	assert(): void { if (this.#stopped) throw new Error('The desktop Photo Session is stopped.'); Reflect.apply(CHECK, this.signal, []); }
-	catalog(value: unknown): string { this.assert(); if (value !== this.descriptor.catalogId) throw new TypeError('Foreign selected catalog.'); return this.descriptor.catalogId; }
+	assert() { if (this.#stopped) throw new Error('The desktop Photo Session is stopped.'); Reflect.apply(CHECK, this.signal, []); }
+	catalog(value: unknown) { this.assert(); if (value !== this.descriptor.catalogId) throw new TypeError('Foreign selected catalog.'); return this.descriptor.catalogId; }
 	own<Value>(operation: () => Value | Promise<Value>, cleanup = false): Promise<Value> {
 		let resolve!: (value: Value | PromiseLike<Value>) => void, reject!: (reason: unknown) => void;
 		const work = new Promise<Value>((yes, no) => { resolve = yes; reject = no; });
@@ -52,7 +52,7 @@ export class DesktopPhotoSessionClientCallsCurrentV1 {
 				const payload = readDesktopPhotoLibrarySessionPacketCurrentV1(CHANNELS[channel], capture(), this.descriptor.catalogId); packet = payload;
 				if (!cleanup) this.assert(); if (admittedSignal) Reflect.apply(CHECK, admittedSignal, []);
 				const requestId = this.#next(), identity = Object.freeze({ schemaVersion: 1, sessionId: this.descriptor.sessionId, requestId, exclusiveId: this.#exclusive });
-				const cancel = (): void => {
+				const cancel = () => {
 					const cancelId = this.#next();
 					void this.own(() => this.#invoke(CHANNELS.cancel, { identity: { ...identity, requestId: cancelId }, payload: { requestId } }), true).catch(error => this.notice(error));
 				};
@@ -74,15 +74,15 @@ export class DesktopPhotoSessionClientCallsCurrentV1 {
 	}
 	enterExclusive(value: string): void { if (this.#exclusive !== null) throw new Error('A native writer callback is already held.'); this.#exclusive = value; }
 	leaveExclusive(value: string): void { if (this.#exclusive === value) this.#exclusive = null; }
-	fence(): void { this.#stopped = true; }
-	stop(): void { this.fence(); if (!this.signal.aborted) Reflect.apply(ABORT, this.#controller, [new DOMException('The desktop Photo Session stopped.', 'AbortError')]); }
+	fence() { this.#stopped = true; }
+	stop() { this.fence(); if (!this.signal.aborted) Reflect.apply(ABORT, this.#controller, [new DOMException('The desktop Photo Session stopped.', 'AbortError')]); }
 	notice(value: unknown): void { if (!this.#failures.some(error => Object.is(error, value))) this.#failures.push(value); }
 	async drain(): Promise<void> { while (this.#pending.size) await Promise.allSettled([...this.#pending]); if (this.#failures.length) throw new AggregateError(this.#failures, 'Desktop client cleanup failed.'); }
-	#next(): number { if (this.#sequence === Number.MAX_SAFE_INTEGER) { this.stop(); throw new RangeError('Desktop request counter exhausted.'); } return ++this.#sequence; }
+	#next() { if (this.#sequence === Number.MAX_SAFE_INTEGER) { this.stop(); throw new RangeError('Desktop request counter exhausted.'); } return ++this.#sequence; }
 }
 export function cloneDesktopPhotoValueCurrentV1(value: unknown): unknown { return CLONE(value); }
-export function desktopPhotoSignalCurrentV1(value: unknown = {}): AbortSignal | undefined { return readPhotoStackSignalOptionsV1(value).signal; }
-export function desktopPhotoVoidCurrentV1(value: unknown): void { if (value !== undefined) throw new TypeError('Expected an empty desktop reply.'); }
+export function desktopPhotoSignalCurrentV1(value: unknown = {}) { return readPhotoStackSignalOptionsV1(value).signal; }
+export function desktopPhotoVoidCurrentV1(value: unknown) { if (value !== undefined) throw new TypeError('Expected an empty desktop reply.'); }
 export function desktopPhotoBooleanCurrentV1(value: unknown): boolean { if (typeof value !== 'boolean') throw new TypeError('Expected a boolean desktop reply.'); return value; }
 export function desktopPhotoRecordCurrentV1(value: unknown, keys: readonly string[], required = keys): Record<string, unknown> { return record(value, 'desktop Photo reply', keys, required); }
 export function desktopPhotoFieldCurrentV1(value: Record<string, unknown>, key: string): unknown { return field(value, key, 'desktop Photo reply'); }

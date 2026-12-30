@@ -34,7 +34,7 @@ export interface PhotoCatalogPackInput {
 type PhotoCatalogPackLimits = Readonly<Record<keyof typeof PHOTO_CATALOG_PACK_LIMITS_V1, number>>;
 
 /** Admit one record's fixed format bytes before opening its retained original. */
-export function measurePhotoCatalogPackRecordV1(value: unknown): number {
+export function measurePhotoCatalogPackRecordV1(value: unknown) {
 	const photo = normalizePhotoDocumentV1(value);
 	const size = 12 + TEXT_ENCODER.encode(serializeLightscaperDocumentV1(photo)).byteLength + photo.original.byteLength;
 	if (!Number.isSafeInteger(size) || size + MAGIC.byteLength > PHOTO_CATALOG_PACK_LIMITS_V1.maximumPackBytes) {
@@ -146,7 +146,7 @@ async function* originalChunks(cursor: PhotoPackCursor, photo: PhotoDocumentV1, 
 	complete();
 }
 
-function checkPhoto(photo: PhotoDocumentV1, ids: Set<string>, maximum: number, catalogId: string | null): void {
+function checkPhoto(photo: PhotoDocumentV1, ids: Set<string>, maximum: number, catalogId: string | null) {
 	if (ids.has(photo.id)) throw new Error('Photo pack contains duplicate photo records.');
 	if (ids.size >= maximum) throw new RangeError('Photo pack exceeds its record limit.');
 	if (catalogId !== null && catalogId !== photo.catalogId) throw new Error('Photo pack contains records from different catalogs.');

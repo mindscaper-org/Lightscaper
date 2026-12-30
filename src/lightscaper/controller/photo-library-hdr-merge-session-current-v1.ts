@@ -46,7 +46,7 @@ export function createPhotoLibraryHdrMergeSessionCurrentV1(host: PhotoLibraryHdr
 	const current = async (catalogId: string, photos: readonly PhotoDocumentCurrentV1[], signal: AbortSignal) => {
 		const fresh = await readHdrPhotoSourcesCurrentV1(catalogId, photos.map(photo => photo.id), load,
 			() => { checkRepairSignalV1(signal); }, photos.map(photo => photo.revision));
-		if (fresh.some((photo, index) => JSON.stringify(photo.original) !== JSON.stringify(photos[index]!.original))) throw new PhotoCatalogRevisionConflictError('photo');
+		if (fresh.some((photo, index) => JSON.stringify(photo.original) !== JSON.stringify(photos[index].original))) throw new PhotoCatalogRevisionConflictError('photo');
 	};
 	function canonicalPorts(catalogId: string, photos: readonly PhotoDocumentCurrentV1[], signal: AbortSignal): ImageHdrMergePortsCurrentV1 {
 		const byId = new Map(photos.map(photo => [photo.id, photo]));
@@ -62,13 +62,13 @@ export function createPhotoLibraryHdrMergeSessionCurrentV1(host: PhotoLibraryHdr
 			...original });
 		return Object.freeze({ withCanonicalFrame: <Result>(index: number, consume: (frame: Readonly<PixelFrameV1>) => Result | Promise<Result>, admitted?: AbortSignal) => {
 			const photo = photos[index]; if (!photo) return Promise.reject(new RangeError('HDR source index exceeds its captured selection.'));
-			return canonical.withFrame({ schemaVersion: 1, photoId: photo.id, expectedRevision: photo.revision }, view => consume(view.frame), { signal: admitted ?? signal }) as Promise<Result>;
+			return canonical.withFrame({ schemaVersion: 1, photoId: photo.id, expectedRevision: photo.revision }, view => consume(view.frame), { signal: admitted ?? signal });
 		} });
 	}
 	return Object.freeze({ schemaVersion: 1 as const,
 		async readSelection(value: Parameters<PhotoLibraryHdrMergePortCurrentV1['readSelection']>[0], options: Readonly<{ signal?: AbortSignal }> = {}) {
 			const admitted = captureOptions(options, false); let photoIds!: readonly string[];
-			return Reflect.apply(operation, host, [async (signal: AbortSignal) => {
+			return Reflect.apply(operation, host, [async (signal) => {
 				const catalogId = await Reflect.apply(ready, host, []); checkRepairSignalV1(signal);
 				const photos = await readHdrPhotoSourcesCurrentV1(catalogId, photoIds, load, () => { checkRepairSignalV1(signal); });
 				return hdrPhotoSelectionCurrentV1(catalogId, photos);
@@ -77,7 +77,7 @@ export function createPhotoLibraryHdrMergeSessionCurrentV1(host: PhotoLibraryHdr
 		async withPreview<Result>(value: Readonly<PhotoLibraryHdrMergeRequestCurrentV1>, consume: (view: Readonly<ImageHdrMergePreviewCurrentV1>) => Result | Promise<Result>,
 			options: Readonly<{ signal?: AbortSignal }> = {}): Promise<Result> {
 			const admitted = captureOptions(options, false); let request!: Readonly<PhotoLibraryHdrMergeRequestCurrentV1>;
-			return Reflect.apply(operation, host, [async (signal: AbortSignal) => {
+			return Reflect.apply(operation, host, [async (signal) => {
 				const catalogId = await Reflect.apply(ready, host, []); checkRepairSignalV1(signal);
 				const captured = await snapshot(catalogId, request, signal);
 				const result = await withMergedImageHdrPreviewCurrentV1(captured.engine, captured.enginePorts, async view => {
@@ -91,11 +91,11 @@ export function createPhotoLibraryHdrMergeSessionCurrentV1(host: PhotoLibraryHdr
 		},
 		async merge(value: Readonly<PhotoLibraryHdrMergeRequestCurrentV1>, options: Parameters<PhotoLibraryHdrMergePortCurrentV1['merge']>[1] = {}) {
 			const admitted = captureOptions(options, true); let request!: Readonly<PhotoLibraryHdrMergeRequestCurrentV1>;
-			return Reflect.apply(mutate, host, [async (catalogId: string, signal: AbortSignal): Promise<Readonly<PhotoLibraryHdrMergeResultCurrentV1>> => {
+			return Reflect.apply(mutate, host, [async (catalogId, signal): Promise<Readonly<PhotoLibraryHdrMergeResultCurrentV1>> => {
 				const captured = await snapshot(catalogId, request, signal); checkRepairSignalV1(signal);
-				const ownership = { photoId: Reflect.apply(allocate, ports, []) as string, originalId: Reflect.apply(allocate, ports, []) as string,
-					storageKey: Reflect.apply(allocate, ports, []) as string, masterVersionId: Reflect.apply(allocate, ports, []) as string };
-				const createdAt = Reflect.apply(now, ports, []) as string, selections = hdrPhotoGuardsCurrentV1(catalogId, captured.photos, ownership.photoId);
+				const ownership = { photoId: Reflect.apply(allocate, ports, []), originalId: Reflect.apply(allocate, ports, []),
+					storageKey: Reflect.apply(allocate, ports, []), masterVersionId: Reflect.apply(allocate, ports, []) };
+				const createdAt = Reflect.apply(now, ports, []), selections = hdrPhotoGuardsCurrentV1(catalogId, captured.photos, ownership.photoId);
 				try { return await withMergedImageHdrOriginalCurrentV1(captured.engine, captured.enginePorts, async view => {
 					// Encoded merge output + immutable result Blob + body proof read are
 					// the publication phase; all source/master/staging scopes have ended.

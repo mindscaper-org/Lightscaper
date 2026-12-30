@@ -66,7 +66,7 @@ export async function withPhotoCullingFrameCurrentV1<Result>(value: unknown,
 	let bytes: PhotoCullingPhysicalPlaneCurrentV1 | undefined, output: PhotoCullingPhysicalPlaneCurrentV1 | undefined;
 	let outcome: { value: Result } | { error: unknown };
 	try {
-		bytes = capturePhotoCullingPlaneCurrentV1(new Uint8Array(await Reflect.apply(BODY_BYTES, body, []) as ArrayBuffer), binding.byteLength);
+		bytes = capturePhotoCullingPlaneCurrentV1(new Uint8Array(await Reflect.apply(BODY_BYTES, body, [])), binding.byteLength);
 		const authenticate = () => {
 			check(signal); bytes!.check();
 			if (bytes!.bytes.length !== binding.byteLength || bytesToHex(sha256(bytes!.bytes)) !== binding.contentSha256) throw new RangeError('Camera culling Original SHA-256 disagrees with its retained binding.');
@@ -75,7 +75,7 @@ export async function withPhotoCullingFrameCurrentV1<Result>(value: unknown,
 		let camera: Awaited<ReturnType<typeof decodePhotoCullingJpegCurrentV1>> = null;
 		if (probeRawSourceV1(bytes.bytes)) {
 			camera = await Reflect.apply(rawPreview, dependencies, [{ bytes: bytes.bytes, signal }, (embedded: unknown) =>
-				decodePhotoCullingJpegCurrentV1(embedded, openImage, dependencies, signal, owned => { output = owned; })]) as Awaited<ReturnType<typeof decodePhotoCullingJpegCurrentV1>>;
+				decodePhotoCullingJpegCurrentV1(embedded, openImage, dependencies, signal, owned => { output = owned; })]);
 			authenticate();
 		}
 		// This await has joined the native worker, JPEG decoder and embedded
@@ -83,18 +83,18 @@ export async function withPhotoCullingFrameCurrentV1<Result>(value: unknown,
 		bytes.wipe(); bytes = undefined;
 		if (camera) {
 			clearTimeout(timer); check(caller); output!.check();
-			const provenance = Object.freeze({ orientation: camera.orientation, runtimeVersion: camera.runtimeVersion, representation: 'camera-embedded' as const });
+			const provenance = Object.freeze({ orientation: camera.orientation, runtimeVersion: camera.runtimeVersion, representation: 'camera-embedded' });
 			outcome = { value: await consume(camera.frame, provenance) }; check(caller);
 		} else {
 			const fallbackRequest = { binding, body, signal };
-			outcome = { value: await (Reflect.apply(originalFrame, dependencies, [fallbackRequest, async (frame: PixelFrameV1, provenance: Readonly<{ orientation: number; runtimeVersion: string }>) => {
+			outcome = { value: await (Reflect.apply(originalFrame, dependencies, [fallbackRequest, async (frame, provenance: Readonly<{ orientation: number; runtimeVersion: string }>) => {
 				clearTimeout(timer); check(caller);
-				return consume(frame, Object.freeze({ ...provenance, representation: 'neutral-original' as const }));
+				return consume(frame, Object.freeze({ ...provenance, representation: 'neutral-original' }));
 			}]) as Promise<Result>) }; check(caller);
 		}
 	} catch (error) { outcome = { error }; }
 	clearTimeout(timer);
-	const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+	const failures = 'error' in outcome ? [outcome.error] : [];
 	try { bytes?.wipe(); } catch (error) { failures.push(error); }
 	try { output?.wipe(); } catch (error) { failures.push(error); }
 	if (failures.length === 1) throw failures[0];
@@ -103,4 +103,4 @@ export async function withPhotoCullingFrameCurrentV1<Result>(value: unknown,
 	throw new Error('Camera culling returned no operation outcome.');
 }
 
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }

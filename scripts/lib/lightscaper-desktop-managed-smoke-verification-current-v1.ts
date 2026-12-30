@@ -15,7 +15,7 @@ import { readScapeArchiveEnvelope } from '../../src/common/editor/scape-archive-
 import { withScapeArchiveReader } from '../../src/common/editor/scape-archive-reader.ts';
 import { lightscaperSmokeStableJsonCurrentV1, type LightscaperSmokeCustodyCurrentV1 } from '../../desktop/lightscaper-managed-smoke-contract-current-v1.ts';
 
-export function lightscaperSmokeHashCurrentV1(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+export function lightscaperSmokeHashCurrentV1(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
 
 /** Independent final SDR oracle. Only the actual packaged pinned LibRaw native
  * decoder is used; authored exposure and gamma/quantization are scalar literals. */
@@ -62,12 +62,12 @@ export function verifyLightscaperSmokePngCurrentV1(input: Uint8Array, width: num
 	if (raw.length !== (stride + 1) * height) throw new Error('PNG scanline bytes differ.');
 	const pixels = new Uint8Array(stride * height);
 	for (let y = 0; y < height; y++) {
-		const filter = raw[y * (stride + 1)]!;
+		const filter = raw[y * (stride + 1)];
 		if (filter > 4) throw new Error('PNG filter is invalid.');
 		for (let x = 0; x < stride; x++) {
-			const at = y * stride + x, a = x >= 4 ? pixels[at - 4]! : 0, b = y ? pixels[at - stride]! : 0, c = y && x >= 4 ? pixels[at - stride - 4]! : 0;
+			const at = y * stride + x, a = x >= 4 ? pixels[at - 4] : 0, b = y ? pixels[at - stride] : 0, c = y && x >= 4 ? pixels[at - stride - 4] : 0;
 			const predictor = filter === 0 ? 0 : filter === 1 ? a : filter === 2 ? b : filter === 3 ? Math.floor((a + b) / 2) : paeth(a, b, c);
-			pixels[at] = (raw[y * (stride + 1) + x + 1]! + predictor) & 255;
+			pixels[at] = (raw[y * (stride + 1) + x + 1] + predictor) & 255;
 		}
 	}
 	if (pixels.some((byte, index) => byte !== expected[index])) throw new Error('Actual exported PNG pixels differ from the independent RAW exposure oracle.');
@@ -94,7 +94,7 @@ export async function verifyLightscaperSmokeArchiveCurrentV1(bytes: Uint8Array<A
 	const photos: unknown[] = []; let published = false;
 	await importPhotoCatalogArchiveV8(blob, async () => {
 		const stage: PhotoCatalogArchiveStageV8 = {
-			async writePhoto(photo, chunks): Promise<void> {
+			async writePhoto(photo, chunks) {
 				const prior = expected.photos.find(value => (value.document as { id?: string }).id === photo.id);
 				if (!prior || photos.length >= 2 || lightscaperSmokeStableJsonCurrentV1(photo) !== lightscaperSmokeStableJsonCurrentV1(prior.document)) throw new Error('Archive8 Photo differs from its actual saved document.');
 				const digest = createHash('sha256'); let length = 0;
@@ -107,19 +107,19 @@ export async function verifyLightscaperSmokeArchiveCurrentV1(bytes: Uint8Array<A
 			async writeDevelopPresets(): Promise<void> { throw new Error('Unexpected smoke archive preset.'); },
 			async writeLut(): Promise<void> { throw new Error('Unexpected smoke archive LUT.'); },
 			async writeMaskRaster(): Promise<void> { throw new Error('Unexpected smoke archive brush.'); },
-			async publish(): Promise<void> { if (photos.length !== 2) throw new Error('Archive8 Photo inventory is incomplete.'); published = true; },
-			async rollback(): Promise<void> {},
+			async publish() { if (photos.length !== 2) throw new Error('Archive8 Photo inventory is incomplete.'); published = true; },
+			async rollback() {},
 		};
 		return stage;
 	});
 	if (!published || photos.length !== 2) throw new Error('Archive8 authentication did not finish.');
 	return { schemaVersion: document.schemaVersion, byteLength: bytes.length, sha256: lightscaperSmokeHashCurrentV1(bytes), photos };
 }
-function paeth(a: number, b: number, c: number): number {
+function paeth(a: number, b: number, c: number) {
 	const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
 	return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
 }
-function pngCrc(bytes: Uint8Array): number {
+function pngCrc(bytes: Uint8Array) {
 	let crc = 0xffffffff;
 	for (const byte of bytes) { crc ^= byte; for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0); }
 	return (crc ^ 0xffffffff) >>> 0;

@@ -33,7 +33,7 @@ export async function capturePhotoSmartCollectionArchiveV1(database: IDBDatabase
 }
 
 async function auditInventory(database: IDBDatabase, binding: PhotoSmartCollectionArchiveReadBindingV1,
-	retainedBytes: number, signal?: AbortSignal): Promise<string> {
+	retainedBytes: number, signal?: AbortSignal) {
 	const hash = sha256.create();
 	await withPhotoStackQuerySignalV1(signal, privateSignal => scanPhotoSmartCollectionStorageV1(database, {
 		catalogId: binding.context.catalogId, validationRoot: null, expectedRevision: binding.context.catalogRevision, retainedBytes, signal: privateSignal,
@@ -95,7 +95,7 @@ class ArchiveSource implements AsyncIterable<PhotoSmartCollectionV1>, AsyncItera
 			this.#verified = true; this.#closed = true;
 		});
 	}
-	#assertDelivered(): void {
+	#assertDelivered() {
 		if (this.#count !== (this.#binding.context.state?.collectionCount ?? 0)) throw new TypeError('Archive saved collection delivery count is incomplete.');
 		if (bytesToHex(this.#hash.clone().digest()) !== this.#digest) throw new TypeError('Archive saved collection snapshot digest changed during delivery.');
 	}
@@ -106,7 +106,7 @@ class ArchiveSource implements AsyncIterable<PhotoSmartCollectionV1>, AsyncItera
 	}
 }
 
-function hashDefinition(hash: ReturnType<typeof sha256.create>, document: PhotoSmartCollectionV1): void {
+function hashDefinition(hash: ReturnType<typeof sha256.create>, document: PhotoSmartCollectionV1) {
 	const bytes = encoder.encode(JSON.stringify(document)), length = new Uint8Array(4);
 	new DataView(length.buffer).setUint32(0, bytes.byteLength, true);
 	hash.update(length); hash.update(bytes);

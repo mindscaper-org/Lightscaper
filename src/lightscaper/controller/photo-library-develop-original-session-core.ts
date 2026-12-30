@@ -50,7 +50,7 @@ export function createPhotoLibraryDevelopOriginalSessionCore(host: PhotoLibraryD
 			const { signal } = readPhotoStackSignalOptionsV1(options);
 			return Reflect.apply(operation, host, [async (admitted: AbortSignal) => {
 				const catalogId = await ready(); check(admitted);
-				const read = async (): Promise<PhotoOriginalSessionPhoto> => {
+				const read = async () => {
 					const raw = await loadPhoto(catalogId, photoId); check(admitted);
 					if (!raw) throw new ReferenceError('The photo is missing.');
 					const photo = normalizePhoto(raw);

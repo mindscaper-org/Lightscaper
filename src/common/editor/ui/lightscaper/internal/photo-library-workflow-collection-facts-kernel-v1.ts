@@ -5,7 +5,7 @@ import type { PhotoLibraryCollectionHandoffViewV1 } from '../../../photo-library
 import type { PhotoLibraryCollectionHandoffViewV2 } from '../../../photo-library-collection-handoff-port-v2.ts';
 
 /** Retain only bounded detached scalars, never a borrowed view/body capability. */
-export function capturedCollectionFactsForProfileV1(profile: 'legacy2' | 'current3', view: Readonly<PhotoLibraryCollectionHandoffViewV1 | PhotoLibraryCollectionHandoffViewV2>): string {
+export function capturedCollectionFactsForProfileV1(profile: 'legacy2' | 'current3', view: Readonly<PhotoLibraryCollectionHandoffViewV1 | PhotoLibraryCollectionHandoffViewV2>) {
 	if (profile !== 'legacy2' && profile !== 'current3') throw new TypeError('Unsupported collection facts profile.');
 	const label = 'Collection captured facts', input = record(view, label, ['schemaVersion', 'signal', 'collection', 'photos', 'lutReferences', 'withOriginal', 'withLutBytes', ...(profile === 'current3' ? ['maskRasterReferences', 'withMaskRasterBytes'] : [])]);
 	if (field(input, 'schemaVersion', label) !== (profile === 'current3' ? 2 : 1)) throw new TypeError('Collection capture returned an unsupported view.');
@@ -21,7 +21,7 @@ export function capturedCollectionFactsForProfileV1(profile: 'legacy2' | 'curren
 		if (Array.isArray(value)) return array(value, label, 0, 4_094).map(entry => scalar(entry, depth + 1));
 		if (!value || typeof value !== 'object') throw new TypeError('Collection facts require inert JSON scalars.');
 		const keys = Object.keys(value); if (keys.length > 64) throw new RangeError('Collection scalar record is too large.');
-		const source = record(value, label, keys), output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+		const source = record(value, label, keys), output = Object.create(null) as Record<string, unknown>;
 		for (const key of keys) output[key] = scalar(field(source, key, label), depth + 1);
 		return output;
 	};

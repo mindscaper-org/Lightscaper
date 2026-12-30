@@ -18,8 +18,8 @@ export function createLightscaperCloseCoordinatorCurrentV1(ports: LightscaperClo
 	let pending: Readonly<LightscaperCloseRequestCurrentV1> | undefined;
 	return Object.freeze({
 		signalReady(): boolean { if (ready) return false; ready = true; return true; },
-		beforeQuit(): void { quitting = true; },
-		invalidateRenderer(): void { ready = false; pending = undefined; allowed = false; quitting = false; },
+		beforeQuit() { quitting = true; },
+		invalidateRenderer() { ready = false; pending = undefined; allowed = false; quitting = false; },
 		requestWindowClose(): boolean {
 			if (allowed || !ready) return true;
 			if (!pending) {

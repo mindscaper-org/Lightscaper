@@ -73,8 +73,8 @@ export async function createPhotoCatalogRestoreStageV1(optionsValue: PhotoCatalo
 	if (names.has(databaseName)) throw new Error('A restore already owns this database name.');
 	names.add(databaseName); activeNames.set(factory, names);
 	let nameHeld = true;
-	const release = (): void => { if (nameHeld) { names.delete(databaseName); nameHeld = false; } };
-	const claim = (): void => {
+	const release = () => { if (nameHeld) { names.delete(databaseName); nameHeld = false; } };
+	const claim = () => {
 		if (nameHeld) return;
 		if (names.has(databaseName)) throw new Error('A restore already owns this database name.');
 		names.add(databaseName); nameHeld = true;
@@ -143,7 +143,7 @@ class RestoreStage implements PhotoCatalogRestoreStageV1 {
 			for (const [store, value] of [['catalogs', this.#records.root], ['catalogStates', this.#records.index],
 				['photoStackStates', this.#records.stackState], ['photoQueryBuildStates', this.#records.queryBuildV1],
 				['photoQueryBuildStatesV2', this.#records.queryBuildV2], ['photoSmartCollectionStates', this.#records.savedState]] as const) {
-				if (value !== null) await request(stores[store]!.add(value));
+				if (value !== null) await request(stores[store].add(value));
 			}
 		}, this.#stop.signal);
 	}
@@ -155,9 +155,9 @@ class RestoreStage implements PhotoCatalogRestoreStageV1 {
 			const packet = photoCatalogRestorePhotoRecordsV1(this.#records.root, value);
 			this.#delivery.admit(packet.photo.document);
 			await catalogTransaction(this.#requiredDatabase(), ['photos', 'summaries', 'photoQueryRows', 'photoQueryRowsV2'], 'readwrite', async stores => {
-				await request(stores.photos!.add(packet.photo)); await request(stores.summaries!.add(packet.summary));
-				if (packet.queryV1 !== null) await request(stores.photoQueryRows!.add(packet.queryV1));
-				await request(stores.photoQueryRowsV2!.add(packet.queryV2));
+				await request(stores.photos.add(packet.photo)); await request(stores.summaries.add(packet.summary));
+				if (packet.queryV1 !== null) await request(stores.photoQueryRows.add(packet.queryV1));
+				await request(stores.photoQueryRowsV2.add(packet.queryV2));
 			}, this.#stop.signal);
 			await this.#addPages('memberships', packet.memberships);
 			this.#photoCount++; if (packet.queryV1 !== null) this.#legacyCount++;
@@ -169,7 +169,7 @@ class RestoreStage implements PhotoCatalogRestoreStageV1 {
 			const packet = photoCatalogRestoreStackRecordsV1(this.#records.root, value);
 			this.#delivery.admit(packet.stack.document);
 			await catalogTransaction(this.#requiredDatabase(), ['photoStacks'], 'readwrite', async stores => {
-				await request(stores.photoStacks!.add(packet.stack));
+				await request(stores.photoStacks.add(packet.stack));
 			}, this.#stop.signal);
 			await this.#addPages('photoStackMemberships', packet.memberships, true); this.#stackCount++;
 		});
@@ -181,7 +181,7 @@ class RestoreStage implements PhotoCatalogRestoreStageV1 {
 			const packet = photoCatalogRestoreSavedCollectionRecordsV1(this.#records.root, value);
 			this.#delivery.admit(packet.definition.document);
 			await catalogTransaction(this.#requiredDatabase(), ['photoSmartCollections', 'photoSmartCollectionSummaries'], 'readwrite', async stores => {
-				await request(stores.photoSmartCollections!.add(packet.definition)); await request(stores.photoSmartCollectionSummaries!.add(packet.summary));
+				await request(stores.photoSmartCollections.add(packet.definition)); await request(stores.photoSmartCollectionSummaries.add(packet.summary));
 			}, this.#stop.signal); this.#savedCount++;
 		});
 	}
@@ -253,7 +253,7 @@ class RestoreStage implements PhotoCatalogRestoreStageV1 {
 		let resolve!: (value: Result | PromiseLike<Result>) => void, reject!: (reason: unknown) => void;
 		const completed = new Promise<Result>((accept, refuse) => { resolve = accept; reject = refuse; });
 		this.#active = completed;
-		const fail = (error: unknown): void => { this.#failed = true; this.#active = null; reject(error); };
+		const fail = (error: unknown) => { this.#failed = true; this.#active = null; reject(error); };
 		try { void operation().then(result => { this.#active = null; resolve(result); }, fail); }
 		catch (error) { fail(error); }
 		return completed;
@@ -266,8 +266,8 @@ class RestoreStage implements PhotoCatalogRestoreStageV1 {
 		for (let offset = 0; offset < records.length; offset += 64) {
 			await catalogTransaction(this.#requiredDatabase(), checkPhoto ? [storeName, 'photos'] : [storeName], 'readwrite', async stores => {
 				for (const row of records.slice(offset, offset + 64)) {
-					if (checkPhoto && await request(stores.photos!.getKey(row.key)) !== row.key) throw new ReferenceError('Restored stack photo is missing.');
-					await request(stores[storeName]!.add(row));
+					if (checkPhoto && await request(stores.photos.getKey(row.key)) !== row.key) throw new ReferenceError('Restored stack photo is missing.');
+					await request(stores[storeName].add(row));
 				}
 			}, this.#stop.signal);
 		}

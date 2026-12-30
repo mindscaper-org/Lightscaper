@@ -9,7 +9,7 @@ export const LIGHTSCAPER_PHOTO_NATIVE_MANIFEST_CURRENT_V1 = 'config/lightscaper-
 export function lightscaperPhotoRuntimeInventoryCurrentV1(result: PhotoNativeBuildCurrentV1 | undefined) {
  return result?.files.map(file => Object.freeze({ ...file, path: `photo-native/current-v1/${result.target}/${file.path}` })) ?? [];
 }
-export async function verifyLightscaperPhotoRuntimeCurrentV1(runtimeRoot: string, result: PhotoNativeBuildCurrentV1): Promise<void> {
+export async function verifyLightscaperPhotoRuntimeCurrentV1(runtimeRoot: string, result: PhotoNativeBuildCurrentV1) {
  const root = join(runtimeRoot, 'photo-native/current-v1', result.target), observed = await inventory(join(runtimeRoot, 'photo-native'));
  const expected = result.files.map(file => ({ ...file, path: `current-v1/${result.target}/${file.path}` }));
  if (JSON.stringify(observed) !== JSON.stringify(expected)) throw new Error('Packaged Photo native closure has missing, changed, extra or other-target bytes.');

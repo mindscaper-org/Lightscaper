@@ -85,7 +85,7 @@ import { createPhotoLibraryDevelopMaskRasterSessionV1 } from './photo-library-de
 import { createPhotoLibraryHdrMergeSessionCurrentV1 } from './photo-library-hdr-merge-session-current-v1.ts';
 
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 
 /** Product session owns lifetime, bounded presentation pages and a single writer. */
 export class PhotoLibrarySessionKernelV2 {
@@ -247,7 +247,7 @@ export class PhotoLibrarySessionKernelV2 {
 	}
 	async readStackSnapshot(photoId: string, options: PhotoLibraryStackOptionsV1 = {}) {
 		const request = admitPhotoLibraryStackReadV1([photoId], options);
-		return this.#stackRead((repository, catalogId, signal) => readPhotoLibraryStackSnapshotV1(repository, catalogId, request.photoIds[0]!, signal), request.signal);
+		return this.#stackRead((repository, catalogId, signal) => readPhotoLibraryStackSnapshotV1(repository, catalogId, request.photoIds[0], signal), request.signal);
 	}
 	async readStackMembers(binding: PhotoLibraryStackBindingV1, photoIds: readonly string[], options: PhotoLibraryStackOptionsV1 = {}) {
 		const request = admitPhotoLibraryStackMembersV1(binding, photoIds, options);
@@ -464,7 +464,7 @@ export class PhotoLibrarySessionKernelV2 {
 		}, options.signal);
 	}
 
-	async #editPhoto<Result>(key: string, run: (owner: PhotoCommandOwnerV2 | PhotoCommandOwnerCurrentV1, signal: AbortSignal) => Promise<Result>, signal?: AbortSignal): Promise<Result> {
+	async #editPhoto<Result>(key: string, run: (owner: PhotoCommandOwnerV2 | PhotoCommandOwnerCurrentV1, signal: AbortSignal) => Promise<Result>, signal?: AbortSignal) {
 		return this.#mutation((catalogId, admitted) => this.#withPhoto(catalogId, key, admitted, run), signal);
 	}
 
@@ -518,14 +518,14 @@ export class PhotoLibrarySessionKernelV2 {
 
 	#legacyManagedPorts(): PhotoManagedImportPortsV2 { return { ...this.#managedPorts(), catalog: this.#legacyPorts.catalog, verifyResources: this.#legacyPorts.verifyResources }; }
 
-	async #presetOperation<Result>(run: () => Promise<Result>): Promise<Result> {
+	async #presetOperation<Result>(run: () => Promise<Result>) {
 		if (this.#presetActive) throw new Error('A photo import preset operation is already pending.');
 		this.#presetActive = true;
 		try { return await run(); }
 		finally { this.#presetActive = false; }
 	}
 
-	#mutation<Result>(run: (catalogId: string, signal: AbortSignal) => Promise<Result>, signal?: AbortSignal, preReady = false, admit?: () => void): Promise<Result> {
+	#mutation<Result>(run: (catalogId: string, signal: AbortSignal) => Promise<Result>, signal?: AbortSignal, preReady = false, admit?: () => void) {
 		return this.#lifetime.mutation(async admitted => {
 			let catalogId: string;
 			try { catalogId = preReady ? id((await this.#ports.initialize(admitted)).id, 'catalog ID') : await this.#ready(); }
@@ -534,10 +534,10 @@ export class PhotoLibrarySessionKernelV2 {
 			return (this.#ports.exclusive ?? withPhotoCatalogWriteLockV1)(catalogId, leaseSignal => run(catalogId, leaseSignal ?? admitted), admitted);
 		}, signal, admit);
 	}
-	#operation<Result>(run: (signal: AbortSignal) => Promise<Result>, signal?: AbortSignal, admit?: () => void): Promise<Result> {
+	#operation<Result>(run: (signal: AbortSignal) => Promise<Result>, signal?: AbortSignal, admit?: () => void) {
 		return this.#lifetime.operation(run, signal, admit);
 	}
-	#importFiles(files: readonly File[], request: PhotoLibraryImportRequestOptionsV1 | PhotoLibraryDevelopImportRequestV2): Promise<readonly PhotoLibraryImportItemV1[]> {
+	#importFiles(files: readonly File[], request: PhotoLibraryImportRequestOptionsV1 | PhotoLibraryDevelopImportRequestV2) {
 		return this.#currentImports && !('developPreset' in request) ? this.#currentImports(files, request) : this.#imports(files, request);
 	}
 	backupCatalog(options: PhotoLibraryBackupOptionsV1 = {}): Promise<PhotoLibraryBackupResultV1> {

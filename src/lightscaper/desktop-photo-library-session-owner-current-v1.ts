@@ -31,12 +31,12 @@ export class DesktopPhotoLibrarySessionOwnerCurrentV1 {
 
 	get signal(): AbortSignal { return Reflect.apply(SIGNAL, this.#controller, []) as AbortSignal; }
 
-	captureOpeningSignal(value: unknown): void {
+	captureOpeningSignal(value: unknown) {
 		this.assertAccepting();
 		if (value === undefined) return;
 		assertPhotoStackQuerySignalV1(value);
 		if (this.#detach) throw new TypeError('Native Session opening signal was already captured.');
-		const forward = (): void => {
+		const forward = () => {
 			if (Reflect.apply(ABORTED, this.signal, []) === false) Reflect.apply(ABORT, this.#controller, [Reflect.apply(REASON, value, [])]);
 		};
 		Reflect.apply(ADD, value, ['abort', forward, { once: true }]);
@@ -51,7 +51,7 @@ export class DesktopPhotoLibrarySessionOwnerCurrentV1 {
 		catch (failure) { this.#cleanup.push(failure); throw failure; }
 	}
 
-	assertAccepting(): void {
+	assertAccepting() {
 		Reflect.apply(CHECK, this.signal, []);
 		if (this.#stopped) throw new Error('Native Current Session construction is stopped.');
 	}
@@ -60,19 +60,19 @@ export class DesktopPhotoLibrarySessionOwnerCurrentV1 {
 		this.assertAccepting();
 		if (this.#entered) throw new Error('Native Current Session construction can only enter once.');
 		this.#entered = true; this.#inside = true;
-		let complete!: () => void; this.#constructing = new Promise<void>(resolve => { complete = resolve; });
+		let complete!: () => void; this.#constructing = new Promise(resolve => { complete = resolve; });
 		try {
 			const inner = run(), close = inner.close;
 			if (typeof close !== 'function') throw new TypeError('Native Current construction requires its actual inner Session close.');
 			// Capture before the factory installs the public outer close. A stop
 			// reentered during construction still joins this real returned kernel.
-			this.#innerClose = () => Reflect.apply(close, inner, []) as Promise<void>;
+			this.#innerClose = () => Reflect.apply(close, inner, []);
 			if (this.#stopped) this.#startInnerClose();
 			return inner;
 		} finally { this.#inside = false; complete(); }
 	}
 
-	ownLocal(owner: Local): void {
+	ownLocal(owner: Local) {
 		if (!this.#inside) throw new Error('Native local owners must be registered inside accepted construction.');
 		if (this.#locals.has(owner)) return;
 		// Retain the actual returned Source before even its close reflection.
@@ -81,13 +81,13 @@ export class DesktopPhotoLibrarySessionOwnerCurrentV1 {
 		try {
 			const close = owner.close;
 			if (typeof close !== 'function') throw new TypeError('Native local resource requires its actual retirement method.');
-			entry.close = () => Reflect.apply(close, owner, []) as Promise<void>;
+			entry.close = () => Reflect.apply(close, owner, []);
 		} catch (failure) { entry.failed = true; entry.failure = failure; throw failure; }
 	}
 
 	/** Only this local barrier belongs in inner ports.closeResources. It must
 	 * never call the native storage/outer close that is waiting for the inner. */
-	closeResources(): Promise<void> {
+	closeResources() {
 		if (this.#resourcesClosing) return this.#resourcesClosing;
 		this.#resourcesClosing = Promise.resolve().then(async () => {
 			const results = await Promise.allSettled([...this.#locals.values()].map(async entry => {
@@ -102,12 +102,12 @@ export class DesktopPhotoLibrarySessionOwnerCurrentV1 {
 		return this.#resourcesClosing;
 	}
 
-	#startInnerClose(): void {
+	#startInnerClose() {
 		if (!this.#innerClose || this.#innerClosing) return;
 		let resolve!: () => void, reject!: (failure: unknown) => void;
 		// Cache before real Close synchronously aborts its consumer listeners.
 		// The actual promise is joined, never awaited by this stop barrier.
-		this.#innerClosing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+		this.#innerClosing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 		void this.#innerClosing.catch(() => undefined);
 		try { void this.#innerClose().then(resolve, reject); } catch (failure) { reject(failure); }
 	}
@@ -124,7 +124,7 @@ export class DesktopPhotoLibrarySessionOwnerCurrentV1 {
 	close(): Promise<void> {
 		if (this.#closing) return this.#closing;
 		let resolve!: () => void, reject!: (failure: unknown) => void;
-		this.#closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+		this.#closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 		try { this.stop(); } catch { /* Exact owned failure is retained in cleanup. */ }
 		void Promise.resolve().then(async () => {
 			await this.#constructing;

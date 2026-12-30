@@ -16,7 +16,7 @@ export class PhotoLibraryDebugSoakOwnerCurrentV1 {
 	constructor(backend: Backend, createSession: CreatePhotoLibrarySessionCurrentV1) {
 		this.#backend = backend; this.#create = createSession;
 	}
-	readonly snapshot = (): Readonly<DebugSoakSnapshotCurrentV1> => this.#snapshot;
+	readonly snapshot = () => this.#snapshot;
 	readonly subscribe = (listener: () => void): (() => void) => { this.#listeners.add(listener); return () => { this.#listeners.delete(listener); }; };
 	#update(patch: Partial<DebugSoakSnapshotCurrentV1>): void { this.#snapshot = Object.freeze({ ...this.#snapshot, ...patch }); for (const listener of this.#listeners) listener(); }
 	start(filesValue: readonly File[]): Promise<void> {
@@ -43,8 +43,8 @@ export class PhotoLibraryDebugSoakOwnerCurrentV1 {
 		})();
 		return work;
 	}
-	stop(): void { this.#active?.stop.abort(new DOMException('Library diagnostic stopped.', 'AbortError')); }
-	close(): Promise<void> {
+	stop() { this.#active?.stop.abort(new DOMException('Library diagnostic stopped.', 'AbortError')); }
+	close() {
 		if (this.#closing) return this.#closing; this.#closed = true; this.stop();
 		const work = this.#active?.work;
 		this.#closing = (async () => { try { await work; } catch (error) { if (isDebugCleanupFailureCurrentV1(error)) throw error; } })(); return this.#closing;

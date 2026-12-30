@@ -38,8 +38,8 @@ interface Ports {
 	readonly withCapture: PhotoLibraryCollectionHandoffPortV1['withCapture'] | PhotoLibraryCollectionHandoffPortV2['withCapture'];
 }
 const CHECK = AbortSignal.prototype.throwIfAborted, ANY = AbortSignal.any;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
-function id(value: unknown): string {
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
+function id(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Collection handoff requires a stable selected identity.'); return value;
 }
 function data(value: unknown, key: string, inherited = false): unknown {
@@ -52,7 +52,7 @@ function data(value: unknown, key: string, inherited = false): unknown {
 	}
 	throw new TypeError('Collection handoff capability is unavailable.');
 }
-function pin<Method>(receiver: unknown, key: string, inherited = false): Method {
+function pin<Method>(receiver: unknown, key: string, inherited = false) {
 	const method = data(receiver, key, inherited);
 	if (typeof method !== 'function') throw new TypeError('Collection handoff capability must be callable.');
 	return ((...args: unknown[]) => Reflect.apply(method, receiver, args) as unknown) as Method;
@@ -63,7 +63,7 @@ function paging(value: unknown, catalog: boolean) {
 	const cursor = Object.hasOwn(input, 'cursor') ? field(input, 'cursor', label) : undefined;
 	if (cursor !== undefined && cursor !== null && (typeof cursor !== 'string' || cursor.length > 4_096)) throw new TypeError('Collection chooser requires a bounded cursor.');
 	const selected = Object.hasOwn(input, 'selectedId') ? field(input, 'selectedId', label) : undefined;
-	return Object.freeze({ ...options, ...(cursor !== undefined ? { cursor: cursor as string | null } : {}),
+	return Object.freeze({ ...options, ...(cursor !== undefined ? { cursor: cursor } : {}),
 		...(selected !== undefined ? { selectedId: selected === null ? null : id(selected) } : {}) });
 }
 
@@ -79,7 +79,7 @@ export function usePhotoLibraryWorkflowCollectionHandoff({ slot, factory, loader
 		const joined = (caller?: AbortSignal) => {
 			if (caller) readPhotoDevelopSignalOptionsV2({ signal: caller });
 			if (!captured || !isCurrent()) throw new DOMException('Collection handoff generation is closed.', 'AbortError');
-			const signal = caller ? Reflect.apply(ANY, AbortSignal, [[caller, captured.lifetime.signal]]) as AbortSignal : captured.lifetime.signal;
+			const signal = caller ? Reflect.apply(ANY, AbortSignal, [[caller, captured.lifetime.signal]]) : captured.lifetime.signal;
 			checked(signal); return signal;
 		};
 		const ports = async (signal: AbortSignal) => {
@@ -123,7 +123,7 @@ export function usePhotoLibraryWorkflowCollectionHandoff({ slot, factory, loader
 						name: definition.row.name, definition: JSON.stringify(definition) };
 				};
 				const selected = await readSelection(signal), proof = JSON.stringify(selected); let archiveFacts: string | null = null;
-				const operationSignal = (external?: AbortSignal) => { const result = external ? Reflect.apply(ANY, AbortSignal, [[signal, joined(external)]]) as AbortSignal : signal; checked(result); return result; };
+				const operationSignal = (external?: AbortSignal) => { const result = external ? Reflect.apply(ANY, AbortSignal, [[signal, joined(external)]]) : signal; checked(result); return result; };
 				const invoke = async <Result>(request: Readonly<PhotoLibraryCollectionHandoffRequestV1>,
 						consume: (view: Readonly<PhotoLibraryCollectionHandoffViewV1 | PhotoLibraryCollectionHandoffViewV2>) => Result | Promise<Result>, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<Result> => {
 					const readOptions = readPhotoDevelopSignalOptionsV2(options), current = operationSignal(readOptions.signal);
@@ -170,7 +170,7 @@ export function usePhotoLibraryWorkflowCollectionHandoff({ slot, factory, loader
 /** Join an admitted callback even if its transport ignores the returned work.
  * Preserve distinct opaque transport/consumer errors without reflecting them. */
 async function deliverJoined<Input, Result>(invoke: (consume: (input: Input) => Promise<Result>) => Promise<unknown>,
-	consume: (input: Input) => Result | Promise<Result>): Promise<Result> {
+	consume: (input: Input) => Result | Promise<Result>) {
 	type Outcome = { ok: true; value: Result } | { ok: false; reason: unknown };
 	let accepting = true, entered = false, outcome: Promise<Outcome> | null = null, failed = false, primary: unknown;
 	try { await invoke(input => {

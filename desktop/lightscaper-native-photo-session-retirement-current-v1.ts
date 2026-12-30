@@ -31,7 +31,7 @@ export class LightscaperNativePhotoSessionRetirementCurrentV1 {
 		return Object.freeze({ close: () => this.#close(entry) });
 	}
 
-	stop(): void {
+	stop() {
 		const entry = this.#entry; if (!entry || entry.stopped || entry.retired || this.#exited) return;
 		entry.stopped = true; this.#send(Object.freeze({ schemaVersion: 1, kind: 'stop', openId: entry.openId, retirementId: entry.retirementId }));
 	}
@@ -50,15 +50,15 @@ export class LightscaperNativePhotoSessionRetirementCurrentV1 {
 
 	/** Called only by the Electron host's actual render-process-gone listener,
 	 * after revoking the exact process/frame/document owner and native work. */
-	confirmProcessExit(): void {
+	confirmProcessExit() {
 		this.#exited = true;
 		const entry = this.#entry; if (!entry) return;
 		entry.retired = true; entry.resolve?.();
 	}
 
-	#close(entry: Entry): Promise<void> {
+	#close(entry: Entry) {
 		if (entry.closing) return entry.closing;
-		entry.closing = new Promise<void>((resolve, reject) => { entry.resolve = resolve; entry.reject = reject; });
+		entry.closing = new Promise((resolve, reject) => { entry.resolve = resolve; entry.reject = reject; });
 		if (this.#exited) { entry.retired = true; entry.resolve!(); return entry.closing; }
 		entry.stopped = true;
 		try { this.#send(Object.freeze({ schemaVersion: 1, kind: 'retire', openId: entry.openId, retirementId: entry.retirementId })); }

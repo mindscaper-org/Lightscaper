@@ -143,17 +143,17 @@ export function readPhotoCatalogDefinitionPageV1(value: unknown, request: unknow
 }
 
 /** Definitions are sorted by ID when the owning catalog root is admitted. */
-function definitionIndex(entries: readonly { readonly id: string }[], key: string): number {
+function definitionIndex(entries: readonly { readonly id: string }[], key: string) {
 	let low = 0, high = entries.length;
 	while (low < high) {
 		const middle = Math.floor((low + high) / 2);
-		if (entries[middle]!.id < key) low = middle + 1;
+		if (entries[middle].id < key) low = middle + 1;
 		else high = middle;
 	}
 	return entries[low]?.id === key ? low : -1;
 }
 
-function readParent(value: unknown): string | null { return value === null ? null : id(value, 'definition parent ID'); }
+function readParent(value: unknown) { return value === null ? null : id(value, 'definition parent ID'); }
 
 function readCollection(value: unknown): PhotoCollectionV1 {
 	const input = record(value, 'collection definition', ['id', 'name', 'kind', 'query'], ['id', 'name', 'kind']);
@@ -166,7 +166,7 @@ function readCollection(value: unknown): PhotoCollectionV1 {
 	return Object.freeze({ ...common, kind, query: normalizePhotoSmartQueryV1(field(input, 'query')) });
 }
 
-function inScope(entry: PhotoHierarchyNodeV1 | PhotoCollectionV1, parentId: string | null): boolean {
+function inScope(entry: PhotoHierarchyNodeV1 | PhotoCollectionV1, parentId: string | null) {
 	return !('parentId' in entry) || entry.parentId === parentId;
 }
 
@@ -180,7 +180,7 @@ function readContinuation(value: unknown, root: PhotoCatalogRootV1, kind: PhotoC
 	const afterId = id(field(input, 'afterId'), 'continuation definition ID');
 	if (catalogId !== root.id || cursorKind !== kind || cursorParent !== parentId) throw new TypeError('Definition continuation belongs to another catalog or scope.');
 	if (revision !== root.revision) throw new PhotoCatalogRevisionConflictError('catalog');
-	const continuation = Object.freeze({ schemaVersion: 1 as const, catalogId, rootRevision: revision, kind, parentId, afterId });
+	const continuation = Object.freeze({ schemaVersion: 1, catalogId, rootRevision: revision, kind, parentId, afterId });
 	if (new TextEncoder().encode(JSON.stringify(continuation)).byteLength > PHOTO_CATALOG_DEFINITION_LIMITS_V1.maximumContinuationBytes) {
 		throw new RangeError('Definition continuation exceeds its byte budget.');
 	}

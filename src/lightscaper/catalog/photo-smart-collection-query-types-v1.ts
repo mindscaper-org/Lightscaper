@@ -105,11 +105,11 @@ export function admitPhotoSavedQueryPageRequestV1(catalogValue: string, collecti
 	const continuation = raw === null ? null : readPhotoSavedQueryContinuationV1(raw, catalogId, collectionId, mode);
 	return Object.freeze({ catalogId, collectionId, mode, continuation, ...(signal === undefined ? {} : { signal }) });
 }
-function revision(value: unknown): number {
+function revision(value: unknown) {
 	if (Object.is(value, -0)) throw new TypeError('Saved query revision must be a canonical nonnegative integer.');
 	return integer(value, 0, Number.MAX_SAFE_INTEGER, 'saved query revision');
 }
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Saved query digest requires SHA-256.');
 	return value;
 }

@@ -32,15 +32,15 @@ export function createLightscaperDesktopNativeCiPlanCurrentV1(options: Readonly<
 	const workRoot = absolute(options.workRoot), nativeBuildResultRoot = absolute(options.nativeBuildResultRoot);
 	if (inside(workRoot, nativeBuildResultRoot) || inside(nativeBuildResultRoot, workRoot)) throw new Error('Authenticated input and disposable work must be disjoint.');
 	const phases = (['native', 'web'] as const).map(name => Object.freeze({ name, backend: name,
-		scenario: name === 'native' ? 'linked' as const : 'managed' as const,
+		scenario: name === 'native' ? 'linked' : 'managed',
 		nativeBuildResultRoot: name === 'native' ? nativeBuildResultRoot : null,
 		buildRoot: join(workRoot, name, 'stage'), packageRoot: join(workRoot, name, 'package'), smokeRoot: join(workRoot, name, 'smoke') }));
 	return Object.freeze({ target, sourceRevision, workRoot, phases: Object.freeze(phases) });
 }
-function absolute(value: string): string {
+function absolute(value: string) {
 	if (typeof value !== 'string' || !isAbsolute(value) || resolve(value) !== value || value.includes('\0')) throw new TypeError('Internal Photo paths must be canonical absolute spellings.');
 	return value;
 }
-function inside(parent: string, child: string): boolean {
+function inside(parent: string, child: string) {
 	const path = relative(parent, child); return path === '' || !isAbsolute(path) && path !== '..' && !path.startsWith('..' + sep);
 }

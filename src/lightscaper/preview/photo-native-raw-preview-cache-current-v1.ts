@@ -12,7 +12,7 @@ export interface PhotoNativeRawPreviewCachePortCurrentV1 {
  trim(signal?: AbortSignal): Promise<PhotoPreviewCacheTrimReceiptV1>;
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 export class PhotoNativeRawPreviewCacheCurrentV1 implements PhotoNativeRawPreviewCachePortCurrentV1 {
  readonly #core: BinaryDerivativeCachePortV1;
  constructor(core: BinaryDerivativeCachePortV1) {
@@ -53,4 +53,4 @@ function prepared(plan: Readonly<Plan>, body: Blob, outputSha256: string): Reado
  return Object.freeze({ schemaVersion: 1, kind: 'photo-preview', key: plan.key, binding: plan.binding, tier: plan.tier, decoder: plan.decoder,
   recipe: plan.recipe, descriptor: plan.output, byteLength: plan.byteLength, outputSha256, body });
 }
-function digest(value: unknown): string { if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Native preview requires a full lowercase output SHA.'); return value; }
+function digest(value: unknown) { if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Native preview requires a full lowercase output SHA.'); return value; }

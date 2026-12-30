@@ -42,7 +42,7 @@ export function normalizePhotoStackV1(value: unknown): Readonly<PhotoStackV1> {
 	return result;
 }
 
-export function serializePhotoStackV1(value: unknown): string {
+export function serializePhotoStackV1(value: unknown) {
 	return JSON.stringify(normalizePhotoStackV1(value));
 }
 
@@ -54,7 +54,7 @@ export function normalizePhotoStackStateV1(value: unknown): Readonly<PhotoStackS
 		stackCount: integer(field(input, 'stackCount'), 0, Number.MAX_SAFE_INTEGER, 'stack count') });
 }
 
-function requireVersion(input: Readonly<Record<string, unknown>>, kind: string): void {
+function requireVersion(input: Readonly<Record<string, unknown>>, kind: string) {
 	if (field(input, 'schemaVersion') !== 1) throw new RangeError('Unsupported photo stack protocol version.');
 	if (field(input, 'kind') !== kind) throw new TypeError('Unexpected photo stack document kind.');
 }

@@ -25,7 +25,7 @@ export class DesktopPhotoLinkedInputSourceCurrentV1{
  readonly acquire=(value:unknown,options:Readonly<{signal?:AbortSignal}>={}):Promise<Readonly<DesktopPhotoLinkedInputLeaseCurrentV1>>=>{
   try{this.#check();if(this.#active>=4)throw new RangeError('Linked input acquisition capacity is busy.');}catch(error){return Promise.reject(error);}
   let resolve!:(lease:Readonly<DesktopPhotoLinkedInputLeaseCurrentV1>)=>void,reject!:(reason:unknown)=>void;const pending=new Promise<Readonly<DesktopPhotoLinkedInputLeaseCurrentV1>>((yes,no)=>{resolve=yes;reject=no;});let doneResolve!:()=>void;
-  const controller=new Controller(),entry:Entry={controller,signal:Reflect.apply(SIGNAL,controller,[]) as AbortSignal,body:new Body(),done:new Promise<void>(yes=>{doneResolve=yes;}),doneResolve,detach:()=>undefined,published:false,bytes:0};this.#entries.add(entry);this.#active++;
+  const controller=new Controller(),entry:Entry={controller,signal:Reflect.apply(SIGNAL,controller,[]) as AbortSignal,body:new Body(),done:new Promise(yes=>{doneResolve=yes;}),doneResolve,detach:()=>undefined,published:false,bytes:0};this.#entries.add(entry);this.#active++;
   let captured:ReturnType<typeof receipt>;
   try{this.#link(entry,options);check(entry.signal);const input=record(value,'linked input stage receipt',['handle','facts']),selected=handle(field(input,'handle','linked input stage receipt'),'linked-input');entry.release=this.#release(selected);if(aborted(entry.signal))void entry.release().catch(()=>undefined);
    captured=receipt(value);check(entry.signal);if(captured.facts.byteLength>134217728-this.#bytes)throw new RangeError('Linked input stage retained-byte capacity is full.');entry.bytes=captured.facts.byteLength;this.#bytes+=entry.bytes;
@@ -34,26 +34,26 @@ export class DesktopPhotoLinkedInputSourceCurrentV1{
  };
  async #materialize(entry:Entry,captured:ReturnType<typeof receipt>):Promise<Readonly<DesktopPhotoLinkedInputLeaseCurrentV1>>{
   try{check(entry.signal);this.#check();const body=await entry.body.materialize(this.#storage,this.#createId,captured.facts,(offset,length)=>this.#transport.read(captured.handle,offset,length),entry.signal);check(entry.signal);this.#check();entry.published=true;let closing:Promise<void>|undefined;
-   return Object.freeze({body,facts:captured.facts,close:():Promise<void>=>{closing??=this.#retire(entry).then(errors=>{if(errors.length)throw combine(errors,'Linked input File retirement failed.');});return closing;}});
+   return Object.freeze({body,facts:captured.facts,close:()=>{closing??=this.#retire(entry).then(errors=>{if(errors.length)throw combine(errors,'Linked input File retirement failed.');});return closing;}});
   }catch(error){let primary=error;try{check(entry.signal);}catch(reason){primary=reason;}const errors=await this.#retire(entry,primary);throw combine([primary,...errors],'Linked input stage and retirement failed.');}
  }
- #release(value:Handle):()=>Promise<void>{let closing:Promise<void>|undefined;return()=>{if(closing)return closing;let resolve!:()=>void,reject!:(reason:unknown)=>void;closing=new Promise<void>((yes,no)=>{resolve=yes;reject=no;});try{void this.#transport.close(value).then(resolve,reject);}catch(error){reject(error);}void closing.catch(()=>undefined);return closing;};}
- #retire(entry:Entry,reason?:unknown):Promise<unknown[]>{entry.retiring??=Promise.resolve().then(async()=>{const errors:unknown[]=[],release=entry.release?.();const failed=(error:unknown):void=>{remember(errors,error);this.#quarantined.add(entry);this.#latch(entry,error);};if(release)void release.catch(failed);
+ #release(value:Handle){let closing:Promise<void>|undefined;return()=>{if(closing)return closing;let resolve!:()=>void,reject!:(reason:unknown)=>void;closing=new Promise((yes,no)=>{resolve=yes;reject=no;});try{void this.#transport.close(value).then(resolve,reject);}catch(error){reject(error);}void closing.catch(()=>undefined);return closing;};}
+ #retire(entry:Entry,reason?:unknown){entry.retiring??=Promise.resolve().then(async()=>{const errors:unknown[]=[],release=entry.release?.();const failed=(error:unknown)=>{remember(errors,error);this.#quarantined.add(entry);this.#latch(entry,error);};if(release)void release.catch(failed);
   try{await entry.body.retire(reason);}catch(error){failed(error);}try{await release;}catch(error){failed(error);}try{entry.detach();}catch(error){failed(error);}if(!errors.length){this.#bytes-=entry.bytes;entry.bytes=0;}this.#entries.delete(entry);entry.doneResolve();return errors;
  });return entry.retiring;}
  #latch(entry:Entry,error:unknown):void{remember(this.#failures,error);for(const sibling of this.#entries)if(sibling!==entry&&!sibling.published&&!aborted(sibling.signal)){try{Reflect.apply(ABORT,sibling.controller,[new DOMException('Linked stage retirement is unproved.','AbortError')]);}catch(cleanup){remember(this.#failures,cleanup);}}}
- #link(entry:Entry,value:unknown):void{
-  const descriptor=value!==null&&typeof value==='object'?Object.getOwnPropertyDescriptor(value,'signal'):undefined,external:unknown=descriptor&&Object.hasOwn(descriptor,'value')?descriptor.value:undefined;if(external!==undefined)assertPhotoStackQuerySignalV1(external);const caller=external as AbortSignal|undefined;
-  const cancelled=():void=>{if(!entry.published&&entry.release)void entry.release().catch(()=>undefined);},forward=():void=>{if(caller&&!aborted(entry.signal))Reflect.apply(ABORT,entry.controller,[Reflect.apply(REASON,caller,[])]);};
+ #link(entry:Entry,value:unknown){
+  const descriptor=value!==null&&typeof value==='object'?Object.getOwnPropertyDescriptor(value,'signal'):undefined,external:unknown=descriptor&&Object.hasOwn(descriptor,'value')?descriptor.value:undefined;if(external!==undefined)assertPhotoStackQuerySignalV1(external);const caller=external;
+  const cancelled=()=>{if(!entry.published&&entry.release)void entry.release().catch(()=>undefined);},forward=()=>{if(caller&&!aborted(entry.signal))Reflect.apply(ABORT,entry.controller,[Reflect.apply(REASON,caller,[])]);};
   entry.detach=()=>{Reflect.apply(REMOVE,entry.signal,['abort',cancelled]);if(caller)Reflect.apply(REMOVE,caller,['abort',forward]);};Reflect.apply(ADD,entry.signal,['abort',cancelled,{once:true}]);if(caller){Reflect.apply(ADD,caller,['abort',forward,{once:true}]);if(aborted(caller))forward();}
   const r=record(value,'linked input acquire options',['signal'],[]);if((Object.hasOwn(r,'signal')?field(r,'signal','linked input acquire options'):undefined)!==caller)throw new TypeError('Linked input signal changed during admission.');
  }
  #check():void{if(this.#closed||this.#failures.length)throw new Error('Linked input source is closed or quarantined.');}
- close():Promise<void>{if(this.#closing)return this.#closing;this.#closed=true;let resolve!:()=>void,reject!:(reason:unknown)=>void;this.#closing=new Promise<void>((yes,no)=>{resolve=yes;reject=no;});const entries=[...this.#entries];for(const entry of entries)try{Reflect.apply(ABORT,entry.controller,[new DOMException('Linked input source closed.','AbortError')]);}catch(error){remember(this.#failures,error);}
+ close():Promise<void>{if(this.#closing)return this.#closing;this.#closed=true;let resolve!:()=>void,reject!:(reason:unknown)=>void;this.#closing=new Promise((yes,no)=>{resolve=yes;reject=no;});const entries=[...this.#entries];for(const entry of entries)try{Reflect.apply(ABORT,entry.controller,[new DOMException('Linked input source closed.','AbortError')]);}catch(error){remember(this.#failures,error);}
   void Promise.all(entries.map(entry=>entry.done)).then(()=>{if(this.#failures.length)throw combine(this.#failures,'Linked input source retirement is unproved.');}).then(resolve,reject);return this.#closing;
  }
 }
-function check(signal:AbortSignal):void{Reflect.apply(CHECK,signal,[]);}
-function aborted(signal:AbortSignal):boolean{return Reflect.apply(ABORTED,signal,[])===true;}
-function remember(values:unknown[],value:unknown):void{if(!values.some(held=>Object.is(held,value)))values.push(value);}
+function check(signal:AbortSignal){Reflect.apply(CHECK,signal,[]);}
+function aborted(signal:AbortSignal){return Reflect.apply(ABORTED,signal,[])===true;}
+function remember(values:unknown[],value:unknown){if(!values.some(held=>Object.is(held,value)))values.push(value);}
 function combine(values:readonly unknown[],message:string):unknown{const errors:unknown[]=[];for(const value of values)remember(errors,value);return errors.length===1?errors[0]:new AggregateError(errors,message,{cause:errors[0]});}

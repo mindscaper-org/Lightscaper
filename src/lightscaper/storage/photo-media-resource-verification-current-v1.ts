@@ -11,12 +11,12 @@ export interface PhotoResourceVerificationHostCurrentV1 {
 	maskRasterResources(): Promise<Readonly<PhotoMediaMaskRasterResourcesV1>>;
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 
 /** Full retained Current closure and both real factory receivers are captured
  * before yielding. The selected independent verification slots authenticate
  * serially; render scopes and original custody are never borrowed here. */
-export async function verifyPhotoResourcesCurrentV1(photo: unknown, host: PhotoResourceVerificationHostCurrentV1, signal?: AbortSignal): Promise<void> {
+export async function verifyPhotoResourcesCurrentV1(photo: unknown, host: PhotoResourceVerificationHostCurrentV1, signal?: AbortSignal) {
 	if (signal !== undefined) assertPhotoStackQuerySignalV1(signal);
 	check(signal);
 	const luts = readClosedDomainField(host as unknown as Record<string, unknown>, 'cubeLutResources', 'selected resource factories');
@@ -33,7 +33,7 @@ export async function verifyPhotoResourcesCurrentV1(photo: unknown, host: PhotoR
 /** Admitted scalar closure, independently authenticated through the selected
  * verification slots. This function grants neither a body nor installation. */
 export async function verifyPhotoResourceReferencesCurrentV1(references: ReturnType<ReturnType<typeof createPhotoResourceReachabilityCurrentV1>['finish']>,
-	host: PhotoResourceVerificationHostCurrentV1, signal?: AbortSignal): Promise<void> {
+	host: PhotoResourceVerificationHostCurrentV1, signal?: AbortSignal) {
 	if (signal !== undefined) assertPhotoStackQuerySignalV1(signal);
 	const luts = readClosedDomainField(host as unknown as Record<string, unknown>, 'cubeLutResources', 'selected resource factories');
 	const brushes = readClosedDomainField(host as unknown as Record<string, unknown>, 'maskRasterResources', 'selected resource factories');

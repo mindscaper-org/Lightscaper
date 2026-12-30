@@ -26,16 +26,16 @@ interface Entry {
 export function createLightscaperPreloadSessionCurrentV1(ipc: Ipc): Readonly<LightscaperPreloadSessionCurrentV1> {
 	let current: Entry | undefined;
 	const allowed = new Set<string>(Object.values(CHANNELS));
-	const listener = (_event: unknown, value: unknown): void => {
+	const listener = (_event: unknown, value: unknown) => {
 		const request = control(value), entry = current;
 		if (!entry || entry.openId !== request.openId || (entry.retirementId !== undefined && entry.retirementId !== request.retirementId)) return;
 		entry.retirementId = request.retirementId;
 		if (!entry.work) {
 			let resolve!: () => void, reject!: (error: unknown) => void;
-			entry.work = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+			entry.work = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 			// Register before invoking the captured genuine local owner. A stop
 			// synchronously fences it even while the actual close remains held.
-			try { void Promise.resolve(Reflect.apply(entry.handler, undefined, [request.kind]) as Promise<void>).then(resolve, reject); }
+			try { void Promise.resolve(Reflect.apply(entry.handler, undefined, [request.kind])).then(resolve, reject); }
 			catch (error) { reject(error); }
 			void entry.work.then(() => { entry.settled = true; }, () => { entry.settled = true; });
 		}

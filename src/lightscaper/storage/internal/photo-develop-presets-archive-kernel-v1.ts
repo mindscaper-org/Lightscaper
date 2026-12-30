@@ -39,14 +39,14 @@ export async function capturePhotoDevelopPresetsArchiveForProfileV1<Mode extends
 		if (digest(current) !== expectedDigest) throw new PhotoDevelopPresetRevisionConflictError();
 	} });
 
-	async function snapshot(): Promise<RowFor<Mode> | null> {
+	async function snapshot() {
 		check(); const entry = await read(key); check(); const raw = photoDevelopPresetEntryValue(entry);
 		try { return raw === undefined ? null : (profile === 'legacy2' ? normalizePhotoDevelopPresetRowV1OrV2(raw, catalogId)
 			: profile === 'current3' ? normalizePhotoDevelopPresetRowCurrentForProfileV1('current3', raw, catalogId) : normalizePhotoDevelopPresetRowCurrentV1(raw, catalogId)) as RowFor<Mode>; }
 		catch (error) { if (profile !== 'legacy2') check(); throw error; }
 	}
-	function check(): void { if (signal) Reflect.apply(nativeAbort, signal, []); }
+	function check() { if (signal) Reflect.apply(nativeAbort, signal, []); }
 }
-function digest(row: PhotoDevelopPresetRowCurrentV1 | null): string | null {
+function digest(row: PhotoDevelopPresetRowCurrentV1 | null) {
 	return row === null ? null : digestScapeBytes(new TextEncoder().encode(JSON.stringify(row)));
 }

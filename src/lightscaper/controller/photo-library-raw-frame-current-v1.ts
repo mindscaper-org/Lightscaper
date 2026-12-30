@@ -43,7 +43,7 @@ async function scoped<Value, View extends Readonly<Frame>>(request: Readonly<Req
  const result = await run(async borrowed => {
   if (entered) throw new Error('Native RAW source delivered more than one plane.'); entered = true;
   checkRepairSignalV1(signal); const view = read(borrowed); await authenticate(view, signal);
-  const accept = async (): Promise<Value> => { const result = await consume(view); await authenticate(view, signal); return result; };
+  const accept = async () => { const result = await consume(view); await authenticate(view, signal); return result; };
   value = derived && view.profile !== 'canonical'
    ? await withRawRecoveryFrameAuthorityV1({ frame: view.frame as RawRecoveryPixelFrameV2, rawFlip: view.rawFlip,
     profile: view.profile, exposureScale: view.exposureScale }, accept)
@@ -75,7 +75,7 @@ async function authenticate(view: Readonly<Frame>, signal: AbortSignal | undefin
  const bytes = new Uint8Array(backing), hash = sha256.create();
  const alpha = view.frame.descriptor.sampleFormat === 'float32' ? 1 : view.frame.descriptor.sampleFormat === 'unorm16' ? 65535 : 255;
  for (let index = 0; index < expected; index++) {
-  const sample = pixels[index]!;
+  const sample = pixels[index];
   if (!Number.isFinite(sample) || index % 4 === 3 && sample !== alpha) throw new RangeError('Actual native RAW plane is nonfinite or nonopaque.');
   if (budget.visit()) await budget.yield();
  }

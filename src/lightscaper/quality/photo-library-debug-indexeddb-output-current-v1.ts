@@ -14,19 +14,19 @@ export async function createIndexedDbDebugOutputCurrentV1(factory: IDBFactory, t
 	}
 	let versionFailure: Error | undefined;
 	const database = await openOutputDatabase(factory, token, error => { versionFailure = error; });
-	const assertAvailable = (): void => { if (versionFailure) throw versionFailure; };
+	const assertAvailable = () => { if (versionFailure) throw versionFailure; };
 	let reserved = false;
 	try {
 		await transact(database, STORE, 'readwrite', async stores => {
-			if (stores[STORE]!.keyPath !== 'token') throw new TypeError('Diagnostic output has an incompatible token store.');
-			const key = await request(stores[STORE]!.add({ token, bytes: null }));
+			if (stores[STORE].keyPath !== 'token') throw new TypeError('Diagnostic output has an incompatible token store.');
+			const key = await request(stores[STORE].add({ token, bytes: null }));
 			if (key !== token) throw new Error('Diagnostic output did not reserve its actual token.');
 		});
 		reserved = true; assertAvailable();
 	} catch (primary) {
 		if (reserved) {
 			try {
-				await transact(database, STORE, 'readwrite', stores => request(stores[STORE]!.delete(token)));
+				await transact(database, STORE, 'readwrite', stores => request(stores[STORE].delete(token)));
 				const remaining = await transact(database, STORE, 'readonly', stores => request<unknown>(stores[STORE]!.get(token)));
 				if (remaining !== undefined) throw new Error('Diagnostic reservation remains after failed acquisition.', { cause: primary });
 			} catch (cleanup) { throw cleanupFailure([primary], cleanup, { database, token }); }
@@ -40,19 +40,19 @@ export async function createIndexedDbDebugOutputCurrentV1(factory: IDBFactory, t
 	let writerState: 'unused' | 'writing' | 'closing' | 'closed' | 'failed' = 'unused';
 	let committed = false, retiring = false, retired = false, removal: Promise<void> | undefined;
 	const pending = new Set<Promise<unknown>>();
-	const wipe = (): void => { buffer?.fill(0); buffer = undefined; byteLength = 0; };
-	const assertActive = (): void => {
+	const wipe = () => { buffer?.fill(0); buffer = undefined; byteLength = 0; };
+	const assertActive = () => {
 		assertAvailable();
 		if (retiring) throw new Error('Diagnostic output is retiring or retired.');
 	};
-	const track = <Value>(work: Promise<Value>): Promise<Value> => {
+	const track = <Value>(work: Promise<Value>) => {
 		pending.add(work);
 		void work.then(() => { pending.delete(work); }, () => { pending.delete(work); });
 		return work;
 	};
 	const readRow = (): Promise<unknown> => transact(database, STORE, 'readonly', stores => request<unknown>(stores[STORE]!.get(token)));
 
-	const remove = (): Promise<void> => {
+	const remove = () => {
 		if (retired) return Promise.resolve();
 		if (removal) return removal;
 		retiring = true;
@@ -62,7 +62,7 @@ export async function createIndexedDbDebugOutputCurrentV1(factory: IDBFactory, t
 			await Promise.allSettled([...pending]);
 			wipe();
 			assertAvailable();
-			await transact(database, STORE, 'readwrite', stores => request(stores[STORE]!.delete(token)));
+			await transact(database, STORE, 'readwrite', stores => request(stores[STORE].delete(token)));
 			if (await readRow() !== undefined) throw new Error('Diagnostic output token remains after deletion.');
 			assertAvailable();
 			database.close();
@@ -105,7 +105,7 @@ export async function createIndexedDbDebugOutputCurrentV1(factory: IDBFactory, t
 						const payload = buffer ? buffer.slice(0, byteLength) : new Uint8Array();
 						return track((async () => {
 							try {
-								await transact(database, STORE, 'readwrite', stores => request(stores[STORE]!.put({ token, bytes: payload.buffer })));
+								await transact(database, STORE, 'readwrite', stores => request(stores[STORE].put({ token, bytes: payload.buffer })));
 								assertAvailable(); committed = true; writerState = 'closed';
 							} catch (error) { writerState = 'failed'; throw error; }
 							finally { payload.fill(0); wipe(); }
@@ -170,7 +170,7 @@ function openOutputDatabase(factory: IDBFactory, token: string, onVersionChange:
 				settled = true; return;
 			}
 			database.onversionchange = () => {
-				let error: Error = new Error('Diagnostic output database changed version.');
+				let error = new Error('Diagnostic output database changed version.');
 				try { database.close(); }
 				catch (cleanup) { error = new AggregateError([error, cleanup], 'Diagnostic output version change could not close its handle.'); }
 				onVersionChange(error);

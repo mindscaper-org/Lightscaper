@@ -15,10 +15,10 @@ export function createPhotoDevelopPresetChildrenCurrentV1(host: PhotoDevelopPres
 	const luts = ports.cubeLutResources, brushes = ports.maskRasterResources;
 	const resources = Object.freeze({ cubeLutResources: async () => {
 		if (!luts) throw new Error('Selected LUT resources are unavailable.');
-		return Reflect.apply(luts, ports, []) as ReturnType<NonNullable<typeof luts>>;
+		return Reflect.apply(luts, ports, []);
 	}, maskRasterResources: async () => {
 		if (!brushes) throw new Error('Selected brush resources are unavailable.');
-		return Reflect.apply(brushes, ports, []) as ReturnType<NonNullable<typeof brushes>>;
+		return Reflect.apply(brushes, ports, []);
 	} });
 	const storage = host.presetSettings ? Object.freeze({ settings: host.presetSettings, catalog: ports.catalog, resources }) : undefined;
 	return Object.freeze({ settingsCurrent: createPhotoLibraryDevelopSettingsSessionCurrentV1({ ...settingsHost, ...(storage ? { presetStorage: storage } : {}) }),

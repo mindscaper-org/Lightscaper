@@ -117,7 +117,7 @@ function portableRecords(photos: Iterable<PhotoCatalogPackInputCurrentV1> | Asyn
 		const owner = Reflect.apply(iterate, photos, []) as AsyncIterator<PhotoCatalogPackInputCurrentV1> | Iterator<PhotoCatalogPackInputCurrentV1>;
 		const next = owner.next, leave = owner.return;
 		if (typeof next !== 'function' || leave !== undefined && typeof leave !== 'function') throw new TypeError('A photo archive iterator is incomplete.');
-		const done = Object.freeze({ done: true as const, value: undefined });
+		const done = Object.freeze({ done: true, value: undefined });
 		let retired = false, failureOwnsRetirement = false, retiring: Promise<IteratorResult<PhotoCatalogPackInputCurrentV1>> | undefined;
 		function retire(): Promise<IteratorResult<PhotoCatalogPackInputCurrentV1>> {
 			// A failed next already joined and retained return's failure. Sequence

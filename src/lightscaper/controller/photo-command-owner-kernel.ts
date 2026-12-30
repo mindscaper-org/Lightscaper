@@ -60,17 +60,17 @@ export class PhotoCommandOwnerKernel<Profile extends PhotoCommandProfileV1> {
 	get canUndo(): boolean { return this.#history.past.length > 0; }
 	get canRedo(): boolean { return this.#history.future.length > 0; }
 
-	execute(command: unknown, options: PhotoCommandOptionsKernel = {}): Promise<PhotoForCommandProfileV1<Profile>> {
+	execute(command: unknown, options: PhotoCommandOptionsKernel = {}) {
 		return this.#transition(history => {
 			const draft = applyPhotoCommandForProfileV1(this.#profile, history.present, command);
 			return canonicalPhotoDocumentJsonV1(draft) === canonicalPhotoDocumentJsonV1(history.present)
 				? history : commitPhotoHistoryForProfileV1(this.#profile, history, draft);
 		}, options);
 	}
-	undo(options: PhotoCommandOptionsKernel = {}): Promise<PhotoForCommandProfileV1<Profile>> {
+	undo(options: PhotoCommandOptionsKernel = {}) {
 		return this.#transition(history => undoPhotoHistoryForProfileV1(this.#profile, history), options);
 	}
-	redo(options: PhotoCommandOptionsKernel = {}): Promise<PhotoForCommandProfileV1<Profile>> {
+	redo(options: PhotoCommandOptionsKernel = {}) {
 		return this.#transition(history => redoPhotoHistoryForProfileV1(this.#profile, history), options);
 	}
 
@@ -105,7 +105,7 @@ export class PhotoCommandOwnerKernel<Profile extends PhotoCommandProfileV1> {
 		}, options);
 	}
 
-	reload(options: PhotoCommandOptionsKernel = {}): Promise<PhotoForCommandProfileV1<Profile>> {
+	reload(options: PhotoCommandOptionsKernel = {}) {
 		return this.#operation(async signal => {
 			const before = this.#history, photo = await this.#load(before.present.catalogId, before.present.id);
 			assertNotAborted(signal);
@@ -123,7 +123,7 @@ export class PhotoCommandOwnerKernel<Profile extends PhotoCommandProfileV1> {
 		this.#lifetime.abort(); return this.#closing;
 	}
 
-	#transition(prepare: (history: PhotoHistoryForProfileV1<Profile>) => PhotoHistoryForProfileV1<Profile>, options: PhotoCommandOptionsKernel): Promise<PhotoForCommandProfileV1<Profile>> {
+	#transition(prepare: (history: PhotoHistoryForProfileV1<Profile>) => PhotoHistoryForProfileV1<Profile>, options: PhotoCommandOptionsKernel) {
 		return this.#operation(async signal => {
 			const before = this.#history;
 			let next: PhotoHistoryForProfileV1<Profile>;
@@ -157,12 +157,12 @@ export class PhotoCommandOwnerKernel<Profile extends PhotoCommandProfileV1> {
 		};
 		void start().then(resolve, reject); return pending;
 	}
-	#synchronous<Result>(run: () => Result): Result {
+	#synchronous<Result>(run: () => Result) {
 		this.#assertAvailable(); this.#admitting = true;
 		try { return run(); } finally { this.#admitting = false; }
 	}
 	#assertAvailable(): void {
 		this.#assertLive(); if (this.#pending || this.#admitting) throw new PhotoCommandOwnerError('busy');
 	}
-	#assertLive(): void { if (this.#closed) throw new PhotoCommandOwnerError('closed'); }
+	#assertLive() { if (this.#closed) throw new PhotoCommandOwnerError('closed'); }
 }

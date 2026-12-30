@@ -42,7 +42,7 @@ export function normalizePhotoDevelopWorkspaceForProfileV1<Profile extends Photo
 	if (field(input, 'schemaVersion') !== version) throw new RangeError('Unsupported photo develop workspace version.');
 	if (field(input, 'kind') !== 'photo-develop-workspace') throw new RangeError('Unsupported photo develop workspace kind.');
 	let admittedBytes = 0;
-	const admit = <Value>(candidate: Value): Value => { admittedBytes += byteLength(candidate); assertByteLength(admittedBytes); return candidate; };
+	const admit = <Value>(candidate: Value) => { admittedBytes += byteLength(candidate); assertByteLength(admittedBytes); return candidate; };
 	const entries = array(field(input, 'entries'), 'photo develop history', 1, LIMITS.maximumHistoryEntries).map(candidate => admit(entry(profile, candidate)));
 	const cursor = integer(field(input, 'cursor'), 0, entries.length - 1, 'photo develop history cursor');
 	const snapshots = array(field(input, 'snapshots'), 'photo develop snapshots', 0, MAXIMUM_SNAPSHOTS).map(candidate => admit(snapshot(profile, candidate)));
@@ -58,7 +58,7 @@ export function commitPhotoDevelopWorkspaceForProfileV1<Profile extends PhotoDev
 	profile: Profile, value: unknown, develop: unknown, step: PhotoDevelopHistoryStepV1,
 ): PhotoDevelopWorkspaceForProfileV1<Profile> {
 	const workspace = normalizePhotoDevelopWorkspaceForProfileV1(profile, value), next = entry(profile, { ...readStep(step), develop });
-	if (JSON.stringify(next.develop) === JSON.stringify(workspace.entries[workspace.cursor]!.develop)) return workspace;
+	if (JSON.stringify(next.develop) === JSON.stringify(workspace.entries[workspace.cursor].develop)) return workspace;
 	const entries = [...workspace.entries.slice(0, workspace.cursor + 1), next].slice(-LIMITS.maximumHistoryEntries);
 	while (byteLength(workspaceValue(profile, entries, entries.length - 1, workspace.snapshots)) > LIMITS.maximumDocumentBytes) {
 		if (entries.length === 1) throw new RangeError('Photo develop workspace exceeds its byte budget.');
@@ -75,7 +75,7 @@ export function savePhotoDevelopSnapshotForProfileV1<Profile extends PhotoDevelo
 ): PhotoDevelopWorkspaceForProfileV1<Profile> {
 	const workspace = normalizePhotoDevelopWorkspaceForProfileV1(profile, value);
 	const input = record(request, 'photo develop snapshot request', ['id', 'name', 'createdAt']);
-	const next = snapshot(profile, { id: field(input, 'id'), name: field(input, 'name'), createdAt: field(input, 'createdAt'), develop: workspace.entries[workspace.cursor]!.develop });
+	const next = snapshot(profile, { id: field(input, 'id'), name: field(input, 'name'), createdAt: field(input, 'createdAt'), develop: workspace.entries[workspace.cursor].develop });
 	if (workspace.snapshots.some(candidate => candidate.id === next.id)) throw new RangeError('Duplicate photo develop snapshot ID.');
 	if (workspace.snapshots.length === MAXIMUM_SNAPSHOTS) throw new RangeError('Photo develop snapshot capacity is exhausted.');
 	return freezeWorkspace(profile, workspace.entries, workspace.cursor, [...workspace.snapshots, next]);
@@ -132,6 +132,6 @@ function freezeWorkspace<Profile extends PhotoDevelopWorkspaceProfileV1>(profile
 	// The literal profile selects both the strict recipe owner and schema above.
 	return result as PhotoDevelopWorkspaceForProfileV1<Profile>;
 }
-function byteLength(value: unknown): number { return new TextEncoder().encode(JSON.stringify(value)).byteLength; }
-function historyTime(value: unknown): string | null { return value === null ? null : utcTimestamp(value, 'photo develop history time'); }
-function assertByteLength(value: number): void { if (value > LIMITS.maximumDocumentBytes) throw new RangeError('Photo develop workspace exceeds its byte budget.'); }
+function byteLength(value: unknown) { return new TextEncoder().encode(JSON.stringify(value)).byteLength; }
+function historyTime(value: unknown) { return value === null ? null : utcTimestamp(value, 'photo develop history time'); }
+function assertByteLength(value: number) { if (value > LIMITS.maximumDocumentBytes) throw new RangeError('Photo develop workspace exceeds its byte budget.'); }

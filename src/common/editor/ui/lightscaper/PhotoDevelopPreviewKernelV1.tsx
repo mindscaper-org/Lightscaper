@@ -35,7 +35,7 @@ export default function PhotoDevelopPreviewKernelV1({ profile, props }: Readonly
 		withOriginalFrame: source.withOriginalFrame === undefined ? undefined : pin<PhotoLibraryDevelopOriginalPortV1['withFrame']>(source.withOriginalFrame, source.receiver),
 		...(profile === 'current3' && source.withDerivedFrame ? { withDerivedFrame: pin<PhotoLibraryDevelopOriginalPortCurrentV1['withDerivedFrame']>(source.withDerivedFrame, source.receiver) } : {}),
 		loadProxy: pin(source.loadProxy, source.receiver), beforePresent: source.beforePresent }), [source, profile]);
-	const retirement = useRef<Promise<void>>(Promise.resolve());
+	const retirement = useRef(Promise.resolve());
 	const lifetime = useRef(false);
 	const registrationRef = useRef({ method: registerRetirement, receiver: props });
 	if (registrationRef.current.method !== registerRetirement) registrationRef.current = { method: registerRetirement, receiver: props };
@@ -52,7 +52,7 @@ export default function PhotoDevelopPreviewKernelV1({ profile, props }: Readonly
 		() => ({ interaction: null, snapshot: owner.snapshot() }));
 	// A predecessor can remain alive while its source and targets retire. Its
 	// ready snapshot cannot certify the newly requested interaction.
-	const snapshot: PhotoDevelopPresentationSnapshotV2 = publication.interaction === interaction ? publication.snapshot
+	const snapshot = publication.interaction === interaction ? publication.snapshot
 		: Object.freeze({ status: props.suspended ? 'idle' : 'pending', before: null, after: null, extent: null, error: null });
 	useLayoutEffect(() => {
 		lifetime.current = true;
@@ -62,7 +62,7 @@ export default function PhotoDevelopPreviewKernelV1({ profile, props }: Readonly
 				setPublication({ interaction: accepted, snapshot });
 			}
 		});
-		const unregister = Reflect.apply(registration.method, registration.receiver, [() => joinPhotoLibraryRetirementV1([retirement.current, owner.pause()])]) as () => void;
+		const unregister = Reflect.apply(registration.method, registration.receiver, [() => joinPhotoLibraryRetirementV1([retirement.current, owner.pause()])]);
 		return () => { lifetime.current = false; unsubscribe(); unregister(); retirement.current = joinPhotoLibraryRetirementV1([retirement.current, owner.pause()]);
 			void retirement.current.catch(() => undefined); };
 	}, [owner, registration]);
@@ -130,6 +130,6 @@ export default function PhotoDevelopPreviewKernelV1({ profile, props }: Readonly
 		</div>
 	</section>;
 }
-function pin<Method extends (...args: never[]) => unknown>(method: Method, receiver: PhotoDevelopPreviewPropsV2 | PhotoDevelopPreviewPropsCurrentV1): Method {
+function pin<Method extends (...args: never[]) => unknown>(method: Method, receiver: PhotoDevelopPreviewPropsV2 | PhotoDevelopPreviewPropsCurrentV1) {
 	return ((...args: unknown[]): unknown => Reflect.apply(method, receiver, args) as unknown) as unknown as Method;
 }

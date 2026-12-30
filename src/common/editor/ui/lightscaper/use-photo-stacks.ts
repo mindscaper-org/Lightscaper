@@ -142,14 +142,14 @@ function binding(snapshot: PhotoLibraryStackSnapshotV1): PhotoLibraryStackBindin
 	return { schemaVersion: 1, catalogId: snapshot.context.catalogId, catalogRevision: snapshot.context.catalogRevision,
 		indexRevision: snapshot.context.indexRevision, stateRevision: snapshot.context.stateRevision, stackId: snapshot.stack.id, stackRevision: snapshot.stack.revision };
 }
-function message(value: unknown): string {
+function message(value: unknown) {
 	try { const field = value && typeof value === 'object' ? Object.getOwnPropertyDescriptor(value, 'message') : undefined;
 		if (field && Object.hasOwn(field, 'value') && typeof field.value === 'string') return field.value.slice(0, 2048);
 	} catch { /* Errors cannot abandon owned native work or known acknowledgments. */ }
 	return 'The stack action failed.';
 }
 
-function sameBinding(left: PhotoLibraryStackBindingV1, right: PhotoLibraryStackBindingV1): boolean {
+function sameBinding(left: PhotoLibraryStackBindingV1, right: PhotoLibraryStackBindingV1) {
 	return left.schemaVersion === right.schemaVersion && left.catalogId === right.catalogId && left.catalogRevision === right.catalogRevision
 		&& left.indexRevision === right.indexRevision && left.stateRevision === right.stateRevision
 		&& left.stackId === right.stackId && left.stackRevision === right.stackRevision;

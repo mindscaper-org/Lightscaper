@@ -22,7 +22,7 @@ export async function preparePhotoFramescaperHandoffHdrOriginalCurrentV1(value: 
 	const body = canonicalMediaContentBlob(field(input, 'originalBlob', 'HDR Photo handoff Original'));
 	if (body.size !== source.original.byteLength) throw new RangeError('HDR receive Original differs from its encoded length.');
 	const originalBlob = Object.freeze(Blob.prototype.slice.call(body, 0, body.size, source.original.mimeType!));
-	const backing = await Reflect.apply(READ, originalBlob, []) as ArrayBuffer, length = Number(Reflect.apply(SIZE, backing, [])), bytes = new Uint8Array(backing);
+	const backing = await Reflect.apply(READ, originalBlob, []), length = Number(Reflect.apply(SIZE, backing, [])), bytes = new Uint8Array(backing);
 	let outcome: { value: Readonly<PhotoFramescaperHandoffOriginalV1> } | { error: unknown };
 	try {
 		checkRepairSignalV1(signal);
@@ -42,7 +42,7 @@ export async function preparePhotoFramescaperHandoffHdrOriginalCurrentV1(value: 
 		const aliased = displayName !== source.provenance.original.exactName;
 		const facts = Object.freeze({ metadata: emptyPhotoMetadataV1(displayName),
 			extractedMetadata: normalizeImageMetadataV1({ schemaVersion: 1, container: 'unsupported', exif: null, iptc: null, issues: [] }),
-			keywordNames: Object.freeze([]), notices: Object.freeze(aliased ? [Object.freeze({ field: 'fileName' as const, reason: 'display-bound' as const })] : []) });
+			keywordNames: Object.freeze([]), notices: Object.freeze(aliased ? [Object.freeze({ field: 'fileName', reason: 'display-bound' })] : []) });
 		checkRepairSignalV1(signal); outcome = { value: Object.freeze({ originalBlob, ...facts }) };
 	} catch (error) { outcome = { error }; }
 	let cleanup: { error: unknown } | undefined;

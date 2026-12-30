@@ -73,7 +73,7 @@ function conditionPredicate(condition: Condition, columns: PhotoMetadataQueryCol
 }
 
 /** Blurring a controlled number can clear the browser's invalid text without an input event. */
-function clearsEmptyNumber(event: React.KeyboardEvent<HTMLInputElement>): boolean {
+function clearsEmptyNumber(event: React.KeyboardEvent<HTMLInputElement>) {
 	return (event.key === 'Backspace' || event.key === 'Delete') && event.currentTarget.value === '' && !event.currentTarget.validity.badInput;
 }
 

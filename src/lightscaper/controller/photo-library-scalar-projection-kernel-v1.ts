@@ -42,12 +42,12 @@ export async function applyPhotoLibraryMembershipsForProfileV1(profile: PhotoLib
 		width: photo.original.width, height: photo.original.height, rating: photo.rating, flag: photo.flag, colorLabel: photo.colorLabel }) });
 }
 
-function normalize(profile: PhotoLibraryScalarProjectionProfileV1, value: unknown): PhotoDocumentCurrentV1 {
+function normalize(profile: PhotoLibraryScalarProjectionProfileV1, value: unknown) {
 	if (profile === 'legacy2') return normalizePhotoDocumentV1OrV2(value);
 	if (profile === 'current3') return normalizePhotoDocumentCurrentV1(value);
 	throw new TypeError('Unsupported photo scalar projection profile.');
 }
-function selected(profile: PhotoLibraryScalarProjectionProfileV1, owner: PhotoLibraryScalarProjectionOwnerV1, photoId: string): PhotoDocumentCurrentV1 {
+function selected(profile: PhotoLibraryScalarProjectionProfileV1, owner: PhotoLibraryScalarProjectionOwnerV1, photoId: string) {
 	const photo = normalize(profile, owner.history.present);
 	if (photo.id !== photoId) throw new TypeError('Memberships require the selected photo owner.'); return photo;
 }
@@ -56,4 +56,4 @@ function snapshot(photo: PhotoDocumentCurrentV1): PhotoLibraryMembershipSnapshot
 		keywordIds: Object.freeze([...photo.keywordIds]), collectionIds: Object.freeze([...photo.collectionIds]) });
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }

@@ -81,7 +81,7 @@ export function normalizePhotoCatalogQueryV2(value: unknown = { schemaVersion: 2
 	const candidate = Object.hasOwn(input, 'predicate') ? field(input, 'predicate') : null;
 	const predicate = candidate === null ? null : normalizePhotoSmartQueryV2({ schemaVersion: 2,
 		kind: 'photo-smart-query', predicate: candidate }).predicate;
-	const query = Object.freeze({ schemaVersion: 2 as const, kind: 'photo-catalog-query' as const,
+	const query = Object.freeze({ schemaVersion: 2, kind: 'photo-catalog-query',
 		text: base.text, filter: base.filter, sort: base.sort, predicate });
 	if (new TextEncoder().encode(JSON.stringify(query)).byteLength > PHOTO_QUERY_LIMITS_V2.maximumQueryBytes) {
 		throw new RangeError('Photo catalog query V2 exceeds its byte budget.');
@@ -96,11 +96,11 @@ export function migratePhotoCatalogQueryV1ToV2(value: unknown = {}): PhotoCatalo
 		filter: base.filter, sort: base.sort, predicate: null });
 }
 
-export function serializePhotoCatalogQueryV2(value: unknown): string {
+export function serializePhotoCatalogQueryV2(value: unknown) {
 	return JSON.stringify(normalizePhotoCatalogQueryV2(value));
 }
 
-export function photoQueryDigestV2(query: PhotoCatalogQueryV2): string {
+export function photoQueryDigestV2(query: PhotoCatalogQueryV2) {
 	return bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(query))));
 }
 
@@ -116,7 +116,7 @@ export function readPhotoQueryContinuationV2(value: unknown, catalogId: string, 
 	}
 	const key = readPhotoQueryPosition({ captureBucket: field(input, 'captureBucket'),
 		afterKey: field(input, 'afterKey') }, catalog, query.sort.field);
-	const continuation = Object.freeze({ schemaVersion: 2 as const, kind: 'photo-query' as const, catalogId: catalog,
+	const continuation = Object.freeze({ schemaVersion: 2, kind: 'photo-query', catalogId: catalog,
 		catalogRevision: integer(field(input, 'catalogRevision'), 0, Number.MAX_SAFE_INTEGER, 'query catalog revision'),
 		indexRevision: integer(field(input, 'indexRevision'), 0, Number.MAX_SAFE_INTEGER, 'query index revision'),
 		querySha256, captureBucket: key.captureBucket, afterKey: key.afterKey });

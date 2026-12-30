@@ -43,7 +43,7 @@ export function normalizePhotoCatalogQueryV1(value: unknown = {}): PhotoCatalogQ
 	let filter: PhotoCatalogFilterV1 | null = null;
 	if (filterValue !== undefined && filterValue !== null) {
 		const scope = filterScope('validation', filterValue as PhotoCatalogFilterV1).split('|');
-		const kind = scope[1]; const value = scope[2]!;
+		const kind = scope[1]; const value = scope[2];
 		if (kind === 'folder' || kind === 'keyword' || kind === 'collection') filter = Object.freeze({ kind, id: value });
 		else if (kind === 'rating') filter = Object.freeze({ kind, value: Number(value) });
 		else if (kind === 'flag') filter = Object.freeze({ kind, value: oneOf(value, ['pick', 'reject', 'unflagged'] as const, 'query flag') });
@@ -57,7 +57,7 @@ export function normalizePhotoCatalogQueryV1(value: unknown = {}): PhotoCatalogQ
 			direction: oneOf(field(sort, 'direction'), ['ascending', 'descending'] as const, 'photo query direction') }) });
 }
 
-export function photoQueryDigestV1(query: PhotoCatalogQueryV1): string {
+export function photoQueryDigestV1(query: PhotoCatalogQueryV1) {
 	return bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(query))));
 }
 
@@ -66,7 +66,7 @@ export function readPhotoQueryContinuationV1(value: unknown, catalog: string, qu
 	if (field(input, 'schemaVersion') !== 1) throw new RangeError('Unsupported or future query continuation version.');
 	if (field(input, 'catalogId') !== catalog || field(input, 'querySha256') !== photoQueryDigestV1(query)) throw new TypeError('Query continuation belongs to another catalog or query.');
 	const { captureBucket: bucket, afterKey } = readPhotoQueryPosition({ captureBucket: field(input, 'captureBucket'), afterKey: field(input, 'afterKey') }, catalog, query.sort.field);
-	const result = Object.freeze({ schemaVersion: 1 as const, catalogId: catalog,
+	const result = Object.freeze({ schemaVersion: 1, catalogId: catalog,
 		indexRevision: integer(field(input, 'indexRevision'), 0, Number.MAX_SAFE_INTEGER, 'query index revision'),
 		querySha256: photoQueryDigestV1(query), captureBucket: bucket, afterKey });
 	if (new TextEncoder().encode(JSON.stringify(result)).byteLength > PHOTO_QUERY_LIMITS_V1.maximumContinuationBytes) throw new RangeError('Query continuation exceeds its byte budget.');

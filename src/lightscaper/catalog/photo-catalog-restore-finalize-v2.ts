@@ -28,7 +28,7 @@ export interface PhotoCatalogRestoreFinalizeContextForProfileV1<Profile extends 
 }
 
 export type PhotoCatalogRestoreFinalizeContextV2 = PhotoCatalogRestoreFinalizeContextForProfileV1<'legacy2'>;
-export function finalizePhotoCatalogRestoreCandidateV2(database: IDBDatabase, context: PhotoCatalogRestoreFinalizeContextV2, signal?: AbortSignal): Promise<void> {
+export function finalizePhotoCatalogRestoreCandidateV2(database: IDBDatabase, context: PhotoCatalogRestoreFinalizeContextV2, signal?: AbortSignal) {
 	return finalizePhotoCatalogRestoreCandidateForProfileV1('legacy2', database, context, signal);
 }
 
@@ -55,7 +55,7 @@ export async function finalizePhotoCatalogRestoreCandidateForProfileV1<Profile e
 	const legacyCount = integer(context.legacyQueryIndexedCount, 0, photoCount, 'restored legacy row count');
 	if (photoCount !== initial.root.photoCount || savedCount !== (initial.savedState?.collectionCount ?? 0)) throw new TypeError('Restore delivery counts differ from archived state.');
 	const controls = async (stores: PhotoCatalogRestoreStoresV1) => {
-		if (allocation !== undefined) await assertPhotoCatalogRestoreOwnerV1(stores[PHOTO_CATALOG_RESTORE_OWNER_STORE_V1]!, allocation);
+		if (allocation !== undefined) await assertPhotoCatalogRestoreOwnerV1(stores[PHOTO_CATALOG_RESTORE_OWNER_STORE_V1], allocation);
 		await assertPhotoCatalogRestoreRecordV1(stores, 'catalogs', initial.root.id, initial.root);
 		await assertPhotoCatalogRestoreRecordV1(stores, 'catalogStates', initial.root.id, initial.index);
 		await assertPhotoCatalogRestoreRecordV1(stores, 'photoStackStates', initial.root.id, initial.stackState);

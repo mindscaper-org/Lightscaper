@@ -28,7 +28,7 @@ export async function* yieldPhotoLibraryBackupOriginalCurrentV1<Photo extends Re
 	photo: Photo, source: Readonly<PhotoLibraryOriginalSourceCurrentV1>, signal?: AbortSignal): AsyncGenerator<Readonly<{ photo: Photo; original: Blob }>> {
 	const lease = await acquirePhotoLibraryOriginalCurrentV1(source, { catalogId: photo.catalogId, photoId: photo.id, original: photo.original }, signal);
 	let failed = false, primary: unknown;
-	const retire = async (): Promise<void> => {
+	const retire = async () => {
 		try { await lease.close(); }
 		catch (cleanup) { if (failed && !Object.is(primary, cleanup)) throw new AggregateError([primary, cleanup], 'Photo backup source and retirement failed.', { cause: cleanup }); throw cleanup; }
 	};

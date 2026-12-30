@@ -187,7 +187,7 @@ export function usePhotoLibraryWorkflow(createSession?: CreatePhotoLibrarySessio
 	} }, externalSignal), [perform, publishPage]);
 	const originalWorkflow = usePhotoOriginalRecovery({ generation: recoveryGeneration, controller: originalRecovery, execute: executeOriginalRecovery });
 	const run = useCallback(async (action: SessionAction): Promise<void> => { await perform(action); }, [perform]);
-	const prepareBackupSave = useCallback((): Promise<void> => {
+	const prepareBackupSave = useCallback(() => {
 		const current = slot.current;
 		if (!current?.live || current.factory !== createSession || current.factory !== factory.current
 			|| current.backupLoader !== loadBackupSaveRuntime || current.backupLoader !== loader.current
@@ -268,7 +268,7 @@ export function usePhotoLibraryWorkflow(createSession?: CreatePhotoLibrarySessio
 			}
 		}, options.signal);
 	}, [perform, controller, originalRecovery]);
-	const planBatchRename = useCallback((request: PhotoLibraryBatchRenameRequestV1): PhotoLibraryBatchRenamePlanV1 => {
+	const planBatchRename = useCallback((request: PhotoLibraryBatchRenameRequestV1) => {
 		const current = slot.current;
 		if (!current?.live || current.factory !== factory.current || !current.batchRenamePlanner) {
 			throw new DOMException('Batch rename selection is unavailable.', 'AbortError');
@@ -515,7 +515,7 @@ export function usePhotoLibraryWorkflow(createSession?: CreatePhotoLibrarySessio
 		cancel: () => { slot.current?.active?.abort(); } };
 }
 
-function message(failure: unknown): string {
+function message(failure: unknown) {
 	try {
 		const descriptor = failure && typeof failure === 'object' ? Object.getOwnPropertyDescriptor(failure, 'message') : undefined;
 		if (descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string') return descriptor.value.slice(0, 2_048);

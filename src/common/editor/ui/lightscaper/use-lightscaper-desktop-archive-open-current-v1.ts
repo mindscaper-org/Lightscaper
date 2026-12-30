@@ -22,7 +22,7 @@ export function useLightscaperDesktopArchiveOpenCurrentV1(options: LightscaperDe
 	const owner = useRef<LightscaperDesktopArchiveOpenCurrentV1 | null>(null), mounted = useRef(false);
 	const drain = useRef<Promise<void> | null>(null);
 	const [file, setFile] = useState<File | null>(null);
-	const [, refreshPending] = useReducer((value: number) => value + 1, 0);
+	const [, refreshPending] = useReducer((value) => value + 1, 0);
 	useEffect(() => {
 		mounted.current = true;
 		const bridge = (window as Window & Scope).lightscaperDesktop?.v1;
@@ -63,7 +63,7 @@ export function useLightscaperDesktopArchiveOpenCurrentV1(options: LightscaperDe
 		drain.current = join(drain.current, retiring);
 		return drain.current;
 	}, []);
-	const withFileConsumer = useCallback(async <Result>(source: File, consume: (source: File) => Promise<Result>): Promise<Result> => {
+	const withFileConsumer = useCallback(async <Result>(source: File, consume: (source: File) => Promise<Result>) => {
 		if (!mounted.current) throw new DOMException('Desktop archive admission is unmounted.', 'AbortError');
 		const current = owner.current;
 		return current ? await current.withFileConsumer(source, consume) : await consume(source);
@@ -72,7 +72,7 @@ export function useLightscaperDesktopArchiveOpenCurrentV1(options: LightscaperDe
 	return { file, dismiss, retireAndJoin, withFileConsumer, isPending };
 }
 
-async function join(...promises: readonly (Promise<void> | null | undefined)[]): Promise<void> {
+async function join(...promises: readonly (Promise<void> | null | undefined)[]) {
 	const results = await Promise.allSettled(promises.filter((value): value is Promise<void> => value !== null && value !== undefined));
 	for (const result of results) if (result.status === 'rejected') throw result.reason;
 }

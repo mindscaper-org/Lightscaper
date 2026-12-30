@@ -140,12 +140,12 @@ class RestoreStage {
 		if (captured.root.revision !== this.#context.catalogRevision || captured.index.indexRevision !== this.#context.indexRevision) throw new TypeError('Restored catalog epoch disagrees with its saved archive context.');
 		return captured;
 	}
-	#digest(captured: ReturnType<typeof readLightscaperNativeCatalogRowCurrentV1>): string {
+	#digest(captured: ReturnType<typeof readLightscaperNativeCatalogRowCurrentV1>) {
 		const state = this.#context.state ?? normalizePhotoSmartCollectionsStateV1({ schemaVersion: 1, kind: 'photo-smart-collections-state', catalogId: this.#context.catalogId, revision: 0, collectionCount: 0 });
 		return lightscaperNativeSmartCollectionContextDigestCurrentV1({ root: captured.root, index: captured.index, state, persistedState: this.#context.state,
 			definition: null, record: null, summary: null });
 	}
-	#check(): void { if (this.#signal !== undefined) Reflect.apply(nativeThrowIfAborted, this.#signal, []); }
+	#check() { if (this.#signal !== undefined) Reflect.apply(nativeThrowIfAborted, this.#signal, []); }
 	#transaction<Result>(run: () => Result): Result {
 		try { return withLightscaperNativeSmartCollectionTransactionCurrentV1(this.#database, 'write', this.#signal, run); }
 		catch (error) { if (isLightscaperNativeSmartCollectionCleanupFailureCurrentV1(error)) this.#cleanupFailures.push(error); throw error; }
@@ -160,6 +160,6 @@ function readContext(value: unknown): PhotoSmartCollectionArchiveContextV1 {
 		catalogRevision: integer(field(input, 'catalogRevision'), 0, Number.MAX_SAFE_INTEGER, 'restored catalog revision'),
 		indexRevision: integer(field(input, 'indexRevision'), 0, Number.MAX_SAFE_INTEGER, 'restored index revision'), state });
 }
-function hashDefinition(hash: Hash, admitted: PhotoSmartCollectionRecordV1): void {
+function hashDefinition(hash: Hash, admitted: PhotoSmartCollectionRecordV1) {
 	const bytes = Buffer.from(serializePhotoSmartCollectionV1(admitted.document), 'utf8'), length = Buffer.alloc(4); length.writeUInt32LE(bytes.byteLength); hash.update(length); hash.update(bytes);
 }

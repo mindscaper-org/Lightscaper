@@ -13,7 +13,7 @@ import { boolean, field, record } from './catalog/value-validation.ts';
 type Family = 'lut' | 'brush';
 export function createDesktopPhotoSessionResourcesCurrentV1(c: Calls): Storage['components']['resources'] {
 	function reference(family: Family, value: unknown) { return family === 'lut' ? normalizeVideoCubeLutReferenceV1(value) : brushReference(value); }
-	function verify(family: Family, operation: 'verify-photo' | 'verify-preset' | 'verify-references', value: unknown, signal?: AbortSignal): Promise<void> {
+	function verify(family: Family, operation: 'verify-photo' | 'verify-preset' | 'verify-references', value: unknown, signal?: AbortSignal) {
 		return c.send('resource', () => ({ operation, family, [operation === 'verify-photo' ? 'photo' : operation === 'verify-preset' ? 'preset' : 'references']: value }), empty, signal);
 	}
 	function withBytes<Value>(family: Family, value: unknown, consume: (bytes: Uint8Array<ArrayBuffer>) => Value | Promise<Value>, options: unknown = {}): Promise<Value> {

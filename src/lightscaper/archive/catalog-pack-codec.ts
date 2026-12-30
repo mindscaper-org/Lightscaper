@@ -13,7 +13,7 @@ import { photoPackByteView } from './pack-byte-chunk.ts';
 const TEXT_DECODER = new TextDecoder('utf-8', { fatal: true });
 const TEXT_ENCODER = new TextEncoder();
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 
 export const PHOTO_CATALOG_PACK_LIMITS = Object.freeze({
 	maximumRecords: 4_096,
@@ -47,7 +47,7 @@ export interface PhotoCatalogPackCodecProfile<Profile extends PhotoCatalogPackDo
 }
 
 /** Admit one record's fixed format bytes before opening its retained original. */
-export function measurePhotoCatalogPackRecord<Profile extends PhotoCatalogPackDocumentProfile = 'legacy2'>(value: unknown, profile: PhotoCatalogPackCodecProfile<Profile>): number {
+export function measurePhotoCatalogPackRecord<Profile extends PhotoCatalogPackDocumentProfile = 'legacy2'>(value: unknown, profile: PhotoCatalogPackCodecProfile<Profile>) {
 	const photo = normalizeForProfile(profile, value);
 	profile.admit(photo);
 	const size = 12 + TEXT_ENCODER.encode(serializeForProfile(profile, photo)).byteLength + photo.original.byteLength;
@@ -164,25 +164,25 @@ async function* originalChunks(cursor: PhotoPackCursor, photo: PhotoDocumentCurr
 	complete();
 }
 
-function checkPhoto(photo: PhotoDocumentCurrentV1, ids: Set<string>, maximum: number, catalogId: string | null): void {
+function checkPhoto(photo: PhotoDocumentCurrentV1, ids: Set<string>, maximum: number, catalogId: string | null) {
 	if (ids.has(photo.id)) throw new Error('Photo pack contains duplicate photo records.');
 	if (ids.size >= maximum) throw new RangeError('Photo pack exceeds its record limit.');
 	if (catalogId !== null && catalogId !== photo.catalogId) throw new Error('Photo pack contains records from different catalogs.');
 	ids.add(photo.id);
 }
-function currentProfile(profile: PhotoCatalogPackCodecProfile<PhotoCatalogPackDocumentProfile>): PhotoCatalogPackDocumentProfile {
+function currentProfile(profile: PhotoCatalogPackCodecProfile<PhotoCatalogPackDocumentProfile>) {
 	const value = profile.documentProfile ?? 'legacy2';
 	if (value !== 'legacy2' && value !== 'current3' && value !== 'current4') throw new RangeError('Unsupported fixed photo pack document profile.');
 	return value;
 }
-function normalizeForProfile<Profile extends PhotoCatalogPackDocumentProfile>(profile: PhotoCatalogPackCodecProfile<Profile>, value: unknown): PhotoCatalogPackDocumentForProfile<Profile> {
+function normalizeForProfile<Profile extends PhotoCatalogPackDocumentProfile>(profile: PhotoCatalogPackCodecProfile<Profile>, value: unknown) {
 	const mode = currentProfile(profile);
 	return (mode === 'legacy2' ? normalizePhotoDocumentV1OrV2(value) : mode === 'current3' ? normalizePhotoDocumentThroughV3(value) : normalizePhotoDocumentCurrentV1(value)) as PhotoCatalogPackDocumentForProfile<Profile>;
 }
-function serializeForProfile(profile: PhotoCatalogPackCodecProfile<PhotoCatalogPackDocumentProfile>, value: unknown): string {
+function serializeForProfile(profile: PhotoCatalogPackCodecProfile<PhotoCatalogPackDocumentProfile>, value: unknown) {
 	return currentProfile(profile) === 'legacy2' ? serializePhotoDocumentV1OrV2(value) : serializePhotoDocumentCurrentV1(normalizeForProfile(profile, value));
 }
-function parseForProfile<Profile extends PhotoCatalogPackDocumentProfile>(profile: PhotoCatalogPackCodecProfile<Profile>, text: string): PhotoCatalogPackDocumentForProfile<Profile> {
+function parseForProfile<Profile extends PhotoCatalogPackDocumentProfile>(profile: PhotoCatalogPackCodecProfile<Profile>, text: string) {
 	return normalizeForProfile(profile, currentProfile(profile) === 'legacy2' ? parsePhotoDocumentV1OrV2(text) : parsePhotoDocumentCurrentV1(text));
 }
 
@@ -219,7 +219,7 @@ class PhotoPackCursor {
 		check(signal);
 		const iterate = source?.[Symbol.asyncIterator];
 		if (typeof iterate !== 'function') throw new TypeError('Photo pack requires an asynchronous byte source.');
-		const iterator = Reflect.apply(iterate, source, []) as AsyncIterator<Uint8Array>, next = iterator.next, leave = iterator.return;
+		const iterator = Reflect.apply(iterate, source, []), next = iterator.next, leave = iterator.return;
 		if (typeof next !== 'function' || (leave !== undefined && typeof leave !== 'function')) throw new TypeError('Photo pack requires native iterator methods.');
 		this.#next = () => Reflect.apply(next, iterator, []) as Promise<IteratorResult<Uint8Array>>;
 		this.#leave = leave === undefined ? undefined : () => Reflect.apply(leave, iterator, []) as Promise<IteratorResult<Uint8Array>>;

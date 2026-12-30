@@ -57,7 +57,7 @@ export class PhotoCubeLutRepositoryV1 {
 						Reflect.apply(PUT, this.#memory, [reference.storageKey, { key: reference.storageKey, value: { ...next, bytes: persisted } }]); created = true;
 					}
 				} else created = await transact(database, 'analysis', 'readwrite', async stores => {
-					const store = stores.analysis!, current: unknown = await request(store.get(reference.storageKey)); check(signal);
+					const store = stores.analysis, current: unknown = await request(store.get(reference.storageKey)); check(signal);
 					if (current !== undefined) { await verifyRow(current, reference, signal); return false; }
 					await request(store.add({ key: reference.storageKey, value: next })); return true;
 				});
@@ -76,7 +76,7 @@ export class PhotoCubeLutRepositoryV1 {
 			if (typeof consume !== 'function') throw new TypeError('LUT reads require a scoped consumer.');
 			const database = await this.#database(); check(signal);
 			let stored: unknown;
-			if (database) stored = await transact(database, 'analysis', 'readonly', stores => request(stores.analysis!.get(reference.storageKey)));
+			if (database) stored = await transact(database, 'analysis', 'readonly', stores => request(stores.analysis.get(reference.storageKey)));
 			else { if (!Reflect.apply(HAS, this.#memory, [reference.storageKey])) throw new ReferenceError('The LUT body is missing.'); stored = Reflect.apply(GET, this.#memory, [reference.storageKey]); }
 			check(signal); if (stored === undefined && database) throw new ReferenceError('The LUT body is missing.');
 			const bytes = readRowBytes(stored, reference), backing = bytes.buffer;
@@ -105,11 +105,11 @@ export class PhotoCubeLutRepositoryV1 {
 	}
 }
 
-function admitSignal(value: unknown): AbortSignal | undefined {
+function admitSignal(value: unknown) {
 	const input = record(value, 'LUT storage options', ['signal'], []), signal = Object.hasOwn(input, 'signal') ? field(input, 'signal', 'LUT storage options') as AbortSignal | undefined : undefined;
 	check(signal); return signal;
 }
-function check(signal: AbortSignal | undefined): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal | undefined) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 function admitReference(value: unknown): Readonly<VideoCubeLutReferenceV1> {
 	const reference = normalizeVideoColorGradeV1({ ...normalizeVideoColorGradeV1(), lut: value }).lut;
 	if (!reference) throw new TypeError('LUT storage requires an exact reference.'); return reference;
@@ -122,11 +122,11 @@ function readRowBytes(value: unknown, reference: Readonly<VideoCubeLutReferenceV
 		|| JSON.stringify(admitReference(field(row, 'reference', 'stored LUT body'))) !== JSON.stringify(reference)) throw new TypeError('Stored LUT reference differs.');
 	return copyBytes(field(row, 'bytes', 'stored LUT body'));
 }
-async function verifyRow(value: unknown, reference: Readonly<VideoCubeLutReferenceV1>, signal?: AbortSignal): Promise<void> {
+async function verifyRow(value: unknown, reference: Readonly<VideoCubeLutReferenceV1>, signal?: AbortSignal) {
 	const bytes = readRowBytes(value, reference), backing = bytes.buffer;
 	try { await withCubeLutResourceV1({ reference, bytes, signal }, () => undefined); } finally { wipe(bytes, backing); }
 }
-function copyBytes(value: unknown): Uint8Array<ArrayBuffer> {
+function copyBytes(value: unknown) {
 	if (Reflect.apply(TAG, value, []) !== 'Uint8Array') throw new TypeError('LUT bodies require native bytes.');
 	for (const key of ['buffer', 'byteLength', 'byteOffset', 'length']) if (Object.hasOwn(value as object, key)) throw new TypeError('LUT bytes may not shadow geometry.');
 	const buffer = Reflect.apply(BUFFER, value, []) as ArrayBuffer, size = Number(Reflect.apply(SIZE, buffer, []));
@@ -135,4 +135,4 @@ function copyBytes(value: unknown): Uint8Array<ArrayBuffer> {
 		|| size > VIDEO_COLOR_LIMITS_V1.maximumCubeLutBytes || offset + length > size) throw new RangeError('LUT bytes exceed their fixed backing bound.');
 	const bytes = new NativeBytes(length); Reflect.apply(SET, bytes, [new NativeBytes(buffer, offset, length)]); return bytes;
 }
-function wipe(bytes: Uint8Array<ArrayBuffer>, buffer: ArrayBuffer): void { if (Reflect.apply(SIZE, buffer, []) > 0) Reflect.apply(FILL, bytes, [0]); }
+function wipe(bytes: Uint8Array<ArrayBuffer>, buffer: ArrayBuffer) { if (Reflect.apply(SIZE, buffer, []) > 0) Reflect.apply(FILL, bytes, [0]); }

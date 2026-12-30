@@ -53,13 +53,13 @@ export function normalizePhotoLibraryRestoreReadyReceiptV1(value: unknown, alloc
 	if (field('schemaVersion') !== 1 || field('kind') !== 'photo-library-restore-ready') throw new RangeError('Unsupported restore readiness schema.');
 	if (field('catalogId') !== allocation.catalogId || field('catalogDatabaseName') !== names.catalogDatabaseName
 		|| field('mediaDatabaseName') !== names.mediaDatabaseName) throw new TypeError('Restore readiness belongs to another allocation.');
-	const count = (key: string, maximum = Number.MAX_SAFE_INTEGER): number => {
+	const count = (key: string, maximum = Number.MAX_SAFE_INTEGER) => {
 		const raw = field(key); if (Object.is(raw, -0)) throw new RangeError('Restore readiness integers must be canonical.');
 		return integer(raw, 0, maximum, `restore ${key}`);
 	};
 	const photoCount = count('photoCount', 10_000_000), originalCount = count('originalCount', photoCount), originalByteLength = count('originalByteLength');
 	if ((photoCount === 0) !== (originalCount === 0) || (originalCount === 0) !== (originalByteLength === 0)) throw new TypeError('Restore original counts and bytes disagree.');
-	const receipt = Object.freeze({ schemaVersion: 1 as const, kind: 'photo-library-restore-ready' as const,
+	const receipt = Object.freeze({ schemaVersion: 1, kind: 'photo-library-restore-ready',
 		catalogId: allocation.catalogId, ...names, catalogRevision: count('catalogRevision'), photoCount,
 		stackCount: count('stackCount', photoCount), savedCollectionCount: count('savedCollectionCount', 10_000),
 		indexRevision: count('indexRevision', 0) as 0, originalCount, originalByteLength });
@@ -86,7 +86,7 @@ export function normalizePhotoLibraryRestoreCommitV1(value: unknown): Readonly<P
 	if (field('schemaVersion') !== 1 || field('kind') !== 'photo-library-restore-commit') throw new RangeError('Unsupported restore commit schema.');
 	const allocation = normalizePhotoLibraryRestoreAllocationV1(field('allocation')), replacementPointer = photoLibraryRestorePointerV2(allocation);
 	if (!samePointer(readPhotoLibraryLocationPointerV2(field('replacementPointer')), replacementPointer)) throw new TypeError('Restore commit replacement differs from its allocation.');
-	const commit = Object.freeze({ schemaVersion: 1 as const, kind: 'photo-library-restore-commit' as const, allocation,
+	const commit = Object.freeze({ schemaVersion: 1, kind: 'photo-library-restore-commit', allocation,
 		previousPointer: previousPointer(field('previousPointer'), allocation), replacementPointer,
 		candidateReceipt: normalizePhotoLibraryRestoreReadyReceiptV1(field('candidateReceipt'), allocation) });
 	assertBytes(commit, PHOTO_LIBRARY_RESTORE_COMMIT_MAXIMUM_BYTES_V1); return commit;
@@ -99,7 +99,7 @@ export function photoLibraryRestoreCommitV1(value: unknown): Readonly<PhotoLibra
 		previousPointer: journal.expectedPointer, replacementPointer: photoLibraryRestorePointerV2(journal.allocation), candidateReceipt: journal.candidateReceipt });
 }
 
-export function photoLibraryRestoreCommitKeyV1(namespaceToken: string): string {
+export function photoLibraryRestoreCommitKeyV1(namespaceToken: string) {
 	if (typeof namespaceToken !== 'string' || !/^[a-f0-9]{32}$/u.test(namespaceToken)) throw new TypeError('Restore commit key requires a namespace token.');
 	return `photo-library:restore-commit-v1:${namespaceToken}`;
 }
@@ -121,7 +121,7 @@ export function resolveCommittedPhotoLibraryLocationV2(pointerValue: unknown, co
 	if (!samePointer(pointer, commit.replacementPointer)) throw new TypeError('Active library differs from its permanent restore commit.');
 	return resolvePhotoLibraryLocationV2(pointer, commit.allocation);
 }
-function previousPointer(value: unknown, allocation: PhotoLibraryRestoreAllocationV1): PhotoLibraryLocationPointer {
+function previousPointer(value: unknown, allocation: PhotoLibraryRestoreAllocationV1) {
 	const pointer = readPhotoLibraryLocationPointerV2(value);
 	if (pointer.schemaVersion === 2 && pointer.namespaceToken === allocation.namespaceToken) throw new TypeError('A restore requires a fresh namespace distinct from the previous library.');
 	return pointer;
@@ -130,6 +130,6 @@ function samePointer(left: PhotoLibraryLocationPointer, right: PhotoLibraryLocat
 	return left.schemaVersion === right.schemaVersion && left.catalogId === right.catalogId
 		&& (left.schemaVersion === 1 || (right.schemaVersion === 2 && left.namespaceToken === right.namespaceToken));
 }
-function assertBytes(value: PhotoLibraryRestoreJournalV1 | PhotoLibraryRestoreCommitV1 | PhotoLibraryRestoreReadyReceiptV1, maximum: number): void {
+function assertBytes(value: PhotoLibraryRestoreJournalV1 | PhotoLibraryRestoreCommitV1 | PhotoLibraryRestoreReadyReceiptV1, maximum: number) {
 	if (new TextEncoder().encode(JSON.stringify(value)).byteLength > maximum) throw new RangeError('Restore scalar record exceeds its byte bound.');
 }

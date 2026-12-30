@@ -75,7 +75,7 @@ export function readPhotoDevelopClipboardJsonV1(value: unknown): unknown {
 	if (typeof value !== 'string') throw new TypeError('Photo develop clipboard requires JSON text.');
 	assertPhotoDevelopClipboardBytesV1(value); return JSON.parse(value) as unknown;
 }
-function assertPhotoDevelopClipboardBytesV1(value: string): void {
+function assertPhotoDevelopClipboardBytesV1(value: string) {
 	if (value.length > LIGHTSCAPER_CATALOG_LIMITS.maximumDocumentBytes
 		|| new TextEncoder().encode(value).byteLength > LIGHTSCAPER_CATALOG_LIMITS.maximumDocumentBytes) {
 		throw new RangeError('Photo develop clipboard exceeds its byte budget.');

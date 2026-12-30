@@ -34,6 +34,6 @@ export function createPhotoCatalogArchiveReachabilityCurrentV1(): Readonly<Photo
 		closure.addPresetRow(row, catalogId);
 	}, finish() { sealed = true; return closure.finish(); } });
 }
-function admitInputs(develop: ImageDevelopStateThroughV4): void {
+function admitInputs(develop: ImageDevelopStateThroughV4) {
 	for (const mask of develop.masks) for (const input of mask.inputs) normalizeBrushMaskResourceReferenceV1(input.sourceRef);
 }

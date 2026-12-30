@@ -151,13 +151,13 @@ export async function readAuditedPhotoSmartCollectionV1(stores: Stores, root: Ph
 function hasId(values: readonly Readonly<{ id: string }>[], target: string): boolean {
 	let lower = 0, upper = values.length;
 	while (lower < upper) {
-		const middle = Math.floor((lower + upper) / 2), value = values[middle]!;
+		const middle = Math.floor((lower + upper) / 2), value = values[middle];
 		if (value.id === target) return true;
 		if (value.id < target) lower = middle + 1; else upper = middle;
 	}
 	return false;
 }
-export function readPhotoSmartCollectionAuditKeyV1(value: unknown, catalogId: string): string {
+export function readPhotoSmartCollectionAuditKeyV1(value: unknown, catalogId: string) {
 	if (typeof value !== 'string' || value.length > 263) throw new TypeError('Smart collection key must be a bounded tuple.');
 	const tuple = array(JSON.parse(value) as unknown, 'audited collection key', 2, 2);
 	if (tuple[0] !== catalogId || value !== photoSmartCollectionKeyV1(catalogId, id(tuple[1], 'audited collection ID'))) {
@@ -165,6 +165,6 @@ export function readPhotoSmartCollectionAuditKeyV1(value: unknown, catalogId: st
 	}
 	return value;
 }
-function byteLength(value: unknown): number { return encoder.encode(JSON.stringify(value)).byteLength; }
-function digest(value: unknown): string { return bytesToHex(sha256(encoder.encode(JSON.stringify(value)))); }
-export function photoSmartCollectionAuditContextDigestV1(context: PhotoSmartCollectionStorageContextV1): string { return digest(context); }
+function byteLength(value: unknown) { return encoder.encode(JSON.stringify(value)).byteLength; }
+function digest(value: unknown) { return bytesToHex(sha256(encoder.encode(JSON.stringify(value)))); }
+export function photoSmartCollectionAuditContextDigestV1(context: PhotoSmartCollectionStorageContextV1) { return digest(context); }

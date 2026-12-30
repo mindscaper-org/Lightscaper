@@ -50,7 +50,7 @@ export async function createLightscaperLinuxAssociationEnvironmentCurrentV1(opti
 		await writeFile(desktopFile, desktop, { flag: 'wx', mode: 0o600 }); await writeFile(mimeFile, xml, { flag: 'wx', mode: 0o600 });
 		if (!(await readFile(desktopFile)).equals(desktop) || !(await readFile(mimeFile)).equals(xml)) throw new Error('Private registration changed installed handler metadata bytes.');
 		const xdg = await tool('xdg-mime');
-		const query = async (type: string): Promise<string> => (await options.processOwner.run(xdg, ['query', 'default', type], { deadlineMs: 15_000 })).stdout.trim();
+		const query = async (type: string) => (await options.processOwner.run(xdg, ['query', 'default', type], { deadlineMs: 15_000 })).stdout.trim();
 		const foreignBefore = await query(FOREIGN_MIME), defaultBefore = await query(MIME);
 		if (defaultBefore && defaultBefore !== DESKTOP_ID) throw new Error('An actual foreign default handler exists; no override is authorized.');
 		await options.processOwner.run(await tool('update-mime-database'), [join(data, 'mime')], { deadlineMs: 15_000 });
@@ -68,7 +68,7 @@ export async function createLightscaperLinuxAssociationEnvironmentCurrentV1(opti
 					defaultBefore, defaultAfter, foreignMime: FOREIGN_MIME, foreignBefore,
 					archive: await file(archivePath, 64 * 1024 ** 2), contentTypeProofOwner: 'actual-native-gio-dispatch' });
 			},
-			async close(readersRetired: boolean): Promise<void> {
+			async close(readersRetired: boolean) {
 				if (closed) return;
 				if (!readersRetired || !options.processOwner.readersRetired) throw new Error('Actual Linux association consumers remain unretired.');
 				if (await query(FOREIGN_MIME) !== foreignBefore) throw new Error('Foreign MIME default changed; retaining owned XDG diagnostics.');

@@ -35,7 +35,7 @@ export class LightscaperNativePhotoHostServicesCurrentV1 {
    if (types.isNativeError(error) && Object.getOwnPropertyDescriptor(error, 'errors')) { this.#failed = true; this.#failure = error; QUARANTINE.add(this); } throw error;
   }); return this.#opening;
  }
- close(): Promise<void> {
+ close() {
   if (this.#closing) return this.#closing;
   this.#closing = Promise.resolve().then(async () => {
    if (this.#opening) await Promise.allSettled([this.#opening]);

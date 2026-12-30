@@ -100,7 +100,7 @@ export default function PhotoImportDialog(props: Props) {
 	</AudioEditorDialogShell>;
 }
 
-function message(error: unknown, fallback: string): string {
+function message(error: unknown, fallback: string) {
 	const descriptor = error && typeof error === 'object' ? Object.getOwnPropertyDescriptor(error, 'message') : undefined;
 	return descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string' ? descriptor.value.slice(0, 2_048) : fallback;
 }

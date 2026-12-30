@@ -9,8 +9,8 @@ import type { PhotoFramescaperHandoffDownloadRequestCurrentV1 } from './photo-fr
 type Profile = 'legacy1' | 'current2';
 type RequestFor<Policy extends Profile> = Policy extends 'legacy1' ? PhotoFramescaperHandoffDownloadRequest : PhotoFramescaperHandoffDownloadRequestCurrentV1;
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function text(value: unknown): string { if (typeof value !== 'string' || value.length < 1 || value.length > 512) throw new TypeError('Editable photo copy requires bounded text.'); return value; }
-function pin<Method>(value: unknown, receiver: unknown): Method {
+function text(value: unknown) { if (typeof value !== 'string' || value.length < 1 || value.length > 512) throw new TypeError('Editable photo copy requires bounded text.'); return value; }
+function pin<Method>(value: unknown, receiver: unknown) {
 	if (typeof value !== 'function') throw new TypeError('Editable photo copy capability is unavailable.');
 	return ((...args: unknown[]) => Reflect.apply(value, receiver, args) as unknown) as Method;
 }

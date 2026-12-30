@@ -22,7 +22,7 @@ export async function readPhotoQueryPageInTransactionV2(stores: Readonly<Record<
 	if (build.indexedCount !== root.photoCount) throw new TypeError('Ready metadata query count disagrees with its catalog.');
 	const matches = prepareMatches(), bucket = continuation?.captureBucket ?? position?.captureBucket ?? 0;
 	const prefix: IDBValidKey[] = query.sort.field === 'capture-time' ? [catalog, bucket] : [catalog];
-	const maximum: IDBValidKey[] = [...prefix, []], after = continuation?.afterKey ? [...continuation.afterKey] : position ? [...position.key] : null;
+	const maximum = [...prefix, []], after = continuation?.afterKey ? [...continuation.afterKey] : position ? [...position.key] : null;
 	const exclusive = continuation !== null || position === undefined;
 	const descending = query.sort.direction === 'descending';
 	const range = descending ? IDBKeyRange.bound(prefix, after ?? maximum, false, exclusive)

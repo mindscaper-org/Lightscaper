@@ -69,7 +69,7 @@ async function hold<Result>(locks: LockPort, names: readonly string[],
 		authority.assertActive();
 		if (index === names.length) return operation(authority);
 		return Reflect.apply(request, locks, [names[index], { mode: 'exclusive', ifAvailable: true },
-			async (lock: Lock | null): Promise<Result> => {
+			async (lock): Promise<Result> => {
 				if (!lock) throw new Error('Another window is writing this photo library namespace.');
 				try { return await acquire(index + 1); }
 				finally { if (index === names.length - 1) active = false; }

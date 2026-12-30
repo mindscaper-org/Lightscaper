@@ -8,7 +8,7 @@ export function createLightscaperDownloadLifetimeCurrentV1() {
 	const active = new Set<NativeDownloadCurrentV1>();
 	let deferred: (() => void) | undefined;
 	return Object.freeze({
-		track(item: NativeDownloadCurrentV1): void {
+		track(item: NativeDownloadCurrentV1) {
 			if (active.has(item)) return;
 			active.add(item);
 			const release = () => {

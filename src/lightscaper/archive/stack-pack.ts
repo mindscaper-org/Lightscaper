@@ -15,7 +15,7 @@ export const PHOTO_STACK_PACK_LIMITS_V1 = Object.freeze({
 type Limits = Readonly<Record<keyof typeof PHOTO_STACK_PACK_LIMITS_V1, number>>;
 export interface PhotoStackPackOptions extends Partial<Limits> { readonly signal?: AbortSignal }
 
-export function measurePhotoStackPackRecordV1(value: unknown): number {
+export function measurePhotoStackPackRecordV1(value: unknown) {
 	const length = ENCODER.encode(serializePhotoStackV1(value)).byteLength;
 	if (length < 1 || length > PHOTO_STACK_PACK_LIMITS_V1.maximumRecordBytes) throw new RangeError('Stack pack record exceeds its byte limit.');
 	return 4 + length;
@@ -67,7 +67,7 @@ export async function readPhotoStackPackV1(source: AsyncIterable<Uint8Array>, co
 	if (failed) throw failure; return ids.size;
 }
 
-function admit(stack: PhotoStackV1, ids: Set<string>, catalogId: string | null, maximum: number): string {
+function admit(stack: PhotoStackV1, ids: Set<string>, catalogId: string | null, maximum: number) {
 	if (ids.has(stack.id)) throw new RangeError('Stack pack contains duplicate stack identities.');
 	if (ids.size >= maximum) throw new RangeError('Stack pack exceeds its record limit.');
 	if (catalogId !== null && catalogId !== stack.catalogId) throw new RangeError('Stack pack contains different catalogs.');

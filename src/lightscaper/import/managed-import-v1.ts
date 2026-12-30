@@ -103,12 +103,12 @@ function admitOptions(value: unknown): PhotoManagedImportOptionsV1 {
 }
 
 export async function recoverManagedPhotoImportV1(catalogId: string, ports: PhotoManagedImportPortsV1,
-	options: Readonly<{ signal?: AbortSignal }> = {}): Promise<void> {
+	options: Readonly<{ signal?: AbortSignal }> = {}) {
 	const catalog = id(catalogId, 'catalog ID');
 	await (ports.exclusive ?? withPhotoCatalogWriteLockV1)(catalog, (signal) => recoverIntent(catalog, ports, signal), options.signal);
 }
 
-async function recoverIntent(catalogId: string, ports: PhotoManagedImportPortsV1, signal?: AbortSignal): Promise<void> {
+async function recoverIntent(catalogId: string, ports: PhotoManagedImportPortsV1, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	const value = await ports.journal.get(photoImportIntentKeyV1(catalogId));
 	if (value === undefined) return;
@@ -118,7 +118,7 @@ async function recoverIntent(catalogId: string, ports: PhotoManagedImportPortsV1
 	await retireIntent(intent, ports);
 }
 
-async function retireIntent(intent: PhotoImportIntentV1, ports: PhotoManagedImportPortsV1): Promise<void> {
+async function retireIntent(intent: PhotoImportIntentV1, ports: PhotoManagedImportPortsV1) {
 	if (!await ports.journal.deleteIfCurrent(photoImportIntentKeyV1(intent.catalogId), intent)) throw new Error('The photo import intent changed before retirement.');
 }
 
@@ -144,7 +144,7 @@ async function prepareOriginal(photo: PhotoDocumentV1, original: Blob,
 	return Object.freeze({ reused, reference, photo: normalizePhotoDocumentV1({ ...photo, original: { ...photo.original, storageKey: assetId } }) });
 }
 
-function sameImportIdentity(stored: PhotoDocumentV1, candidate: PhotoDocumentV1): boolean {
+function sameImportIdentity(stored: PhotoDocumentV1, candidate: PhotoDocumentV1) {
 	return stored.catalogId === candidate.catalogId && stored.id === candidate.id
 		&& JSON.stringify(stored.original) === JSON.stringify(candidate.original)
 		&& JSON.stringify(stored.extractedMetadata) === JSON.stringify(candidate.extractedMetadata);
@@ -154,7 +154,7 @@ function receipt(index: number, photoId: string, reusedOriginal: boolean): Photo
 	return Object.freeze({ index, photoId, status: 'imported', reusedOriginal, message: null });
 }
 
-function failureMessage(error: unknown): string {
+function failureMessage(error: unknown) {
 	const descriptor = error && typeof error === 'object' ? Object.getOwnPropertyDescriptor(error, 'message') : undefined;
 	return descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string'
 		? descriptor.value.slice(0, 2_048) : 'Photo import failed.';

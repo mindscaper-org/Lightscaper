@@ -42,6 +42,6 @@ export function normalizeLightscaperArchiveOpenNativePathCurrentV1(value: unknow
 	if (typeof value !== 'string' || !value || value.length > 32_768 || value.includes('\0') || !isAbsolute(value) || !isProjectFileName(value)) return null;
 	return normalize(value);
 }
-export function lightscaperArchiveOpenPathKeyCurrentV1(path: string): string {
+export function lightscaperArchiveOpenPathKeyCurrentV1(path: string) {
 	return process.platform === 'win32' ? path.toLowerCase() : path;
 }

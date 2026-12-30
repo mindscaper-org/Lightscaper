@@ -11,7 +11,7 @@ import { admitPhotoLibraryQueryBuildRequestV1 } from '../photo-library-query-v1.
 /** Fixed facade admission shares only the scalar plan and native publication loop. */
 export async function applyPhotoBatchRenameItemForProfileV1<Profile extends PhotoCommandProfileV1>(profile: Profile, owner: PhotoCommandOwnerKernel<Profile>, value: unknown, selectedIndex: number, options: unknown = {}): Promise<PhotoBatchRenameAcknowledgementV1> {
 	const cancellation = admitPhotoLibraryQueryBuildRequestV1(options), plan = normalizePhotoBatchRenamePlanV1(value);
-	const item = plan.items[integer(selectedIndex, 0, plan.items.length - 1, 'batch rename selected index')]!;
+	const item = plan.items[integer(selectedIndex, 0, plan.items.length - 1, 'batch rename selected index')];
 	const current = selected(profile, owner, plan.catalogId, item.photoId, item.expectedRevision, item.sourceFileName), execute = owner.execute;
 	check(cancellation.signal); const changed = item.fileName !== current.metadata.fileName;
 	const acknowledged = changed ? await Reflect.apply(execute, owner, [{ type: 'set-metadata', changes: { fileName: item.fileName } }, cancellation]) : current;
@@ -21,12 +21,12 @@ export async function applyPhotoBatchRenameItemForProfileV1<Profile extends Phot
 
 export async function applyPhotoBatchRenameUndoItemForProfileV1<Profile extends PhotoCommandProfileV1>(profile: Profile, owner: PhotoCommandOwnerKernel<Profile>, value: unknown, selectedIndex: number, options: unknown = {}) {
 	const cancellation = admitPhotoLibraryQueryBuildRequestV1(options), packet = normalizePhotoBatchRenameUndoV1(value);
-	const item = packet.items[integer(selectedIndex, 0, packet.items.length - 1, 'batch undo item position')]!;
+	const item = packet.items[integer(selectedIndex, 0, packet.items.length - 1, 'batch undo item position')];
 	const current = selected(profile, owner, packet.catalogId, item.photoId, item.expectedRevision, item.fileName), execute = owner.execute;
 	check(cancellation.signal);
 	const acknowledged = await Reflect.apply(execute, owner, [{ type: 'set-metadata', changes: { fileName: item.previousDisplayName } }, cancellation]);
 	return Object.freeze({ index: item.index, photoId: item.photoId, previousDisplayName: current.metadata.fileName,
-		fileName: acknowledged.metadata.fileName, revision: acknowledged.revision, status: 'restored' as const });
+		fileName: acknowledged.metadata.fileName, revision: acknowledged.revision, status: 'restored' });
 }
 
 function selected<Profile extends PhotoCommandProfileV1>(profile: Profile, owner: PhotoCommandOwnerKernel<Profile>, catalogId: string, photoId: string, revision: number, fileName: string) {
@@ -36,4 +36,4 @@ function selected<Profile extends PhotoCommandProfileV1>(profile: Profile, owner
 	if (photo.metadata.fileName !== fileName) throw new RangeError('Batch rename differs from the current display filename.'); return photo;
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }

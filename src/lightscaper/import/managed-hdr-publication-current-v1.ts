@@ -96,8 +96,8 @@ export async function publishManagedHdrPhotoCurrentV1(catalogIdValue: string,
 		media: ports.media, journal: ports.journal,
 		...(verify ? { verifyResources: (...args: Parameters<NonNullable<typeof verify>>) => Reflect.apply(verify, ports, args) as ReturnType<NonNullable<typeof verify>> } : {}),
 		...(exclusive ? { exclusive: <Result>(catalogId: string, run: (signal?: AbortSignal) => Promise<Result>, external?: AbortSignal) =>
-			Reflect.apply(exclusive, ports, [catalogId, run, external]) as Promise<Result> } : {}),
-		...(allocate ? { createImportId: () => Reflect.apply(allocate, ports, []) as string } : {}),
+			Reflect.apply(exclusive, ports, [catalogId, run, external]) } : {}),
+		...(allocate ? { createImportId: () => Reflect.apply(allocate, ports, []) } : {}),
 	});
 	checkRepairSignalV1(signal);
 	await proveBody(admitted, original, signal);
@@ -105,7 +105,7 @@ export async function publishManagedHdrPhotoCurrentV1(catalogIdValue: string,
 		{ ...(signal ? { signal } : {}), ...(publicationObserver ? { onPublished: (receipt: PhotoManagedImportReceiptV1) => { Reflect.apply(publicationObserver, options, [receipt]); } } : {}) }, 'generated-hdr-v1');
 }
 
-async function proveBody(admitted: Readonly<PhotoManagedHdrPublicationAdmissionCurrentV1>, body: Blob, signal?: AbortSignal): Promise<void> {
+async function proveBody(admitted: Readonly<PhotoManagedHdrPublicationAdmissionCurrentV1>, body: Blob, signal?: AbortSignal) {
 	let backing: ArrayBuffer | undefined, length = 0, primary: { error: unknown } | undefined;
 	try {
 		const loaded: unknown = await Reflect.apply(READ, body, []);
@@ -121,7 +121,7 @@ async function proveBody(admitted: Readonly<PhotoManagedHdrPublicationAdmissionC
 		if (parsed.descriptor.width !== admitted.photo.original.width || parsed.descriptor.height !== admitted.photo.original.height
 			|| provenance.inputs.length !== admitted.selections.length) throw new RangeError('Generated HDR body extent/source count differs from publication.');
 		for (let index = 0; index < admitted.selections.length; index++) {
-			const selection = admitted.selections[index]!, input = provenance.inputs[index]!, original = selection.original, facts = input.original;
+			const selection = admitted.selections[index], input = provenance.inputs[index], original = selection.original, facts = input.original;
 			const profile = RAW_MIME_TYPES.includes(original.mimeType) ? 'linear-srgb16' : 'encoded-srgb8';
 			if (input.product !== 'lightscaper' || input.ownerId !== admitted.catalogId || input.sourceId !== selection.photoId || input.revision !== selection.revision
 				|| input.profile !== profile || facts.fileName !== original.name || facts.mimeType !== original.mimeType || facts.sha256 !== original.contentSha256
@@ -129,7 +129,7 @@ async function proveBody(admitted: Readonly<PhotoManagedHdrPublicationAdmissionC
 		}
 		checkRepairSignalV1(signal);
 	} catch (error) { primary = { error }; }
-	const failures: unknown[] = primary ? [primary.error] : [];
+	const failures = primary ? [primary.error] : [];
 	try {
 		if (backing) {
 			if (Reflect.apply(SIZE, backing, []) !== length) throw new TypeError('Generated HDR encoded proof detached before retirement.');

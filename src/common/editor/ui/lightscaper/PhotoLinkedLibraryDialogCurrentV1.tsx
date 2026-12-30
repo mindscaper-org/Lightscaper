@@ -25,7 +25,7 @@ const PLAIN:Settings=Object.freeze({rename:null,metadata:Object.freeze({}),keywo
 export default function PhotoLinkedLibraryDialogCurrentV1({locale,commands,onClose}:Props){
  const copy=copyFor(locale),[grants,setGrants]=useState<readonly Readonly<Grant>[]>([]),[grantCursor,setGrantCursor]=useState<string|null>(null),[grantId,setGrantId]=useState('');
  const [scan,setScan]=useState<Scan|null>(null),[page,setPage]=useState<Readonly<Page>|null>(null),[selected,setSelected]=useState<readonly string[]>([]),[originals,setOriginals]=useState<Readonly<Originals>|null>(null),[originalCursor,setOriginalCursor]=useState<string|null>(null),[targetId,setTargetId]=useState('');
- const [initializing,setInitializing]=useState(true),[busy,setBusy]=useState(false),[closing,setClosing]=useState(false),[failure,setFailure]=useState<string|null>(null),[notice,setNotice]=useState<string|null>(null),[watching,setWatching]=useState(false),[settings,setSettings]=useState<Settings>(PLAIN),[preset,setPreset]=useState<Preset|null>(null),[presetPending,setPresetPending]=useState(false);
+ const [initializing,setInitializing]=useState(true),[busy,setBusy]=useState(false),[closing,setClosing]=useState(false),[failure,setFailure]=useState<string|null>(null),[notice,setNotice]=useState<string|null>(null),[watching,setWatching]=useState(false),[settings,setSettings]=useState(PLAIN),[preset,setPreset]=useState<Preset|null>(null),[presetPending,setPresetPending]=useState(false);
  const live=useRef(true),active=useRef<Job|null>(null),scanRef=useRef<Scan|null>(null),closeRef=useRef<Promise<void>|null>(null);
  const [stoppingWatch,setStoppingWatch]=useState(false);
  const watch=useMemo(()=>new Watch(error=>{if(live.current){setWatching(false);setFailure(message(error));}}),[]);const locked=initializing||busy||closing||presetPending||watching||stoppingWatch;
@@ -40,21 +40,21 @@ export default function PhotoLinkedLibraryDialogCurrentV1({locale,commands,onClo
   void(async()=>{if(previous)await previous.joined;if(!owner.live||!live.current)return;await run(async(runtime,signal)=>{const value=await runtime.readGrants(null,{signal});signal.throwIfAborted();if(owner.live&&live.current){setGrants(value.grants);setGrantCursor(value.afterGrantId);}});if(owner.live&&live.current)setInitializing(false);})();
   return()=>{owner.live=false;live.current=false;active.current?.stop.abort(new DOMException('Linked dialog retired.','AbortError'));void watch.stop();void commands.cancelAndJoin();};
  },[commands,run,watch]);
- const open=async(runtime:Runtime,signal:AbortSignal,id:string,entryId?:string):Promise<void>=>{
+ const open=async(runtime:Runtime,signal:AbortSignal,id:string,entryId?:string)=>{
   const next=await runtime.openScan(id,entryId,{signal});let accepted=false;try{const value=await runtime.nextScan(next,{signal});signal.throwIfAborted();const previous=scanRef.current;if(previous)await runtime.closeScan(previous);scanRef.current=next;accepted=true;if(live.current){setScan(next);setPage(value);setSelected([]);setGrantId(id);}}
   finally{if(!accepted)await runtime.closeScan(next);}
  };
- const clearScan=async(runtime:Runtime):Promise<void>=>{
+ const clearScan=async(runtime:Runtime)=>{
   if(live.current){setGrantId('');setScan(null);setPage(null);setSelected([]);}
   const previous=scanRef.current;
   if(previous){await runtime.closeScan(previous);scanRef.current=null;}
  };
- const stopWatch=useCallback(async():Promise<void>=>{
+ const stopWatch=useCallback(async()=>{
   setWatching(false);setStoppingWatch(true);
   try{await watch.stop();}finally{if(live.current)setStoppingWatch(false);}
  },[watch]);
- const cancel=async():Promise<void>=>{active.current?.stop.abort(new DOMException('Linked operation cancelled.','AbortError'));await Promise.all([stopWatch(),commands.cancelAndJoin()]);await active.current?.joined;};
- const dismiss=(revoking?:string):Promise<void>=>{
+ const cancel=async()=>{active.current?.stop.abort(new DOMException('Linked operation cancelled.','AbortError'));await Promise.all([stopWatch(),commands.cancelAndJoin()]);await active.current?.joined;};
+ const dismiss=(revoking?:string)=>{
   if(closeRef.current)return closeRef.current;setClosing(true);closeRef.current=Promise.resolve().then(async()=>{await cancel();const selectedScan=scanRef.current;if(selectedScan){await commands.run(runtime=>runtime.closeScan(selectedScan));scanRef.current=null;}if(live.current)onClose(revoking);}).catch((error:unknown)=>{closeRef.current=null;if(live.current){setClosing(false);setFailure(message(error));}});return closeRef.current;
  };
  const target=originals?.rows.find(row=>row.photoId===targetId),currentGrant=grants.find(grant=>grant.grantId===grantId);
@@ -62,13 +62,13 @@ export default function PhotoLinkedLibraryDialogCurrentV1({locale,commands,onClo
  const check=():void=>{void run((runtime,signal)=>loadOriginals(runtime,signal,null));};
  const toggleWatch=(enabled:boolean):void=>{if(enabled){setWatching(true);setFailure(null);watch.start(signal=>commands.run((runtime,owned)=>loadOriginals(runtime,owned,originalCursor),{signal}));}else void stopWatch();};
  useEffect(()=>{if(watching&&originals?.rows.length===0)void stopWatch();},[originals,stopWatch,watching]);
- const importSelected=():void=>{
+ const importSelected=()=>{
   if(!scan)return;
   const chosen={scan,entryIds:Object.freeze([...selected])};
   void run(async(runtime,signal,refresh)=>{
    const acknowledged=new Set<string>();
    if(live.current)setNotice(null);
-   const onAcknowledged=(item:PhotoLibraryImportItemV1):void=>{
+   const onAcknowledged=(item:PhotoLibraryImportItemV1)=>{
     if(item.status!=='imported')return;
     const entryId=chosen.entryIds[item.index];
     if(entryId===undefined||acknowledged.has(entryId))return;

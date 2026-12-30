@@ -15,7 +15,7 @@ interface Entry {
 export function usePhotoDevelopEntry(generation: unknown) {
 	const [entry, setEntry] = useState<Entry | null>(null), [closing, setClosing] = useState(false);
 	const latest = useRef(generation), live = useRef(true), blocked = useRef(false), admission = useRef<Readonly<{ generation: unknown }> | null>(null);
-	const drain = useRef<Promise<void>>(Promise.resolve());
+	const drain = useRef(Promise.resolve());
 	const owner = useRef<Readonly<{ generation: unknown; retire: () => Promise<void> }> | null>(null);
 	latest.current = generation;
 	if (admission.current !== null && !Object.is(admission.current.generation, generation)) admission.current = null;

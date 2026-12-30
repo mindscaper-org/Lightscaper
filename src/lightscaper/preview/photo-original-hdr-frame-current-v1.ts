@@ -84,7 +84,7 @@ export async function withPhotoOriginalHdrFrameCurrentV1<Result>(value: unknown,
 		checkRepairSignalV1(external);
 	} catch (error) { outcome = { error }; }
 	clearTimeout(timer);
-	const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+	const failures = 'error' in outcome ? [outcome.error] : [];
 	try { retire(); } catch (error) { if (!failures.some(value => Object.is(value, error))) failures.push(error); }
 	if (failures.length === 1) throw failures[0];
 	if (failures.length > 1) throw new AggregateError(failures, 'HDR Original operation and encoded retirement failed.', { cause: failures[0] });

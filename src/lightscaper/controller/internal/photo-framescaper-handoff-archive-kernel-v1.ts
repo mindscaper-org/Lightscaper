@@ -33,7 +33,7 @@ export interface PhotoFramescaperHandoffArchiveV1 { readonly blob: Blob; readonl
 const MAXIMUM_BODIES = 128 * 1024 * 1024, MAXIMUM_ARCHIVE = 256 * 1024 * 1024;
 const CHECK = AbortSignal.prototype.throwIfAborted;
 const ANY = AbortSignal.any;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 
 /** Export an ordinary current editable .fscape without creating a sender or
  * destination project. Unique immutable pack/LUT bodies are <=128MiB before
@@ -121,7 +121,7 @@ export async function exportPhotoFramescaperHandoffArchiveForProfileV1(profile: 
 		const maskMethod = profile === 'current3' ? field(view, 'withMaskRasterBytes', label) : undefined;
 		if (profile === 'current3' && typeof maskMethod !== 'function') throw new TypeError('Photo archive requires its scoped brush reader.');
 		const readMask = maskMethod === undefined ? undefined : Reflect.apply(Function.prototype.bind, maskMethod, [viewValue]) as MaskRasterSourcePortV1['withBytes'];
-		const joined = Reflect.apply(ANY, AbortSignal, [[rawSignal, ...(options.signal ? [options.signal] : [])]]) as AbortSignal;
+		const joined = Reflect.apply(ANY, AbortSignal, [[rawSignal, ...(options.signal ? [options.signal] : [])]]);
 		const lifetime = new PhotoLibrarySessionLifetime();
 		try { return await lifetime.operation(async signal => {
 			const decoded = await decodePhotoImageHandoffSourceForProfileV1(profile, { factsJson, original, originalBlob, signal }, sourceId, decoder);

@@ -10,7 +10,7 @@ import type {DesktopPhotoLinkedLibraryPortCurrentV1 as Port,DesktopPhotoLinkedIn
 import type {PhotoLibraryRawImportSourceCurrentV1 as RawImport} from './controller/photo-library-raw-import-current-v1.ts';
 import {readDesktopPhotoLinkedInspectionCurrentV1 as inspection,readDesktopPhotoLinkedOriginalPageCurrentV1 as originals} from './desktop-photo-linked-management-contract-current-v1.ts';
 export function createDesktopPhotoLinkedLibraryPortCurrentV1(c:Calls,rawImport?:((input:Handle)=>Readonly<RawImport>)):Readonly<Port>{
- const send=<Value>(capture:()=>unknown,read:(value:unknown)=>Value|Promise<Value>,options:unknown=undefined,mutation:boolean|((value:Value)=>boolean)=false):Promise<Value>=>c.own(()=>c.send('linked',capture,read,signal(options),false,mutation));
+ const send=<Value>(capture:()=>unknown,read:(value:unknown)=>Value|Promise<Value>,options:unknown=undefined,mutation:boolean|((value:Value)=>boolean)=false)=>c.own(()=>c.send('linked',capture,read,signal(options),false,mutation));
  return Object.freeze<Port>({
   inspectOriginal:(binding,options)=>send(()=>({operation:'inspect-original',binding}),inspection,options),
   readOriginalsPage:(cursor=null,options)=>send(()=>({operation:'inspect-page',cursor}),value=>originals(value,c.descriptor.catalogId),options),

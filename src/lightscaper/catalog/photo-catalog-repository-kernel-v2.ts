@@ -276,7 +276,7 @@ export class PhotoCatalogRepositoryKernelV2 {
 	async readCullingDestinationPage(catalogId: string, context: PhotoLibraryCullingNavigationContextV1, options: PhotoLibraryCullingNavigationRequestV1) {
 		return this.#run(async () => {
 			const catalog = id(catalogId, 'culling catalog ID'), admitted = admitPhotoCullingNavigationV1(context, options);
-			const signal = Reflect.apply(ANY_SIGNAL, AbortSignal, [admitted.signal ? [admitted.signal, this.#lifetime.signal] : [this.#lifetime.signal]]) as AbortSignal;
+			const signal = Reflect.apply(ANY_SIGNAL, AbortSignal, [admitted.signal ? [admitted.signal, this.#lifetime.signal] : [this.#lifetime.signal]]);
 			const read = this.#mode === 'legacy2' ? readPhotoCullingDestinationPageV1 : readPhotoCullingDestinationPageCurrentV1;
 			return withPhotoStackQuerySignalV1(signal, async joined => read(await this.#open(), catalog,
 				admitted.context, { photoId: admitted.photoId, signal: joined }));
@@ -390,7 +390,7 @@ export class PhotoCatalogRepositoryKernelV2 {
 		return pending;
 	}
 
-	async #verifyResources(photo: CurrentPhoto, signal: AbortSignal | undefined): Promise<void> {
+	async #verifyResources(photo: CurrentPhoto, signal: AbortSignal | undefined) {
 		assertNotAborted(signal);
 		if (this.#mode === 'legacy2') {
 			const reachability = createPhotoCubeLutReachabilityV1(); reachability.addPhoto(photo);
@@ -437,7 +437,7 @@ export class PhotoCatalogRepositoryKernelV2 {
 	#readPhoto(value: unknown): CurrentPhoto {
 		return this.#mode === 'legacy2' ? normalizePhotoDocumentV1OrV2(value) : normalizePhotoDocumentCurrentV1(value);
 	}
-	#serializePhoto(value: CurrentPhoto): string {
+	#serializePhoto(value: CurrentPhoto) {
 		return this.#mode === 'legacy2' ? serializePhotoDocumentV1OrV2(value) : serializePhotoDocumentCurrentV1(value);
 	}
 }

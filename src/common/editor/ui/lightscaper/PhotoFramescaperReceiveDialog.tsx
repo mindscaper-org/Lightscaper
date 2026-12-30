@@ -23,7 +23,7 @@ interface Scope {
 	live: boolean; closed: boolean; retired: boolean; archive: File | null; active: Promise<void> | null; retirement: Promise<void> | null;
 }
 const CHECK = AbortSignal.prototype.throwIfAborted, REASON = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
-function check(current: Scope): void { Reflect.apply(CHECK, current.stop.signal, []); }
+function check(current: Scope) { Reflect.apply(CHECK, current.stop.signal, []); }
 
 /** The menu owns one ephemeral archive choice. Inspection, publication and
  * recovery reload all join the existing Session destination retirement bridge. */
@@ -34,7 +34,7 @@ export default function PhotoFramescaperReceiveDialog(props: PhotoFramescaperRec
 	const [busy, setBusy] = useState(false), [closing, setClosing] = useState(false), [failed, setFailed] = useState(false), [reloadFailed, setReloadFailed] = useState(false);
 	const [outcome, setOutcome] = useState<Readonly<PhotoImageReceiveOutcome> | null>(null), [reloaded, setReloaded] = useState(false);
 	const copy = photoFramescaperReceiveCopy(props.locale);
-	const retire = useCallback((current: Scope): Promise<void> => {
+	const retire = useCallback((current: Scope) => {
 		if (current.retirement) return current.retirement;
 		current.closed = true; current.archive = null; current.stop.abort();
 		if (current.live) { setInspection(null); setSourceId(''); setImageClipId(''); if (fileInput.current) fileInput.current.value = ''; }

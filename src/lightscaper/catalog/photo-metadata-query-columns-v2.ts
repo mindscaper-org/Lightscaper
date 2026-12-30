@@ -14,9 +14,9 @@ export const PHOTO_METADATA_QUERY_COLUMN_IDS_V2 = Object.freeze([
 ]);
 
 const textColumn = (maximumUnits: number, nullable: boolean, multiline = false) =>
-	Object.freeze({ type: 'text' as const, maximumUnits, nullable, multiline });
+	Object.freeze({ type: 'text', maximumUnits, nullable, multiline });
 const numberColumn = (minimum: number, maximum: number, integer: boolean, nullable: boolean, unit: string) =>
-	Object.freeze({ type: 'number' as const, minimum, maximum, integer, nullable, unit });
+	Object.freeze({ type: 'number', minimum, maximum, integer, nullable, unit });
 
 /** Effective L2 metadata only. Empty authored strings are known; unknown nullable facts stay null. */
 export const PHOTO_METADATA_QUERY_COLUMNS_V2 = Object.freeze({
@@ -31,8 +31,8 @@ export const PHOTO_METADATA_QUERY_COLUMNS_V2 = Object.freeze({
 	'focal-length-mm': numberColumn(0.1, 1_000_000, false, true, 'millimetres'),
 	// Persisted still dimensions have a wider bound than today's native decoder admission.
 	width: numberColumn(1, 65_536, true, false, 'pixels'), height: numberColumn(1, 65_536, true, false, 'pixels'),
-	'capture-time': Object.freeze({ type: 'time' as const, clock: 'local' as const, nullable: true }),
-	'modified-time': Object.freeze({ type: 'time' as const, clock: 'utc' as const, nullable: true }),
+	'capture-time': Object.freeze({ type: 'time', clock: 'local', nullable: true }),
+	'modified-time': Object.freeze({ type: 'time', clock: 'utc', nullable: true }),
 });
 
 /** Closed column access, without arbitrary paths or any fallback to immutable extracted facts. */

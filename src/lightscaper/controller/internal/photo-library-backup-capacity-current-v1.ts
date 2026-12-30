@@ -9,7 +9,7 @@ import type { PhotoSmartCollectionV1 } from '../../catalog/photo-smart-collectio
 
 type PackKind = 'photo' | 'stack' | 'saved-collection';
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 
 /** Match each owning sequence's ordered byte/count partition. Only scalars
  * survive; an empty sequence has no pack, and every real pack has eight magic bytes. */
@@ -17,7 +17,7 @@ export function createPhotoLibraryBackupPackCounterCurrentV1(kind: PackKind) {
 	if (kind !== 'photo' && kind !== 'stack' && kind !== 'saved-collection') throw new RangeError('Unsupported archive capacity pack kind.');
 	const limits = kind === 'photo' ? PHOTO_CATALOG_PACK_LIMITS_V4 : kind === 'stack' ? PHOTO_STACK_PACK_LIMITS_V1 : PHOTO_SMART_COLLECTION_PACK_LIMITS_V1;
 	let packs = 0, bytes = 8, records = 0, sealed = false;
-	return Object.freeze({ add(recordBytes: number): void {
+	return Object.freeze({ add(recordBytes: number) {
 		if (sealed) throw new TypeError('Archive capacity pack counter is sealed.');
 		if (!Number.isSafeInteger(recordBytes) || recordBytes < 1 || recordBytes + 8 > limits.maximumPackBytes) {
 			throw new RangeError('Archive capacity record cannot fit its owning pack.');
@@ -27,13 +27,13 @@ export function createPhotoLibraryBackupPackCounterCurrentV1(kind: PackKind) {
 			bytes = 8; records = 0;
 		}
 		bytes += recordBytes; records++;
-	}, finish(): number { sealed = true; return packs; } });
+	}, finish() { sealed = true; return packs; } });
 }
 
 /** Companion metadata is independently captured and drained before body IO.
  * The writer retains its separate original saved-source one-shot proof. */
 export async function assertPhotoLibraryBackupCapacityCurrentV1(photoPacks: number, resourceCount: number, presetPresent: boolean,
-	stacks: AsyncIterable<PhotoStackV1>, definitions: AsyncIterable<PhotoSmartCollectionV1>, signal?: AbortSignal): Promise<void> {
+	stacks: AsyncIterable<PhotoStackV1>, definitions: AsyncIterable<PhotoSmartCollectionV1>, signal?: AbortSignal) {
 	check(signal);
 	for (const count of [photoPacks, resourceCount]) if (!Number.isSafeInteger(count) || count < 0 || count > PHOTO_CATALOG_ARCHIVE_LIMITS_V1.maximumPacks) {
 		throw new RangeError('Archive capacity requires bounded admitted asset counts.');

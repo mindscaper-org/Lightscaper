@@ -90,14 +90,14 @@ export default function PhotoImportPresetControls({ value, onChange, busy, copy,
 		try {
 			const id = draft.id || (allocated.current ??= createId());
 			remember();
-			const command = Object.freeze({ type: 'save' as const, expectedRevision: currentSnapshot.revision, id, name: draft.name, settings: detachSettings(value) });
+			const command = Object.freeze({ type: 'save', expectedRevision: currentSnapshot.revision, id, name: draft.name, settings: detachSettings(value) });
 			observe(signal => applyPreset(command, { signal }), current, () => { selection.current = { ...draft, id }; setSelectedId(id); allocated.current = null; remember(); });
 		} catch (error) { setFailure(message(error, copy.photoImportPresetFailed)); }
 	};
 	const remove = () => {
 		const current = currentScope(), currentSnapshot = inventory.current, id = selection.current.id;
 		if (busy || active.current || !currentSnapshot || !id || !current) return;
-		const command = Object.freeze({ type: 'delete' as const, expectedRevision: currentSnapshot.revision, id });
+		const command = Object.freeze({ type: 'delete', expectedRevision: currentSnapshot.revision, id });
 		observe(signal => applyPreset(command, { signal }), current, () => { selection.current = { id: '', name: '' }; setSelectedId(''); setName(''); allocated.current = null; remember(); });
 	};
 	return <section data-import-preset-controls aria-busy={pending}>
@@ -145,7 +145,7 @@ function detachSnapshot(value: PhotoLibraryImportPresetSnapshotV1): PhotoLibrary
 		return Object.freeze({ id: preset.id, name: preset.name, settings: detachSettings(preset.settings) });
 	})) });
 }
-function message(error: unknown, fallback: string): string {
+function message(error: unknown, fallback: string) {
 	const descriptor = error && typeof error === 'object' ? Object.getOwnPropertyDescriptor(error, 'message') : undefined;
 	return descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string' ? descriptor.value.slice(0, 2_048) : fallback;
 }

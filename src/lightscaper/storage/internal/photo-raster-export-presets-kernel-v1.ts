@@ -16,13 +16,13 @@ export class PhotoExportPresetConflictError extends Error {
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
 function check(signal?: AbortSignal) { if (signal) Reflect.apply(CHECK, signal, []); }
-export function photoExportPresetsKeyV1(catalogId: string): string { return `photo-library:export-presets:v1:${id(catalogId, 'export preset catalog ID')}`; }
+export function photoExportPresetsKeyV1(catalogId: string) { return `photo-library:export-presets:v1:${id(catalogId, 'export preset catalog ID')}`; }
 export function normalizePhotoExportPresetRowForProfileV1(profile: PhotoExportPresetProfileV1, value: unknown, catalogId: string): Readonly<PhotoExportPresetRowCurrentV1> {
 	const input = record(value, 'photo export preset row', ['schemaVersion', 'kind', 'catalogId', 'revision', 'presets']);
 	if (field(input, 'schemaVersion') !== 1 || field(input, 'kind') !== 'photo-export-presets' || field(input, 'catalogId') !== id(catalogId, 'export preset catalog ID')) throw new RangeError('Unsupported or foreign export preset row.');
 	const presets = array(field(input, 'presets'), 'photo export presets', 0, LIMITS.maximumPresets).map(value => normalizePhotoRasterExportPresetForProfileV1(profile, value));
 	unique(presets.map(preset => preset.id), 'photo export presets');
-	const row = Object.freeze({ schemaVersion: 1 as const, kind: 'photo-export-presets' as const, catalogId,
+	const row = Object.freeze({ schemaVersion: 1, kind: 'photo-export-presets', catalogId,
 		revision: integer(field(input, 'revision'), 1, Number.MAX_SAFE_INTEGER, 'export preset revision'), presets: Object.freeze(presets.sort((a, b) => compareText(a.id, b.id))) });
 	checkPhotoExportPresetBytesV1(row); return row;
 }

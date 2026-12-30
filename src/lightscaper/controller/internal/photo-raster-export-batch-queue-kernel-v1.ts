@@ -103,7 +103,7 @@ export class PhotoRasterExportBatchQueueKernelV1 {
 	#queue: DeliveryQueue;
 	#active: ActiveMember | null = null;
 	#work: Promise<Readonly<PhotoRasterExportBatchReceipt>> | null = null;
-	#joined: Promise<void> = Promise.resolve();
+	#joined = Promise.resolve();
 	#paused = false;
 
 	protected constructor(profile: PhotoRasterExportProfileV1, value: Runtime) {
@@ -130,7 +130,7 @@ export class PhotoRasterExportBatchQueueKernelV1 {
 		this.#observers.add(observer);
 		return () => { this.#observers.delete(observer); };
 	}
-	#publish(): void {
+	#publish() {
 		if (!this.#observers.size) return;
 		const receipt = this.getSnapshot();
 		for (const observer of [...this.#observers]) {
@@ -172,7 +172,7 @@ export class PhotoRasterExportBatchQueueKernelV1 {
 			this.#phase = 'preparing'; this.#runner.pause();
 			for (const member of plan.members) {
 				let resolve!: () => void;
-				this.#members.set(member.jobId, { joined: new Promise<void>(accept => { resolve = accept; }), resolve });
+				this.#members.set(member.jobId, { joined: new Promise(accept => { resolve = accept; }), resolve });
 				this.#runner.enqueue({ jobId: member.jobId, label: member.fileName, taskKind: 'encoded-export', recoveryClass: 'atomic-restart' });
 			}
 			this.#plan = plan;
@@ -186,7 +186,7 @@ export class PhotoRasterExportBatchQueueKernelV1 {
 		this.#publish();
 		return this.#work;
 	}
-	pause(): void { this.#paused = true; this.#runner.pause(); }
+	pause() { this.#paused = true; this.#runner.pause(); }
 	resume(): void { this.#paused = false; if (this.#phase === 'running' && !this.#stop.signal.aborted) this.#runner.resume(); }
 	async cancelMember(jobId: string): Promise<void> {
 		const completion = this.#members.get(jobId), entry = this.#queue.entries.find(item => item.jobId === jobId);
@@ -206,7 +206,7 @@ export class PhotoRasterExportBatchQueueKernelV1 {
 		if (this.#active) { this.#active.cancelled = true; await this.#active.owner.cancelAndJoin(this.#active.cancelReason); }
 		await this.#joined;
 	}
-	#cancelQueued(): void {
+	#cancelQueued() {
 		for (const entry of this.#queue.entries) if (entry.state === 'queued') this.#runner.cancel(entry.jobId);
 	}
 	async #run(preparation: PhotoRasterExportBatchDestinations | PromiseLike<PhotoRasterExportBatchDestinations>): Promise<Readonly<PhotoRasterExportBatchReceipt>> {
@@ -298,7 +298,7 @@ function captureDestinations(value: unknown, retireAndJoin: PhotoRasterExportBat
 		saveFile: method<PhotoRasterExportBatchDestinations['saveFile']>(input, value, 'saveFile'),
 		...(Object.hasOwn(input, 'saveSidecar') ? { saveSidecar: method<NonNullable<PhotoRasterExportBatchDestinations['saveSidecar']>>(input, value, 'saveSidecar') } : {}), retireAndJoin });
 }
-function method<Method>(input: Readonly<Record<string, unknown>>, receiver: unknown, key: string): Method {
+function method<Method>(input: Readonly<Record<string, unknown>>, receiver: unknown, key: string) {
 	const fn = field(input, key, 'Photo raster batch capability');
 	if (typeof fn !== 'function') throw new TypeError('Photo raster batch requires own callable capabilities.');
 	return ((...args: unknown[]): unknown => Reflect.apply(fn, receiver, args)) as Method;

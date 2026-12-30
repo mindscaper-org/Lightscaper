@@ -26,8 +26,8 @@ export function createPhotoLibraryDevelopNativeOriginalSessionCurrentV1(host: Ho
   const revision = integer(field(input, 'expectedRevision', 'Current native Original request'), 0, Number.MAX_SAFE_INTEGER, 'Current Original revision');
   const capturedRequest = Object.freeze<PhotoLibraryDevelopOriginalReadV1>({ schemaVersion: 1, photoId, expectedRevision: revision });
   const capturedOptions = Object.freeze(signal === undefined ? {} : { signal });
-  const result = await Reflect.apply(operation, host, [async (admitted: AbortSignal) => {
-   const catalogId = await Reflect.apply(ready, host, []) as string;
+  const result = await Reflect.apply(operation, host, [async (admitted) => {
+   const catalogId = await Reflect.apply(ready, host, []);
    const current = async () => {
     checkRepairSignalV1(admitted); const raw = await Reflect.apply(load, repository, [catalogId, photoId]) as unknown; checkRepairSignalV1(admitted);
     if (!raw) throw new ReferenceError('Current native Original Photo is missing.');
@@ -43,6 +43,6 @@ export function createPhotoLibraryDevelopNativeOriginalSessionCurrentV1(host: Ho
   if (result.outcome === 'native') return result.value;
   // Entire native scope/plane/prepared child has retired. The permanent Web
   // implementation owns a fresh complete operation and genuine Blob fallback.
-  checkRepairSignalV1(signal); return Reflect.apply(withFallback, fallback, [capturedRequest, consume, capturedOptions]) as Promise<Value>;
+  checkRepairSignalV1(signal); return Reflect.apply(withFallback, fallback, [capturedRequest, consume, capturedOptions]);
  } });
 }

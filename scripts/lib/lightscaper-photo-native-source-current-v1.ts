@@ -57,7 +57,7 @@ export async function authenticatePhotoLibrawSourceCurrentV1(repositoryRoot: str
   }
  } finally { archiveBytes.fill(0); }
  const found = new Set<string>(); let nodes = 0;
- async function visit(parent: string): Promise<void> {
+ async function visit(parent: string) {
   for (const entry of await readdir(parent, { withFileTypes: true })) {
    if (++nodes > 1024) throw new RangeError('Native upstream source extraction is oversized.');
    const full = join(parent, entry.name), details = await lstat(full), name = relative(root, full).split(sep).join('/');

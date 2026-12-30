@@ -173,7 +173,7 @@ export async function withPhotoFramescaperHandoffReadForProfileV1<Result>(profil
 	}, caller); } finally { await lifetime.close(async () => undefined); }
 }
 
-async function readBody(envelope: ScapeArchiveEnvelope, descriptor: ScapeAssetDescriptor, signal: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
+async function readBody(envelope: ScapeArchiveEnvelope, descriptor: ScapeAssetDescriptor, signal: AbortSignal) {
 	check(signal); const entry = envelope.entryByName.get(descriptor.entry);
 	if (!entry?.getData || entry.uncompressedSize !== descriptor.size) throw new Error('Editable archive body entry differs from its declared size.');
 	const bytes = new Uint8Array(descriptor.size); let offset = 0;
@@ -189,7 +189,7 @@ async function readBody(envelope: ScapeArchiveEnvelope, descriptor: ScapeAssetDe
 }
 
 async function deliver<Result>(facts: Omit<PhotoFramescaperHandoffReadViewForProfileV1, 'withLutBytes' | 'withMaskRasterBytes'>, bodies: ReadonlyMap<string, Blob>,
-	consume: (view: Readonly<PhotoFramescaperHandoffReadViewForProfileV1>) => Result | Promise<Result>): Promise<Result> {
+	consume: (view: Readonly<PhotoFramescaperHandoffReadViewForProfileV1>) => Result | Promise<Result>) {
 	let accepting = true, reading = false, resourceFailed = false, resourceFailure: unknown, joined: Promise<void> | null = null;
 	const withLutBytes: CubeLutSourcePortV1['withBytes'] = (value, borrower, options) => {
 		try {
@@ -222,8 +222,8 @@ async function deliver<Result>(facts: Omit<PhotoFramescaperHandoffReadViewForPro
 }
 
 async function deliverCurrent<Result>(facts: Omit<PhotoFramescaperHandoffReadViewForProfileV1, 'withLutBytes' | 'withMaskRasterBytes'>,
-	bodies: ReadonlyMap<string, Blob>, consume: (view: Readonly<PhotoFramescaperHandoffReadViewForProfileV1>) => Result | Promise<Result>): Promise<Result> {
-	const read = async <Value>(reference: Readonly<{ storageKey: string }>, borrower: (bytes: Uint8Array<ArrayBuffer>) => Value | Promise<Value>): Promise<Value> => {
+	bodies: ReadonlyMap<string, Blob>, consume: (view: Readonly<PhotoFramescaperHandoffReadViewForProfileV1>) => Result | Promise<Result>) {
+	const read = async <Value>(reference: Readonly<{ storageKey: string }>, borrower: (bytes: Uint8Array<ArrayBuffer>) => Value | Promise<Value>) => {
 		check(facts.signal); const body = bodies.get(reference.storageKey); if (!body) throw new Error('Editable archive body is outside the selected closure.');
 		const backing = await Reflect.apply(READ, body, []) as ArrayBuffer, bytes = new Uint8Array(backing);
 		try { check(facts.signal); return await borrower(bytes); } finally { Reflect.apply(FILL, new Uint8Array(backing), [0]); }

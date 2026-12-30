@@ -12,7 +12,7 @@ interface Work { readonly stop: AbortController; readonly promise: Promise<void>
 interface Scope { live: boolean; readonly stop: AbortController; token: object; work: Work | null; retirement: Promise<void> | null; }
 const DEFAULT_PORTS: Ports = Object.freeze({ prepare: preparePhotoRasterBatchGraphicV1, reselect: reselectPhotoRasterBatchGraphicV1 });
 const CHECK = AbortSignal.prototype.throwIfAborted, REASON = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
-function joinCancelledWork(work: Work | null): Promise<void> {
+function joinCancelledWork(work: Work | null) {
 	return work ? work.promise.catch((cause: unknown) => {
 		if (!Object.is(cause, Reflect.apply(REASON, work.stop.signal, []))) throw cause;
 	}) : Promise.resolve();
@@ -27,7 +27,7 @@ export function usePhotoRasterBatchGraphic(owner: unknown, register: (join: () =
 	const scope = useMemo(() => ({ current: null as Scope | null }), [owner]);
 	const retiring = useRef<Promise<void> | null>(null);
 	const [snapshot, setSnapshot] = useState<{ identity: unknown; prepared: Readonly<PreparedPhotoRasterBatchGraphicV1> | null; selection: Selection | null; pending: boolean; failed: boolean }>({ identity, prepared: null, selection: null, pending: false, failed: false });
-	const retire = useCallback((current: Scope): Promise<void> => {
+	const retire = useCallback((current: Scope) => {
 		if (current.retirement) return current.retirement;
 		current.live = false; current.stop.abort(); current.work?.stop.abort();
 		const work = current.work;
@@ -80,14 +80,14 @@ export function usePhotoRasterBatchGraphic(owner: unknown, register: (join: () =
 		if (!retained || !body) return;
 		const reselect = ports.reselect; begin(null, signal => Reflect.apply(reselect, ports, [retained, body, { signal }]) as ReturnType<typeof reselect>);
 	};
-	const retireRetainedSelection = (): Promise<void> => {
+	const retireRetainedSelection = () => {
 		const current = scope.current;
 		if (!retained || !current?.live) return Promise.resolve();
 		current.token = {};
 		const work = current.work; work?.stop.abort();
 		return joinCancelledWork(work);
 	};
-	const reset = (): Promise<void> => {
+	const reset = () => {
 		const current = scope.current;
 		if (!current?.live || retained) return Promise.resolve();
 		const selection = { ...graphic.value, enabled: false, body: null }, token = {}; current.token = token;

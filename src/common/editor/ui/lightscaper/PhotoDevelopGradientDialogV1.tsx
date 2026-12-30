@@ -29,7 +29,7 @@ type Form = CommonForm & (Readonly<{ kind: 'linear-gradient'; startX: string; st
 
 export default function PhotoDevelopGradientDialogV1(props: PhotoDevelopGradientDialogPropsV1) {
 	const kind = props.kind ?? 'linear-gradient', text = photoDevelopLocalAdjustmentsCopy(props.locale, kind), messages = photoDevelopCopy(props.locale);
-	const [form, setForm] = useState<Form>(() => initial(props.develop, '', kind)), [error, setError] = useState(false);
+	const [form, setForm] = useState(() => initial(props.develop, '', kind)), [error, setError] = useState(false);
 	const drafts = useRef(new Map<string, Form>()), innerField = useRef<HTMLInputElement | null>(null);
 	const latest = useRef(props); latest.current = props;
 	const rendered = useRef(form); rendered.current = form;
@@ -119,17 +119,17 @@ export default function PhotoDevelopGradientDialogV1(props: PhotoDevelopGradient
 		</div>
 	</AudioEditorDialogShell>;
 }
-function coordinate(value: string): number {
+function coordinate(value: string) {
 	const number = value.trim() === '' ? NaN : Number(value);
 	if (!Number.isFinite(number) || Math.abs(number) > 1_000_000) throw new RangeError('Invalid gradient coordinate.'); return number;
 }
-function positiveCoordinate(value: string): number {
+function positiveCoordinate(value: string) {
 	const number = coordinate(value); if (number <= 0) throw new RangeError('Invalid gradient radius.'); return number;
 }
-function fraction(value: string): number {
+function fraction(value: string) {
 	if (!validFraction(value)) throw new RangeError('Invalid gradient falloff.'); return Number(value);
 }
-function validFraction(value: string): boolean { return value.trim() !== '' && Number(value) >= 0 && Number(value) < 1; }
+function validFraction(value: string) { return value.trim() !== '' && Number(value) >= 0 && Number(value) < 1; }
 function initial(develop: ImageDevelopStateCurrentV1, maskId: string, kind: Kind): Form {
 	const mask = develop.masks.find(value => value.id === maskId), node = mask?.nodes[0];
 	const common = { maskId, bindings: develop.maskBindings.filter(binding => binding.maskId === maskId).map(binding => binding.effectId), enabled: {}, showOverlay: false, overlayEffect: '' };

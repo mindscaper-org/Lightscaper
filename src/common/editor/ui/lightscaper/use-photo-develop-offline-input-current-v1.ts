@@ -10,7 +10,7 @@ export function usePhotoDevelopOfflineInputCurrentV1(current: boolean, execute: 
 	const source = current ? sourceOf(execute) : null;
 	const key = useMemo(() => ({ source, owner, photoId, revision }), [source, owner, photoId, revision]);
 	const [state, setState] = useState<Readonly<{ key: typeof key; quality: PhotoDevelopInputQualityCurrentV1; pending: boolean; failed: boolean }>>(() => ({ key, quality: 'original', pending: source !== null && revision !== undefined, failed: false }));
-	const predecessor = useRef<Promise<void>>(Promise.resolve());
+	const predecessor = useRef(Promise.resolve());
 	const selected = state.key === key ? state : { key, quality: 'original' as const, pending: source !== null && revision !== undefined, failed: false };
 	useLayoutEffect(() => {
 		if (!source || revision === undefined) return;
@@ -19,9 +19,9 @@ export function usePhotoDevelopOfflineInputCurrentV1(current: boolean, execute: 
 			Reflect.apply(CHECK, stop.signal, []);
 			return await source.read({ photoId, expectedRevision: revision }, { signal: stop.signal });
 		});
-		const retire = (): Promise<void> => {
+		const retire = () => {
 			if (closing) return closing;
-			let resolve!: () => void; closing = new Promise<void>(done => { resolve = done; }); stop.abort();
+			let resolve!: () => void; closing = new Promise(done => { resolve = done; }); stop.abort();
 			void Promise.allSettled([work]).then(() => { resolve(); }); return closing;
 		};
 		const unregister = register(retire);

@@ -20,7 +20,7 @@ function LinkedMenu({backend,commands,locale}:Readonly<{backend:import('../../co
  useEffect(()=>{if(open||revoke===null)return;const id=revoke;setRevoke(null);void commands.revoke(id).catch((error:unknown)=>{window.alert?.(isLinkedGrantWriteLocked(error)?copy.photoLinkedRevokeBusy:copy.photoLinkedFailed);});},[open,revoke,commands,copy.photoLinkedFailed,copy.photoLinkedRevokeBusy]);
  if(state.backend!=='native'||!state.nativeAvailable||!target)return null;
  const menu=lightscaperMenuEvents(()=>state.safety==='ready');
- const dismiss=(grantId?:string):void=>{setOpen(false);if(grantId)setRevoke(grantId);else queueMicrotask(()=>{returnFocus.current?.focus();});};
+ const dismiss=(grantId?:string)=>{setOpen(false);if(grantId)setRevoke(grantId);else queueMicrotask(()=>{returnFocus.current?.focus();});};
  return <>{createPortal(<EditorButton ref={returnFocus} type="button" className="application-header__menu-item" data-photo-linked-menu disabled={!state.ready||state.busy||state.failed||state.safety!=='ready'} onClick={event=>{if(menu.closeMenu(event))setOpen(true);}}>{copy.photoLinkedMenu}</EditorButton>,target)}
   {open&&root?createPortal(<Suspense fallback={<div role="dialog" aria-label={copy.photoLinkedTitle}><p role="status">{copy.photoLinkedBusy}</p></div>}><Dialog locale={locale} commands={commands} onClose={dismiss}/></Suspense>,root):null}</>;
 }

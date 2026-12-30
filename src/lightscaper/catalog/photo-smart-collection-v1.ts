@@ -36,7 +36,7 @@ export function normalizePhotoSmartCollectionV1(value: unknown): Readonly<PhotoS
 	return result;
 }
 
-export function serializePhotoSmartCollectionV1(value: unknown): string {
+export function serializePhotoSmartCollectionV1(value: unknown) {
 	return JSON.stringify(normalizePhotoSmartCollectionV1(value));
 }
 
@@ -61,12 +61,12 @@ function identity(input: Readonly<Record<string, unknown>>) {
 		name: name(field(input, 'name'), 'smart collection name') };
 }
 
-function requireVersion(input: Readonly<Record<string, unknown>>, kind: string): void {
+function requireVersion(input: Readonly<Record<string, unknown>>, kind: string) {
 	if (field(input, 'schemaVersion') !== 1) throw new RangeError('Unsupported or future photo smart collection version.');
 	if (field(input, 'kind') !== kind) throw new TypeError('Unexpected photo smart collection document kind.');
 }
 
-function checkBudget(value: PhotoSmartCollectionV1 | PhotoSmartCollectionSummaryV1, maximum: number): void {
+function checkBudget(value: PhotoSmartCollectionV1 | PhotoSmartCollectionSummaryV1, maximum: number) {
 	if (new TextEncoder().encode(JSON.stringify(value)).byteLength > maximum) {
 		throw new RangeError('Photo smart collection exceeds its serialized byte budget.');
 	}

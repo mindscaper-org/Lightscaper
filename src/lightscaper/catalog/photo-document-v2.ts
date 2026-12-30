@@ -50,7 +50,7 @@ export function upgradePhotoDocumentV2(value: unknown): PhotoDocumentV2 {
 	return normalizePhotoDocumentV2({ ...photo, schemaVersion: 2 });
 }
 
-export function serializePhotoDocumentV1OrV2(value: unknown): string {
+export function serializePhotoDocumentV1OrV2(value: unknown) {
 	const text = canonicalPhotoDocumentJsonV1(normalizePhotoDocumentV1OrV2(value));
 	assertPhotoDocumentByteBudgetV1(text);
 	return text;
@@ -68,7 +68,7 @@ function normalizeVersions(value: unknown): readonly PhotoVersionV2[] {
 		const input = record(candidate, 'photo version', ['id', 'kind', 'name', 'createdAt', 'develop', 'workspace'], ['id', 'kind', 'name', 'createdAt', 'develop']);
 		const develop = normalizeImageDevelopStateV1OrV2(field(input, 'develop'));
 		const workspace = Object.hasOwn(input, 'workspace') ? normalizePhotoDevelopWorkspaceV1OrV2(field(input, 'workspace')) : undefined;
-		if (workspace && JSON.stringify(workspace.entries[workspace.cursor]!.develop) !== JSON.stringify(develop)) {
+		if (workspace && JSON.stringify(workspace.entries[workspace.cursor].develop) !== JSON.stringify(develop)) {
 			throw new RangeError('Active develop settings must match the selected version history state.');
 		}
 		return Object.freeze({ id: id(field(input, 'id'), 'photo version ID'),

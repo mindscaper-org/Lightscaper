@@ -177,7 +177,7 @@ async function readMembership(stores: Stores, catalogId: string, key: string): P
 	if (forward !== row.scope) throw new TypeError('Reverse stack membership differs from its forward index.');
 	return row;
 }
-async function verifyForward(stores: Stores, row: Pick<Reverse, 'key' | 'scope'>): Promise<void> {
+async function verifyForward(stores: Stores, row: Pick<Reverse, 'key' | 'scope'>) {
 	if (await request(stores.photoStacks.index('memberKey').getKey(row.key)) !== row.scope) {
 		throw new TypeError('Reverse stack membership differs from its forward index.');
 	}
@@ -189,7 +189,7 @@ function readReverse(value: unknown, catalogId: string, key: IDBValidKey): Rever
 		|| field(input, 'scope') !== photoStorageKey(catalogId, stackId)) throw new TypeError('Reverse membership identity disagrees with its key or scope.');
 	return { key, catalogId, photoId, stackId, scope: photoStorageKey(catalogId, stackId) };
 }
-async function verifyReverse(stores: Stores, stack: PhotoStackV1): Promise<void> {
+async function verifyReverse(stores: Stores, stack: PhotoStackV1) {
 	const scope = photoStorageKey(stack.catalogId, stack.id);
 	await verifyScopeRows(stores.photoStackMemberships.index('scope'), stack, scope);
 	for (const photoId of stack.photoIds) {
@@ -230,11 +230,11 @@ function verifyScopeRows(index: IDBIndex, stack: PhotoStackV1, scope: string): P
 		};
 	});
 }
-function checkWrite(options: PhotoStackWriteOptionsV1, captured: Capture): void {
+function checkWrite(options: PhotoStackWriteOptionsV1, captured: Capture) {
 	if (captured.root.revision !== options.expectedCatalogRevision) throw new PhotoCatalogRevisionConflictError('catalog');
 	if (captured.state.revision !== options.expectedStateRevision) throw new PhotoStackRevisionConflictError();
 }
-function nextRoot(captured: Capture): PhotoCatalogRootV1 {
+function nextRoot(captured: Capture) {
 	const root = validateLightscaperDocumentV1({ ...captured.root, revision: increment(captured.root.revision) });
 	if (root.kind !== 'photo-catalog') throw new TypeError('A catalog root is required.');
 	return root;
@@ -242,7 +242,7 @@ function nextRoot(captured: Capture): PhotoCatalogRootV1 {
 function nextState(captured: Capture, delta: number): PhotoStackStateV1 {
 	return normalizePhotoStackStateV1({ ...captured.state, revision: increment(captured.state.revision), stackCount: captured.state.stackCount + delta });
 }
-async function publishState(stores: Stores, root: PhotoCatalogRootV1, index: PhotoCatalogIndexStateV1, state: PhotoStackStateV1): Promise<void> {
+async function publishState(stores: Stores, root: PhotoCatalogRootV1, index: PhotoCatalogIndexStateV1, state: PhotoStackStateV1) {
 	await request(stores.catalogs.put(root)); await request(stores.catalogStates.put(index)); await request(stores.photoStackStates.put(state));
 }
 function page<Item>(items: readonly Item[], captured: Capture, scope: 'stacks' | 'memberships', lastId?: string): PhotoStackPageV1<Item> {
@@ -250,18 +250,18 @@ function page<Item>(items: readonly Item[], captured: Capture, scope: 'stacks' |
 		catalogId: captured.root.id, scope, catalogRevision: captured.root.revision, indexRevision: captured.index.indexRevision,
 		stateRevision: captured.state.revision, afterKey: photoStorageKey(captured.root.id, lastId) }) : null });
 }
-function checkContinuation(continuation: PhotoStackContinuationV1 | null | undefined, captured: Capture): void {
+function checkContinuation(continuation: PhotoStackContinuationV1 | null | undefined, captured: Capture) {
 	if (continuation && (continuation.catalogRevision !== captured.root.revision || continuation.indexRevision !== captured.index.indexRevision
 		|| continuation.stateRevision !== captured.state.revision)) throw new PhotoStackRevisionConflictError();
 }
-function revision(value: unknown): number { return integer(value, 0, Number.MAX_SAFE_INTEGER, 'stack expected revision'); }
-function increment(value: number): number { return integer(value + 1, 0, Number.MAX_SAFE_INTEGER, 'next revision'); }
+function revision(value: unknown) { return integer(value, 0, Number.MAX_SAFE_INTEGER, 'stack expected revision'); }
+function increment(value: number) { return integer(value + 1, 0, Number.MAX_SAFE_INTEGER, 'next revision'); }
 
 /** Caller signals never enter the transaction owner; late shadows cannot erase ACKs. */
 async function stackTransaction<Result>(database: IDBDatabase, stores: readonly string[], mode: IDBTransactionMode,
-	operation: (stores: Stores) => Promise<Result>, signal?: AbortSignal): Promise<Result> {
+	operation: (stores: Stores) => Promise<Result>, signal?: AbortSignal) {
 	const stop = signal ? new AbortController() : undefined;
-	const forward = (): void => {
+	const forward = () => {
 		const reason: unknown = Reflect.apply(nativeReason, signal!, []);
 		stop!.abort(reason);
 	};

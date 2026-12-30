@@ -53,11 +53,11 @@ export class PhotoCommandOwnerV1 {
 		}, options);
 	}
 
-	async undo(options: PhotoCommandOptionsV1 = {}): Promise<PhotoDocumentV1> {
+	async undo(options: PhotoCommandOptionsV1 = {}) {
 		return this.#transition(undoPhotoHistoryV1, options);
 	}
 
-	async redo(options: PhotoCommandOptionsV1 = {}): Promise<PhotoDocumentV1> {
+	async redo(options: PhotoCommandOptionsV1 = {}) {
 		return this.#transition(redoPhotoHistoryV1, options);
 	}
 
@@ -130,5 +130,5 @@ export class PhotoCommandOwnerV1 {
 		return pending;
 	}
 
-	#assertLive(): void { if (this.#closed) throw new PhotoCommandOwnerError('closed'); }
+	#assertLive() { if (this.#closed) throw new PhotoCommandOwnerError('closed'); }
 }

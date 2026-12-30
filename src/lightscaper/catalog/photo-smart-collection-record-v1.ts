@@ -14,12 +14,12 @@ export interface PhotoSmartCollectionRecordV1 {
 	readonly referenceKeys: readonly string[];
 	readonly document: Readonly<PhotoSmartCollectionV1>;
 }
-export function photoSmartCollectionKeyV1(catalogId: string, collectionId: string): string {
+export function photoSmartCollectionKeyV1(catalogId: string, collectionId: string) {
 	return JSON.stringify([id(catalogId, 'smart collection catalog ID'), id(collectionId, 'smart collection ID')]);
 }
 
 /** The collection tag refers only to root1 collections, never to another companion definition. */
-export function photoSmartCollectionReferenceKeyV1(catalogId: string, kind: 'folder' | 'keyword' | 'collection', referenceId: string): string {
+export function photoSmartCollectionReferenceKeyV1(catalogId: string, kind: 'folder' | 'keyword' | 'collection', referenceId: string) {
 	return JSON.stringify([id(catalogId, 'reference catalog ID'), oneOf(kind, ['folder', 'keyword', 'collection'] as const, 'reference kind'),
 		id(referenceId, 'query reference ID')]);
 }
@@ -51,9 +51,9 @@ export function readPhotoSmartCollectionRecordV1(value: unknown, catalogId: stri
 	return document;
 }
 
-function references(document: PhotoSmartCollectionV1): readonly string[] {
+function references(document: PhotoSmartCollectionV1) {
 	const keys = new Set<string>();
-	function add(kind: 'folder' | 'keyword' | 'collection', referenceId: string): void {
+	function add(kind: 'folder' | 'keyword' | 'collection', referenceId: string) {
 		keys.add(photoSmartCollectionReferenceKeyV1(document.catalogId, kind, referenceId));
 	}
 	function visit(predicate: PhotoPredicateV2): void {
@@ -71,7 +71,7 @@ function references(document: PhotoSmartCollectionV1): readonly string[] {
 	return Object.freeze([...keys].sort(compareText));
 }
 
-function checkBudget(value: PhotoSmartCollectionRecordV1): void {
+function checkBudget(value: PhotoSmartCollectionRecordV1) {
 	if (new TextEncoder().encode(JSON.stringify(value)).byteLength > PHOTO_SMART_COLLECTION_RECORD_LIMITS_V1.maximumBytes) {
 		throw new RangeError('Stored smart collection exceeds its serialized byte budget.');
 	}

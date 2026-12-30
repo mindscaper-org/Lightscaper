@@ -15,8 +15,8 @@ export interface PhotoDevelopClipboardV1 {
 export function createPhotoDevelopClipboardV1(value: unknown): PhotoDevelopClipboardV1 {
 	const develop = clonePhotoDevelopV1(value);
 	if (develop.masks.some((mask) => mask.inputs.length > 0)) throw new RangeError('External mask media requires an authenticated clipboard adapter.');
-	const packet = Object.freeze({ schemaFamily: 'lightscaper' as const, schemaVersion: 1 as const,
-		kind: 'photo-develop-clipboard' as const, develop });
+	const packet = Object.freeze({ schemaFamily: 'lightscaper', schemaVersion: 1,
+		kind: 'photo-develop-clipboard', develop });
 	assertBytes(JSON.stringify(packet));
 	return packet;
 }
@@ -29,7 +29,7 @@ export function normalizePhotoDevelopClipboardV1(value: unknown): PhotoDevelopCl
 }
 
 /** Shared normalization builds inert records in a deterministic field order. */
-export function serializePhotoDevelopClipboardV1(value: unknown): string {
+export function serializePhotoDevelopClipboardV1(value: unknown) {
 	return JSON.stringify(normalizePhotoDevelopClipboardV1(value));
 }
 
@@ -40,7 +40,7 @@ export function parsePhotoDevelopClipboardV1(value: string): PhotoDevelopClipboa
 	return normalizePhotoDevelopClipboardV1(decoded);
 }
 
-function assertBytes(value: string): void {
+function assertBytes(value: string) {
 	if (value.length > LIGHTSCAPER_CATALOG_LIMITS.maximumDocumentBytes
 		|| new TextEncoder().encode(value).byteLength > LIGHTSCAPER_CATALOG_LIMITS.maximumDocumentBytes) {
 		throw new RangeError('Photo develop clipboard exceeds its byte budget.');

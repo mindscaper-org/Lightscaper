@@ -93,13 +93,13 @@ export function capturePreparedPhotoRasterBatchGraphicV1(value: unknown): Readon
 function issue(request: Readonly<ImageExportGraphicRequest>, intent: Readonly<PhotoRasterBatchGraphicIntentV1>): Readonly<PreparedPhotoRasterBatchGraphicV1> {
 	const prepared = Object.freeze({ intent, request }); PREPARED.set(prepared, prepared); return prepared;
 }
-function issueWithPlacement(request: Readonly<ImageExportGraphicRequest>, contentSha256: string): Readonly<PreparedPhotoRasterBatchGraphicV1> {
+function issueWithPlacement(request: Readonly<ImageExportGraphicRequest>, contentSha256: string) {
 	return issue(request, normalizePhotoRasterBatchGraphicIntentV1({ schemaVersion: 1, kind: 'photo-raster-batch-graphic', contentSha256,
 		byteLength: Reflect.apply(SIZE, request.body, []) as number, anchor: request.anchor, widthFraction: request.widthFraction,
 		marginFraction: request.marginFraction, opacity: request.opacity }));
 }
 
-function captureSignal(value: unknown): AbortSignal | undefined {
+function captureSignal(value: unknown) {
 	const input = record(value, 'Photo batch graphic options', ['signal'], []);
 	const signal = Object.hasOwn(input, 'signal') ? field(input, 'signal', 'Photo batch graphic options') : undefined;
 	if (signal === undefined) return undefined;
@@ -110,17 +110,17 @@ function captureSignal(value: unknown): AbortSignal | undefined {
 	Reflect.apply(CHECK, signal, []); return signal as AbortSignal;
 }
 
-async function hash(body: Blob, signal: AbortSignal | undefined): Promise<string> {
+async function hash(body: Blob, signal: AbortSignal | undefined) {
 	const check = () => { if (signal !== undefined) Reflect.apply(CHECK, signal, []); };
 	check(); const size = Reflect.apply(SIZE, body, []) as number, digest = sha256.create();
 	try {
 		for (let start = 0; start < size; start += MEDIA_CONTENT_DIGEST_CHUNK_BYTES) {
 			check(); const length = Math.min(MEDIA_CONTENT_DIGEST_CHUNK_BYTES, size - start);
-			const part = Reflect.apply(SLICE, body, [start, start + length]) as Blob;
+			const part = Reflect.apply(SLICE, body, [start, start + length]);
 			let bytes: Uint8Array<ArrayBuffer> | undefined;
 			try {
 				let buffer: ArrayBuffer;
-				try { buffer = await Reflect.apply(READ, part, []) as ArrayBuffer; } catch (error) { check(); throw error; }
+				try { buffer = await Reflect.apply(READ, part, []); } catch (error) { check(); throw error; }
 				const actual = Reflect.apply(BUFFER_SIZE, buffer, []) as number;
 				bytes = new Uint8Array(buffer); check();
 				if (actual !== length) throw new Error('Native batch graphic hash read length changed.');

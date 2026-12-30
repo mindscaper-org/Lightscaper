@@ -18,7 +18,7 @@ export function normalizePhotoDocumentForPolicyV3<Develop extends ImageDevelopSt
 		const version = record(candidate, 'photo version', ['id', 'kind', 'name', 'createdAt', 'develop', 'workspace'], ['id', 'kind', 'name', 'createdAt', 'develop']);
 		const develop = normalizeDevelop(field(version, 'develop'));
 		const workspace = Object.hasOwn(version, 'workspace') ? normalizeWorkspace(field(version, 'workspace')) : undefined;
-		if (workspace && JSON.stringify(workspace.entries[workspace.cursor]!.develop) !== JSON.stringify(develop)) {
+		if (workspace && JSON.stringify(workspace.entries[workspace.cursor].develop) !== JSON.stringify(develop)) {
 			throw new RangeError('Active develop settings must match the selected version history state.');
 		}
 		return Object.freeze({ id: id(field(version, 'id'), 'photo version ID'),

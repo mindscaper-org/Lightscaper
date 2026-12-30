@@ -15,7 +15,7 @@ function key(database: IDBDatabase): Uint8Array {
 	if (!current) { current = crypto.getRandomValues(new Uint8Array(32)); keys.set(database, current); }
 	return current;
 }
-function signature(database: IDBDatabase, progress: Progress): string {
+function signature(database: IDBDatabase, progress: Progress) {
 	return bytesToHex(hmac(sha256, key(database), new TextEncoder().encode(JSON.stringify(progress))));
 }
 
@@ -26,7 +26,7 @@ export function issuePhotoStackQueryProgressV1(database: IDBDatabase, progress: 
 	return Object.freeze({ ...body, progressSha256: signature(database, body) });
 }
 
-export function authenticatePhotoStackQueryProgressV1(database: IDBDatabase, continuation: PhotoStackQueryContinuationV1 | null): void {
+export function authenticatePhotoStackQueryProgressV1(database: IDBDatabase, continuation: PhotoStackQueryContinuationV1 | null) {
 	if (!continuation) return;
 	const { progressSha256, ...body } = continuation;
 	if (signature(database, body) !== progressSha256) throw new TypeError('Collapsed query progress signature authentication failed.');

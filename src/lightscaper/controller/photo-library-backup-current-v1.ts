@@ -24,7 +24,7 @@ export interface PhotoLibraryBackupPortsCurrentV1 extends PhotoLibraryBackupInve
 }
 export type PhotoLibraryBackupResultCurrentV1 = PhotoCatalogArchiveExportResultV5 | PhotoCatalogArchiveExportResultV6 | PhotoCatalogArchiveExportResultV7 | PhotoCatalogArchiveExportResultV8;
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 
 /** Whole Photo3 or sticky Row3 selects7; genuinely complete legacy values keep
  * exact5/6 bytes. Complete metadata/namespace/combined closure precedes every

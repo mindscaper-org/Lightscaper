@@ -26,7 +26,7 @@ export async function backupPhotoLibrarySession(host: Host, options: PhotoLibrar
 	const snapshot = backup.readSnapshot, capture = backup.captureSmartCollectionArchiveV1, loadOriginal = backup.loadOriginal,
 		summaries = catalog.readSummaryPage, photo = catalog.loadPhoto;
 	const originalSource = capturePhotoLibraryOriginalSourceCurrentV1(ports.originalSource, typeof loadOriginal === 'function'
-		? (original, signal) => Reflect.apply(loadOriginal, backup, [original, signal]) as Promise<unknown> : undefined);
+		? (original, signal) => Reflect.apply(loadOriginal, backup, [original, signal]) : undefined);
 	const borrowed = borrowPhotoLibraryBackupInventoryPortsV2({ catalog: {
 		readSnapshot: (...args) => Reflect.apply(snapshot, backup, args),
 		captureSmartCollectionArchiveV1: (...args) => Reflect.apply(capture, backup, args),
@@ -57,7 +57,7 @@ export async function backupPhotoLibrarySession(host: Host, options: PhotoLibrar
 		return Object.freeze({ ...completed.result, notices: Object.freeze(['cleanup-failed'] as const) });
 	}
 
-	async function acquireMaskSource(): Promise<Readonly<MaskRasterSourcePortV1>> {
+	async function acquireMaskSource() {
 		if (typeof maskResources !== 'function') throw new Error('Photo brush backup requires its selected mask body source.');
 		const resources = await Reflect.apply(maskResources, ports, []) as unknown;
 		if (typeof resources !== 'object' || resources === null) throw new TypeError('Photo brush backup requires selected resources.');

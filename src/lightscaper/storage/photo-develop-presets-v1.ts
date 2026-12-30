@@ -26,7 +26,7 @@ export class PhotoDevelopPresetRevisionConflictError extends Error {
 	readonly code = 'DEVELOP_PRESET_REVISION_CONFLICT';
 	constructor() { super('Develop presets changed; reload before reading or saving.'); this.name = 'PhotoDevelopPresetRevisionConflictError'; }
 }
-export function photoDevelopPresetsKeyV1(catalogId: string): string { return `photo-library:develop-presets:v1:${id(catalogId, 'Develop preset catalog ID')}`; }
+export function photoDevelopPresetsKeyV1(catalogId: string) { return `photo-library:develop-presets:v1:${id(catalogId, 'Develop preset catalog ID')}`; }
 
 /** Admission and whole-request byte checks finish before any repository or Session acquisition. */
 export function normalizePhotoDevelopPresetCommandV1(value: unknown): PhotoLibraryDevelopPresetCommandV1 {
@@ -56,7 +56,7 @@ export function normalizePhotoDevelopPresetRowV1(value: unknown, catalogId: stri
 		return preset;
 	});
 	unique(presets.map(preset => preset.identity.id), 'Develop presets');
-	const row = Object.freeze({ schemaVersion: 1 as const, kind: 'photo-develop-presets' as const, catalogId: catalog,
+	const row = Object.freeze({ schemaVersion: 1, kind: 'photo-develop-presets', catalogId: catalog,
 		revision: integer(field(input, 'revision'), 1, Number.MAX_SAFE_INTEGER, 'Develop preset revision'),
 		presets: Object.freeze(presets.sort((left, right) => compareText(left.identity.id, right.identity.id))) });
 	if (new TextEncoder().encode(JSON.stringify(row)).byteLength > PHOTO_DEVELOP_PRESETS_LIMITS_V1.maximumRowBytes) throw new RangeError('Develop preset row exceeds its UTF8 byte bound.');
@@ -116,16 +116,16 @@ export async function applyPhotoDevelopPresetV1(repository: PhotoDevelopPresetSe
 	checkSignal(signal); throw new PhotoDevelopPresetRevisionConflictError();
 }
 
-function sameRow(left: PhotoDevelopPresetRowV1, right: PhotoDevelopPresetRowV1): boolean {
+function sameRow(left: PhotoDevelopPresetRowV1, right: PhotoDevelopPresetRowV1) {
 	return left.catalogId === right.catalogId && left.revision === right.revision && left.presets.length === right.presets.length
 		&& left.presets.every((preset, index) => serializeImageDevelopPresetV1(preset) === serializeImageDevelopPresetV1(right.presets[index]));
 }
-function snapshot(row: Readonly<{ catalogId: string; revision: number; presets: readonly ImageDevelopPresetV1[] }>): PhotoLibraryDevelopPresetSnapshotV1 {
+function snapshot(row: Readonly<{ catalogId: string; revision: number; presets: readonly ImageDevelopPresetV1[] }>) {
 	const result: PhotoLibraryDevelopPresetSnapshotV1 = Object.freeze({ schemaVersion: 1, catalogId: row.catalogId, revision: row.revision,
 		presets: Object.freeze(row.presets.map(preset => Object.freeze({ id: preset.identity.id, name: preset.identity.name,
 			authoredStateSha256: preset.identity.authoredStateSha256,
-			scope: preset.settings.selection.effectTypes === 'all' && preset.settings.selection.geometry && preset.settings.selection.localAdjustments ? 'full' as const : 'partial' as const }))) });
+			scope: preset.settings.selection.effectTypes === 'all' && preset.settings.selection.geometry && preset.settings.selection.localAdjustments ? 'full' : 'partial' }))) });
 	if (new TextEncoder().encode(JSON.stringify(result)).byteLength > PHOTO_DEVELOP_PRESETS_LIMITS_V1.maximumMenuBytes) throw new RangeError('Develop preset menu exceeds its scalar byte bound.');
 	return result;
 }
-function checkSignal(signal?: AbortSignal): void { if (signal) Reflect.apply(nativeAbort, signal, []); }
+function checkSignal(signal?: AbortSignal) { if (signal) Reflect.apply(nativeAbort, signal, []); }

@@ -118,23 +118,23 @@ export class PhotoMediaStoreV1 {
 			loadAsset: (...args: Parameters<MediaRepository['loadAsset']>) => media.loadAsset(...args),
 			inspectCatalogOriginalBody: (...args: Parameters<MediaRepository['inspectCatalogOriginalBody']>) => media.inspectCatalogOriginalBody(...args),
 			restoreCatalogOriginalBody: (...args: Parameters<MediaRepository['restoreCatalogOriginalBody']>) => media.restoreCatalogOriginalBody(...args),
-			getAssetMetadata: (sourceId: string) => this.#own(() => media.getAssetMetadata(sourceId)),
-			deleteAsset: (sourceId: string) => this.#own(() => media.deleteAsset(sourceId)),
+			getAssetMetadata: (sourceId) => this.#own(() => media.getAssetMetadata(sourceId)),
+			deleteAsset: (sourceId) => this.#own(() => media.deleteAsset(sourceId)),
 		});
 		const settings = new KeyValueRepository(guarded, 'settings');
 		this.settingsRepository = Object.freeze({
-			get: (key: string) => this.#own(() => settings.get(key)),
-			readEntry: (key: string) => this.#own(() => settings.readEntry(key)),
-			put: (key: string, value: unknown) => this.#own(() => settings.put(key, value)),
-			delete: (key: string) => this.#own(() => settings.delete(key)),
-			putIfAbsent: (key: string, value: unknown) => this.#own(() => settings.putIfAbsent(key, value)),
-			replaceIfCurrent: (key: string, expected: unknown, replacement: unknown) =>
+			get: (key) => this.#own(() => settings.get(key)),
+			readEntry: (key) => this.#own(() => settings.readEntry(key)),
+			put: (key, value: unknown) => this.#own(() => settings.put(key, value)),
+			delete: (key) => this.#own(() => settings.delete(key)),
+			putIfAbsent: (key, value: unknown) => this.#own(() => settings.putIfAbsent(key, value)),
+			replaceIfCurrent: (key, expected: unknown, replacement: unknown) =>
 				this.#own(() => settings.replaceIfCurrent(key, expected, replacement)),
 			replaceIfCurrentAndPutIfAbsent: (...args: Parameters<KeyValueRepository['replaceIfCurrentAndPutIfAbsent']>) => this.#own(() => {
 				if (this.#databaseName !== PHOTO_LIBRARY_DEFAULT_SETTINGS_DATABASE_NAME_V2) throw new Error('Restore publication requires the fixed default settings anchor.');
 				return settings.replaceIfCurrentAndPutIfAbsent(...args);
 			}),
-			deleteIfCurrent: (key: string, expected: unknown) => this.#own(() => settings.deleteIfCurrent(key, expected)),
+			deleteIfCurrent: (key, expected: unknown) => this.#own(() => settings.deleteIfCurrent(key, expected)),
 		});
 	}
 
@@ -255,7 +255,7 @@ export class PhotoMediaStoreV1 {
 		if (this.#closing) return this.#closing;
 		this.#closeRequested = true;
 		let resolve!: () => void, reject!: (reason: unknown) => void;
-		this.#closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+		this.#closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 		try {
 			const maintenance = this.#media.beginAssetMaintenance({ permanent: true });
 			void this.#close(maintenance).then(resolve, reject);
@@ -328,13 +328,13 @@ export class PhotoMediaStoreV1 {
 		return this.#opening;
 	}
 
-	#assertAccepting(): void {
+	#assertAccepting() {
 		if (this.#versionStale) throw new EditorStoreVersionStaleError();
 		if (this.#closeRequested) throw new EditorStoreClosedError();
 	}
 }
 
-function namespace(value: unknown): string {
+function namespace(value: unknown) {
 	if (typeof value !== 'string' || value.length > 128 || !/^lightscaper-[a-z0-9][a-z0-9._-]*$/u.test(value)) {
 		throw new TypeError('A Photo media namespace requires a bounded Lightscaper name.');
 	}

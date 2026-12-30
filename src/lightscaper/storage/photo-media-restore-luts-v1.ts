@@ -42,7 +42,7 @@ export async function auditPhotoMediaRestoreLutReachabilityV1(media: IDBDatabase
 	const closure = createPhotoCubeLutReachabilityV1();
 	await catalogTransaction(media, ['settings'], 'readonly', async stores => {
 		await assertMediaRestoreOwnerV1(stores, allocation);
-		const row = await readPhotoMediaRestorePresetsV2(stores.settings!, root.id, presets);
+		const row = await readPhotoMediaRestorePresetsV2(stores.settings, root.id, presets);
 		for (const preset of row?.presets ?? []) closure.addPreset(preset);
 	}, signal);
 	let after: string | null = null, count = 0;
@@ -50,13 +50,13 @@ export async function auditPhotoMediaRestoreLutReachabilityV1(media: IDBDatabase
 		const page = await readMediaRestoreCatalogPageV2(catalog, allocation, root, after, signal, photo => closure.addPhoto(photo));
 		if (!page.length) break;
 		count += page.length; if (count > root.photoCount) throw new Error('Restore LUT source contains excess photos.');
-		after = `${root.id}|${page[page.length - 1]!.photoId}`;
+		after = `${root.id}|${page[page.length - 1].photoId}`;
 	}
 	if (count !== root.photoCount || JSON.stringify(closure.finish()) !== JSON.stringify(declared.map(row => row.reference))) {
 		throw new Error('Restore reachable and declared LUT inventories differ.');
 	}
 	await catalogTransaction(media, ['settings', 'analysis'], 'readonly', async stores => {
-		await assertMediaRestoreOwnerV1(stores, allocation); await assertPhotoMediaRestoreLutsV1(stores.analysis!, declared, signal);
+		await assertMediaRestoreOwnerV1(stores, allocation); await assertPhotoMediaRestoreLutsV1(stores.analysis, declared, signal);
 	}, signal);
 }
 
@@ -76,7 +76,7 @@ export async function assertPhotoMediaRestoreLutsV1(store: IDBObjectStore,
 		for (const key of keys) {
 			if (key !== declared[count]?.id) throw new Error('Restore LUT namespace contains a different body identity.'); count++;
 		}
-		after = keys[keys.length - 1]!;
+		after = keys[keys.length - 1];
 	}
 	if (count !== declared.length) throw new Error('Restore LUT physical inventory count differs.');
 }
@@ -106,7 +106,7 @@ function readKeys(store: IDBObjectStore, after: string | null, remaining: number
 			const cursor = opening.result; if (!cursor) { resolve(keys); return; }
 			const key = cursor.primaryKey;
 			if (typeof key !== 'string' || !/^lut-sha256:[0-9a-f]{64}$/u.test(key) || (after !== null && key <= after)
-				|| (keys.length && key <= keys[keys.length - 1]!) || keys.length >= remaining) {
+				|| (keys.length && key <= keys[keys.length - 1]) || keys.length >= remaining) {
 				reject(new Error('Restore LUT namespace contains excess or malformed identities.')); return;
 			}
 			keys.push(key); if (keys.length === 64) resolve(keys); else cursor.continue();

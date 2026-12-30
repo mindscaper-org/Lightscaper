@@ -32,7 +32,7 @@ export function readPhotoStackRecordV1(value: unknown, catalogId: string, key: I
 	checkBudget({ key: photoStorageKey(catalogId, stack.id), catalogId, memberKeys, document: stack });
 	return stack;
 }
-function checkBudget(value: PhotoStackRecordV1): void {
+function checkBudget(value: PhotoStackRecordV1) {
 	if (new TextEncoder().encode(JSON.stringify(value)).byteLength > PHOTO_STACK_RECORD_LIMITS_V1.maximumBytes) {
 		throw new RangeError('Stored stack record exceeds its 512 KiB budget.');
 	}

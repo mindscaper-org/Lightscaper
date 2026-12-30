@@ -86,7 +86,7 @@ export class PhotoFramescaperHandoffDownload {
 	#start<Identity>(request: DeliveryRequest, buildArchive: (signal: AbortSignal) => Promise<DeliveryArchive<Identity>>): Promise<DownloadReceipt<Identity>> {
 		if (this.#active) return Promise.reject(new Error('An editable photo copy is already pending.'));
 		let settle!: () => void;
-		const active: Active = { stop: new AbortController(), committing: false, joined: new Promise<void>(resolve => { settle = resolve; }) };
+		const active: Active = { stop: new AbortController(), committing: false, joined: new Promise(resolve => { settle = resolve; }) };
 		this.#active = active;
 		const cancel = () => { if (!active.committing && request.signal) active.stop.abort(Reflect.apply(reason, request.signal, [])); };
 		if (request.signal) Reflect.apply(add, request.signal, ['abort', cancel, { once: true }]);
@@ -125,7 +125,7 @@ export class PhotoFramescaperHandoffDownload {
 			const prepared = readPrepared(raw);
 			if (direct) await Promise.resolve(); // Keep the existing asynchronous continuation after capturing the acquired ports.
 			checked(active.stop.signal);
-			if (prepared.mode === 'cancelled') return Object.freeze({ status: 'cancelled' as const });
+			if (prepared.mode === 'cancelled') return Object.freeze({ status: 'cancelled' });
 			await request.checkCurrent(active.stop.signal); checked(active.stop.signal);
 			const archive = await buildArchive(active.stop.signal);
 			checked(active.stop.signal);
@@ -142,7 +142,7 @@ export class PhotoFramescaperHandoffDownload {
 					mimeType: SCAPE_MIME_TYPE, blob: archive.blob, useFileSystemAccess: false, signal: active.stop.signal });
 			}
 			const saved = readSaved(acknowledgment, archive.byteLength, prepared.mode === 'stream');
-			return Object.freeze({ status: saved.method === 'download' ? 'download-started' as const : 'saved' as const,
+			return Object.freeze({ status: saved.method === 'download' ? 'download-started' : 'saved',
 				fileName: saved.fileName, byteLength: archive.byteLength, ...archive.identity });
 		} catch (primary) {
 			if (cleanup) {
@@ -155,13 +155,13 @@ export class PhotoFramescaperHandoffDownload {
 	}
 }
 function checked(signal: AbortSignal) { Reflect.apply(check, signal, []); }
-function text(value: unknown): string { if (typeof value !== 'string' || value.length < 1 || value.length > 512) throw new TypeError('Editable photo copy requires bounded text.'); return value; }
-function pin<T>(value: unknown, receiver: unknown): T { if (typeof value !== 'function') throw new TypeError('Editable photo copy capability is unavailable.'); return ((...args: unknown[]) => Reflect.apply(value, receiver, args) as unknown) as T; }
-function copyName(name: string): string { return `${sanitizeSuggestedSaveName(name.replace(/\.[^.]*$/u, ''))}.fscape`; }
-function admit(value: unknown): PhotoFramescaperHandoffDownloadRequest {
+function text(value: unknown) { if (typeof value !== 'string' || value.length < 1 || value.length > 512) throw new TypeError('Editable photo copy requires bounded text.'); return value; }
+function pin<T>(value: unknown, receiver: unknown) { if (typeof value !== 'function') throw new TypeError('Editable photo copy capability is unavailable.'); return ((...args: unknown[]) => Reflect.apply(value, receiver, args) as unknown) as T; }
+function copyName(name: string) { return `${sanitizeSuggestedSaveName(name.replace(/\.[^.]*$/u, ''))}.fscape`; }
+function admit(value: unknown) {
 	return readPhotoFramescaperHandoffDownloadRequestForProfileV1('legacy1', value);
 }
-function admitCollection(value: unknown): PhotoFramescaperCollectionHandoffDownloadRequest {
+function admitCollection(value: unknown) {
 	return readPhotoFramescaperCollectionDownloadRequestForProfileV1('legacy1', value);
 }
 function readPrepared(value: unknown): PreparedBrowserSave {

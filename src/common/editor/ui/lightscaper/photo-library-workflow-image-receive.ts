@@ -39,8 +39,8 @@ interface Owners {
 const CHECK = AbortSignal.prototype.throwIfAborted, SIZE = Object.getOwnPropertyDescriptor(Blob.prototype, 'size')!.get!, SLICE = Blob.prototype.slice;
 type PinnedNativeReceive = (request: Parameters<PhotoLibraryImageReceivePortV1['receive']>[0],
 	options?: Parameters<PhotoLibraryImageReceivePortV1['receive']>[1]) => Promise<Readonly<PhotoLibraryImageReceiveReceiptV1 | PhotoLibraryImageReceiveReceiptV2>>;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
-function id(value: unknown): string {
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
+function id(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Image receive requires a selected identity.'); return value;
 }
 function receipt(profile: 'legacy2' | 'current3', value: unknown): Readonly<PhotoLibraryImageReceiveReceiptV1 | PhotoLibraryImageReceiveReceiptV2> {
@@ -82,7 +82,7 @@ export function usePhotoLibraryWorkflowImageReceive({ slot, factory, loader, ren
 				const { signal } = readPhotoDevelopSignalOptionsV2({ signal: caller }); if (!signal) throw new TypeError('Image receive requires its captured signal.'); checked(signal);
 				const candidate = field(input, 'archive', 'image receive gesture'), size = Number(Reflect.apply(SIZE, candidate, []));
 				if (size < 1 || size > 256 * 1024 * 1024) throw new RangeError('Image receive archive exceeds its fixed input byte bound.');
-				const request = Object.freeze({ archive: Reflect.apply(SLICE, candidate, [0, size]) as Blob, sourceId: id(field(input, 'sourceId', 'image receive gesture')),
+				const request = Object.freeze({ archive: Reflect.apply(SLICE, candidate, [0, size]), sourceId: id(field(input, 'sourceId', 'image receive gesture')),
 					...(Object.hasOwn(input, 'imageClipId') ? { imageClipId: id(field(input, 'imageClipId', 'image receive gesture')) } : {}) });
 				const result: { ack?: Readonly<PhotoLibraryImageReceiveReceiptV1 | PhotoLibraryImageReceiveReceiptV2>; failed?: Readonly<{ value: unknown }>; refreshed: boolean } = { refreshed: false };
 				const status = await perform(async (owner, joined, current) => {

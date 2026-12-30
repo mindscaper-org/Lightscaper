@@ -21,7 +21,7 @@ export function capturePhotoLibraryDevelopPortV2(owner: Readonly<PhotoLibraryDev
 		if (owner.schemaVersion !== 2) throw new RangeError('Photo develop requires the fixed current contract.');
 		const read = pin(owner, 'read'), apply = pin(owner, 'apply');
 		const settings = owner.settings, presets = owner.presets, original = owner.original, maskRasters = owner.maskRasters;
-		const port = Object.freeze({ schemaVersion: 2 as const, read, apply,
+		const port = Object.freeze({ schemaVersion: 2, read, apply,
 			...(maskRasters === undefined ? {} : { maskRasters: capturePhotoLibraryDevelopMaskRasterPortV1(maskRasters) }),
 			...(settings ? { settings: Object.freeze({ copy: pin(settings, 'copy'), merge: pin(settings, 'merge'),
 				adjust: pin(settings, 'adjust'), applyBatch: pin(settings, 'applyBatch') }) } : {}),
@@ -36,7 +36,7 @@ export function capturePhotoLibraryDevelopOriginalPortV1(owner: Readonly<PhotoLi
 	return Object.freeze({ withFrame: pin(owner, 'withFrame') });
 }
 
-function pin<Owner, Key extends keyof Owner>(owner: Owner, key: Key): Owner[Key] {
+function pin<Owner, Key extends keyof Owner>(owner: Owner, key: Key) {
 	const method = owner[key];
 	if (typeof method !== 'function') throw new TypeError('Photo develop capability is unavailable.');
 	return ((...args: unknown[]) => Reflect.apply(method, owner, args) as unknown) as unknown as Owner[Key];

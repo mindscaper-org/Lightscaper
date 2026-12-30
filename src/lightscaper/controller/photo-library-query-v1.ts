@@ -32,7 +32,7 @@ export function admitPhotoLibraryQueryStepRequestV1(value: unknown = {}): Readon
 	return Object.freeze({ query, cursor, ...admitSignal(input) });
 }
 
-export function admitPhotoLibraryQueryBuildRequestV1(value: unknown = {}): Readonly<{ signal?: AbortSignal }> {
+export function admitPhotoLibraryQueryBuildRequestV1(value: unknown = {}) {
 	return Object.freeze(admitSignal(record(value, 'photo query build request', ['signal'], [])));
 }
 
@@ -70,7 +70,7 @@ function admitSignal(input: Readonly<Record<string, unknown>>): { signal?: Abort
 	return { signal };
 }
 
-function checkSignal(signal?: AbortSignal): void {
+function checkSignal(signal?: AbortSignal) {
 	if (!signal) return;
 	Reflect.apply(nativeThrowIfAborted, signal, []);
 	if (Object.getPrototypeOf(signal) !== AbortSignal.prototype

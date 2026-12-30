@@ -25,13 +25,13 @@ export class PhotoRasterExportJournalOwnerKernelV1 {
 	readonly #settings: Readonly<PhotoRasterExportJournalSettingsV1>;
 	#raw: unknown;
 	#current: Readonly<PhotoRasterExportJournalV1> | null = null;
-	#tail: Promise<void> = Promise.resolve();
+	#tail = Promise.resolve();
 	#closed = false;
 	protected constructor(profile: 'legacy1' | 'current1', settings: PhotoRasterExportJournalSettingsV1, readonly catalogId: string) {
 		if (profile !== 'legacy1' && profile !== 'current1') throw new TypeError('Unsupported fixed photo journal owner profile.');
 		this.#requireNativeClaim = profile === 'current1';
 		this.#key = photoRasterExportJournalKeyV1(catalogId);
-		const pin = <Method>(name: string): Method => {
+		const pin = <Method>(name: string) => {
 			const descriptor = Object.getOwnPropertyDescriptor(settings, name), fn: unknown = descriptor?.value;
 			if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof fn !== 'function') throw new TypeError('Photo export journal requires own transport capabilities.');
 			return ((...args: unknown[]) => Reflect.apply(fn, settings, args) as unknown) as Method;
@@ -116,7 +116,7 @@ export class PhotoRasterExportJournalOwnerKernelV1 {
 			this.#raw = undefined; this.#current = null;
 		});
 	}
-	closeAndJoin(): Promise<void> { this.#closed = true; return this.#tail; }
+	closeAndJoin() { this.#closed = true; return this.#tail; }
 	#transition(jobId: string, update: (member: PhotoRasterExportJournalV1['members'][number]) => unknown, freshClaim = false): Promise<Readonly<PhotoRasterExportJournalV1>> {
 		return this.#join(async () => {
 			const current = this.#current;
@@ -129,7 +129,7 @@ export class PhotoRasterExportJournalOwnerKernelV1 {
 		const result = this.#requireNativeClaim ? normalizePhotoRasterExportJournalCurrentV1(value) : normalizePhotoRasterExportJournalV1(value);
 		if (result.catalogId !== this.catalogId) throw new TypeError('Photo export journal belongs to another catalog.'); return result;
 	}
-	#join<Result>(invoke: () => Promise<Result>): Promise<Result> {
+	#join<Result>(invoke: () => Promise<Result>) {
 		if (this.#closed) throw new DOMException('Photo export journal retired.', 'AbortError');
 		const work = this.#tail.then(invoke); this.#tail = work.then(() => {}, () => {}); return work;
 	}

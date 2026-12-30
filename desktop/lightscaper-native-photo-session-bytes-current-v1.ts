@@ -18,7 +18,7 @@ export function lightscaperNativePhotoSessionByteReaderCurrentV1(bytes: Uint8Arr
 	return Object.freeze({ async read(offset: number, length: number): Promise<Uint8Array<ArrayBuffer>> {
 		if (closed || reading || !Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(length) || length < 1 || length > 1_048_576 || offset + length > bytes.byteLength) throw new RangeError('Native Session body range is invalid or retired.');
 		reading = true; try { return await Promise.resolve(new Uint8Array(bytes.subarray(offset, offset + length))); } finally { reading = false; }
-	}, close(): Promise<void> { if (closing) return closing; closed = true; closing = release(); return closing; } });
+	}, close() { if (closing) return closing; closed = true; closing = release(); return closing; } });
 }
 export async function hashLightscaperNativePhotoSessionBlobCurrentV1(body: Blob): Promise<string> {
 	const hash = createHash('sha256');

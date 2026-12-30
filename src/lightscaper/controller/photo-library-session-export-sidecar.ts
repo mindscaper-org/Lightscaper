@@ -15,16 +15,16 @@ interface SidecarHost {
 	readonly operation: PhotoLibraryExportJournalHostV1['operation'];
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 
 export function readPhotoLibrarySessionExportSidecarForProfileV1(profile: 'legacy2' | 'current3', host: SidecarHost, value: unknown, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<string> {
 	if (profile !== 'legacy2' && profile !== 'current3') throw new TypeError('Unsupported fixed Session sidecar profile.');
 	const { signal } = profile === 'current3' ? readPhotoLibraryExportSignalOptionsV1(options) : readPhotoDevelopSignalOptionsV2(options);
 	const run = host.operation, initialize = host.ready, catalog = host.catalog, load = catalog.loadPhoto;
 	let binding!: Readonly<PhotoLibraryExportSidecarRequest>;
-	return Reflect.apply(run, host, [async (admitted: AbortSignal) => {
+	return Reflect.apply(run, host, [async (admitted) => {
 		try {
-			const catalogId = await Reflect.apply(initialize, host, []) as string; check(admitted);
+			const catalogId = await Reflect.apply(initialize, host, []); check(admitted);
 			if (catalogId !== binding.catalogId) throw new Error('Photo sidecar selected catalog changed.');
 			const photo = await Reflect.apply(load, catalog, [catalogId, binding.photoId]) as unknown; check(admitted);
 			if (!photo) throw new ReferenceError('The photo is missing.');
@@ -43,14 +43,14 @@ export function createPhotoLibrarySessionExportJournalPortV1(profile: 'legacy2' 
 	const originalSource = scoped === undefined ? undefined : capturePhotoLibraryOriginalSourceCurrentV1(scoped);
 	const packet = Object.freeze({ settings: host.settings, catalog: host.catalog,
 		...(originalSource === undefined ? {} : { originalSource }),
-		ready: () => Reflect.apply(initialize, host, []) as Promise<string>,
+		ready: () => Reflect.apply(initialize, host, []),
 		operation: <Result>(work: (signal: AbortSignal) => Promise<Result>, caller?: AbortSignal, admit?: () => void) =>
-			Reflect.apply(run<Result>, host, [work, caller, admit]) as Promise<Result>,
+			Reflect.apply(run<Result>, host, [work, caller, admit]),
 		...(original ? { loadOriginal: (...args: Parameters<typeof original>) => Reflect.apply(original, host, args) as ReturnType<typeof original> } : {}),
 		...(verify ? { verifyResources: (...args: Parameters<NonNullable<typeof verify>>) => Reflect.apply(verify, host, args) as Promise<void> } : {}) });
 	return Object.freeze({ open(options: Readonly<{ signal?: AbortSignal }> = {}) {
 		const { signal } = profile === 'current3' ? readPhotoLibraryExportSignalOptionsV1(options) : readPhotoDevelopSignalOptionsV2(options);
-		return Reflect.apply(run, host, [async (admitted: AbortSignal) => {
+		return Reflect.apply(run, host, [async (admitted) => {
 			const open = profile === 'current3' ? (await import('./photo-library-export-journal-current-session.ts')).openPhotoLibraryExportJournalCurrentSession
 				: (await import('./photo-library-export-journal-session.ts')).openPhotoLibraryExportJournalSession;
 			check(admitted); return Reflect.apply(open, undefined, [packet, { signal }]) as ReturnType<typeof open>;

@@ -46,7 +46,7 @@ export default function PhotoDevelopSettingsMenuKernelV1(props: Props) {
 		if (props.profile === 'current3' && refresh) {
 			const token = {}, selectedEntry = active.current; writing.current = token; setWritePending(true);
 			const admitted = () => current() && writing.current === token && active.current === selectedEntry;
-			void Promise.resolve().then(() => Reflect.apply(props.withWritePreviewRetirement, props, [action, admitted]) as Promise<unknown>)
+			void Promise.resolve().then(() => Reflect.apply(props.withWritePreviewRetirement, props, [action, admitted]))
 				.catch(() => undefined).finally(() => { if (writing.current === token) { writing.current = null; setWritePending(false); } });
 		} else void action().then(async result => { if (result && refresh && current()) await props.onChanged(); }).catch(() => undefined);
 	};

@@ -19,7 +19,7 @@ export function photoNativeRecordCurrentV1(value: unknown, keys: readonly string
  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Photo native profile requires an own closed record.');
  const descriptors = Object.getOwnPropertyDescriptors(value), observed = Reflect.ownKeys(descriptors);
  if (observed.length !== keys.length || observed.some(key => typeof key !== 'string' || !keys.includes(key))) throw new TypeError('Photo native profile has unknown or missing fields.');
- const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+ const result = Object.create(null) as Record<string, unknown>;
  for (const key of keys) { const descriptor = descriptors[key]; if (!descriptor || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Photo native profile refuses accessors.'); result[key] = descriptor.value; }
  return result;
 }
@@ -27,12 +27,12 @@ export function photoNativeTargetCurrentV1(value: unknown): PhotoNativeTargetCur
  for (const target of PHOTO_NATIVE_TARGETS_CURRENT_V1) if (value === target) return target;
  throw new TypeError('Photo native target is unsupported.');
 }
-export function photoNativeRelativeCurrentV1(value: unknown): string {
+export function photoNativeRelativeCurrentV1(value: unknown) {
  if (typeof value !== 'string' || value.length < 1 || value.length > 512 || !/^[A-Za-z0-9._~/-]+$/u.test(value)
   || value.split('/').some(part => !part || part === '.' || part === '..')) throw new TypeError('Photo native path must stay in its fixed relative closure.');
  return value;
 }
-export function photoNativeDigestCurrentV1(value: unknown): string {
+export function photoNativeDigestCurrentV1(value: unknown) {
  if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Photo native digest is invalid.'); return value;
 }
 function vector(value: unknown, maximum: number): readonly unknown[] {
@@ -71,10 +71,10 @@ export function readLightscaperPhotoNativeBuildResultCurrentV1(value: unknown): 
  if (files.find(file => file.path === PHOTO_NATIVE_SOURCE_INVENTORY_CURRENT_V1)!.sha256 !== sourceInventorySha256) throw new TypeError('Photo native source inventory is unbound.');
  const selfTests = vector(row.selfTests, 3).map(value => { const test = photoNativeRecordCurrentV1(value, ['id', 'status', 'sha256']);
   if (typeof test.id !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/u.test(test.id) || test.status !== 'passed') throw new TypeError('Photo native self-test receipt is invalid.');
-  return Object.freeze({ id: test.id, status: 'passed' as const, sha256: photoNativeDigestCurrentV1(test.sha256) }); });
+  return Object.freeze({ id: test.id, status: 'passed', sha256: photoNativeDigestCurrentV1(test.sha256) }); });
  if (new Set(selfTests.map(test => test.id)).size !== selfTests.length || ['filesystem-protocol', 'raw-protocol', 'raw-isolation'].some(id => !selfTests.some(test => test.id === id))) throw new TypeError('Photo native result lacks actual mandatory self-tests.');
  for (const check of selfTests) if (!files.some(file => file.path === `checks/${check.id}.json` && file.sha256 === check.sha256)) throw new Error('Photo native self-test is not bound to its actual checked output.');
- return Object.freeze({ schemaVersion: 1, kind: 'lightscaper-photo-native-build-result-current-v1', target, sourceRevision: row.sourceRevision as string | null, sourceInventorySha256,
+ return Object.freeze({ schemaVersion: 1, kind: 'lightscaper-photo-native-build-result-current-v1', target, sourceRevision: row.sourceRevision, sourceInventorySha256,
   toolchainIdentity: Object.freeze({ cmakeVersion: tool.cmakeVersion as string, generator: tool.generator as string, compiler: tool.compiler as string, compilerVersion: tool.compilerVersion as string, platform: tool.platform as string, architecture: tool.architecture as string }),
   roles: Object.freeze({ 'granted-filesystem': Object.freeze({ protocol: 'SGR1', trust: 'trusted-readonly-broker', payloadPath: paths.filesystem }), 'raw-engine': Object.freeze({ protocol: 'SRR1', trust: 'isolated-zero-path', payloadPath: paths.raw }) }),
   files: Object.freeze(files), isolation: Object.freeze({ launcherPath: paths.launcher, profilePath: paths.profile, brokerPath: paths.broker }), selfTests: Object.freeze(selfTests) });

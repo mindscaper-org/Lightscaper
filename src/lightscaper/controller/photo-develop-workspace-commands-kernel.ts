@@ -37,7 +37,7 @@ const LEGACY2 = { create: createPhotoDevelopWorkspaceV2, commit: commitPhotoDeve
 const CURRENT = { create: createPhotoDevelopWorkspaceCurrentV1, commit: commitPhotoDevelopWorkspaceCurrentV1, select: selectPhotoDevelopHistoryCurrentV1,
 	save: savePhotoDevelopSnapshotCurrentV1, remove: deletePhotoDevelopSnapshotCurrentV1, restore: restorePhotoDevelopSnapshotCurrentV1 };
 
-function assertProfile(profile: PhotoCommandProfileV1): void {
+function assertProfile(profile: PhotoCommandProfileV1) {
 	if (profile !== 'legacy2' && profile !== 'current3' && profile !== 'current4') throw new TypeError('Unsupported fixed photo command profile.');
 }
 
@@ -64,25 +64,25 @@ export function normalizePhotoDevelopWorkspaceCommandForProfileV1<Profile extend
 	const version = Object.hasOwn(input, 'versionId') ? { versionId: id(field(input, 'versionId'), 'develop version ID') } : {};
 	if (type === 'record-develop') {
 		record(input, 'record photo develop', ['type', 'versionId', 'develop', 'label', 'createdAt'], ['type', 'develop', 'label', 'createdAt']);
-		return boundedCommand<Profile>({ type, ...version, develop: readDevelopForCommandProfileV1(profile, field(input, 'develop')),
+		return boundedCommand({ type, ...version, develop: readDevelopForCommandProfileV1(profile, field(input, 'develop')),
 			label: name(field(input, 'label'), 'develop history label'), createdAt: utcTimestamp(field(input, 'createdAt'), 'develop history time') });
 	} else if (type === 'select-develop-history') {
 		record(input, 'select photo develop history', ['type', 'versionId', 'cursor'], ['type', 'cursor']);
-		return boundedCommand<Profile>({ type, ...version,
+		return boundedCommand({ type, ...version,
 			cursor: integer(field(input, 'cursor'), 0, LIGHTSCAPER_CATALOG_LIMITS.maximumHistoryEntries - 1, 'develop history cursor') });
 	} else if (type === 'save-develop-snapshot') {
 		record(input, 'save photo develop snapshot', ['type', 'versionId', 'id', 'name', 'createdAt'], ['type', 'id', 'name', 'createdAt']);
-		return boundedCommand<Profile>({ type, ...version, id: id(field(input, 'id'), 'develop snapshot ID'),
+		return boundedCommand({ type, ...version, id: id(field(input, 'id'), 'develop snapshot ID'),
 			name: name(field(input, 'name'), 'develop snapshot name'), createdAt: utcTimestamp(field(input, 'createdAt'), 'develop snapshot time') });
 	} else if (type === 'delete-develop-snapshot') {
 		record(input, 'delete photo develop snapshot', ['type', 'versionId', 'snapshotId'], ['type', 'snapshotId']);
-		return boundedCommand<Profile>({ type, ...version, snapshotId: id(field(input, 'snapshotId'), 'develop snapshot ID') });
+		return boundedCommand({ type, ...version, snapshotId: id(field(input, 'snapshotId'), 'develop snapshot ID') });
 	}
 	record(input, 'restore photo develop snapshot', ['type', 'versionId', 'snapshotId', 'label', 'createdAt'], ['type', 'snapshotId', 'label', 'createdAt']);
-	return boundedCommand<Profile>({ type, ...version, snapshotId: id(field(input, 'snapshotId'), 'develop snapshot ID'),
+	return boundedCommand({ type, ...version, snapshotId: id(field(input, 'snapshotId'), 'develop snapshot ID'),
 		label: name(field(input, 'label'), 'develop history label'), createdAt: utcTimestamp(field(input, 'createdAt'), 'develop snapshot time') });
 }
-function boundedCommand<Profile extends PhotoCommandProfileV1>(value: PhotoDevelopWorkspaceCommandCurrentV1): Command<Profile> {
+function boundedCommand<Profile extends PhotoCommandProfileV1>(value: PhotoDevelopWorkspaceCommandCurrentV1) {
 	const serialized = JSON.stringify(value), maximum = LIGHTSCAPER_CATALOG_LIMITS.maximumDocumentBytes;
 	if (serialized.length > maximum || new TextEncoder().encode(serialized).byteLength > maximum) {
 		throw new RangeError('Photo develop command exceeds its byte budget.');
@@ -106,7 +106,7 @@ export function applyPhotoDevelopWorkspaceCommandForProfileV1<Profile extends Ph
 	else if (command.type === 'save-develop-snapshot') workspace = ops.save(initial, { id: command.id, name: command.name, createdAt: command.createdAt });
 	else if (command.type === 'delete-develop-snapshot') workspace = ops.remove(initial, command.snapshotId);
 	else workspace = ops.restore(initial, { snapshotId: command.snapshotId, label: command.label, createdAt: command.createdAt });
-	const develop = workspace.entries[workspace.cursor]!.develop;
+	const develop = workspace.entries[workspace.cursor].develop;
 	const aggregate = workspace.schemaVersion >= 3 ? profile === 'current4' ? upgradePhotoDocumentCurrentV1(photo) : upgradePhotoDocumentV3(photo)
 		: workspace.schemaVersion === 2 && photo.schemaVersion !== 3 ? upgradePhotoDocumentV2(photo) : photo;
 	return readPhotoForCommandProfileV1(profile, { ...aggregate,
@@ -122,5 +122,5 @@ export function applyLegacyPhotoDevelopToVersionForProfileV1<Profile extends Pho
 		: develop.processVersion === 2 || version.workspace.schemaVersion === 2
 			? LEGACY2.commit(upgradePhotoDevelopWorkspaceV2(version.workspace), develop, { label: 'Develop settings', createdAt: null })
 			: LEGACY1.commit(version.workspace, develop, { label: 'Develop settings', createdAt: null });
-	return Object.freeze({ ...version, develop: workspace.entries[workspace.cursor]!.develop, workspace }) as Version<Profile>;
+	return Object.freeze({ ...version, develop: workspace.entries[workspace.cursor].develop, workspace }) as Version<Profile>;
 }

@@ -133,6 +133,6 @@ function prepare(value: unknown, catalog: string, primaryKey: IDBValidKey, mode:
 	return { row, bytes, derivedBytes: new TextEncoder().encode(JSON.stringify(row)).byteLength };
 }
 
-function serialize(photo: PhotoDocumentCurrentV1, mode: PhotoCatalogDocumentModeV2): string {
+function serialize(photo: PhotoDocumentCurrentV1, mode: PhotoCatalogDocumentModeV2) {
 	return mode === 'legacy2' ? serializePhotoDocumentV1OrV2(photo) : serializePhotoDocumentCurrentV1(photo);
 }

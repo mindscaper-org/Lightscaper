@@ -7,7 +7,7 @@ import type { PhotoLibraryOriginalSourceCurrentV1 as Source, PhotoLibraryOrigina
 	PhotoLibraryOriginalGroupLeaseCurrentV1 as Lease } from './photo-library-original-source-current-v1.ts';
 
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 function combined(primary: unknown, cleanup: unknown, message: string): unknown {
 	return Object.is(primary, cleanup) ? primary : new AggregateError([primary, cleanup], message, { cause: cleanup });
 }
@@ -24,7 +24,7 @@ export async function acquirePhotoLibraryOriginalGroupCurrentV1(source: Source, 
 	const release: unknown = descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
 	if (typeof release !== 'function') throw new TypeError('Original group lease requires an own close capability.');
 	let closing: Promise<void> | undefined;
-	const close = (): Promise<void> => {
+	const close = () => {
 		closing ??= Promise.resolve().then(async () => { await Reflect.apply(release, raw, []); }); return closing;
 	};
 	try {
@@ -34,7 +34,7 @@ export async function acquirePhotoLibraryOriginalGroupCurrentV1(source: Source, 
 		const bodies = values.map((value, index) => {
 			let body = snapshots.get(value);
 			if (body === undefined) { body = canonicalMediaContentBlob(value); snapshots.set(value, body); }
-			if (body.size !== requests[index]!.original.byteLength) throw new RangeError('Original group body byte length differs from its Photo.'); return body;
+			if (body.size !== requests[index].original.byteLength) throw new RangeError('Original group body byte length differs from its Photo.'); return body;
 		});
 		check(signal); return Object.freeze({ bodies: Object.freeze(bodies), close });
 	} catch (error) {

@@ -96,7 +96,7 @@ export function createPhotoMediaCubeLutResourcesV1(
 	}
 }
 
-function readSignal(value: unknown): AbortSignal | undefined {
+function readSignal(value: unknown) {
 	const record = readClosedDomainRecord(value === undefined ? {} : value, 'LUT file options', ['signal'], []);
 	return Object.hasOwn(record, 'signal') ? readClosedDomainField(record, 'signal', 'LUT file options') as AbortSignal | undefined : undefined;
 }

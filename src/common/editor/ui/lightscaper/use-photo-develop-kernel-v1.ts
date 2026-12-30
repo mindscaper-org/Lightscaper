@@ -11,7 +11,7 @@ function useDevelop(profile: 'legacy2' | 'current3', options: Readonly<{ generat
 	const owner = useMemo(() => profile === 'current3'
 		? new PhotoLibraryDevelopWorkflowCurrentV1({ execute: (...args) => Reflect.apply(execute, options, args) as ReturnType<ExecutePhotoDevelopCurrentV1> })
 		: new PhotoLibraryDevelopWorkflowV2({ execute: (...args) => Reflect.apply(execute, options, args) as ReturnType<ExecutePhotoDevelopV2> }), [profile, options.generation, options.execute]);
-	const retirement = useRef<Promise<void>>(Promise.resolve());
+	const retirement = useRef(Promise.resolve());
 	const drain = useCallback(() => joinPhotoLibraryRetirementV1([retirement.current, owner.cancel()]), [owner]);
 	const [state, setState] = useState<Readonly<{ owner: PhotoLibraryDevelopWorkflowV2 | PhotoLibraryDevelopWorkflowCurrentV1; snapshot: PhotoDevelopWorkflowSnapshotV2 | PhotoDevelopWorkflowSnapshotCurrentV1 }>>(() => ({ owner, snapshot: owner.snapshot() }));
 	useEffect(() => {

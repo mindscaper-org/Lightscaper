@@ -8,7 +8,7 @@ import { readPhotoSavedQueryContinuationV1, type PhotoSavedQueryContinuationV1 }
 
 type Progress = Omit<PhotoSavedQueryContinuationV1, 'progressSha256'>;
 const keys = new WeakMap<IDBDatabase, Uint8Array>();
-function signature(database: IDBDatabase, progress: Progress): string {
+function signature(database: IDBDatabase, progress: Progress) {
 	let key = keys.get(database);
 	if (!key) { key = crypto.getRandomValues(new Uint8Array(32)); keys.set(database, key); }
 	return bytesToHex(hmac(sha256, key, new TextEncoder().encode(JSON.stringify(progress))));
@@ -19,11 +19,11 @@ export function issuePhotoSavedQueryProgressV1(database: IDBDatabase, progress: 
 	const { progressSha256: _placeholder, ...body } = normalized;
 	return Object.freeze({ ...body, progressSha256: signature(database, body) });
 }
-export function authenticatePhotoSavedQueryProgressV1(database: IDBDatabase, continuation: PhotoSavedQueryContinuationV1 | null): void {
+export function authenticatePhotoSavedQueryProgressV1(database: IDBDatabase, continuation: PhotoSavedQueryContinuationV1 | null) {
 	if (!continuation) return;
 	const { progressSha256, ...body } = continuation;
 	if (signature(database, body) !== progressSha256) throw new TypeError('Saved query progress signature authentication failed.');
 }
-export function photoSavedDefinitionDigestV1(value: PhotoSmartCollectionV1): string {
+export function photoSavedDefinitionDigestV1(value: PhotoSmartCollectionV1) {
 	return bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(value))));
 }

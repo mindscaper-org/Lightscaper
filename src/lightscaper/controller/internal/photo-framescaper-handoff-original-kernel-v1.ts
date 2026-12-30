@@ -62,7 +62,7 @@ export async function preparePhotoFramescaperHandoffOriginalForProfileV1(profile
 }
 
 async function prepare(source: Readonly<EditableSource>, originalBlob: Blob, canonical: string,
-	openImage: OpenFramescaperBrowserNativeImageV1, signal: AbortSignal): Promise<Readonly<PhotoFramescaperHandoffOriginalV1>> {
+	openImage: OpenFramescaperBrowserNativeImageV1, signal: AbortSignal) {
 	let bytes: Uint8Array<ArrayBuffer> | null = null, pixels: Uint8Array | null = null;
 	let session: FramescaperBrowserNativeImageDecodeSessionV1 | null = null;
 	let failed = false, primary: unknown, result: Readonly<PhotoFramescaperHandoffOriginalV1> | undefined;
@@ -98,7 +98,7 @@ async function prepare(source: Readonly<EditableSource>, originalBlob: Blob, can
 }
 
 function metadata(exactName: string, format: string, byteLength: number,
-	extractedMetadata: PhotoImportMetadataV1['extractedMetadata']): Readonly<PhotoImportMetadataV1> {
+	extractedMetadata: PhotoImportMetadataV1['extractedMetadata']) {
 	let fileName = exactName, aliased = false;
 	try { name(exactName, 'Photo handoff metadata filename'); }
 	catch {

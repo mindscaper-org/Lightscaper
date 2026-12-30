@@ -36,7 +36,7 @@ export interface ImageHandoffScopedReadersV1 { readonly withLutBytes: CubeLutSou
 type References = ImageHandoffResourceReferencesV1;
 type Readers = ImageHandoffScopedReadersV1;
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 function assertProfile(profile: unknown): asserts profile is Profile { if (profile !== 'legacy2' && profile !== 'current3') throw new TypeError('Unsupported fixed image handoff profile.'); }
 export function admitPhotoImageHandoffBrushReferenceV1(value: unknown): Readonly<BrushMaskResourceReferenceV1> {
 	const label = 'image handoff brush reference', keys = ['storageKey', 'sha256', 'width', 'height', 'byteLength'] as const;
@@ -54,7 +54,7 @@ export async function withPhotoLibraryImageHandoffForProfileV1<Result>(profile: 
 	const backup = ports.backup, load = backup?.loadOriginal, catalog = ports.catalog, loadPhoto = catalog.loadPhoto, verify = ports.verifyResources, scoped = ports.originalSource;
 	if ((scoped === undefined && typeof load !== 'function') || typeof loadPhoto !== 'function') throw new Error('Image handoff original source is unavailable.');
 	const source = capturePhotoLibraryOriginalSourceCurrentV1(scoped, load === undefined ? undefined
-		: (original, signal) => Reflect.apply(load, backup, [original, signal]) as Promise<unknown>);
+		: (original, signal) => Reflect.apply(load, backup, [original, signal]));
 	const initial = await read();
 	let references: References;
 	if (profile === 'legacy2') {
@@ -119,7 +119,7 @@ export async function withPhotoLibraryImageHandoffForProfileV1<Result>(profile: 
 		if (profile === 'legacy2') createPhotoExportSidecarV1(photo, request); else createPhotoExportSidecarCurrentV1(photo, request);
 		check(signal); return photo;
 	}
-	async function current(): Promise<void> {
+	async function current() {
 		const latest = await read(), text = profile === 'legacy2' ? canonicalPhotoDocumentJsonV1(latest) : serializePhotoDocumentCurrentV1(latest);
 		if (text !== fullJson) throw new Error('Image handoff complete photo facts changed.'); check(signal);
 	}
@@ -210,7 +210,7 @@ const TYPED_ARRAY = Object.getPrototypeOf(Uint8Array.prototype) as object;
 const BUFFER = Object.getOwnPropertyDescriptor(TYPED_ARRAY, 'buffer')!.get!, OFFSET = Object.getOwnPropertyDescriptor(TYPED_ARRAY, 'byteOffset')!.get!,
 	LENGTH = Object.getOwnPropertyDescriptor(TYPED_ARRAY, 'byteLength')!.get!, BACKING_LENGTH = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength')!.get!;
 const SET = Uint8Array.prototype.set, FILL = Uint8Array.prototype.fill;
-async function withOwnedBody<Result>(source: Uint8Array<ArrayBuffer>, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>): Promise<Result> {
+async function withOwnedBody<Result>(source: Uint8Array<ArrayBuffer>, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>) {
 	const length = Number(Reflect.apply(LENGTH, source, [])), backing = Reflect.apply(BUFFER, source, []) as ArrayBuffer, offset = Number(Reflect.apply(OFFSET, source, []));
 	const bytes = new Uint8Array(length), owned = bytes.buffer; Reflect.apply(SET, bytes, [new Uint8Array(backing, offset, length)]);
 	let failed = false, primary: unknown, result!: Result;

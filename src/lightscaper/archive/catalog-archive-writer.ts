@@ -44,7 +44,7 @@ export async function writePhotoCatalogArchive<Document>(root: PhotoCatalogRootV
 		|| maximumStreamingOutputBytes > maximumPhotoCatalogStreamingOutputBytesV3()) throw new RangeError('Photo archive output bound exceeds its registered entry profile.');
 	const checkAbort = () => { if (signal) Reflect.apply(nativeAbort, signal, []); };
 	checkAbort();
-	const parts: Uint8Array<ArrayBuffer>[] = [], target = options.writable ?? new WritableStream<Uint8Array>({
+	const parts: Uint8Array<ArrayBuffer>[] = [], target = options.writable ?? new WritableStream({
 		write(bytes) { parts.push(new Uint8Array(bytes)); }, abort() { parts.length = 0; },
 	});
 	const destination = createScapeExportDestination(target, SCAPE_MIME_TYPE, options.writable ? maximumStreamingOutputBytes : blobMaximum);
@@ -91,7 +91,7 @@ export async function writePhotoCatalogArchive<Document>(root: PhotoCatalogRootV
 		await destination.finish(writer, signal, checkAbort);
 		return Object.freeze({ blob: options.writable ? null : new Blob(parts, { type: SCAPE_MIME_TYPE }), byteLength: destination.byteLength, manifest, document: prepared.document });
 	} catch (error) {
-		const cleanup: unknown[] = [...encoderCleanup]; try { await sequence?.close(); } catch (failure) { cleanup.push(failure); }
+		const cleanup = [...encoderCleanup]; try { await sequence?.close(); } catch (failure) { cleanup.push(failure); }
 		const observedAbort = signal !== undefined && Reflect.apply(nativeAborted, signal, []) === true
 			&& Object.is(error, Reflect.apply(nativeReason, signal, []));
 		const classification = observedAbort ? { primaryIsAbort: true } : undefined;
@@ -104,7 +104,7 @@ export async function writePhotoCatalogArchive<Document>(root: PhotoCatalogRootV
 			throw failure;
 		}
 	}
-	function consumeExpanded(bytes: number): void {
+	function consumeExpanded(bytes: number) {
 		if (bytes > SCAPE_ARCHIVE_LIMITS.maximumExpandedBytes - expandedBytes) throw new RangeError('Photo archive exceeds its shared expanded byte maximum.');
 		expandedBytes += bytes;
 	}

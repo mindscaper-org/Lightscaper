@@ -96,9 +96,9 @@ export async function decodePhotoCullingJpegCurrentV1(value: unknown, open: Open
 		let visited = 0;
 		for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
 			const source = mappedOffset(exif, x, y, width, height), target = mappedOffset(orientation, x, y, width, height);
-			const alpha = pixels.bytes[source + 3]!;
-			output.bytes[target] = alpha ? pixels.bytes[source]! : 0; output.bytes[target + 1] = alpha ? pixels.bytes[source + 1]! : 0;
-			output.bytes[target + 2] = alpha ? pixels.bytes[source + 2]! : 0; output.bytes[target + 3] = alpha;
+			const alpha = pixels.bytes[source + 3];
+			output.bytes[target] = alpha ? pixels.bytes[source] : 0; output.bytes[target + 1] = alpha ? pixels.bytes[source + 1] : 0;
+			output.bytes[target + 2] = alpha ? pixels.bytes[source + 2] : 0; output.bytes[target + 3] = alpha;
 			if (++visited % 65_536 === 0) {
 				await new Promise<void>(done => { setTimeout(done, 0); });
 				Reflect.apply(CHECK, signal, []); preview.check(); pixels.check(); output.check();
@@ -120,16 +120,16 @@ export async function decodePhotoCullingJpegCurrentV1(value: unknown, open: Open
 function descriptor(width: number, height: number) {
 	return { schemaVersion: 1 as const, width, height, sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const };
 }
-function integer(value: unknown, low: number, high: number): number {
+function integer(value: unknown, low: number, high: number) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < low || value > high) throw new RangeError('Camera preview requires bounded integer metadata.'); return value;
 }
-function ownMethod(value: unknown, key: string): (...args: unknown[]) => unknown {
+function ownMethod(value: unknown, key: string) {
 	if (typeof value !== 'object' || value === null) throw new TypeError('Camera JPEG session requires own data capabilities.');
 	const method = Object.getOwnPropertyDescriptor(value, key);
 	if (!method || !Object.hasOwn(method, 'value') || typeof method.value !== 'function') throw new TypeError('Camera JPEG session requires own callable capabilities.');
 	return method.value as (...args: unknown[]) => unknown;
 }
-function mappedOffset(orientation: number, x: number, y: number, width: number, height: number): number {
+function mappedOffset(orientation: number, x: number, y: number, width: number, height: number) {
 	if (orientation === 1) return (y * width + x) * 4;
 	if (orientation === 2) return (y * width + width - 1 - x) * 4;
 	if (orientation === 3) return ((height - 1 - y) * width + width - 1 - x) * 4;

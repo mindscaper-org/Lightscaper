@@ -18,7 +18,7 @@ export function normalizePhotoRasterExportPresetForProfileV1(profile: PhotoExpor
 	formatImageExportFilenameV1({ template: filenameTemplate, sourceFileName: 'original.png', index: 1, format });
 	const presetId = id(field(input, 'id'), 'export preset ID'), label = name(field(input, 'name'), 'export preset name');
 	const output = profile === 'current1' ? capturePhotoRasterExportOutputCurrentV1(field(input, 'output'), format) : capturePhotoRasterExportOutput(field(input, 'output'));
-	const preset = Object.freeze({ schemaVersion: 1 as const, id: presetId, name: label,
+	const preset = Object.freeze({ schemaVersion: 1, id: presetId, name: label,
 		format, filenameTemplate, output, sidecarEnabled });
 	checkPhotoExportPresetBytesV1(preset); return preset;
 }
@@ -33,6 +33,6 @@ export function normalizePhotoExportPresetCommandForProfileV1(profile: PhotoExpo
 	return Object.freeze({ type: 'save', expectedRevision, preset: normalizePhotoRasterExportPresetForProfileV1(profile,
 		field(record(input, 'save export preset', ['type', 'expectedRevision', 'preset']), 'preset')) });
 }
-export function checkPhotoExportPresetBytesV1(value: unknown): void {
+export function checkPhotoExportPresetBytesV1(value: unknown) {
 	if (new TextEncoder().encode(JSON.stringify(value)).byteLength > PHOTO_EXPORT_PRESETS_LIMITS_V1.maximumRowBytes) throw new RangeError('Photo export presets exceed their scalar byte bound.');
 }

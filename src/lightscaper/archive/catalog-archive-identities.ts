@@ -15,14 +15,14 @@ export class PhotoCatalogArchiveIdentityLedger {
 	}
 	get photoCount(): number { return this.#photos.size; }
 	get stackCount(): number { return this.#stacks.size; }
-	hasPhoto(id: string): boolean { return this.#photos.has(id); }
+	hasPhoto(id: string) { return this.#photos.has(id); }
 
-	admitPhoto(id: string): void {
+	admitPhoto(id: string) {
 		if (this.#photos.has(id)) throw new RangeError('Photo archive contains a duplicate photo identity.');
 		this.#admitBytes(id.length); this.#photos.set(id, false);
 	}
 
-	admitStack(id: string, members: readonly string[]): void {
+	admitStack(id: string, members: readonly string[]) {
 		if (this.#stacks.has(id)) throw new RangeError('Photo archive contains a duplicate stack identity.');
 		for (const member of members) {
 			if (!this.#photos.has(member)) throw new ReferenceError('Photo stack references a missing archive member.');
@@ -32,7 +32,7 @@ export class PhotoCatalogArchiveIdentityLedger {
 		for (const member of members) this.#photos.set(member, true);
 	}
 
-	#admitBytes(bytes: number): void {
+	#admitBytes(bytes: number) {
 		if (bytes > this.maximumBytes - this.#bytes) throw new RangeError('Photo archive exceeds its bounded identity inventory.');
 		this.#bytes += bytes;
 	}

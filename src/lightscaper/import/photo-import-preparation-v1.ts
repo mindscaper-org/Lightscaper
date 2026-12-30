@@ -52,7 +52,7 @@ async function* prepare(plan: PhotoImportPreparationPlanV1, openImage: OpenFrame
 		const timer = setTimeout(() => deadline.abort(new DOMException('Photo preparation exceeded its decode deadline.', 'TimeoutError')), IMAGE_IMPORT_LIMITS.maximumDecodeMillisecondsPerFile);
 		const signal = plan.signal ? AbortSignal.any([plan.signal, deadline.signal]) : deadline.signal;
 		let outcome: PhotoImportOutcomeV1;
-		try { outcome = await preparePhotoRasterOriginalV1(selected, index, plan.templates[index]!, openImage, signal); }
+		try { outcome = await preparePhotoRasterOriginalV1(selected, index, plan.templates[index], openImage, signal); }
 		catch (error) { plan.signal?.throwIfAborted(); outcome = Object.freeze({ outcome: 'failed', index, fileName: selected.fileName, error }); }
 		finally { clearTimeout(timer); }
 		plan.signal?.throwIfAborted();

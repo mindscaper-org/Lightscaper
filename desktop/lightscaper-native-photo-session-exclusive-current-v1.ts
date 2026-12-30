@@ -7,7 +7,7 @@ export class LightscaperNativePhotoSessionExclusiveCurrentV1 {
 	readonly #lease: Lease; readonly #handles: Handles;
 	#active: Active | undefined;
 	constructor(lease: Lease, handles: Handles) { this.#lease = lease; this.#handles = handles; }
-	admit(id: string | null, work?: Promise<unknown>): void {
+	admit(id: string | null, work?: Promise<unknown>) {
 		const active = this.#active;
 		if (active ? active.ending || id !== active.id : id !== null) throw new Error('Native request differs from the actual exclusive callback lane.');
 		if (active && work) { active.children.add(work); void work.then(() => { active.children.delete(work); }, () => { active.children.delete(work); }); }

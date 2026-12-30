@@ -187,8 +187,8 @@ export default function PhotoOriginalRecoveryDialog(props: PhotoOriginalRecovery
 	</AudioEditorDialogShell>;
 }
 
-function restorable(row: Row): boolean { return row.inspection.status === 'missing' || row.inspection.status === 'corrupt'; }
-function status(row: Row, copy: PhotoOriginalRecoveryDialogCopyV1): string {
+function restorable(row: Row) { return row.inspection.status === 'missing' || row.inspection.status === 'corrupt'; }
+function status(row: Row, copy: PhotoOriginalRecoveryDialogCopyV1) {
 	switch (row.inspection.status) {
 		case 'present': return copy.photoOriginalVerified;
 		case 'missing': return copy.photoOriginalMissing;

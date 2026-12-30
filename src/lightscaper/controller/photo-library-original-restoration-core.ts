@@ -21,7 +21,7 @@ export function admitPhotoLibraryOriginalRestorationRequestV1(value: unknown, op
 	Readonly<{ target: PhotoLibraryOriginalRestoreTargetV1; signal?: AbortSignal }> {
 	const input = record(value, 'original restoration target', ['schemaVersion', 'catalogRevision', 'activeImportId', 'photoRevision', 'binding']);
 	if (field(input, 'schemaVersion') !== 1) throw new RangeError('Unsupported original restoration target schema.');
-	const target = Object.freeze({ schemaVersion: 1 as const,
+	const target = Object.freeze({ schemaVersion: 1,
 		catalogRevision: integer(field(input, 'catalogRevision'), 0, Number.MAX_SAFE_INTEGER, 'restoration catalog revision'),
 		activeImportId: field(input, 'activeImportId') === null ? null : id(field(input, 'activeImportId'), 'restoration active import ID'),
 		photoRevision: integer(field(input, 'photoRevision'), 0, Number.MAX_SAFE_INTEGER, 'restoration photo revision'),
@@ -72,4 +72,4 @@ export async function restorePhotoLibraryOriginalBodyCore(catalogId: string, por
 }
 
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }

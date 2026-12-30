@@ -93,4 +93,4 @@ function readSignal(input: Readonly<Record<string, unknown>>): Readonly<{ signal
 	Reflect.apply(throwIfAborted, signal, []);
 	return { signal: signal as AbortSignal };
 }
-function revision(value: unknown): number { return integer(value, 0, Number.MAX_SAFE_INTEGER, 'stack expected revision'); }
+function revision(value: unknown) { return integer(value, 0, Number.MAX_SAFE_INTEGER, 'stack expected revision'); }

@@ -39,7 +39,7 @@ export function expandPhotoImportNameV1(fileName: string, selectedIndex: number,
 function parts(template: string): readonly string[] {
 	const result: string[] = [];
 	for (let index = 0; index < template.length; index++) {
-		const character = template[index]!;
+		const character = template[index];
 		if (character === '}') throw new RangeError('Photo rename template has an unmatched token.');
 		if (character !== '{') { result.push(character); continue; }
 		const end = template.indexOf('}', index + 1);

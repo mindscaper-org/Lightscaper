@@ -46,7 +46,7 @@ export async function runLightscaperNativeAssociationCurrentV1(options: Readonly
 	return Object.freeze({ request: await file(requestPath, 64 * 1024), result: await file(resultPath, 256 * 1024), process: processReceipt, native: result });
 }
 function validateResult(value: unknown, options: Readonly<LightscaperAssociationNativeOptionsCurrentV1>, operation: string,
-	archive: Readonly<LightscaperRegisteredAssociationArchiveCurrentV1 & { primaryPid?: number }>, byteLength: number): void {
+	archive: Readonly<LightscaperRegisteredAssociationArchiveCurrentV1 & { primaryPid?: number }>, byteLength: number) {
 	const mac = options.target === 'mac-arm64', windows = options.target.startsWith('win-');
 	const row = record(value, mac ? MAC_KEYS : windows ? WINDOWS_KEYS : LINUX_KEYS);
 	if (row.schemaVersion !== 1 || row.nonce !== archive.nonce || row.target !== options.target || row.sourceRevision !== options.sourceRevision

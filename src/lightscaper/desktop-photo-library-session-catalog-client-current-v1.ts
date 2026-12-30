@@ -9,7 +9,7 @@ import { readClosedDomainField as field, readClosedDomainRecord as record } from
 type Catalog = Storage['components']['catalog'];
 type Family = 'catalog' | 'query' | 'stacks' | 'saved';
 export function createDesktopPhotoSessionCatalogCurrentV1(c: Calls): Catalog {
-	const catalog = (value: unknown): void => { c.catalog(value); };
+	const catalog = (value: unknown) => { c.catalog(value); };
 	function call<Method extends keyof Catalog>(method: Method, family: Family, capture: () => { payload: Record<string, unknown>; signal?: AbortSignal }, mutation = false): ReturnType<Catalog[Method]> {
 		const work = c.own(() => { const packet = capture(); return c.send(family, () => packet.payload,
 			value => reply(method, value, c.descriptor.catalogId, packet.payload), packet.signal, false, mutation); });

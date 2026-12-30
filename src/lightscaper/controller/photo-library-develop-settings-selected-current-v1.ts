@@ -38,9 +38,9 @@ interface SelectedV4 {
 	merge(value: unknown): ImageDevelopStateThroughV4;
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 
-export function createPhotoDevelopSelectedSettingsCurrentV1(host: PhotoDevelopSelectedSettingsHostCurrentV1): Readonly<SelectedV4> {
+export function createPhotoDevelopSelectedSettingsCurrentV1(host: PhotoDevelopSelectedSettingsHostCurrentV1) {
 	return createPhotoDevelopSelectedSettingsForProfileV1('current4', host);
 }
 export function createPhotoDevelopSelectedSettingsForProfileV1(profile: 'current3', host: PhotoDevelopSelectedSettingsHostCurrentV1): Readonly<SelectedV3>;
@@ -90,7 +90,7 @@ export function createPhotoDevelopSelectedSettingsForProfileV1(profile: 'current
 				versionId: id(field(input, 'versionId', name), 'settings source version'), revision: integer(field(input, 'revision', name), 0, Number.MAX_SAFE_INTEGER, 'settings source revision'), develop, selection });
 		} catch (error) { check(signal); throw error; } })();
 		return Reflect.apply(run, host, [async (admitted: AbortSignal) => {
-			check(admitted); const catalogId = await Reflect.apply(initialize, host, []) as string; check(admitted);
+			check(admitted); const catalogId = await Reflect.apply(initialize, host, []); check(admitted);
 			if (catalogId !== source.catalogId) throw new RangeError('Selected settings source belongs to another catalog.');
 			const read = async () => {
 				const raw: unknown = await Reflect.apply(load, repository, [catalogId, source.photoId]); check(admitted);

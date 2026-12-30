@@ -9,7 +9,7 @@ import { oneOf } from '../catalog/value-validation.ts';
 import { isPhotoHdrOriginalBindingCurrentV1, normalizePhotoOriginalBindingCurrentV1, type PhotoHdrOriginalBindingCurrentV1 } from './photo-original-binding-current-v1.ts';
 import type { PhotoPreviewTierV1 } from './photo-preview-plan-v1.ts';
 
-export const PHOTO_HDR_PREVIEW_RECIPE_CURRENT_V1 = Object.freeze({ id: 'lightscaper.hdr-original-preview.linear-f32-srgb.rgba8-nearest', version: 1 as const });
+export const PHOTO_HDR_PREVIEW_RECIPE_CURRENT_V1 = Object.freeze({ id: 'lightscaper.hdr-original-preview.linear-f32-srgb.rgba8-nearest', version: 1 });
 export const PHOTO_HDR_PREVIEW_LIMITS_CURRENT_V1 = Object.freeze({ maximumSidePixels: 2048, maximumPixels: 4_194_304, maximumBytes: 16_777_216 });
 export interface PhotoHdrPreviewPlanCurrentV1 {
 	readonly schemaVersion: 1; readonly kind: 'photo-hdr-preview-plan'; readonly key: string;
@@ -27,10 +27,10 @@ export function planPhotoHdrPreviewCurrentV1(value: unknown): Readonly<PhotoHdrP
 	const binding = normalizePhotoOriginalBindingCurrentV1(field(input, 'binding', 'Current HDR preview request'));
 	if (!isPhotoHdrOriginalBindingCurrentV1(binding)) throw new TypeError('HDR previews require the named Current Original binding.');
 	const tier = oneOf(field(input, 'tier', 'Current HDR preview request'), ['thumbnail', 'fit-screen'] as const, 'HDR preview tier');
-	const source = Object.freeze({ schemaVersion: 1 as const, width: binding.width, height: binding.height,
-		sampleFormat: 'float32' as const, primaries: 'srgb' as const, transfer: 'linear' as const });
+	const source = Object.freeze({ schemaVersion: 1, width: binding.width, height: binding.height,
+		sampleFormat: 'float32', primaries: 'srgb', transfer: 'linear' });
 	const size = fitPixelSizeV1(binding.width, binding.height, SIDES[tier], SIDES[tier]);
-	const output = Object.freeze({ schemaVersion: 1 as const, ...size, sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const });
+	const output = Object.freeze({ schemaVersion: 1, ...size, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' });
 	const byteLength = planPixelFrameV1(output, PHOTO_HDR_PREVIEW_LIMITS_CURRENT_V1).byteLength;
 	const identity = ['lightscaper-photo-hdr-preview', 1, binding, source, tier, PHOTO_HDR_PREVIEW_RECIPE_CURRENT_V1, output];
 	const key = `photo-preview-sha256:${bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(identity))))}`;

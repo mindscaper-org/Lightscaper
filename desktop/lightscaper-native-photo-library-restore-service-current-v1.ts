@@ -94,13 +94,13 @@ export class LightscaperNativePhotoLibraryRestoreServiceCurrentV1{
 	 let actual:Promise<void>;try{actual=entry.file?.close()??Promise.resolve();}catch(error){actual=Promise.reject(error);}
 	 void actual.then(()=>{entry.retired=true;result.resolve();},error=>{this.#quarantine(entry,error);result.reject(error);});return result.promise;
 	}
-	#accept(owner:object):void{if(this.#closed||this.#closedOwners.has(owner))throw new Error('Native restore document is closed.');if(!owner||typeof owner!=='object')throw new TypeError('Native restore requires its actual document owner.');const held=slots.get(this.#key);if(held?.failed)throw held.failure;}
-	#find(owner:object):Entry{this.#accept(owner);const entry=this.#entry;if(!entry||entry.owner!==owner)throw new Error('Native restore belongs to another or absent document.');return entry;}
-	#dataAvailable(entry:Entry):void{if(entry.closing||entry.active||entry.retired)throw new Error('Native restore stream is busy or closing.');}
-	#id(entry:Entry,id:string):void{if(entry.id!==id)throw new Error('Native restore handle belongs to another stream.');}
-	#signal(entry:Entry):AbortSignal{return Reflect.apply(SIGNAL,entry.stop,[]) as AbortSignal;}
-	#settled(entry:Entry,work:Promise<unknown>):void{if(entry.active===work)entry.active=undefined;if(entry.retired&&!entry.failed)this.#release(entry);}
-	#release(entry:Entry):void{if(entry.failed)return;if(slots.get(this.#key)===entry)slots.delete(this.#key);if(this.#entry===entry)this.#entry=undefined;}
-	#quarantine(entry:Entry,error:unknown):void{entry.failed=true;entry.failure??=error;QUARANTINE.add({service:this,entry});}
+	#accept(owner:object){if(this.#closed||this.#closedOwners.has(owner))throw new Error('Native restore document is closed.');if(!owner||typeof owner!=='object')throw new TypeError('Native restore requires its actual document owner.');const held=slots.get(this.#key);if(held?.failed)throw held.failure;}
+	#find(owner:object){this.#accept(owner);const entry=this.#entry;if(!entry||entry.owner!==owner)throw new Error('Native restore belongs to another or absent document.');return entry;}
+	#dataAvailable(entry:Entry){if(entry.closing||entry.active||entry.retired)throw new Error('Native restore stream is busy or closing.');}
+	#id(entry:Entry,id:string){if(entry.id!==id)throw new Error('Native restore handle belongs to another stream.');}
+	#signal(entry:Entry){return Reflect.apply(SIGNAL,entry.stop,[]) as AbortSignal;}
+	#settled(entry:Entry,work:Promise<unknown>){if(entry.active===work)entry.active=undefined;if(entry.retired&&!entry.failed)this.#release(entry);}
+	#release(entry:Entry){if(entry.failed)return;if(slots.get(this.#key)===entry)slots.delete(this.#key);if(this.#entry===entry)this.#entry=undefined;}
+	#quarantine(entry:Entry,error:unknown){entry.failed=true;entry.failure??=error;QUARANTINE.add({service:this,entry});}
 }
 function cleanupNotice(receipt:Readonly<Receipt>):Readonly<Receipt>{return receipt.notices.includes('cleanup-failed')?receipt:Object.freeze({...receipt,notices:Object.freeze([...receipt.notices,'cleanup-failed' as const])});}

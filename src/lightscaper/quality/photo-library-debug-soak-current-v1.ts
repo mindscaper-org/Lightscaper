@@ -12,7 +12,7 @@ import { hashDebugBlobCurrentV1 as hashBody } from './photo-library-debug-bytes-
 export type { DebugSoakOptionsCurrentV1, DebugSoakReportCurrentV1 } from './photo-library-debug-soak-contract-current-v1.ts';
 const ADD = EventTarget.prototype.addEventListener, REMOVE = EventTarget.prototype.removeEventListener;
 const NAME = Object.getOwnPropertyDescriptor(File.prototype, 'name')!.get!, TYPE = Object.getOwnPropertyDescriptor(Blob.prototype, 'type')!.get!;
-const now = (): number => performance.now();
+const now = () => performance.now();
 interface OwnedSession { readonly session: Session; readonly close: () => Promise<void> }
 /** Finite opt-in diagnostic using complete actual Current Sessions. This is a
  * real-library mutation: diagnostic imports and reversible history remain. */
@@ -36,21 +36,21 @@ export async function runPhotoLibraryDebugSoakCurrentV1(value: DebugSoakOptionsC
 	const phases: Readonly<DebugPhaseReceiptCurrentV1>[] = [], originals: { photoId: string; sha256: string; byteLength: number }[] = [], outputs: Readonly<DebugOutputCurrentV1>[] = [];
 	const sourceHashes: Awaited<ReturnType<typeof hashBody>>[] = []; for (const file of files) sourceHashes.push(await hashBody(file, signal));
 	let owned: OwnedSession | undefined, importedPhotos = 0, failed = false, primary: unknown;
-	const open = async (): Promise<Session> => {
+	const open = async () => {
 		check(signal); const session = await create();
 		owners.sessionsOpened++; owners.activeSessions++; owners.maximumLiveSessions = Math.max(owners.maximumLiveSessions, owners.activeSessions);
 		let closing: Promise<void> | undefined; const close = bind(session.close, session);
 		owned = { session, close: () => { closing ??= close(); return closing; } };
 		check(signal); return session;
 	};
-	const close = async (): Promise<void> => {
+	const close = async () => {
 		const current = owned; if (!current) return;
 		try { await current.close(); } catch (error) { throw cleanupFailure([], error, current); }
 		if (owned === current) owned = undefined; owners.sessionsClosed++; owners.activeSessions--;
 	};
-	const onAbort = (): void => { if (owned) void owned.close().catch(() => undefined); };
+	const onAbort = () => { if (owned) void owned.close().catch(() => undefined); };
 	Reflect.apply(ADD, signal, ['abort', onAbort, { once: true }]);
-	const phase = async <Result>(iteration: number, name: DebugPhaseCurrentV1, count: number, work: () => Promise<Result>): Promise<Result> => {
+	const phase = async <Result>(iteration: number, name: DebugPhaseCurrentV1, count: number, work: () => Promise<Result>) => {
 		check(signal); const start = now();
 		if (observer) { try { Reflect.apply(observer, value, [Object.freeze({ iteration, phase: name, elapsedMilliseconds: 0, count, memory: debugMemoryCurrentV1(), owners: Object.freeze({ activeSessions: owners.activeSessions, activeExports: owners.activeExports }) })]); } catch { /* Observers cannot veto acknowledged native operations. */ } }
 		const result = await work(); phases.push(Object.freeze({ iteration, phase: name, elapsedMilliseconds: Math.max(0, now() - start), count, memory: debugMemoryCurrentV1(), owners: Object.freeze({ activeSessions: owners.activeSessions, activeExports: owners.activeExports }) })); return result;
@@ -73,8 +73,8 @@ export async function runPhotoLibraryDebugSoakCurrentV1(value: DebugSoakOptionsC
 			});
 			const baselines: Snapshot[] = [], edited: Snapshot[] = [];
 			for (let at = 0; at < ids.length; at++) {
-				const snapshot = await session.develop.read({ schemaVersion: 3, photoId: ids[at]! }, { signal }); baselines.push(snapshot);
-				const actual = await original(session, snapshot, signal), expected = sourceHashes[at]!;
+				const snapshot = await session.develop.read({ schemaVersion: 3, photoId: ids[at] }, { signal }); baselines.push(snapshot);
+				const actual = await original(session, snapshot, signal), expected = sourceHashes[at];
 				if (actual.sha256 !== expected.sha256 || actual.byteLength !== expected.byteLength) throw new Error('Diagnostic imported Original differs from the selected File.');
 				originals.push({ photoId: snapshot.photoId, ...actual });
 			}
@@ -86,7 +86,7 @@ export async function runPhotoLibraryDebugSoakCurrentV1(value: DebugSoakOptionsC
 			} });
 			await phase(iteration, 'export', ids.length, async () => { for (const snapshot of edited) outputs.push(await exportDebugPhotoCurrentV1(session, snapshot, iteration, signal, storage, owners)); });
 			await phase(iteration, 'restore', ids.length, async () => { for (let at = 0; at < baselines.length; at++) {
-				const baseline = baselines[at]!, saved = edited[at]!;
+				const baseline = baselines[at], saved = edited[at];
 				const ack = await session.develop.apply({ schemaVersion: 3, photoId: baseline.photoId, expectedRevision: saved.revision,
 					command: { type: 'select-develop-history', versionId: baseline.versionId, cursor: baseline.history.cursor } }, { signal });
 				if (JSON.stringify(ack.snapshot.develop) !== JSON.stringify(baseline.develop)) throw new Error('Diagnostic Develop history did not restore the original recipe.');
@@ -95,9 +95,9 @@ export async function runPhotoLibraryDebugSoakCurrentV1(value: DebugSoakOptionsC
 			await phase(iteration, 'reopen', ids.length, async () => {
 				const reopened = await open();
 				for (let at = 0; at < ids.length; at++) {
-					const baseline = baselines[at]!, snapshot = await reopened.develop.read({ schemaVersion: 3, photoId: baseline.photoId, versionId: baseline.versionId }, { signal });
+					const baseline = baselines[at], snapshot = await reopened.develop.read({ schemaVersion: 3, photoId: baseline.photoId, versionId: baseline.versionId }, { signal });
 					if (JSON.stringify(snapshot.develop) !== JSON.stringify(baseline.develop)) throw new Error('Diagnostic saved recipe changed after actual close/reopen.');
-					const actual = await original(reopened, snapshot, signal), expected = sourceHashes[at]!;
+					const actual = await original(reopened, snapshot, signal), expected = sourceHashes[at];
 					if (actual.sha256 !== expected.sha256 || actual.byteLength !== expected.byteLength) throw new Error('Diagnostic Original changed after actual close/reopen.');
 				}
 				await close();
@@ -111,7 +111,7 @@ export async function runPhotoLibraryDebugSoakCurrentV1(value: DebugSoakOptionsC
 	return Object.freeze({ schemaVersion: 1, kind: 'photo-library-debug-soak', iterations: rounds, importedPhotos, phases: Object.freeze(phases),
 		originals: Object.freeze(originals.map(item => Object.freeze(item))), outputs: Object.freeze(outputs), owners: Object.freeze({ ...owners }), memory: debugMemoryCurrentV1() });
 }
-async function original(session: Session, snapshot: Snapshot, signal: AbortSignal): Promise<Readonly<{ sha256: string; byteLength: number }>> {
+async function original(session: Session, snapshot: Snapshot, signal: AbortSignal) {
 	const capture = session.imageHandoffCurrent; if (!capture) throw new Error('Complete Current handoff is required for diagnostic Original verification.');
 	return capture.withCapture({ catalogId: snapshot.catalogId, photoId: snapshot.photoId, versionId: snapshot.versionId, expectedRevision: snapshot.revision }, async view => {
 		if (view.original.width * view.original.height > 1_048_576) throw new RangeError('Diagnostic Original exceeds one megapixel.');

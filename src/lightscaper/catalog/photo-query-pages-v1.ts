@@ -45,7 +45,7 @@ export async function readPhotoQueryPageInTransactionV1(stores: Readonly<Record<
 	const matches = photoQueryMatcherV1(root, query);
 	const bucket = continuation?.captureBucket ?? position?.captureBucket ?? 0;
 	const prefix: IDBValidKey[] = query.sort.field === 'capture-time' ? [catalog, bucket] : [catalog];
-	const maximum: IDBValidKey[] = [...prefix, []];
+	const maximum = [...prefix, []];
 	const after = continuation?.afterKey ? [...continuation.afterKey] : position ? [...position.key] : null;
 	const exclusive = continuation !== null || position === undefined;
 	const descending = query.sort.direction === 'descending';

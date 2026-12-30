@@ -75,6 +75,6 @@ export class PhotoRasterExportSidecarKernelV1 {
 		} catch (cause) { return this.failure(rasterFileName, signal, cause); }
 	}
 }
-function name(raster: string): string {
+function name(raster: string) {
 	return raster + PHOTO_EXPORT_SIDECAR_SUFFIX_V1;
 }

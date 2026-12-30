@@ -95,7 +95,7 @@ export class PhotoLibrarySessionV1 implements PhotoLibrarySessionPortV1, PhotoLi
 	}
 	async readStackSnapshot(photoId: string, options: PhotoLibraryStackOptionsV1 = {}) {
 		const request = admitPhotoLibraryStackReadV1([photoId], options);
-		return this.#stackRead((repository, catalogId, signal) => readPhotoLibraryStackSnapshotV1(repository, catalogId, request.photoIds[0]!, signal), request.signal);
+		return this.#stackRead((repository, catalogId, signal) => readPhotoLibraryStackSnapshotV1(repository, catalogId, request.photoIds[0], signal), request.signal);
 	}
 	async readStackMembers(binding: PhotoLibraryStackBindingV1, photoIds: readonly string[], options: PhotoLibraryStackOptionsV1 = {}) {
 		const request = admitPhotoLibraryStackMembersV1(binding, photoIds, options);
@@ -159,7 +159,7 @@ export class PhotoLibrarySessionV1 implements PhotoLibrarySessionPortV1, PhotoLi
 			|| typeof stacks.readStackState !== 'function' || typeof stacks.readStackPage !== 'function'
 			|| typeof stacks.loadStack !== 'function') throw new Error('Photo catalog backup is unavailable.');
 		const loader = backup.loadOriginal, originalSource = capturePhotoLibraryOriginalSourceCurrentV1(this.#ports.originalSource, typeof loader === 'function'
-			? (original, signal) => Reflect.apply(loader, backup, [original, signal]) as Promise<unknown> : undefined);
+			? (original, signal) => Reflect.apply(loader, backup, [original, signal]) : undefined);
 		const borrowed = {
 			stacks: { readStackState: stacks.readStackState.bind(stacks), readStackPage: stacks.readStackPage.bind(stacks), loadStack: stacks.loadStack.bind(stacks) },
 			catalog: { readSnapshot: backup.readSnapshot.bind(backup), captureSmartCollectionArchiveV1: backup.captureSmartCollectionArchiveV1.bind(backup),
@@ -408,7 +408,7 @@ export class PhotoLibrarySessionV1 implements PhotoLibrarySessionPortV1, PhotoLi
 		}, options.signal);
 	}
 
-	async #editPhoto<Result>(key: string, run: (owner: PhotoCommandOwnerV1, signal: AbortSignal) => Promise<Result>, signal?: AbortSignal): Promise<Result> {
+	async #editPhoto<Result>(key: string, run: (owner: PhotoCommandOwnerV1, signal: AbortSignal) => Promise<Result>, signal?: AbortSignal) {
 		return this.#mutation((catalogId, admitted) => this.#withPhoto(catalogId, key, admitted, run), signal);
 	}
 
@@ -489,14 +489,14 @@ export class PhotoLibrarySessionV1 implements PhotoLibrarySessionPortV1, PhotoLi
 		return { ids, notice };
 	}
 
-	async #presetOperation<Result>(run: () => Promise<Result>): Promise<Result> {
+	async #presetOperation<Result>(run: () => Promise<Result>) {
 		if (this.#presetActive) throw new Error('A photo import preset operation is already pending.');
 		this.#presetActive = true;
 		try { return await run(); }
 		finally { this.#presetActive = false; }
 	}
 
-	async #mutation<Result>(run: (catalogId: string, signal: AbortSignal) => Promise<Result>, signal?: AbortSignal, preReady = false): Promise<Result> {
+	async #mutation<Result>(run: (catalogId: string, signal: AbortSignal) => Promise<Result>, signal?: AbortSignal, preReady = false) {
 		if (this.#writing) throw new Error('A photo library change is already pending.');
 		this.#writing = true;
 		try {
@@ -526,7 +526,7 @@ function readCursor(value: string | null | undefined): PhotoCatalogContinuationV
 		indexRevision: integer(field(cursor, 'indexRevision'), 0, Number.MAX_SAFE_INTEGER, 'cursor revision'), scope, afterKey };
 }
 
-function errorMessage(error: unknown): string {
+function errorMessage(error: unknown) {
 	if (!error || typeof error !== 'object') return 'Photo preparation failed.';
 	const descriptor = Object.getOwnPropertyDescriptor(error, 'message');
 	return descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string' ? descriptor.value.slice(0, 2_048) : 'Photo preparation failed.';

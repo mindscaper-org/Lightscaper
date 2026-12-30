@@ -32,7 +32,7 @@ export function preparePhotoSmartCollectionPackRecordV1(value: unknown): Readonl
 }
 
 /** Framing bytes plus one admitted complete saved recipe, never its private database projection. */
-export function measurePhotoSmartCollectionPackRecordV1(value: unknown): number {
+export function measurePhotoSmartCollectionPackRecordV1(value: unknown) {
 	return 4 + metadataBytes(value, PHOTO_SMART_COLLECTION_PACK_LIMITS_V1.maximumRecordBytes).bytes.byteLength;
 }
 
@@ -103,7 +103,7 @@ function metadataBytes(value: unknown, maximum: number) {
 	if (bytes.byteLength < 1 || bytes.byteLength > maximum) throw new RangeError('Smart collection pack record exceeds its byte limit.');
 	return { definition, bytes };
 }
-function completeDefinition(value: unknown): PhotoSmartCollectionV1 {
+function completeDefinition(value: unknown) {
 	if (value !== null && typeof value === 'object' && completeDefinitions.has(value)) return value as PhotoSmartCollectionV1;
 	const input = readClosedDomainRecord(value, 'smart collection pack definition',
 		['schemaVersion', 'kind', 'catalogId', 'id', 'revision', 'name', 'query']);
@@ -117,12 +117,12 @@ function completeDefinition(value: unknown): PhotoSmartCollectionV1 {
 	const definition = normalizePhotoSmartCollectionV1(value); completeDefinitions.add(definition); return definition;
 }
 /** Release framing/text/parsed input before awaiting the one normalized recipe consumer. */
-function canonicalDefinition(bytes: Uint8Array): PhotoSmartCollectionV1 {
+function canonicalDefinition(bytes: Uint8Array) {
 	const text = DECODER.decode(bytes), definition = completeDefinition(JSON.parse(text) as unknown);
 	if (JSON.stringify(definition) !== text) throw new RangeError('Smart collection pack records require exact canonical JSON bytes.');
 	return definition;
 }
-function admit(definition: PhotoSmartCollectionV1, ids: Set<string>, catalogId: string | null, maximum: number): string {
+function admit(definition: PhotoSmartCollectionV1, ids: Set<string>, catalogId: string | null, maximum: number) {
 	if (ids.has(definition.id)) throw new RangeError('Smart collection pack contains duplicate saved identities.');
 	if (ids.size >= maximum) throw new RangeError('Smart collection pack exceeds its record limit.');
 	if (catalogId !== null && catalogId !== definition.catalogId) throw new RangeError('Smart collection pack contains different catalogs.');
@@ -132,7 +132,7 @@ function* chunks(bytes: Uint8Array, span: number, check: () => void) {
 	for (let offset = 0; offset < bytes.byteLength; offset += span) { check(); yield bytes.subarray(offset, offset + span); }
 	check();
 }
-function rethrowCleanup(failed: boolean, failure: unknown, cleanupFailed: boolean, cleanupFailure: unknown): void {
+function rethrowCleanup(failed: boolean, failure: unknown, cleanupFailed: boolean, cleanupFailure: unknown) {
 	if (!cleanupFailed) return;
 	if (failed) throw new AggregateError([failure, cleanupFailure], 'Smart collection pack operation and cleanup both failed.', { cause: failure });
 	throw cleanupFailure;
@@ -152,9 +152,9 @@ function resolveOptions(options: PhotoSmartCollectionPackOptionsV1): Readonly<{ 
 function privateCancellation(signal: AbortSignal | undefined) {
 	if (signal === undefined) return { signal, check() {}, close() {} };
 	const stop = new NativeAbortController();
-	const forward = (): void => { Reflect.apply(nativeAbort, stop, [Reflect.apply(nativeReason, signal, [])]); };
-	const check = (): void => { Reflect.apply(nativeThrow, stop.signal, []); };
+	const forward = () => { Reflect.apply(nativeAbort, stop, [Reflect.apply(nativeReason, signal, [])]); };
+	const check = () => { Reflect.apply(nativeThrow, stop.signal, []); };
 	Reflect.apply(nativeAdd, signal, ['abort', forward, { once: true }]);
 	if (Reflect.apply(nativeAborted, signal, []) === true) forward();
-	return { signal: stop.signal, check, close(): void { Reflect.apply(nativeRemove, signal, ['abort', forward]); } };
+	return { signal: stop.signal, check, close() { Reflect.apply(nativeRemove, signal, ['abort', forward]); } };
 }

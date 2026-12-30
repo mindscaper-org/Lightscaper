@@ -72,7 +72,7 @@ export function dispatchLightscaperNativePhotoSessionDomainCurrentV1(lease: Leas
 	if (family === 'settings') return settings(lease, p, signal);
 	return Promise.reject(new TypeError('Unknown native domain operation.'));
 }
-async function settings(lease: Lease, p: Packet, signal: AbortSignal): Promise<unknown> {
+async function settings(lease: Lease, p: Packet, signal: AbortSignal) {
 	const domain = p.domain, op = p.operation, key = op === 'read-import-intent' ? '' : keyFor(lease.catalogId, domain);
 	const selected = lease.components.settings;
 	if (op === 'read-import-intent') return selected.readImportIntentCurrentV1(lease.catalogId);
@@ -97,7 +97,7 @@ async function settings(lease: Lease, p: Packet, signal: AbortSignal): Promise<u
 	throw new TypeError('Unknown fixed settings operation.');
 }
 /** Only actual owning write acknowledgements bypass a later read fence. */
-export function lightscaperNativePhotoSessionOwnsAckCurrentV1(family: string, p: Packet, result: unknown): boolean {
+export function lightscaperNativePhotoSessionOwnsAckCurrentV1(family: string, p: Packet, result: unknown) {
 	const op = p.operation;
 	if (family === 'catalog') return op === 'create' || op === 'publish' || op === 'publish-derived' || op === 'save-photo' || op === 'save-root';
 	if (family === 'query') return op === 'rebuild-v1' || op === 'rebuild-v2';

@@ -60,7 +60,7 @@ async function captureAuthority(runtime: PhotoRasterExportBatchDestinations, mem
 	const receipt = (): Readonly<PhotoRasterJournalDestinationReceiptV1> => Object.freeze({ deliveries: Object.freeze([...deliveries].map(([jobId, ack]) => Object.freeze({ jobId, ack }))),
 		...(sidecarEnabled ? { sidecarDeliveries: Object.freeze([...sidecarDeliveries].map(([jobId, ack]) => Object.freeze({ jobId, ack }))) } : {}),
 		publicationFailures: Object.freeze([...publications].map(([jobId, cause]) => Object.freeze({ jobId, cause }))) });
-	const pin = <Method>(name: string): Method => {
+	const pin = <Method>(name: string) => {
 		if (!runtime || typeof runtime !== 'object') throw new TypeError('Photo export destinations require native ports.');
 		const descriptor = Object.getOwnPropertyDescriptor(runtime, name), fn: unknown = descriptor?.value;
 		if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof fn !== 'function') throw new TypeError('Photo export destinations require own native ports.');
@@ -77,11 +77,11 @@ async function captureAuthority(runtime: PhotoRasterExportBatchDestinations, mem
 	}
 	const pending = new Set<Promise<unknown>>(), failed: unknown[] = [], attempted = new Set<string>();
 	let closed = false, retirement: Promise<void> | null = null;
-	const memberId = (member: Readonly<PhotoRasterExportBatchMemberV1>): string => {
+	const memberId = (member: Readonly<PhotoRasterExportBatchMemberV1>) => {
 		if (closed) throw new DOMException('Photo export journal destinations retired.', 'AbortError');
 		const jobId = members.get(member); if (!jobId) throw new TypeError('Photo export destination member is outside its captured plan.'); return jobId;
 	};
-	const join = <Result>(invoke: () => Promise<Result>): Promise<Result> => {
+	const join = <Result>(invoke: () => Promise<Result>) => {
 		const work = invoke(); pending.add(work);
 		void work.then(() => { pending.delete(work); }, error => { pending.delete(work); failed.push(error); }); return work;
 	};

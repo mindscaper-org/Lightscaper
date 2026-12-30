@@ -88,8 +88,8 @@ export default function PhotoStackDialog(props: PhotoStackDialogPropsV1) {
 function StackDraft(props: PhotoStackDialogPropsV1 & Readonly<{ snapshot: PhotoLibraryStackSnapshotV1;
 	ids: readonly string[]; current: () => boolean; close: () => void }>) {
 	const { copy, snapshot } = props;
-	const [ids, setIds] = useState<readonly string[]>(() => Object.freeze([...props.ids]));
-	const [cover, setCover] = useState(snapshot.stack?.coverPhotoId ?? props.ids[0]!);
+	const [ids, setIds] = useState(() => Object.freeze([...props.ids]));
+	const [cover, setCover] = useState(snapshot.stack?.coverPhotoId ?? props.ids[0]);
 	const [offset, setOffset] = useState(0), [names, setNames] = useState(props.members);
 	const [pending, setPending] = useState(false), [error, setError] = useState<string | null>(null);
 	const active = useRef(false), live = useRef(true), read = useRef<AbortController | null>(null), first = useRef<HTMLButtonElement>(null), focused = useRef(false);
@@ -124,7 +124,7 @@ function StackDraft(props: PhotoStackDialogPropsV1 & Readonly<{ snapshot: PhotoL
 	};
 	const move = (index: number, delta: number) => {
 		if (!current() || locked || active.current || index + delta < 0 || index + delta >= ids.length) return;
-		const next = [...ids]; [next[index], next[index + delta]] = [next[index + delta]!, next[index]!]; setIds(Object.freeze(next));
+		const next = [...ids]; [next[index], next[index + delta]] = [next[index + delta], next[index]]; setIds(Object.freeze(next));
 		if (next.slice(offset, offset + 64).some(id => !names.some(row => row.photoId === id))) void page(offset, next);
 	};
 	const publish = async (dissolve = false) => {
@@ -168,7 +168,7 @@ function StackDraft(props: PhotoStackDialogPropsV1 & Readonly<{ snapshot: PhotoL
 		{snapshot.stack && <p>{copy.photoStackDissolveDescription}</p>}
 	</>;
 }
-function message(value: unknown, fallback: string): string {
+function message(value: unknown, fallback: string) {
 	try { const field = value && typeof value === 'object' ? Object.getOwnPropertyDescriptor(value, 'message') : undefined;
 		if (field && Object.hasOwn(field, 'value') && typeof field.value === 'string') return field.value.slice(0, 2048);
 	} catch { /* Caller errors cannot revoke a durable acknowledgment. */ }

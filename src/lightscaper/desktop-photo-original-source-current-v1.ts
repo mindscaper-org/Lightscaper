@@ -60,9 +60,9 @@ export class DesktopPhotoOriginalSourceCurrentV1 implements PhotoLibraryOriginal
 		if (groups.some(value => value !== undefined)) {
 			if (groups.some(value => typeof value !== 'function')) throw new TypeError('Original group transport requires all three own callable methods.');
 			const [openGroup, readGroup, closeGroup] = groups as [GroupTransport['openGroup'], GroupTransport['readGroup'], GroupTransport['closeGroup']];
-			this.#group = Object.freeze<GroupTransport>({ openGroup: value => Reflect.apply(openGroup, transport, [value]) as Promise<unknown>,
-				readGroup: (value, index, offset, length) => Reflect.apply(readGroup, transport, [value, index, offset, length]) as Promise<unknown>,
-				closeGroup: value => Reflect.apply(closeGroup, transport, [value]) as Promise<void> });
+			this.#group = Object.freeze<GroupTransport>({ openGroup: value => Reflect.apply(openGroup, transport, [value]),
+				readGroup: (value, index, offset, length) => Reflect.apply(readGroup, transport, [value, index, offset, length]),
+				closeGroup: value => Reflect.apply(closeGroup, transport, [value]) });
 			this.acquireGroup = (value, options = {}) => this.#acquireGroup(value, options);
 		}
 		const config = record(options, 'desktop Original source options', ['storage', 'createId'], []);
@@ -73,7 +73,7 @@ export class DesktopPhotoOriginalSourceCurrentV1 implements PhotoLibraryOriginal
 		const configured = Object.hasOwn(config, 'createId') ? field(config, 'createId', 'desktop Original source options') : undefined;
 		if (configured !== undefined && typeof configured !== 'function') throw new TypeError('Original staging requires a directory ID factory.');
 		const generate = configured as (() => string) | undefined;
-		this.#createId = generate ? () => Reflect.apply(generate, options, []) as string : () => crypto.randomUUID();
+		this.#createId = generate ? () => Reflect.apply(generate, options, []) : () => crypto.randomUUID();
 	}
 
 	readonly acquire = (value: unknown, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<Readonly<DesktopPhotoOriginalLeaseCurrentV1>> => {
@@ -150,9 +150,9 @@ export class DesktopPhotoOriginalSourceCurrentV1 implements PhotoLibraryOriginal
 			const id = ticketId(result); entry.release = this.#release(Object.freeze({ id }));
 			if (isAborted(entry.signal)) void entry.release().catch(() => undefined);
 			const issued = ticket(result, captured); check(entry.signal);
-			const body = await entry.stages[0]!.materialize(this.#storage, this.#createId, this.#transport, issued, entry.signal); check(entry.signal);
+			const body = await entry.stages[0].materialize(this.#storage, this.#createId, this.#transport, issued, entry.signal); check(entry.signal);
 			entry.published = true; let closing: Promise<void> | undefined;
-			return Object.freeze({ body, close: (): Promise<void> => {
+			return Object.freeze({ body, close: () => {
 				closing ??= Promise.resolve().then(async () => {
 					const errors = await this.#retire(entry);
 					if (errors.length) throw combine(errors, 'Original File lease retirement failed.');
@@ -176,23 +176,23 @@ export class DesktopPhotoOriginalSourceCurrentV1 implements PhotoLibraryOriginal
 			}
 			const result = await transport.openGroup(plan.requests), id = groupId(result), authority = Object.freeze({ id });
 			let release: Promise<void> | undefined;
-			entry.release = (): Promise<void> => {
+			entry.release = () => {
 				release ??= Promise.resolve().then(() => transport.closeGroup(authority)); return release;
 			};
 			if (isAborted(entry.signal)) void entry.release().catch(() => undefined);
 			const issued = groupTicket(result, plan.requests); check(entry.signal); const bodies: File[] = [];
 			for (let index = 0; index < plan.requests.length; index++) {
-				check(entry.signal); const original = issued.originals[index]!, representative = plan.representatives[index]!;
+				check(entry.signal); const original = issued.originals[index], representative = plan.representatives[index];
 				const pull = (offset: number, length: number) => transport.readGroup(authority, index, offset, length);
 				if (representative === index) {
 					const stage = new DesktopPhotoOriginalStageCurrentV1(); entry.stages.push(stage);
 					bodies.push(await stage.materialize(this.#storage, this.#createId, { read: (_ticket, offset, length) => pull(offset, length) }, { id, original }, entry.signal));
 				} else {
-					await authenticateDesktopPhotoOriginalGroupAliasCurrentV1(original, pull, entry.signal); bodies.push(bodies[representative]!);
+					await authenticateDesktopPhotoOriginalGroupAliasCurrentV1(original, pull, entry.signal); bodies.push(bodies[representative]);
 				}
 			}
 			check(entry.signal); entry.published = true; let closing: Promise<void> | undefined;
-			return Object.freeze({ bodies: Object.freeze(bodies), close: (): Promise<void> => {
+			return Object.freeze({ bodies: Object.freeze(bodies), close: () => {
 				closing ??= Promise.resolve().then(async () => { const errors = await this.#retire(entry); if (errors.length) throw combine(errors, 'Original group File lease retirement failed.'); });
 				return closing;
 			} });
@@ -202,20 +202,20 @@ export class DesktopPhotoOriginalSourceCurrentV1 implements PhotoLibraryOriginal
 		}
 	}
 
-	#release(value: Readonly<{ id: string }>): () => Promise<void> {
+	#release(value: Readonly<{ id: string }>) {
 		let closing: Promise<void> | undefined;
 		return () => {
 			if (closing) return closing;
 			let resolve!: () => void, reject!: (error: unknown) => void;
-			closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+			closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 			try { void this.#transport.close(value).then(resolve, reject); } catch (error) { reject(error); }
 			void closing.catch(() => undefined); return closing;
 		};
 	}
 
-	async #retire(entry: Entry, reason?: unknown): Promise<unknown[]> {
+	async #retire(entry: Entry, reason?: unknown) {
 		const errors: unknown[] = [], release = entry.release?.();
-		const failed = (error: unknown): void => {
+		const failed = (error: unknown) => {
 			remember(errors, error); this.#quarantined.add(entry); this.#latch(entry, error);
 		};
 		// Fence the first known cleanup refusal immediately; independently join
@@ -236,13 +236,13 @@ export class DesktopPhotoOriginalSourceCurrentV1 implements PhotoLibraryOriginal
 		}
 	}
 
-	#link(entry: Entry, options: unknown): void {
+	#link(entry: Entry, options: unknown) {
 		const signalDescriptor = options && typeof options === 'object' ? Object.getOwnPropertyDescriptor(options, 'signal') : undefined;
 		const external: unknown = signalDescriptor && Object.hasOwn(signalDescriptor, 'value') ? signalDescriptor.value : undefined;
 		if (external !== undefined) assertPhotoStackQuerySignalV1(external);
-		const caller = external as AbortSignal | undefined;
-		const cancelled = (): void => { if (!entry.published && entry.release) void entry.release().catch(() => undefined); };
-		const forward = (): void => { if (caller && !isAborted(entry.signal)) Reflect.apply(ABORT, entry.controller, [Reflect.apply(REASON, caller, [])]); };
+		const caller = external;
+		const cancelled = () => { if (!entry.published && entry.release) void entry.release().catch(() => undefined); };
+		const forward = () => { if (caller && !isAborted(entry.signal)) Reflect.apply(ABORT, entry.controller, [Reflect.apply(REASON, caller, [])]); };
 		entry.detach = () => {
 			Reflect.apply(REMOVE, entry.signal, ['abort', cancelled]);
 			if (caller) Reflect.apply(REMOVE, caller, ['abort', forward]);
@@ -254,9 +254,9 @@ export class DesktopPhotoOriginalSourceCurrentV1 implements PhotoLibraryOriginal
 	}
 	#assertAccepting(): void { if (this.#closed || this.#cleanupFailures.length) throw new Error('Original staging source is closed or retirement is unproved.'); }
 }
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
-function isAborted(signal: AbortSignal): boolean { return Reflect.apply(ABORTED, signal, []) === true; }
-function remember(errors: unknown[], value: unknown): void { if (!errors.some(error => Object.is(error, value))) errors.push(value); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
+function isAborted(signal: AbortSignal) { return Reflect.apply(ABORTED, signal, []) === true; }
+function remember(errors: unknown[], value: unknown) { if (!errors.some(error => Object.is(error, value))) errors.push(value); }
 function combine(values: readonly unknown[], message: string): unknown {
 	const errors: unknown[] = []; for (const value of values) remember(errors, value);
 	return errors.length === 1 ? errors[0] : new AggregateError(errors, message, { cause: errors[0] });

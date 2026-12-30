@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { PhotoLibraryBatchRenameItemV1, PhotoLibraryBatchRenamePlanV1, PhotoLibraryBatchRenameReceiptV1,
-	PhotoLibraryBatchRenameSnapshotV1, PhotoLibraryBatchRenameUndoItemV1, PhotoLibraryBatchRenameUndoV1 } from '../../common/editor/photo-library-batch-rename-port-v1.ts';
+	PhotoLibraryBatchRenameSnapshotV1, PhotoLibraryBatchRenameUndoV1 } from '../../common/editor/photo-library-batch-rename-port-v1.ts';
 import { validateLightscaperDocumentV1 } from '../catalog/documents.ts';
 import type { PhotoCatalogRepositoryV1 } from '../catalog/repository.ts';
 import { field, id, record } from '../catalog/value-validation.ts';
@@ -53,7 +53,7 @@ export async function readPhotoLibraryBatchRenameSelectionV1(ports: PhotoBatchRe
 		const selection: PhotoLibraryBatchRenameSnapshotV1['selection'][number][] = [];
 		for (let position = 0; position < selected.length; position++) {
 			check(signal);
-			const key = selected[position]!;
+			const key = selected[position];
 			const value = await ports.repository.loadPhoto(catalogId, key); check(signal);
 			if (value === null) throw new ReferenceError('Batch rename photo is missing.');
 			const photo = validateLightscaperDocumentV1(value);
@@ -77,9 +77,9 @@ export async function undoPhotoLibraryBatchRenameV1(ports: PhotoBatchRenameSessi
 }
 
 async function runBatch(ports: PhotoBatchRenameSessionPortsV1, packet: PhotoLibraryBatchRenamePlanV1 | PhotoLibraryBatchRenameUndoV1,
-	action: 'rename' | 'undo', outerSignal?: AbortSignal): Promise<PhotoLibraryBatchRenameReceiptV1> {
+	action: 'rename' | 'undo', outerSignal?: AbortSignal) {
 	const outcomes: PhotoLibraryBatchRenameItemV1[] = [];
-	const inverse: PhotoLibraryBatchRenameUndoItemV1[] = packet.kind === 'photo-batch-rename-undo' ? [...packet.items] : [];
+	const inverse = packet.kind === 'photo-batch-rename-undo' ? [...packet.items] : [];
 	let started = false, activeSignal: AbortSignal | undefined;
 	let completion: PhotoLibraryBatchRenameReceiptV1['completion'] = 'finished', message: string | null = null;
 	try {
@@ -87,7 +87,7 @@ async function runBatch(ports: PhotoBatchRenameSessionPortsV1, packet: PhotoLibr
 			if (catalogId !== packet.catalogId) throw new RangeError('Batch rename differs from the current catalog identity.');
 			started = true; activeSignal = signal;
 			for (let position = 0; position < packet.items.length; position++) {
-				const item = packet.items[position]!, before = outcomes.length;
+				const item = packet.items[position], before = outcomes.length;
 				try {
 					check(signal);
 					await ports.withPhoto(catalogId, item.photoId, signal, async (owner, admitted) => {
@@ -124,10 +124,10 @@ async function runBatch(ports: PhotoBatchRenameSessionPortsV1, packet: PhotoLibr
 	checkBatchRenameBytes(receipt, PHOTO_BATCH_RENAME_RECEIPT_MAXIMUM_BYTES_V1, 'Batch rename receipt'); return receipt;
 }
 
-function check(signal: AbortSignal): void { Reflect.apply(nativeAbort, signal, []); }
-function aborted(signal?: AbortSignal): boolean { return signal !== undefined && (Reflect.apply(nativeAborted, signal, []) as unknown) === true; }
+function check(signal: AbortSignal) { Reflect.apply(nativeAbort, signal, []); }
+function aborted(signal?: AbortSignal) { return signal !== undefined && (Reflect.apply(nativeAborted, signal, []) as unknown) === true; }
 function task(): Promise<void> { return new Promise(resolve => { setTimeout(resolve, 0); }); }
-function failureMessage(error: unknown): string {
+function failureMessage(error: unknown) {
 	try {
 		const descriptor = error && typeof error === 'object' ? Object.getOwnPropertyDescriptor(error, 'message') : undefined;
 		if (descriptor && 'value' in descriptor && typeof descriptor.value === 'string') return descriptor.value.slice(0, PHOTO_BATCH_RENAME_ERROR_MAXIMUM_UNITS_V1);

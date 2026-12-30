@@ -61,7 +61,7 @@ export async function materializeDesktopPhotoArchiveFileCurrentV1(
 	let parent: DesktopPhotoArchiveDirectoryCurrentV1 | undefined, name: string | undefined;
 	let owned = false, writer: ArchiveWritable | undefined, writerNeedsAbort = false, file: File | undefined;
 	let closeWork: Promise<void> | undefined;
-	const close = (): Promise<void> => {
+	const close = () => {
 		closeWork ??= Promise.resolve().then(async () => {
 			if (!owned || !parent || !name) return;
 			try { await parent.removeEntry(name, { recursive: true }); }
@@ -88,7 +88,7 @@ export async function materializeDesktopPhotoArchiveFileCurrentV1(
 		const directory = await parent.getDirectoryHandle(name, { create: true }); owned = true; check(options.signal);
 		const handle = await directory.getFileHandle(descriptor.name, { create: true }); check(options.signal);
 		writer = await handle.createWritable({ keepExistingData: false }); writerNeedsAbort = true; check(options.signal);
-		const fetcher: DesktopPhotoArchiveFetchCurrentV1 = options.fetch ?? ((url, init) => globalThis.fetch(url, init));
+		const fetcher = options.fetch ?? ((url, init) => globalThis.fetch(url, init));
 		for (let offset = 0; offset < descriptor.size;) {
 			check(options.signal);
 			const length = Math.min(DESKTOP_PHOTO_ARCHIVE_RANGE_BYTES_CURRENT_V1, descriptor.size - offset);
@@ -120,7 +120,7 @@ export async function materializeDesktopPhotoArchiveFileCurrentV1(
 }
 
 async function transferRange(descriptor: Readonly<DesktopLightscaperArchiveOpenDescriptorCurrentV1>, start: number, length: number,
-	writer: ArchiveWritable, fetcher: DesktopPhotoArchiveFetchCurrentV1, signal?: AbortSignal): Promise<void> {
+	writer: ArchiveWritable, fetcher: DesktopPhotoArchiveFetchCurrentV1, signal?: AbortSignal) {
 	const end = start + length - 1;
 	let response: ArchiveResponse;
 	try { response = await fetcher(descriptor.url, { method: 'GET', headers: Object.freeze({ Range: `bytes=${start}-${end}` }),
@@ -132,7 +132,7 @@ async function transferRange(descriptor: Readonly<DesktopLightscaperArchiveOpenD
 	// closed is a terminal witness, not a second owner of an already observed
 	// read error. Keep its rejection handled while an OPFS write is pending.
 	const closed = reader.closed.then(() => { terminal = true; }, () => { terminal = true; });
-	const cancel = (reason?: unknown): Promise<void> => {
+	const cancel = (reason?: unknown) => {
 		if (terminal && !cancelling) return Promise.resolve();
 		cancelling ??= Promise.resolve().then(() => reader.cancel(reason));
 		void cancelling.catch(() => undefined); return cancelling;
@@ -168,7 +168,7 @@ async function transferRange(descriptor: Readonly<DesktopLightscaperArchiveOpenD
 	if (failures.length) throw failure(failures, 'Photo archive range read or retirement failed.');
 }
 
-function releaseId(value: unknown): string {
+function releaseId(value: unknown) {
 	if (!value || typeof value !== 'object') throw new TypeError('Photo archive opening requires its native capability descriptor.');
 	const field = Object.getOwnPropertyDescriptor(value, 'id');
 	if (!field || !Object.hasOwn(field, 'value') || typeof field.value !== 'string' || !/^[a-f0-9]{64}$/u.test(field.value)) {
@@ -176,9 +176,9 @@ function releaseId(value: unknown): string {
 	}
 	return field.value;
 }
-function notFound(error: unknown): boolean {
+function notFound(error: unknown) {
 	return error instanceof DOMException && error.name === 'NotFoundError';
 }
-function check(signal?: AbortSignal): void { if (signal) Reflect.apply(CHECK, signal, []); }
-function remember(errors: unknown[], value: unknown): void { if (!errors.some(error => Object.is(error, value))) errors.push(value); }
+function check(signal?: AbortSignal) { if (signal) Reflect.apply(CHECK, signal, []); }
+function remember(errors: unknown[], value: unknown) { if (!errors.some(error => Object.is(error, value))) errors.push(value); }
 function failure(errors: readonly unknown[], label: string): unknown { return errors.length === 1 ? errors[0] : new AggregateError(errors, label, { cause: errors[0] }); }

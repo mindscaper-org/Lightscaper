@@ -55,7 +55,7 @@ export class DesktopPhotoRawSourceCurrentV1 {
 		} catch (error) { finish(); reject(error); }
 		return work;
 	}
-	async #run<Value>(request: Request, consume: (view: Readonly<Frame> | Readonly<Preview> | Readonly<InputFrame>) => Value | Promise<Value>, signal: AbortSignal, body?: Blob): Promise<Result<Value>> {
+	async #run<Value>(request: Request, consume: (view: Readonly<Frame> | Readonly<Preview> | Readonly<InputFrame>) => Value | Promise<Value>, signal: AbortSignal, body?: Blob) {
 		let backing: ArrayBuffer | undefined, expectedBytes = 0;
 		let id: string | undefined, plane: Uint8Array<ArrayBuffer> | undefined, failure: unknown, failed = false, result: Result<Value> | undefined;
 		try {
@@ -104,12 +104,12 @@ export class DesktopPhotoRawSourceCurrentV1 {
 		}
 		if (failed) throw failure; if (!result) throw new Error('Renderer RAW has no terminal result.'); return result;
 	}
-	#quarantine(error: unknown): void { this.#failure = this.#failed ? new AggregateError([this.#failure, error], 'Renderer RAW retirement remains unproved.', { cause: error }) : error; this.#failed = true; QUARANTINE.add(this); }
-	#stopOwner(): void { if (!this.#closed) { this.#closed = true; Reflect.apply(ABORT, this.#stop, [new DOMException('Renderer RAW owner stopped.', 'AbortError')]); } }
-	stop(): void { this.#stopOwner(); }
-	close(): Promise<void> {
+	#quarantine(error: unknown) { this.#failure = this.#failed ? new AggregateError([this.#failure, error], 'Renderer RAW retirement remains unproved.', { cause: error }) : error; this.#failed = true; QUARANTINE.add(this); }
+	#stopOwner() { if (!this.#closed) { this.#closed = true; Reflect.apply(ABORT, this.#stop, [new DOMException('Renderer RAW owner stopped.', 'AbortError')]); } }
+	stop() { this.#stopOwner(); }
+	close() {
 		if (this.#closing) return this.#closing;
-		let resolve!: () => void, reject!: (error: unknown) => void; this.#closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+		let resolve!: () => void, reject!: (error: unknown) => void; this.#closing = new Promise((yes, no) => { resolve = yes; reject = no; });
 		const work = this.#active; try { this.#stopOwner(); } catch (error) { this.#quarantine(error); }
 		void Promise.resolve().then(async () => { if (work) await Promise.allSettled([work]); if (this.#failed) throw this.#failure; }).then(resolve, reject); return this.#closing;
 	}

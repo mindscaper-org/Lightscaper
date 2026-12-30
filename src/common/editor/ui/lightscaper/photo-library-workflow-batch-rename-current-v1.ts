@@ -26,7 +26,7 @@ export function capturePhotoLibraryBatchRenameCurrentV1(session: object,
 	} catch (error) { check(); throw error; }
 }
 
-function captureMethod<Key extends keyof PhotoLibraryBatchRenamePortV1>(child: object, key: Key): PhotoLibraryBatchRenamePortV1[Key] {
+function captureMethod<Key extends keyof PhotoLibraryBatchRenamePortV1>(child: object, key: Key) {
 	const descriptor = Object.getOwnPropertyDescriptor(child, key);
 	const method: unknown = descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
 	if (typeof method !== 'function') throw new TypeError('Current photo batch rename requires its complete native capability.');

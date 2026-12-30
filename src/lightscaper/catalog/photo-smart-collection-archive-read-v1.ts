@@ -34,7 +34,7 @@ export async function readPhotoSmartCollectionArchiveBindingV1(stores: Stores, c
 }
 
 export function assertPhotoSmartCollectionArchiveBindingV1(current: PhotoSmartCollectionArchiveReadBindingV1,
-	captured: PhotoSmartCollectionArchiveReadBindingV1): void {
+	captured: PhotoSmartCollectionArchiveReadBindingV1) {
 	if (current.digest !== captured.digest || (current.context.state === null) !== (captured.context.state === null)) {
 		throw new PhotoCatalogRevisionConflictError('catalog');
 	}
@@ -57,7 +57,7 @@ export async function readPhotoSmartCollectionArchiveNextV1(database: IDBDatabas
 	}, signal);
 }
 
-function firstKey(operation: IDBRequest<IDBCursor | null>): Promise<unknown> {
+function firstKey(operation: IDBRequest<IDBCursor | null>) {
 	return new Promise((resolve, reject) => {
 		operation.onerror = () => reject(operation.error ?? new Error('Could not read archive saved collection key.'));
 		operation.onsuccess = () => resolve(operation.result?.primaryKey);

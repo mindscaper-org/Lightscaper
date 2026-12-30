@@ -61,8 +61,8 @@ export default function PhotoDevelopEffectsV2(props: Readonly<{ effects: readonl
 		const params = { [name]: value }, selected = editingEffect(effect);
 		if (!selected) return false;
 		try { normalizeVideoEffectV2({ ...selected, params: { ...selected.params, ...params } }); }
-		catch { refusal.current = { owner, effect: selected, name }; setError(effect.type === 'parametric-curves-v1' ? messages.shared.videoEffectCurveParametersInvalid!
-			: effect.type === 'post-crop-vignette-v1' ? messages.shared.videoEffectPostCropVignetteInvalid! : messages.shared.videoEffectParametersInvalid!); return false; }
+		catch { refusal.current = { owner, effect: selected, name }; setError(effect.type === 'parametric-curves-v1' ? messages.shared.videoEffectCurveParametersInvalid
+			: effect.type === 'post-crop-vignette-v1' ? messages.shared.videoEffectPostCropVignetteInvalid : messages.shared.videoEffectParametersInvalid); return false; }
 		refusal.current = null; setError(''); owner.previewEffect(effect.id, params); retain(); return true;
 	};
 	const settleGesture = (effect: VideoEffectLeafV2, name: string, cancel = false) => {
@@ -75,7 +75,7 @@ export default function PhotoDevelopEffectsV2(props: Readonly<{ effects: readonl
 	return <section aria-label={messages.adjustments} data-photo-develop-effects>
 		{position && <p role="status">{position}</p>}
 		<h3>{messages.adjustments}</h3>
-		<label>{messages.choose}<EditorSelect value={type} disabled={disabled} onChange={event => { if (currentEffect(effects[0]!)) setType(event.currentTarget.value); }}>
+		<label>{messages.choose}<EditorSelect value={type} disabled={disabled} onChange={event => { if (currentEffect(effects[0])) setType(event.currentTarget.value); }}>
 			{TYPES.map(value => <option key={value} value={value}>{label(value)}</option>)}
 		</EditorSelect></label>
 		<EditorButton type="button" disabled={disabled || effects.length >= 64} onClick={() => {
@@ -102,8 +102,8 @@ export default function PhotoDevelopEffectsV2(props: Readonly<{ effects: readonl
 						if (parameter.control === 'curve') {
 							const points = normalizePointCurvesParamsV1({ master: value }).master;
 							return <VideoCurveControl key={name} label={text} points={points} disabled={disabled || !effect.enabled} isCurrent={() => currentEffect(effect)}
-								messages={{ addPoint: messages.shared.videoEffectCurveAddPoint!, removePoint: messages.shared.videoEffectCurveRemovePoint!,
-									input: messages.shared.videoEffectCurveInput!, output: messages.shared.videoEffectCurveOutput!, invalid: messages.shared.videoEffectCurveInvalid! }}
+								messages={{ addPoint: messages.shared.videoEffectCurveAddPoint, removePoint: messages.shared.videoEffectCurveRemovePoint,
+									input: messages.shared.videoEffectCurveInput, output: messages.shared.videoEffectCurveOutput, invalid: messages.shared.videoEffectCurveInvalid }}
 								onBegin={() => { if (currentEffect(effect)) owner.beginGesture(); }} onPreview={points => { if (currentEffect(effect)) owner.previewEffect(effect.id, { [name]: points }); }}
 								onCommit={() => { if (currentEffect(effect)) owner.commitGesture(); }} onCancel={() => { if (currentEffect(effect)) owner.cancelGesture(); }}
 								onChange={points => { if (!currentEffect(effect)) return; owner.commitGesture();

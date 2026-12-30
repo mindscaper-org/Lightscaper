@@ -28,7 +28,7 @@ type Managed = PhotoManagedImportPortsV2 | PhotoManagedImportPortsCurrentV1;
 type Receipt = PhotoLibraryImageReceiveReceiptV1 | PhotoLibraryImageReceiveReceiptV2;
 interface ReceivePort { receive(request: Readonly<PhotoLibraryImageReceiveRequestV1>, options?: Readonly<PhotoLibraryImageReceiveOptionsV1>): Promise<Readonly<Receipt>> }
 function normalizePhoto(profile: Profile, value: unknown): Photo { return profile === 'legacy2' ? normalizePhotoDocumentV1OrV2(value) : normalizePhotoDocumentCurrentV1(value); }
-function serializePhoto(profile: Profile, value: unknown): string { return profile === 'legacy2' ? serializePhotoDocumentV1OrV2(value) : serializePhotoDocumentCurrentV1(value); }
+function serializePhoto(profile: Profile, value: unknown) { return profile === 'legacy2' ? serializePhotoDocumentV1OrV2(value) : serializePhotoDocumentCurrentV1(value); }
 export interface PhotoLibraryImageReceiveHostForProfileV1 {
 	readonly ports: Ports; readonly managed: Managed;
 	readonly mutate: <Result>(run: (catalogId: string, signal: AbortSignal) => Promise<Result>, signal?: AbortSignal) => Promise<Result>;
@@ -36,8 +36,8 @@ export interface PhotoLibraryImageReceiveHostForProfileV1 {
 }
 const SIZE = Object.getOwnPropertyDescriptor(Blob.prototype, 'size')!.get!, SLICE = Blob.prototype.slice;
 const CHECK = AbortSignal.prototype.throwIfAborted, NativeDate = Date, ISO = Date.prototype.toISOString;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
-function pin<Method extends (...args: never[]) => unknown>(value: unknown, receiver: unknown): Method {
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
+function pin<Method extends (...args: never[]) => unknown>(value: unknown, receiver: unknown) {
 	if (typeof value !== 'function') throw new TypeError('Image receive requires callable selected capabilities.');
 	return ((...args: unknown[]) => Reflect.apply(value, receiver, args)) as unknown as Method;
 }
@@ -59,7 +59,7 @@ export function createPhotoLibraryImageReceiveSessionForProfileV1(profile: Profi
 	const mutate = pin<PhotoLibraryImageReceiveHostForProfileV1['mutate']>(field(input, 'mutate', 'image receive host'), host);
 	const resetReady = pin<PhotoLibraryImageReceiveHostForProfileV1['resetReady']>(field(input, 'resetReady', 'image receive host'), host);
 	const cryptoOwner = globalThis.crypto, uuid = cryptoOwner.randomUUID;
-	const createId = ports.createId ?? (() => Reflect.apply(uuid, cryptoOwner, []) as string), now = ports.now ?? (() => Reflect.apply(ISO, new NativeDate(), []) as string);
+	const createId = ports.createId ?? (() => Reflect.apply(uuid, cryptoOwner, []) as string), now = ports.now ?? (() => Reflect.apply(ISO, new NativeDate(), []));
 	const resourceOwner = ports.cubeLutResources, maskOwner = ports.maskRasterResources;
 	const deps = record(dependencies, 'image receive native dependencies', ['openImage'], []);
 	const openImage = Object.hasOwn(deps, 'openImage') ? pin<OpenFramescaperBrowserNativeImageV1>(field(deps, 'openImage', 'image receive native dependencies'), dependencies) : undefined;
@@ -75,7 +75,7 @@ export function createPhotoLibraryImageReceiveSessionForProfileV1(profile: Profi
 			const imageClipId = Object.hasOwn(request, 'imageClipId') ? id(field(request, 'imageClipId', 'image receive request'), 'selected image clip ID') : undefined;
 			const selected = field(request, 'archive', 'image receive request'), size = Number(Reflect.apply(SIZE, selected, []));
 			if (size < 1 || size > maximumArchiveBytes) throw new RangeError('Image receive archive exceeds its fixed byte bound.');
-			const archive = Reflect.apply(SLICE, selected, [0, size]) as Blob;
+			const archive = Reflect.apply(SLICE, selected, [0, size]);
 			const { signal } = readPhotoDevelopSignalOptionsV2(options);
 			const state: { ack: Readonly<Receipt> | null } = { ack: null };
 			const work = mutate(async (catalogId, admitted) => {
@@ -154,7 +154,7 @@ export function createPhotoLibraryImageReceiveSessionForProfileV1(profile: Profi
 		state: { ack: Readonly<Receipt> | null }): Promise<Readonly<Receipt>> {
 		let candidate: Photo | null = null, authorizedReuse: string | null = null, reusedOriginal = false;
 		let failed = false, firstFailure: unknown;
-		const watch = <Method extends (...args: never[]) => unknown>(method: Method): Method => (async (...args: unknown[]) => {
+		const watch = <Method extends (...args: never[]) => unknown>(method: Method) => (async (...args: unknown[]) => {
 			try { return await Reflect.apply(method, undefined, args); }
 			catch (error) { if (!failed) { failed = true; firstFailure = error; } throw error; }
 		}) as unknown as Method;
@@ -199,7 +199,7 @@ export function createPhotoLibraryImageReceiveSessionForProfileV1(profile: Profi
 				}) } };
 		try {
 			const receipts = profile === 'legacy2' ? await importManagedPhotosV2(catalogId, [{ photo: normalizePhotoDocumentV1OrV2(photo), original }], publication as PhotoManagedImportPortsV2, { signal })
-				: await importManagedPhotosCurrentV1(catalogId, [{ photo, original }], publication as PhotoManagedImportPortsCurrentV1, { signal });
+				: await importManagedPhotosCurrentV1(catalogId, [{ photo, original }], publication, { signal });
 			if (state.ack) return state.ack;
 			if (candidate !== null) {
 				const stored = await managed.catalog.loadPhoto(catalogId, photo.id); check(signal);

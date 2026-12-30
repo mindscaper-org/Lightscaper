@@ -69,7 +69,7 @@ export function parseLightscaperDevelopProxyDiagnostic(output: unknown): readonl
 
 /** No register or latency ceiling is needed to retain and summarize actual baseline observations. */
 export function summarizeLightscaperDevelopProxyDiagnosticsV1(input: unknown) {
-	const diagnostics = normalizePair(input), first = diagnostics[0]!;
+	const diagnostics = normalizePair(input), first = diagnostics[0];
 	let pixels = 0, originals = 0, latest = 0;
 	const localeMetrics = diagnostics.map(diagnostic => {
 		const { observations: observed, fixture } = diagnostic;
@@ -87,12 +87,12 @@ export function summarizeLightscaperDevelopProxyDiagnosticsV1(input: unknown) {
 		for (const recipe of [custody.savedRecipe, custody.reloadedRecipe]) latest += Number(!recipeMatches(recipe));
 		return Object.freeze({ locale: diagnostic.locale,
 			serialEditP95Ms: nearestRank(observed.serialTrials.slice(1).map(trial => trial.presentedAtMs - trial.inputAtMs)),
-			burstLatestReadyP95Ms: nearestRank(observed.burstTrials.slice(1).map(trial => trial.presentedAtMs - trial.inputs[2]!.inputAtMs)) });
+			burstLatestReadyP95Ms: nearestRank(observed.burstTrials.slice(1).map(trial => trial.presentedAtMs - trial.inputs[2].inputAtMs)) });
 	});
 	const metrics = Object.freeze({ 'photoDevelop.proxyPixelMismatchCount': pixels, 'photoDevelop.originalDigestMismatchCount': originals,
 		'photoDevelop.latestFrameMismatchCount': latest, 'photoDevelop.serialEditP95Ms': Math.max(...localeMetrics.map(value => value.serialEditP95Ms)),
 		'photoDevelop.burstLatestReadyP95Ms': Math.max(...localeMetrics.map(value => value.burstLatestReadyP95Ms)) });
-	return Object.freeze({ schemaVersion: 1, workloadId: WORKLOAD, fixtureId: FIXTURE, profile: PROFILE, rendererClass: 'unknown' as const,
+	return Object.freeze({ schemaVersion: 1, workloadId: WORKLOAD, fixtureId: FIXTURE, profile: PROFILE, rendererClass: 'unknown',
 		environmentId: first.environmentId, browser: first.browser, instrumentation: first.instrumentation, fixture: first.fixture,
 		protocol: first.protocol, runtime: first.runtime, attemptCount: 1, retryCount: 0, diagnostics, metrics,
 		localeMetrics: Object.freeze(localeMetrics), rawSampleCounts: Object.freeze({ locales: 2, warmupTrialsPerLocale: 1, measuredTrialsPerLocale: 5 }) });
@@ -122,7 +122,7 @@ function normalizePair(value: unknown): readonly LightscaperDevelopProxyDiagnost
 	diagnostics.sort((left, right) => left.locale === right.locale ? 0 : left.locale === 'en' ? -1 : 1);
 	const comparable = (item: LightscaperDevelopProxyDiagnosticV1) => JSON.stringify({ fixture: item.fixture, protocol: item.protocol,
 		browser: item.browser, runtime: item.runtime, environmentId: item.environmentId, instrumentation: item.instrumentation });
-	if (comparable(diagnostics[0]!) !== comparable(diagnostics[1]!)) throw new TypeError('EN and DE diagnostic fixture/runtime/protocol identities differ.');
+	if (comparable(diagnostics[0]) !== comparable(diagnostics[1])) throw new TypeError('EN and DE diagnostic fixture/runtime/protocol identities differ.');
 	return Object.freeze(diagnostics);
 }
 function normalizeDiagnostic(value: unknown): LightscaperDevelopProxyDiagnosticV1 {
@@ -152,8 +152,8 @@ function normalizeFixture(value: unknown): Fixture {
 	return Object.freeze({ ...DIMENSIONS, encodedByteLength, encodedSha256: hash(input, 'encodedSha256'), sourceRgbaSha256: hash(input, 'sourceRgbaSha256'),
 		proxyRgbaSha256: hash(input, 'proxyRgbaSha256'), dehazeRgbaSha256: hash(input, 'dehazeRgbaSha256'),
 		goldens: Object.freeze(exactArray(field(input, 'goldens', 'fixture'), 5, 'fixture goldens').map((value, index) => {
-			const item = record(value, 'golden', ['amount', 'afterSha256']); equal(item, 'amount', AMOUNTS[index]!);
-			return Object.freeze({ amount: AMOUNTS[index]!, afterSha256: hash(item, 'afterSha256') });
+			const item = record(value, 'golden', ['amount', 'afterSha256']); equal(item, 'amount', AMOUNTS[index]);
+			return Object.freeze({ amount: AMOUNTS[index], afterSha256: hash(item, 'afterSha256') });
 		})) });
 }
 function normalizeProtocol(value: unknown, instrumentation: LightscaperDevelopProxyDiagnosticV1['instrumentation']): Protocol {
@@ -186,8 +186,8 @@ function normalizeObservations(value: unknown, fixture: Fixture): LightscaperDev
 		const item = record(value, 'serial trial', ['trial', 'amount', 'inputSequence', 'inputTrusted', 'inputAtMs', 'readyAtMs', 'presentedAtMs',
 			'pendingObserved', 'actualAmount', 'expectedAfterSha256', 'actualAfterSha256', 'pixelMismatchCount']);
 		equal(item, 'trial', trial); equal(item, 'pendingObserved', true);
-		const captured = captureInput(item, SERIAL[trial]!), times = timing(item); priorPresented = times.presentedAtMs;
-		return Object.freeze({ trial, ...captured, ...times, ...pixelResult(item, fixture, captured.amount), pendingObserved: true as const,
+		const captured = captureInput(item, SERIAL[trial]), times = timing(item); priorPresented = times.presentedAtMs;
+		return Object.freeze({ trial, ...captured, ...times, ...pixelResult(item, fixture, captured.amount), pendingObserved: true,
 			actualAmount: finite(field(item, 'actualAmount', 'trial'), 'actual amount') });
 	}));
 	const burstTrials = Object.freeze(exactArray(field(input, 'burstTrials', 'observations'), 6, 'burst trials').map((value, trial) => {
@@ -195,9 +195,9 @@ function normalizeObservations(value: unknown, fixture: Fixture): LightscaperDev
 		equal(item, 'trial', trial); equal(item, 'pendingObserved', true);
 		const inputs = Object.freeze(exactArray(field(item, 'inputs', 'burst'), 3, 'burst inputs').map((value, index) => {
 			const entry = record(value, 'burst input', ['amount', 'inputSequence', 'inputTrusted', 'inputAtMs']);
-			return captureInput(entry, [25, 100, 50][index]!);
+			return captureInput(entry, [25, 100, 50][index]);
 		}));
-		const times = timing(item, inputs[2]!.inputAtMs); priorPresented = times.presentedAtMs;
+		const times = timing(item, inputs[2].inputAtMs); priorPresented = times.presentedAtMs;
 		const earlierWorkPending = Object.freeze(exactArray(field(item, 'earlierWorkPending', 'burst'), 2, 'burst pending witnesses').map(value => {
 			if (value !== true) throw new TypeError('Earlier burst work must actually remain pending.'); return true as const;
 		}));
@@ -226,7 +226,7 @@ function normalizeRecipe(value: unknown): RecipeFacts {
 		sharpenThreshold: finite(field(input, 'sharpenThreshold', 'recipe'), 'sharpen threshold'),
 		stageOrder: Object.freeze(array(field(input, 'stageOrder', 'recipe'), 'recipe stage order', 0, 128).map(value => text(value, 'stage ID', 128))) });
 }
-function recipeMatches(value: RecipeFacts): boolean {
+function recipeMatches(value: RecipeFacts) {
 	return value.processVersion === 1 && value.maskCount === 0 && value.dehazeAmount === 37.125 && value.sharpenAmount === 50
 		&& value.sharpenThreshold === 0 && JSON.stringify(value.stageOrder) === JSON.stringify(['dehaze-v1', 'detail-sharpen-v1']);
 }
@@ -236,31 +236,31 @@ function timing(input: DataRecord, start?: number): Timing {
 	if (readyAtMs < inputAtMs || presentedAtMs < readyAtMs) throw new TypeError('Timing endpoints must follow the actual input.');
 	return Object.freeze({ inputAtMs, readyAtMs, presentedAtMs });
 }
-function exactArray(value: unknown, length: number, name: string): readonly unknown[] {
+function exactArray(value: unknown, length: number, name: string) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) throw new TypeError(`${name} requires native arrays.`);
 	return array(value, name, length, length);
 }
-function equal(input: DataRecord, key: string, expected: unknown): void { if (field(input, key, key) !== expected) throw new TypeError(`${key} is unsupported.`); }
-function finite(value: unknown, name: string, positive = false): number {
+function equal(input: DataRecord, key: string, expected: unknown) { if (field(input, key, key) !== expected) throw new TypeError(`${key} is unsupported.`); }
+function finite(value: unknown, name: string, positive = false) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value > Number.MAX_SAFE_INTEGER || (positive ? value <= 0 : value < 0)) throw new RangeError(`${name} must be bounded finite ${positive ? 'positive' : 'nonnegative'} data.`);
 	return value;
 }
-function count(input: DataRecord, key: string, maximum = Number.MAX_SAFE_INTEGER): number {
+function count(input: DataRecord, key: string, maximum = Number.MAX_SAFE_INTEGER) {
 	const value = finite(field(input, key, key), key);
 	if (!Number.isSafeInteger(value) || value > maximum) throw new RangeError(`${key} must be a bounded safe integer.`); return value;
 }
-function positiveCount(input: DataRecord, key: string, maximum = Number.MAX_SAFE_INTEGER): number {
+function positiveCount(input: DataRecord, key: string, maximum = Number.MAX_SAFE_INTEGER) {
 	const value = count(input, key, maximum); if (value === 0) throw new RangeError(`${key} must be positive.`); return value;
 }
-function text(value: unknown, name: string, maximum: number): string {
+function text(value: unknown, name: string, maximum: number) {
 	if (typeof value !== 'string' || value.length === 0 || value.length > maximum) throw new TypeError(`${name} must be bounded nonempty text.`); return value;
 }
-function hash(input: DataRecord, key: string): string {
+function hash(input: DataRecord, key: string) {
 	const value = text(field(input, key, key), key, 64); if (!/^[a-f\d]{64}$/u.test(value)) throw new TypeError(`${key} must be a lowercase SHA-256.`); return value;
 }
-function golden(fixture: Fixture, amount: number): string { return fixture.goldens.find(item => item.amount === amount)!.afterSha256; }
-function mismatch(count: number, actual: string, expected: string): number { return Math.max(count, Number(actual !== expected)); }
-function nearestRank(values: readonly number[]): number { return [...values].sort((left, right) => left - right)[Math.ceil(values.length * 0.95) - 1]!; }
+function golden(fixture: Fixture, amount: number) { return fixture.goldens.find(item => item.amount === amount)!.afterSha256; }
+function mismatch(count: number, actual: string, expected: string) { return Math.max(count, Number(actual !== expected)); }
+function nearestRank(values: readonly number[]) { return [...values].sort((left, right) => left - right)[Math.ceil(values.length * 0.95) - 1]; }
 
 /** Descriptor-only bounded snapshots keep foreign config data out of the legacy register evaluator. */
 function snapshotConfig(value: unknown): JsonValue {
@@ -280,15 +280,15 @@ function snapshotConfig(value: unknown): JsonValue {
 	}
 	return visit(value, 0);
 }
-function assertUniqueJsonMembers(source: string): void {
+function assertUniqueJsonMembers(source: string) {
 	const tokens = source.match(/"(?:[^"\\]|\\[\s\S])*"|[{}[\]:,]|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null/gu) ?? [];
 	let position = 0;
-	function visit(depth: number): void {
+	function visit(depth: number) {
 		if (depth > 16) throw new RangeError('Diagnostic JSON exceeds its depth bound.');
 		const token = tokens[position++]; if (token !== '{' && token !== '[') return;
 		const end = token === '{' ? '}' : ']', seen = new Set<string>();
 		while (tokens[position] !== end) {
-			if (token === '{') { const key = JSON.parse(tokens[position++]!) as string;
+			if (token === '{') { const key = JSON.parse(tokens[position++]) as string;
 				if (seen.has(key)) throw new TypeError('Diagnostic JSON contains a duplicate member.'); seen.add(key); position++; }
 			visit(depth + 1); if (tokens[position] === ',') position++;
 		}

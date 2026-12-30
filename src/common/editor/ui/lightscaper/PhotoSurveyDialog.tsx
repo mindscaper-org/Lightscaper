@@ -186,7 +186,7 @@ function readView(props: PhotoSurveyDialogPropsV1): readonly PhotoLibraryRowV1[]
 	}
 	return rows;
 }
-function canNavigate(snapshot: Readonly<PhotoLibrarySurveySnapshotV1> | null, direction: -1 | 1): boolean {
+function canNavigate(snapshot: Readonly<PhotoLibrarySurveySnapshotV1> | null, direction: -1 | 1) {
 	if (!snapshot?.open || snapshot.photoIds.length > 64) return false;
 	const index = snapshot.photoIds.indexOf(snapshot.focusedPhotoId ?? '');
 	return index >= 0 && index + direction >= 0 && index + direction < snapshot.photoIds.length;

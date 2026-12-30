@@ -25,7 +25,7 @@ export function launchLightscaperManagedSmokeProcessCurrentV1(executable: string
 			stdio: ['ignore', 'pipe', 'pipe'], detached: true });
 		let stdout = '', stderr = '', launchError: string | null = null, expired = false, terminal = false;
 		let hardStop: ReturnType<typeof setTimeout> | undefined;
-		const stop = (signal: NodeJS.Signals): void => {
+		const stop = (signal: NodeJS.Signals) => {
 			try { if (child.pid) signalGroup(child.pid, signal); }
 			catch (error) { launchError = `Owned process-group signal failed: ${error instanceof Error ? error.message : 'unknown failure'}`; }
 		};
@@ -58,7 +58,7 @@ async function retireGroup(processId: number | undefined, grace: number) {
 	return { readersRetired: live.length === 0, forcedGroupRetirement: true,
 		liveReaderIds: process.platform === 'linux' ? live : [], unretiredOwnedGroupId: live.length ? processId : null };
 }
-async function pollGroup(processId: number, duration: number): Promise<number[]> {
+async function pollGroup(processId: number, duration: number) {
 	const until = Date.now() + duration;
 	for (;;) {
 		const live = await liveGroup(processId);
@@ -66,7 +66,7 @@ async function pollGroup(processId: number, duration: number): Promise<number[]>
 		await new Promise<void>(resolve => { setTimeout(resolve, 25); });
 	}
 }
-async function liveGroup(processId: number): Promise<number[]> {
+async function liveGroup(processId: number) {
 	if (process.platform === 'linux') {
 		const live: number[] = [];
 		for (const entry of await readdir('/proc')) {
@@ -83,20 +83,20 @@ async function liveGroup(processId: number): Promise<number[]> {
 	try { process.kill(-processId, 0); return [processId]; }
 	catch (error) { if (isMissing(error)) return []; throw error; }
 }
-function signalGroup(processId: number, signal: NodeJS.Signals): void {
+function signalGroup(processId: number, signal: NodeJS.Signals) {
 	try { process.kill(-processId, signal); } catch (error) { if (!isMissing(error)) throw error; }
 }
-function isMissing(error: unknown): boolean {
+function isMissing(error: unknown) {
 	return !!error && typeof error === 'object' && 'code' in error && (error.code === 'ESRCH' || error.code === 'ENOENT');
 }
-function boundedDuration(value: number, maximum: number): number {
+function boundedDuration(value: number, maximum: number) {
 	if (!Number.isSafeInteger(value) || value < 1 || value > maximum) throw new RangeError('Managed process duration exceeds its bound.');
 	return value;
 }
 
 /** Bounded observations only: this formatter never grants cleanup or success.
  * Captured streams already belong to the actual joined process owner above. */
-export function lightscaperManagedProcessDiagnosticCurrentV1(receipt: LightscaperManagedProcessReceiptCurrentV1): string {
+export function lightscaperManagedProcessDiagnosticCurrentV1(receipt: LightscaperManagedProcessReceiptCurrentV1) {
 	const limit = 32768, readerLimit = 128;
 	const encoded = JSON.stringify({ schemaVersion: 1, kind: 'lightscaper-managed-process-diagnostic-current-v1',
 		processId: receipt.processId, exitCode: receipt.exitCode, signal: receipt.signal?.slice(0, 64) ?? null,

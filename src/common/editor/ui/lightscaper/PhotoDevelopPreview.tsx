@@ -2,7 +2,7 @@
 
 import { EditorInput, EditorSelect } from '../EditorNativeControls.tsx';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { PhotoLibraryDevelopPresentationV1, type PhotoDevelopPresentationSnapshotV1 } from '../../controller/shared/photo-library-develop-presentation-v1.ts';
+import { PhotoLibraryDevelopPresentationV1 } from '../../controller/shared/photo-library-develop-presentation-v1.ts';
 import { joinPhotoLibraryRetirementV1 } from '../../controller/shared/photo-library-workflow-slot.ts';
 import type { PixelPreviewPresentationReaderV1 } from '../../controller/shared/pixel-preview-presentation-v1.ts';
 import type { PhotoLibraryDevelopOriginalPortV1 } from '../../photo-library-develop-original-port-v1.ts';
@@ -30,12 +30,12 @@ type PreviewMode = typeof MODES[number];
 export default function PhotoDevelopPreview(props: PhotoDevelopPreviewPropsV1) {
 	const { readPreview, withOriginalFrame, loadProxy, beforePresent, registerRetirement } = props;
 	const owner = useMemo(() => new PhotoLibraryDevelopPresentationV1({ readPreview, withOriginalFrame, loadProxy, beforePresent }), [readPreview, withOriginalFrame, loadProxy, beforePresent]);
-	const retirement = useRef<Promise<void>>(Promise.resolve());
+	const retirement = useRef(Promise.resolve());
 	const before = useRef<HTMLCanvasElement>(null), after = useRef<HTMLCanvasElement>(null);
 	const [view, setView] = useState(() => ({ owner, photoId: props.photoId, mode: 'compare' as PreviewMode, divider: 50 }));
 	const selected = view.owner === owner && view.photoId === props.photoId ? view : { owner, photoId: props.photoId, mode: 'compare' as PreviewMode, divider: 50 };
 	const rendered = useRef(selected); rendered.current = selected;
-	const [snapshot, setSnapshot] = useState<PhotoDevelopPresentationSnapshotV1>(() => owner.snapshot());
+	const [snapshot, setSnapshot] = useState(() => owner.snapshot());
 	useLayoutEffect(() => {
 		const unsubscribe = owner.subscribe(setSnapshot), unregister = registerRetirement(() => joinPhotoLibraryRetirementV1([retirement.current, owner.pause()]));
 		return () => { unsubscribe(); unregister(); retirement.current = joinPhotoLibraryRetirementV1([retirement.current, owner.pause()]);

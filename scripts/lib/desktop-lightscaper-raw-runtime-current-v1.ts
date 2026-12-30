@@ -186,7 +186,7 @@ export async function verifyDesktopLightscaperRawRuntimeCurrentV1({ runtimeRoot 
 	return await verifyClosure(closure);
 }
 
-function inventory(): readonly DesktopLightscaperRawFileCurrentV1[] {
+function inventory() {
 	const files = DESKTOP_LIGHTSCAPER_RAW_FILES_CURRENT_V1;
 	if (files.length !== 33 || files.reduce((sum, file) => sum + file.byteLength, 0) > MAX_CLOSURE_BYTES
 		|| new Set(files.map(file => file.path)).size !== files.length) throw new Error('Reviewed RAW inventory changed.');
@@ -201,7 +201,7 @@ function inventory(): readonly DesktopLightscaperRawFileCurrentV1[] {
 	return files;
 }
 
-function validateManifestClosure(captured: ReadonlyMap<string, Buffer>): void {
+function validateManifestClosure(captured: ReadonlyMap<string, Buffer>) {
 	const pins = new Map(inventory().map(file => [file.source, file]));
 	for (const manifestPath of ['config/lightscaper-libraw-runtime-manifest.json', 'config/lightscaper-libraw-recovery-runtime-manifest.json']) {
 		const bytes = captured.get(manifestPath);
@@ -232,7 +232,7 @@ async function verifyClosure(root: string): Promise<DesktopLightscaperRawReceipt
 		for (let count = 1; count < parts.length; count++) allowedDirectories.add(parts.slice(0, count).join('/'));
 	}
 	const observed = new Set<string>();
-	async function visit(directory: string): Promise<void> {
+	async function visit(directory: string) {
 		for (const entry of await readdir(directory, { withFileTypes: true })) {
 			const path = join(directory, entry.name), name = relative(root, path).split(sep).join('/');
 			if (entry.isDirectory() && allowedDirectories.has(name)) await visit(path);
@@ -277,20 +277,20 @@ async function readPinnedFile(root: string, relativePath: string, pin: DesktopLi
 		return bytes;
 	} finally { await handle.close(); }
 }
-function withinClosure(path: string): string {
+function withinClosure(path: string) {
 	if (!path.startsWith(PREFIX) || path.includes('\\') || path.split('/').some(part => !part || part === '.' || part === '..')) {
 		throw new Error('Reviewed RAW path leaves its closed inventory.');
 	}
 	return path.slice(PREFIX.length);
 }
-function absoluteRoot(value: string): string {
+function absoluteRoot(value: string) {
 	if (typeof value !== 'string' || !value || value.includes('\0') || !isAbsolute(value)) throw new TypeError('RAW runtime root must be absolute.');
 	return resolve(value);
 }
-function assertContained(root: string, path: string): void {
+function assertContained(root: string, path: string) {
 	if (path !== root && !path.startsWith(`${root}${sep}`)) throw new Error('Reviewed RAW path leaves its declared root.');
 }
-async function exists(path: string): Promise<boolean> {
+async function exists(path: string) {
 	try { await lstat(path); return true; } catch (error) {
 		if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return false;
 		throw error;

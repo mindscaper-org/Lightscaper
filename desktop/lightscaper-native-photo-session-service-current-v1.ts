@@ -30,7 +30,7 @@ export class LightscaperNativePhotoSessionServiceCurrentV1 {
 		try {
 			if (signal !== undefined) assertPhotoStackQuerySignalV1(signal); entry.captureOpeningSignal(signal);
 			const close = localOwner.close; if (typeof close !== 'function') throw new TypeError('Installed native local retirement owner is missing.');
-			let localClosing: Promise<void> | undefined; closeActual = () => localClosing ??= Promise.resolve().then(() => Reflect.apply(close, localOwner, []) as Promise<void>);
+			let localClosing: Promise<void> | undefined; closeActual = () => localClosing ??= Promise.resolve().then(() => Reflect.apply(close, localOwner, []));
 			const input = record(payload, 'native Session open', ['name', 'openId']); entry.openId = token(field(input, 'openId', 'native Session open'));
 			const catalogName = name(field(input, 'name', 'native Session open'), 'catalog name');
 			work = Promise.resolve().then(async () => {
@@ -61,15 +61,15 @@ export class LightscaperNativePhotoSessionServiceCurrentV1 {
 		}
 		return entry.dispatch(channel, envelope);
 	}
-	stop(documentOwner: object, openId?: string): void {
+	stop(documentOwner: object, openId?: string) {
 		const entry = this.#entries.get(documentOwner); if (!entry) return;
 		if (openId !== undefined && token(openId) !== entry.openId) throw new Error('Native stop belongs to another opening.'); entry.stop();
 	}
-	close(documentOwner: object): Promise<void> {
+	close(documentOwner: object) {
 		const entry = this.#entries.get(documentOwner); if (!entry) return Promise.resolve();
 		const actual = entry.close(); void actual.then(() => { if (this.#entries.get(documentOwner) === entry) this.#entries.delete(documentOwner); }, () => undefined); return actual;
 	}
-	closeAll(): Promise<void> {
+	closeAll() {
 		if (this.#closing) return this.#closing; this.#closed = true;
 		this.#closing = Promise.resolve().then(async () => {
 			const results = await Promise.allSettled([...this.#entries.keys()].map(owner => this.close(owner)));
@@ -78,4 +78,4 @@ export class LightscaperNativePhotoSessionServiceCurrentV1 {
 		}); return this.#closing;
 	}
 }
-function token(value: unknown): string { if (typeof value !== 'string' || !/^[0-9a-f]{64}$/u.test(value)) throw new TypeError('Native opening correlation must be lowercase64hex.'); return value; }
+function token(value: unknown) { if (typeof value !== 'string' || !/^[0-9a-f]{64}$/u.test(value)) throw new TypeError('Native opening correlation must be lowercase64hex.'); return value; }

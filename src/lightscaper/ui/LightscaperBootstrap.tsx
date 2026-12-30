@@ -19,7 +19,7 @@ import { isLinkedGrantWriteLocked } from '../desktop-photo-linked-management-con
 import { bundledSiteCopyForLocale } from '../../common/i18n/site-copy.js';
 import type { CreatePhotoLibraryDevelopProxyRuntimeV3 } from '../../common/editor/photo-library-develop-proxy-port-v3.ts';
 
-function useCapturedMethod<T extends (...args: never[]) => unknown>(method: T | undefined, receiver: unknown): T | undefined {
+function useCapturedMethod<T extends (...args: never[]) => unknown>(method: T | undefined, receiver: unknown) {
 	const capture = () => ({ method, invoke: method ? ((...args: Parameters<T>) => Reflect.apply(method, receiver, args)) as T : undefined });
 	const pinned = useRef(capture()); if (pinned.current.method !== method) pinned.current = capture();
 	return pinned.current.invoke;

@@ -111,7 +111,7 @@ export default function PhotoImportDialogKernelV1(props: PhotoImportDialogKernel
 		</form>
 	</AudioEditorDialogShell>;
 }
-function message(error: unknown, fallback: string): string {
+function message(error: unknown, fallback: string) {
 	try {
 		const descriptor = error && typeof error === 'object' ? Object.getOwnPropertyDescriptor(error, 'message') : undefined;
 		return descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string' ? descriptor.value.slice(0, 2_048) : fallback;

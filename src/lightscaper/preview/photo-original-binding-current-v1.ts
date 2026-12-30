@@ -24,7 +24,7 @@ export function normalizePhotoOriginalBindingCurrentV1(value: unknown): Readonly
 	if (get('sourceKind') !== 'hdr-original') throw new RangeError('Unsupported Current Original source kind.');
 	const digest = get('contentSha256');
 	if (typeof digest !== 'string' || !/^[a-f0-9]{64}$/u.test(digest)) throw new TypeError('HDR Original requires a lowercase SHA-256.');
-	const binding = Object.freeze({ sourceKind: 'hdr-original' as const,
+	const binding = Object.freeze({ sourceKind: 'hdr-original',
 		catalogId: id(get('catalogId'), 'HDR catalog'), photoId: id(get('photoId'), 'HDR photo'),
 		originalId: id(get('originalId'), 'HDR Original'), storageKey: id(get('storageKey'), 'HDR Original storage key'),
 		contentSha256: digest, byteLength: integer(get('byteLength'), 1, PHOTO_HDR_ORIGINAL_MAXIMUM_BYTES_CURRENT_V1, 'HDR Original byte length'),

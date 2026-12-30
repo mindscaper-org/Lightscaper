@@ -13,7 +13,7 @@ export interface PhotoImportIntentV1 {
 	readonly importId: string;
 }
 
-export function photoImportIntentKeyV1(catalogId: string): string {
+export function photoImportIntentKeyV1(catalogId: string) {
 	return `lightscaper-photo-import-v1:${id(catalogId, 'catalog ID')}`;
 }
 
@@ -22,13 +22,13 @@ export function normalizePhotoImportIntentV1(value: unknown, catalogId: string):
 	if (field(input, 'schemaVersion') !== 1) throw new RangeError('Unsupported photo import intent schema.');
 	oneOf(field(input, 'kind'), ['photo-import'] as const, 'photo import intent kind');
 	if (field(input, 'catalogId') !== catalogId) throw new RangeError('Photo import intent belongs to another catalog.');
-	const intent = Object.freeze({ schemaVersion: 1 as const, kind: 'photo-import' as const,
+	const intent = Object.freeze({ schemaVersion: 1, kind: 'photo-import',
 		catalogId: id(catalogId, 'catalog ID'), importId: id(field(input, 'importId'), 'import ID') });
 	if (new TextEncoder().encode(JSON.stringify(intent)).byteLength > 1_024) throw new RangeError('Photo import intent exceeds its scalar byte bound.');
 	return intent;
 }
 
-export async function settlePhotoImportRootsV1(intent: PhotoImportIntentV1, ports: PhotoManagedImportPortsV1, signal?: AbortSignal): Promise<void> {
+export async function settlePhotoImportRootsV1(intent: PhotoImportIntentV1, ports: PhotoManagedImportPortsV1, signal?: AbortSignal) {
 	let afterKey: string | null = null;
 	while (true) {
 		signal?.throwIfAborted();
@@ -55,7 +55,7 @@ export async function settlePhotoImportRootsV1(intent: PhotoImportIntentV1, port
 	}
 }
 
-function photoMatchesOriginalRootV1(photo: PhotoDocumentV1, root: CatalogOriginalRootV1): boolean {
+function photoMatchesOriginalRootV1(photo: PhotoDocumentV1, root: CatalogOriginalRootV1) {
 	return photo.catalogId === root.catalogId && photo.id === root.photoId
 		&& photo.original.id === root.sourceId && photo.original.storageKey === root.assetId
 		&& photo.original.contentSha256 === root.sha256 && photo.original.byteLength === root.size;

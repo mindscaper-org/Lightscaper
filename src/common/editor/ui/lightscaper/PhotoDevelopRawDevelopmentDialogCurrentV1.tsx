@@ -4,7 +4,7 @@ import { EditorButton, EditorSelect } from '../EditorNativeControls.tsx';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import { photoDevelopRawDevelopmentCopy } from '../../../i18n/lightscaper-raw-development-copy.ts';
-import { PhotoLibraryRawDevelopmentAuthoringCurrentV1, type PhotoLibraryRawDevelopmentAuthoringSnapshotCurrentV1 } from '../../controller/shared/photo-library-raw-development-authoring-current-v1.ts';
+import { PhotoLibraryRawDevelopmentAuthoringCurrentV1 } from '../../controller/shared/photo-library-raw-development-authoring-current-v1.ts';
 import type { ImageDevelopStateThroughV4 } from '../../imaging/image-develop-state-v4.ts';
 import type { PhotoLibraryDevelopOriginalCapabilityCurrentV1 } from '../../photo-library-develop-port-current-v1.ts';
 
@@ -25,12 +25,12 @@ export interface PhotoDevelopRawDevelopmentDialogPropsCurrentV1 {
  * choice admission, proof serialization, cancellation and joined retirement. */
 export default function PhotoDevelopRawDevelopmentDialogCurrentV1(props: PhotoDevelopRawDevelopmentDialogPropsCurrentV1) {
 	const text = photoDevelopRawDevelopmentCopy(props.locale), latest = useRef(props); latest.current = props;
-	const predecessor = useRef<Promise<void>>(Promise.resolve()), active = useRef<PhotoLibraryRawDevelopmentAuthoringCurrentV1 | null>(null), live = useRef(false);
+	const predecessor = useRef(Promise.resolve()), active = useRef<PhotoLibraryRawDevelopmentAuthoringCurrentV1 | null>(null), live = useRef(false);
 	const [lifecycle, setLifecycle] = useState(0);
 	const { photoId, revision, develop, original } = props;
 	const generation = useMemo(() => ({ lifecycle, owner: new PhotoLibraryRawDevelopmentAuthoringCurrentV1({ photoId, revision, develop, original }) }), [photoId, revision, develop, original, lifecycle]);
 	const { owner } = generation; active.current = owner;
-	const [saved, setSaved] = useState<{ owner: PhotoLibraryRawDevelopmentAuthoringCurrentV1; view: Readonly<PhotoLibraryRawDevelopmentAuthoringSnapshotCurrentV1> }>(() => ({ owner, view: owner.snapshot() }));
+	const [saved, setSaved] = useState(() => ({ owner, view: owner.snapshot() }));
 	const view = saved.owner === owner ? saved.view : owner.snapshot(), rendered = useRef(view); rendered.current = view;
 	const same = () => live.current && active.current === owner;
 	const current = () => same() && !owner.snapshot().closed && !latest.current.disabled && latest.current.photoId === photoId

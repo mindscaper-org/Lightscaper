@@ -22,7 +22,7 @@ export class PhotoLibrarySessionLifetime {
 
 	get signal(): AbortSignal { return Reflect.apply(SIGNAL, this.#controller, []) as AbortSignal; }
 
-	assertAccepting(): void {
+	assertAccepting() {
 		if (this.#closed) throw new Error('The photo library session is closed.');
 	}
 
@@ -68,7 +68,7 @@ export class PhotoLibrarySessionLifetime {
 		if (this.#closing) return this.#closing;
 		this.#closed = true;
 		let resolve!: () => void, reject!: (reason: unknown) => void;
-		this.#closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+		this.#closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 		// Cache before cancellation listeners can reenter Close or attempt new work.
 		Reflect.apply(ABORT, this.#controller, []);
 		void (async () => {

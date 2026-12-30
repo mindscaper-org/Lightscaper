@@ -12,12 +12,12 @@ export function assertMediaRestoreSignalV1(value: unknown): asserts value is Abo
 		throw new TypeError('Restore requires native cancellation behavior.');
 	}
 }
-export function checkMediaRestoreSignalV1(signal?: AbortSignal): void { if (signal) Reflect.apply(nativeThrow, signal, []); }
-export function mediaRestoreCancellationV1(error: unknown, signal: AbortSignal): boolean {
+export function checkMediaRestoreSignalV1(signal?: AbortSignal) { if (signal) Reflect.apply(nativeThrow, signal, []); }
+export function mediaRestoreCancellationV1(error: unknown, signal: AbortSignal) {
 	return Reflect.apply(aborted, signal, []) === true && Object.is(error, Reflect.apply(reason, signal, []));
 }
 export function forwardMediaRestoreSignalV1(external?: AbortSignal) {
-	const controller = new Controller(), forward = (): void => { Reflect.apply(abort, controller, [Reflect.apply(reason, external!, [])]); };
+	const controller = new Controller(), forward = () => { Reflect.apply(abort, controller, [Reflect.apply(reason, external!, [])]); };
 	if (external) { Reflect.apply(add, external, ['abort', forward, { once: true }]); if (Reflect.apply(aborted, external, []) === true) forward(); }
 	return { signal: controller.signal, abort: () => { Reflect.apply(abort, controller, [new DOMException('Media restore was closed.', 'AbortError')]); },
 		detach: () => { if (external) Reflect.apply(remove, external, ['abort', forward]); } };

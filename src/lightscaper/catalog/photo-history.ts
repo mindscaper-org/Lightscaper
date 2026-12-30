@@ -52,13 +52,13 @@ export function createPhotoVersionV1(
 	] });
 }
 
-function readPhoto(value: unknown): PhotoDocumentV1 {
+function readPhoto(value: unknown) {
 	const document = validateLightscaperDocumentV1(value);
 	if (document.kind !== 'photo') throw new TypeError('Photo history requires one photo document.');
 	return document;
 }
 
-function assertSameOriginal(previous: PhotoDocumentV1, next: PhotoDocumentV1): void {
+function assertSameOriginal(previous: PhotoDocumentV1, next: PhotoDocumentV1) {
 	if (previous.id !== next.id || previous.catalogId !== next.catalogId) throw new RangeError('Photo history cannot change catalog or photo identity.');
 	// Retention/location relinking belongs to its own digest-verified storage
 	// transaction. History edits may not replace any original reference field.
@@ -70,7 +70,7 @@ function assertSameOriginal(previous: PhotoDocumentV1, next: PhotoDocumentV1): v
 	}
 }
 
-function withNextRevision(photo: PhotoDocumentV1, revision: number): PhotoDocumentV1 {
+function withNextRevision(photo: PhotoDocumentV1, revision: number) {
 	return readPhoto({ ...photo, revision: integer(revision + 1, 1, Number.MAX_SAFE_INTEGER, 'photo revision') });
 }
 

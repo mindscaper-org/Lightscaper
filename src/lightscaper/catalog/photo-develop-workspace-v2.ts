@@ -34,7 +34,7 @@ export function deletePhotoDevelopSnapshotV2(value: unknown, snapshotId: string)
 	return deletePhotoDevelopSnapshotForProfileV1('legacy2', value, snapshotId);
 }
 
-export function serializePhotoDevelopWorkspaceV1OrV2(value: unknown): string {
+export function serializePhotoDevelopWorkspaceV1OrV2(value: unknown) {
 	return JSON.stringify(normalizePhotoDevelopWorkspaceV1OrV2(value));
 }
 export function parsePhotoDevelopWorkspaceV1OrV2(value: string): PhotoDevelopWorkspaceV1 | PhotoDevelopWorkspaceV2 {
@@ -54,6 +54,6 @@ export function upgradePhotoDevelopWorkspaceV2(value: unknown): PhotoDevelopWork
 	const workspace = normalizePhotoDevelopWorkspaceV1OrV2(value);
 	return normalizePhotoDevelopWorkspaceV2({ ...workspace, schemaVersion: 2 });
 }
-function assertByteLength(value: number): void {
+function assertByteLength(value: number) {
 	if (value > LIMITS.maximumDocumentBytes) throw new RangeError('Photo develop workspace exceeds its byte budget.');
 }

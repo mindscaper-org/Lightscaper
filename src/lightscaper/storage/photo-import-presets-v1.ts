@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import type { PhotoLibraryImportPresetCommandV1, PhotoLibraryImportPresetSnapshotV1, PhotoLibraryImportPresetV1 } from '../../common/editor/photo-library-import-settings-port-v1.ts';
+import type { PhotoLibraryImportPresetCommandV1, PhotoLibraryImportPresetSnapshotV1 } from '../../common/editor/photo-library-import-settings-port-v1.ts';
 import type { KeyValueRepository } from '../../common/editor/storage/key-value-repository.ts';
 import { validateLightscaperDocumentV1 } from '../catalog/documents.ts';
 import { array, field, id, integer, name, record, unique, compareText } from '../catalog/value-validation.ts';
@@ -20,7 +20,7 @@ export class PhotoImportPresetRevisionConflictError extends Error {
 	constructor() { super('Photo import presets changed; reload before saving.'); this.name = 'PhotoImportPresetRevisionConflictError'; }
 }
 
-export function photoImportPresetsKeyV1(catalogId: string): string {
+export function photoImportPresetsKeyV1(catalogId: string) {
 	return `photo-library:import-presets:v1:${id(catalogId, 'preset catalog ID')}`;
 }
 
@@ -46,7 +46,7 @@ export function normalizePhotoImportPresetRowV1(value: unknown, catalogId: strin
 		return Object.freeze({ id: id(field(preset, 'id'), 'preset ID'), name: name(field(preset, 'name'), 'preset name'), settings: requiredSettings(field(preset, 'settings')) });
 	});
 	unique(presets.map(preset => preset.id), 'photo import presets');
-	const row = Object.freeze({ schemaVersion: 1 as const, kind: 'photo-import-presets' as const, catalogId: catalog,
+	const row = Object.freeze({ schemaVersion: 1, kind: 'photo-import-presets', catalogId: catalog,
 		revision: integer(field(input, 'revision'), 1, Number.MAX_SAFE_INTEGER, 'preset revision'),
 		presets: Object.freeze(presets.sort((left, right) => compareText(left.id, right.id))) });
 	const serialized = JSON.stringify(row);
@@ -76,7 +76,7 @@ export async function applyPhotoImportPresetV1(repository: PhotoImportPresetSett
 	const key = photoImportPresetsKeyV1(root.id), raw = await repository.get(key); checkSignal(signal);
 	const current = raw === undefined ? { revision: 0, presets: [] } : normalizePhotoImportPresetRowV1(raw, root.id);
 	if (current.revision !== command.expectedRevision) throw new PhotoImportPresetRevisionConflictError();
-	const presets: PhotoLibraryImportPresetV1[] = current.presets.filter(preset => preset.id !== command.id);
+	const presets = current.presets.filter(preset => preset.id !== command.id);
 	if (command.type === 'delete' && presets.length === current.presets.length) throw new ReferenceError('Import preset is missing.');
 	if (command.type === 'save') presets.push({ id: command.id, name: command.name, settings: command.settings });
 	const next = normalizePhotoImportPresetRowV1({ schemaVersion: 1, kind: 'photo-import-presets', catalogId: root.id, revision: current.revision + 1, presets }, root.id);
@@ -104,10 +104,10 @@ function requiredSettings(value: unknown) {
 }
 
 /** Compare one recipe at a time, retaining two bounded recipe strings rather than two whole rows. */
-function sameRow(left: PhotoImportPresetRowV1, right: PhotoImportPresetRowV1): boolean {
+function sameRow(left: PhotoImportPresetRowV1, right: PhotoImportPresetRowV1) {
 	return left.catalogId === right.catalogId && left.revision === right.revision && left.presets.length === right.presets.length
 		&& left.presets.every((preset, index) => {
-			const other = right.presets[index]!;
+			const other = right.presets[index];
 			return preset.id === other.id && preset.name === other.name && JSON.stringify(preset.settings) === JSON.stringify(other.settings);
 		});
 }
@@ -116,14 +116,14 @@ function snapshot(row: PhotoLibraryImportPresetSnapshotV1): PhotoLibraryImportPr
 	return Object.freeze({ revision: row.revision, presets: row.presets });
 }
 
-function admission(value: unknown): AbortSignal | undefined {
+function admission(value: unknown) {
 	const input = record(value, 'import preset options', ['signal'], []);
 	const signal = Object.hasOwn(input, 'signal') ? field(input, 'signal') : undefined;
 	if (signal !== undefined && !(signal instanceof AbortSignal)) throw new TypeError('Import presets require a native cancellation signal.');
 	checkSignal(signal); return signal;
 }
 
-function checkSignal(signal?: AbortSignal): void {
+function checkSignal(signal?: AbortSignal) {
 	if (!signal) return;
 	Reflect.apply(nativeThrowIfAborted, signal, []);
 	if (Object.getPrototypeOf(signal) !== AbortSignal.prototype

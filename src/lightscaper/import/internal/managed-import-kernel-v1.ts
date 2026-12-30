@@ -126,7 +126,7 @@ async function recoverIntent(profile: Profile, catalogId: string, ports: Ports, 
 	check(signal);
 	await settlePhotoImportRootsForProfileV1(profile, intent, ports, signal); check(signal); await retireIntent(intent, ports);
 }
-async function retireIntent(intent: PhotoImportIntentV1, ports: Ports): Promise<void> {
+async function retireIntent(intent: PhotoImportIntentV1, ports: Ports) {
 	if (!await ports.journal.deleteIfCurrent(photoImportIntentKeyV1(intent.catalogId), intent)) throw new Error('The photo import intent changed before retirement.');
 }
 async function prepareOriginal(profile: Profile, photo: Photo, original: Blob, ports: Ports, importId: string, signal?: AbortSignal): Promise<Readonly<{
@@ -158,7 +158,7 @@ async function prepareOriginal(profile: Profile, photo: Photo, original: Blob, p
 	const reference: CatalogOriginalReferenceV1 = { photoId: photo.id, sourceId: photo.original.id, assetId, sha256: photo.original.contentSha256, size: original.size };
 	return Object.freeze({ reused, reference, photo: normalizePhoto(profile, { ...photo, original: { ...photo.original, storageKey: assetId } }) });
 }
-function sameImportIdentity(stored: Photo, candidate: Photo): boolean {
+function sameImportIdentity(stored: Photo, candidate: Photo) {
 	return stored.catalogId === candidate.catalogId && stored.id === candidate.id
 		&& JSON.stringify(stored.original) === JSON.stringify(candidate.original)
 		&& JSON.stringify(stored.extractedMetadata) === JSON.stringify(candidate.extractedMetadata);
@@ -166,7 +166,7 @@ function sameImportIdentity(stored: Photo, candidate: Photo): boolean {
 function receipt(index: number, photoId: string, reusedOriginal: boolean): PhotoManagedImportReceiptV1 {
 	return Object.freeze({ index, photoId, status: 'imported', reusedOriginal, message: null });
 }
-function failureMessage(error: unknown): string {
+function failureMessage(error: unknown) {
 	try {
 		const descriptor = error && typeof error === 'object' ? Object.getOwnPropertyDescriptor(error, 'message') : undefined;
 		return descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string' ? descriptor.value.slice(0, 2_048) : 'Photo import failed.';

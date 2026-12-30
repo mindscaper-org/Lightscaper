@@ -96,7 +96,7 @@ function readPointer(value: unknown): Readonly<PhotoLibraryCatalogPointerV1> {
 	const input = readClosedDomainRecord(value, 'photo library pointer', ['schemaVersion', 'kind', 'catalogId']);
 	const field = (key: string) => readClosedDomainField(input, key, 'photo library pointer');
 	if (field('schemaVersion') !== 1 || field('kind') !== 'photo-library') throw new RangeError('Unsupported photo library pointer schema.');
-	const pointer = Object.freeze({ schemaVersion: 1 as const, kind: 'photo-library' as const,
+	const pointer = Object.freeze({ schemaVersion: 1, kind: 'photo-library',
 		catalogId: id(field('catalogId'), 'default catalog ID') });
 	if (new TextEncoder().encode(JSON.stringify(pointer)).byteLength > PHOTO_LIBRARY_CATALOG_POINTER_MAXIMUM_BYTES_V1) {
 		throw new RangeError('Photo library pointer exceeds its scalar byte bound.');
@@ -104,13 +104,13 @@ function readPointer(value: unknown): Readonly<PhotoLibraryCatalogPointerV1> {
 	return pointer;
 }
 
-function readRoot(value: unknown, catalogId: string): PhotoCatalogRootV1 {
+function readRoot(value: unknown, catalogId: string) {
 	const document = validateLightscaperDocumentV1(value);
 	if (document.kind !== 'photo-catalog' || document.id !== catalogId) throw new TypeError('Default photo catalog identity disagrees with its pointer.');
 	return document;
 }
 
-function matchesEmptyCandidate(root: PhotoCatalogRootV1, candidate: PhotoCatalogRootV1): boolean {
+function matchesEmptyCandidate(root: PhotoCatalogRootV1, candidate: PhotoCatalogRootV1) {
 	return root.name === candidate.name && root.revision === 0 && root.photoCount === 0
 		&& root.folders.length === 0 && root.keywords.length === 0 && root.collections.length === 0;
 }

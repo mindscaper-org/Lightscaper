@@ -52,16 +52,16 @@ export async function preparePhotoHdrPreviewCurrentV1(value: unknown): Promise<R
 		for (let y = 0; y < plan.output.height; y++) for (let x = 0; x < plan.output.width; x++) {
 			const from = (Math.floor(y * descriptor.height / plan.output.height) * descriptor.width + Math.floor(x * descriptor.width / plan.output.width)) * 4;
 			const to = (y * plan.output.width + x) * 4;
-			for (let channel = 0; channel < 4; channel++) snapshot[to + channel] = source[from + channel]!;
+			for (let channel = 0; channel < 4; channel++) snapshot[to + channel] = source[from + channel];
 		}
 		check();
 		const pixels = owner.bytes(plan.byteLength), budget = new RepairTaskBudgetV1(check);
 		for (let at = 0; at < snapshot.length; at += 4) {
 			for (let channel = 0; channel < 3; channel++) {
-				const linear = Math.max(0, Math.min(1, snapshot[at + channel]!));
+				const linear = Math.max(0, Math.min(1, snapshot[at + channel]));
 				pixels[at + channel] = Math.round(255 * (linear <= .0031308 ? linear * 12.92 : 1.055 * linear ** (1 / 2.4) - .055));
 			}
-			pixels[at + 3] = Math.round(snapshot[at + 3]! * 255);
+			pixels[at + 3] = Math.round(snapshot[at + 3] * 255);
 			if (budget.visit()) await budget.yield();
 		}
 		check(); const outputSha256 = bytesToHex(sha256(pixels)), body = new Blob([pixels], { type: 'application/vnd.scaper.rgba8' }); check();

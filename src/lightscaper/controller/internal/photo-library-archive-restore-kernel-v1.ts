@@ -47,7 +47,7 @@ const abort = AbortController.prototype.abort;
 export async function restorePhotoLibraryArchiveForProfileV1(profile: PhotoCatalogRestoreProfileV1, input: ScapeProjectInput,
 	options: PhotoLibraryArchiveRestoreOptionsV2): Promise<Readonly<PhotoLibraryRestoreReceiptV1>> {
 	assertPhotoCatalogRestoreProfileV1(profile);
-	const importArchive: typeof importPhotoCatalogArchiveV8 = profile === 'legacy2' ? importPhotoCatalogArchiveV6 : profile === 'current3' ? importPhotoCatalogArchiveV7 : importPhotoCatalogArchiveV8;
+	const importArchive = profile === 'legacy2' ? importPhotoCatalogArchiveV6 : profile === 'current3' ? importPhotoCatalogArchiveV7 : importPhotoCatalogArchiveV8;
 	const value = readClosedDomainRecord(options, 'library archive restore', ['name', 'indexedDB', 'locks', 'settings', 'signal', 'allocateToken', 'readerFactories'],
 		['name', 'indexedDB', 'locks', 'settings']);
 	const field = (key: string) => readClosedDomainField(value, key, 'library archive restore');
@@ -61,7 +61,7 @@ export async function restorePhotoLibraryArchiveForProfileV1(profile: PhotoCatal
 	const lockPort = field('locks') as Pick<LockManager, 'request'> | null;
 	const requestLock = lockPort?.request;
 	if (lockPort !== null && typeof requestLock !== 'function') throw new TypeError('Restore lock capability is required.');
-	const capturedRequest: LockManager['request'] = <Result>(lockName: string, options: LockOptions | LockGrantedCallback<Result>, callback?: LockGrantedCallback<Result>): Promise<Awaited<Result>> =>
+	const capturedRequest: LockManager['request'] = <Result>(lockName: string, options: LockOptions | LockGrantedCallback<Result>, callback?: LockGrantedCallback<Result>) =>
 		Reflect.apply(requestLock!, lockPort, callback === undefined ? [lockName, options] : [lockName, options, callback]) as Promise<Awaited<Result>>;
 	const locks = lockPort ? Object.freeze({ request: capturedRequest }) : null;
 	const port = field('settings') as PhotoMediaSettingsRepositoryV1;
@@ -86,7 +86,7 @@ export async function restorePhotoLibraryArchiveForProfileV1(profile: PhotoCatal
 	let acknowledged: Readonly<PhotoLibraryRestoreReceiptV1> | null = null;
 	const cleanupErrors: unknown[] = []; let reconciled = false;
 	let codecFailure: Readonly<{ primary: unknown; boundary: Error }> | null = null;
-	const throughCodec = async <Result>(operation: () => Promise<Result>): Promise<Result> => {
+	const throughCodec = async <Result>(operation: () => Promise<Result>) => {
 		try { return await operation(); }
 		catch (primary) {
 			// Archive cleanup may classify Error objects. Never lend it an opaque native/user failure.
@@ -126,7 +126,7 @@ export async function restorePhotoLibraryArchiveForProfileV1(profile: PhotoCatal
 					await inspectPhotoCatalogRestoreNamespaceV1({ indexedDB: native, allocation, signal: candidate.signal }),
 					await inspectPhotoMediaRestoreNamespaceV1({ indexedDB: native, allocation, signal: candidate.signal }),
 				];
-				const withPrevious = async <Result>(operation: (guard: () => void) => Promise<Result>): Promise<Result> =>
+				const withPrevious = async <Result>(operation: (guard: () => void) => Promise<Result>) =>
 					withPhotoLibraryNamespaceLocksV1(locks, [selected.location.catalogDatabaseName, selected.location.mediaDatabaseName], async previous => {
 						const run = (legacy: PhotoLibraryWriteAuthorityV1) => withPhotoLibraryInitializationLockV1(locks, async initialization => {
 							const guard = () => { assertHeld(); previous.assertActive(); legacy.assertActive(); initialization.assertActive(); };
@@ -135,7 +135,7 @@ export async function restorePhotoLibraryArchiveForProfileV1(profile: PhotoCatal
 						return selected.pointer.schemaVersion === 1
 							? withPhotoLibraryLegacyCatalogLockV1(locks, selected.pointer.catalogId, run, previous.signal) : run(previous);
 					}, candidate.signal);
-				const cleanup = (): Promise<void> => {
+				const cleanup = () => {
 					if (cleaning) return cleaning;
 					cleaning = (async () => {
 						const clean = await close();

@@ -66,8 +66,8 @@ export async function createPhotoMediaRestoreCandidateForProfileV1(profile: Phot
 		deleteDatabase: (...args: Parameters<IDBFactory['deleteDatabase']>) => Reflect.apply(remove, factory, args) }) as IDBFactory;
 	const databaseName = photoLibraryRestoreNamespacesV1(allocation).mediaDatabaseName, held = names.get(factory) ?? new Set<string>();
 	let owns = false;
-	const claim = (): void => { if (owns) return; if (held.has(databaseName)) throw new Error('A restore already owns this media name.'); held.add(databaseName); names.set(factory, held); owns = true; };
-	const release = (): void => { if (owns) { held.delete(databaseName); owns = false; } };
+	const claim = () => { if (owns) return; if (held.has(databaseName)) throw new Error('A restore already owns this media name.'); held.add(databaseName); names.set(factory, held); owns = true; };
+	const release = () => { if (owns) { held.delete(databaseName); owns = false; } };
 	claim(); const owner = new Candidate(profile, captured, allocation, root, signal, claim, release, presets, luts, masks);
 	try {
 		await owner.initialize();
@@ -108,7 +108,7 @@ class Candidate {
 		readonly maskRasters: readonly Readonly<PhotoCatalogArchiveMaskRasterResourceV6>[]) {
 		this.stop = forwardMediaRestoreSignalV1(signal); this.databaseName = photoLibraryRestoreNamespacesV1(allocation).mediaDatabaseName;
 	}
-	cancelled(error: unknown): boolean { return mediaRestoreCancellationV1(error, this.stop.signal); }
+	cancelled(error: unknown) { return mediaRestoreCancellationV1(error, this.stop.signal); }
 	async initialize(): Promise<void> {
 		this.#namespace = await createPhotoMediaRestoreNamespaceV1({ indexedDB: this.factory, allocation: this.allocation, signal: this.stop.signal });
 		this.#store = new PhotoMediaStoreV1({ indexedDB: this.factory, databaseName: this.databaseName, preferOpfs: false, locks: null });
@@ -131,14 +131,14 @@ class Candidate {
 		try { checkMediaRestoreSignalV1(this.stop.signal); resolve(operation()); } catch (error) { reject(error); }
 		return work;
 	}
-	write(value: unknown, source: AsyncIterable<Uint8Array>): Promise<Readonly<PhotoMediaRestoreOriginalReceiptV1>> { return this.#run(() => this.#write(value, source)); }
+	write(value: unknown, source: AsyncIterable<Uint8Array>) { return this.#run(() => this.#write(value, source)); }
 	writePresets(value: unknown): Promise<void> {
 		return this.#run(async () => {
 			if (this.#presets !== null) throw new Error('Restore preset row was already delivered.');
 			const row = admitPhotoMediaRestorePresetsForProfileV1(this.profile, value, this.root.id, this.presetHeader), binding = bindPhotoMediaRestorePresetsForProfileV1(this.profile, row);
 			await catalogTransaction(this.#database!, ['settings'], 'readwrite', async stores => {
 				await assertMediaRestoreOwnerV1(stores, this.allocation);
-				await request(stores.settings!.add({ key: photoDevelopPresetsKeyV1(this.root.id), value: row }));
+				await request(stores.settings.add({ key: photoDevelopPresetsKeyV1(this.root.id), value: row }));
 			}, this.stop.signal);
 			this.#presets = binding;
 		});
@@ -171,7 +171,7 @@ class Candidate {
 		const database = this.#database!, signal = this.stop.signal;
 		await catalogTransaction(database, ['settings', 'catalogOriginalRoots'], 'readonly', async stores => {
 			await assertMediaRestoreOwnerV1(stores, this.allocation);
-			if (await request(stores.catalogOriginalRoots!.get(catalogOriginalKey(this.root.id, this.allocation.operationId, photo.id))) !== undefined) throw new Error('Restore photo original was already delivered.');
+			if (await request(stores.catalogOriginalRoots.get(catalogOriginalKey(this.root.id, this.allocation.operationId, photo.id))) !== undefined) throw new Error('Restore photo original was already delivered.');
 		}, signal);
 		const previous = await readMediaRestoreDescriptorV1(database, this.allocation, original.storageKey, signal);
 		if (previous && (previous.sha256 !== binding.sha256 || previous.size !== size)) throw new Error('Repeated restore key has conflicting digest/size.');
@@ -181,7 +181,7 @@ class Candidate {
 			checkMediaRestoreSignalV1(signal);
 			const iterate = source?.[Symbol.asyncIterator];
 			if (typeof iterate !== 'function') throw new TypeError('Restore original requires an async byte source.');
-			const originalIterator = Reflect.apply(iterate, source, []) as AsyncIterator<Uint8Array>;
+			const originalIterator = Reflect.apply(iterate, source, []);
 			const nextMethod = originalIterator.next, returnMethod = originalIterator.return;
 			if (typeof nextMethod !== 'function' || (returnMethod !== undefined && typeof returnMethod !== 'function')) throw new TypeError('Restore byte iterator requires native method capabilities.');
 			const next = (...args: Parameters<typeof nextMethod>) => Reflect.apply(nextMethod, originalIterator, args);
@@ -205,7 +205,7 @@ class Candidate {
 			}
 			await catalogTransaction(database, ['settings', 'mediaAssets', 'catalogOriginalRoots'], 'readwrite', async stores => {
 				await assertMediaRestoreOwnerV1(stores, this.allocation);
-				await putCatalogOriginalRoot(stores, await makeCatalogOriginalRoot(stores.mediaAssets!, this.root.id, this.allocation.operationId, binding));
+				await putCatalogOriginalRoot(stores, await makeCatalogOriginalRoot(stores.mediaAssets, this.root.id, this.allocation.operationId, binding));
 			}, signal);
 			this.#photos++; receipt = Object.freeze({ photoId: binding.photoId, assetId: binding.assetId, sha256: binding.sha256, size, reused: previous !== null });
 		} catch (error) { failed = true; failure = error; }
@@ -240,7 +240,7 @@ class Candidate {
 		if (this.#closing) return this.#closing;
 		this.#retired = true;
 		this.#closing = Promise.resolve().then(async () => {
-			await this.#active?.catch(() => undefined); const failures: unknown[] = [...this.#cleanupErrors];
+			await this.#active?.catch(() => undefined); const failures = [...this.#cleanupErrors];
 			try { this.#catalog?.close(); this.#catalog = null; } catch (error) { failures.push(error); }
 			try { await this.#luts?.close(); } catch (error) { failures.push(error); }
 			try { await this.#maskRasters?.close(); } catch (error) { failures.push(error); }

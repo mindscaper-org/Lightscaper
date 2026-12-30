@@ -116,9 +116,9 @@ export async function selectLightscaperAssociationArtifactCurrentV1(root: string
 	const entries = await readdir(root); if (entries.length > 256) throw new Error('Installer output inventory exceeds its finite bound.');
 	const candidates = entries.filter(name => name.startsWith('Lightscaper-') && name.endsWith(suffix));
 	if (candidates.length !== 1) throw new Error('Exactly one actual target-native installer artifact is required.');
-	return join(root, candidates[0]!);
+	return join(root, candidates[0]);
 }
-async function absent(path: string): Promise<void> {
+async function absent(path: string) {
 	try { await lstat(path); } catch (error) { if (missing(error)) return; throw error; }
 	throw new Error('Association qualification refuses preexisting or unremoved OS state: ' + path);
 }
@@ -128,10 +128,10 @@ export function readLightscaperAssociationRegistrySnapshotCurrentV1(value: unkno
 	if (snapshot.schemaVersion !== 1 || snapshot.hive !== 'HKEY_CURRENT_USER' || snapshot.view !== 'Registry64' || !Array.isArray(snapshot.keys) || snapshot.keys.length !== 9) throw new Error('Actual registry snapshot has another scope.');
 	const paths = ['.liscape', '.sscape', '.fscape', '.scape'].flatMap(suffix => [`Software\\Classes\\${suffix}`, `Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\${suffix}\\UserChoice`]);
 	paths.push('Software\\Classes\\Lightscaper Catalog');
-	const keys = snapshot.keys.map((value: unknown, index: number) => {
+	const keys = snapshot.keys.map((value: unknown, index) => {
 		const row = record(value, ['path', 'state', 'tree']);
 		if (row.path !== paths[index] || row.state !== 'absent' && row.state !== 'present' || (row.state === 'absent' ? row.tree !== null : !row.tree || typeof row.tree !== 'object')) throw new Error('Actual registry key evidence is incomplete.');
-		return Object.freeze({ path: paths[index]!, state: row.state, tree: row.tree });
+		return Object.freeze({ path: paths[index], state: row.state, tree: row.tree });
 	});
 	return Object.freeze({ schemaVersion: 1, hive: 'HKEY_CURRENT_USER', view: 'Registry64', keys });
 }

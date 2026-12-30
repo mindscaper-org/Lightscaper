@@ -11,7 +11,7 @@ export interface PhotoLibraryBackupSourceV3 extends PhotoLibraryBackupSourceV2 {
 	readonly references: readonly Readonly<BrushMaskResourceReferenceV1>[];
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 
 /** Mixed-resource metadata admission is complete before lazy originals.
  * Original capability/receiver is pinned before the first metadata read. */

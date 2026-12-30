@@ -7,7 +7,7 @@ import { joinPhotoLibraryRetirementV1 } from '../../controller/shared/photo-libr
 
 export function usePhotoDevelopSettings(options: Readonly<{ generation: unknown; execute: ExecutePhotoDevelopV1 }>) {
 	const owner = useMemo(() => new PhotoLibraryDevelopSettingsWorkflowV1({ execute: options.execute }), [options.generation, options.execute]);
-	const pending = useRef<Promise<void>>(Promise.resolve());
+	const pending = useRef(Promise.resolve());
 	const [view, setView] = useState(() => ({ owner, snapshot: owner.snapshot() }));
 	useEffect(() => {
 		owner.resume(); const unsubscribe = owner.subscribe(snapshot => { setView({ owner, snapshot }); });

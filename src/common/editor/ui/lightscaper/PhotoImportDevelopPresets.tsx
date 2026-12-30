@@ -115,7 +115,7 @@ function detachSnapshot(value: unknown): PhotoLibraryDevelopPresetSnapshotV1 {
 	if (new Set(presets.map(preset => preset.id)).size !== presets.length) throw new TypeError('Duplicate Develop preset identities.');
 	return Object.freeze({ schemaVersion: 1, catalogId, revision, presets: Object.freeze(presets) });
 }
-function stableId(value: unknown): string {
+function stableId(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Invalid Develop preset identity.');
 	return value;
 }

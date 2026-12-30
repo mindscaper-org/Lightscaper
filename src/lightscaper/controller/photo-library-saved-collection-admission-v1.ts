@@ -112,7 +112,7 @@ export function readPhotoLibrarySavedContextV1(value: unknown): PhotoLibrarySave
 export function assertAdmittedPhotoLibrarySavedCommandV1(value: unknown): asserts value is AdmittedPhotoLibrarySavedCommandV1 {
 	if (!branded(commands, value)) throw new TypeError('Saved writes require their private admitted command.');
 }
-export function savedLibraryRevisionV1(value: unknown): number { return revision(value); }
+export function savedLibraryRevisionV1(value: unknown) { return revision(value); }
 export function parsePhotoLibrarySavedQueryJsonV1(value: unknown): unknown { return parseQueryJson(value); }
 function parseQueryJson(value: unknown): unknown {
 	if (typeof value !== 'string' || new TextEncoder().encode(value).byteLength > LIMITS.maximumQueryJsonBytes) {
@@ -120,7 +120,7 @@ function parseQueryJson(value: unknown): unknown {
 	}
 	return record(JSON.parse(value) as unknown, 'complete saved query', ['schemaVersion', 'kind', 'text', 'filter', 'sort', 'predicate']);
 }
-function optionalCursor(input: Readonly<Record<string, unknown>>): string | null {
+function optionalCursor(input: Readonly<Record<string, unknown>>) {
 	const value = Object.hasOwn(input, 'cursor') ? field(input, 'cursor') : null;
 	if (value === null) return null;
 	if (typeof value !== 'string') throw new TypeError('Saved cursor must be an opaque string or null.');
@@ -135,9 +135,9 @@ function readSignal(input: Readonly<Record<string, unknown>>): Readonly<{ signal
 	if (signal === undefined) return {};
 	assertPhotoStackQuerySignalV1(signal); return { signal };
 }
-function revision(value: unknown): number {
+function revision(value: unknown) {
 	if (Object.is(value, -0)) throw new TypeError('Saved revisions require canonical nonnegative integers.');
 	return integer(value, 0, Number.MAX_SAFE_INTEGER, 'saved collection revision');
 }
 function branded(set: WeakSet<object>, value: unknown): value is object { return value !== null && typeof value === 'object' && set.has(value); }
-function brand<T extends object>(set: WeakSet<object>, value: T): T { set.add(value); return value; }
+function brand<T extends object>(set: WeakSet<object>, value: T) { set.add(value); return value; }

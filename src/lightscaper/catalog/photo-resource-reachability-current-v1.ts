@@ -24,11 +24,11 @@ export function createPhotoResourceReachabilityCurrentV1(): Readonly<PhotoResour
 			for (const snapshot of version.workspace?.snapshots ?? []) packet.addDevelop(snapshot.develop);
 		}
 		packet.finish(); closure.merge(packet);
-	}, addDevelop(value: unknown): void { open(); closure.addDevelop(value); },
+	}, addDevelop(value: unknown) { open(); closure.addDevelop(value); },
 	addPresetRow(value: unknown, catalogId: string): void {
 		open(); const row = normalizePhotoDevelopPresetRowCurrentV1(value, catalogId), packet = createImageDevelopResourceReachabilityCurrentV1();
 		for (const preset of row.presets) packet.addDevelop(preset.settings.develop);
 		packet.finish(); closure.merge(packet);
 	}, finish(): Readonly<PhotoResourceReferencesCurrentV1> { sealed = true; return closure.finish(); } });
-	function open(): void { if (sealed) throw new Error('The current Photo resource collector is sealed.'); }
+	function open() { if (sealed) throw new Error('The current Photo resource collector is sealed.'); }
 }

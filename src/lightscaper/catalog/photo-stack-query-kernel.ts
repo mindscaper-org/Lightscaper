@@ -76,8 +76,8 @@ export async function readPhotoStackQueryInTransaction<Row extends QueryRowIdent
 	if (!build.ready) throw new PhotoQueryIndexNotReadyError();
 	if (build.indexedCount !== root.photoCount) throw new TypeError('Ready collapsed query count differs from its catalog.');
 	const matches = profile.matcher(root, query), items: PhotoSummaryV1[] = [];
-	let scanned = 0, captureBucket: 0 | 1 = continuation?.captureBucket ?? 0;
-	let afterKey: readonly (string | number)[] | null = continuation?.afterKey ?? null, pending = continuation?.pending ?? null;
+	let scanned = 0, captureBucket = continuation?.captureBucket ?? 0;
+	let afterKey = continuation?.afterKey ?? null, pending = continuation?.pending ?? null;
 	let stackAudit = continuation?.stackAudit ?? null;
 	if (state.stackCount > 0 && (!continuation || stackAudit) && !destination?.auditComplete) {
 		const audit = await auditPhotoStackQueryCountV1(stores.photoStacks, catalogId, state.stackCount, stackAudit);
@@ -130,7 +130,7 @@ export async function readPhotoStackQueryInTransaction<Row extends QueryRowIdent
 			if (matches(cover)) show = false;
 		}
 		while (show === null && position < stack.photoIds.length && scanned < LIMITS.candidates) {
-			const photoId = stack.photoIds[position++]!;
+			const photoId = stack.photoIds[position++];
 			if (photoId === row.photoId || (!isCover && photoId === stack.coverPhotoId)) continue;
 			const member = await pointRow(photoId);
 			if (await membership(photoId) !== stack.id) throw new TypeError('Collapsed query member binding differs from its stack.');
@@ -179,7 +179,7 @@ export async function readPhotoStackQueryInTransaction<Row extends QueryRowIdent
 function openRowCursor<Row extends QueryRowIdentity>(index: IDBIndex, catalogId: string, query: PhotoCatalogQueryV1, bucket: 0 | 1,
 	afterKey: readonly (string | number)[] | null, readRow: (value: unknown) => Row,
 	rowKey: (row: Row, sort: PhotoCatalogQueryV1['sort']['field']) => (string | number)[], inclusive = false): () => Promise<Row | null> {
-	const prefix: IDBValidKey[] = query.sort.field === 'capture-time' ? [catalogId, bucket] : [catalogId], maximum: IDBValidKey[] = [...prefix, []];
+	const prefix: IDBValidKey[] = query.sort.field === 'capture-time' ? [catalogId, bucket] : [catalogId], maximum = [...prefix, []];
 	const after = afterKey ? [...afterKey] : null, descending = query.sort.direction === 'descending';
 	const range = descending ? IDBKeyRange.bound(prefix, after ?? maximum, false, !inclusive) : IDBKeyRange.bound(after ?? prefix, maximum, after !== null && !inclusive, true);
 	const cursor = index.openCursor(range, descending ? 'prev' : 'next');
@@ -205,7 +205,7 @@ function precedes<Row extends QueryRowIdentity>(left: Row, right: Row, query: Ph
 	if (query.sort.field === 'capture-time' && a[1] !== b[1]) return left.captureBucket < right.captureBucket;
 	for (let index = 0; index < a.length; index++) {
 		if (a[index] === b[index]) continue;
-		return query.sort.direction === 'ascending' ? a[index]! < b[index]! : a[index]! > b[index]!;
+		return query.sort.direction === 'ascending' ? a[index] < b[index] : a[index] > b[index];
 	}
 	return false;
 }

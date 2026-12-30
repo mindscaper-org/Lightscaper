@@ -55,7 +55,7 @@ export function readLightscaperWindowsJobReceiptCurrentV1(value: unknown,
 		activeProcesses: fields.activeProcesses, failure, cleanupFailures });
 }
 
-export function assertLightscaperWindowsJobIdentityCurrentV1(nonce: string, stage: number): void {
+export function assertLightscaperWindowsJobIdentityCurrentV1(nonce: string, stage: number) {
 	if (!/^[a-f0-9]{32}$/u.test(nonce) || ![1, 2, 3].includes(stage)) throw new TypeError('Invalid Windows Job launch identity.');
 }
 
@@ -97,13 +97,13 @@ function readFailures(value: unknown): readonly LightscaperWindowsJobFailureCurr
 	}
 	return Object.freeze(failures);
 }
-function record(value: unknown, names: readonly string[]): Record<string, unknown> {
+function record(value: unknown, names: readonly string[]) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw malformed();
 	const prototype: unknown = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw malformed();
 	const descriptors = Object.getOwnPropertyDescriptors(value);
 	if (Reflect.ownKeys(descriptors).length !== names.length) throw malformed();
-	const fields: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const fields = Object.create(null) as Record<string, unknown>;
 	for (const name of names) {
 		const descriptor = descriptors[name];
 		if (!descriptor || !descriptor.enumerable || !('value' in descriptor)) throw malformed();
@@ -114,4 +114,4 @@ function record(value: unknown, names: readonly string[]): Record<string, unknow
 function uint32(value: unknown): value is number {
 	return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 0xffff_ffff;
 }
-function malformed(): TypeError { return new TypeError('Invalid closed Windows Job terminal receipt.'); }
+function malformed() { return new TypeError('Invalid closed Windows Job terminal receipt.'); }

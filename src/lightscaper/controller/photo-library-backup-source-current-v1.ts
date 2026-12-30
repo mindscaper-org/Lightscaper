@@ -30,7 +30,7 @@ export type PhotoLibraryBackupSourceCurrentV1 = Scalars & (
 	| Readonly<{ requiresCurrentFormat: true; requiresRawDevelopment: false; originals: AsyncIterable<PhotoCatalogPackInputV4> }>
 	| Readonly<{ requiresCurrentFormat: false; requiresRawDevelopment: false; originals: AsyncIterable<PhotoCatalogPackInputV2> }>);
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 
 /** Fresh whole metadata precedes each lazy Original read; no document/body
  * cache is retained. Legacy fallback re-admits the genuine whole legacy value. */

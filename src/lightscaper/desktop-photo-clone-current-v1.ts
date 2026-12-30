@@ -9,7 +9,7 @@ const owned = new WeakMap<object, readonly Uint8Array[]>();
 
 /** Synchronous nonmutating capacity admission before native clone/copy or
  * publisher acquisition. The result is descriptive transfer debt only. */
-export function measureDesktopPhotoCloneCurrentV1(value: unknown): number {
+export function measureDesktopPhotoCloneCurrentV1(value: unknown) {
 	const input = record(value, 'desktop Photo clone', ['schemaVersion', 'kind', 'value', 'hosts']);
 	if (field(input, 'schemaVersion', 'desktop Photo clone') !== 1 || field(input, 'kind', 'desktop Photo clone') !== 'desktop-photo-clone') throw invalid();
 	const list = field(input, 'hosts', 'desktop Photo clone');
@@ -36,7 +36,7 @@ export async function captureDesktopPhotoCloneCurrentV1(value: unknown): Promise
 	const graph = transform(CLONE(value), null), hosts: HostWire[] = [];
 	try {
 		for (const host of graph.hosts) {
-			const bytes = new Uint8Array(await Reflect.apply(READ, host.blob, []) as ArrayBuffer);
+			const bytes = new Uint8Array(await Reflect.apply(READ, host.blob, []));
 			if (bytes.byteLength !== host.size) { bytes.fill(0); throw new Error('Desktop Photo clone host bytes changed.'); }
 			hosts.push([host.placeholder, host.kind, host.type, host.size, host.name, host.lastModified, bytes]);
 		}
@@ -86,9 +86,9 @@ export function readDesktopPhotoCloneCurrentV1(value: unknown): Promise<unknown>
 
 /** Sender-only cleanup after the actual transport has copied/joined the wire.
  * A structurally matching foreign object cannot wipe another caller's bytes. */
-export function retireDesktopPhotoCloneCurrentV1(wire: unknown): void {
+export function retireDesktopPhotoCloneCurrentV1(wire: unknown) {
 	if (!wire || typeof wire !== 'object') return;
 	const buffers = owned.get(wire); if (!buffers) return;
 	for (const bytes of buffers) bytes.fill(0); owned.delete(wire);
 }
-function invalid(): TypeError { return new TypeError('Invalid desktop Photo clone envelope.'); }
+function invalid() { return new TypeError('Invalid desktop Photo clone envelope.'); }

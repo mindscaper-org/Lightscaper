@@ -48,19 +48,19 @@ export function admitPhotoMediaRestoreMaskRastersV1(value: unknown): readonly Re
  * survive the serial <=64-binding pages; preset portability remains unchanged. */
 export async function auditPhotoMediaRestoreMaskRasterReachabilityV1(media: IDBDatabase, catalog: IDBDatabase,
 	allocation: PhotoLibraryRestoreAllocationV1, root: PhotoCatalogRootV1,
-	declared: readonly Readonly<PhotoCatalogArchiveMaskRasterResourceV6>[], signal: AbortSignal): Promise<void> {
+	declared: readonly Readonly<PhotoCatalogArchiveMaskRasterResourceV6>[], signal: AbortSignal) {
 	const closure = createPhotoMaskRasterReachabilityV1(); let after: string | null = null, count = 0;
 	for (;;) {
 		const page = await readMediaRestoreCatalogPageV2(catalog, allocation, root, after, signal, photo => closure.addPhoto(photo));
 		if (!page.length) break;
 		count += page.length; if (count > root.photoCount) throw new Error('Restore brush source contains excess photos.');
-		after = `${root.id}|${page[page.length - 1]!.photoId}`;
+		after = `${root.id}|${page[page.length - 1].photoId}`;
 	}
 	if (count !== root.photoCount || JSON.stringify(closure.finish()) !== JSON.stringify(declared.map(row => row.reference))) {
 		throw new Error('Restore reachable and declared brush inventories differ.');
 	}
 	await catalogTransaction(media, ['settings', 'analysis'], 'readonly', async stores => {
-		await assertMediaRestoreOwnerV1(stores, allocation); await assertPhotoMediaRestoreMaskRastersV1(stores.analysis!, declared, signal);
+		await assertMediaRestoreOwnerV1(stores, allocation); await assertPhotoMediaRestoreMaskRastersV1(stores.analysis, declared, signal);
 	}, signal);
 }
 
@@ -68,14 +68,14 @@ export async function auditPhotoMediaRestoreMaskRasterReachabilityV1(media: IDBD
  * time. Unknown/future brush namespaces cannot hide beside generic analysis.
  * Each owned structured-clone body is wiped even when row admission fails. */
 export async function assertPhotoMediaRestoreMaskRastersV1(store: IDBObjectStore,
-	declared: readonly Readonly<PhotoCatalogArchiveMaskRasterResourceV6>[], signal: AbortSignal): Promise<void> {
+	declared: readonly Readonly<PhotoCatalogArchiveMaskRasterResourceV6>[], signal: AbortSignal) {
 	for (const resource of declared) { checkMediaRestoreSignalV1(signal); await verifyOwnedRow(await request(store.get(resource.id)), resource, signal); }
 	let count = 0, after: string | null = null;
 	for (;;) {
 		const keys = await readKeys(store, after, declared.length - count);
 		if (!keys.length) break;
 		for (const key of keys) { if (key !== declared[count]?.id) throw new Error('Restore brush namespace contains a different body identity.'); count++; }
-		after = keys[keys.length - 1]!;
+		after = keys[keys.length - 1];
 	}
 	if (count !== declared.length) throw new Error('Restore brush physical inventory count differs.');
 }
@@ -104,7 +104,7 @@ function readKeys(store: IDBObjectStore, after: string | null, remaining: number
 			const cursor = opening.result; if (!cursor) { resolve(keys); return; }
 			const key = cursor.primaryKey;
 			if (typeof key !== 'string' || key.length > 1024 || (after !== null && key <= after)
-				|| (keys.length && key <= keys[keys.length - 1]!) || keys.length >= remaining) {
+				|| (keys.length && key <= keys[keys.length - 1]) || keys.length >= remaining) {
 				reject(new Error('Restore brush namespace contains excess or malformed identities.')); return;
 			}
 			try { normalizeBrushMaskResourceReferenceV1(key); } catch (error) { reject(error); return; }

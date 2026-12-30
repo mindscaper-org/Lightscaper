@@ -57,7 +57,7 @@ function request(input: Readonly<Record<string, unknown>>) {
  return { catalogId: id(field(input, 'catalogId', 'native RAW request'), 'native RAW catalog'), photoId: id(field(input, 'photoId', 'native RAW request'), 'native RAW photo'),
   original: normalizePhotoOriginalV1(field(input, 'original', 'native RAW request')) };
 }
-function revision(value: unknown): number | null {
+function revision(value: unknown) {
  if (value === null) return null;
  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || Object.is(value, -0)) throw new RangeError('Native RAW requires an exact revision or explicit null.'); return value;
 }

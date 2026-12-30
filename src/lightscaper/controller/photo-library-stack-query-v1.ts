@@ -14,7 +14,7 @@ export function admitPhotoLibraryStackQueryStepV1(value: unknown) {
 	const raw = Object.hasOwn(input, 'cursor') ? field(input, 'cursor') : null;
 	if (raw !== null && raw !== undefined && (typeof raw !== 'string'
 		|| new TextEncoder().encode(raw).byteLength > PHOTO_STACK_QUERY_LIMITS_V1.maximumContinuationBytes)) throw new RangeError('Collapsed library query cursor exceeds its scalar byte bound.');
-	const parsed: unknown = raw === null || raw === undefined ? null : JSON.parse(raw as string);
+	const parsed: unknown = raw === null || raw === undefined ? null : JSON.parse(raw);
 	const catalogId = parsed === null ? 'admission' : id(field(record(parsed, 'collapsed cursor identity',
 		['schemaVersion', 'kind', 'catalogId', 'catalogRevision', 'indexRevision', 'stateRevision', 'querySha256', 'captureBucket', 'afterKey', 'pending', 'stackAudit', 'progressSha256']), 'catalogId'), 'cursor catalog ID');
 	const request = admitPhotoStackQueryPageRequestV1(catalogId, { query, continuation: parsed,

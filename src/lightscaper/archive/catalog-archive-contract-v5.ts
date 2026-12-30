@@ -69,13 +69,13 @@ export function normalizePhotoCatalogArchiveV5(value: unknown): PhotoCatalogArch
 	return Object.freeze({ ...previous, schemaVersion: 5, developPresetPack, lutResources: Object.freeze(lutResources) });
 }
 
-export function serializePhotoCatalogArchiveV5(value: unknown): string {
+export function serializePhotoCatalogArchiveV5(value: unknown) {
 	const text = serializeScapeProjectDocument(normalizePhotoCatalogArchiveV5(value), { currentProjectSchemaFamily: 'lightscaper' });
 	if (text.length > LIMITS.maximumDocumentBytes || new TextEncoder().encode(text).byteLength > LIMITS.maximumDocumentBytes) throw new RangeError('Photo archive document exceeds its byte limit.');
 	return text;
 }
 
-export function assertPhotoCatalogPackManifestV5(document: PhotoCatalogArchiveDocumentV5, manifest: ScapeManifest): void {
+export function assertPhotoCatalogPackManifestV5(document: PhotoCatalogArchiveDocumentV5, manifest: ScapeManifest) {
 	if (manifest.project.schemaFamily !== 'lightscaper' || manifest.project.schemaVersion !== 5) throw new TypeError('Archive manifest schema differs from its document.');
 	const preset = document.developPresetPack, count = document.packs.length + document.stackPacks.length
 		+ document.savedCollectionPacks.length + (preset ? 1 : 0) + document.lutResources.length;
@@ -91,7 +91,7 @@ export function assertPhotoCatalogPackManifestV5(document: PhotoCatalogArchiveDo
 		if (asset!.size !== row.reference.byteLength || asset!.sha256 !== row.reference.sha256) throw new TypeError('Archive LUT descriptor differs from its pinned body identity.');
 	}
 }
-function assertPack(asset: ScapeAssetDescriptor | undefined, entry: string, kind: string, encoding: string, maximum: number): void {
+function assertPack(asset: ScapeAssetDescriptor | undefined, entry: string, kind: string, encoding: string, maximum: number) {
 	if (!asset || asset.entry !== entry || asset.kind !== kind || asset.encoding !== encoding
 		|| !Number.isSafeInteger(asset.size) || asset.size < 1 || asset.size > maximum) throw new TypeError('Archive asset descriptor differs from its declared profile.');
 }

@@ -153,7 +153,7 @@ export async function createPhotoImageHandoffSourceForProfileV1(profile: Handoff
 		check();
 		if (source.schemaVersion === 5) {
 			const { withFramescaperHdrImageOriginalCurrentV1 } = await import('../../../common/editor/timeline-image-hdr-original-current-v1.ts'); check();
-			await withFramescaperHdrImageOriginalCurrentV1({ source, ...(caller ? { signal: caller as AbortSignal } : {}), read: (offset, length) => snapshot.slice(offset, offset + length) }, () => undefined);
+			await withFramescaperHdrImageOriginalCurrentV1({ source, ...(caller ? { signal: caller } : {}), read: (offset, length) => snapshot.slice(offset, offset + length) }, () => undefined);
 			check();
 		}
 		const reader = await openFramescaperImageFramePackV1({ source: framescaperImagePackSourceCurrentV1(source),
@@ -166,7 +166,7 @@ export async function createPhotoImageHandoffSourceForProfileV1(profile: Handoff
 	} finally { snapshot.fill(0); }
 }
 
-function format(value: unknown): string {
+function format(value: unknown) {
 	if (typeof value !== 'string' || !['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/bmp'].includes(value)) {
 		throw new RangeError('Photo image handoff original MIME has no admitted static route.');
 	}
@@ -267,7 +267,7 @@ function validateNaturalGeometry(profile: HandoffProfile, source: Readonly<Edita
 
 /** A Frame display label may be longer than a Photo version label; this never
  * changes the separately retained exact original filename or saved recipe. */
-function frameMasterName(value: string): string {
+function frameMasterName(value: string) {
 	let result = '';
 	for (const character of value) {
 		if (result.length + character.length > 256) break;

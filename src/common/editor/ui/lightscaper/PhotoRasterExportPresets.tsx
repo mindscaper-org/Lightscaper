@@ -35,7 +35,7 @@ function PresetFields(props: Props) {
 	const watch = <Result,>(current: Scope, work: Promise<Result>) => {
 		current.pending.add(work); const done = () => { current.pending.delete(work); }; void work.then(done, done); return work;
 	};
-	const retire = (current: Scope): Promise<void> => {
+	const retire = (current: Scope) => {
 		if (current.retirement) return current.retirement;
 		current.stop.abort(); current.retirement = Promise.allSettled([...current.pending]).then(() => undefined); return current.retirement;
 	};

@@ -35,7 +35,7 @@ export class PhotoRasterBatchSidecarRecoveryKernelV1 {
 		if (profile !== 'legacy2' && profile !== 'current3') throw new TypeError('Unsupported photo companion profile.');
 		this.#profile = profile;
 		const input = record(value, 'Photo batch companion runtime', ['execute', 'read', 'save']);
-		const pin = <Method>(key: string): Method => {
+		const pin = <Method>(key: string) => {
 			const fn = field(input, key, 'companion'); if (typeof fn !== 'function') throw new TypeError('Photo companion requires own capabilities.');
 			return ((...args: unknown[]) => Reflect.apply(fn, value, args) as unknown) as Method;
 		};
@@ -50,7 +50,7 @@ export class PhotoRasterBatchSidecarRecoveryKernelV1 {
 		const ack = normalizePhotoRasterExportDownloadAckV1(field(input, 'delivery', 'companion'), fileName);
 		const facts = normalizePhotoRasterExportBindingV1(field(input, 'binding', 'companion')), extra = record(field(input, 'sidecar', 'companion'), 'Photo companion state', ['state', 'delivery']);
 		if (field(input, 'state', 'companion') !== 'committed' || (field(extra, 'state', 'companion') !== 'pending' && field(extra, 'state', 'companion') !== 'started') || field(extra, 'delivery', 'companion') !== null || !facts.sidecarSha256) throw new TypeError('Photo companion recovery requires an unfinished paired image ACK.');
-		const identity = (value: unknown): string => { if (typeof value !== 'string' || value.length > 128 || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/u.test(value)) throw new TypeError('Photo companion requires stable identity.'); return value; };
+		const identity = (value: unknown) => { if (typeof value !== 'string' || value.length > 128 || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/u.test(value)) throw new TypeError('Photo companion requires stable identity.'); return value; };
 		const revision = field(input, 'expectedRevision', 'companion'); if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0 || Object.is(revision, -0)) throw new TypeError('Photo companion requires current revision.');
 		const binding = Object.freeze({ catalogId: identity(catalogId), photoId: identity(field(input, 'photoId', 'companion')), versionId: identity(field(input, 'versionId', 'companion')), expectedRevision: revision });
 		const signal = AbortSignal.any([external, this.#stop.signal]);

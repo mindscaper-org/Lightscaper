@@ -25,7 +25,7 @@ export function usePhotoLibraryRestore(options: PhotoLibraryRestoreHookOptionsV1
 			if (owner.current === current) owner.current = null; void drain.current.catch(() => undefined);
 		};
 	}, []);
-	const restore = useCallback(async (blob: Blob): Promise<Readonly<PhotoLibraryRestoreReceiptV1> | null> => {
+	const restore = useCallback(async (blob: Blob) => {
 		const current = owner.current, source = latest.current;
 		if (!alive.current || !current || current.isPending() || !source.loadRuntime) return null;
 		setBusy(true); setError(null); setCancelled(false); setCancelling(false);
@@ -47,19 +47,19 @@ export function usePhotoLibraryRestore(options: PhotoLibraryRestoreHookOptionsV1
 			}
 		}
 	}, []);
-	const cancel = useCallback((): Promise<void> => {
+	const cancel = useCallback(() => {
 		const current = owner.current;
 		if (!current?.isPending()) return Promise.resolve();
 		setCancelling(true); return current.cancelAndJoin();
 	}, []);
-	const retireAndJoin = useCallback((): Promise<void> => {
+	const retireAndJoin = useCallback(() => {
 		drain.current = joinPhotoLibraryRetirementV1([drain.current, owner.current?.close() ?? null]);
 		void drain.current.catch(() => undefined); return drain.current;
 	}, []);
 	return { isPending: () => owner.current?.isPending() ?? false, retireAndJoin, busy, cancelling, cancelled, receipt, error, ready: options.loadRuntime !== undefined, restore, cancel };
 }
 
-function message(error: unknown): string {
+function message(error: unknown) {
 	try { const descriptor = error && typeof error === 'object' ? Object.getOwnPropertyDescriptor(error, 'message') : undefined;
 		if (descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string') return descriptor.value.slice(0, 2048); }
 	catch { /* Diagnostics cannot erase a durable receipt. */ }

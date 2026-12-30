@@ -18,7 +18,7 @@ export function usePhotoDevelopEntryV2(generation: unknown) {
 	const [entry, setEntry] = useState<Entry | null>(null), [closing, setClosing] = useState(false);
 	const latest = useRef(generation), live = useRef(true), blocked = useRef(false);
 	const admission = useRef<Entry | null>(null), owner = useRef<Owner | null>(null);
-	const drain = useRef<Promise<void>>(Promise.resolve()), retiring = useRef<Retirement | null>(null);
+	const drain = useRef(Promise.resolve()), retiring = useRef<Retirement | null>(null);
 	latest.current = generation;
 	const join = useCallback((retirement: Promise<void>) => {
 		const current = retiring.current;
@@ -84,13 +84,13 @@ export function usePhotoDevelopEntryV2(generation: unknown) {
 		isCurrent, isAdmitted: () => blocked.current || admission.current !== null };
 }
 
-function captureRetirement(method: () => Promise<void>, receiver: unknown): () => Promise<void> {
+function captureRetirement(method: () => Promise<void>, receiver: unknown) {
 	let pending: Promise<void> | null = null;
 	return () => {
 		if (pending) return pending;
 		let resolve!: () => void, reject!: (error: unknown) => void;
-		pending = new Promise<void>((yes, no) => { resolve = yes; reject = no; }); void pending.catch(() => undefined);
-		try { void Promise.resolve(Reflect.apply(method, receiver, []) as Promise<void>).then(resolve, reject); } catch (error) { reject(error); }
+		pending = new Promise((yes, no) => { resolve = yes; reject = no; }); void pending.catch(() => undefined);
+		try { void Promise.resolve(Reflect.apply(method, receiver, [])).then(resolve, reject); } catch (error) { reject(error); }
 		return pending;
 	};
 }

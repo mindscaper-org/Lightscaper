@@ -73,7 +73,7 @@ export async function launchLightscaperWindowsJobProcessCurrentV1(admission: Lig
 	});
 }
 
-async function assertFreshReceiptPath(path: string, nonce: string, stage: number): Promise<void> {
+async function assertFreshReceiptPath(path: string, nonce: string, stage: number) {
 	if (typeof path !== 'string' || !isAbsolute(path) || resolve(path) !== path || path.includes('\0')
 		|| basename(path) !== `${nonce}.stage-${stage}.windows-job.json`) throw new TypeError('Windows Job receipt must be the exact fresh private stage path.');
 	const parent = dirname(path), metadata = await lstat(parent);
@@ -102,7 +102,7 @@ async function readBoundedReceipt(path: string): Promise<Buffer> {
 	} finally { await handle.close(); }
 }
 function sameFile(a: Readonly<{ size: number; mtimeMs: number; ctimeMs: number; ino: number; dev: number }>,
-	b: Readonly<{ size: number; mtimeMs: number; ctimeMs: number; ino: number; dev: number }>): boolean {
+	b: Readonly<{ size: number; mtimeMs: number; ctimeMs: number; ino: number; dev: number }>) {
 	return a.size === b.size && a.mtimeMs === b.mtimeMs && a.ctimeMs === b.ctimeMs
 		&& (a.ino === 0 || b.ino === 0 || (a.ino === b.ino && a.dev === b.dev));
 }
@@ -110,11 +110,11 @@ function tail(previous: Buffer, bytes: Buffer): Buffer {
 	if (bytes.length >= OUTPUT_LIMIT) return Buffer.from(bytes.subarray(bytes.length - OUTPUT_LIMIT));
 	const joined = Buffer.concat([previous, bytes]); return joined.subarray(Math.max(0, joined.length - OUTPUT_LIMIT));
 }
-function appendError(previous: string | null, error: unknown): string {
+function appendError(previous: string | null, error: unknown) {
 	return `${previous ? `${previous} ` : ''}${error instanceof Error ? error.message : 'Unknown Windows Job supervisor failure.'}`.slice(-OUTPUT_LIMIT);
 }
-function isMissing(error: unknown): boolean { return !!error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT'; }
-function duration(value: number, maximum: number): number {
+function isMissing(error: unknown) { return !!error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT'; }
+function duration(value: number, maximum: number) {
 	if (!Number.isSafeInteger(value) || value < 1 || value > maximum) throw new RangeError('Windows Job duration exceeds its native bound.');
 	return value;
 }

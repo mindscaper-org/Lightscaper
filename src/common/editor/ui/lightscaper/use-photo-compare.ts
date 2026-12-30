@@ -50,7 +50,7 @@ export function usePhotoCompare(options: PhotoCompareOptionsV1) {
 		const view = controller.snapshot();
 		if (isCurrent() && !current.current.options.busy && view.open && view.pendingPhotoId === null) controller[action]();
 	}, [controller, isCurrent]);
-	const cull = useCallback((photoId: string, save: PhotoLibraryCullSaveV1): Promise<PhotoLibraryCullReceiptV1> => {
+	const cull = useCallback((photoId: string, save: PhotoLibraryCullSaveV1) => {
 		if (!isCurrent()) return Promise.resolve(CANCELLED);
 		const active = current.current.options, view = controller.snapshot();
 		if (active.busy || view.pendingPhotoId !== null) return Promise.resolve(BUSY);

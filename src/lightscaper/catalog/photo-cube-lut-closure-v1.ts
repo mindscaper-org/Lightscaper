@@ -24,7 +24,7 @@ export function createPhotoCubeLutClosureV1(): Readonly<PhotoCubeLutClosureV1> {
 	let identityBytes = 0, sealed: readonly Readonly<VideoCubeLutReferenceV1>[] | null = null;
 	return Object.freeze({ addDevelop, finish });
 
-	function addDevelop(value: unknown): void {
+	function addDevelop(value: unknown) {
 		if (sealed !== null) throw new Error('The LUT closure collector is sealed.');
 		const state = normalizeImageDevelopStateV1OrV2(value), incoming = new Map<string, Readonly<VideoCubeLutReferenceV1>>();
 		let charge = 0;
@@ -50,7 +50,7 @@ export function createPhotoCubeLutClosureV1(): Readonly<PhotoCubeLutClosureV1> {
 		for (const [digest, reference] of incoming) refs.set(digest, reference);
 		identityBytes += charge;
 	}
-	function finish(): readonly Readonly<VideoCubeLutReferenceV1>[] {
+	function finish() {
 		sealed ??= Object.freeze([...refs.values()].sort((left, right) => left.sha256 < right.sha256 ? -1 : left.sha256 > right.sha256 ? 1 : 0));
 		return sealed;
 	}

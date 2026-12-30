@@ -16,7 +16,7 @@ type Booking = ReturnType<Handles['reserve']>;
 const CHECK = AbortSignal.prototype.throwIfAborted, CLONE = globalThis.structuredClone;
 const ABORTED = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'aborted')!.get!, REASON = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
 const check = (signal: AbortSignal) => { Reflect.apply(CHECK, signal, []); };
-async function metadata(value: unknown): Promise<unknown> {
+async function metadata(value: unknown) {
 	if (value === null) return null; const wire = await encode(value);
 	try { return CLONE(wire); } finally { retire(wire); }
 }
@@ -123,8 +123,8 @@ export class LightscaperNativePhotoSessionBinaryCurrentV1 {
 			} else if (p.operation === 'repair-begin') {
 				const binding = p.binding as CatalogOriginalRepairBindingV1;
 				if (binding.size !== p.expectedBytes || binding.sha256 !== p.expectedSha256) throw new TypeError('Repair upload differs from its exact saved binding.');
-				const upload = await this.#lease.components.media.beginOriginalRepairUploadCurrentV1({ expectedBytes: p.expectedBytes as number, expectedSha256: p.expectedSha256 as string });
-				owner = this.#streamOwner(p.expectedBytes as number, bytes => upload.write(bytes), async () => this.#lease.components.media.restoreCatalogOriginalBodyFromSourceCurrentV1(binding, await upload.finish(), { signal }), () => upload.close());
+				const upload = await this.#lease.components.media.beginOriginalRepairUploadCurrentV1({ expectedBytes: p.expectedBytes, expectedSha256: p.expectedSha256 });
+				owner = this.#streamOwner(p.expectedBytes, bytes => upload.write(bytes), async () => this.#lease.components.media.restoreCatalogOriginalBodyFromSourceCurrentV1(binding, await upload.finish(), { signal }), () => upload.close());
 			} else {
 				const identity = p.identity as Identity | undefined, ref = p.reference as Readonly<VideoCubeLutReferenceV1 & BrushMaskResourceReferenceV1> | undefined;
 				const expected = p.operation === 'cache-begin' ? identity!.byteLength : p.operation === 'resource-begin' ? ref!.byteLength : p.expectedBytes as number;

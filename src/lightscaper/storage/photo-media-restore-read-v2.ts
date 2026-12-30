@@ -28,15 +28,15 @@ export async function readMediaRestoreCatalogPageForProfileV1<Profile extends Ph
 	if (visit !== undefined && typeof visit !== 'function') throw new TypeError('Restore photo visitor requires a function.');
 	assertPhotoCatalogRestoreNamespaceProfileV1(database, allocation);
 	return catalogTransaction(database, ['catalogs', 'catalogStates', 'photos', 'photoQueryBuildStatesV2', PHOTO_CATALOG_RESTORE_OWNER_STORE_V1], 'readonly', async stores => {
-		await assertPhotoCatalogRestoreOwnerV1(stores[PHOTO_CATALOG_RESTORE_OWNER_STORE_V1]!, allocation);
-		const current = readValidatedPhotoCatalogRootV1(await request(stores.catalogs!.get(root.id)));
-		const index = readIndexState(await request(stores.catalogStates!.get(root.id)));
-		const build = readPhotoQueryBuildStateV2(await request(stores.photoQueryBuildStatesV2!.get(root.id)), root.id);
+		await assertPhotoCatalogRestoreOwnerV1(stores[PHOTO_CATALOG_RESTORE_OWNER_STORE_V1], allocation);
+		const current = readValidatedPhotoCatalogRootV1(await request(stores.catalogs.get(root.id)));
+		const index = readIndexState(await request(stores.catalogStates.get(root.id)));
+		const build = readPhotoQueryBuildStateV2(await request(stores.photoQueryBuildStatesV2.get(root.id)), root.id);
 		if (JSON.stringify(current) !== JSON.stringify(root) || index.rootRevision !== root.revision || index.indexRevision !== 0
 			|| index.id !== root.id || index.photoCount !== root.photoCount || !build.ready || build.indexedCount !== root.photoCount || build.afterKey !== null) {
 			throw new Error('Catalog restore candidate is not exactly finished.');
 		}
-		return Object.freeze(await readCursorPage(stores.photos!, { afterPrimaryKey: afterKey ?? undefined, limit: 64,
+		return Object.freeze(await readCursorPage(stores.photos, { afterPrimaryKey: afterKey ?? undefined, limit: 64,
 			project(value, key) {
 				if (typeof key !== 'string') throw new TypeError('Restore photo requires a scalar key.');
 				const photo = normalizePhotoCatalogRestoreDocumentForProfileV1(profile, profile === 'legacy2' ? readStoredPhotoV1OrV2(value, key) : readStoredPhotoCurrentV1(value, key));

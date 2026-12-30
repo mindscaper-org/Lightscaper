@@ -35,7 +35,7 @@ export class DesktopPhotoDevelopAvailabilityOwnerCurrentV1 {
 		owner.#inspect = (...args) => Reflect.apply(inspect, linked, args) as ReturnType<typeof inspect>; owner.#linked = linked;
 		owner.#current(); return owner;
 	}
-	bind(session: Session): void {
+	bind(session: Session) {
 		this.#current(); if (getDesktopPhotoLinkedLibraryCurrentV1(session) !== this.#linked) throw new TypeError('Availability requires its actual bound native Session.');
 		registerDesktopPhotoDevelopAvailabilityCurrentV1(session.develop, this.#facet);
 	}
@@ -85,7 +85,7 @@ export class DesktopPhotoDevelopAvailabilityOwnerCurrentV1 {
 	}
 	close(): Promise<void> {
 		if (this.#closing) return this.#closing;
-		let resolve!: () => void, reject!: (error: unknown) => void; this.#closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+		let resolve!: () => void, reject!: (error: unknown) => void; this.#closing = new Promise((yes, no) => { resolve = yes; reject = no; });
 		const pending = this.#pending; try { Reflect.apply(ABORT, this.#stop, [new DOMException('Native availability retired.', 'AbortError')]); } catch (error) { this.#quarantine(error); }
 		void Promise.allSettled(pending ? [pending] : []).then(() => { if (this.#cleanup.length) throw new AggregateError([...this.#cleanup], 'Native availability retirement is unproved.'); }).then(resolve, reject);
 		return this.#closing;
@@ -95,10 +95,10 @@ function link(sources: readonly AbortSignal[], unretired: (error: unknown) => vo
 	const controller = new NativeController(), detachers: (() => void)[] = [];
 	try {
 		for (const source of sources) {
-			const forward = (): void => { if (Reflect.apply(ABORTED, controller.signal, []) === false) Reflect.apply(ABORT, controller, [Reflect.apply(REASON, source, [])]); };
+			const forward = () => { if (Reflect.apply(ABORTED, controller.signal, []) === false) Reflect.apply(ABORT, controller, [Reflect.apply(REASON, source, [])]); };
 			detachers.push(() => { Reflect.apply(REMOVE, source, ['abort', forward]); }); Reflect.apply(ADD, source, ['abort', forward, { once: true }]);
 			if (Reflect.apply(ABORTED, source, []) === true) forward();
 		}
-	} catch (primary) { const errors: unknown[] = [primary]; for (const detach of detachers) try { detach(); } catch (cleanup) { unretired(cleanup); errors.push(cleanup); } throw errors.length === 1 ? primary : new AggregateError(errors, 'Availability signal construction failed.'); }
-	return { signal: controller.signal, detach(): void { const errors: unknown[] = []; for (const detach of detachers.splice(0)) try { detach(); } catch (error) { errors.push(error); } if (errors.length) throw new AggregateError(errors, 'Availability signal retirement failed.'); } };
+	} catch (primary) { const errors = [primary]; for (const detach of detachers) try { detach(); } catch (cleanup) { unretired(cleanup); errors.push(cleanup); } throw errors.length === 1 ? primary : new AggregateError(errors, 'Availability signal construction failed.'); }
+	return { signal: controller.signal, detach() { const errors: unknown[] = []; for (const detach of detachers.splice(0)) try { detach(); } catch (error) { errors.push(error); } if (errors.length) throw new AggregateError(errors, 'Availability signal retirement failed.'); } };
 }

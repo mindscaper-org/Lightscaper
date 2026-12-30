@@ -14,13 +14,13 @@ export interface LightscaperPackageFileCurrentV1 {
 export const LIGHTSCAPER_PACKAGE_MAX_FILE_BYTES_CURRENT_V1 = 128 * 1024 ** 2;
 const MAX_FILES = 10_000, MAX_TOTAL_BYTES = 512 * 1024 ** 2;
 
-export function lightscaperAbsoluteRootCurrentV1(value: string): string {
+export function lightscaperAbsoluteRootCurrentV1(value: string) {
 	if (typeof value !== 'string' || !value || !isAbsolute(value) || value.includes('\0')) {
 		throw new TypeError('Lightscaper package root must be an absolute path.');
 	}
 	return resolve(value);
 }
-export function lightscaperRelativePathCurrentV1(value: unknown): string {
+export function lightscaperRelativePathCurrentV1(value: unknown) {
 	if (typeof value !== 'string' || !value || Buffer.byteLength(value) > 1024 || /[\\:]/u.test(value)
 		|| [...value].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
 		|| value.split('/').some(part => !part || part === '.' || part === '..') || isAbsolute(value)) {
@@ -35,7 +35,7 @@ export async function captureLightscaperPackageFilesCurrentV1(rootValue: string,
 	if (!metadata.isDirectory() || metadata.isSymbolicLink()) throw new Error('Lightscaper package tree must be a regular directory.');
 	const canonical = await realpath(root), files: LightscaperPackageFileCurrentV1[] = [];
 	const folded = new Set<string>(); let total = 0, entries = 0;
-	async function visit(directory: string): Promise<void> {
+	async function visit(directory: string) {
 		const children = await readdir(directory, { withFileTypes: true });
 		if (!children.length && !(allowEmptyRoot && directory === canonical)) throw new Error('Lightscaper package tree contains an empty directory.');
 		for (const child of children) {
@@ -114,7 +114,7 @@ export function normalizeLightscaperPackageFilesCurrentV1(value: unknown): reado
 		return Object.freeze({ path, byteLength, sha256 });
 	}));
 }
-export function assertLightscaperPackageEqualCurrentV1(actual: unknown, expected: unknown, label: string): void {
+export function assertLightscaperPackageEqualCurrentV1(actual: unknown, expected: unknown, label: string) {
 	if (!isDeepStrictEqual(actual, expected)) throw new Error(`Lightscaper ${label} differs from its captured authority.`);
 }
 export function lightscaperClosedRecordCurrentV1(value: unknown, fields: readonly string[]): Readonly<Record<string, unknown>> {
@@ -134,8 +134,8 @@ export function lightscaperClosedRecordCurrentV1(value: unknown, fields: readonl
 	}
 	return result;
 }
-export function lightscaperPackageDigestCurrentV1(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
-function assertContained(root: string, path: string): void {
+export function lightscaperPackageDigestCurrentV1(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
+function assertContained(root: string, path: string) {
 	const name = relative(root, path);
 	if (!name || name === '..' || name.startsWith(`..${sep}`) || isAbsolute(name)) throw new Error('Lightscaper package member leaves its owned tree.');
 }

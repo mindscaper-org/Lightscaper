@@ -27,7 +27,7 @@ export function usePhotoDevelopSettingsForProfileV1<Profile extends ProfileV1>(p
 		return (profile === 'legacy2' ? new PhotoLibraryDevelopSettingsWorkflowV2({ execute: (action, signal) => invoke(action, signal) })
 			: new PhotoLibraryDevelopSettingsWorkflowCurrentV1({ execute: (action, signal) => invoke(action, signal) })) as SettingsOwnerForProfileV1<Profile>;
 	}, [profile, captured]);
-	const pending = useRef<Promise<void>>(Promise.resolve());
+	const pending = useRef(Promise.resolve());
 	const [view, setView] = useState(() => ({ owner, snapshot: owner.snapshot() }));
 	useEffect(() => {
 		owner.resume(); const unsubscribe = owner.subscribe(snapshot => { setView({ owner, snapshot }); });

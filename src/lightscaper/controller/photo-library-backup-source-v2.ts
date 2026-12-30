@@ -37,4 +37,4 @@ export async function capturePhotoLibraryBackupSourceV2(catalogValue: unknown, p
 }
 
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }

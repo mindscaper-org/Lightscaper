@@ -37,14 +37,14 @@ export class LightscaperNativePhotoSessionConnectionCurrentV1 {
 	openId: string | undefined;
 	constructor(localClose: () => Promise<void>) { this.#localClose = localClose; }
 	get openingSignal(): AbortSignal { return this.#openingController.signal; }
-	captureOpeningSignal(signal?: AbortSignal): void {
+	captureOpeningSignal(signal?: AbortSignal) {
 		if (signal === undefined) return;
-		const forward = (): void => { if (Reflect.apply(ABORTED, this.openingSignal, []) === false) Reflect.apply(ABORT, this.#openingController, [Reflect.apply(REASON, signal, [])]); };
+		const forward = () => { if (Reflect.apply(ABORTED, this.openingSignal, []) === false) Reflect.apply(ABORT, this.#openingController, [Reflect.apply(REASON, signal, [])]); };
 		Reflect.apply(ADD, signal, ['abort', forward, { once: true }]); this.#openingDetach = () => { Reflect.apply(REMOVE, signal, ['abort', forward]); };
 		if (Reflect.apply(ABORTED, signal, []) === true) forward();
 	}
-	finishOpening(): void { this.#openingDetach?.(); this.#openingDetach = undefined; }
-	setOpening(work: Promise<unknown>): void { this.#opening = work; }
+	finishOpening() { this.#openingDetach?.(); this.#openingDetach = undefined; }
+	setOpening(work: Promise<unknown>) { this.#opening = work; }
 	install(lease: Lease): Readonly<Descriptor> {
 		this.#lease = lease; this.#binary = new Binary(lease, this.handles); this.#exclusive = new Exclusive(lease, this.handles);
 		this.#descriptor = Object.freeze({ schemaVersion: 1, kind: 'desktop-photo-session', profile: 'current3', sessionId: randomBytes(32).toString('hex'), catalogId: lease.catalogId, selectionToken: lease.selectionToken });
@@ -52,8 +52,8 @@ export class LightscaperNativePhotoSessionConnectionCurrentV1 {
 		if (lease.components.rawParts) this.#raw = Raw.create({ lease, handles: this.handles, ...(this.#linked ? { linked: this.#linked } : {}) });
 		if (this.#stopped) lease.stop(); return this.#descriptor;
 	}
-	assertOpen(): void { if (this.#stopped || !this.#lease || !this.#descriptor) throw new Error('Native Main Session is stopped or not open.'); check(this.#lease.signal); }
-	stop(): void {
+	assertOpen() { if (this.#stopped || !this.#lease || !this.#descriptor) throw new Error('Native Main Session is stopped or not open.'); check(this.#lease.signal); }
+	stop() {
 		if (this.#stopped) return; this.#stopped = true;
 		Reflect.apply(ABORT, this.#openingController, [new DOMException('Native Main opening stopped.', 'AbortError')]);
 		this.#lease?.stop();
@@ -61,7 +61,7 @@ export class LightscaperNativePhotoSessionConnectionCurrentV1 {
 	}
 	/** Passed to the genuine native lease. It never waits for opening/outer close,
 	 * which can themselves be awaiting this exact local retirement barrier. */
-	localClose(): Promise<void> {
+	localClose() {
 		if (this.#localClosing) return this.#localClosing;
 		this.#localClosing = Promise.resolve().then(async () => {
 			this.stop(); await this.#localClose(); this.finishOpening();
@@ -71,9 +71,9 @@ export class LightscaperNativePhotoSessionConnectionCurrentV1 {
 			if (failures.length) throw new AggregateError(failures, 'Native Main consumers or handle retirement are unproved.');
 		}); return this.#localClosing;
 	}
-	close(): Promise<void> {
+	close() {
 		if (this.#closing) return this.#closing;
-		let resolve!: () => void, reject!: (error: unknown) => void; this.#closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+		let resolve!: () => void, reject!: (error: unknown) => void; this.#closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 		const failures: unknown[] = []; try { this.stop(); } catch (error) { failures.push(error); }
 		void Promise.resolve().then(async () => {
 			if (this.#opening) await Promise.allSettled([this.#opening]);
@@ -96,7 +96,7 @@ export class LightscaperNativePhotoSessionConnectionCurrentV1 {
 			if (!cleanup && !(family === 'exclusive' && op === 'begin')) this.#exclusive!.admit(identity.exclusiveId);
 			if (cleanup) { const p = packetReader(channel, raw, this.#descriptor.catalogId); return this.#execute(family, p, new AbortController().signal); }
 			let resolve!: (value: unknown) => void, reject!: (reason: unknown) => void;
-			const promise = new Promise<unknown>((accept, refuse) => { resolve = accept; reject = refuse; }), controller = new AbortController();
+			const promise = new Promise((accept, refuse) => { resolve = accept; reject = refuse; }), controller = new AbortController();
 			this.#active.set(identity.requestId, { promise, controller });
 			if (!(family === 'exclusive' && op === 'begin')) this.#exclusive!.admit(identity.exclusiveId, promise);
 			let p: Packet, actual: Promise<unknown>, booking: ReturnType<Handles['reserve']> | undefined;
@@ -139,7 +139,7 @@ export class LightscaperNativePhotoSessionConnectionCurrentV1 {
 		try {
 			if (family === 'linked' && (p.operation === 'scan-open' || p.operation === 'input-open')) await this.handles.close((result as { handle: unknown }).handle, p.operation === 'scan-open' ? 'linked-scan' : 'linked-input');
 			else if (family === 'raw-open' && result && typeof result === 'object' && 'outcome' in result && result.outcome === 'ready' && 'ticket' in result) await this.#raw!.transport.close({ id: (result as { ticket: { id: string } }).ticket.id });
-			else if (family === 'original-open' || family === 'original-open-group') { const ticket = { id: (result as { id: string }).id }; const transport = this.#lease!.components.originalTickets.transport; if (family === 'original-open') await transport.close(ticket); else await transport.closeGroup!(ticket); }
+			else if (family === 'original-open' || family === 'original-open-group') { const ticket = { id: (result as { id: string }).id }; const transport = this.#lease!.components.originalTickets.transport; if (family === 'original-open') await transport.close(ticket); else await transport.closeGroup(ticket); }
 			else if (isAcquisition(family, p.operation as string) && result && typeof result === 'object' && 'handle' in result) {
 				const kind = family === 'raw-input' ? 'raw-input' : family === 'cache' ? 'download' : family === 'resource' ? 'resource' : family === 'archive' ? 'archive' : family === 'exclusive' ? 'exclusive' : 'upload';
 				await this.handles.close((result as { handle: unknown }).handle, kind);
@@ -148,15 +148,15 @@ export class LightscaperNativePhotoSessionConnectionCurrentV1 {
 		throw primary;
 	}
 }
-function cleanupOperation(family: string, op: string): boolean {
+function cleanupOperation(family: string, op: string) {
 	return (family === 'linked' && (op === 'scan-close' || op === 'input-close')) || family === 'raw-close' || (family === 'raw-input' && op === 'close') || family === 'cancel' || family === 'original-close' || family === 'original-close-group'
 		|| (family === 'upload' && op === 'abort') || (family === 'cache' && op === 'close-download') || (family === 'resource' && op === 'close')
 		|| (family === 'archive' && (op === 'return' || op === 'verify')) || (family === 'exclusive' && (op === 'end' || op === 'cancel'));
 }
-function isAcquisition(family: string, op: string): boolean {
+function isAcquisition(family: string, op: string) {
 	return (family === 'raw-input' && op === 'begin') || (family === 'upload' && op.endsWith('-begin')) || (family === 'cache' && op === 'load') || (family === 'resource' && op === 'open') || (family === 'archive' && op === 'open') || (family === 'exclusive' && op === 'begin');
 }
 
-function linkedAck(family: string, packet: Packet, result: unknown): boolean {
+function linkedAck(family: string, packet: Packet, result: unknown) {
 	return family === 'linked' && (packet.operation === 'publish-input' || packet.operation === 'relink-input' || packet.operation === 'choose-folder' && result !== null || packet.operation === 'revoke' && result === true);
 }

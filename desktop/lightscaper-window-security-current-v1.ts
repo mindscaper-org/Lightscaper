@@ -24,7 +24,7 @@ export function lightscaperBrowserWindowOptionsCurrentV1({ preloadPath, renderer
 		}),
 	});
 }
-export function isLightscaperBlobDownloadCurrentV1(url: string, initiatorOrigin: string): boolean {
+export function isLightscaperBlobDownloadCurrentV1(url: string, initiatorOrigin: string) {
 	return initiatorOrigin === LIGHTSCAPER_SHELL_ORIGIN_CURRENT_V1
 		&& /^blob:lightscaper-app:\/\/bundle\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/u.test(url);
 }

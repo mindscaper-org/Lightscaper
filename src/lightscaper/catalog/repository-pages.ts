@@ -53,7 +53,7 @@ export async function readCatalogSummaryPageV1(database: IDBDatabase, catalogId:
 			},
 		});
 		const items = await Promise.all(page.map(async (entry) => {
-			const summary = entry.summary ?? readPhotoSummary(await request(stores.summaries.get(entry.photoKey!)) as unknown);
+			const summary = entry.summary ?? readPhotoSummary(await request(stores.summaries.get(entry.photoKey)) as unknown);
 			if (summary.catalogId !== catalog) throw new TypeError('Summary belongs to another catalog.');
 			return summary;
 		}));

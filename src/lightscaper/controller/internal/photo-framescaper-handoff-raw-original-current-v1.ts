@@ -51,7 +51,7 @@ export async function preparePhotoFramescaperHandoffRawOriginalCurrentV1(value: 
 			result = await Reflect.apply(decode, dependencies, [{ bytes: owned, ...(signal ? { signal } : {}) }, async (view: RawDecodedOriginalV1) => {
 				check(); await verifyFramescaperRawOriginalViewCurrentV1(source, view, signal); check();
 				return Object.freeze({ originalBlob, ...facts, metadata: normalizePhotoMetadataV1({ ...facts.metadata, orientation: rawFlipExifOrientationV1(view.rawFlip) }),
-					...(aliased ? { notices: Object.freeze([...facts.notices, Object.freeze({ field: 'fileName' as const, reason: 'display-bound' as const })]) } : {}) });
+					...(aliased ? { notices: Object.freeze([...facts.notices, Object.freeze({ field: 'fileName', reason: 'display-bound' })]) } : {}) });
 			}]) as Readonly<PhotoFramescaperHandoffOriginalV1>;
 			check(); if (bytesToHex(sha256(owned)) !== source.original.sha256) throw new Error('RAW Photo native verification changed its Original bytes.'); return result;
 		} catch (error) { check(); throw error; }
@@ -60,8 +60,8 @@ export async function preparePhotoFramescaperHandoffRawOriginalCurrentV1(value: 
 
 /** Receive the native Blob allocation before post-IO cancellation. Keep its
  * real geometry private and join native work before physical retirement. */
-async function withOriginalBytes<Result>(body: Blob, consume: (bytes: Uint8Array<ArrayBuffer>) => Promise<Result>): Promise<Result> {
-	const backing = await Reflect.apply(READ, body, []) as ArrayBuffer;
+async function withOriginalBytes<Result>(body: Blob, consume: (bytes: Uint8Array<ArrayBuffer>) => Promise<Result>) {
+	const backing = await Reflect.apply(READ, body, []);
 	const length = Number(Reflect.apply(BUFFER_SIZE, backing, [])), bytes = new Uint8Array(backing);
 	const outcome = await Promise.resolve().then(() => consume(bytes)).then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 	let cleanup: { error: unknown } | undefined;

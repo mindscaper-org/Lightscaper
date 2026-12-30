@@ -21,7 +21,7 @@ export function createDesktopPhotoSessionRawClientCurrentV1(c: Calls) {
 	let cleanupFailure: unknown, cleanupFailed = false;
 	let busy = false, stopped = false, closing: Promise<void> | undefined;
 	const raw = Object.freeze<RawSource>({ withFrame: (...args) => c.own(() => source.raw.withFrame(...args)), withPreview: (...args) => c.own(() => source.raw.withPreview(...args)) });
-	const forInput = (id: string): Readonly<ImportSource> => {
+	const forInput = (id: string) => {
 		const actual = Reflect.apply(sourceInput, source, [id]) as Readonly<ImportSource>;
 		return Object.freeze<ImportSource>({ withFrame: (...args) => c.own(() => actual.withFrame(...args)) });
 	};
@@ -68,7 +68,7 @@ export function createDesktopPhotoSessionRawClientCurrentV1(c: Calls) {
 			return result;
 		}); operations.add(work); void work.then(() => { operations.delete(work); busy = false; }, () => { operations.delete(work); busy = false; }); return work;
 	} });
-	return Object.freeze({ raw, rawImport, forInput, close(): Promise<void> {
+	return Object.freeze({ raw, rawImport, forInput, close() {
 		if (closing) return closing; stopped = true;
 		closing = Promise.resolve().then(async () => {
 			const results = await Promise.allSettled([Reflect.apply(sourceClose, source, []) as Promise<void>, ...operations]);

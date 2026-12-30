@@ -29,8 +29,8 @@ export function createPhotoMaskRasterReachabilityV1(): Readonly<PhotoMaskRasterR
 	let identityBytes = 0, sealed: readonly Readonly<BrushMaskResourceReferenceV1>[] | null = null;
 	return Object.freeze({ addDevelop, addPhoto, addPreset, finish });
 
-	function addDevelop(value: unknown): void { collect(add => { add(value); }); }
-	function addPhoto(value: unknown): void {
+	function addDevelop(value: unknown) { collect(add => { add(value); }); }
+	function addPhoto(value: unknown) {
 		collect(add => {
 			const photo = normalizePhotoDocumentV1OrV2(value);
 			for (const version of photo.versions) {
@@ -41,10 +41,10 @@ export function createPhotoMaskRasterReachabilityV1(): Readonly<PhotoMaskRasterR
 			}
 		});
 	}
-	function addPreset(value: unknown): void {
+	function addPreset(value: unknown) {
 		collect(add => { add(normalizeImageDevelopPresetV1OrV2(value).settings.develop); });
 	}
-	function collect(admit: (add: (value: unknown) => void) => void): void {
+	function collect(admit: (add: (value: unknown) => void) => void) {
 		if (sealed !== null) throw new Error('The mask raster reachability collector is sealed.');
 		const packetBrushes = new Map<string, Readonly<BrushMaskResourceReferenceV1>>();
 		const packetLuts = createPhotoCubeLutClosureV1();
@@ -91,7 +91,7 @@ export function createPhotoMaskRasterReachabilityV1(): Readonly<PhotoMaskRasterR
 		for (const [digest, reference] of incomingLuts) luts.set(digest, reference);
 		identityBytes += charge;
 	}
-	function finish(): readonly Readonly<BrushMaskResourceReferenceV1>[] {
+	function finish() {
 		sealed ??= Object.freeze([...brushes.values()].sort((left, right) => left.storageKey < right.storageKey ? -1 : left.storageKey > right.storageKey ? 1 : 0));
 		return sealed;
 	}

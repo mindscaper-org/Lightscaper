@@ -54,7 +54,7 @@ export function detachPhotoLibraryImportGestureForProfileV1(profile: Profile, fi
 
 /** Scope ACK observation to the one selected request; receipts outlive later refresh failures. */
 export async function executePhotoLibraryImportGestureForProfileV1(profile: Profile, owner: LegacyOwner | CurrentOwner,
-	draft: Draft, signal: AbortSignal, publish: () => void): Promise<void> {
+	draft: Draft, signal: AbortSignal, publish: () => void) {
 	admit(profile); let observing = true;
 	const request = { signal, ...(draft.settings === undefined ? {} : { settings: draft.settings }),
 		onAcknowledged: (item: unknown) => { if (observing && draft.collector.acknowledge(item)) publish(); } };
@@ -91,4 +91,4 @@ export function detachPhotoLibraryImportDevelopPresetForProfileV1(profile: Profi
 	}
 	return Object.freeze({ schemaVersion, catalogId, presetId, expectedRevision });
 }
-function admit(profile: Profile): void { if (profile !== 'legacy2' && profile !== 'current3') throw new TypeError('Unknown Import gesture profile.'); }
+function admit(profile: Profile) { if (profile !== 'legacy2' && profile !== 'current3') throw new TypeError('Unknown Import gesture profile.'); }

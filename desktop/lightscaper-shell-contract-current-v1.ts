@@ -31,7 +31,7 @@ export interface LightscaperCloseResponseCurrentV1 {
 
 /** Mirrors the existing main-document policy with the dedicated product's
  * exact authority; this pure check is also safe inside a sandbox preload. */
-export function isLightscaperShellDocumentCurrentV1(candidate: string): boolean {
+export function isLightscaperShellDocumentCurrentV1(candidate: string) {
 	try {
 		const url = new URL(candidate);
 		const authority = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/([^/?#]*)/u.exec(candidate)?.[1];
@@ -64,7 +64,7 @@ export function readLightscaperMenuCommandCurrentV1(value: unknown): Readonly<{ 
 	if (record.command !== 'preferences') throw new TypeError('Unknown Lightscaper native menu command.');
 	return Object.freeze({ command: 'preferences' });
 }
-function closedRecord(value: unknown, fields: readonly string[]): Readonly<Record<string, unknown>> {
+function closedRecord(value: unknown, fields: readonly string[]) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Invalid Lightscaper shell record.');
 	const prototype: unknown = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError('Invalid Lightscaper shell record prototype.');
@@ -80,11 +80,11 @@ function closedRecord(value: unknown, fields: readonly string[]): Readonly<Recor
 	}
 	return Object.freeze(captured);
 }
-function boundedText(value: unknown, maximum: number): string {
+function boundedText(value: unknown, maximum: number) {
 	if (typeof value !== 'string' || !value || value.length > maximum || /[\0\r\n]/u.test(value)) throw new TypeError('Invalid Lightscaper environment text.');
 	return value;
 }
-function uuid(value: unknown): string {
+function uuid(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/iu.test(value)) {
 		throw new TypeError('Invalid Lightscaper close request identity.');
 	}

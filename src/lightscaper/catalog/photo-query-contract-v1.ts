@@ -46,12 +46,12 @@ export function readPhotoQueryRowV1(value: unknown): PhotoQueryRowV1 {
 	if (field(input, 'key') !== summary.key || field(input, 'catalogId') !== summary.catalogId || field(input, 'photoId') !== summary.photoId
 		|| field(input, 'fileNameSort') !== summary.fileName.toLowerCase() || field(input, 'ratingSort') !== summary.rating
 		|| field(input, 'captureBucket') !== (summary.captureLocal === null ? 1 : 0) || field(input, 'captureSort') !== (summary.captureLocal ?? '')) throw new TypeError('Photo query row projection disagrees with its summary.');
-	const row = Object.freeze({ schemaVersion: 1 as const, key: summary.key, catalogId: summary.catalogId, photoId: summary.photoId, summary,
+	const row = Object.freeze({ schemaVersion: 1, key: summary.key, catalogId: summary.catalogId, photoId: summary.photoId, summary,
 		title: text(field(input, 'title'), 'query title'), caption: text(field(input, 'caption'), 'query caption', 16_384, 0, true),
 		creator: text(field(input, 'creator'), 'query creator'), location: text(field(input, 'location'), 'query location'),
 		keywordIds: uniqueIds(field(input, 'keywordIds'), 'query keywords', LIGHTSCAPER_CATALOG_LIMITS.maximumMemberships),
 		collectionIds: uniqueIds(field(input, 'collectionIds'), 'query collections', LIGHTSCAPER_CATALOG_LIMITS.maximumMemberships),
-		fileNameSort: summary.fileName.toLowerCase(), captureBucket: (summary.captureLocal === null ? 1 : 0) as 0 | 1,
+		fileNameSort: summary.fileName.toLowerCase(), captureBucket: (summary.captureLocal === null ? 1 : 0),
 		captureSort: summary.captureLocal ?? '', ratingSort: summary.rating });
 	if (new TextEncoder().encode(JSON.stringify(row)).byteLength > PHOTO_QUERY_LIMITS_V1.maximumRowBytes) throw new RangeError('Photo query row exceeds its byte budget.');
 	return row;
@@ -76,7 +76,7 @@ export function readPhotoQueryBuildStateV1(value: unknown, catalog: string): Pho
 		if (typeof after !== 'string' || !after.startsWith(`${catalog}|`)) throw new TypeError('Query build cursor belongs to another catalog.');
 		id(after.slice(catalog.length + 1), 'query build photo');
 	}
-	return Object.freeze({ id: catalog, schemaVersion: 1, ready: field(input, 'ready') as boolean, afterKey: after as string | null,
+	return Object.freeze({ id: catalog, schemaVersion: 1, ready: field(input, 'ready') as boolean, afterKey: after,
 		indexedCount: integer(field(input, 'indexedCount'), 0, LIGHTSCAPER_CATALOG_LIMITS.maximumPhotos, 'indexed photo count') });
 }
 

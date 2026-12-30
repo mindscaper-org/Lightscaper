@@ -102,7 +102,7 @@ export async function readPhotoLibraryOriginalInspectionPageCore(catalogId: stri
 	if (current.root.revision !== snapshot.root.revision || current.importId !== snapshot.importId) throw new Error('Original inspection catalog revision or active intent changed during inspection.');
 	const next = continuation !== null ? { phase, afterKey: continuation }
 		: phase === 'committed' && snapshot.importId !== null ? { phase: 'provisional' as const, afterKey: null } : null;
-	const output = Object.freeze({ schemaVersion: 1 as const, catalogId, catalogName: snapshot.root.name,
+	const output = Object.freeze({ schemaVersion: 1, catalogId, catalogName: snapshot.root.name,
 		revision: snapshot.root.revision, activeImportId: snapshot.importId, startupFailure, rows: Object.freeze(rows), scanned: roots.length,
 		cursor: next === null ? null : JSON.stringify({ schemaVersion: 1, catalogId, revision: snapshot.root.revision, importId: snapshot.importId, ...next }) });
 	if (new TextEncoder().encode(JSON.stringify(output)).byteLength > MAXIMUM_PAGE_BYTES) throw new RangeError('Original inspection scalar page exceeds2MiB.');
@@ -149,4 +149,4 @@ function normalizeOutcome(value: unknown): PhotoLibraryOriginalBodyInspectionV1 
 }
 
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }

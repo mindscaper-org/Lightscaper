@@ -51,7 +51,7 @@ export class DesktopPhotoOriginalStageCurrentV1 {
 		check(signal); return file;
 	}
 
-	retire(reason?: unknown): Promise<void> {
+	retire(reason?: unknown) {
 		if (this.#closing) return this.#closing;
 		this.#closing = Promise.resolve().then(async () => {
 			if (this.#writerNeedsAbort && this.#writer) {
@@ -66,17 +66,17 @@ export class DesktopPhotoOriginalStageCurrentV1 {
 		return this.#closing;
 	}
 }
-function copy(value: unknown, length: number): Uint8Array<ArrayBuffer> {
+function copy(value: unknown, length: number) {
 	if (!(value instanceof Uint8Array) || Reflect.apply(BYTE_LENGTH, value, []) !== length) throw new RangeError('Native Original pull differs from its exact bounded interval.');
 	const bytes = new Uint8Array(length); Reflect.apply(SET, bytes, [value]); return bytes;
 }
-async function digest(file: File, signal: AbortSignal): Promise<string> {
+async function digest(file: File, signal: AbortSignal) {
 	const size = Reflect.apply(SIZE, file, []) as number, hash = sha256.create();
 	try {
 		for (let offset = 0; offset < size; offset += LIMITS.rangeBytes) {
 			check(signal); const length = Math.min(LIMITS.rangeBytes, size - offset);
-			const slice = Reflect.apply(SLICE, file, [offset, offset + length]) as Blob;
-			const buffer = await Reflect.apply(ARRAY_BUFFER, slice, []) as ArrayBuffer;
+			const slice = Reflect.apply(SLICE, file, [offset, offset + length]);
+			const buffer = await Reflect.apply(ARRAY_BUFFER, slice, []);
 			const bytes = new Uint8Array(buffer);
 			try {
 				check(signal); if (bytes.byteLength !== length) throw new Error('Native staged Original hash read differs from its exact interval.'); hash.update(bytes);
@@ -85,5 +85,5 @@ async function digest(file: File, signal: AbortSignal): Promise<string> {
 		const bytes = hash.digest(); try { return bytesToHex(bytes); } finally { Reflect.apply(FILL, bytes, [0]); }
 	} finally { hash.destroy(); }
 }
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
-function notFound(value: unknown): boolean { try { return Reflect.apply(DOM_NAME, value, []) === 'NotFoundError'; } catch { return false; } }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
+function notFound(value: unknown) { try { return Reflect.apply(DOM_NAME, value, []) === 'NotFoundError'; } catch { return false; } }

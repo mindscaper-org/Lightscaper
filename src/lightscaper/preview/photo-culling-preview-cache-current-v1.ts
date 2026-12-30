@@ -61,6 +61,6 @@ function identity(plan: Readonly<PhotoCullingPreviewPlanCurrentV1>): BinaryDeriv
 		originalSha256: plan.binding.contentSha256, originalByteLength: plan.binding.byteLength, recipeId: plan.recipe.id,
 		recipeVersion: plan.recipe.version, byteLength: plan.byteLength, metadata: JSON.stringify(plan) });
 }
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Current culling requires a lowercase output SHA-256.'); return value;
 }

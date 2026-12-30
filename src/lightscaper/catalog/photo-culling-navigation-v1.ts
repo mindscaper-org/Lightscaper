@@ -40,16 +40,16 @@ const CHECK = AbortSignal.prototype.throwIfAborted;
 
 /** Private bounded audit phases finish before one fresh projected page escapes. */
 export function readPhotoCullingDestinationPageV1(database: IDBDatabase, catalogId: string, context: PhotoLibraryCullingNavigationContextV1,
-	value: PhotoLibraryCullingNavigationRequestV1): Promise<Readonly<PhotoLibraryPageV1> | null> {
+	value: PhotoLibraryCullingNavigationRequestV1) {
 	return readDestination(database, catalogId, context, value, 'legacy2');
 }
 /** Current point audits admit the complete Photo before scalar projection. */
 export function readPhotoCullingDestinationPageCurrentV1(database: IDBDatabase, catalogId: string, context: PhotoLibraryCullingNavigationContextV1,
-	value: PhotoLibraryCullingNavigationRequestV1): Promise<Readonly<PhotoLibraryPageV1> | null> {
+	value: PhotoLibraryCullingNavigationRequestV1) {
 	return readDestination(database, catalogId, context, value, 'current3');
 }
 function readDestination(database: IDBDatabase, catalogId: string, context: PhotoLibraryCullingNavigationContextV1,
-	value: PhotoLibraryCullingNavigationRequestV1, mode: PhotoCatalogDocumentModeV2): Promise<Readonly<PhotoLibraryPageV1> | null> {
+	value: PhotoLibraryCullingNavigationRequestV1, mode: PhotoCatalogDocumentModeV2) {
 	const catalog = id(catalogId, 'culling catalog ID'), admitted = admitPhotoCullingNavigationV1(context, value);
 	return withPhotoStackQuerySignalV1(admitted.signal, async caller => {
 		const signal = caller ?? new AbortController().signal;
@@ -108,7 +108,7 @@ async function step(database: IDBDatabase, catalog: string, input: Admitted, pro
 		const projected = metadata ? projectPhotoQueryRowV2(photo) : projectPhotoQueryRowV1(photo);
 		if (JSON.stringify(row) !== JSON.stringify(projected)) throw new TypeError('Culling point row differs from its current Photo.');
 		if (!(matches as (value: typeof row) => boolean)(row)) return null;
-		const position = Object.freeze({ captureBucket: query!.sort.field === 'capture-time' ? row.captureBucket : 0 as const, key: Object.freeze(metadata
+		const position = Object.freeze({ captureBucket: query!.sort.field === 'capture-time' ? row.captureBucket : 0, key: Object.freeze(metadata
 			? photoQueryRowKeyV2(row as ReturnType<typeof readPhotoQueryRowV2>, query!.sort.field)
 			: photoQueryRowKeyV1(row as ReturnType<typeof readPhotoQueryRowV1>, query!.sort.field)) });
 		if (!selected.collapsed) {

@@ -63,25 +63,25 @@ export class LightscaperNativePhotoSessionRawCurrentV1 {
       return consume(Object.freeze({ byteLength: source.byteLength, contentSha256: source.contentSha256,
        read: (offset: number, length: number) => Reflect.apply(read, source, [offset, length]) as Promise<Uint8Array> }));
      }, options]) as Promise<unknown> } : {}) });
-   owner.#registry = registry; const close = registry.close; owner.#registryClose = () => Reflect.apply(close, registry, []) as Promise<void>;
+   owner.#registry = registry; const close = registry.close; owner.#registryClose = () => Reflect.apply(close, registry, []);
    return owner;
   } catch (caught) {
    let primary = caught; try { check(owner.#scope?.signal ?? owner.#stop.signal); } catch (reason) { primary = reason; }
    try { owner.#detach(); } catch (cleanup) { owner.#quarantine(cleanup); throw new AggregateError([primary, cleanup], 'Main RAW gateway admission and signal retirement failed.', { cause: cleanup }); } throw primary;
   }
  }
- #current(): void { if (this.#closed || this.#cleanup.size) throw new Error('Main RAW gateway is closed or quarantined.'); check(this.#scope?.signal ?? this.#stop.signal); this.#parts.scope.assertCurrent(); check(this.#scope?.signal ?? this.#stop.signal); }
- #input(): Readonly<Transport> {
+ #current() { if (this.#closed || this.#cleanup.size) throw new Error('Main RAW gateway is closed or quarantined.'); check(this.#scope?.signal ?? this.#stop.signal); this.#parts.scope.assertCurrent(); check(this.#scope?.signal ?? this.#stop.signal); }
+ #input() {
   if (this.#inputTransport) return this.#inputTransport;
   if (!this.#inputs) {
    const registry = this.#registry, borrow = registry.withInput;
    const inputs = Inputs.create({ prepare: this.#parts.prepare, scope: this.#scope,
-    withInput: (id, consume, options) => Reflect.apply(borrow, registry, [id, consume, options]) as Promise<unknown>,
+    withInput: (id, consume, options) => Reflect.apply(borrow, registry, [id, consume, options]),
     unretired: () => { this.#quarantine(new Error('Main RAW input source retirement is unproved.')); } });
-   this.#inputs = inputs; const close = inputs.close; this.#inputsClose = () => Reflect.apply(close, inputs, []) as Promise<void>;
+   this.#inputs = inputs; const close = inputs.close; this.#inputsClose = () => Reflect.apply(close, inputs, []);
   }
   const tickets = Tickets.create({ inputs: this.#inputs, scope: this.#scope, unretired: () => { this.#quarantine(new Error('Main RAW input ticket retirement is unproved.')); } });
-  const close = tickets.close; this.#ticketClose = () => Reflect.apply(close, tickets, []) as Promise<void>;
+  const close = tickets.close; this.#ticketClose = () => Reflect.apply(close, tickets, []);
   const transport = tickets.transport, open = transport.open, read = transport.read, retire = transport.close;
   this.#inputTransport = Object.freeze<Transport>({ open: (request, options) => Reflect.apply(open, transport, [request, options]) as ReturnType<Transport['open']>,
    read: (ticket, offset, length) => Reflect.apply(read, transport, [ticket, offset, length]) as ReturnType<Transport['read']>, close: ticket => Reflect.apply(retire, transport, [ticket]) as ReturnType<Transport['close']> });
@@ -143,10 +143,10 @@ export class LightscaperNativePhotoSessionRawCurrentV1 {
   try { const id = idOf(value); if (this.#entry?.id === id) return this.#retire(this.#entry); if (this.#retired?.id === id) return this.#retired.done; throw new ReferenceError('RAW output was never issued by this gateway.'); }
   catch (error) { return Promise.reject(error); }
  }
- #retire(entry: Opening): Promise<Retirement> {
+ #retire(entry: Opening) {
   if (entry.closing) return entry.closing;
   let resolve!: (value: Retirement) => void, reject!: (error: unknown) => void;
-  entry.closing = new Promise<Retirement>((yes, no) => { resolve = yes; reject = no; });
+  entry.closing = new Promise((yes, no) => { resolve = yes; reject = no; });
   const done = entry.closing;
   if (entry.id) this.#retired = { id: entry.id, done };
   void Promise.resolve().then(async () => {
@@ -159,11 +159,11 @@ export class LightscaperNativePhotoSessionRawCurrentV1 {
    this.#finish(entry); return result;
   }).then(resolve, error => { this.#quarantine(error); reject(error); }); return entry.closing;
  }
- #finish(entry: Opening): void { entry.detach(); if (!this.#cleanup.size && this.#entry === entry) this.#entry = undefined; }
- #quarantine(error: unknown): void { this.#cleanup.add(error); QUARANTINED.add(this); this.#closed = true; if (this.#notified) return; this.#notified = true; try { this.#parts?.unretired(); } catch (secondary) { this.#cleanup.add(secondary); } }
+ #finish(entry: Opening) { entry.detach(); if (!this.#cleanup.size && this.#entry === entry) this.#entry = undefined; }
+ #quarantine(error: unknown) { this.#cleanup.add(error); QUARANTINED.add(this); this.#closed = true; if (this.#notified) return; this.#notified = true; try { this.#parts?.unretired(); } catch (secondary) { this.#cleanup.add(secondary); } }
  close(): Promise<void> {
   if (this.#closing) return this.#closing;
-  let resolve!: () => void, reject!: (error: unknown) => void; this.#closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; }); this.#closed = true;
+  let resolve!: () => void, reject!: (error: unknown) => void; this.#closing = new Promise((yes, no) => { resolve = yes; reject = no; }); this.#closed = true;
   try { Reflect.apply(ABORT, this.#stop, [new DOMException('Main RAW Session gateway closed.', 'AbortError')]); } catch (error) { this.#quarantine(error); }
   const entry = this.#entry, started: Promise<unknown>[] = [];
   try { if (this.#ticketClose) started.push(this.#ticketClose()); } catch (error) { this.#quarantine(error); }

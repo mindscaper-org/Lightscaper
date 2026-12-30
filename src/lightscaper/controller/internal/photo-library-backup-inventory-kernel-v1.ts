@@ -25,7 +25,7 @@ type PortsFor<Mode extends Profile> = Mode extends 'legacy2' ? PhotoLibraryBacku
 type SourceScalars = Pick<PhotoLibraryBackupSourceV2, 'initial' | 'verifyCatalog'>;
 
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal) Reflect.apply(CHECK, signal, []); }
 
 /** Capture every borrowed method and receiver before the first held point read.
  * Function metadata such as bind/name/length is never borrowed authority. */

@@ -89,7 +89,7 @@ export async function withPhotoOriginalEncodedCurrentV1<Result>(value: unknown,
 		await fence();
 	} catch (error) { outcome = { error }; }
 	clearTimeout(timer);
-	const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+	const failures = 'error' in outcome ? [outcome.error] : [];
 	try {
 		if (backing) {
 			if (Reflect.apply(BUFFER_SIZE, backing, []) !== length) throw new TypeError('Encoded Original detached before physical retirement.');

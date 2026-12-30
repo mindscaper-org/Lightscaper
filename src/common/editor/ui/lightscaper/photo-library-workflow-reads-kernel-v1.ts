@@ -123,7 +123,7 @@ function useReads(profile: 'legacy2' | 'current3', { slot, factory, loader, rend
 		const metadataRead = owner.readMetadata;
 		const currentSnapshot = await admitCurrent(profile, owner, photoId, signal); checked();
 		if (typeof metadataRead !== 'function') throw new TypeError('Photo metadata reader is unavailable.');
-		const snapshot = await Reflect.apply(metadataRead, owner, [photoId, { signal }]) as Awaited<ReturnType<typeof metadataRead>>; checked();
+		const snapshot = await Reflect.apply(metadataRead, owner, [photoId, { signal }]); checked();
 		const selected = profile === 'current3'
 			? await capturePhotoLibraryDevelopPortCurrentV1((owner as PhotoLibrarySessionPortCurrentV1).develop, signal).read({ schemaVersion: 3, photoId }, { signal })
 			: await legacy(profile, owner, signal).read({ schemaVersion: 2, photoId }, { signal }); checked();
@@ -165,7 +165,7 @@ function useReads(profile: 'legacy2' | 'current3', { slot, factory, loader, rend
 			if (!isCurrent() || !journal) throw new Error('Photo export journal is unavailable.');
 			const open = journal.open;
 			if (typeof open !== 'function') throw new TypeError('Photo export journal opener is unavailable.');
-			const access = await Reflect.apply(open, journal, [{ signal }]) as Awaited<ReturnType<PhotoLibraryExportJournalPort['open']>>; check(signal);
+			const access = await Reflect.apply(open, journal, [{ signal }]); check(signal);
 			if (!isCurrent()) throw new DOMException('Photo export journal generation is closed.', 'AbortError'); return access;
 		};
 	}, [profile, createSession, createDevelopProxyRuntime, loadBackupSaveRuntime, slot, factory, loader, renderer]);

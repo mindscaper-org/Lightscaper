@@ -56,10 +56,10 @@ export function createPhotoLibrarySessionImportForProfileV1(profile: 'legacy2' |
 	const luts = profile === 'current3' ? ports.cubeLutResources : undefined, brushes = profile === 'current3' ? ports.maskRasterResources : undefined;
 	const resources = Object.freeze({ cubeLutResources: async () => {
 		if (!luts) throw new Error('Selected LUT resources are unavailable.');
-		return Reflect.apply(luts, ports, []) as ReturnType<NonNullable<typeof luts>>;
+		return Reflect.apply(luts, ports, []);
 	}, maskRasterResources: async () => {
 		if (!brushes) throw new Error('Selected brush resources are unavailable.');
-		return Reflect.apply(brushes, ports, []) as ReturnType<NonNullable<typeof brushes>>;
+		return Reflect.apply(brushes, ports, []);
 	} });
 	return async function importFiles(files, request): Promise<readonly PhotoLibraryImportItemV1[]> {
 		const selected = readClosedDomainArray(files, 'selected photo files', 1, IMAGE_IMPORT_LIMITS.maximumFilesPerGesture) as readonly File[];
@@ -129,7 +129,7 @@ export function createPhotoLibrarySessionImportForProfileV1(profile: 'legacy2' |
 	};
 }
 
-function errorMessage(error: unknown): string {
+function errorMessage(error: unknown) {
 	if (!error || typeof error !== 'object') return 'Photo preparation failed.';
 	const descriptor = Object.getOwnPropertyDescriptor(error, 'message');
 	return descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string' ? descriptor.value.slice(0, 2_048) : 'Photo preparation failed.';

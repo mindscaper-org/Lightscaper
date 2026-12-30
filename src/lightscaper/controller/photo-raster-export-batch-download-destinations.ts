@@ -7,7 +7,7 @@ import type { PhotoRasterExportBatchDestinations } from './photo-raster-export-b
 /** Capture explicit download targets in the initial Start gesture. No member
  * may request a deferred picker or claim browser downloads as durable saves. */
 export function createPhotoRasterBatchDownloadDestinations(plan: Readonly<PhotoRasterExportBatchV1>, runtime: unknown): Readonly<PhotoRasterExportBatchDestinations> {
-	const pin = <Method>(key: string): Method => {
+	const pin = <Method>(key: string) => {
 		if (!runtime || typeof runtime !== 'object') throw new TypeError('Photo downloads require a save runtime.');
 		const descriptor = Object.getOwnPropertyDescriptor(runtime, key), fn: unknown = descriptor?.value;
 		if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof fn !== 'function') throw new TypeError('Photo downloads require own save capabilities.');
@@ -42,7 +42,7 @@ export function createPhotoRasterBatchDownloadDestinations(plan: Readonly<PhotoR
 			closed = true;
 			retirement = Promise.allSettled([...pending]).then(results => {
 				const failed = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
-				if (failed.length === 1) throw failed[0]!.reason;
+				if (failed.length === 1) throw failed[0].reason;
 				if (failed.length > 1) throw new AggregateError(failed.map(result => result.reason), 'Photo download destinations did not settle.');
 			}); return retirement;
 		},

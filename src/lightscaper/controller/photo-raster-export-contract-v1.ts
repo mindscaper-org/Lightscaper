@@ -79,7 +79,7 @@ export function capturePhotoRasterExportOutput(value: unknown): Readonly<PhotoRa
 			const maximum = key === 'megapixels' ? PIXEL_FRAME_HARD_LIMITS_V1.maximumPixels / 1_000_000 : side ? PIXEL_FRAME_HARD_LIMITS_V1.maximumSidePixels : 10_000;
 			if (typeof item !== 'number' || !Number.isFinite(item) || item < minimum || item > maximum || (side && !Number.isSafeInteger(item))) throw new RangeError('Photo export sizing exceeds its numeric bounds.');
 		}
-		captured[key] = item as number | boolean;
+		captured[key] = item;
 	}
 	return Object.freeze({ sizing: Object.freeze(captured) as unknown as ImageExportSizingV1, quality, metadataScope, ...(sharpen ? { sharpen } : {}), ...(textWatermark ? { textWatermark } : {}) });
 }
@@ -92,7 +92,7 @@ export type PhotoRasterExportReceipt = Readonly<{ status: 'cancelled' }> | Reado
 }>;
 
 const METADATA_REFUSALS = new WeakSet<object>();
-export function isPhotoRasterExportMetadataRefusal(value: unknown): boolean {
+export function isPhotoRasterExportMetadataRefusal(value: unknown) {
 	return typeof value === 'object' && value !== null && METADATA_REFUSALS.has(value);
 }
 

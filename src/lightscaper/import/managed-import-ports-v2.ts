@@ -19,7 +19,7 @@ export interface PhotoManagedImportPortsV2 extends Omit<PhotoManagedImportPortsV
 
 /** Pin every capability and its original receiver before any owning await.
  * Function proxies are callable without reading bind/name/length metadata. */
-export function capturePhotoManagedImportPortsV2(ports: PhotoManagedImportPortsV2): Readonly<PhotoManagedImportPortsV2> {
+export function capturePhotoManagedImportPortsV2(ports: PhotoManagedImportPortsV2) {
 	return capturePhotoManagedImportPortsForProfileV1(ports);
 }
 
@@ -46,7 +46,7 @@ export function capturePhotoManagedImportPortsForProfileV1<Ports extends PhotoMa
 	}) as unknown as Readonly<Ports>;
 }
 
-function pin<Method extends (...args: never[]) => unknown>(value: Method, receiver: unknown): Method {
+function pin<Method extends (...args: never[]) => unknown>(value: Method, receiver: unknown) {
 	if (typeof value !== 'function') throw new TypeError('Current managed import requires callable ownership capabilities.');
 	return ((...args: unknown[]) => Reflect.apply(value, receiver, args)) as unknown as Method;
 }

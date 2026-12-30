@@ -112,12 +112,12 @@ export class PhotoSmartCollectionPackSequence {
 		this.#closed = true; this.#pending = null; this.#active = false;
 		Reflect.apply(nativeAbort, this.#stop, [new DOMException('Saved pack sequence was closed.', 'AbortError')]);
 	}
-	#check(): void {
+	#check() {
 		if (this.signal !== undefined) Reflect.apply(nativeThrow, this.signal, []);
 		Reflect.apply(nativeThrow, this.#stop.signal, []);
 	}
 }
-function combined(primary: unknown, cleanup: unknown, signal?: AbortSignal): AggregateError {
+function combined(primary: unknown, cleanup: unknown, signal?: AbortSignal) {
 	const aggregate = new AggregateError([primary, cleanup], 'Smart collection enumeration and cleanup both failed.', { cause: primary });
 	if (signal !== undefined && Reflect.apply(nativeAborted, signal, []) === true
 		&& Object.is(primary, Reflect.apply(nativeReason, signal, []))) aggregate.name = 'AbortError';

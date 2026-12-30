@@ -32,14 +32,14 @@ export async function withPhotoDevelopGpuPreviewCurrentV1<Result>(resolution: 'p
 		const execution = preparePhotoDevelopPreviewExecutionCurrentV1(field(input, 'execution', 'GPU preview result'));
 		check(); return consume(Object.freeze({ ...view, execution }));
 	};
-	const evaluate = async <Value>(prepared: unknown, next: (view: PhotoLibraryDevelopProxyViewV3) => Value | Promise<Value>, preferred = true): Promise<Value> => {
+	const evaluate = async <Value>(prepared: unknown, next: (view: PhotoLibraryDevelopProxyViewV3) => Value | Promise<Value>, preferred = true) => {
 		const captured = captureImageDevelopRawRequestCurrentV1(prepared), raw = captured.frame;
-		if (!preferred) return cpu(resolution, captured, view => next(Object.freeze({ ...view, execution: Object.freeze({ backend: 'cpu' as const, reason: 'working-set' }) })));
+		if (!preferred) return cpu(resolution, captured, view => next(Object.freeze({ ...view, execution: Object.freeze({ backend: 'cpu', reason: 'working-set' }) })));
 		if (!raw || typeof raw !== 'object') throw new TypeError('GPU preview requires a frame.');
 		const descriptor = record(field(raw as Readonly<Record<string, unknown>>, 'descriptor', 'GPU preview frame'), 'GPU preview descriptor',
 			['schemaVersion', 'width', 'height', 'sampleFormat', 'primaries', 'transfer']);
 		if (field(descriptor, 'sampleFormat', 'GPU preview descriptor') === 'unorm8') {
-			return cpu(resolution, captured, view => next(Object.freeze({ ...view, execution: Object.freeze({ backend: 'cpu' as const, reason: 'encoded-byte-source' }) })));
+			return cpu(resolution, captured, view => next(Object.freeze({ ...view, execution: Object.freeze({ backend: 'cpu', reason: 'encoded-byte-source' }) })));
 		}
 		check();
 		const profile = resolution === 'full' ? PHOTO_DEVELOP_LINEAR_LIMITS_V1 : PHOTO_DEVELOP_PROXY_PROFILE_CURRENT_V1;

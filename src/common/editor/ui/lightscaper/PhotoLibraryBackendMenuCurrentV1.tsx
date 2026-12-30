@@ -22,12 +22,12 @@ function BackendMenu({ owner, locale }: Readonly<{ owner: NonNullable<ContextTyp
 		focusAfterSwitch.current = false; fileMenu?.querySelector('summary')?.focus();
 	}, [target, fileMenu, snapshot.ready, snapshot.busy]);
 	if (!snapshot.nativeAvailable || !target) return null;
-	const select = (backend: Backend, keyboard: boolean): void => {
+	const select = (backend: Backend, keyboard: boolean) => {
 		if (disabled || backend === snapshot.backend) return;
 		focusAfterSwitch.current = keyboard;
 		void owner.select(backend).then(changed => { if (!changed) focusAfterSwitch.current = false; }, () => { window.alert?.(copy.photoBackendFailed); });
 	};
-	const keyDown = (event: KeyboardEvent<HTMLButtonElement>, backend: Backend): void => {
+	const keyDown = (event: KeyboardEvent<HTMLButtonElement>, backend: Backend) => {
 		let next: Backend | undefined;
 		if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'Home') next = 'web';
 		if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'End') next = 'native';

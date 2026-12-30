@@ -34,7 +34,7 @@ type Body = PhotoLibraryDevelopPresetBodyV2 | PhotoLibraryDevelopPresetBodyV3 | 
 type Preset = PhotoLibraryDevelopPresetCurrentV1;
 type Row = PhotoDevelopPresetRowCurrentV1;
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal) Reflect.apply(CHECK, signal, []); }
 
 export function normalizePhotoDevelopPresetCommandForProfileV1(profile: Profile, value: unknown): Command {
 	assertProfile(profile); const input = record(value, 'Develop preset command', ['type', 'expectedRevision', 'preset', 'presetId'], ['type', 'expectedRevision']);
@@ -134,11 +134,11 @@ export async function applyPhotoDevelopPresetForProfileV1(profile: Profile, repo
 	check(signal); throw new PhotoDevelopPresetRevisionConflictError();
 }
 
-function snapshot(profile: Profile, row: Readonly<{ catalogId: string; revision: number; presets: readonly Preset[] }>): Snapshot {
-	const result = Object.freeze({ schemaVersion: profile === 'legacy2' ? 2 as const : 3 as const, catalogId: row.catalogId, revision: row.revision,
+function snapshot(profile: Profile, row: Readonly<{ catalogId: string; revision: number; presets: readonly Preset[] }>) {
+	const result = Object.freeze({ schemaVersion: profile === 'legacy2' ? 2 : 3, catalogId: row.catalogId, revision: row.revision,
 		presets: Object.freeze(row.presets.map(preset => Object.freeze({ id: preset.identity.id, name: preset.identity.name,
 			authoredStateSha256: preset.identity.authoredStateSha256,
-			scope: fullSelection(preset) ? 'full' as const : 'partial' as const }))) });
+			scope: fullSelection(preset) ? 'full' : 'partial' }))) });
 	if (new TextEncoder().encode(JSON.stringify(result)).byteLength > LIMITS.maximumMenuBytes) throw new RangeError('Develop preset menu exceeds its scalar byte bound.');
 	return result as Snapshot;
 }
@@ -209,7 +209,7 @@ async function verifyRow(row: Row, resources: PhotoResourceVerificationHostCurre
 	if (!resources) throw new TypeError('Current native preset bodies require selected-library verification.');
 	await verifyPhotoResourceReferencesCurrentV1(references, resources, signal); check(signal);
 }
-function nativePreabort(profile: Profile, value: unknown): AbortSignal | undefined {
+function nativePreabort(profile: Profile, value: unknown) {
 	if (profile === 'legacy2' || value === null || typeof value !== 'object') return;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'signal');
 	if (descriptor && Object.hasOwn(descriptor, 'value')) { const signal = descriptor.value as AbortSignal | undefined; check(signal); return signal; }
@@ -219,7 +219,7 @@ function assertProfile(profile: unknown): asserts profile is Profile {
 	if (profile !== 'legacy2' && profile !== 'current3' && profile !== 'current4') throw new RangeError('Unsupported fixed native preset profile.');
 }
 
-function admit<Result>(profile: Profile, signal: AbortSignal | undefined, run: () => Result): Result {
+function admit<Result>(profile: Profile, signal: AbortSignal | undefined, run: () => Result) {
 	try { const result = run(); if (profile !== 'legacy2') check(signal); return result; }
 	catch (error) { if (profile !== 'legacy2') check(signal); throw error; }
 }

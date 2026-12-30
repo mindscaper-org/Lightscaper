@@ -44,12 +44,12 @@ export function capturePhotoRasterExportBatchForProfileV1(profile: PhotoRasterEx
 	return Object.freeze({ schemaVersion: 1, batchId, format, members: Object.freeze(members), ...(output ? { output } : {}), ...(sidecar ? { sidecarEnabled: true } : {}), ...(graphicWatermark ? { graphicWatermark } : {}) });
 }
 
-function text(value: unknown, maximum: number): string {
+function text(value: unknown, maximum: number) {
 	if (typeof value !== 'string' || !value.trim() || value.length > maximum) throw new TypeError('Photo raster batch text exceeds its scalar bound.');
 	return value;
 }
 
-function stableId(value: unknown): string {
+function stableId(value: unknown) {
 	const id = text(value, 128);
 	if (!/^[A-Za-z0-9][A-Za-z0-9._:-]*$/u.test(id)) throw new TypeError('Photo raster batch requires stable photo/version identity.');
 	return id;

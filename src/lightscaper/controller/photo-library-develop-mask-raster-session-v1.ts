@@ -41,7 +41,7 @@ export function createPhotoLibraryDevelopMaskRasterSessionV1(host: Host): Readon
 			};
 			let work: Promise<Readonly<PhotoLibraryDevelopMaskRasterAcknowledgementV1>>;
 			try {
-				work = Reflect.apply(mutate, host, [async (catalogId: string, admitted: AbortSignal) => {
+				work = Reflect.apply(mutate, host, [async (catalogId, admitted) => {
 					const selected: unknown = await Reflect.apply(resources, host, []); check(admitted);
 					if (selected === null || typeof selected !== 'object') throw new TypeError('Selected brush resources are unavailable.');
 					const descriptor = Object.getOwnPropertyDescriptor(selected, 'put');
@@ -78,7 +78,7 @@ export function createPhotoLibraryDevelopMaskRasterSessionV1(host: Host): Readon
 	});
 }
 
-function admitReference(value: unknown): Readonly<BrushMaskResourceReferenceV1> {
+function admitReference(value: unknown) {
 	if (typeof value === 'string') return normalizeBrushMaskResourceReferenceV1(value);
 	const input = record(value, 'Develop brush reference', REFERENCE_FIELDS);
 	const canonical = normalizeBrushMaskResourceReferenceV1(field(input, 'storageKey', 'Develop brush reference'));
@@ -87,7 +87,7 @@ function admitReference(value: unknown): Readonly<BrushMaskResourceReferenceV1> 
 	}
 	return canonical;
 }
-function copyBytes(value: unknown, length: number): Uint8Array<ArrayBuffer> {
+function copyBytes(value: unknown, length: number) {
 	if (Reflect.apply(TAG, value, []) !== 'Uint8Array') throw new TypeError('Develop brush bodies require native bytes.');
 	for (const key of ['buffer', 'byteLength', 'byteOffset', 'length']) if (Object.hasOwn(value as object, key)) throw new TypeError('Develop brush bytes may not shadow geometry.');
 	const buffer = Reflect.apply(BUFFER, value, []) as ArrayBuffer;
@@ -97,4 +97,4 @@ function copyBytes(value: unknown, length: number): Uint8Array<ArrayBuffer> {
 	}
 	const bytes = new NativeBytes(length); Reflect.apply(SET, bytes, [new NativeBytes(buffer)]); return bytes;
 }
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }

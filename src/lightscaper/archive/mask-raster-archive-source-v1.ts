@@ -26,7 +26,7 @@ export function normalizePhotoMaskRasterArchiveReferenceV1(value: unknown): Read
 export function borrowPhotoMaskRasterArchiveSourceV1(source: MaskRasterSourcePortV1 | undefined, signal?: AbortSignal) {
 	if (signal !== undefined) assertPhotoStackQuerySignalV1(signal);
 	const captured = source === undefined ? undefined : captureMaskRasterSourceV1(source);
-	return async (value: Readonly<BrushMaskResourceReferenceV1>, consume: (bytes: Uint8Array<ArrayBuffer>) => Promise<void>): Promise<void> => {
+	return async (value: Readonly<BrushMaskResourceReferenceV1>, consume: (bytes: Uint8Array<ArrayBuffer>) => Promise<void>) => {
 		if (signal !== undefined) Reflect.apply(CHECK, signal, []);
 		const reference = normalizePhotoMaskRasterArchiveReferenceV1(value);
 		if (typeof consume !== 'function') throw new TypeError('A scoped mask body consumer is required.');
@@ -34,7 +34,7 @@ export function borrowPhotoMaskRasterArchiveSourceV1(source: MaskRasterSourcePor
 		let live = true, called = false, work: Promise<void> | undefined;
 		let raw: Uint8Array<ArrayBuffer> | undefined, backing: ArrayBuffer | undefined;
 		let repeated: Error | undefined;
-		const accept = (bytes: Uint8Array<ArrayBuffer>): Promise<void> => {
+		const accept = (bytes: Uint8Array<ArrayBuffer>) => {
 			if (!live || called) {
 				const error = live ? repeated ??= new Error('Mask body delivery is repeated.') : new Error('Mask body delivery is retired.');
 				const denied = Promise.reject(error); void denied.catch(() => undefined); return denied;

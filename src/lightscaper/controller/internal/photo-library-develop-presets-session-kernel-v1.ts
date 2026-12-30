@@ -59,7 +59,7 @@ export function createPhotoLibraryDevelopPresetsSessionForProfileV1(profile: Pro
 	const resources = legacy ? undefined : captureResources((host as PhotoLibraryDevelopPresetsSessionHostCurrentV1).storage.resources);
 	if ([initialize, operation, mutate, readCatalog].some(method => typeof method !== 'function')
 		|| (verify !== undefined && typeof verify !== 'function')) throw new TypeError('Complete preset host capabilities are required.');
-	const ready = (): Promise<string> => Reflect.apply(initialize, host, []);
+	const ready = () => Reflect.apply(initialize, host, []);
 	const loadCatalog: typeof readCatalog = (...args) => Reflect.apply(readCatalog, catalog, args);
 	const verifyResources = verify === undefined ? undefined : (...args: Parameters<NonNullable<typeof verify>>) => Reflect.apply(verify, storage, args);
 	return Object.freeze({ create: profile === 'legacy2' ? createImageDevelopPresetV2 : profile === 'current3' ? createImageDevelopSelectedPresetV3 : (value: unknown) => {
@@ -91,7 +91,7 @@ export function createPhotoLibraryDevelopPresetsSessionForProfileV1(profile: Pro
 					expected: integer(field(input, 'expectedRevision'), 0, Number.MAX_SAFE_INTEGER, 'Develop preset expected revision') };
 			});
 			if (signal) Reflect.apply(nativeAbort, signal, []);
-			return Reflect.apply(operation<Body>, host, [async (admitted: AbortSignal) => {
+			return Reflect.apply(operation<Body>, host, [async (admitted) => {
 				checkCatalog(catalogId, await ready()); Reflect.apply(nativeAbort, admitted, []);
 				return readPhotoDevelopPresetForProfileV1(profile, settings, catalogId, presetId, expected, { signal: admitted });
 			}, signal]);
@@ -106,7 +106,7 @@ export function createPhotoLibraryDevelopPresetsSessionForProfileV1(profile: Pro
 			if (signal) Reflect.apply(nativeAbort, signal, []);
 			const completed: { snapshot: Snapshot | null } = { snapshot: null };
 			try {
-				const snapshot: Snapshot = await Reflect.apply(mutate<Snapshot>, host, [async (current: string, admitted: AbortSignal) => {
+				const snapshot = await Reflect.apply(mutate<Snapshot>, host, [async (current, admitted) => {
 					checkCatalog(catalogId, current);
 					const root = await loadCatalog(catalogId); Reflect.apply(nativeAbort, admitted, []);
 					if (!root) throw new ReferenceError('Photo catalog is missing.');
@@ -127,7 +127,7 @@ function request(profile: Profile, value: unknown, fields: readonly string[]) {
 	if (field(input, 'schemaVersion') !== (profile === 'legacy2' ? 2 : 3)) throw new RangeError('Unsupported Develop preset request version.');
 	return input;
 }
-function checkCatalog(requested: string, current: string): void { if (requested !== current) throw new RangeError('Develop presets belong to another catalog.'); }
+function checkCatalog(requested: string, current: string) { if (requested !== current) throw new RangeError('Develop presets belong to another catalog.'); }
 
 function signalOptions(profile: Profile, value: unknown) {
 	let signal: AbortSignal | undefined;
@@ -144,7 +144,7 @@ function captureResources(host: PhotoResourceVerificationHostCurrentV1): Readonl
 		maskRasterResources: () => Reflect.apply(brushes, host, []) as ReturnType<typeof brushes> });
 }
 
-function admit<Result>(profile: Profile, signal: AbortSignal | undefined, run: () => Result): Result {
+function admit<Result>(profile: Profile, signal: AbortSignal | undefined, run: () => Result) {
 	try { const result = run(); if (profile !== 'legacy2' && signal !== undefined) Reflect.apply(nativeAbort, signal, []); return result; }
 	catch (error) { if (profile !== 'legacy2' && signal !== undefined) Reflect.apply(nativeAbort, signal, []); throw error; }
 }

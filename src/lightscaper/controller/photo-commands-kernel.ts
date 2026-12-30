@@ -65,7 +65,7 @@ function requireVersion<Profile extends PhotoCommandProfileV1>(photo: PhotoForCo
 	if (!version) throw new ReferenceError('The requested photo version is missing.');
 	return version;
 }
-function requiredText(value: unknown, label: string): string {
+function requiredText(value: unknown, label: string) {
 	if (typeof value !== 'string') throw new TypeError(`${label} requires text.`);
 	return value;
 }

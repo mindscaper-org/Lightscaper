@@ -115,7 +115,7 @@ export async function importPhotoCatalogArchiveKernel(input: ScapeProjectInput, 
 				document.developPresetPack, document.lutResources, document.maskRasters]) as PhotoCatalogArchiveStageV5 | PhotoCatalogArchiveStageV6 | PhotoCatalogArchiveStageV7 | PhotoCatalogArchiveStageV8;
 			if (!acquired) throw new TypeError('Photo catalog stage is incomplete.');
 			const owner = acquired, leave = owner.rollback;
-			if (typeof leave === 'function') rollback = () => Reflect.apply(leave, owner, []) as Promise<void>;
+			if (typeof leave === 'function') rollback = () => Reflect.apply(leave, owner, []);
 			const target = captureStage(owner, leave, document.schemaVersion >= 6);
 			checkSignal(signal);
 			stage = target; const reachability = createPhotoCubeLutReachabilityV1(), masks = document.schemaVersion === 6 ? createPhotoMaskRasterReachabilityV1() : undefined;
@@ -126,7 +126,7 @@ export async function importPhotoCatalogArchiveKernel(input: ScapeProjectInput, 
 			for (const pack of document.packs) {
 				const entry = envelope.entryByName.get(pack.entry), asset = assets.get(pack.id);
 				if (!entry || !asset) throw new Error('Photo archive pack is unavailable.');
-				const count = await (legacy ? readPhotoCatalogPackEntryV1 : document.schemaVersion === 8 ? readPhotoCatalogPackEntryCurrentV1 : document.schemaVersion === 7 ? readPhotoCatalogPackEntryV4 : document.schemaVersion === 6 ? readPhotoCatalogPackEntryV3 : readPhotoCatalogPackEntryV2)(entry, asset, envelope.expandedByteBudget, async (photo: PhotoDocumentCurrentV1, original) => {
+				const count = await (legacy ? readPhotoCatalogPackEntryV1 : document.schemaVersion === 8 ? readPhotoCatalogPackEntryCurrentV1 : document.schemaVersion === 7 ? readPhotoCatalogPackEntryV4 : document.schemaVersion === 6 ? readPhotoCatalogPackEntryV3 : readPhotoCatalogPackEntryV2)(entry, asset, envelope.expandedByteBudget, async (photo, original) => {
 					photos.admit(photo); if (current) current.addPhoto(photo); else { reachability.addPhoto(photo); masks?.addPhoto(photo); }
 					await target.writePhoto(photo, original);
 				}, signal);
@@ -155,7 +155,7 @@ export async function importPhotoCatalogArchiveKernel(input: ScapeProjectInput, 
 			if (pack) {
 				const entry = envelope.entryByName.get(pack.entry), asset = assets.get(pack.id);
 				if (!entry || !asset) throw new Error('Develop preset archive pack is unavailable.');
-				await (legacy ? readPhotoDevelopPresetPackEntryV1 : document.schemaVersion === 8 ? readPhotoDevelopPresetPackEntryCurrentV1 : document.schemaVersion === 7 ? readPhotoDevelopPresetPackEntryV3 : readPhotoDevelopPresetPackEntryV2)(entry, asset, envelope.expandedByteBudget, document.catalog.id, async (row: PhotoDevelopPresetRowCurrentV1) => {
+				await (legacy ? readPhotoDevelopPresetPackEntryV1 : document.schemaVersion === 8 ? readPhotoDevelopPresetPackEntryCurrentV1 : document.schemaVersion === 7 ? readPhotoDevelopPresetPackEntryV3 : readPhotoDevelopPresetPackEntryV2)(entry, asset, envelope.expandedByteBudget, document.catalog.id, async (row) => {
 					if (row.schemaVersion !== pack.rowSchemaVersion || row.revision !== pack.revision || row.presets.length !== pack.presetCount) throw new Error('Develop preset row differs from its archive header.');
 					if (current) current.addPresetRow(row, document.catalog.id);
 					else for (const preset of row.presets) { reachability.addPreset(preset); masks?.addPreset(preset); }
@@ -212,7 +212,7 @@ function admitArchive(parsed: unknown, manifest: ScapeManifest, maximumVersion: 
 	const preset = old.schemaVersion === 4 ? old.developPresetPack : null;
 	// The internally retained header preserves the old physical entry; it is
 	// never passed to the V5 serialized-header normalizer or written as V5.
-	const header = preset === null ? null : Object.freeze({ ...preset, rowSchemaVersion: 1 as const });
+	const header = preset === null ? null : Object.freeze({ ...preset, rowSchemaVersion: 1 });
 	return { legacy: true, document: { ...old, schemaVersion: 5,
 		stackCount: old.schemaVersion === 1 ? 0 : old.stackCount,
 		stackPacks: old.schemaVersion === 1 ? [] : old.stackPacks,
@@ -227,17 +227,17 @@ function captureStage(stage: PhotoCatalogArchiveStageV5 | PhotoCatalogArchiveSta
 	const mask = requireMasks && 'writeMaskRaster' in stage ? stage.writeMaskRaster : undefined;
 	if ([photo, stack, saved, presets, lut, publish, rollback, ...(requireMasks ? [mask] : [])].some(method => typeof method !== 'function')) throw new TypeError('Photo catalog stage is incomplete.');
 	return Object.freeze({ writePhoto: (...args: Parameters<PhotoCatalogArchiveStageV8['writePhoto']>) => Reflect.apply(photo, stage, args) as Promise<void>,
-		writeStack: (...args: Parameters<typeof stack>) => Reflect.apply(stack, stage, args) as Promise<void>,
-		writeSavedCollection: (...args: Parameters<typeof saved>) => Reflect.apply(saved, stage, args) as Promise<void>,
+		writeStack: (...args: Parameters<typeof stack>) => Reflect.apply(stack, stage, args),
+		writeSavedCollection: (...args: Parameters<typeof saved>) => Reflect.apply(saved, stage, args),
 		writeDevelopPresets: (...args: Parameters<PhotoCatalogArchiveStageV8['writeDevelopPresets']>) => Reflect.apply(presets, stage, args) as Promise<void>,
-		writeLut: (...args: Parameters<typeof lut>) => Reflect.apply(lut, stage, args) as Promise<void>,
+		writeLut: (...args: Parameters<typeof lut>) => Reflect.apply(lut, stage, args),
 		writeMaskRaster: (...args: Parameters<PhotoCatalogArchiveStageV6['writeMaskRaster']>) => {
 			if (typeof mask !== 'function') return Promise.reject(new TypeError('Legacy destination has no mask transport.'));
-			return Reflect.apply(mask, stage, args) as Promise<void>;
+			return Reflect.apply(mask, stage, args);
 		},
-		publish: () => Reflect.apply(publish, stage, []) as Promise<void>, rollback: () => Reflect.apply(rollback, stage, []) as Promise<void> });
+		publish: () => Reflect.apply(publish, stage, []), rollback: () => Reflect.apply(rollback, stage, []) });
 }
 const nativeAbort = AbortSignal.prototype.throwIfAborted;
 const nativeAborted = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'aborted')!.get!;
 const nativeReason = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
-function checkSignal(signal?: AbortSignal): void { if (signal) Reflect.apply(nativeAbort, signal, []); }
+function checkSignal(signal?: AbortSignal) { if (signal) Reflect.apply(nativeAbort, signal, []); }

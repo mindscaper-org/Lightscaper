@@ -71,12 +71,12 @@ export async function preparePhotoCullingPreviewCurrentV1(value: unknown): Promi
 					const sx = Math.min(sourceWidth - 1, Math.floor((x - left) * sourceWidth / width));
 					const sy = Math.min(sourceHeight - 1, Math.floor((y - top) * sourceHeight / height));
 					const source = (sy * sourceWidth + sx) * 4;
-					for (let channel = 0; channel < 4; channel++) output[target + channel] = snapshot[source + channel]!;
+					for (let channel = 0; channel < 4; channel++) output[target + channel] = snapshot[source + channel];
 				}
 				if ((y + 1) % 16 === 0 && y + 1 < targetHeight) await task();
 			}
 			check(); const outputSha256 = bytesToHex(sha256(output)), body = new Blob([output], { type: 'application/vnd.scaper.rgba8' }); check();
-			return Object.freeze({ schemaVersion: 1 as const, kind: 'photo-preview' as const, key: plan.key, binding: plan.binding, tier: plan.tier,
+			return Object.freeze({ schemaVersion: 1, kind: 'photo-preview', key: plan.key, binding: plan.binding, tier: plan.tier,
 				recipe: plan.recipe, descriptor: plan.output, byteLength: plan.byteLength, outputSha256, body });
 		} catch (error) { check(); throw error; }
 	});

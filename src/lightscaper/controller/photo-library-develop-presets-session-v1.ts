@@ -69,4 +69,4 @@ function request(value: unknown, fields: readonly string[]) {
 	if (field(input, 'schemaVersion') !== 1) throw new RangeError('Unsupported Develop preset request version.');
 	return input;
 }
-function checkCatalog(requested: string, current: string): void { if (requested !== current) throw new RangeError('Develop presets belong to another catalog.'); }
+function checkCatalog(requested: string, current: string) { if (requested !== current) throw new RangeError('Develop presets belong to another catalog.'); }

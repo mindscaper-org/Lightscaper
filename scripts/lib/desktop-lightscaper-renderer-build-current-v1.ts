@@ -8,7 +8,7 @@ import { checkBuildChunks } from '../check-build-chunks.mjs';
 import { generateProductWindowIcon } from './offline-application-shell.mjs';
 import { pruneLightscaperRendererEmptyDirectoriesCurrentV1 } from './desktop-lightscaper-preparation-current-v1.ts';
 
-export async function runLightscaperDesktopBuildCommandCurrentV1(args: readonly string[], repositoryRoot: string, environment: NodeJS.ProcessEnv): Promise<void> {
+export async function runLightscaperDesktopBuildCommandCurrentV1(args: readonly string[], repositoryRoot: string, environment: NodeJS.ProcessEnv) {
 	await new Promise<void>((resolve, reject) => {
 		const child = spawn(process.execPath, [...args], { cwd: repositoryRoot, env: environment, stdio: 'inherit' });
 		child.once('error', reject);
@@ -21,7 +21,7 @@ export async function runLightscaperDesktopBuildCommandCurrentV1(args: readonly 
 
 /** The desktop uses the real Web Core renderer, including its ordinary output
  * and startup guards. Browser storage belongs to the private Electron partition. */
-export async function buildLightscaperDesktopRendererCurrentV1(repositoryRoot: string, rendererRoot: string, environment: NodeJS.ProcessEnv): Promise<void> {
+export async function buildLightscaperDesktopRendererCurrentV1(repositoryRoot: string, rendererRoot: string, environment: NodeJS.ProcessEnv) {
 	const run = (args: readonly string[], cwd = repositoryRoot) => runLightscaperDesktopBuildCommandCurrentV1(args, cwd, environment);
 	await run([join(repositoryRoot, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', rendererRoot]);
 	await run([join(repositoryRoot, 'scripts/generate-static-routes.mjs'), rendererRoot]);

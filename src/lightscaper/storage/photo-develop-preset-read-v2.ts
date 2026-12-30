@@ -19,7 +19,7 @@ export function borrowPhotoDevelopPresetEntryReaderV2(repository: PhotoDevelopPr
 	const readEntry = repository.readEntry;
 	if (readEntry !== undefined) {
 		if (typeof readEntry !== 'function') throw new TypeError('Develop presets require a callable point-entry capability.');
-		return key => Reflect.apply(readEntry, repository, [key]) as Promise<KeyValueEntry>;
+		return key => Reflect.apply(readEntry, repository, [key]);
 	}
 	const get = repository.get;
 	if (typeof get !== 'function') throw new TypeError('Develop presets require a settings read capability.');

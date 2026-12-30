@@ -29,7 +29,7 @@ type Form = CommonForm & (Readonly<{ kind: 'luminance-range'; lower: string; upp
 
 export default function PhotoDevelopRangeMaskDialogV1(props: PhotoDevelopRangeMaskDialogPropsV1) {
 	const kind = props.kind ?? 'luminance-range', text = photoDevelopLocalAdjustmentsCopy(props.locale, kind), messages = photoDevelopCopy(props.locale);
-	const [form, setForm] = useState<Form>(() => initial(props.develop, '', kind)), [error, setError] = useState(false);
+	const [form, setForm] = useState(() => initial(props.develop, '', kind)), [error, setError] = useState(false);
 	const latest = useRef(props); latest.current = props;
 	const rendered = useRef(form); rendered.current = form;
 	const live = useRef(true);
@@ -106,7 +106,7 @@ export default function PhotoDevelopRangeMaskDialogV1(props: PhotoDevelopRangeMa
 		</div>
 	</AudioEditorDialogShell>;
 }
-function fraction(value: string): number {
+function fraction(value: string) {
 	const number = value.trim() === '' ? NaN : Number(value);
 	if (!Number.isFinite(number) || Object.is(number, -0) || number < 0 || number > 1) throw new RangeError('Invalid range fraction.'); return number;
 }

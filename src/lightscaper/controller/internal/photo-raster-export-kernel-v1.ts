@@ -65,7 +65,7 @@ export class PhotoRasterExportKernelV1 {
 		try { request = admitRequest(value, this.extension, this.#profile, this.#format); sidecar = request.sidecar ? new PhotoRasterExportSidecarKernelV1(this.#profile, request.sidecar, request.saveFile) : null; } catch (error) { return Promise.reject(error); }
 		let settled!: () => void;
 		const active: ActiveExport = { stop: new AbortController(), committing: false,
-			joined: new Promise<void>(resolve => { settled = resolve; }) };
+			joined: new Promise(resolve => { settled = resolve; }) };
 		this.#active = active; this.#retry = null;
 		const onAbort = () => { if (!active.committing && request.signal) active.stop.abort(Reflect.apply(REASON, request.signal, [])); };
 		if (request.signal) Reflect.apply(ADD, request.signal, ['abort', onAbort, { once: true }]);
@@ -86,7 +86,7 @@ export class PhotoRasterExportKernelV1 {
 		const retry = this.#retry;
 		if (this.#active || !retry) return Promise.reject(new Error('No completed raster with a retryable sidecar is available.'));
 		let settled!: () => void;
-		const active: ActiveExport = { stop: new AbortController(), committing: false, joined: new Promise<void>(resolve => { settled = resolve; }) };
+		const active: ActiveExport = { stop: new AbortController(), committing: false, joined: new Promise(resolve => { settled = resolve; }) };
 		this.#active = active;
 		return (async () => {
 			let result: PhotoRasterSidecarReceipt | null = null;
@@ -307,7 +307,7 @@ export class PhotoRasterExportKernelV1 {
 	}
 }
 
-function readCaptureMetadata(value: unknown, request: Request, catalogId: string): Readonly<ImageExifMetadataV1> | null {
+function readCaptureMetadata(value: unknown, request: Request, catalogId: string) {
 	const envelope = record(value, 'Photo export metadata', ['catalogId', 'snapshot']);
 	if (field(envelope, 'catalogId', 'Photo export metadata') !== catalogId) throw new Error('Photo export metadata catalog changed.');
 	const snapshot = record(field(envelope, 'snapshot', 'Photo export metadata'), 'Photo export metadata snapshot',
@@ -318,7 +318,7 @@ function readCaptureMetadata(value: unknown, request: Request, catalogId: string
 	return extracted === null ? null : normalizeImageMetadataV1(extracted).exif;
 }
 
-async function abortDestination(direct: PreparedDirectSave, primary: unknown): Promise<void> {
+async function abortDestination(direct: PreparedDirectSave, primary: unknown) {
 	let failure: { value: unknown } | null = null;
 	try { await direct.abort(primary); } catch (value) { failure = { value }; }
 	if (failure && !Object.is(primary, failure.value)) {
@@ -409,20 +409,20 @@ function admitRequest(value: unknown, extension: '.png' | '.jpg', profile: Photo
 		prepareSave: method('prepareSave'), saveFile: method('saveFile'), execute: method('execute'), withOriginalFrame: method('withOriginalFrame'),
 		loadRenderer: method('loadRenderer'), encode: method('encode'), output, readMetadata: metadataRead, sidecar: capturedSidecar, graphicWatermark, withGraphicFrame, withTextFrame, ...(withDerivedFrame ? { withDerivedFrame } : {}) });
 }
-function pin<Method>(value: unknown, receiver: unknown): Method {
+function pin<Method>(value: unknown, receiver: unknown) {
 	if (typeof value !== 'function') throw new TypeError('Photo raster export requires its captured methods.');
 	return ((...args: unknown[]): unknown => Reflect.apply(value, receiver, args)) as Method;
 }
-function check(signal: AbortSignal): void {
+function check(signal: AbortSignal) {
 	Reflect.apply(CHECK, signal, []);
 	if (Object.getPrototypeOf(signal) !== AbortSignal.prototype
 		|| ['aborted', 'reason', 'throwIfAborted', 'addEventListener', 'removeEventListener'].some(key => Object.hasOwn(signal, key))) throw new TypeError('Photo raster export requires an unmodified native cancellation signal.');
 }
-function text(value: unknown, maximum: number): string {
+function text(value: unknown, maximum: number) {
 	if (typeof value !== 'string' || !value.length || value.length > maximum) throw new TypeError('Photo raster text exceeds its scalar bound.');
 	return value;
 }
-function stableId(value: unknown): string {
+function stableId(value: unknown) {
 	const id = text(value, 128);
 	if (!/^[A-Za-z0-9][A-Za-z0-9._:-]*$/u.test(id)) throw new TypeError('Photo raster requires stable photo/version identity.');
 	return id;

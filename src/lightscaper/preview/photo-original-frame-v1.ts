@@ -56,7 +56,7 @@ export async function withPhotoOriginalFrameV1<Result>(value: unknown,
 		}
 		external?.throwIfAborted();
 		if (!pixels) throw new Error('Photo regeneration did not produce an owned frame.');
-		const frame = Object.freeze({ descriptor: Object.freeze({ ...descriptor, sampleFormat: 'unorm8' as const }), pixels });
+		const frame = Object.freeze({ descriptor: Object.freeze({ ...descriptor, sampleFormat: 'unorm8' }), pixels });
 		const result = await consume(frame, provenance); external?.throwIfAborted(); return result;
 	} finally { pixels?.fill(0); }
 }

@@ -23,7 +23,7 @@ export function admitPhotoLibraryStackQueryStepV2(value: unknown) {
 		|| new TextEncoder().encode(raw).byteLength > PHOTO_STACK_QUERY_LIMITS_V2.maximumContinuationBytes)) {
 		throw new RangeError('Collapsed metadata cursor exceeds its scalar byte bound.');
 	}
-	const parsed: unknown = raw === null || raw === undefined ? null : JSON.parse(raw as string);
+	const parsed: unknown = raw === null || raw === undefined ? null : JSON.parse(raw);
 	const catalogId = parsed === null ? 'admission' : id(field(record(parsed, 'collapsed metadata cursor identity',
 		['schemaVersion', 'kind', 'catalogId', 'catalogRevision', 'indexRevision', 'stateRevision', 'querySha256',
 			'captureBucket', 'afterKey', 'pending', 'stackAudit', 'progressSha256']), 'catalogId'), 'cursor catalog ID');

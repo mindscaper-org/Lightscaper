@@ -58,5 +58,5 @@ export function readDesktopPhotoSessionControlCurrentV1(value: unknown): Readonl
 	if (field(input, 'schemaVersion', 'desktop Photo local control') !== 1 || (kind !== 'stop' && kind !== 'retire')) throw new TypeError('Invalid desktop Photo local control.');
 	return Object.freeze({ schemaVersion: 1, kind, openId: token(field(input, 'openId', 'desktop Photo local control')), retirementId: token(field(input, 'retirementId', 'desktop Photo local control')) });
 }
-function text(value: unknown, maximum: number): string { if (typeof value !== 'string' || value.length > maximum) throw new TypeError('Invalid desktop Photo failure fact.'); return value; }
-function token(value: unknown): string { if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Invalid desktop Photo local control identity.'); return value; }
+function text(value: unknown, maximum: number) { if (typeof value !== 'string' || value.length > maximum) throw new TypeError('Invalid desktop Photo failure fact.'); return value; }
+function token(value: unknown) { if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Invalid desktop Photo local control identity.'); return value; }

@@ -19,7 +19,7 @@ const SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength'
 export function borrowPhotoCubeLutArchiveSourceV1(source: PhotoCubeLutArchiveSourceV1 | undefined, signal?: AbortSignal) {
 	const withBytes = source?.withBytes;
 	if (withBytes !== undefined && typeof withBytes !== 'function') throw new TypeError('A LUT body capability is required.');
-	return async (reference: Readonly<VideoCubeLutReferenceV1>, consume: (bytes: Uint8Array<ArrayBuffer>) => Promise<void>): Promise<void> => {
+	return async (reference: Readonly<VideoCubeLutReferenceV1>, consume: (bytes: Uint8Array<ArrayBuffer>) => Promise<void>) => {
 		if (signal !== undefined) Reflect.apply(CHECK, signal, []);
 		if (!source || typeof withBytes !== 'function') throw new ReferenceError('The archive requires exact LUT bodies.');
 		let live = true, called = false, work: Promise<void> | undefined;

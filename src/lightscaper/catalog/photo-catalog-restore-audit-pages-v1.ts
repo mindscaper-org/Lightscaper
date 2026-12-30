@@ -9,7 +9,7 @@ export type PhotoCatalogRestoreStoreV1 = typeof PHOTO_CATALOG_STORES[number];
 export const PHOTO_CATALOG_RESTORE_AUDIT_PAGE_SIZE_V1 = 64;
 
 /** Exact closed projection comparison without retaining another serialized metadata document. */
-export function assertPhotoCatalogRestoreValueV1(actual: unknown, expected: unknown): void {
+export function assertPhotoCatalogRestoreValueV1(actual: unknown, expected: unknown) {
 	if (Object.is(actual, expected)) return;
 	if (actual === null || expected === null || typeof actual !== 'object' || typeof expected !== 'object'
 		|| Array.isArray(actual) !== Array.isArray(expected)) throw new TypeError('Restored persisted projection differs from its source.');
@@ -36,7 +36,7 @@ export async function auditPhotoCatalogRestoreStoreV1(database: IDBDatabase, sto
 			await visit(key);
 			count++; assertNotAborted(signal);
 		}
-		after = keys[keys.length - 1]!;
+		after = keys[keys.length - 1];
 	}
 }
 
@@ -63,7 +63,7 @@ function readKeys(store: IDBObjectStore, after: string | null, maximum: number, 
 			}
 			if (keys.length >= remaining) { reject(new RangeError('Restored inventory exceeds its expected count.')); return; }
 			if (typeof row.primaryKey !== 'string' || (after !== null && row.primaryKey <= after)
-				|| (keys.length > 0 && row.primaryKey <= keys[keys.length - 1]!)) {
+				|| (keys.length > 0 && row.primaryKey <= keys[keys.length - 1])) {
 				reject(new TypeError('Restored candidate requires ordered string primary keys.')); return;
 			}
 			keys.push(row.primaryKey);
@@ -73,6 +73,6 @@ function readKeys(store: IDBObjectStore, after: string | null, maximum: number, 
 }
 
 export async function assertPhotoCatalogRestoreRecordV1(stores: PhotoCatalogRestoreStoresV1, store: string,
-	key: string, expected: unknown): Promise<void> {
+	key: string, expected: unknown) {
 	assertPhotoCatalogRestoreValueV1(await request(stores[store].get(key)) as unknown, expected);
 }

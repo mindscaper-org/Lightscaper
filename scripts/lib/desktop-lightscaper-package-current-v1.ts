@@ -42,7 +42,7 @@ export function lightscaperBuilderTargetCurrentV1(context: Readonly<LightscaperB
 		arch: typeof context.arch === 'number' ? arches[context.arch] : context.arch });
 }
 /** The effective builder app directory selects the qualified stage, including private verification roots. */
-export function lightscaperBuilderBuildRootCurrentV1(context: Readonly<LightscaperBuilderContextCurrentV1>): string {
+export function lightscaperBuilderBuildRootCurrentV1(context: Readonly<LightscaperBuilderContextCurrentV1>) {
 	const configuredApp = context.packager.config.directories?.app;
 	if (typeof configuredApp !== 'string' || !configuredApp || configuredApp.includes('\0')) {
 		throw new TypeError('Lightscaper builder must select its staged app directory.');
@@ -80,7 +80,7 @@ export async function verifyDesktopLightscaperPackagedCurrentV1({ repositoryRoot
 	return Object.freeze({ schemaVersion: 1, kind: 'lightscaper-desktop-owned-package-v1', status: 'owned-resource-closure-audited', stage, appAsar });
 }
 
-export function lightscaperBuilderResourcesRootCurrentV1(context: Readonly<LightscaperBuilderContextCurrentV1>): string {
+export function lightscaperBuilderResourcesRootCurrentV1(context: Readonly<LightscaperBuilderContextCurrentV1>) {
 	const output = absolute(context.appOutDir), target = lightscaperBuilderTargetCurrentV1(context);
 	const expected = target.platform === 'mac' ? join(output, 'Lightscaper.app/Contents/Resources') : join(output, 'resources');
 	if (resolve(context.packager.getResourcesDir(output)) !== expected) throw new Error('Lightscaper builder resource root does not match its platform.');
@@ -88,7 +88,7 @@ export function lightscaperBuilderResourcesRootCurrentV1(context: Readonly<Light
 }
 
 export async function writeDesktopLightscaperPackageReceiptCurrentV1(resourcesRoot: string,
-	receipt: Readonly<LightscaperOwnedPackageReceiptCurrentV1>): Promise<void> {
+	receipt: Readonly<LightscaperOwnedPackageReceiptCurrentV1>) {
 	const bytes = Buffer.from(`${JSON.stringify(receipt, null, 2)}\n`);
 	if (bytes.length > 16 * 1024 ** 2) throw new RangeError('Lightscaper package receipt exceeds its bound.');
 	await writeFile(join(absolute(resourcesRoot), LIGHTSCAPER_PACKAGE_CONTENT_CURRENT_V1), bytes, { flag: 'wx' });
@@ -139,7 +139,7 @@ async function verifyAsar(root: string, expected: readonly LightscaperPackageFil
 }
 
 /** Electron's existing localization, icons and notices stay outside application capability ownership. */
-async function assertResourceRoots(root: string, target: Readonly<LightscaperDesktopTargetCurrentV1>): Promise<void> {
+async function assertResourceRoots(root: string, target: Readonly<LightscaperDesktopTargetCurrentV1>) {
 	const owned = new Set(['app.asar', 'renderer', 'runtime', 'licenses', LIGHTSCAPER_PACKAGE_CONTENT_CURRENT_V1]);
 	for (const child of await readdir(root, { withFileTypes: true })) {
 		if (owned.has(child.name)) continue;

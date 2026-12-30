@@ -24,7 +24,7 @@ export function createPhotoCubeLutReachabilityV1(): Readonly<PhotoCubeLutReachab
 	let identityBytes = 0, sealed: readonly Readonly<VideoCubeLutReferenceV1>[] | null = null;
 	return Object.freeze({ addPhoto, addPreset, finish });
 
-	function addPhoto(value: unknown): void {
+	function addPhoto(value: unknown) {
 		collect(packet => {
 			const photo = normalizePhotoDocumentV1OrV2(value);
 			for (const version of photo.versions) {
@@ -35,10 +35,10 @@ export function createPhotoCubeLutReachabilityV1(): Readonly<PhotoCubeLutReachab
 			}
 		});
 	}
-	function addPreset(value: unknown): void {
+	function addPreset(value: unknown) {
 		collect(packet => { packet.addDevelop(normalizeImageDevelopPresetV1OrV2(value).settings.develop); });
 	}
-	function collect(admit: (packet: Readonly<PhotoCubeLutClosureV1>) => void): void {
+	function collect(admit: (packet: Readonly<PhotoCubeLutClosureV1>) => void) {
 		if (sealed !== null) throw new Error('The LUT reachability collector is sealed.');
 		const packet = createPhotoCubeLutClosureV1(); admit(packet);
 		const incoming = new Map<string, Readonly<VideoCubeLutReferenceV1>>(); let charge = 0;
@@ -61,7 +61,7 @@ export function createPhotoCubeLutReachabilityV1(): Readonly<PhotoCubeLutReachab
 		for (const [digest, reference] of incoming) refs.set(digest, reference);
 		identityBytes += charge;
 	}
-	function finish(): readonly Readonly<VideoCubeLutReferenceV1>[] {
+	function finish() {
 		sealed ??= Object.freeze([...refs.values()].sort((left, right) => left.sha256 < right.sha256 ? -1 : left.sha256 > right.sha256 ? 1 : 0));
 		return sealed;
 	}

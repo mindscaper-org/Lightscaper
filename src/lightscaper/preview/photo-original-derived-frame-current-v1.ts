@@ -91,7 +91,7 @@ function captureFrame(value: unknown, format: 'unorm16' | 'float32', binding: Re
 		if (Reflect.apply(SIZE, buffer, []) !== length) throw new TypeError('Native Original plane detached or changed during its borrow.');
 	} };
 }
-async function opaque(frame: PixelFrameV1, alpha: number, physical: () => void, signal: AbortSignal): Promise<void> {
+async function opaque(frame: PixelFrameV1, alpha: number, physical: () => void, signal: AbortSignal) {
 	const check = () => { checkRepairSignalV1(signal); physical(); }, budget = new RepairTaskBudgetV1(check); check();
 	for (let index = 3; index < frame.pixels.length; index += 4) {
 		if (frame.pixels[index] !== alpha) throw new RangeError('Native RAW Original must remain opaque.');
@@ -99,7 +99,7 @@ async function opaque(frame: PixelFrameV1, alpha: number, physical: () => void, 
 	}
 	check();
 }
-function readFlip(value: unknown): number {
+function readFlip(value: unknown) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || value > 7) throw new RangeError('Native RAW Original requires a bounded orientation.'); return value;
 }
 function readProfile(value: unknown): RawRecoveryProfileV2 {

@@ -24,7 +24,7 @@ export function captureHdrPhotoMergeCurrentV1(value: unknown): Readonly<PhotoLib
 	});
 	unique(inputs.map(input => input.photoId));
 	const referenceIndex = integer(field(input, 'referenceIndex', 'HDR Photo merge'), 0, inputs.length - 1, 'HDR reference index');
-	if (inputs[referenceIndex]!.exposureMultiplier !== 1) throw new RangeError('HDR reference exposure must explicitly equal one.');
+	if (inputs[referenceIndex].exposureMultiplier !== 1) throw new RangeError('HDR reference exposure must explicitly equal one.');
 	const ghost = record(field(input, 'deghost', 'HDR Photo merge'), 'HDR deghost', ['mode', 'threshold']);
 	const fileName = name(field(input, 'fileName', 'HDR Photo merge'), 'HDR result filename');
 	if (/[\\/]/u.test(fileName) || fileName === '.' || fileName === '..') throw new RangeError('HDR result requires a filename without a path.');
@@ -50,7 +50,7 @@ export function describeHdrPhotoSourceCurrentV1(photo: PhotoDocumentCurrentV1): 
 }
 
 export function hdrPhotoSelectionCurrentV1(catalogId: string, photos: readonly PhotoDocumentCurrentV1[]): Readonly<PhotoLibraryHdrMergeSelectionCurrentV1> {
-	const sources = photos.map(describeHdrPhotoSourceCurrentV1), first = sources[0]!;
+	const sources = photos.map(describeHdrPhotoSourceCurrentV1), first = sources[0];
 	if (sources.some(source => source.width !== first.width || source.height !== first.height)) throw new RangeError('HDR inputs require matching oriented extents.');
 	let suggestedExposureMultipliers: readonly number[] | null = null;
 	if (first.exposureSeconds !== null && first.exposureSeconds > 0 && first.aperture !== null && first.iso !== null
@@ -92,6 +92,6 @@ export function prepareHdrPhotoEngineCurrentV1(catalogId: string, photos: readon
 export function hdrPhotoGuardsCurrentV1(catalogId: string, photos: readonly PhotoDocumentCurrentV1[], resultPhotoId: string) {
 	return capturePhotoDerivedPublicationGuardCurrentV1(catalogId, photos.map(photo => ({ photoId: photo.id, revision: photo.revision, original: photo.original })), resultPhotoId).selections;
 }
-function ids(value: unknown): readonly string[] { const values = array(value, 'HDR selected Photo IDs', 2, 9).map(value => id(value, 'HDR photo ID')); unique(values); return Object.freeze(values); }
-function unique(values: readonly string[]): void { if (new Set(values).size !== values.length) throw new RangeError('HDR selected Photos must be unique.'); }
-function version(input: Readonly<Record<string, unknown>>): void { if (field(input, 'schemaVersion', 'HDR request') !== 1) throw new RangeError('Unsupported HDR request version.'); }
+function ids(value: unknown) { const values = array(value, 'HDR selected Photo IDs', 2, 9).map(value => id(value, 'HDR photo ID')); unique(values); return Object.freeze(values); }
+function unique(values: readonly string[]) { if (new Set(values).size !== values.length) throw new RangeError('HDR selected Photos must be unique.'); }
+function version(input: Readonly<Record<string, unknown>>) { if (field(input, 'schemaVersion', 'HDR request') !== 1) throw new RangeError('Unsupported HDR request version.'); }

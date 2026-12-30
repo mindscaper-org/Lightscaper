@@ -19,7 +19,7 @@ export const PHOTO_SMART_COLLECTION_CONTEXT_STORES_V1 = Object.freeze(['catalogs
 export async function readPhotoSmartCollectionStorageContextV1(stores: Readonly<Record<string, IDBObjectStore>>, catalogId: string, signal?: AbortSignal): Promise<PhotoSmartCollectionStorageContextV1> {
 	const catalog = id(catalogId, 'smart collection catalog ID');
 	assertNotAborted(signal);
-	async function read(operation: IDBRequest): Promise<unknown> {
+	async function read(operation: IDBRequest) {
 		const value: unknown = await request(operation); assertNotAborted(signal); return value;
 	}
 	const raw = await read(stores.catalogs.get(catalog));
@@ -47,7 +47,7 @@ export async function readPhotoSmartCollectionStorageContextV1(stores: Readonly<
 	return Object.freeze({ root, index, state });
 }
 
-function scopedKey(value: unknown, catalogId: string): string | null {
+function scopedKey(value: unknown, catalogId: string) {
 	if (value === undefined) return null;
 	if (typeof value !== 'string' || value.length > 263) throw new TypeError('Stored smart collection key must be a bounded JSON tuple.');
 	const tuple: unknown = JSON.parse(value);

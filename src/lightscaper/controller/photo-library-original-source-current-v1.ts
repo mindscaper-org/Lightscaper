@@ -27,7 +27,7 @@ export interface PhotoLibraryOriginalSourceCurrentV1 {
 }
 type Fallback = (original: PhotoOriginalV1, signal?: AbortSignal) => Promise<unknown>;
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 
 /** Capture the trusted selected owner once. The existing Web Core loader keeps
  * its genuine Blob fallback; a supplied scoped source always takes precedence. */
@@ -40,7 +40,7 @@ export function capturePhotoLibraryOriginalSourceCurrentV1(source: PhotoLibraryO
 		return Object.freeze({ ...(raw ? { raw } : {}), acquire: (request: Readonly<PhotoLibraryOriginalRequestCurrentV1>, options?: Readonly<{ signal?: AbortSignal }>) =>
 			Reflect.apply(acquire, source, [request, options]) as Promise<Readonly<PhotoLibraryOriginalLeaseCurrentV1>>,
 		...(acquireGroup === undefined ? {} : { acquireGroup: (requests: readonly Readonly<PhotoLibraryOriginalRequestCurrentV1>[], options?: Readonly<{ signal?: AbortSignal }>) =>
-			Reflect.apply(acquireGroup, source, [requests, options]) as Promise<Readonly<PhotoLibraryOriginalGroupLeaseCurrentV1>> }) });
+			Reflect.apply(acquireGroup, source, [requests, options]) }) });
 	}
 	if (typeof fallback !== 'function') throw new TypeError('A complete Original source is required.');
 	return Object.freeze({ async acquire(request: Readonly<PhotoLibraryOriginalRequestCurrentV1>, options: Readonly<{ signal?: AbortSignal }> = {}) {
@@ -78,7 +78,7 @@ export async function acquirePhotoLibraryOriginalCurrentV1(source: PhotoLibraryO
 	const release: unknown = descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
 	if (typeof release !== 'function') throw new TypeError('Original source requires an own close capability.');
 	let closing: Promise<void> | undefined;
-	const close = (): Promise<void> => {
+	const close = () => {
 		closing ??= Promise.resolve().then(async () => { await Reflect.apply(release, raw, []); });
 		return closing;
 	};

@@ -5,7 +5,7 @@ import type { NativeTestFixtureRecipe } from './node-native-test-fixture-recipes
 /** One real producer invocation in shared preparation. No test case builds.
  * Synchronous child completion includes actual stdout/stderr closure; the Root
  * runner owns the enclosing build process tree and forced deadline cleanup. */
-export function buildLightscaperPhotoNativeTestCurrentV1(recipe: NativeTestFixtureRecipe, outputPath: string): void {
+export function buildLightscaperPhotoNativeTestCurrentV1(recipe: NativeTestFixtureRecipe, outputPath: string) {
  const selected = recipe.photoNative; if (!selected) throw new Error('Photo native bundle recipe is absent.');
  const buildRoot = dirname(dirname(outputPath));
  const result = spawnSync(process.execPath, [join(selected.repositoryRoot, 'scripts/build-lightscaper-photo-native-current-v1.mjs'), `--root=${selected.repositoryRoot}`, `--target=${selected.target}`,

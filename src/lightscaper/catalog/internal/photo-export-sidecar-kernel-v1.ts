@@ -69,7 +69,7 @@ export function normalizePhotoExportSidecarForProfileV1<Policy extends Profile>(
 		: profile === 'current2' ? normalizeImageDevelopStateThroughV3(field(selected, 'develop')) : normalizeImageDevelopStateThroughV4(field(selected, 'develop'));
 	if (photoSchemaVersion === 1 && develop.processVersion !== 1) throw new RangeError('A Photo1 sidecar cannot contain a successor develop process.');
 	const extracted = field(input, 'extractedMetadata');
-	const result = Object.freeze({ schemaFamily: 'lightscaper' as const, schemaVersion, kind: 'photo-export-sidecar' as const,
+	const result = Object.freeze({ schemaFamily: 'lightscaper', schemaVersion, kind: 'photo-export-sidecar',
 		photoSchemaVersion, binding, original: original(field(input, 'original')),
 		version: Object.freeze({ id: id(field(selected, 'id'), 'sidecar version ID'), kind: oneOf(field(selected, 'kind'), ['master', 'virtual-copy'] as const, 'sidecar version kind'),
 			name: name(field(selected, 'name'), 'sidecar version name'), createdAt: utcTimestamp(field(selected, 'createdAt'), 'sidecar version creation time'), develop }),
@@ -88,7 +88,7 @@ export function parsePhotoExportSidecarForProfileV1<Policy extends Profile>(prof
 	assertPhotoDocumentByteBudgetV1(value); const decoded: unknown = JSON.parse(value);
 	return normalizePhotoExportSidecarForProfileV1(profile, decoded);
 }
-function admitProfile(profile: Profile): void {
+function admitProfile(profile: Profile) {
 	if (profile !== 'legacy1' && profile !== 'current2' && profile !== 'current4' && profile !== 'current') throw new TypeError('Unsupported fixed sidecar profile.');
 }
 function original(value: unknown): PhotoExportSidecarV1['original'] {

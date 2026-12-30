@@ -22,7 +22,7 @@ export async function openPhotoLibraryExportPresetsForProfileV1(profile: PhotoEx
 	const settings = borrowPhotoDevelopPresetSettingsV2(host.settings), ready = host.ready, run = host.operation, mutate = host.mutate;
 	const signal = readPhotoDevelopSignalOptionsV2(options).signal;
 	const operation: PhotoLibraryExportPresetsSessionHostV1['operation'] = (...args) => Reflect.apply(run, host, args);
-	const catalogId = await operation(async admitted => { const selected = await Reflect.apply(ready, host, []) as string; Reflect.apply(CHECK, admitted, []); return id(selected, 'export preset catalog ID'); }, signal);
+	const catalogId = await operation(async admitted => { const selected = await Reflect.apply(ready, host, []); Reflect.apply(CHECK, admitted, []); return id(selected, 'export preset catalog ID'); }, signal);
 	const request = (value: unknown, fields: readonly string[]) => {
 		const input = record(value, 'export preset request', fields); if (field(input, 'schemaVersion') !== 1) throw new RangeError('Unsupported export preset request version.'); return input;
 	};
@@ -45,7 +45,7 @@ export async function openPhotoLibraryExportPresetsForProfileV1(profile: PhotoEx
 			return operation(async admitted => {
 				await checked(admitted); const completed: { snapshot: PhotoExportPresetSnapshotV1 | null } = { snapshot: null };
 				try {
-					const snapshot = await Reflect.apply(mutate, host, [async (current: string, signal: AbortSignal) => {
+					const snapshot = await Reflect.apply(mutate, host, [async (current, signal) => {
 						if (current !== catalogId) throw new Error('Export preset catalog changed.');
 						completed.snapshot = await writePhotoExportPresetForProfileV1(profile, settings, catalogId, command, { signal }); return completed.snapshot;
 					}, admitted]) as PhotoExportPresetSnapshotV1;

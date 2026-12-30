@@ -92,7 +92,7 @@ function DefinitionScope({ kind, selectedId, copy, readPage, onSelect }: PhotoDe
 	</section>;
 }
 
-function message(failure: unknown, fallback: string): string {
+function message(failure: unknown, fallback: string) {
 	const property = failure && typeof failure === 'object' ? Object.getOwnPropertyDescriptor(failure, 'message') : undefined;
 	return property && Object.hasOwn(property, 'value') && typeof property.value === 'string'
 		? property.value.slice(0, 2_048) : fallback;

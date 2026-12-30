@@ -164,7 +164,7 @@ export default function PhotoCatalogOrganizerDialog(props: PhotoCatalogOrganizer
 	</AudioEditorDialogShell>;
 }
 
-function message(error: unknown, fallback: string): string {
+function message(error: unknown, fallback: string) {
 	const entry = error && typeof error === 'object' ? Object.getOwnPropertyDescriptor(error, 'message') : undefined;
 	return entry && Object.hasOwn(entry, 'value') && typeof entry.value === 'string' ? entry.value.slice(0, 2_048) : fallback;
 }

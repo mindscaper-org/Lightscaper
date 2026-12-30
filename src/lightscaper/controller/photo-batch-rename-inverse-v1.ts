@@ -52,7 +52,7 @@ export function normalizePhotoBatchRenameUndoV1(value: unknown): PhotoLibraryBat
 	admitted.add(packet); return packet;
 }
 
-export function checkBatchRenameBytes(value: object, maximum: number, label: string): void {
+export function checkBatchRenameBytes(value: object, maximum: number, label: string) {
 	const serialized = JSON.stringify(value);
 	if (serialized.length > maximum || new TextEncoder().encode(serialized).byteLength > maximum) throw new RangeError(`${label} exceeds its scalar byte budget.`);
 }
@@ -60,7 +60,7 @@ export function checkBatchRenameBytes(value: object, maximum: number, label: str
 /** A compensating metadata command with exact durable revision/name fences. */
 export async function applyPhotoBatchRenameUndoItemV1(owner: PhotoCommandOwnerV1, value: unknown, selectedPosition: number, options: unknown = {}) {
 	const packet = normalizePhotoBatchRenameUndoV1(value);
-	const item = packet.items[integer(selectedPosition, 0, packet.items.length - 1, 'batch undo item position')]!;
+	const item = packet.items[integer(selectedPosition, 0, packet.items.length - 1, 'batch undo item position')];
 	const cancellation = admitPhotoLibraryQueryBuildRequestV1(options);
 	const current = validateLightscaperDocumentV1(owner.history.present);
 	if (current.kind !== 'photo' || current.catalogId !== packet.catalogId || current.id !== item.photoId) throw new RangeError('Batch undo differs from the borrowed owner identity.');
@@ -68,5 +68,5 @@ export async function applyPhotoBatchRenameUndoItemV1(owner: PhotoCommandOwnerV1
 	if (current.metadata.fileName !== item.fileName) throw new RangeError('Batch undo differs from the current display filename.');
 	const acknowledged = await owner.execute({ type: 'set-metadata', changes: { fileName: item.previousDisplayName } }, cancellation);
 	return Object.freeze({ index: item.index, photoId: item.photoId, previousDisplayName: current.metadata.fileName,
-		fileName: acknowledged.metadata.fileName, revision: acknowledged.revision, status: 'restored' as const });
+		fileName: acknowledged.metadata.fileName, revision: acknowledged.revision, status: 'restored' });
 }

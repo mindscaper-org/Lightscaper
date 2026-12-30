@@ -14,7 +14,7 @@ export interface PhotoPreviewOriginalBindingV1 {
 	readonly contentSha256: string; readonly byteLength: number; readonly width: number; readonly height: number;
 }
 export const PHOTO_PREVIEW_SOURCE_LIMITS_V1 = Object.freeze({ maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumBytes: 67_108_864 });
-export const PHOTO_PREVIEW_RECIPE_V1 = Object.freeze({ id: 'lightscaper.original-preview.rgba8-nearest', version: 1 as const });
+export const PHOTO_PREVIEW_RECIPE_V1 = Object.freeze({ id: 'lightscaper.original-preview.rgba8-nearest', version: 1 });
 const TIER_SIDES = Object.freeze({ thumbnail: 512, 'fit-screen': 2048 });
 const BINDING_FIELDS = ['catalogId', 'photoId', 'originalId', 'storageKey', 'contentSha256', 'byteLength', 'width', 'height'];
 const PLAN_FIELDS = ['schemaVersion', 'kind', 'key', 'binding', 'source', 'tier', 'recipe', 'output', 'byteLength'];

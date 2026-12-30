@@ -21,7 +21,7 @@ type QualificationWorkRemover = (path: string, options: Readonly<{
 /** Only called after both package phases and their actual process owners joined. */
 export async function retireLightscaperDesktopNativeWorkCurrentV1(
 	workRoot: string, remove: QualificationWorkRemover = rm,
-): Promise<void> {
+) {
 	await remove(workRoot, { recursive: true, force: false, maxRetries: 10, retryDelay: 100 });
 }
 
@@ -53,11 +53,11 @@ export async function runLightscaperDesktopNativeQualificationCurrentV1(args: re
 	let artifactBytes = 0, complete = false;
 	const phases: Readonly<{ name: string; packageReceipt: string; smokeReceipt: string }>[] = [];
 	const environment = new Map<string, string | undefined>();
-	function set(name: string, value: string | undefined): void {
+	function set(name: string, value: string | undefined) {
 		if (!environment.has(name)) environment.set(name, process.env[name]);
 		if (value === undefined) delete process.env[name]; else process.env[name] = value;
 	}
-	async function receipt(name: string, value: unknown): Promise<string> {
+	async function receipt(name: string, value: unknown) {
 		const bytes = Buffer.from(JSON.stringify(value, null, 2) + '\n');
 		assert.ok(bytes.length <= MAXIMUM_RECEIPT && artifactBytes + bytes.length <= MAXIMUM_ARTIFACT, 'Internal receipt artifact exceeded its byte budget.');
 		artifactBytes += bytes.length; const path = join(evidenceRoot, name); await writeFile(path, bytes, { flag: 'wx', mode: 0o600 }); return path;
@@ -125,18 +125,18 @@ function readOptions(args: readonly string[]) {
 	const names = ['--target', '--source-revision', '--native-result', '--work-root', '--evidence-root', '--npm-cli'];
 	const values = new Map<string, string>();
 	for (let at = 0; at < args.length; at++) {
-		const name = args[at]!, value = args[++at];
+		const name = args[at], value = args[++at];
 		if (!names.includes(name) || values.has(name) || !value || value.includes('\0')) throw new TypeError('Internal qualification expects fixed, unique option/value pairs.');
 		values.set(name, value);
 	}
 	for (const name of names) if (!values.has(name)) throw new TypeError(`Missing internal qualification option ${name}.`);
-	function path(name: string): string {
+	function path(name: string) {
 		const value = values.get(name)!; if (!isAbsolute(value) || resolve(value) !== value) throw new TypeError('Internal qualification paths must be absolute canonical spellings.'); return value;
 	}
 	return { target: values.get('--target')!, sourceRevision: values.get('--source-revision')!, nativeResult: path('--native-result'),
 		workRoot: path('--work-root'), evidenceRoot: path('--evidence-root'), npmCli: path('--npm-cli') };
 }
-function assertSmoke(value: unknown, phase: LightscaperDesktopNativeCiPhaseCurrentV1): void {
+function assertSmoke(value: unknown, phase: LightscaperDesktopNativeCiPhaseCurrentV1) {
 	assert.ok(value && typeof value === 'object' && 'status' in value && value.status === 'passed');
 	assert.ok('backend' in value && value.backend === phase.backend);
 	assert.ok('scenario' in value && value.scenario === phase.scenario);
@@ -144,7 +144,7 @@ function assertSmoke(value: unknown, phase: LightscaperDesktopNativeCiPhaseCurre
 	assert.ok('threeFreshProcesses' in value && value.threeFreshProcesses === true);
 	assert.ok('profileRemoved' in value && value.profileRemoved === true);
 }
-async function executable(root: string, platform: string, arch: string): Promise<string> {
+async function executable(root: string, platform: string, arch: string) {
 	const suffix = arch === 'x64' ? '' : '-' + arch;
 	const candidates = platform === 'mac' ? [join(root, 'mac' + suffix, 'Lightscaper.app/Contents/MacOS/Lightscaper'), join(root, 'mac', 'Lightscaper.app/Contents/MacOS/Lightscaper')]
 		: platform === 'win' ? [join(root, 'win' + suffix + '-unpacked', 'Lightscaper.exe'), join(root, 'win-unpacked', 'Lightscaper.exe')]
@@ -154,14 +154,14 @@ async function executable(root: string, platform: string, arch: string): Promise
 		try { const stat = await lstat(candidate); assert.ok(stat.isFile() && !stat.isSymbolicLink()); assert.equal(await realpath(candidate), candidate); found.push(candidate); }
 		catch (error) { if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error; }
 	}
-	assert.equal(found.length, 1, 'Exactly one real public unpacked executable is required.'); return found[0]!;
+	assert.equal(found.length, 1, 'Exactly one real public unpacked executable is required.'); return found[0];
 }
 async function boundedRead(path: string, maximum: number): Promise<Buffer> {
 	const before = await lstat(path); assert.ok(before.isFile() && !before.isSymbolicLink() && before.size > 0 && before.size <= maximum);
 	const bytes = await readFile(path); assert.equal(bytes.length, before.size); return bytes;
 }
-function overlaps(a: string, b: string): boolean {
-	const inside = (parent: string, child: string): boolean => { const value = relative(parent, child); return !value || !isAbsolute(value) && value !== '..' && !value.startsWith('..' + sep); };
+function overlaps(a: string, b: string) {
+	const inside = (parent: string, child: string) => { const value = relative(parent, child); return !value || !isAbsolute(value) && value !== '..' && !value.startsWith('..' + sep); };
 	return inside(a, b) || inside(b, a);
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

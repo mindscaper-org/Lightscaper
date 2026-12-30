@@ -33,7 +33,7 @@ interface Props {
 export default function PhotoLibraryPanel(props: Props) {
 	const rows = props.page?.rows ?? [];
 	const navigate = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-		const photoId = rows[index]!.id;
+		const photoId = rows[index].id;
 		const modifiers = { toggle: event.ctrlKey || event.metaKey, range: event.shiftKey };
 		if (props.selection) {
 			if (modifiers.toggle && event.key.toLowerCase() === 'a') {
@@ -52,7 +52,7 @@ export default function PhotoLibraryPanel(props: Props) {
 			: event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? Math.max(0, index - 1)
 				: event.key === 'Home' ? 0 : event.key === 'End' ? rows.length - 1 : null;
 		if (next === null) return;
-		event.preventDefault(); props.onSelect(rows[next]!.id);
+		event.preventDefault(); props.onSelect(rows[next].id);
 		event.currentTarget.closest('ul')?.querySelectorAll<HTMLButtonElement>('button')[next]?.focus();
 	};
 	return <section className="lightscaper-library" data-photo-library="true" data-photo-layout={props.layout ?? 'grid'} aria-label={props.title} aria-busy={props.busy}>

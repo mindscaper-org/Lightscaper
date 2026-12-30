@@ -74,7 +74,7 @@ export async function readPhotoLibraryStackMembershipsV1(repository: PhotoLibrar
 }
 export async function readPhotoLibraryStackSnapshotV1(repository: PhotoLibraryStackRepositoryV1, catalogId: string, photoId: string, signal: AbortSignal): Promise<PhotoLibraryStackSnapshotV1> {
 	const membership = await readPhotoLibraryStackMembershipsV1(repository, catalogId, [photoId], signal);
-	const stackId = membership.memberships[0]!.stackId;
+	const stackId = membership.memberships[0].stackId;
 	const raw = stackId === null ? null : await repository.loadStack(catalogId, stackId, { signal });
 	const stack = raw === null ? null : normalizePhotoStackV1(raw);
 	if (stackId !== null && (!stack || stack.catalogId !== catalogId || stack.id !== stackId || !stack.photoIds.includes(photoId))) throw new TypeError('Selected photo disagrees with its stack.');
@@ -146,7 +146,7 @@ async function capture(repository: PhotoLibraryStackRepositoryV1, catalogId: str
 	return Object.freeze({ schemaVersion: 1, catalogId, catalogRevision: root.revision, indexRevision: revision(field(input, 'indexRevision')),
 		stateRevision: state.revision, stackCount: state.stackCount });
 }
-async function assertStable(repository: PhotoLibraryStackRepositoryV1, catalogId: string, before: PhotoLibraryStackContextV1, signal: AbortSignal): Promise<void> {
+async function assertStable(repository: PhotoLibraryStackRepositoryV1, catalogId: string, before: PhotoLibraryStackContextV1, signal: AbortSignal) {
 	const after = await capture(repository, catalogId, signal);
 	if (before.catalogRevision !== after.catalogRevision || before.indexRevision !== after.indexRevision
 		|| before.stateRevision !== after.stateRevision || before.stackCount !== after.stackCount) throw new PhotoStackRevisionConflictError();
@@ -154,7 +154,7 @@ async function assertStable(repository: PhotoLibraryStackRepositoryV1, catalogId
 function presentStack(stack: ReturnType<typeof normalizePhotoStackV1>): PhotoLibraryStackV1 {
 	return Object.freeze({ id: stack.id, revision: stack.revision, photoIds: stack.photoIds, coverPhotoId: stack.coverPhotoId });
 }
-function requireVersion(input: Readonly<Record<string, unknown>>): void { if (field(input, 'schemaVersion') !== 1) throw new RangeError('Unsupported stack presentation version.'); }
-function revision(value: unknown): number { return integer(value, 0, Number.MAX_SAFE_INTEGER, 'stack revision'); }
-function nextable(value: unknown): number { return integer(value, 0, Number.MAX_SAFE_INTEGER - 1, 'stack writable revision'); }
-function checkAbort(signal: AbortSignal): void { Reflect.apply(throwIfAborted, signal, []); }
+function requireVersion(input: Readonly<Record<string, unknown>>) { if (field(input, 'schemaVersion') !== 1) throw new RangeError('Unsupported stack presentation version.'); }
+function revision(value: unknown) { return integer(value, 0, Number.MAX_SAFE_INTEGER, 'stack revision'); }
+function nextable(value: unknown) { return integer(value, 0, Number.MAX_SAFE_INTEGER - 1, 'stack writable revision'); }
+function checkAbort(signal: AbortSignal) { Reflect.apply(throwIfAborted, signal, []); }

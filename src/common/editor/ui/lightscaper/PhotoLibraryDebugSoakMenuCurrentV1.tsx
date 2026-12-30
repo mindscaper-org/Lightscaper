@@ -21,7 +21,7 @@ function Menu({ owner, backend, locale }: Readonly<{ owner: PhotoLibraryDebugSoa
 		return () => { counts.set(owner, (counts.get(owner) ?? 1) - 1); queueMicrotask(() => { if (!counts.get(owner)) { counts.delete(owner); void owner.close().catch(() => undefined); } }); };
 	}, [owner]);
 	const menu = target ? createPortal(<EditorButton type="button" data-photo-debug-soak-menu disabled={!workspace.ready || workspace.busy || workspace.failed || workspace.safety !== 'ready'} onClick={() => { setFailure(false); setOpen(true); }}>{copy.title}</EditorButton>, target) : null;
-	const start = (): void => { setFailure(false); void owner.start(files).catch(() => { setFailure(true); }); };
+	const start = () => { setFailure(false); void owner.start(files).catch(() => { setFailure(true); }); };
 	return <>{menu}{open ? <AudioEditorDialogShell title={copy.title} width={680} closeOnEscape={!state.busy} onClose={() => { if (!state.busy) setOpen(false); }}>
 		<p>{copy.help}</p><p>{copy.measurement}</p>
 		<label>{copy.files}<EditorInput type="file" multiple accept="image/*,.dng,.nef,.cr2,.cr3,.arw,.raf,.orf,.rw2,.pef" disabled={state.busy} onChange={event => { setFiles(Array.from(event.currentTarget.files ?? [])); }} /></label>

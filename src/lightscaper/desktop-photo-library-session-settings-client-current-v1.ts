@@ -10,7 +10,7 @@ import { photoExportPresetsKeyV1 } from './storage/photo-raster-export-presets-v
 import { photoRasterExportJournalKeyV1 } from './storage/photo-raster-export-journal-v1.ts';
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../common/foundation/closed-domain-value.ts';
 
-const ACK = (value: boolean): boolean => value === true;
+const ACK = (value: boolean) => value === true;
 export function createDesktopPhotoSessionSettingsCurrentV1(c: Calls): Storage['components']['settings'] {
 	const repository: Storage['components']['settings']['settingsRepository'] = Object.freeze<Storage['components']['settings']['settingsRepository']>({
 		get: key => c.send('settings', () => ({ operation: 'get', domain: domain(key, false) }), clone),
@@ -26,7 +26,7 @@ export function createDesktopPhotoSessionSettingsCurrentV1(c: Calls): Storage['c
 		}, bool, undefined, false, ACK),
 	});
 	return Object.freeze({ settingsRepository: repository,
-		readSessionDomainEntryCurrentV1: (catalogId: string, domain: unknown) => c.own(() => { c.catalog(catalogId); if (domain === 'import-presets') throw new TypeError('Selected settings cannot read fixed-anchor import presets.'); return c.send('settings', () => ({ operation: 'read-entry', domain }), entry); }),
+		readSessionDomainEntryCurrentV1: (catalogId, domain: unknown) => c.own(() => { c.catalog(catalogId); if (domain === 'import-presets') throw new TypeError('Selected settings cannot read fixed-anchor import presets.'); return c.send('settings', () => ({ operation: 'read-entry', domain }), entry); }),
 		readImportIntentCurrentV1: catalogId => c.own(() => {
 		c.catalog(catalogId); return c.send('settings', () => ({ operation: 'read-import-intent' }), value => value === null ? null : normalizePhotoImportIntentV1(value, catalogId));
 	}) });

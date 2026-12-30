@@ -14,7 +14,7 @@ import { auditPhotoSmartCollectionStorageV1, assertPhotoSmartCollectionStorageAu
 import { PHOTO_SMART_COLLECTION_CONTEXT_STORES_V1, readPhotoSmartCollectionStorageContextV1 } from './photo-smart-collection-storage-v1.ts';
 import { withPhotoStackQuerySignalV1 } from './photo-stack-query-signal-v1.ts';
 
-export async function createCatalog(database: IDBDatabase, root: PhotoCatalogRootV1): Promise<void> {
+export async function createCatalog(database: IDBDatabase, root: PhotoCatalogRootV1) {
 	if (root.revision !== 0 || root.photoCount !== 0) throw new RangeError('A new catalog requires revision zero and no photos.');
 	await catalogTransaction(database, ['catalogs', 'catalogStates', 'photoQueryBuildStates', 'photoQueryBuildStatesV2'], 'readwrite', async (stores) => {
 		if (await request(stores.catalogs.getKey(root.id)) !== undefined) throw new RangeError('Photo catalog already exists.');
@@ -24,7 +24,7 @@ export async function createCatalog(database: IDBDatabase, root: PhotoCatalogRoo
 	});
 }
 
-export async function publishPhotos(database: IDBDatabase, catalogId: string, expectedRevision: number, photos: readonly PhotoDocumentV1[], signal?: AbortSignal): Promise<PhotoCatalogRootV1> {
+export async function publishPhotos(database: IDBDatabase, catalogId: string, expectedRevision: number, photos: readonly PhotoDocumentV1[], signal?: AbortSignal) {
 	return catalogTransaction(database, PHOTO_CATALOG_STORES, 'readwrite', async (stores) => {
 		const root = await requiredRoot(stores, catalogId);
 		if (root.revision !== expectedRevision) throw new PhotoCatalogRevisionConflictError('catalog');
@@ -40,7 +40,7 @@ export async function publishPhotos(database: IDBDatabase, catalogId: string, ex
 	}, signal);
 }
 
-export async function savePhoto(database: IDBDatabase, photo: PhotoDocumentV1, expectedRevision: number, signal?: AbortSignal): Promise<PhotoDocumentV1> {
+export async function savePhoto(database: IDBDatabase, photo: PhotoDocumentV1, expectedRevision: number, signal?: AbortSignal) {
 	return catalogTransaction(database, PHOTO_CATALOG_STORES, 'readwrite', async (stores) => {
 		const root = await requiredRoot(stores, photo.catalogId);
 		const state = await requiredState(stores, root);
@@ -103,7 +103,7 @@ export async function saveCatalog(database: IDBDatabase, candidate: PhotoCatalog
 	}
 }
 
-async function requiredRoot(stores: Readonly<Record<string, IDBObjectStore>>, catalogId: string): Promise<PhotoCatalogRootV1> {
+async function requiredRoot(stores: Readonly<Record<string, IDBObjectStore>>, catalogId: string) {
 	const value: unknown = await request(stores.catalogs.get(catalogId));
 	if (value === undefined) throw new ReferenceError('Photo catalog is missing.');
 	const root = validatedRoot(value);
@@ -111,7 +111,7 @@ async function requiredRoot(stores: Readonly<Record<string, IDBObjectStore>>, ca
 	return root;
 }
 
-function validatedRoot(value: unknown): PhotoCatalogRootV1 {
+function validatedRoot(value: unknown) {
 	return readValidatedPhotoCatalogRootV1(value);
 }
 
@@ -121,7 +121,7 @@ async function requiredState(stores: Readonly<Record<string, IDBObjectStore>>, r
 	return state;
 }
 
-async function writePhoto(stores: Readonly<Record<string, IDBObjectStore>>, photo: PhotoDocumentV1, mode: 'insert' | 'replace'): Promise<void> {
+async function writePhoto(stores: Readonly<Record<string, IDBObjectStore>>, photo: PhotoDocumentV1, mode: 'insert' | 'replace') {
 	await request(stores.photos.put({ key: photoStorageKey(photo.catalogId, photo.id), document: photo }));
 	await request(stores.summaries.put(photoSummary(photo)));
 	let legacy: ReturnType<typeof projectPhotoQueryRowV1> | undefined;
@@ -137,7 +137,7 @@ async function writePhoto(stores: Readonly<Record<string, IDBObjectStore>>, phot
 	for (const membership of photoMemberships(photo)) await request(stores.memberships.put(membership));
 }
 
-async function retireLegacyQueryProfile(stores: Readonly<Record<string, IDBObjectStore>>, catalogId: string): Promise<void> {
+async function retireLegacyQueryProfile(stores: Readonly<Record<string, IDBObjectStore>>, catalogId: string) {
 	const raw: unknown = await request(stores.photoQueryBuildStates.get(catalogId));
 	const build = readPhotoQueryBuildStateV1(raw === undefined ? { id: catalogId, schemaVersion: 1, ready: false, afterKey: null, indexedCount: 0 } : raw, catalogId);
 	if (raw === undefined && await request(stores.photoQueryRows.index('catalogId').getKey(catalogId)) !== undefined) throw new TypeError('Existing query rows require a consistent build state.');

@@ -111,7 +111,7 @@ export async function readPhotoLibrarySavedQueryStepV1(repository: Pick<PhotoLib
 	});
 }
 function withReadSignal<Result>(requested: AbortSignal | undefined, privateSignal: AbortSignal | undefined,
-	run: (signal: AbortSignal | undefined) => Promise<Result>): Promise<Result> {
+	run: (signal: AbortSignal | undefined) => Promise<Result>) {
 	if (requested !== undefined) assertPhotoStackQuerySignalV1(requested);
 	if (privateSignal !== undefined) assertPhotoStackQuerySignalV1(privateSignal);
 	return withPhotoStackQuerySignalV1(privateSignal ?? requested, async signal => {
@@ -120,11 +120,11 @@ function withReadSignal<Result>(requested: AbortSignal | undefined, privateSigna
 		return result;
 	});
 }
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Saved query identity requires SHA-256.');
 	return value;
 }
-function checkIdentity(value: Readonly<Record<string, unknown>> | object, expected: Readonly<Record<string, unknown>>): void {
+function checkIdentity(value: Readonly<Record<string, unknown>> | object, expected: Readonly<Record<string, unknown>>) {
 	for (const key of Object.keys(expected)) if (Object.getOwnPropertyDescriptor(value, key)?.value !== expected[key]) {
 		throw new TypeError('Saved query continuation disagrees with its atomic page identity.');
 	}

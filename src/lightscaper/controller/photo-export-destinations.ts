@@ -13,20 +13,20 @@ export class PhotoExportDestinations {
 			this.#start(cancelAndJoin);
 		};
 	}
-	retireAndJoin(): Promise<void> {
+	retireAndJoin() {
 		this.#open = false;
 		const owners = [...this.#owners]; this.#owners.clear();
 		for (const owner of owners) this.#start(owner);
 		return join([...this.#drains]);
 	}
-	#start(owner: () => Promise<void>): void {
+	#start(owner: () => Promise<void>) {
 		let pending: Promise<void>;
 		try { pending = Promise.resolve(owner()); } catch (error) { pending = Promise.reject(error); }
 		this.#drains.add(pending);
 		void pending.then(() => { this.#drains.delete(pending); }, () => undefined);
 	}
 }
-async function join(pending: readonly Promise<void>[]): Promise<void> {
+async function join(pending: readonly Promise<void>[]) {
 	const results = await Promise.allSettled(pending);
 	const failures = results.flatMap(result => result.status === 'rejected' ? [result.reason as unknown] : []);
 	if (failures.length === 1) throw failures[0];

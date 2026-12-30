@@ -14,8 +14,8 @@ import { sealPhotoNativeCodeCurrentV1 as seal, verifyPhotoNativeCodeCurrentV1 as
 import { selfTestPhotoNativeCurrentV1 as selfTest, photoNativeSelfTestRetirementIsUnprovedCurrentV1 as selfTestUnproved } from './lightscaper-photo-native-selftest-current-v1.ts';
 import libraw from '../../config/lightscaper-libraw-runtime-manifest.json' with { type: 'json' };
 const RESULT = 'build-result.json', QUARANTINE = new Set<object>(), CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal) Reflect.apply(CHECK, signal, []); }
-async function write(path: string, bytes: Uint8Array): Promise<void> {
+function check(signal?: AbortSignal) { if (signal) Reflect.apply(CHECK, signal, []); }
+async function write(path: string, bytes: Uint8Array) {
  await mkdir(dirname(path), { recursive: true }); const file = await open(path, 'wx', 0o644); let primary: unknown, failed = false;
  try { await file.writeFile(bytes); await file.sync(); } catch (error) { failed = true; primary = error; }
  try { await file.close(); } catch (cleanup) { const error = new AggregateError([...(failed ? [primary] : []), cleanup], 'Photo build control handle retirement failed.'); QUARANTINE.add({ file, path, error }); throw error; } if (failed) throw primary;
@@ -34,7 +34,7 @@ export async function verifyLightscaperPhotoNativeBuildResultCurrentV1(options: 
   // Result checksums prove internal consistency; independently owned source
   // pins prove the actual delivered corresponding source and license texts.
   const delivered = new Map(result.files.map(file => [file.path, file]));
-  const requirePin = (path: string, pin: Readonly<{ sha256: string; byteLength?: number }>): void => {
+  const requirePin = (path: string, pin: Readonly<{ sha256: string; byteLength?: number }>) => {
    const file = delivered.get(path);
    if (!file || file.sha256 !== pin.sha256 || pin.byteLength !== undefined && file.byteLength !== pin.byteLength) throw new Error('Photo native delivered source/license differs from its owning pin.');
   };

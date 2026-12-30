@@ -63,14 +63,14 @@ export function createPhotoLibraryRestoreRuntimeForProfileV1(profile: PhotoCatal
 			if (closing) return closing;
 			retired = true;
 			let resolve!: () => void, reject!: (error: unknown) => void;
-			closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+			closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 			cancellation?.abort();
 			void (async () => { await active?.catch(() => undefined); await anchor.close(); })().then(resolve, reject);
 			return closing;
 		},
 	});
-	function finish(): void { cancellation?.detach(); cancellation = null; active = null; }
+	function finish() { cancellation?.detach(); cancellation = null; active = null; }
 }
-function pin<Method extends (...args: never[]) => unknown>(method: Method, receiver: unknown): Method {
+function pin<Method extends (...args: never[]) => unknown>(method: Method, receiver: unknown) {
 	return ((...args: unknown[]) => Reflect.apply(method, receiver, args)) as unknown as Method;
 }

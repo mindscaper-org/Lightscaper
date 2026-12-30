@@ -37,9 +37,9 @@ type Profile = 'legacy2' | 'current3';
 type Ports = PhotoLibrarySessionPortsV2 | PhotoLibrarySessionPortsCurrentV1;
 type View = PhotoLibraryCollectionHandoffViewV1 | PhotoLibraryCollectionHandoffViewV2;
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 const LIMITS = Object.freeze({ entries: 4_094, retainedFactsBytes: 2 * 1024 * 1024, uniqueBodyBytes: 128 * 1024 * 1024 });
-const bytes = (text: string): number => new TextEncoder().encode(text).byteLength;
+const bytes = (text: string) => new TextEncoder().encode(text).byteLength;
 const PAGE_FIELDS = ['schemaVersion', 'kind', 'catalogId', 'catalogName', 'totalCount', 'catalogRevision', 'indexRevision', 'items', 'scanned', 'continuation'];
 const SAVED_FIELDS = [...PAGE_FIELDS, 'mode', 'collectionId', 'collectionName', 'definitionRevision', 'collectionStateRevision', 'definitionSha256', 'querySha256', 'stackStateRevision'];
 type Continuation = PhotoQueryContinuationV2 | PhotoSavedQueryContinuationV1 | null;
@@ -75,7 +75,7 @@ export async function withPhotoLibraryCollectionHandoffForProfileV1<Result>(
 		throw new Error('Collection handoff selected body or query source is unavailable.');
 	}
 	const source = capturePhotoLibraryOriginalSourceCurrentV1(scoped, load === undefined ? undefined
-		: (original, signal) => Reflect.apply(load, backup, [original, signal]) as Promise<unknown>);
+		: (original, signal) => Reflect.apply(load, backup, [original, signal]));
 	if (typeof source.acquireGroup !== 'function') throw new TypeError('Collection handoff requires complete Original group acquisition.');
 	const initial = await snapshot(), captured: CapturedPhoto[] = [];
 	const collector = profile === 'legacy2' ? createPhotoCubeLutClosureV1() : null,
@@ -152,7 +152,7 @@ export async function withPhotoLibraryCollectionHandoffForProfileV1<Result>(
 				// The owning group helper already lends genuine canonical Blobs and
 				// preserves identity for a shared raw File. Distinct returned bodies
 				// must each authenticate, even when their Photo locators alias.
-				check(signal); const blob = Object.freeze(group.value.bodies[index]!);
+				check(signal); const blob = Object.freeze(group.value.bodies[index]);
 				let digest = authenticated.get(blob);
 				if (digest === undefined) { digest = await digestMediaContent(blob, { signal }); authenticated.set(blob, digest); }
 				if (blob.size !== entry.original.byteLength || digest !== entry.original.contentSha256) {
@@ -176,7 +176,7 @@ export async function withPhotoLibraryCollectionHandoffForProfileV1<Result>(
 					if (index < 0 || typeof borrower !== 'function') throw new TypeError('Collection handoff original requires its selected photo and callable consumer.');
 					if (reading) throw new Error('A collection original consumer is already pending.');
 					reading = true;
-					const work = (async () => { check(signal); const answer = await borrower(blobs[index]!); check(signal); return answer; })();
+					const work = (async () => { check(signal); const answer = await borrower(blobs[index]); check(signal); return answer; })();
 					joined = work.then(() => { reading = false; }, error => { reading = false; if (!resourceFailed) { resourceFailed = true; resourceFailure = error; } });
 					return work;
 				} catch (error) { return Promise.reject(error); }
@@ -295,7 +295,7 @@ export async function withPhotoLibraryCollectionHandoffForProfileV1<Result>(
 		try { const photo = profile === 'legacy2' ? normalizePhotoDocumentV1OrV2(raw) : normalizePhotoDocumentCurrentV1(raw); check(signal); return photo; }
 		catch (error) { check(signal); throw error; }
 	}
-	async function current(): Promise<void> {
+	async function current() {
 		const context = await snapshot(); if (context.json !== initial.json) throw new Error('Collection complete definition or root/index changed.');
 		const count = await walk(context, async (summary, ordinal) => {
 			const expected = captured[ordinal], photo = await photoFor(summary, context);

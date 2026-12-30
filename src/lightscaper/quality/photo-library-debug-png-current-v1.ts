@@ -31,6 +31,6 @@ export function readDebugPngCurrentV1(bytes: Uint8Array<ArrayBuffer>): Readonly<
 		return Object.freeze({ width, height, pixelsSha256: debugHashCurrentV1(pixels) });
 	} finally { joined.fill(0); inflated.fill(0); pixels.fill(0); }
 }
-function crc(bytes: Uint8Array<ArrayBuffer>): number {
+function crc(bytes: Uint8Array<ArrayBuffer>) {
 	let value = 0xffff_ffff; for (const byte of bytes) { value ^= byte; for (let bit = 0; bit < 8; bit++) value = value >>> 1 ^ (value & 1 ? 0xedb8_8320 : 0); } return (value ^ 0xffff_ffff) >>> 0;
 }

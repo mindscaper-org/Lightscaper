@@ -64,7 +64,7 @@ export function startLightscaperDesktopMainCurrentV1(hooks: LightscaperMainHooks
 		notify: (owner, event) => { if (owner === archiveOwner) currentWindow()?.webContents.send(CHANNELS.archiveAvailable, event); },
 	});
 	const downloads = createLightscaperDownloadLifetimeCurrentV1();
-	const currentWindow = (): BrowserWindow | null => window && !window.isDestroyed() ? window : null;
+	const currentWindow = () => window && !window.isDestroyed() ? window : null;
 	const close = createLightscaperCloseCoordinatorCurrentV1({
 		createRequestId: randomUUID,
 		sendRequest: request => { currentWindow()?.webContents.send(CHANNELS.closeRequested, request); },
@@ -84,11 +84,11 @@ export function startLightscaperDesktopMainCurrentV1(hooks: LightscaperMainHooks
 			const german = app.getLocale().toLowerCase().startsWith('de');
 			const result = await dialog.showOpenDialog(owner, { title: german ? 'Fotoordner auswählen' : 'Choose photo folder', properties: ['openDirectory'] });
 			signal?.throwIfAborted(); if (result.canceled || currentWindow() !== owner || result.filePaths.length !== 1) return null;
-			const path = result.filePaths[0]!; return Object.freeze({ path: Object.freeze({ encoding: process.platform === 'win32' ? 'windows-utf16le' as const : 'posix-bytes' as const, bytes: new Uint8Array(Buffer.from(path, process.platform === 'win32' ? 'utf16le' : 'utf8')) }), displayName: basename(path) || 'Photos' });
+			const path = result.filePaths[0]!; return Object.freeze({ path: Object.freeze({ encoding: process.platform === 'win32' ? 'windows-utf16le' : 'posix-bytes', bytes: new Uint8Array(Buffer.from(path, process.platform === 'win32' ? 'utf16le' : 'utf8')) }), displayName: basename(path) || 'Photos' });
 		} });
 	const photoLibrary = installLightscaperMainPhotoSessionCurrentV1({ appDataPath: storage.projectLibraryAppData,
 		handle: trusted.handle, services: () => nativeServices.services(), reportError: fail });
-	function fail(error: unknown): void {
+	function fail(error: unknown) {
 		console.error('Lightscaper desktop failed:', error instanceof Error ? error.message : 'Unknown failure');
 		app.exit(1);
 	}
@@ -227,10 +227,10 @@ export function startLightscaperDesktopMainCurrentV1(hooks: LightscaperMainHooks
 		rendererGeneration++; photoLibrary.revoke(contents);
 		close.invalidateRenderer(); archiveOwner = null; void archiveOpen.replaceOwner(null).catch(fail);
 	}
-	function enqueueArchive(path: string): void {
+	function enqueueArchive(path: string) {
 		if (archiveOpen.enqueuePath(path) === 'full') dialog.showErrorBox('Lightscaper', 'Finish opening the pending catalog backups before opening another file.');
 	}
-	async function chooseArchive(): Promise<void> {
+	async function chooseArchive() {
 		const owner = currentWindow(); if (!owner || pickerPending) return;
 		pickerPending = true;
 		try {

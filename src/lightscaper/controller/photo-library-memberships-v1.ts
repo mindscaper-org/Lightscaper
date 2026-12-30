@@ -42,7 +42,7 @@ export async function applyPhotoLibraryMembershipsV1(
 		width: photo.original.width, height: photo.original.height, rating: photo.rating, flag: photo.flag, colorLabel: photo.colorLabel }) });
 }
 
-function readSelectedPhoto(owner: Pick<PhotoCommandOwnerV1, 'history'>, photoId: string): PhotoDocumentV1 {
+function readSelectedPhoto(owner: Pick<PhotoCommandOwnerV1, 'history'>, photoId: string) {
 	const photo = validateLightscaperDocumentV1(owner.history.present);
 	if (photo.kind !== 'photo' || photo.id !== photoId) throw new TypeError('Memberships require the selected photo owner.');
 	return photo;

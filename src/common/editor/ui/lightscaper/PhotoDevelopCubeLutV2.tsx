@@ -34,7 +34,7 @@ export default function PhotoDevelopCubeLutV2(props: PhotoDevelopCubeLutPropsV2)
 	const latest = useRef({ scope, effects }); latest.current = { scope, effects };
 	const cancel = useCallback(() => { const pending = scope.pending ?? scope.failed; scope.stop?.abort(); return pending ?? Promise.resolve(); }, [scope]);
 	useLayoutEffect(() => {
-		scope.live = true; const unregister = Reflect.apply(capability.registerRetirement, capability.receiver, [cancel]) as () => void;
+		scope.live = true; const unregister = Reflect.apply(capability.registerRetirement, capability.receiver, [cancel]);
 		return () => { scope.live = false; void cancel().catch(() => undefined); unregister(); };
 	}, [scope, effects, capability, cancel]);
 	const owns = () => scope.live && latest.current.scope === scope && latest.current.effects === effects && owner.snapshot().draft?.effects === effects;
@@ -42,7 +42,7 @@ export default function PhotoDevelopCubeLutV2(props: PhotoDevelopCubeLutPropsV2)
 	const setReference = (lut: typeof profile.params.lut) => {
 		if (current()) owner.setEffects(effects.map(value => value === effect ? { ...effect, params: { lut } } : value));
 	};
-	function choose(file: File): Promise<void> {
+	function choose(file: File) {
 		if (scope.pending || scope.failed || props.disabled || !capability.method) return Promise.resolve();
 		const stop = new AbortController(); let resolve!: () => void, reject!: (error: unknown) => void;
 		const pending = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
@@ -56,7 +56,7 @@ export default function PhotoDevelopCubeLutV2(props: PhotoDevelopCubeLutPropsV2)
 				await (async () => {
 					check(); if (!current()) return; check();
 					setError(false); notified = true; Reflect.apply(capability.onPending, capability.receiver, [true]); check(); if (!current()) return; check();
-					const receipt = await Reflect.apply(capability.method!, capability.receiver, [file, { signal: stop.signal }]) as Awaited<ReturnType<PhotoLibraryCubeLutPortV1['importFile']>>;
+					const receipt = await Reflect.apply(capability.method!, capability.receiver, [file, { signal: stop.signal }]);
 					check(); if (!current()) return; check();
 					const normalized = normalizeCubeLutProfileEffectV1({ ...effect, params: { lut: receipt.reference } });
 					check(); setReference(normalized.params.lut);

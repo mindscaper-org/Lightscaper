@@ -56,7 +56,7 @@ export class PhotoMaskRasterRepositoryV1 {
 						Reflect.apply(PUT, this.#memory, [reference.storageKey, { key: reference.storageKey, value: { ...next, bytes: persisted } }]); created = true;
 					}
 				} else created = await transact(database, 'analysis', 'readwrite', async stores => {
-					const store = stores.analysis!, current: unknown = await request(store.get(reference.storageKey)); check(signal);
+					const store = stores.analysis, current: unknown = await request(store.get(reference.storageKey)); check(signal);
 					if (current !== undefined) { await verifyRow(current, reference, signal); return false; }
 					await request(store.add({ key: reference.storageKey, value: next })); return true;
 				});
@@ -68,13 +68,13 @@ export class PhotoMaskRasterRepositoryV1 {
 	/** Authenticate every delivery, including reused keys. The consumer joins
 	 * the private raw-body scope and may not retain or transfer it. Its mutation
 	 * cannot alter durable storage, and metadata alone is never body authority. */
-	withBytes<Result>(referenceValue: unknown, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options: PhotoMaskRasterOptionsV1 = {}): Promise<Result> {
+	withBytes<Result>(referenceValue: unknown, consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options: PhotoMaskRasterOptionsV1 = {}) {
 		return this.#run(async () => {
 			const signal = admitSignal(options), reference = admitReference(referenceValue);
 			if (typeof consume !== 'function') throw new TypeError('Brush reads require a scoped consumer.');
 			const database = await this.#database(); check(signal);
 			let stored: unknown;
-			if (database) stored = await transact(database, 'analysis', 'readonly', stores => request(stores.analysis!.get(reference.storageKey)));
+			if (database) stored = await transact(database, 'analysis', 'readonly', stores => request(stores.analysis.get(reference.storageKey)));
 			else {
 				if (!Reflect.apply(HAS, this.#memory, [reference.storageKey])) throw new ReferenceError('The brush body is missing.');
 				stored = Reflect.apply(GET, this.#memory, [reference.storageKey]);
@@ -105,7 +105,7 @@ export class PhotoMaskRasterRepositoryV1 {
 	}
 }
 
-function admitSignal(value: unknown): AbortSignal | undefined {
+function admitSignal(value: unknown) {
 	const input = record(value, 'brush storage options', ['signal'], []), signal = Object.hasOwn(input, 'signal') ? field(input, 'signal', 'brush storage options') : undefined;
 	if (signal === undefined) return undefined;
 	check(signal as AbortSignal);
@@ -115,8 +115,8 @@ function admitSignal(value: unknown): AbortSignal | undefined {
 	}
 	return signal as AbortSignal;
 }
-function check(signal: AbortSignal | undefined): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
-function admitReference(value: unknown): Readonly<BrushMaskResourceReferenceV1> {
+function check(signal: AbortSignal | undefined) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function admitReference(value: unknown) {
 	if (typeof value === 'string') return normalizeBrushMaskResourceReferenceV1(value);
 	const input = record(value, 'brush storage reference', REF_FIELDS), canonical = normalizeBrushMaskResourceReferenceV1(field(input, 'storageKey', 'brush storage reference'));
 	for (const key of REF_FIELDS) if (field(input, key, 'brush storage reference') !== canonical[key as keyof BrushMaskResourceReferenceV1]) {
@@ -124,7 +124,7 @@ function admitReference(value: unknown): Readonly<BrushMaskResourceReferenceV1> 
 	}
 	return canonical;
 }
-function readRowBytes(value: unknown, reference: Readonly<BrushMaskResourceReferenceV1>): Uint8Array<ArrayBuffer> {
+function readRowBytes(value: unknown, reference: Readonly<BrushMaskResourceReferenceV1>) {
 	const wrapper = record(value, 'stored brush wrapper', ['key', 'value']);
 	if (field(wrapper, 'key', 'stored brush wrapper') !== reference.storageKey) throw new TypeError('Stored brush key differs.');
 	const row = record(field(wrapper, 'value', 'stored brush wrapper'), 'stored brush body', ['schemaVersion', 'kind', 'reference', 'bytes']);
@@ -137,11 +137,11 @@ function readRowBytes(value: unknown, reference: Readonly<BrushMaskResourceRefer
 	}
 	return copyBytes(field(row, 'bytes', 'stored brush body'), reference.byteLength);
 }
-async function verifyRow(value: unknown, reference: Readonly<BrushMaskResourceReferenceV1>, signal?: AbortSignal): Promise<void> {
+async function verifyRow(value: unknown, reference: Readonly<BrushMaskResourceReferenceV1>, signal?: AbortSignal) {
 	const bytes = readRowBytes(value, reference), backing = bytes.buffer;
 	try { await withBrushMaskResourceV1({ reference, bytes, signal }, () => undefined); } finally { wipe(bytes, backing); }
 }
-function copyBytes(value: unknown, length: number): Uint8Array<ArrayBuffer> {
+function copyBytes(value: unknown, length: number) {
 	if (Reflect.apply(TAG, value, []) !== 'Uint8Array') throw new TypeError('Brush bodies require native bytes.');
 	for (const key of ['buffer', 'byteLength', 'byteOffset', 'length']) if (Object.hasOwn(value as object, key)) throw new TypeError('Brush bytes may not shadow geometry.');
 	const buffer = Reflect.apply(BUFFER, value, []) as ArrayBuffer;
@@ -151,4 +151,4 @@ function copyBytes(value: unknown, length: number): Uint8Array<ArrayBuffer> {
 	}
 	const bytes = new NativeBytes(length); Reflect.apply(SET, bytes, [new NativeBytes(buffer)]); return bytes;
 }
-function wipe(bytes: Uint8Array<ArrayBuffer>, buffer: ArrayBuffer): void { if (Reflect.apply(SIZE, buffer, []) > 0) Reflect.apply(FILL, bytes, [0]); }
+function wipe(bytes: Uint8Array<ArrayBuffer>, buffer: ArrayBuffer) { if (Reflect.apply(SIZE, buffer, []) > 0) Reflect.apply(FILL, bytes, [0]); }

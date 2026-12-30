@@ -12,8 +12,8 @@ const ABORT = AbortController.prototype.abort, SIGNAL = Object.getOwnPropertyDes
 const LENGTH = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype) as object,'byteLength')!.get!;
 interface Deferred<T> { readonly promise: Promise<T>; resolve(value: T): void; reject(error: unknown): void }
 function deferred<T>(): Deferred<T> { let resolve!: (value: T) => void, reject!: (error: unknown) => void; const promise = new Promise<T>((yes,no) => { resolve=yes; reject=no; }); return { promise,resolve,reject }; }
-function same(a: BigIntStats,b: BigIntStats): boolean { return a.dev===b.dev && a.ino===b.ino && a.size===b.size && a.mtimeNs===b.mtimeNs && a.ctimeNs===b.ctimeNs; }
-function absent(error: unknown): boolean { return error!==null && typeof error==='object' && 'code' in error && error.code==='ENOENT'; }
+function same(a: BigIntStats,b: BigIntStats) { return a.dev===b.dev && a.ino===b.ino && a.size===b.size && a.mtimeNs===b.mtimeNs && a.ctimeNs===b.ctimeNs; }
+function absent(error: unknown) { return error!==null && typeof error==='object' && 'code' in error && error.code==='ENOENT'; }
 
 /** Actual disk owner for a single archive upload. It is independent of Media
 	* SQL and never manufactures an Original publication proof or native path DTO. */
@@ -71,7 +71,7 @@ export class LightscaperNativePhotoLibraryRestoreFileCurrentV1 {
 	 try{Reflect.apply(ABORT,this.#stop,[new DOMException('Native archive stage is closing.','AbortError')]);}catch(error){this.#failedCleanup(error);}
 	 const active=[this.#opening,...this.#active];
 	 void Promise.allSettled(active).then(async()=>{
-	  const errors:unknown[]=[...this.#cleanup];
+	  const errors=[...this.#cleanup];
 	  for(const key of ['output','input'] as const){const handle=key==='output'?this.#output:this.#input;if(!handle)continue;
 	   try{await handle.close();if(key==='output')this.#output=undefined;else this.#input=undefined;}catch(error){errors.push(error);this.#failedCleanup(error);}}
 	  if(this.#allocated&&!this.#created){const error=new Error('Native archive created-file identity is unproved.');errors.push(error);this.#failedCleanup(error);}
@@ -97,7 +97,7 @@ export class LightscaperNativePhotoLibraryRestoreFileCurrentV1 {
 	  await this.#verify();this.#check();return bytes;
 	 }catch(error){bytes.fill(0);throw error;}
 	}
-	async #verify():Promise<void>{
+	async #verify(){
 	 if(!this.#input||!this.#stamp||!this.#created)throw new Error('Native archive has no proved completed file.');
 	 const actual=await this.#input.stat({bigint:true}),path=await lstat(this.#path,{bigint:true});
 	 if(!actual.isFile()||actual.nlink!==1n||!path.isFile()||path.isSymbolicLink()||path.nlink!==1n||actual.size!==BigInt(this.#size)
@@ -105,18 +105,18 @@ export class LightscaperNativePhotoLibraryRestoreFileCurrentV1 {
 	}
 	#check():void{check(Reflect.apply(SIGNAL,this.#stop,[]) as AbortSignal);if(this.#cleanup.length)throw this.#cleanup[0];if(this.#closed)throw new Error('Native archive disk stage is closed.');}
 	#failedCleanup(error:unknown):void{if(!this.#cleanup.some(value=>Object.is(value,error)))this.#cleanup.push(error);QUARANTINE.add(this);this.#quarantine(error);}
-	async #open():Promise<void>{
+	async #open(){
 	 await this.#directory(dirname(this.#root),false);await this.#directory(this.#root,true);this.#check();
 	 this.#path=join(this.#root,`archive-${randomBytes(32).toString('hex')}.part`);
 	 this.#output=await open(this.#path,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|(constants.O_NOFOLLOW??0),0o600);this.#allocated=true;
 	 this.#created=await this.#output.stat({bigint:true});if(!this.#created.isFile()||this.#created.nlink!==1n)throw new Error('Native archive stage requires its private regular file.');this.#check();
 	}
-	async #directory(path:string,create:boolean):Promise<void>{
+	async #directory(path:string,create:boolean){
 	 let made=false;if(create)try{await mkdir(path,{mode:0o700});made=true;}catch(error){if(!(error&&typeof error==='object'&&'code'in error&&error.code==='EEXIST'))throw error;}
 	 const actual=await lstat(path);if(!actual.isDirectory()||actual.isSymbolicLink()||await realpath(path)!==path)throw new Error('Native archive staging requires canonical real directories.');
 	 if(made)await chmod(path,0o700);if(create)await this.#syncDirectory(dirname(path));
 	}
-	async #syncDirectory(path:string):Promise<void>{
+	async #syncDirectory(path:string){
 	 if(process.platform==='win32')return;const handle=await open(path,constants.O_RDONLY);let failed=false,primary:unknown;
 	 try{await handle.sync();}catch(error){failed=true;primary=error;}
 	 try{await handle.close();}catch(error){this.#handles.add(handle);this.#failedCleanup(error);throw new AggregateError([...(failed?[primary]:[]),error],'Native archive directory retirement failed.', { cause: error });}

@@ -84,7 +84,7 @@ export function normalizePhotoSmartQueryV2(value: unknown): PhotoSmartQueryV2 {
 					value: oneOf(field(input, 'value'), ['known', 'unknown'] as const, 'query presence value') });
 		}
 	}
-	const query = Object.freeze({ schemaVersion: 2 as const, kind: 'photo-smart-query' as const, predicate: visit(field(wrapper, 'predicate'), 1) });
+	const query = Object.freeze({ schemaVersion: 2, kind: 'photo-smart-query', predicate: visit(field(wrapper, 'predicate'), 1) });
 	if (new TextEncoder().encode(JSON.stringify(query)).byteLength > LIMITS.maximumBytes) {
 		throw new RangeError('Photo smart query V2 exceeds its byte budget.');
 	}
@@ -97,16 +97,16 @@ function readInterval(low: unknown, high: unknown, admit: (value: unknown, label
 	return { from, to };
 }
 
-export function serializePhotoSmartQueryV2(value: unknown): string {
+export function serializePhotoSmartQueryV2(value: unknown) {
 	return JSON.stringify(normalizePhotoSmartQueryV2(value));
 }
 
 /** The old parser remains authoritative for old input; migration is explicit rather than implicit admission. */
-export function migratePhotoSmartQueryV1ToV2(value: unknown): PhotoSmartQueryV2 {
+export function migratePhotoSmartQueryV1ToV2(value: unknown) {
 	return normalizePhotoSmartQueryV2({ schemaVersion: 2, kind: 'photo-smart-query', predicate: normalizePhotoSmartQueryV1(value) });
 }
 
-export function validatePhotoQueryReferencesV2(value: unknown, folders: ReadonlySet<string>, keywords: ReadonlySet<string>): void {
+export function validatePhotoQueryReferencesV2(value: unknown, folders: ReadonlySet<string>, keywords: ReadonlySet<string>) {
 	validateReferences(normalizePhotoSmartQueryV2(value).predicate, { folders, keywords });
 }
 
@@ -179,6 +179,6 @@ function compilePredicate(query: PhotoPredicateV2): (photo: PhotoQuerySubjectV2)
 	}
 }
 
-function matchesInterval(value: string | null, query: Readonly<{ from: string | null; to: string | null }>): boolean {
+function matchesInterval(value: string | null, query: Readonly<{ from: string | null; to: string | null }>) {
 	return value !== null && (query.from === null || value >= query.from) && (query.to === null || value < query.to);
 }

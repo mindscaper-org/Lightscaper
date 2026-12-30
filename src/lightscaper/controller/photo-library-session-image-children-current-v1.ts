@@ -18,7 +18,7 @@ interface Host {
 	readonly resetReady: () => void;
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 
 /** These children borrow the parent's actual operation/mutation lifetime and
  * Current native ports. They create no independent queue or publication owner. */

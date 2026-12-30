@@ -23,7 +23,7 @@ function actualTarget(): PhotoNativeTargetCurrentV1 {
 /** The sole protected Photo native payload/start owner. No renderer path,
  * environment override, role-shaped DTO or caller executable grants a start. */
 export class LightscaperNativePhotoPayloadsCurrentV1 {
- #shutdown = new AbortController(); #accepting = true; #closing?: Promise<void>; #detach: () => void = () => {};
+ #shutdown = new AbortController(); #accepting = true; #closing?: Promise<void>; #detach = () => {};
  #result!: PhotoNativeBuildCurrentV1; #root = ''; #jobs = new Set<Promise<unknown>>(); #prepared = new Set<Prepared>(); #faults: unknown[] = [];
  private constructor() {}
  static async open(value: Readonly<{ applicationRoot: string; resourcesPath: string; packaged: boolean; signal?: AbortSignal }>): Promise<LightscaperNativePhotoPayloadsCurrentV1> {
@@ -42,20 +42,20 @@ export class LightscaperNativePhotoPayloadsCurrentV1 {
   }
  }
  #current(): void { if (!this.#accepting || this.#closing || this.#faults.length) throw new Error('Photo native payload owner is stopped or quarantined.'); check(this.#shutdown.signal); }
- async #authenticate(): Promise<void> {
+ async #authenticate() {
   const actual = await inventory(this.#root); if (JSON.stringify(actual) !== JSON.stringify(this.#result.files)) throw new Error('Photo native actual payload inventory differs from the protected package.');
  }
  prepare(role: PhotoNativeRoleCurrentV1, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<Prepared> {
   let accept!: (value: Prepared) => void, reject!: (reason: unknown) => void;
   const task = new Promise<Prepared>((yes, no) => { accept = yes; reject = no; });
   let booked = false, current: Prepared | undefined, signal: AbortSignal | undefined; const detaches: Array<() => void> = [];
-  const release = (): void => { for (const detach of detaches.splice(0)) detach(); if (booked) { BOOKED[role]--; booked = false; } if (current) this.#prepared.delete(current); };
+  const release = () => { for (const detach of detaches.splice(0)) detach(); if (booked) { BOOKED[role]--; booked = false; } if (current) this.#prepared.delete(current); };
   try {
    this.#current(); if (role !== 'granted-filesystem' && role !== 'raw-engine') throw new TypeError('Unknown fixed Photo native role.');
    const maximum = role === 'raw-engine' ? 1 : 4; if (BOOKED[role] >= maximum) throw new RangeError('Photo native prepared peer capacity is busy.');
    BOOKED[role]++; booked = true; this.#jobs.add(task);
    const caller = captureOptions(options), controller = new AbortController(); signal = controller.signal;
-   const abort = (reason: unknown): void => { if (!controller.signal.aborted) controller.abort(reason); };
+   const abort = (reason: unknown) => { if (!controller.signal.aborted) controller.abort(reason); };
    detaches.push(link(caller, () => { abort(caller ? Reflect.apply(REASON, caller, []) : undefined); })); detaches.push(link(this.#shutdown.signal, () => { abort(Reflect.apply(REASON, this.#shutdown.signal, [])); })); check(signal); this.#current();
    void (async () => {
     await this.#authenticate(); check(signal); this.#current();
@@ -71,10 +71,10 @@ export class LightscaperNativePhotoPayloadsCurrentV1 {
    this.#jobs.delete(task); reject(primary);
   } return task;
  }
- stop(): void { if (!this.#accepting) return; this.#accepting = false; this.#shutdown.abort(new DOMException('Photo native payload owner retired.', 'AbortError')); }
+ stop() { if (!this.#accepting) return; this.#accepting = false; this.#shutdown.abort(new DOMException('Photo native payload owner retired.', 'AbortError')); }
  close(): Promise<void> {
   if (this.#closing) return this.#closing; let accept!: () => void, reject!: (error: unknown) => void;
-  this.#closing = new Promise<void>((yes, no) => { accept = yes; reject = no; }); this.stop();
+  this.#closing = new Promise((yes, no) => { accept = yes; reject = no; }); this.stop();
   void (async () => {
    const errors: unknown[] = [];
    await Promise.allSettled([...this.#jobs]);

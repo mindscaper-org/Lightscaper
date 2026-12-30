@@ -65,10 +65,10 @@ function normalizeEntries(profile: Profile, value: unknown): readonly ImageDevel
 	return Object.freeze(presets.sort((left, right) => compareText(left.identity.id, right.identity.id)));
 }
 function buildRow<Version extends 2 | 3 | 4, Preset extends ImageDevelopPresetCurrentV1>(schemaVersion: Version, catalogId: string, revision: number, presets: readonly Preset[]) {
-	const row = Object.freeze({ schemaVersion, kind: 'photo-develop-presets' as const, catalogId, revision, presets });
+	const row = Object.freeze({ schemaVersion, kind: 'photo-develop-presets', catalogId, revision, presets });
 	if (new TextEncoder().encode(JSON.stringify(row)).byteLength > LIMITS.maximumRowBytes) throw new RangeError('Develop preset row exceeds its UTF8 byte bound.');
 	return row;
 }
-function assertProfile(value: unknown): void {
+function assertProfile(value: unknown) {
 	if (value !== 'legacy2' && value !== 'current3' && value !== 'current4') throw new RangeError('Unsupported fixed preset row profile.');
 }

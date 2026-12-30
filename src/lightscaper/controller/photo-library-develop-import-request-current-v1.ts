@@ -21,10 +21,10 @@ export function admitPhotoLibraryDevelopImportRequestCurrentV1(value: unknown): 
 	if (field(input, 'schemaVersion') !== 3) throw new RangeError('Unsupported Current Develop preset import request version.');
 	const choice = record(field(input, 'developPreset'), 'Current import Develop preset', ['schemaVersion', 'catalogId', 'presetId', 'expectedRevision']);
 	if (field(choice, 'schemaVersion') !== 3) throw new RangeError('Unsupported Current import Develop preset version.');
-	const developPreset = Object.freeze({ schemaVersion: 3 as const, catalogId: id(field(choice, 'catalogId'), 'preset catalog ID'),
+	const developPreset = Object.freeze({ schemaVersion: 3, catalogId: id(field(choice, 'catalogId'), 'preset catalog ID'),
 		presetId: id(field(choice, 'presetId'), 'preset ID'), expectedRevision: integer(field(choice, 'expectedRevision'), 0, Number.MAX_SAFE_INTEGER, 'preset revision') });
 	const options = Object.fromEntries(['settings', 'signal', 'onAcknowledged'].filter(key => Object.hasOwn(input, key)).map(key => [key, field(input, key)]));
-	return Object.freeze({ ...admitPhotoLibraryImportRequestV1(options), schemaVersion: 3 as const, developPreset });
+	return Object.freeze({ ...admitPhotoLibraryImportRequestV1(options), schemaVersion: 3, developPreset });
 }
 
 /** Snapshot dense File identities before any lazy initialization. Intrinsics

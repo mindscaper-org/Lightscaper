@@ -134,4 +134,4 @@ function admitArchive(parsed: unknown, manifest: ScapeManifest): PhotoCatalogArc
 const nativeAbort = AbortSignal.prototype.throwIfAborted;
 const nativeAborted = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'aborted')!.get!;
 const nativeReason = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
-function checkSignal(signal?: AbortSignal): void { if (signal) Reflect.apply(nativeAbort, signal, []); }
+function checkSignal(signal?: AbortSignal) { if (signal) Reflect.apply(nativeAbort, signal, []); }

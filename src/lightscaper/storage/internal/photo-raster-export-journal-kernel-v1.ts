@@ -54,13 +54,13 @@ const OPTIONAL_FIELDS = ['output', 'sidecarEnabled', 'graphicWatermark'] as cons
 const PLAN_FIELDS = ['schemaVersion', 'batchId', 'format', 'members', ...OPTIONAL_FIELDS] as const;
 const JOURNAL_FIELDS = ['schemaVersion', 'kind', 'catalogId', 'revision', 'batchId', 'format', 'filenameTemplate', 'members', ...OPTIONAL_FIELDS] as const;
 
-export function photoRasterExportJournalKeyV1(catalogId: string): string {
+export function photoRasterExportJournalKeyV1(catalogId: string) {
 	if (typeof catalogId !== 'string' || catalogId.length > 128 || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/u.test(catalogId)) throw new TypeError('Photo export journal requires a stable catalog identity.');
 	return `photo-library:raster-export-journal:v1:${catalogId}`;
 }
 export function normalizePhotoRasterExportBindingV1(value: unknown): Readonly<PhotoRasterExportBindingV1> {
 	const input = record(value, 'Photo export binding', ['originalSha256', 'recipeSha256', 'lutSha256', 'sidecarSha256'], ['originalSha256', 'recipeSha256', 'lutSha256']);
-	const digest = (value: unknown): string => {
+	const digest = (value: unknown) => {
 		if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Photo export bindings require SHA-256 digests.');
 		return value;
 	};
@@ -106,7 +106,7 @@ export function normalizePhotoRasterExportJournalForProfileV1(profile: PhotoRast
 		...(Object.hasOwn(input, 'output') ? { output: read('output') } : {}), ...(Object.hasOwn(input, 'sidecarEnabled') ? { sidecarEnabled: read('sidecarEnabled') } : {}),
 		...(Object.hasOwn(input, 'graphicWatermark') ? { graphicWatermark: read('graphicWatermark') } : {}) });
 	const members = plan.members.map((member, index) => {
-		const raw = rawMembers[index]!;
+		const raw = rawMembers[index];
 		for (const key of MEMBER_FIELDS) if (field(raw, key, 'member') !== member[key]) throw new TypeError('Photo export journal differs from its ordered filename plan.');
 		const state = field(raw, 'state', 'member'), delivery = field(raw, 'delivery', 'member');
 		if (state !== 'pending' && state !== 'started' && state !== 'committed') throw new TypeError('Unsupported photo export journal member state.');
@@ -123,13 +123,13 @@ export function normalizePhotoRasterExportJournalForProfileV1(profile: PhotoRast
 	if (new TextEncoder().encode(JSON.stringify(result)).byteLength > PHOTO_RASTER_EXPORT_JOURNAL_MAXIMUM_BYTES_V1) throw new RangeError('Photo export journal exceeds its scalar byte bound.');
 	return result;
 }
-function integer(value: unknown, minimum: number, maximum: number): number {
+function integer(value: unknown, minimum: number, maximum: number) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || Object.is(value, -0) || value < minimum || value > maximum) throw new RangeError('Photo export journal requires a bounded canonical integer.');
 	return value;
 }
 
 /** Both native acknowledgements are required only when explicitly requested. */
-export function isPhotoRasterExportMemberCompleteV1(member: Readonly<PhotoRasterExportJournalMemberV1>): boolean {
+export function isPhotoRasterExportMemberCompleteV1(member: Readonly<PhotoRasterExportJournalMemberV1>) {
 	return member.state === 'committed' && (!member.sidecar || member.sidecar.state === 'committed');
 }
 export function normalizePhotoRasterExportSidecarAckV1(value: unknown, rasterFileName: string): Readonly<PhotoRasterExportSidecarAckV1> {

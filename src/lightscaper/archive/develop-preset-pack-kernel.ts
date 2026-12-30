@@ -43,7 +43,7 @@ export async function readPhotoDevelopPresetPackForProfile<Mode extends Profile>
 	assertProfile(profile); const catalog = id(catalogId, 'preset pack catalog ID'), { signal } = readPhotoStackSignalOptionsV1(options); check(signal);
 	const iterate = source?.[Symbol.asyncIterator];
 	if (typeof iterate !== 'function') throw new TypeError('Develop preset pack requires an asynchronous byte source.');
-	const iterator = Reflect.apply(iterate, source, []) as AsyncIterator<Uint8Array>, nextMethod = iterator.next, leaveMethod = iterator.return;
+	const iterator = Reflect.apply(iterate, source, []), nextMethod = iterator.next, leaveMethod = iterator.return;
 	const next = () => Reflect.apply(nextMethod, iterator, []) as ReturnType<AsyncIterator<Uint8Array>['next']>;
 	const leave = leaveMethod === undefined ? undefined : () => Reflect.apply(leaveMethod, iterator, []) as Promise<IteratorResult<Uint8Array>>;
 	const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
@@ -68,9 +68,9 @@ export async function readPhotoDevelopPresetPackForProfile<Mode extends Profile>
 		{ primaryIsAbort });
 	if (cleanup.length) throw cleanup[0]; return result! as RowFor<Mode>;
 }
-function check(signal?: AbortSignal): void { if (signal) Reflect.apply(nativeAbort, signal, []); }
+function check(signal?: AbortSignal) { if (signal) Reflect.apply(nativeAbort, signal, []); }
 
-function assertProfile(value: unknown): void {
+function assertProfile(value: unknown) {
 	if (value !== 'legacy2' && value !== 'current3' && value !== 'current4') throw new RangeError('Unsupported fixed preset pack profile.');
 }
 function normalizeRow(profile: Profile, value: unknown, catalogId: string): PhotoDevelopPresetRowCurrentV1 {

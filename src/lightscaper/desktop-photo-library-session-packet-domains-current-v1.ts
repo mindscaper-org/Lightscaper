@@ -31,14 +31,14 @@ import { readDesktopPhotoSessionSettingsDomainCurrentV1, assertDesktopPhotoSessi
 const TYPED = Object.getPrototypeOf(Uint8Array.prototype) as object;
 const BYTE_TAG = Object.getOwnPropertyDescriptor(TYPED, Symbol.toStringTag)!.get!, BYTE_LENGTH = Object.getOwnPropertyDescriptor(TYPED, 'byteLength')!.get!;
 const BYTE_BUFFER = Object.getOwnPropertyDescriptor(TYPED, 'buffer')!.get!, RESIZABLE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'resizable')!.get!;
-function admitUploadChunk(value: unknown): void {
+function admitUploadChunk(value: unknown) {
 	if (Reflect.apply(BYTE_TAG, value, []) !== 'Uint8Array') throw new TypeError('Desktop upload requires actual Uint8Array bytes.');
 	const length = Reflect.apply(BYTE_LENGTH, value, []) as number, backing: unknown = Reflect.apply(BYTE_BUFFER, value, []);
 	if (length < 1 || length > 1_048_576 || Reflect.apply(RESIZABLE, backing, []) !== false) throw new RangeError('Desktop upload requires bounded fixed private backing.');
 }
 
-export const desktopPhotoSessionRevisionCurrentV1 = (value: unknown): number => integer(value, 0, Number.MAX_SAFE_INTEGER, 'native Session revision');
-export function desktopPhotoSessionShaCurrentV1(value: unknown): string {
+export const desktopPhotoSessionRevisionCurrentV1 = (value: unknown) => integer(value, 0, Number.MAX_SAFE_INTEGER, 'native Session revision');
+export function desktopPhotoSessionShaCurrentV1(value: unknown) {
 	if (typeof value !== 'string' || !/^[0-9a-f]{64}$/u.test(value)) throw new TypeError('A canonical SHA-256 is required.'); return value;
 }
 export function desktopPhotoSessionResourceReferenceCurrentV1(family: unknown, value: unknown) {

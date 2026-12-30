@@ -115,7 +115,7 @@ export default function PhotoRasterBatchExportDialogKernelV1(props: Props) {
 		try {
 			const output = profile === 'current3' ? captureRasterExportSettingsOutputCurrentV1(settings, format) : captureRasterExportSettingsOutputV1(settings);
 			const capture = profile === 'current3' ? capturePhotoRasterExportBatchCurrentV1 : capturePhotoRasterExportBatchV1;
-			plan = recovering ? journal! : capture({ ...value, output, ...(sidecarEnabled ? { sidecarEnabled: true } : {}), ...(graphic.value.enabled && graphic.prepared ? { graphicWatermark: graphic.prepared.intent } : {}) });
+			plan = recovering ? journal : capture({ ...value, output, ...(sidecarEnabled ? { sidecarEnabled: true } : {}), ...(graphic.value.enabled && graphic.prepared ? { graphicWatermark: graphic.prepared.intent } : {}) });
 		} catch { setInvalid(true); return; }
 		setInvalid(false);
 		const encode: PhotoRasterExportBatchRuntime['encode'] = (kind, frame, options) => kind === 'png'

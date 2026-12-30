@@ -13,7 +13,7 @@ const RECEIPT_ALLOWANCE = 4096;
  * unchanged same normalization/publisher. Six fixed native receipt fields fit
  * the reserved4KiB (128ASCII key,64SHA,safe size,fixed storage,two ISO stamps). */
 export async function preflightLightscaperNativePhotoSessionMetadataCurrentV1(assetId: string, metadata: unknown,
-	inputDebt: number, charge: (debt: number) => void): Promise<void> {
+	inputDebt: number, charge: (debt: number) => void) {
 	let payload: Uint8Array | undefined, wire: unknown;
 	try {
 		const captured = await capture(assetId, metadata); payload = read(captured).metadataPayload;

@@ -39,7 +39,7 @@ export function normalizePhotoMetadataV1(value: unknown): PhotoMetadataV1 {
 	});
 }
 
-export function emptyPhotoMetadataV1(fileName: string): PhotoMetadataV1 {
+export function emptyPhotoMetadataV1(fileName: string) {
 	return normalizePhotoMetadataV1({
 		fileName, modifiedTime: null, captureTime: null, orientation: 1,
 		cameraMake: null, cameraModel: null, lens: null, exposureSeconds: null,
@@ -48,14 +48,14 @@ export function emptyPhotoMetadataV1(fileName: string): PhotoMetadataV1 {
 	});
 }
 
-function optionalText(value: unknown, label: string): string | null {
+function optionalText(value: unknown, label: string) {
 	return value === null ? null : text(value, label, 1_024);
 }
 
-function optionalNumber(value: unknown, minimum: number, maximum: number, label: string): number | null {
+function optionalNumber(value: unknown, minimum: number, maximum: number, label: string) {
 	return value === null ? null : number(value, minimum, maximum, label);
 }
 
-function optionalInteger(value: unknown, minimum: number, maximum: number, label: string): number | null {
+function optionalInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	return value === null ? null : integer(value, minimum, maximum, label);
 }

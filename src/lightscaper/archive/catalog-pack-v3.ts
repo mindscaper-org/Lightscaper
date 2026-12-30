@@ -11,10 +11,10 @@ const profile = Object.freeze({ magic: new TextEncoder().encode('LSCPACK3'), adm
 	const closure = createPhotoMaskRasterReachabilityV1(); closure.addPhoto(photo); closure.finish();
 } });
 /** This format carries retained brush references; enclosing archive6 owns their authenticated bodies. */
-export function measurePhotoCatalogPackRecordV3(value: unknown): number { return measurePhotoCatalogPackRecord(value, profile); }
+export function measurePhotoCatalogPackRecordV3(value: unknown) { return measurePhotoCatalogPackRecord(value, profile); }
 export function encodePhotoCatalogPackV3(records: Iterable<PhotoCatalogPackInputV3> | AsyncIterable<PhotoCatalogPackInputV3>, options: PhotoCatalogPackOptionsV3 = {}) {
 	return encodePhotoCatalogPack(records, options, profile);
 }
-export function readPhotoCatalogPackV3(source: AsyncIterable<Uint8Array>, consume: Parameters<typeof readPhotoCatalogPack<'legacy2'>>[1], options: PhotoCatalogPackOptionsV3 = {}): Promise<number> {
-	return readPhotoCatalogPack<'legacy2'>(source, consume, options, profile);
+export function readPhotoCatalogPackV3(source: AsyncIterable<Uint8Array>, consume: Parameters<typeof readPhotoCatalogPack<'legacy2'>>[1], options: PhotoCatalogPackOptionsV3 = {}) {
+	return readPhotoCatalogPack(source, consume, options, profile);
 }

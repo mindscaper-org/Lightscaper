@@ -14,10 +14,10 @@ import type { PhotoLibrarySessionPortsV2 } from './photo-library-session-ports-v
 import { capturePhotoLibraryOriginalSourceCurrentV1 } from './photo-library-original-source-current-v1.ts';
 
 /** Fixed current composition pins receiver authority before initialization or recovery can yield. */
-export function capturePhotoLibrarySessionPorts(ports: PhotoLibrarySessionPortsV2): Readonly<PhotoLibrarySessionPortsV2> {
+export function capturePhotoLibrarySessionPorts(ports: PhotoLibrarySessionPortsV2) {
 	return capturePhotoLibrarySessionPortsForProfileV1(ports);
 }
-export function capturePhotoLibrarySessionPortsCurrentV1(ports: PhotoLibrarySessionPortsCurrentV1): Readonly<PhotoLibrarySessionPortsCurrentV1> {
+export function capturePhotoLibrarySessionPortsCurrentV1(ports: PhotoLibrarySessionPortsCurrentV1) {
 	return capturePhotoLibrarySessionPortsForProfileV1(ports, true);
 }
 function capturePhotoLibrarySessionPortsForProfileV1<Ports extends PhotoLibrarySessionPortsV2 | PhotoLibrarySessionPortsCurrentV1>(ports: Ports, current = false): Readonly<Ports> {
@@ -75,7 +75,7 @@ function optional<Port extends object, Key extends keyof Port>(port: Port, key: 
 	if (value === undefined) return {};
 	return { [key]: pin(value as (...args: never[]) => unknown, port) } as Partial<Pick<Port, Key>>;
 }
-function pin<Method extends (...args: never[]) => unknown>(method: Method, receiver: unknown): Method {
+function pin<Method extends (...args: never[]) => unknown>(method: Method, receiver: unknown) {
 	if (typeof method !== 'function') throw new TypeError('Current photo Session requires callable selected capabilities.');
 	return ((...args: unknown[]) => Reflect.apply(method, receiver, args)) as unknown as Method;
 }
@@ -86,9 +86,9 @@ export function legacyPhotoLibrarySessionPortsV1(ports: PhotoLibrarySessionPorts
 	const catalog = ports.catalog;
 	return Object.freeze<PhotoLibrarySessionPortsV2>({ ...ports, catalog: Object.freeze({ ...catalog,
 		loadPhoto: async (...args: Parameters<typeof catalog.loadPhoto>) => { const value = await catalog.loadPhoto(...args); return value === null ? null : normalizePhotoDocumentV1OrV2(value); },
-		savePhoto: async (value: unknown, revision: number, options?: Readonly<{ signal?: AbortSignal }>) => {
+		savePhoto: async (value: unknown, revision, options?: Readonly<{ signal?: AbortSignal }>) => {
 			const photo = normalizePhotoDocumentV1OrV2(value); return normalizePhotoDocumentV1OrV2(await catalog.savePhoto(photo, revision, options)); },
-		publishPhotos: (catalogId: string, revision: number, values: readonly unknown[], options?: Readonly<{ signal?: AbortSignal }>) =>
+		publishPhotos: (catalogId, revision, values, options?: Readonly<{ signal?: AbortSignal }>) =>
 			catalog.publishPhotos(catalogId, revision, values.map(normalizePhotoDocumentV1OrV2), options),
 	}), ...(ports.verifyResources ? { verifyResources: (value, signal) => ports.verifyResources!(normalizePhotoDocumentV1OrV2(value), signal) } : {}) });
 }

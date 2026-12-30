@@ -99,21 +99,21 @@ export function createDesktopPhotoSessionMediaCurrentV1(c: Calls): Media {
 		}); },
 	});
 }
-async function metadataReply(value: unknown): Promise<Record<string, unknown>> {
+async function metadataReply(value: unknown) {
 	try { const result = await readDesktopPhotoCloneCurrentV1(value); if (result === null || typeof result !== 'object' || Array.isArray(result)) throw new TypeError('Native metadata record required.'); return result as Record<string, unknown>; }
 	finally { retireDesktopPhotoCloneCurrentV1(value); }
 }
-function blobMetadata(input: Blob, value: unknown, body: Blob): Record<string, unknown> {
+function blobMetadata(input: Blob, value: unknown, body: Blob) {
 	const snapshot: unknown = CLONE(value); const metadata: Record<string, unknown> = snapshot !== null && typeof snapshot === 'object' ? { ...snapshot } : {};
 	let name = '', lastModified = 0; if (NAME && MODIFIED) { try { name = Reflect.apply(NAME, input, []) as string; lastModified = Reflect.apply(MODIFIED, input, []) as number; } catch { /* Plain native Blob has no File facts. */ } }
 	if (!metadata.name) metadata.name = name; if (!metadata.mimeType) metadata.mimeType = body.type; if (metadata.lastModified === undefined) metadata.lastModified = lastModified; return metadata;
 }
-function cursor(value: unknown): string | null { return value === null ? null : string(value); }
-function string(value: unknown): string { if (typeof value !== 'string' || value.length > 4096) throw new TypeError('Bounded native scalar required.'); return value; }
+function cursor(value: unknown) { return value === null ? null : string(value); }
+function string(value: unknown) { if (typeof value !== 'string' || value.length > 4096) throw new TypeError('Bounded native scalar required.'); return value; }
 function inspection(value: unknown) {
 	const row = record(value, 'Original inspection', ['status', 'reason'], ['status']), status = field(row, 'status');
-	if (status === 'present') { record(value, 'present Original', ['status']); return Object.freeze({ status: 'present' as const }); }
-	if (status === 'corrupt') return Object.freeze({ status: 'corrupt' as const, reason: oneOf(field(row, 'reason'), ['size', 'digest'], 'corruption reason') });
-	if (status === 'missing') return Object.freeze({ status: 'missing' as const, reason: oneOf(field(row, 'reason'), ['media-row', 'directory', 'file', 'chunk', 'inline-blob'], 'missing reason') });
+	if (status === 'present') { record(value, 'present Original', ['status']); return Object.freeze({ status: 'present' }); }
+	if (status === 'corrupt') return Object.freeze({ status: 'corrupt', reason: oneOf(field(row, 'reason'), ['size', 'digest'], 'corruption reason') });
+	if (status === 'missing') return Object.freeze({ status: 'missing', reason: oneOf(field(row, 'reason'), ['media-row', 'directory', 'file', 'chunk', 'inline-blob'], 'missing reason') });
 	throw new TypeError('Unknown Original inspection status.');
 }

@@ -55,7 +55,7 @@ export function normalizePhotoLibraryDevelopBatchV1(value: unknown): PhotoLibrar
 }
 
 async function applyBatch(host: PhotoLibraryDevelopSettingsSessionHostV1, request: PhotoLibraryDevelopBatchRequestV1,
-	outerSignal?: AbortSignal): Promise<PhotoLibraryDevelopBatchReceiptV1> {
+	outerSignal?: AbortSignal) {
 	const outcomes: PhotoLibraryDevelopBatchOutcomeV1[] = request.targets.map((target, index) => ({
 		index, photoId: target.photoId, versionId: target.versionId, status: 'not-attempted', revision: null, historyCursor: null, code: null,
 	}));
@@ -67,7 +67,7 @@ async function applyBatch(host: PhotoLibraryDevelopSettingsSessionHostV1, reques
 			if (catalogId !== request.catalogId) throw new RangeError('Develop batch belongs to another catalog.');
 			started = true; activeSignal = signal;
 			for (let index = 0; index < request.targets.length; index++) {
-				const target = request.targets[index]!, slot = outcomes[index]!;
+				const target = request.targets[index], slot = outcomes[index];
 				try {
 					nativeAbort.call(signal);
 					await host.withPhoto(catalogId, target.photoId, signal, async (owner, admitted) => {
@@ -90,7 +90,7 @@ async function applyBatch(host: PhotoLibraryDevelopSettingsSessionHostV1, reques
 							historyCursor: saved.versions.find(version => version.id === target.versionId)!.workspace!.cursor };
 					});
 				} catch (error) {
-					if (aborted(signal) || outcomes[index]!.status !== 'not-attempted') throw error;
+					if (aborted(signal) || outcomes[index].status !== 'not-attempted') throw error;
 					const conflict = revisionConflict(error);
 					outcomes[index] = { ...slot, status: conflict ? 'conflict' : 'failed', code: conflict ? 'revision-conflict' : 'operation-failed' };
 				}
@@ -111,8 +111,8 @@ async function applyBatch(host: PhotoLibraryDevelopSettingsSessionHostV1, reques
 	return receipt;
 }
 
-function aborted(signal?: AbortSignal): boolean { return signal !== undefined && Reflect.apply(nativeAborted, signal, []) === true; }
-function revisionConflict(error: unknown): boolean {
+function aborted(signal?: AbortSignal) { return signal !== undefined && Reflect.apply(nativeAborted, signal, []) === true; }
+function revisionConflict(error: unknown) {
 	try {
 		if (!error || typeof error !== 'object') return false;
 		const descriptor = Object.getOwnPropertyDescriptor(error, 'code');

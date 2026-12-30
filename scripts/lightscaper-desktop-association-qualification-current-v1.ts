@@ -19,7 +19,7 @@ export function readLightscaperAssociationQualificationOptionsCurrentV1(args: re
 	const names = ['--target', '--source-revision', '--npm-cli', '--work-root', '--evidence-root', '--association-helper', '--association-helper-sha256'];
 	const values = new Map<string, string>();
 	for (let at = 0; at < args.length; at++) {
-		const name = args[at]!, value = args[++at];
+		const name = args[at], value = args[++at];
 		if (!names.includes(name) || values.has(name) || !value || value.includes('\0')) throw new TypeError('Registered association qualification requires fixed unique option/value pairs.');
 		values.set(name, value);
 	}
@@ -38,7 +38,7 @@ export async function runLightscaperDesktopAssociationQualificationCurrentV1(arg
 	assert.equal(process.version, 'v26.5.0'); assert.equal(process.arch, options.target.arch);
 	assert.equal(process.platform, options.target.platform === 'mac' ? 'darwin' : options.target.platform === 'win' ? 'win32' : 'linux');
 	assert.equal(process.env.GITHUB_ACTIONS, 'true'); assert.equal(process.env.RUNNER_ENVIRONMENT, 'github-hosted');
-	const git = (command: readonly string[]): string => execFileSync('git', [...command], { cwd: repositoryRoot, encoding: 'utf8', timeout: 10_000, maxBuffer: 1024 * 1024 }).trim();
+	const git = (command: readonly string[]) => execFileSync('git', [...command], { cwd: repositoryRoot, encoding: 'utf8', timeout: 10_000, maxBuffer: 1024 * 1024 }).trim();
 	assert.equal(git(['rev-parse', 'HEAD']), options.sourceRevision); assert.equal(git(['status', '--porcelain']), '');
 	assert.ok(!overlap(options.workRoot, repositoryRoot) && !overlap(options.evidenceRoot, repositoryRoot) && !overlap(options.workRoot, options.evidenceRoot));
 	assert.equal(await realpath(dirname(options.workRoot)), dirname(options.workRoot)); assert.equal(await realpath(dirname(options.evidenceRoot)), dirname(options.evidenceRoot));
@@ -50,8 +50,8 @@ export async function runLightscaperDesktopAssociationQualificationCurrentV1(arg
 	const owner = processOwner({ evidenceRoot: options.evidenceRoot, windowsJobHelper: process.env.LIGHTSCAPER_WINDOWS_JOB_HELPER,
 		windowsJobHelperSha256: process.env.LIGHTSCAPER_WINDOWS_JOB_HELPER_SHA256 });
 	const changes = new Map<string, string | undefined>();
-	function set(name: string, value: string | undefined): void { if (!changes.has(name)) changes.set(name, process.env[name]); if (value === undefined) delete process.env[name]; else process.env[name] = value; }
-	async function receipt(name: string, value: unknown): Promise<string> {
+	function set(name: string, value: string | undefined) { if (!changes.has(name)) changes.set(name, process.env[name]); if (value === undefined) delete process.env[name]; else process.env[name] = value; }
+	async function receipt(name: string, value: unknown) {
 		const bytes = Buffer.from(JSON.stringify(value, null, 2) + '\n'); if (bytes.length > 16 * 1024 ** 2) throw new Error('Association receipt exceeded its bounded diagnostic budget.');
 		const path = join(options.evidenceRoot, name); await writeFile(path, bytes, { flag: 'wx', mode: 0o600 }); return path;
 	}
@@ -107,8 +107,8 @@ export async function runLightscaperDesktopAssociationQualificationCurrentV1(arg
 		linux?.restoreEnvironment(); for (const [name, value] of changes) { if (value === undefined) delete process.env[name]; else process.env[name] = value; }
 	}
 }
-function overlap(a: string, b: string): boolean {
-	const inside = (parent: string, child: string): boolean => { const path = relative(parent, child); return !path || !isAbsolute(path) && path !== '..' && !path.startsWith('..' + sep); };
+function overlap(a: string, b: string) {
+	const inside = (parent: string, child: string) => { const path = relative(parent, child); return !path || !isAbsolute(path) && path !== '..' && !path.startsWith('..' + sep); };
 	return inside(a, b) || inside(b, a);
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

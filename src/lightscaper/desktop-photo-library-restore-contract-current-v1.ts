@@ -11,7 +11,7 @@ export const DESKTOP_PHOTO_LIBRARY_RESTORE_CHUNK_BYTES_CURRENT_V1 = 1_048_576;
 const LENGTH = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype) as object, 'byteLength')!.get!;
 const BUFFER = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype) as object, 'buffer')!.get!;
 const NativeBytes = Uint8Array;
-export function readDesktopPhotoLibraryRestoreIdCurrentV1(value: unknown): string {
+export function readDesktopPhotoLibraryRestoreIdCurrentV1(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Native restore requires its opaque stream ID.'); return value;
 }
 export function readDesktopPhotoLibraryRestoreBeginCurrentV1(value: unknown): Readonly<{ name: string; byteLength: number }> {
@@ -37,7 +37,7 @@ export function readDesktopPhotoLibraryRestoreBeginReceiptCurrentV1(value: unkno
 	if (field(row,'maximumChunkBytes','native restore stream') !== DESKTOP_PHOTO_LIBRARY_RESTORE_CHUNK_BYTES_CURRENT_V1) throw new TypeError('Unexpected native restore chunk bound.');
 	return Object.freeze({ id: readDesktopPhotoLibraryRestoreIdCurrentV1(field(row,'id','native restore stream')), maximumChunkBytes: DESKTOP_PHOTO_LIBRARY_RESTORE_CHUNK_BYTES_CURRENT_V1 });
 }
-export function readDesktopPhotoLibraryRestoreWriteReceiptCurrentV1(value: unknown): number {
+export function readDesktopPhotoLibraryRestoreWriteReceiptCurrentV1(value: unknown) {
 	const row = record(value, 'native restore write ACK', ['bytesWritten']); return integer(field(row,'bytesWritten','native restore write ACK'),0,DESKTOP_SCAPE_READ_HARD_LIMIT_BYTES);
 }
 export function readDesktopPhotoLibraryRestoreReceiptCurrentV1(value: unknown): Readonly<PhotoLibraryRestoreReceiptV1> {
@@ -50,6 +50,6 @@ export function readDesktopPhotoLibraryRestoreReceiptCurrentV1(value: unknown): 
 	savedCollectionCount: integer(field(row,'savedCollectionCount','native restore receipt'),0,Number.MAX_SAFE_INTEGER), originalCount: integer(field(row,'originalCount','native restore receipt'),0,Number.MAX_SAFE_INTEGER),
 	originalByteLength: integer(field(row,'originalByteLength','native restore receipt'),0,Number.MAX_SAFE_INTEGER), notices: Object.freeze(notices) });
 }
-function integer(value: unknown, minimum: number, maximum: number): number {
+function integer(value: unknown, minimum: number, maximum: number) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || Object.is(value,-0) || value < minimum || value > maximum) throw new RangeError('Native restore has an invalid exact integer.'); return value;
 }

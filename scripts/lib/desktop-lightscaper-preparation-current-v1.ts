@@ -22,15 +22,15 @@ export function lightscaperDesktopBuildEnvironmentCurrentV1(inherited: NodeJS.Pr
 }
 
 /** Preparation never silently deletes another process's verification output. */
-export async function claimLightscaperDesktopBuildRootCurrentV1(buildRoot: string): Promise<void> {
+export async function claimLightscaperDesktopBuildRootCurrentV1(buildRoot: string) {
 	if (!isAbsolute(buildRoot) || buildRoot.includes('\0')) throw new TypeError('Lightscaper build root must be absolute.');
 	await mkdir(buildRoot);
 }
 
 /** Vite can leave empty public-asset directories after product filtering. Stage
  * only the produced file closure; later package verification still refuses extras. */
-export async function pruneLightscaperRendererEmptyDirectoriesCurrentV1(root: string): Promise<void> {
-	async function visit(directory: string): Promise<void> {
+export async function pruneLightscaperRendererEmptyDirectoriesCurrentV1(root: string) {
+	async function visit(directory: string) {
 		for (const child of await readdir(directory, { withFileTypes: true })) {
 			if (child.isDirectory() && !child.isSymbolicLink()) await visit(join(directory, child.name));
 		}

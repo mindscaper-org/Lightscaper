@@ -6,7 +6,7 @@ import { lightscaperDesktopProductMetadataPluginCurrentV1 } from './desktop-ligh
 
 /** Smoke automation is statically bundled and invoked only by the paired
  * main-process CLI authority. It adds no preload or renderer filesystem API. */
-export async function bundleLightscaperDesktopMainCurrentV1(repositoryRoot: string, appRoot: string): Promise<void> {
+export async function bundleLightscaperDesktopMainCurrentV1(repositoryRoot: string, appRoot: string) {
 	const renderer = await build({
 		absWorkingDir: repositoryRoot, entryPoints: ['desktop/lightscaper-managed-smoke-renderer-current-v1.ts'],
 		bundle: true, platform: 'browser', target: 'es2022', format: 'iife',

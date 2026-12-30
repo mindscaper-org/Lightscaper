@@ -26,7 +26,7 @@ const GLYPH_WORKING_BYTES = IMAGE_EXPORT_TEXT_FONT_V1.byteLength + 2 * 16 * 1024
 const BUFFER = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), 'buffer')!.get!;
 const SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength')!.get!;
 
-function physicalBytes(frames: readonly Readonly<PixelFrameV1>[]): number {
+function physicalBytes(frames: readonly Readonly<PixelFrameV1>[]) {
 	const backings = new Set(frames.map(frame => Reflect.apply(BUFFER, frame.pixels, []) as ArrayBuffer));
 	return [...backings].reduce((total, buffer) => total + Number(Reflect.apply(SIZE, buffer, [])), 0);
 }
@@ -42,7 +42,7 @@ export async function withPhotoRasterLinearOriginalCurrentV1<Result>(source: Rea
 	return owner.run(async () => {
 		const pixels = owner.floats(descriptor.width * descriptor.height * 4);
 		// Capture before the first task, just as the native Develop owner does.
-		for (let index = 0; index < pixels.length; index++) pixels[index] = index % 4 === 3 ? source.pixels[index]! / 255 : linearKernelDecodedV1(source.pixels[index]! / 255);
+		for (let index = 0; index < pixels.length; index++) pixels[index] = index % 4 === 3 ? source.pixels[index] / 255 : linearKernelDecodedV1(source.pixels[index] / 255);
 		checkRepairSignalV1(signal);
 		const result = await consume(Object.freeze({ descriptor, pixels })); checkRepairSignalV1(signal); return result;
 	});
@@ -100,14 +100,14 @@ export async function withPhotoRasterLinearOutputCurrentV1<Result>(request: Nati
 			const next = owner.floats(plan.sampleCount); await writeLinearGraphicOverlayV1(plan, frame, graphic, next, request.signal); replace(next);
 		};
 		if (request.graphic && request.graphicWatermark) await mark(request.graphic, request.graphicWatermark);
-		const finish = async (glyph: Readonly<PixelFrameV1> | null): Promise<Result> => {
+		const finish = async (glyph: Readonly<PixelFrameV1> | null) => {
 			request.current();
 			const finalBorrowed = [...borrowed, frame, ...(glyph ? [glyph] : [])];
 			const nativeDelivery = request.bitDepth === 16 || request.output && 'profile' in request.output && request.output.profile === 'display-p3';
 			const displayBytes = nativeDelivery ? 0 : frame.descriptor.width * frame.descriptor.height * 4;
 			const maximumOutputBytes = Math.min(MAXIMUM_CODEC_BYTES, PHOTO_RASTER_LINEAR_WORKING_BYTES_CURRENT_V1 - borrowedBytes - ownedBytes - displayBytes);
 			if (maximumOutputBytes < 1_048_576) throw new RangeError('Native raster output has no remaining codec storage budget.');
-			const encode = async (delivery: Readonly<PixelFrameV1>): Promise<Result> => {
+			const encode = async (delivery: Readonly<PixelFrameV1>) => {
 				request.current(); const result = await consume(delivery, PHOTO_DEVELOP_LINEAR_LIMITS_V1.render, maximumOutputBytes, [...finalBorrowed, delivery]); request.current(); return result;
 			};
 			return nativeDelivery ? encode(frame) : withLinearPixelFrameDisplayV1({ frame, signal: request.signal }, encode, 'full');

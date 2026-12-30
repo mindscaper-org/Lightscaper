@@ -14,8 +14,8 @@ export function createPhotoLibrarySessionDevelopCurrentV1(host: PhotoLibraryDeve
 	const bound: PhotoLibraryDevelopSessionHostCurrentV1 = Object.freeze({
 		repository: Object.freeze({ loadPhoto: (...args: Parameters<typeof load>) => Reflect.apply(load, repository, args) as ReturnType<typeof load> }),
 		ready: () => Reflect.apply(initialize, host, []) as ReturnType<typeof initialize>,
-		operation: <Result>(...args: Parameters<typeof operation<Result>>) => Reflect.apply(operation<Result>, host, args) as Promise<Result>,
-		edit: <Result>(...args: Parameters<typeof edit<Result>>) => Reflect.apply(edit<Result>, host, args) as Promise<Result>,
+		operation: <Result>(...args: Parameters<typeof operation<Result>>) => Reflect.apply(operation<Result>, host, args),
+		edit: <Result>(...args: Parameters<typeof edit<Result>>) => Reflect.apply(edit<Result>, host, args),
 		...(host.maskRasters ? { maskRasters: host.maskRasters } : {}),
 		...(host.settingsCurrent ? { settingsCurrent: host.settingsCurrent } : {}),
 		...(host.presetsCurrent ? { presetsCurrent: host.presetsCurrent } : {}),

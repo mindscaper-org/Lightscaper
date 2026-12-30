@@ -38,8 +38,8 @@ export async function createPhotoMediaRestoreNamespaceV1(value: PhotoMediaRestor
 	if (names.has(input.databaseName)) throw new Error('A restore already owns this media database name.');
 	names.add(input.databaseName); activeNames.set(input.factory, names);
 	let held = true;
-	const release = (): void => { if (held) { names.delete(input.databaseName); held = false; } };
-	const claim = (): void => {
+	const release = () => { if (held) { names.delete(input.databaseName); held = false; } };
+	const claim = () => {
 		if (held) return;
 		if (names.has(input.databaseName)) throw new Error('A restore already owns this media database name.');
 		names.add(input.databaseName); held = true;
@@ -93,7 +93,7 @@ class NamespaceOwner {
 		await new Promise<void>((resolve, reject) => {
 			const opening = this.input.open(this.input.databaseName, EDITOR_STORAGE_DATABASE_VERSION);
 			let fresh = false, failed = false, failure: unknown;
-			const refuse = (error: unknown): void => {
+			const refuse = (error: unknown) => {
 				if (!failed) { failed = true; failure = error; }
 				try { opening.transaction?.abort(); } catch { /* Still join the terminal native request. */ }
 			};
@@ -191,14 +191,14 @@ function assertSignal(value: unknown): asserts value is AbortSignal {
 		throw new TypeError('Media restore requires native cancellation behavior.');
 	}
 }
-function check(signal?: AbortSignal): void { if (signal) Reflect.apply(nativeThrow, signal, []); }
-function isAbort(error: unknown, signal?: AbortSignal): boolean {
+function check(signal?: AbortSignal) { if (signal) Reflect.apply(nativeThrow, signal, []); }
+function isAbort(error: unknown, signal?: AbortSignal) {
 	if (signal && Reflect.apply(nativeAborted, signal, []) === true && Object.is(error, Reflect.apply(nativeReason, signal, []))) return true;
 	try { return Reflect.apply(nativeExceptionName, error, []) === 'AbortError'; } catch { return false; }
 }
 function forwardSignal(external?: AbortSignal) {
 	const stop = new NativeAbortController();
-	const forward = (): void => { Reflect.apply(nativeAbort, stop, [Reflect.apply(nativeReason, external!, [])]); };
+	const forward = () => { Reflect.apply(nativeAbort, stop, [Reflect.apply(nativeReason, external!, [])]); };
 	if (external) {
 		Reflect.apply(nativeAdd, external, ['abort', forward, { once: true }]);
 		if (Reflect.apply(nativeAborted, external, []) === true) forward();
@@ -207,7 +207,7 @@ function forwardSignal(external?: AbortSignal) {
 		detach: () => { if (external) Reflect.apply(nativeRemove, external, ['abort', forward]); } };
 }
 
-async function openExisting(open: IDBFactory['open'], name: string, signal?: AbortSignal): Promise<IDBDatabase | null> {
+async function openExisting(open: IDBFactory['open'], name: string, signal?: AbortSignal) {
 	check(signal);
 	return await new Promise<IDBDatabase | null>((resolve, reject) => {
 		const opening = open(name); let absent = false, failed = false, failure: unknown;
@@ -232,12 +232,12 @@ async function openExisting(open: IDBFactory['open'], name: string, signal?: Abo
 	});
 }
 
-async function inspectDatabase(database: IDBDatabase, allocation: PhotoLibraryRestoreAllocationV1, signal?: AbortSignal): Promise<'owned' | 'foreign'> {
+async function inspectDatabase(database: IDBDatabase, allocation: PhotoLibraryRestoreAllocationV1, signal?: AbortSignal) {
 	check(signal);
 	if (database.name !== photoLibraryRestoreNamespacesV1(allocation).mediaDatabaseName || !hasEditorMediaStoreInventory(database)) return 'foreign';
 	const result = await transact(database, EDITOR_MEDIA_STORE_NAMES, 'readonly', async stores => {
 		if (!matchesEditorMediaStoreLayout(database.version, stores)) return 'foreign';
-		const value: unknown = await request(stores.settings!.get(PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1)); check(signal);
+		const value: unknown = await request(stores.settings.get(PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1)); check(signal);
 		try {
 			const wrapper = readClosedDomainRecord(value, 'media namespace owner row', ['key', 'value']);
 			if (readClosedDomainField(wrapper, 'key', 'media namespace owner row') !== PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1) return 'foreign';

@@ -125,7 +125,7 @@ function normalizeMetadata(value: unknown): Readonly<LightscaperDesktopMetadataC
 	return Object.freeze({ schemaVersion: 1, id: 'lightscaper', applicationVersion: row.applicationVersion,
 		applicationVersionChannel: 'candidate', releaseChannel: 'deferred', updateTagPrefix: 'lightscaper-v' });
 }
-async function verifyAppIdentity(root: string, metadata: Readonly<LightscaperDesktopMetadataCurrentV1>): Promise<void> {
+async function verifyAppIdentity(root: string, metadata: Readonly<LightscaperDesktopMetadataCurrentV1>) {
 	const product: unknown = JSON.parse((await read(join(root, 'app'), 'desktop/product.json', 16 * 1024)).toString('utf8'));
 	equal(product, metadata, 'packaged product metadata');
 	const packageValue: unknown = JSON.parse((await read(join(root, 'app'), 'package.json', 16 * 1024)).toString('utf8'));
@@ -144,11 +144,11 @@ async function verifyAppIdentity(root: string, metadata: Readonly<LightscaperDes
 		throw new Error('Lightscaper package metadata does not match its product identity.');
 	}
 }
-async function verifyLicenses(repositoryRoot: string, actual: readonly LightscaperPackageFileCurrentV1[]): Promise<void> {
+async function verifyLicenses(repositoryRoot: string, actual: readonly LightscaperPackageFileCurrentV1[]) {
 	const expected = (await capture(join(repositoryRoot, 'LICENSES'))).map(file => ({ ...file, path: `LICENSES/${file.path}` }));
 	for (const [source, destination] of [['LICENSE', 'Soundscaper-AGPL-3.0.txt'], ['THIRD_PARTY_LICENSES.md', 'THIRD_PARTY_LICENSES.md']]) {
-		const bytes = await read(repositoryRoot, source!);
-		expected.push({ path: destination!, byteLength: bytes.length, sha256: digest(bytes) });
+		const bytes = await read(repositoryRoot, source);
+		expected.push({ path: destination, byteLength: bytes.length, sha256: digest(bytes) });
 	}
 	expected.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 	equal(actual, expected, 'AGPL and third-party notices');

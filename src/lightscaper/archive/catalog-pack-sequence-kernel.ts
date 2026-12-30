@@ -90,7 +90,7 @@ export class PhotoCatalogPackSequence<Profile extends PhotoCatalogPackDocumentPr
 		const size = currentSize ?? this.measure(photo); this.#check(); this.identity.admit(photo);
 		return { input: { photo, original }, size };
 	}
-	#check(): void {
+	#check() {
 		if (this.signal !== undefined) Reflect.apply(CHECK, this.signal, []);
 		if (this.#closed) throw new Error('Photo pack sequence is retired.');
 	}

@@ -5,7 +5,7 @@ import type { PhotoPredicateV2 } from './photo-smart-query-types-v2.ts';
 import type { PhotoCatalogRootV1 } from './types.ts';
 
 /** Validate all branches without allocating a second retained definition/projection. */
-export function validatePhotoSmartCollectionReferencesV1(definition: PhotoSmartCollectionV1, root: PhotoCatalogRootV1): void {
+export function validatePhotoSmartCollectionReferencesV1(definition: PhotoSmartCollectionV1, root: PhotoCatalogRootV1) {
 	if (hasId(root.collections, definition.id)) throw new TypeError('Root and saved collection IDs must be disjoint.');
 	function check(kind: 'folder' | 'keyword' | 'collection', target: string): void {
 		const nodes = kind === 'folder' ? root.folders : kind === 'keyword' ? root.keywords : root.collections;
@@ -24,7 +24,7 @@ export function validatePhotoSmartCollectionReferencesV1(definition: PhotoSmartC
 }
 function hasId(nodes: readonly Readonly<{ id: string }>[], target: string): boolean {
 	let lower = 0, upper = nodes.length;
-	while (lower < upper) { const middle = Math.floor((lower + upper) / 2), node = nodes[middle]!;
+	while (lower < upper) { const middle = Math.floor((lower + upper) / 2), node = nodes[middle];
 		if (node.id === target) return true; if (node.id < target) lower = middle + 1; else upper = middle; }
 	return false;
 }

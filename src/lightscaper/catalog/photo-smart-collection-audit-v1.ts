@@ -39,11 +39,11 @@ export async function auditPhotoSmartCollectionStorageV1(database: IDBDatabase, 
 
 /** The final RW transaction supplies fresh context; archive sources never grant write authority. */
 export function assertPhotoSmartCollectionStorageAuditV1(audit: unknown, database: IDBDatabase,
-	context: PhotoSmartCollectionStorageContextV1, validationRoot: unknown): void {
+	context: PhotoSmartCollectionStorageContextV1, validationRoot: unknown) {
 	const binding = typeof audit === 'object' && audit !== null ? proofs.get(audit) : undefined;
 	if (!binding || binding.database !== database) throw new TypeError('Invalid, consumed or foreign smart collection audit.');
 	if (binding.validationDigest !== digest(readValidatedPhotoCatalogRootV1(validationRoot))) throw new TypeError('Smart collection audit belongs to another root candidate.');
 	if (binding.contextDigest !== photoSmartCollectionAuditContextDigestV1(context)) throw new PhotoCatalogRevisionConflictError('catalog');
 	proofs.delete(audit as object);
 }
-function digest(value: unknown): string { return bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(value)))); }
+function digest(value: unknown) { return bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(value)))); }

@@ -67,14 +67,14 @@ export async function admitLightscaperWindowsJobHelperCurrentV1(options: Readonl
 	return admission;
 }
 
-export async function revalidateLightscaperWindowsJobAdmissionCurrentV1(value: LightscaperWindowsJobAdmissionCurrentV1): Promise<void> {
+export async function revalidateLightscaperWindowsJobAdmissionCurrentV1(value: LightscaperWindowsJobAdmissionCurrentV1) {
 	if (!value || !admissions.has(value)) throw new TypeError('Unissued Windows Job helper admission.');
 	const target = lightscaperWindowsJobTargetCurrentV1(process.platform, process.arch);
 	if (value.helper.target !== target) throw new Error('Windows Job helper target differs from its current host.');
 	await inspectLightscaperWindowsJobHelperCurrentV1({ path: value.helper.path, sha256: value.helper.sha256, target });
 	await inspectSoundscaperNativeBinaryFile({ path: value.executable, target });
 }
-async function canonicalRegularFile(value: string): Promise<string> {
+async function canonicalRegularFile(value: string) {
 	if (typeof value !== 'string' || !isAbsolute(value) || value.includes('\0') || resolve(value) !== value) throw new TypeError('Windows Job binary path must be explicit, absolute and normalized.');
 	const before = await lstat(value);
 	if (!before.isFile() || before.isSymbolicLink()) throw new TypeError('Windows Job binary must be a regular non-symlink file.');
@@ -83,7 +83,7 @@ async function canonicalRegularFile(value: string): Promise<string> {
 	return path;
 }
 function sameFile(a: Readonly<{ size: number; mtimeMs: number; ctimeMs: number; ino: number; dev: number }>,
-	b: Readonly<{ size: number; mtimeMs: number; ctimeMs: number; ino: number; dev: number }>): boolean {
+	b: Readonly<{ size: number; mtimeMs: number; ctimeMs: number; ino: number; dev: number }>) {
 	return a.size === b.size && a.mtimeMs === b.mtimeMs && a.ctimeMs === b.ctimeMs
 		&& (a.ino === 0 || b.ino === 0 || (a.ino === b.ino && a.dev === b.dev));
 }

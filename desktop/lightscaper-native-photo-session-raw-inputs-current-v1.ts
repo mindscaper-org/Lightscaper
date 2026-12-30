@@ -43,13 +43,13 @@ export class LightscaperNativePhotoSessionRawInputsCurrentV1 {
    () => { Reflect.apply(notify, value, []); }, typeof linked === 'function' ? (id, consume, options) => Reflect.apply(linked, value, [id, consume, options]) as Promise<unknown> : undefined);
   owner.#current(); return owner;
  }
- #current(): void { if (this.#closed || this.#cleanup.size) throw new Error('Main RAW input registry is closed or quarantined.'); check(this.#scope.signal); this.#scope.assertCurrent(); check(this.#scope.signal); }
- #own<Value>(task: Promise<Value>): Promise<Value> { this.#tasks.add(task); void task.then(() => { this.#tasks.delete(task); }, () => { this.#tasks.delete(task); }); return task; }
+ #current() { if (this.#closed || this.#cleanup.size) throw new Error('Main RAW input registry is closed or quarantined.'); check(this.#scope.signal); this.#scope.assertCurrent(); check(this.#scope.signal); }
+ #own<Value>(task: Promise<Value>) { this.#tasks.add(task); void task.then(() => { this.#tasks.delete(task); }, () => { this.#tasks.delete(task); }); return task; }
  execute(value: unknown, signal: AbortSignal, reserved?: Booking): Promise<unknown> {
   // The authenticated parent already captured its fixed operation header.
   // Cleanup stays available after stop and outside normal RPC data capacity.
   let resolve!: (value: unknown) => void, reject!: (error: unknown) => void;
-  const work = new Promise<unknown>((yes, no) => { resolve = yes; reject = no; }); void this.#own(work); let delegated = false;
+  const work = new Promise((yes, no) => { resolve = yes; reject = no; }); void this.#own(work); let delegated = false;
   try {
    const input = record(value, 'Main RAW input packet', ['operation', 'handle', 'expectedBytes', 'expectedSha256', 'sequence', 'offset', 'bytes'], ['operation']);
    const operation = field(input, 'operation', 'Main RAW input packet');
@@ -67,7 +67,7 @@ export class LightscaperNativePhotoSessionRawInputsCurrentV1 {
    }
   } catch (error) { if (!delegated) reserved?.abandon(); reject(error); } return work;
  }
- #entry(value: unknown): Entry {
+ #entry(value: unknown) {
   const handle = handleOf(value, 'raw-input'), entry = this.#entries.get(handle.id);
   if (!entry || entry.closing) throw new ReferenceError('Main RAW input is missing or retiring.'); this.#handles.owner(handle, 'raw-input'); return entry;
  }
@@ -128,11 +128,11 @@ export class LightscaperNativePhotoSessionRawInputsCurrentV1 {
    let selected: ReturnType<typeof link> | undefined;
    try {
     const descriptor = Object.getOwnPropertyDescriptor(options, 'signal'), caller: unknown = descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
-    if (caller !== undefined) assertPhotoStackQuerySignalV1(caller); selected = link(caller as AbortSignal | undefined, this.#scope.signal);
+    if (caller !== undefined) assertPhotoStackQuerySignalV1(caller); selected = link(caller, this.#scope.signal);
     const config = record(options, 'RAW input borrow options', ['signal'], []);
     if ((Object.hasOwn(config, 'signal') ? field(config, 'signal', 'RAW input borrow options') : undefined) !== caller || typeof consume !== 'function') throw new TypeError('RAW input borrow changed its native cancellation/consumer.');
     const linked = selected;
-    const finish = (outcome: { value: Value } | { error: unknown }): void => {
+    const finish = (outcome: { value: Value } | { error: unknown }) => {
      try { linked.detach(); } catch (cleanup) { this.#quarantine(cleanup); reject(new AggregateError([...('error' in outcome ? [outcome.error] : []), cleanup], 'RAW input consumer and signal retirement failed.', { cause: cleanup })); return; }
      if ('error' in outcome) reject(outcome.error); else resolve(outcome.value);
     };
@@ -143,7 +143,7 @@ export class LightscaperNativePhotoSessionRawInputsCurrentV1 {
    } return work;
   } catch (error) { return Promise.reject(error); }
  }
- async #borrow<Value>(entry: Entry, consume: (view: Readonly<View>) => Value | PromiseLike<Value>, signal: AbortSignal): Promise<Value> {
+ async #borrow<Value>(entry: Entry, consume: (view: Readonly<View>) => Value | PromiseLike<Value>, signal: AbortSignal) {
   const source = entry.read!; const read = source.read, close = source.close; const active = new Set<Promise<Uint8Array>>(); let ended = false, busy = false;
   let failed = false, primary: unknown, result!: Value;
   const current = () => { this.#current(); check(signal); };
@@ -155,24 +155,24 @@ export class LightscaperNativePhotoSessionRawInputsCurrentV1 {
     void work.then(() => { active.delete(work); busy = false; }, () => { active.delete(work); busy = false; }); return work;
    } }); result = await consume(view); current();
   } catch (error) { failed = true; primary = error; }
-  ended = true; const failures: unknown[] = failed ? [primary] : [];
+  ended = true; const failures = failed ? [primary] : [];
   const reads = await Promise.allSettled([...active]); for (const read of reads) if (read.status === 'rejected' && !failures.some(held => Object.is(held, read.reason))) failures.push(read.reason as unknown);
   try { await Reflect.apply(close, source, []); } catch (cleanup) { this.#quarantine(cleanup); failures.push(cleanup); }
   if (failures.length === 1) throw failures[0]; if (failures.length > 1) throw new AggregateError(failures, 'RAW input consumer and actual source retirement failed.', { cause: failures[0] }); return result;
  }
- #retire(entry: Entry): Promise<void> {
+ #retire(entry: Entry) {
   if (entry.closing) return entry.closing;
-  let resolve!: () => void, reject!: (error: unknown) => void; entry.closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+  let resolve!: () => void, reject!: (error: unknown) => void; entry.closing = new Promise((yes, no) => { resolve = yes; reject = no; });
   void (async () => {
    await Promise.allSettled([entry.opening, ...(entry.writing ? [entry.writing] : []), ...(entry.finishing ? [entry.finishing] : []), ...(entry.borrowing ? [entry.borrowing] : [])]);
    const upload = entry.upload ?? (await entry.opening.catch(() => undefined)); if (upload) await upload.close();
    if (this.#cleanup.size) throw new AggregateError([...this.#cleanup], 'RAW input retirement remains quarantined.'); this.#entries.delete(entry.handle.id);
   })().then(resolve, error => { this.#quarantine(error); reject(error); }); return entry.closing;
  }
- #quarantine(error: unknown): void { this.#cleanup.add(error); QUARANTINE.add(this); this.#closed = true; if (this.#notified) return; this.#notified = true; try { this.#notify(); } catch (secondary) { this.#cleanup.add(secondary); } }
+ #quarantine(error: unknown) { this.#cleanup.add(error); QUARANTINE.add(this); this.#closed = true; if (this.#notified) return; this.#notified = true; try { this.#notify(); } catch (secondary) { this.#cleanup.add(secondary); } }
  close(): Promise<void> {
   if (this.#closing) return this.#closing; this.#closed = true;
-  let resolve!: () => void, reject!: (error: unknown) => void; this.#closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+  let resolve!: () => void, reject!: (error: unknown) => void; this.#closing = new Promise((yes, no) => { resolve = yes; reject = no; });
   const tasks = [...this.#tasks], retirements = [...this.#entries.values()].map(entry => this.#handles.close(entry.handle, 'raw-input'));
   void Promise.allSettled([...tasks, ...retirements]).then(() => { if (this.#cleanup.size) throw new AggregateError([...this.#cleanup], 'Main RAW input registry actual retirement is unproved.'); }).then(resolve, reject); return this.#closing;
  }

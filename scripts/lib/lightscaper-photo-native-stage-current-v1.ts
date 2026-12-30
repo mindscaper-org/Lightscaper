@@ -8,9 +8,9 @@ import { verifyDesktopLightscaperRawRuntimeCurrentV1 as verifyWasm } from './des
 const MANIFEST = 'config/lightscaper-native-photo-payload-current-v1.json', QUARANTINE = new Set<object>();
 type Options = Readonly<{ repositoryRoot: string; buildResultRoot: string; runtimeRoot: string; applicationRoot: string; target: string; signal?: AbortSignal; allowWorkingTree?: boolean }>;
 const CHECK = AbortSignal.prototype.throwIfAborted;
-function check(signal?: AbortSignal): void { if (signal) Reflect.apply(CHECK, signal, []); }
-async function absent(path: string): Promise<boolean> { try { await lstat(path); return false; } catch (error) { if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return true; throw error; } }
-function same(a: unknown, b: unknown): void { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error('Photo native actual closure differs from its protected result.'); }
+function check(signal?: AbortSignal) { if (signal) Reflect.apply(CHECK, signal, []); }
+async function absent(path: string) { try { await lstat(path); return false; } catch (error) { if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return true; throw error; } }
+function same(a: unknown, b: unknown) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error('Photo native actual closure differs from its protected result.'); }
 export async function stageLightscaperPhotoNativeCurrentV1(options: Options) {
  check(options.signal); const result = await verifyBuild(options);
  if (result.sourceRevision === null && options.allowWorkingTree !== true) throw new Error('Production Photo staging requires a real source revision.');
@@ -41,7 +41,7 @@ export async function stageLightscaperPhotoNativeCurrentV1(options: Options) {
    try { await file.close(); } catch (cleanup) { const error = new AggregateError([primary, cleanup], 'Photo native manifest and close failed.'); unretired = true; QUARANTINE.add({ file, result, error }); throw error; } throw primary;
   }
   try { await file.close(); } catch (error) { unretired = true; QUARANTINE.add({ file, result, error }); throw error; }
-  return Object.freeze({ schemaVersion: 1 as const, kind: 'lightscaper-photo-native-stage-current-v1' as const, target: result.target, sourceRevision: result.sourceRevision,
+  return Object.freeze({ schemaVersion: 1, kind: 'lightscaper-photo-native-stage-current-v1', target: result.target, sourceRevision: result.sourceRevision,
    sourceInventorySha256: result.sourceInventorySha256, files: result.files });
  } catch (error) { primary = error; }
  {
@@ -58,6 +58,6 @@ export async function verifyLightscaperPhotoNativeStageCurrentV1(options: Option
  try { actual = JSON.parse(bytes.toString('utf8')) as unknown; } finally { bytes.fill(0); }
  same(actual, result); same(await inventory(join(runtime, 'photo-native/current-v1', result.target)), result.files);
  await verifyWasm({ runtimeRoot: runtime });
- return Object.freeze({ schemaVersion: 1 as const, kind: 'lightscaper-photo-native-stage-current-v1' as const, target: result.target, sourceRevision: result.sourceRevision,
+ return Object.freeze({ schemaVersion: 1, kind: 'lightscaper-photo-native-stage-current-v1', target: result.target, sourceRevision: result.sourceRevision,
   sourceInventorySha256: result.sourceInventorySha256, files: result.files });
 }

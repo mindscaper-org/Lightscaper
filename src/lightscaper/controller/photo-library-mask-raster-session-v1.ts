@@ -47,7 +47,7 @@ export function createPhotoLibraryMaskRasterSourceV1(host: Host): Readonly<MaskR
 	} });
 }
 
-function captureSelectedSource(value: unknown): Readonly<MaskRasterSourcePortV1> {
+function captureSelectedSource(value: unknown) {
 	if (value === null || typeof value !== 'object') throw new TypeError('Selected brush resources require their own source.');
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'source');
 	if (!descriptor || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Selected brush resources require an own data source.');

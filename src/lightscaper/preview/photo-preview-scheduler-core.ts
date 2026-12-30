@@ -66,8 +66,8 @@ const addListener = EventTarget.prototype.addEventListener, removeListener = Eve
 const throwIfAborted = AbortSignal.prototype.throwIfAborted;
 const abortReason = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
 const nativeAborted = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'aborted')!.get!;
-function check(signal: AbortSignal): void { Reflect.apply(throwIfAborted, signal, []); }
-function aborted(signal: AbortSignal): boolean { return Reflect.apply(nativeAborted, signal, []) === true; }
+function check(signal: AbortSignal) { Reflect.apply(throwIfAborted, signal, []); }
+function aborted(signal: AbortSignal) { return Reflect.apply(nativeAborted, signal, []) === true; }
 
 /** Scalar demand queue; one callback-scoped native frame and one independent preview at a time. */
 export class PhotoPreviewSchedulerCore<Prepared extends PhotoPreviewPreparedCore = PreparedPhotoPreviewV1, Plan extends { readonly key: string } = PhotoPreviewPlanV1> {
@@ -238,7 +238,7 @@ export class PhotoPreviewSchedulerCore<Prepared extends PhotoPreviewPreparedCore
 			...(persistenceError === undefined ? {} : { persistenceError }), ...(cleanupErrors.length ? { cleanupErrors: Object.freeze(cleanupErrors) } : {}) });
 	}
 
-	async #current(photoId: string, signal: AbortSignal): Promise<PhotoPreviewSchedulerAdmittedPhoto | null> {
+	async #current(photoId: string, signal: AbortSignal) {
 		check(signal); const value = await this.#ports.loadPhoto(photoId); check(signal);
 		if (value === null) return null;
 		const photo = this.#normalizePhoto(value);
@@ -246,7 +246,7 @@ export class PhotoPreviewSchedulerCore<Prepared extends PhotoPreviewPreparedCore
 		return photo;
 	}
 
-	async #matches(photoId: string, binding: PhotoPreviewOriginalBindingV1, signal: AbortSignal): Promise<boolean> {
+	async #matches(photoId: string, binding: PhotoPreviewOriginalBindingV1, signal: AbortSignal) {
 		const current = await this.#current(photoId, signal);
 		return current !== null && JSON.stringify(originalBinding(current)) === JSON.stringify(binding);
 	}
@@ -269,7 +269,7 @@ export class PhotoPreviewSchedulerCore<Prepared extends PhotoPreviewPreparedCore
 		this.#active = null; this.#activeTask = null; this.#start();
 	}
 
-	#settle(job: Job<Prepared>, subscriber: Subscriber<Prepared>): void {
+	#settle(job: Job<Prepared>, subscriber: Subscriber<Prepared>) {
 		subscriber.settled = true; job.subscribers.delete(subscriber); this.#pendingRequests -= 1;
 		if (subscriber.signal) Reflect.apply(removeListener, subscriber.signal, ['abort', subscriber.abort]);
 	}
@@ -280,4 +280,4 @@ function originalBinding(photo: PhotoPreviewSchedulerAdmittedPhoto): Readonly<Ph
 		contentSha256: photo.original.contentSha256, byteLength: photo.original.byteLength, width: photo.original.width, height: photo.original.height });
 }
 
-function closedError(): Error { return new Error('Photo preview scheduler is closed.'); }
+function closedError() { return new Error('Photo preview scheduler is closed.'); }
