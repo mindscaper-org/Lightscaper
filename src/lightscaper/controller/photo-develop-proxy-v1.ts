@@ -6,6 +6,6 @@ export type PhotoDevelopProxyViewV1 = PhotoDevelopFrameViewV1;
 
 /** Compatibility entrypoint; the owning pipeline selects its fixed proxy profile. */
 export function withPhotoDevelopProxyV1<Result>(value: unknown,
-	consume: (view: Readonly<PhotoDevelopProxyViewV1>) => Result | Promise<Result>): Promise<Result> {
+	consume: (view: Readonly<PhotoDevelopProxyViewV1>) => Result | Promise<Result>) {
 	return withPhotoDevelopProxyFrameV1(value, consume);
 }

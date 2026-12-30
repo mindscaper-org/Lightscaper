@@ -20,7 +20,7 @@ export function undoPhotoLibraryBatchRenameCurrentV1(ports: PhotoBatchRenameSess
 
 /** The Current child borrows its parent's writer/owner/lifetime, never a second one. */
 export function createPhotoLibraryBatchRenameSessionCurrentV1(ports: PhotoBatchRenameSessionPortsCurrentV1,
-	assertAccepting: () => void): Readonly<PhotoLibraryBatchRenamePortV1> {
+	assertAccepting: () => void) {
 	return Object.freeze<PhotoLibraryBatchRenamePortV1>({
 		readBatchRenameSelection: (ids, options) => readPhotoLibraryBatchRenameSelectionCurrentV1(ports, ids, options),
 		planBatchRename: request => { assertAccepting(); return planPhotoLibraryBatchRenameV1(request); },

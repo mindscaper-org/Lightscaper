@@ -58,7 +58,7 @@ export function normalizePhotoSmartQueryV1(value: unknown): PhotoSmartQueryV1 {
 }
 
 /** Evaluation never interprets scripts, regexes, filesystem paths, or missing timezone offsets. */
-export function matchesPhotoQueryV1(photo: PhotoDocumentV1, value: unknown): boolean {
+export function matchesPhotoQueryV1(photo: PhotoDocumentV1, value: unknown) {
 	return matchesNormalizedPhotoQuerySubjectV1({ rating: photo.rating, flag: photo.flag, colorLabel: photo.colorLabel,
 		folderId: photo.folderId, keywordIds: photo.keywordIds, fileName: photo.metadata.fileName,
 		captureLocal: photo.metadata.captureTime?.local ?? null }, normalizePhotoSmartQueryV1(value));
@@ -66,7 +66,7 @@ export function matchesPhotoQueryV1(photo: PhotoDocumentV1, value: unknown): boo
 
 export type PhotoQuerySubjectV1 = Pick<PhotoSummaryV1, 'rating' | 'flag' | 'colorLabel' | 'folderId' | 'fileName' | 'captureLocal'> & Readonly<{ keywordIds: readonly string[] }>;
 /** The caller supplies an already normalized query and metadata-only trusted subject. */
-export function matchesNormalizedPhotoQuerySubjectV1(photo: PhotoQuerySubjectV1, value: PhotoSmartQueryV1): boolean {
+export function matchesNormalizedPhotoQuerySubjectV1(photo: PhotoQuerySubjectV1, value: PhotoSmartQueryV1) {
 	function visit(query: PhotoSmartQueryV1): boolean {
 		switch (query.kind) {
 			case 'all': return query.terms.every(visit);
@@ -87,7 +87,7 @@ export function matchesNormalizedPhotoQuerySubjectV1(photo: PhotoQuerySubjectV1,
 	return visit(value);
 }
 
-export function validatePhotoQueryReferencesV1(query: PhotoSmartQueryV1, folders: ReadonlySet<string>, keywords: ReadonlySet<string>): void {
+export function validatePhotoQueryReferencesV1(query: PhotoSmartQueryV1, folders: ReadonlySet<string>, keywords: ReadonlySet<string>) {
 	switch (query.kind) {
 		case 'all':
 		case 'any':

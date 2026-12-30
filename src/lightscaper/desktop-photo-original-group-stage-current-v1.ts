@@ -11,7 +11,7 @@ const BYTE_LENGTH = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8A
  * must authenticate the actual bytes from that locator before sharing a File.
  * Only a single private <=1MiB copy exists; no second OPFS stage is created. */
 export async function authenticateDesktopPhotoOriginalGroupAliasCurrentV1(original: Readonly<PhotoOriginalV1>,
-	pull: (offset: number, length: number) => Promise<unknown>, signal: AbortSignal): Promise<void> {
+	pull: (offset: number, length: number) => Promise<unknown>, signal: AbortSignal) {
 	const hash = sha256.create();
 	try {
 		for (let offset = 0; offset < original.byteLength;) {

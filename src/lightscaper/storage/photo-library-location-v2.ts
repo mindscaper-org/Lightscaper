@@ -33,7 +33,7 @@ export function readPhotoLibraryLocationPointerV2(value: unknown): PhotoLibraryL
 	const detached: Record<string, unknown> = {};
 	for (const key of Object.keys(input)) detached[key] = field(key);
 	if (new TextEncoder().encode(JSON.stringify(detached)).byteLength > PHOTO_LIBRARY_LOCATION_POINTER_MAXIMUM_BYTES_V2) throw new RangeError('Photo library pointer exceeds its scalar byte bound.');
-	return Object.freeze(detached) as unknown as PhotoLibraryLocationPointer;
+	return Object.freeze(detached) as PhotoLibraryLocationPointer;
 }
 
 export function photoLibraryRestorePointerV2(value: unknown): Readonly<PhotoLibraryLocationPointerV2> {

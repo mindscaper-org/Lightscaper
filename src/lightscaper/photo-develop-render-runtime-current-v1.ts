@@ -42,7 +42,7 @@ export function createPhotoDevelopRenderRuntimeCurrentV1(optionsValue: PhotoDeve
 }
 
 async function render<Result>(resolution: 'proxy' | 'full', request: unknown,
-	consume: (view: PhotoLibraryDevelopProxyViewV3) => Result | Promise<Result>, options: PhotoDevelopFrameOptionsV3): Promise<Result> {
+	consume: (view: PhotoLibraryDevelopProxyViewV3) => Result | Promise<Result>, options: PhotoDevelopFrameOptionsV3) {
 	const signalField = typeof request === 'object' && request !== null ? Object.getOwnPropertyDescriptor(request, 'signal') : undefined;
 	if (signalField && !Object.hasOwn(signalField, 'value')) throw new TypeError('Current render signal must be an own data property.');
 	const signal = captureRepairSignalV1(signalField?.value), check = () => { checkRepairSignalV1(signal); }; check();

@@ -6,6 +6,6 @@ import { withPhotoLibraryCollectionHandoffForProfileV1 } from './internal/photo-
 
 /** Full retained Current admission precedes the selected dual-resource scope. */
 export function withPhotoLibraryCollectionHandoffCurrentV1<Result>(ports: PhotoLibrarySessionPortsCurrentV1, catalogId: string,
-	request: Readonly<PhotoLibraryCollectionHandoffRequestV2>, consume: (view: Readonly<PhotoLibraryCollectionHandoffViewV2>) => Result | Promise<Result>, signal: AbortSignal): Promise<Result> {
+	request: Readonly<PhotoLibraryCollectionHandoffRequestV2>, consume: (view: Readonly<PhotoLibraryCollectionHandoffViewV2>) => Result | Promise<Result>, signal: AbortSignal) {
 	return withPhotoLibraryCollectionHandoffForProfileV1('current3', ports, catalogId, request, view => consume(view as Readonly<PhotoLibraryCollectionHandoffViewV2>), signal);
 }

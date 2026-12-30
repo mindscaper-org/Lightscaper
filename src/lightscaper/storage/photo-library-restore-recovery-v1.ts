@@ -99,7 +99,7 @@ function nativeNamespaces(indexedDB: IDBFactory): Readonly<PhotoLibraryRestoreRe
 		throw new TypeError('Restore recovery requires durable IndexedDB.');
 	}
 	const open = indexedDB.open.bind(indexedDB), remove = indexedDB.deleteDatabase.bind(indexedDB);
-	const factory = Object.freeze({ open, deleteDatabase: remove }) as unknown as IDBFactory;
+	const factory = Object.freeze({ open, deleteDatabase: remove }) as IDBFactory;
 	const component = (name: string, allocation: Readonly<PhotoLibraryRestoreAllocationV1>) => {
 		const names = photoLibraryRestoreNamespacesV1(allocation);
 		if (name === names.catalogDatabaseName) return 'catalog';

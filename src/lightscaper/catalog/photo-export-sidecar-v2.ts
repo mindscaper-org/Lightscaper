@@ -11,9 +11,9 @@ export interface PhotoExportSidecarV2 extends Omit<PhotoExportSidecarV1, 'schema
 	readonly photoSchemaVersion: 3;
 	readonly version: Omit<PhotoExportSidecarV1['version'], 'develop'> & { readonly develop: Readonly<ImageDevelopStateThroughV3> };
 }
-export function createPhotoExportSidecarV2(value: unknown, binding: PhotoExportSidecarBindingV1): PhotoExportSidecarV2 {
+export function createPhotoExportSidecarV2(value: unknown, binding: PhotoExportSidecarBindingV1) {
 	return createPhotoExportSidecarForProfileV1('current2', value, binding);
 }
-export function normalizePhotoExportSidecarV2(value: unknown): PhotoExportSidecarV2 { return normalizePhotoExportSidecarForProfileV1('current2', value); }
-export function serializePhotoExportSidecarV2(value: unknown): string { return serializePhotoExportSidecarForProfileV1('current2', value); }
-export function parsePhotoExportSidecarV2(value: string): PhotoExportSidecarV2 { return parsePhotoExportSidecarForProfileV1('current2', value); }
+export function normalizePhotoExportSidecarV2(value: unknown) { return normalizePhotoExportSidecarForProfileV1('current2', value); }
+export function serializePhotoExportSidecarV2(value: unknown) { return serializePhotoExportSidecarForProfileV1('current2', value); }
+export function parsePhotoExportSidecarV2(value: string) { return parsePhotoExportSidecarForProfileV1('current2', value); }

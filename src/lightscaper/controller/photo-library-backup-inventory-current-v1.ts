@@ -6,7 +6,7 @@ import { borrowPhotoLibraryBackupInventoryPortsForProfileV1, capturePhotoLibrary
 	type PhotoLibraryBackupInventoryPortsCurrentV1 } from './internal/photo-library-backup-inventory-kernel-v1.ts';
 export type { PhotoLibraryBackupInventoryPortsCurrentV1 } from './internal/photo-library-backup-inventory-kernel-v1.ts';
 
-export function borrowPhotoLibraryBackupInventoryPortsCurrentV1(ports: PhotoLibraryBackupInventoryPortsCurrentV1): PhotoLibraryBackupInventoryPortsCurrentV1 {
+export function borrowPhotoLibraryBackupInventoryPortsCurrentV1(ports: PhotoLibraryBackupInventoryPortsCurrentV1) {
 	return borrowPhotoLibraryBackupInventoryPortsForProfileV1('current3', ports);
 }
 export async function capturePhotoLibraryBackupInventoryCurrentV1(catalogId: string, borrowed: PhotoLibraryBackupInventoryPortsCurrentV1,

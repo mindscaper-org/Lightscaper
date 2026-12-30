@@ -16,13 +16,13 @@ import { field, id, record } from './value-validation.ts';
 export interface PhotoCatalogRestoreAuditTotalsV2 { memberships: number; stackMemberships: number; legacyRows: number }
 
 export function auditPhotoCatalogRestoreRecordV2(stores: PhotoCatalogRestoreStoresV1, store: PhotoCatalogRestoreStoreV1,
-	key: string, context: PhotoCatalogRestoreFinalizeContextV2, totals: PhotoCatalogRestoreAuditTotalsV2): Promise<void> {
+	key: string, context: PhotoCatalogRestoreFinalizeContextV2, totals: PhotoCatalogRestoreAuditTotalsV2) {
 	return auditPhotoCatalogRestoreRecordForProfileV1('legacy2', stores, store, key, context, totals);
 }
 
 /** One source and its independently bounded projections at a time; this is not a whole-heap byte claim. */
 export async function auditPhotoCatalogRestoreRecordForProfileV1<Profile extends PhotoCatalogRestoreProfileV1>(profile: Profile, stores: PhotoCatalogRestoreStoresV1, store: PhotoCatalogRestoreStoreV1,
-	key: string, context: PhotoCatalogRestoreFinalizeContextForProfileV1<Profile>, totals: PhotoCatalogRestoreAuditTotalsV2): Promise<void> {
+	key: string, context: PhotoCatalogRestoreFinalizeContextForProfileV1<Profile>, totals: PhotoCatalogRestoreAuditTotalsV2) {
 	assertPhotoCatalogRestoreProfileV1(profile);
 	if (store === 'photos') {
 		const rows = await photoRows(profile, stores, key, context);
@@ -57,7 +57,7 @@ export async function auditPhotoCatalogRestoreRecordForProfileV1<Profile extends
 	}
 }
 
-export function auditPhotoCatalogRestoreKeyV2(store: PhotoCatalogRestoreStoreV1, key: string, catalogId: string): void {
+export function auditPhotoCatalogRestoreKeyV2(store: PhotoCatalogRestoreStoreV1, key: string, catalogId: string) {
 	// Every expected derived key/value was checked forward. Native unique primary keys plus exact
 	// global counts prove the bijection; reverse inventory never reloads full metadata or recipes.
 	if (store === 'photoSmartCollectionSummaries') { readPhotoSmartCollectionAuditKeyV1(key, catalogId); return; }

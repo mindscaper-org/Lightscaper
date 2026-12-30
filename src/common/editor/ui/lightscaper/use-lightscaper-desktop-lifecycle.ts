@@ -21,7 +21,7 @@ interface LightscaperDesktopScope {
 
 /** No feature is opened by mounting the desktop bridge. Existing menu/dialog
 	* owners decide whether closing can preserve the current authoring state. */
-export function useLightscaperDesktopLifecycle(options: LightscaperDesktopLifecycleHookOptions): void {
+export function useLightscaperDesktopLifecycle(options: LightscaperDesktopLifecycleHookOptions) {
 	useLightscaperPhotoBackendWorkspaceCurrentV1(options);
 	const diagnostic = useContext(PhotoLibraryDebugSoakContextCurrentV1);
 	const latest = useRef(options); latest.current = options;

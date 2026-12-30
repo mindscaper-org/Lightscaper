@@ -8,7 +8,7 @@ import { LIGHTSCAPER_CATALOG_LIMITS, type PhotoCatalogRootV1, type PhotoDocument
 import { field, id, integer, localTimestamp, name, oneOf, record, requireSchema } from './value-validation.ts';
 import { PHOTO_FLAGS, PHOTO_COLOR_LABELS } from './smart-query.ts';
 
-export function photoStorageKey(catalogId: string, photoId: string): string {
+export function photoStorageKey(catalogId: string, photoId: string) {
 	return `${id(catalogId, 'catalog ID')}|${id(photoId, 'photo ID')}`;
 }
 
@@ -27,7 +27,7 @@ export function readIndexState(value: unknown): PhotoCatalogIndexStateV1 {
 		photoCount: integer(field(input, 'photoCount'), 0, LIGHTSCAPER_CATALOG_LIMITS.maximumPhotos, 'catalog photo count') });
 }
 
-export function photoSummary(photo: PhotoCatalogIndexSourceV1): PhotoSummaryV1 {
+export function photoSummary(photo: PhotoCatalogIndexSourceV1) {
 	return readPhotoSummary({ key: photoStorageKey(photo.catalogId, photo.id), catalogId: photo.catalogId,
 		photoId: photo.id, photoRevision: photo.revision, fileName: photo.metadata.fileName,
 		captureLocal: photo.metadata.captureTime?.local ?? null, rating: photo.rating, flag: photo.flag,
@@ -67,7 +67,7 @@ export function readStoredPhoto(value: unknown): PhotoDocumentV1 {
 	return photo;
 }
 
-export function filterScope(catalogId: string, value?: PhotoCatalogFilterV1): string {
+export function filterScope(catalogId: string, value?: PhotoCatalogFilterV1) {
 	const catalog = id(catalogId, 'catalog filter ID');
 	if (value === undefined) return `${catalog}|all`;
 	const input = record(value, 'catalog filter', ['kind', 'id', 'value'], ['kind']);

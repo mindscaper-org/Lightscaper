@@ -5,6 +5,6 @@ import type { PhotoLibraryImageHandoffViewV2 } from '../../common/editor/photo-l
 import type { PhotoLibrarySessionPortsCurrentV1 } from './photo-library-session-ports-current-v1.ts';
 import { withPhotoLibraryImageHandoffForProfileV1 } from './internal/photo-library-image-handoff-kernel-v1.ts';
 /** Full Current saved facts and actual dual-body custody share the selected operation. */
-export function withPhotoLibraryImageHandoffCurrentV1<Result>(ports: PhotoLibrarySessionPortsCurrentV1, catalogId: string, request: Readonly<PhotoLibraryImageHandoffRequestV1>, consume: (view: Readonly<PhotoLibraryImageHandoffViewV2>) => Result | Promise<Result>, signal: AbortSignal): Promise<Result> {
+export function withPhotoLibraryImageHandoffCurrentV1<Result>(ports: PhotoLibrarySessionPortsCurrentV1, catalogId: string, request: Readonly<PhotoLibraryImageHandoffRequestV1>, consume: (view: Readonly<PhotoLibraryImageHandoffViewV2>) => Result | Promise<Result>, signal: AbortSignal) {
 	return withPhotoLibraryImageHandoffForProfileV1('current3', ports, catalogId, request, view => consume(view as Readonly<PhotoLibraryImageHandoffViewV2>), signal);
 }

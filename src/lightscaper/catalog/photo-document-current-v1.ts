@@ -22,7 +22,7 @@ export function parsePhotoDocumentCurrentV1(value: string): PhotoDocumentCurrent
 	assertPhotoDocumentByteBudgetV1(value);
 	const parsed: unknown = JSON.parse(value); return normalizePhotoDocumentCurrentV1(parsed);
 }
-export function serializePhotoDocumentCurrentV1(value: unknown): string {
+export function serializePhotoDocumentCurrentV1(value: unknown) {
 	const text = canonicalPhotoDocumentJsonV1(normalizePhotoDocumentCurrentV1(value));
 	assertPhotoDocumentByteBudgetV1(text); return text;
 }

@@ -7,6 +7,6 @@ export interface PhotoRasterExportBatchCurrentV1 extends Omit<PhotoRasterExportB
 	readonly output?: Readonly<PhotoRasterExportOutputCurrentV1>;
 }
 /** Outer Batch1 remains exact; only this fixed profile admits nested Output2. */
-export function capturePhotoRasterExportBatchCurrentV1(value: unknown): Readonly<PhotoRasterExportBatchCurrentV1> {
+export function capturePhotoRasterExportBatchCurrentV1(value: unknown) {
 	return capturePhotoRasterExportBatchForProfileV1('current3', value);
 }

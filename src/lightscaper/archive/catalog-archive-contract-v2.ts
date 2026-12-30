@@ -35,13 +35,13 @@ export function normalizePhotoCatalogArchiveV2(value: unknown): PhotoCatalogArch
 	return Object.freeze({ ...photos, schemaVersion: 2, stackCount, stackPacks: Object.freeze(stackPacks) });
 }
 
-export function serializePhotoCatalogArchiveV2(value: unknown): string {
+export function serializePhotoCatalogArchiveV2(value: unknown) {
 	const text = serializeScapeProjectDocument(normalizePhotoCatalogArchiveV2(value), { currentProjectSchemaFamily: 'lightscaper' });
 	if (new TextEncoder().encode(text).byteLength > LIMITS.maximumDocumentBytes) throw new RangeError('Photo archive document exceeds its byte limit.');
 	return text;
 }
 
-export function assertPhotoCatalogPackManifestV2(document: PhotoCatalogArchiveDocumentV2, manifest: ScapeManifest): void {
+export function assertPhotoCatalogPackManifestV2(document: PhotoCatalogArchiveDocumentV2, manifest: ScapeManifest) {
 	if (manifest.project.schemaFamily !== 'lightscaper' || manifest.project.schemaVersion !== 2) throw new TypeError('Archive manifest schema differs from its document.');
 	if (manifest.assets.length !== document.packs.length + document.stackPacks.length) throw new RangeError('Archive manifest has a different asset pack count.');
 	const photoIds = new Set(document.packs.map(pack => pack.id));
@@ -54,7 +54,7 @@ export function assertPhotoCatalogPackManifestV2(document: PhotoCatalogArchiveDo
 	}
 }
 
-export function admitPhotoArchiveStackV2(stack: PhotoStackV1, catalogId: string, identities: PhotoCatalogArchiveIdentityLedger): void {
+export function admitPhotoArchiveStackV2(stack: PhotoStackV1, catalogId: string, identities: PhotoCatalogArchiveIdentityLedger) {
 	if (stack.catalogId !== catalogId) throw new RangeError('Photo stack belongs to another archive catalog.');
 	identities.admitStack(stack.id, stack.photoIds);
 }

@@ -55,7 +55,7 @@ export default function PhotoFramescaperCollectionHandoffDialog(props: PhotoFram
 		Reflect.apply(CHECK, current.stop.signal, []);
 		if (!present(current)) throw new DOMException('Collection handoff presentation is closed.', 'AbortError');
 	}, [present]);
-	const retire = useCallback((current: Scope): Promise<void> => {
+	const retire = useCallback((current: Scope) => {
 		if (current.retirement) return current.retirement;
 		current.closed = true; current.stop.abort();
 		const joined = Promise.allSettled([current.before, current.reading, current.preparing, current.active, owner.cancelAndJoin()]).then(results => {

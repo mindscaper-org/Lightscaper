@@ -23,7 +23,7 @@ export function bindDebugMethodCurrentV1<T extends (...args: never[]) => unknown
 	if (typeof method !== 'function') throw new TypeError('Diagnostic owner method is unavailable.');
 	return ((...args: Parameters<T>) => Reflect.apply(method, receiver, args)) as T;
 }
-export function debugCheckCurrentV1(signal?: AbortSignal): void { if (signal) Reflect.apply(CHECK, signal, []); }
+export function debugCheckCurrentV1(signal?: AbortSignal) { if (signal) Reflect.apply(CHECK, signal, []); }
 export function captureDebugFilesCurrentV1(files: readonly File[], iterations = 3): readonly File[] {
 	if (!Number.isSafeInteger(iterations) || iterations < 1 || iterations > 100) throw new RangeError('Diagnostic rounds must be between 1 and 100.');
 	if (!Array.isArray(files) || files.length < 1 || files.length > 32) throw new RangeError('Choose 1–32 tiny diagnostic files.');
@@ -39,7 +39,7 @@ export function captureDebugFilesCurrentV1(files: readonly File[], iterations = 
 export function debugCleanupFailureCurrentV1(primary: readonly unknown[], cleanup: unknown, owner: object): AggregateError {
 	QUARANTINE.add(owner); const error = new AggregateError([...primary, cleanup], 'Library diagnostic cleanup is unproved; actual owners retained.', { cause: cleanup }); FAILURES.add(error); return error;
 }
-export function isDebugCleanupFailureCurrentV1(value: unknown): boolean { return typeof value === 'object' && value !== null && FAILURES.has(value); }
+export function isDebugCleanupFailureCurrentV1(value: unknown) { return typeof value === 'object' && value !== null && FAILURES.has(value); }
 export function debugMemoryCurrentV1(): DebugMemoryCurrentV1 {
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis.performance, 'memory');
 	try { const memory: unknown = descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : Reflect.get(globalThis.performance, 'memory');

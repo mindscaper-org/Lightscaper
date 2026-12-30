@@ -12,8 +12,7 @@ export function capturedCollectionFactsForProfileV1(profile: 'legacy2' | 'curren
 	let remaining = 2 * 1024 * 1024;
 	const scalar = (value: unknown, depth: number): unknown => {
 		if (depth > 8) throw new RangeError('Collection scalar facts are too deeply nested.');
-		if (value === null || typeof value === 'boolean') return value;
-		if (typeof value === 'number' && Number.isFinite(value)) return value;
+		if (value === null || typeof value === 'boolean' || typeof value === 'number' && Number.isFinite(value)) return value;
 		if (typeof value === 'string') {
 			if (value.length > remaining) throw new RangeError('Collection scalar facts exceed their fixed capacity.');
 			remaining -= new TextEncoder().encode(value).byteLength; if (remaining < 0) throw new RangeError('Collection scalar facts exceed their fixed capacity.'); return value;

@@ -46,7 +46,7 @@ export function readDesktopPhotoOriginalRequestCurrentV1(value: unknown): Readon
 		photoId: id(field(input, 'photoId', 'desktop Original request'), 'Original Photo ID'),
 		original: original(field(input, 'original', 'desktop Original request')) });
 }
-export function readDesktopPhotoOriginalTicketIdCurrentV1(value: unknown): string {
+export function readDesktopPhotoOriginalTicketIdCurrentV1(value: unknown) {
 	if (value === null || typeof value !== 'object') throw new TypeError('An issued native Original ticket is required.');
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'id');
 	if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'string' || !/^[a-f0-9]{64}$/u.test(descriptor.value)) {

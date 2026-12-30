@@ -32,7 +32,7 @@ export interface PhotoCatalogRestoreFinalizeContextV1 {
  * Readiness changes only in the final all-store transaction, whose completion is the candidate ACK.
  */
 export async function finalizePhotoCatalogRestoreCandidateV1(database: IDBDatabase,
-	context: PhotoCatalogRestoreFinalizeContextV1, signal?: AbortSignal): Promise<void> {
+	context: PhotoCatalogRestoreFinalizeContextV1, signal?: AbortSignal) {
 	const initial = photoCatalogRestoreRootRecordsV1(context.root, context.savedState);
 	const allocation = context.restoreAllocation === undefined ? undefined : normalizePhotoLibraryRestoreAllocationV1(context.restoreAllocation);
 	if (allocation !== undefined && allocation.catalogId !== initial.root.id) throw new TypeError('Catalog restore owner belongs to another catalog.');

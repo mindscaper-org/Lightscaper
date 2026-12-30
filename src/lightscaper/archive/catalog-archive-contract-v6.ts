@@ -10,5 +10,5 @@ export type PhotoCatalogArchiveMaskRasterResourceV6 = PhotoCatalogArchiveMaskRas
 export type PhotoCatalogArchiveLutResourceV6 = PhotoCatalogArchiveLutResource;
 /** Explicit wire6 admission; resource declarations are metadata, never body proof. */
 export function normalizePhotoCatalogArchiveV6(value: unknown): PhotoCatalogArchiveDocumentV6 { return normalizePhotoCatalogArchiveForVersion(6, value); }
-export function serializePhotoCatalogArchiveV6(value: unknown): string { return serializePhotoCatalogArchiveForVersion(6, value); }
-export function assertPhotoCatalogPackManifestV6(document: PhotoCatalogArchiveDocumentV6, manifest: ScapeManifest): void { assertPhotoCatalogPackManifestForVersion(6, document, manifest); }
+export function serializePhotoCatalogArchiveV6(value: unknown) { return serializePhotoCatalogArchiveForVersion(6, value); }
+export function assertPhotoCatalogPackManifestV6(document: PhotoCatalogArchiveDocumentV6, manifest: ScapeManifest) { assertPhotoCatalogPackManifestForVersion(6, document, manifest); }

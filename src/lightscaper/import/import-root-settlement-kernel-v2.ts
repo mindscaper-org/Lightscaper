@@ -13,7 +13,7 @@ const CHECK = AbortSignal.prototype.throwIfAborted;
 type Ports = PhotoManagedImportPortsV2 | PhotoManagedImportPortsCurrentV1;
 type Profile = 'legacy2' | 'current3';
 type Photo = ReturnType<typeof normalizePhotoDocumentCurrentV1>;
-export function checkManagedImportSignalV2(signal?: AbortSignal): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+export function checkManagedImportSignalV2(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 
 /** No metadata-only resource admission: retain complete owning traversal and
  * serial selected-media authentication before publication or root promotion. */

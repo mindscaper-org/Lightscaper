@@ -161,7 +161,7 @@ export class PhotoRasterPersistedBatchKernelV1 {
 		const joined = await createPhotoRasterJournalDestinationsForProfileV1(this.#profile, plan, this.#journal, () => verified, { reviewedRetryJobIds: reviewed });
 		return Object.freeze({ prepareSave: joined.prepareSave, saveFile: joined.saveFile, ...(joined.saveSidecar ? { saveSidecar: joined.saveSidecar } : {}), retireAndJoin: joined.retireAndJoin });
 	}
-	closeAndJoin(): Promise<void> { return this.#journal.closeAndJoin(); }
+	closeAndJoin() { return this.#journal.closeAndJoin(); }
 }
 async function prepareFreshSelection(profile: PhotoRasterExportProfileV1, options: Options, catalogId: string,
 	showCompletedHistoryOnBindingFailure = false): Promise<Readonly<FreshSelection> | null> {

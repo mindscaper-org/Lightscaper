@@ -8,7 +8,7 @@ const CHECK = AbortSignal.prototype.throwIfAborted;
 
 /** A real Current draft owns resource declarations without inventing a Photo.
  * Both selected factory receivers pin before normalization or the first yield. */
-export async function verifyDevelopResourcesCurrentV1(value: unknown, host: PhotoResourceVerificationHostCurrentV1, signal?: AbortSignal): Promise<void> {
+export async function verifyDevelopResourcesCurrentV1(value: unknown, host: PhotoResourceVerificationHostCurrentV1, signal?: AbortSignal) {
 	if (signal !== undefined) assertPhotoStackQuerySignalV1(signal);
 	const luts = readClosedDomainField(host as unknown as Record<string, unknown>, 'cubeLutResources', 'selected draft resource factories');
 	const brushes = readClosedDomainField(host as unknown as Record<string, unknown>, 'maskRasterResources', 'selected draft resource factories');

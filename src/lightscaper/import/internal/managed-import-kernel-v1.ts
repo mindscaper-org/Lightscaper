@@ -118,7 +118,7 @@ async function loadCatalog(catalogId: string, ports: Ports, signal?: AbortSignal
 	if (root.id !== catalogId) throw new RangeError('Photo import catalog identity differs from the selected catalog.');
 	return root;
 }
-async function recoverIntent(profile: Profile, catalogId: string, ports: Ports, signal?: AbortSignal): Promise<void> {
+async function recoverIntent(profile: Profile, catalogId: string, ports: Ports, signal?: AbortSignal) {
 	check(signal); const value = await ports.journal.get(photoImportIntentKeyV1(catalogId));
 	check(signal);
 	if (value === undefined) return;

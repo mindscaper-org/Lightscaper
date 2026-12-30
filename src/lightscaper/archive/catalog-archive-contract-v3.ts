@@ -52,13 +52,13 @@ export function normalizePhotoCatalogArchiveV3(value: unknown): PhotoCatalogArch
 	return Object.freeze({ ...photos, schemaVersion: 3, savedCollectionState, savedCollectionPacks: Object.freeze(savedCollectionPacks) });
 }
 
-export function serializePhotoCatalogArchiveV3(value: unknown): string {
+export function serializePhotoCatalogArchiveV3(value: unknown) {
 	const text = serializeScapeProjectDocument(normalizePhotoCatalogArchiveV3(value), { currentProjectSchemaFamily: 'lightscaper' });
 	if (new TextEncoder().encode(text).byteLength > LIMITS.maximumDocumentBytes) throw new RangeError('Photo archive document exceeds its byte limit.');
 	return text;
 }
 
-export function assertPhotoCatalogPackManifestV3(document: PhotoCatalogArchiveDocumentV3, manifest: ScapeManifest): void {
+export function assertPhotoCatalogPackManifestV3(document: PhotoCatalogArchiveDocumentV3, manifest: ScapeManifest) {
 	if (manifest.project.schemaFamily !== 'lightscaper' || manifest.project.schemaVersion !== 3) throw new TypeError('Archive manifest schema differs from its document.');
 	if (manifest.assets.length !== document.packs.length + document.stackPacks.length + document.savedCollectionPacks.length) {
 		throw new RangeError('Archive manifest has a different asset pack count.');

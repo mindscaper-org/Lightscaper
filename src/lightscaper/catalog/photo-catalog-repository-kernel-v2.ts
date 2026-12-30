@@ -406,7 +406,7 @@ export class PhotoCatalogRepositoryKernelV2 {
 		await verify(photo, signal); assertNotAborted(signal);
 	}
 
-	async #write<Result>(options: Readonly<{ signal?: AbortSignal }>, run: (signal: AbortSignal | undefined) => Promise<Result>): Promise<Result> {
+	async #write<Result>(options: Readonly<{ signal?: AbortSignal }>, run: (signal: AbortSignal | undefined) => Promise<Result>) {
 		const { signal } = readPhotoStackSignalOptionsV1(options);
 		const joined = ANY_SIGNAL([this.#lifetime.signal, ...(signal ? [signal] : [])]);
 		const receipt: { completed?: { value: Result } } = {};

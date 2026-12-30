@@ -9,10 +9,10 @@ export interface PhotoRasterExportJournalCurrentV1 extends Omit<PhotoRasterExpor
 }
 export function createPhotoRasterExportJournalCurrentV1(plan: Readonly<PhotoRasterExportBatchCurrentV1>, options: Readonly<{
 	catalogId: string; filenameTemplate: string; bindings: readonly Readonly<PhotoRasterExportBindingV1>[];
-}>): Readonly<PhotoRasterExportJournalCurrentV1> {
+}>) {
 	return createPhotoRasterExportJournalForProfileV1('current3', plan, options);
 }
 /** Same outer Journal1 wire format, with explicit Current nested depth admission. */
-export function normalizePhotoRasterExportJournalCurrentV1(value: unknown): Readonly<PhotoRasterExportJournalCurrentV1> {
+export function normalizePhotoRasterExportJournalCurrentV1(value: unknown) {
 	return normalizePhotoRasterExportJournalForProfileV1('current3', value);
 }

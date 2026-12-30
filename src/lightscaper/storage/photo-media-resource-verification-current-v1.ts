@@ -41,13 +41,13 @@ export async function verifyPhotoResourceReferencesCurrentV1(references: ReturnT
 	check(signal);
 	if (references.luts.length) {
 		const resources = await Reflect.apply(luts, host, []) as Readonly<PhotoMediaCubeLutResourcesV1>; check(signal);
-		const verify = readClosedDomainField(resources as unknown as Record<string, unknown>, 'verifyReferencesV1', 'selected LUT verifier');
+		const verify = readClosedDomainField(resources as Record<string, unknown>, 'verifyReferencesV1', 'selected LUT verifier');
 		if (typeof verify !== 'function') throw new TypeError('Current LUT resources require an independent selected verifier.');
 		await Reflect.apply(verify, resources, [references.luts, signal]); check(signal);
 	}
 	if (references.brushes.length) {
 		const resources = await Reflect.apply(brushes, host, []) as Readonly<PhotoMediaMaskRasterResourcesV1>; check(signal);
-		const verify = readClosedDomainField(resources as unknown as Record<string, unknown>, 'verifyReferencesV1', 'selected brush verifier');
+		const verify = readClosedDomainField(resources as Record<string, unknown>, 'verifyReferencesV1', 'selected brush verifier');
 		if (typeof verify !== 'function') throw new TypeError('Current brush resources require an independent selected verifier.');
 		await Reflect.apply(verify, resources, [references.brushes, signal]); check(signal);
 	}

@@ -34,7 +34,7 @@ export async function prepareLightscaperManagedSmokeNativeCurrentV1(plan: Readon
 }
 
 export async function runLightscaperManagedSmokeCurrentV1(plan: LightscaperSmokeRendererPlanCurrentV1): Promise<LightscaperSmokeRendererReportCurrentV1> {
-	const globals = globalThis as unknown as Record<string, unknown>;
+	const globals = globalThis as Record<string, unknown>;
 	const desktop = globals.lightscaperDesktop as { v1?: { getEnvironment(): Promise<{ locale: string; productId: string }> } } | undefined;
 	if (!desktop?.v1) throw new Error('Actual packaged Lightscaper bridge is missing.');
 	const environment = await desktop.v1.getEnvironment();

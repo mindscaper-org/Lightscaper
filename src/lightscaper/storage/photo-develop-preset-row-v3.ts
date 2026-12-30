@@ -10,6 +10,6 @@ export interface PhotoDevelopPresetRowV3 extends Omit<PhotoDevelopPresetRowV1, '
 	readonly schemaVersion: 3;
 	readonly presets: readonly ImageDevelopPresetThroughV3[];
 }
-export function normalizePhotoDevelopPresetRowV3(value: unknown, catalogId: string): PhotoDevelopPresetRowV3 {
+export function normalizePhotoDevelopPresetRowV3(value: unknown, catalogId: string) {
 	return normalizePhotoDevelopPresetRowForProfileV1('current3', value, catalogId);
 }

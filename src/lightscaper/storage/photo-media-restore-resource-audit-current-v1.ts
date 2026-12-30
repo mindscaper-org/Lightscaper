@@ -17,12 +17,12 @@ import type { PhotoLibraryRestoreAllocationV1 } from './photo-library-restore-ow
  * authentication; unused declarations are admitted, never renderer authority. */
 export async function auditPhotoMediaRestoreResourcesCurrentV1(media: IDBDatabase, catalog: IDBDatabase,
 	allocation: PhotoLibraryRestoreAllocationV1, root: PhotoCatalogRootV1, presets: PhotoMediaRestorePresetBindingCurrentV1 | null,
-	luts: readonly Readonly<PhotoCatalogArchiveLutResourceV5>[], masks: readonly Readonly<PhotoCatalogArchiveMaskRasterResourceV6>[], signal: AbortSignal): Promise<void> {
+	luts: readonly Readonly<PhotoCatalogArchiveLutResourceV5>[], masks: readonly Readonly<PhotoCatalogArchiveMaskRasterResourceV6>[], signal: AbortSignal) {
 	return auditPhotoMediaRestoreResourcesForProfileV1('current4', media, catalog, allocation, root, presets, luts, masks, signal);
 }
 export async function auditPhotoMediaRestoreResourcesForProfileV1(profile: 'current3' | 'current4', media: IDBDatabase, catalog: IDBDatabase,
 	allocation: PhotoLibraryRestoreAllocationV1, root: PhotoCatalogRootV1, presets: PhotoMediaRestorePresetBindingForProfileV1<'current3' | 'current4'> | null,
-	luts: readonly Readonly<PhotoCatalogArchiveLutResourceV5>[], masks: readonly Readonly<PhotoCatalogArchiveMaskRasterResourceV6>[], signal: AbortSignal): Promise<void> {
+	luts: readonly Readonly<PhotoCatalogArchiveLutResourceV5>[], masks: readonly Readonly<PhotoCatalogArchiveMaskRasterResourceV6>[], signal: AbortSignal) {
 	const closure = createPhotoCatalogArchiveReachabilityCurrentV1();
 	await catalogTransaction(media, ['settings'], 'readonly', async stores => {
 		await assertMediaRestoreOwnerV1(stores, allocation);

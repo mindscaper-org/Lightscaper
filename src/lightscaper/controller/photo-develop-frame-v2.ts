@@ -8,11 +8,11 @@ export type PhotoDevelopFrameOptionsV2 = ImageDevelopFrameOptionsV2;
 
 /** Compatibility entry points preserve the existing Photo profiles and resource admission. */
 export function withPhotoDevelopProxyFrameV2<Result>(value: unknown,
-	consume: (view: Readonly<PhotoDevelopFrameViewV1>) => Result | Promise<Result>, options: PhotoDevelopFrameOptionsV2 = {}): Promise<Result> {
+	consume: (view: Readonly<PhotoDevelopFrameViewV1>) => Result | Promise<Result>, options: PhotoDevelopFrameOptionsV2 = {}) {
 	return withImageDevelopFrameV2(value, consume, PHOTO_DEVELOP_PROXY_LIMITS_V1, options);
 }
 
 export function withPhotoDevelopFullResolutionFrameV2<Result>(value: unknown,
-	consume: (view: Readonly<PhotoDevelopFrameViewV1>) => Result | Promise<Result>, options: PhotoDevelopFrameOptionsV2 = {}): Promise<Result> {
+	consume: (view: Readonly<PhotoDevelopFrameViewV1>) => Result | Promise<Result>, options: PhotoDevelopFrameOptionsV2 = {}) {
 	return withImageDevelopFrameV2(value, consume, PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1, options);
 }

@@ -19,7 +19,7 @@ const SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength'
  * No bytes are delivered on request-success or before getData completes. */
 export async function readPhotoCubeLutArchiveEntryV1(entry: ScapeArchiveEntry, descriptor: ScapeAssetDescriptor,
 	budget: ScapeExpandedByteBudget, referenceValue: unknown,
-	consume: (reference: Readonly<VideoCubeLutReferenceV1>, bytes: Uint8Array<ArrayBuffer>) => Promise<void>, signal?: AbortSignal): Promise<void> {
+	consume: (reference: Readonly<VideoCubeLutReferenceV1>, bytes: Uint8Array<ArrayBuffer>) => Promise<void>, signal?: AbortSignal) {
 	const check = () => { if (signal !== undefined) Reflect.apply(CHECK, signal, []); };
 	check();
 	if (typeof consume !== 'function') throw new TypeError('A scoped provisional LUT writer is required.');

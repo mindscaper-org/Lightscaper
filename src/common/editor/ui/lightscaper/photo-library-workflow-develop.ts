@@ -39,5 +39,5 @@ export function capturePhotoLibraryDevelopOriginalPortV1(owner: Readonly<PhotoLi
 function pin<Owner, Key extends keyof Owner>(owner: Owner, key: Key) {
 	const method = owner[key];
 	if (typeof method !== 'function') throw new TypeError('Photo develop capability is unavailable.');
-	return ((...args: unknown[]) => Reflect.apply(method, owner, args) as unknown) as unknown as Owner[Key];
+	return ((...args: unknown[]) => Reflect.apply(method, owner, args) as unknown) as Owner[Key];
 }

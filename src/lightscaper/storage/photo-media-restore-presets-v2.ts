@@ -32,7 +32,7 @@ export function bindPhotoMediaRestorePresetsV2(row: PresetRow<'legacy2'>): Reado
 export function readPhotoMediaRestorePresetsV2(settings: IDBObjectStore, catalogId: string, expected: PhotoMediaRestorePresetBindingV2 | null): Promise<PresetRow<'legacy2'> | null> {
 	return readPhotoMediaRestorePresetsForProfileV1('legacy2', settings, catalogId, expected);
 }
-export function assertPhotoMediaRestorePresetsV2(settings: IDBObjectStore, catalogId: string, expected: PhotoMediaRestorePresetBindingV2 | null): Promise<void> {
+export function assertPhotoMediaRestorePresetsV2(settings: IDBObjectStore, catalogId: string, expected: PhotoMediaRestorePresetBindingV2 | null) {
 	return assertPhotoMediaRestorePresetsForProfileV1('legacy2', settings, catalogId, expected);
 }
 
@@ -76,4 +76,4 @@ export async function readPhotoMediaRestorePresetsForProfileV1<Profile extends P
 	return row;
 }
 export async function assertPhotoMediaRestorePresetsForProfileV1<Profile extends PhotoCatalogRestoreProfileV1>(profile: Profile, settings: IDBObjectStore, catalogId: string,
-	expected: PhotoMediaRestorePresetBindingForProfileV1<Profile> | null): Promise<void> { await readPhotoMediaRestorePresetsForProfileV1(profile, settings, catalogId, expected); }
+	expected: PhotoMediaRestorePresetBindingForProfileV1<Profile> | null) { await readPhotoMediaRestorePresetsForProfileV1(profile, settings, catalogId, expected); }

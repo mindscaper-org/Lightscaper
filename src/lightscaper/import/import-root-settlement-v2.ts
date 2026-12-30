@@ -6,9 +6,9 @@ import type { PhotoManagedImportPortsV2 } from './managed-import-ports-v2.ts';
 import type { normalizePhotoDocumentV1OrV2 } from '../catalog/photo-document-v2.ts';
 export { checkManagedImportSignalV2 } from './import-root-settlement-kernel-v2.ts';
 
-export function verifyManagedImportResourcesV2(photo: ReturnType<typeof normalizePhotoDocumentV1OrV2>, ports: PhotoManagedImportPortsV2, signal?: AbortSignal): Promise<void> {
+export function verifyManagedImportResourcesV2(photo: ReturnType<typeof normalizePhotoDocumentV1OrV2>, ports: PhotoManagedImportPortsV2, signal?: AbortSignal) {
 	return verifyManagedImportResourcesForProfileV1('legacy2', photo, ports, signal);
 }
-export function settlePhotoImportRootsV2(intent: PhotoImportIntentV1, ports: PhotoManagedImportPortsV2, signal?: AbortSignal): Promise<void> {
+export function settlePhotoImportRootsV2(intent: PhotoImportIntentV1, ports: PhotoManagedImportPortsV2, signal?: AbortSignal) {
 	return settlePhotoImportRootsForProfileV1('legacy2', intent, ports, signal);
 }

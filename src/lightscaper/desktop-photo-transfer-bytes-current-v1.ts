@@ -13,4 +13,4 @@ export function copyDesktopPhotoBytesCurrentV1(value: unknown, maximum = DESKTOP
 	if (!Number.isSafeInteger(maximum) || maximum < 0 || length > maximum) throw new RangeError('Desktop transfer chunk exceeds its bound.');
 	const bytes = new NativeBytes(length); Reflect.apply(SET, bytes, [value]); return bytes;
 }
-export function desktopPhotoDigestCurrentV1(value: unknown): string { if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Desktop SHA-256 required.'); return value; }
+export function desktopPhotoDigestCurrentV1(value: unknown) { if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Desktop SHA-256 required.'); return value; }

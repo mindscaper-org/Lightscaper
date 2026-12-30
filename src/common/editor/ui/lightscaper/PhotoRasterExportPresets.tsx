@@ -58,8 +58,7 @@ function PresetFields(props: Props) {
 	const ready = snapshot?.scope === scope.current && !!scope.current?.port && !scope.current.stop.signal.aborted;
 	const run = (action: 'save' | 'apply' | 'delete' | 'reload') => {
 		const current = scope.current, value = snapshot?.scope === current ? snapshot.value : null, input = latest.current;
-		if (!current?.live || current.stop.signal.aborted || current.acting || input.disabled || !input.capture) return;
-		if (action !== 'reload' && (!current.port || !value)) return;
+		if (!current?.live || current.stop.signal.aborted || current.acting || input.disabled || !input.capture || action !== 'reload' && (!current.port || !value)) return;
 		const port = current.port, chosen = selected, label = name, signal = current.stop.signal;
 		current.acting = true; setBusy(true); setMessage('');
 		const work = (async () => {

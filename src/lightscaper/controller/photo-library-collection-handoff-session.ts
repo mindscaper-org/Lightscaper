@@ -6,6 +6,6 @@ import { withPhotoLibraryCollectionHandoffForProfileV1 } from './internal/photo-
 
 /** Permanent strict legacy saved-document capture. */
 export function withPhotoLibraryCollectionHandoffV1<Result>(ports: PhotoLibrarySessionPortsV2, catalogId: string,
-	request: Readonly<PhotoLibraryCollectionHandoffRequestV1>, consume: (view: Readonly<PhotoLibraryCollectionHandoffViewV1>) => Result | Promise<Result>, signal: AbortSignal): Promise<Result> {
+	request: Readonly<PhotoLibraryCollectionHandoffRequestV1>, consume: (view: Readonly<PhotoLibraryCollectionHandoffViewV1>) => Result | Promise<Result>, signal: AbortSignal) {
 	return withPhotoLibraryCollectionHandoffForProfileV1('legacy2', ports, catalogId, request, view => consume(view as Readonly<PhotoLibraryCollectionHandoffViewV1>), signal);
 }

@@ -10,6 +10,6 @@ export type { PhotoFramescaperHandoffReadRequestV1 } from './internal/photo-fram
 export interface PhotoFramescaperHandoffReadViewCurrentV1 { readonly schemaVersion: 2; readonly projectId: string; readonly projectRevision: number;
 	readonly source: Readonly<Source>; readonly originalBlob: Blob; readonly canonicalFrameSha256: string;
 	readonly lutReferences: readonly Readonly<VideoCubeLutReferenceV1>[]; readonly signal: AbortSignal; readonly withLutBytes: CubeLutSourcePortV1['withBytes']; readonly maskRasterReferences: readonly Readonly<BrushMaskResourceReferenceV1>[]; readonly withMaskRasterBytes: MaskRasterSourcePortV1['withBytes']; }
-export function withPhotoFramescaperHandoffReadCurrentV1<Result>(request: Readonly<PhotoFramescaperHandoffReadRequestV1>, consume: (view: Readonly<PhotoFramescaperHandoffReadViewCurrentV1>) => Result | Promise<Result>): Promise<Result> {
+export function withPhotoFramescaperHandoffReadCurrentV1<Result>(request: Readonly<PhotoFramescaperHandoffReadRequestV1>, consume: (view: Readonly<PhotoFramescaperHandoffReadViewCurrentV1>) => Result | Promise<Result>) {
 	return withPhotoFramescaperHandoffReadForProfileV1('current3', request, view => consume(view as Readonly<PhotoFramescaperHandoffReadViewCurrentV1>));
 }

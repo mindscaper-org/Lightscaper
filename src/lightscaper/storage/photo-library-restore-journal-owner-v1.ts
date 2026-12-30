@@ -22,7 +22,7 @@ export class PhotoLibraryRestoreJournalOwnerV1 {
 		this.#replace = settings.replaceIfCurrent.bind(settings); this.#delete = settings.deleteIfCurrent.bind(settings);
 	}
 	get current(): Readonly<PhotoLibraryRestoreJournalV1> | null { return this.#journal; }
-	async stage(allocation: Readonly<PhotoLibraryRestoreAllocationV1>, expectedPointer: PhotoLibraryLocationPointer): Promise<void> {
+	async stage(allocation: Readonly<PhotoLibraryRestoreAllocationV1>, expectedPointer: PhotoLibraryLocationPointer) {
 		this.assertHeld();
 		// Entropy is allocated by the host; any existing permanent history protects this token forever.
 		if (await this.#read(photoLibraryRestoreCommitKeyV1(allocation.namespaceToken)) !== undefined) {

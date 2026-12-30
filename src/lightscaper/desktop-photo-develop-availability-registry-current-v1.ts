@@ -5,14 +5,14 @@ export interface DesktopPhotoDevelopAvailabilityCurrentV1 {
 }
 const SOURCES = new WeakMap<object, Readonly<DesktopPhotoDevelopAvailabilityCurrentV1>>();
 /** The owning native factory registers only its genuine captured Develop port. */
-export function registerDesktopPhotoDevelopAvailabilityCurrentV1(port: object, facet: Readonly<DesktopPhotoDevelopAvailabilityCurrentV1>): void {
+export function registerDesktopPhotoDevelopAvailabilityCurrentV1(port: object, facet: Readonly<DesktopPhotoDevelopAvailabilityCurrentV1>) {
 	if (SOURCES.has(port)) throw new Error('Develop availability is already bound.'); SOURCES.set(port, facet);
 }
 /** Lookup does not reflect arbitrary Session/port/function-shaped inputs. */
-export function getDesktopPhotoDevelopAvailabilityCurrentV1(value: unknown): Readonly<DesktopPhotoDevelopAvailabilityCurrentV1> | null {
+export function getDesktopPhotoDevelopAvailabilityCurrentV1(value: unknown) {
 	return value !== null && (typeof value === 'object' || typeof value === 'function') ? SOURCES.get(value) ?? null : null;
 }
 /** Explicit trusted capture alias, never discovery of a structural method. */
-export function aliasDesktopPhotoDevelopAvailabilityCurrentV1(source: unknown, alias: object): void {
+export function aliasDesktopPhotoDevelopAvailabilityCurrentV1(source: unknown, alias: object) {
 	const facet = getDesktopPhotoDevelopAvailabilityCurrentV1(source); if (facet) SOURCES.set(alias, facet);
 }

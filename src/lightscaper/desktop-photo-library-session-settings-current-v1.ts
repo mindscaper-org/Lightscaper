@@ -13,7 +13,7 @@ export function readDesktopPhotoSessionSettingsDomainCurrentV1(value: unknown): 
 	if (value !== 'import-intent' && value !== 'develop-presets' && value !== 'export-presets' && value !== 'export-journal' && value !== 'import-presets') throw new TypeError('Unknown fixed native Photo settings domain.');
 	return value;
 }
-export function desktopPhotoSessionSettingsKeyCurrentV1(catalogId: string, value: unknown): string {
+export function desktopPhotoSessionSettingsKeyCurrentV1(catalogId: string, value: unknown) {
 	const catalog = id(catalogId, 'Session settings catalog'), domain = readDesktopPhotoSessionSettingsDomainCurrentV1(value);
 	switch (domain) {
 		case 'import-intent': return photoImportIntentKeyV1(catalog);
@@ -23,7 +23,7 @@ export function desktopPhotoSessionSettingsKeyCurrentV1(catalogId: string, value
 		case 'import-presets': return photoImportPresetsKeyV1(catalog);
 	}
 }
-export function desktopPhotoSessionSettingsMaximumEncodedBytesCurrentV1(value: unknown): number {
+export function desktopPhotoSessionSettingsMaximumEncodedBytesCurrentV1(value: unknown) {
 	const domain = readDesktopPhotoSessionSettingsDomainCurrentV1(value);
 	if (domain === 'import-intent') return 4096;
 	// Native V8 framing is not the domain's UTF8 JSON grammar. Eight bytes per
@@ -34,7 +34,7 @@ export function desktopPhotoSessionSettingsMaximumEncodedBytesCurrentV1(value: u
 	return logical * 8 + 65_536;
 }
 /** Validate without replacing raw input: canonical CAS preserves property order. */
-export function assertDesktopPhotoSessionSettingsValueCurrentV1(value: unknown, catalogId: string, domainValue: unknown): void {
+export function assertDesktopPhotoSessionSettingsValueCurrentV1(value: unknown, catalogId: string, domainValue: unknown) {
 	const domain = readDesktopPhotoSessionSettingsDomainCurrentV1(domainValue);
 	switch (domain) {
 		case 'import-intent': normalizePhotoImportIntentV1(value, catalogId); return;

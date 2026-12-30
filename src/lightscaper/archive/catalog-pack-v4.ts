@@ -12,10 +12,10 @@ const profile = Object.freeze<PhotoCatalogPackCodecProfile<'current3'>>({ magic:
 	const closure = createPhotoCatalogArchiveReachabilityCurrentV1(); closure.addPhoto(photo); closure.finish();
 } });
 /** Explicit Current metadata framing; archive7 owns exact referenced bodies. */
-export function measurePhotoCatalogPackRecordV4(value: unknown): number { return measurePhotoCatalogPackRecord(value, profile); }
+export function measurePhotoCatalogPackRecordV4(value: unknown) { return measurePhotoCatalogPackRecord(value, profile); }
 export function encodePhotoCatalogPackV4(records: Iterable<PhotoCatalogPackInputV4> | AsyncIterable<PhotoCatalogPackInputV4>, options: PhotoCatalogPackOptionsV4 = {}) {
 	return encodePhotoCatalogPack(records, options, profile);
 }
-export function readPhotoCatalogPackV4(source: AsyncIterable<Uint8Array>, consume: (photo: PhotoDocumentThroughV3, original: AsyncIterable<Uint8Array>) => Promise<void>, options: PhotoCatalogPackOptionsV4 = {}): Promise<number> {
+export function readPhotoCatalogPackV4(source: AsyncIterable<Uint8Array>, consume: (photo: PhotoDocumentThroughV3, original: AsyncIterable<Uint8Array>) => Promise<void>, options: PhotoCatalogPackOptionsV4 = {}) {
 	return readPhotoCatalogPack(source, consume, options, profile);
 }

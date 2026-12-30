@@ -18,6 +18,6 @@ export function executePhotoLibraryImportGestureV2(owner: Pick<PhotoLibrarySessi
 	draft: ReturnType<typeof detachPhotoLibraryImportGestureV2>, signal: AbortSignal, publish: () => void): Promise<void> {
 	return executePhotoLibraryImportGestureForProfileV1('legacy2', owner, draft, signal, publish);
 }
-export function detachPhotoLibraryImportDevelopPresetV2(value: unknown): PhotoLibraryDevelopPresetReadV2 {
+export function detachPhotoLibraryImportDevelopPresetV2(value: unknown) {
 	return detachPhotoLibraryImportDevelopPresetForProfileV1('legacy2', value);
 }

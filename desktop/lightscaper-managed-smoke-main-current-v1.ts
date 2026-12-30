@@ -149,7 +149,7 @@ export function createLightscaperManagedSmokeHooksCurrentV1(options: Readonly<{
 				if ((!linked&&plan.stage!==2) && !rawRuntimeRequests.has('lightscaper-app://bundle/runtime/libraw/0.22.2/libraw.wasm')) throw new Error('Actual RAW worker did not request its packaged pinned runtime.');
 				// Use the actual host inspection method when available; it sits outside
 				// public declarations. Fail qualification if the actual host lacks it.
-				const contents = window.webContents as unknown as { getLastWebPreferences?: () => Electron.WebPreferences };
+				const contents = window.webContents as { getLastWebPreferences?: () => Electron.WebPreferences };
 				if (typeof contents.getLastWebPreferences !== 'function') throw new Error('Actual window preferences are unavailable.');
 				const preferences = contents.getLastWebPreferences();
 				await raw?.settle();const nativeRaw=raw?.snapshot();if(linked&&(!nativeRaw||nativeRaw.decoded<1||nativeRaw.active!==0||nativeRaw.wiped!==nativeRaw.decoded||nativeRaw.retired<nativeRaw.decoded||!nativeRaw.samples.some(sample=>sample.mode==='neutral'&&sample.format==='rgba16le'&&sample.width===32&&sample.height===32)))throw new Error('Actual native RAW provenance/retirement witness is incomplete.');

@@ -7,7 +7,7 @@ import { createPhotoMaskRasterReachabilityV1 } from './photo-mask-raster-reachab
  * versions, history/redo, snapshots and every declared graph input. Reserved
  * malformed/future identities keep their resource owner's admission failure.
  * No body source, recipient or destination permission is acquired here. */
-export function assertPhotoMaskRasterPortableV1(value: unknown): void {
+export function assertPhotoMaskRasterPortableV1(value: unknown) {
 	const closure = createPhotoMaskRasterReachabilityV1();
 	closure.addPhoto(value);
 	if (closure.finish().length) throw new TypeError('Brush mask resources require a portable body transport.');
@@ -15,7 +15,7 @@ export function assertPhotoMaskRasterPortableV1(value: unknown): void {
 
 /** Recipe boundaries use the same owning declaration traversal. Unrelated
  * graph inputs remain subject to the existing receiving-renderer admission. */
-export function assertImageDevelopMaskRasterPortableV1(value: unknown): void {
+export function assertImageDevelopMaskRasterPortableV1(value: unknown) {
 	const closure = createPhotoMaskRasterReachabilityV1();
 	closure.addDevelop(value);
 	if (closure.finish().length) throw new TypeError('Brush mask resources require a portable body transport.');

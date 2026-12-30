@@ -9,7 +9,7 @@ export interface PhotoCatalogPackInputCurrentV1 { readonly photo: PhotoDocumentC
 const profile = Object.freeze<PhotoCatalogPackCodecProfile<'current4'>>({ magic: new TextEncoder().encode('LSCPACK4'), documentProfile: 'current4', admit(photo) {
 	const closure = createPhotoCatalogArchiveReachabilityCurrentV1(); closure.addPhoto(photo); closure.finish();
 } });
-export function measurePhotoCatalogPackRecordCurrentV1(value: unknown): number { return measurePhotoCatalogPackRecord(value, profile); }
+export function measurePhotoCatalogPackRecordCurrentV1(value: unknown) { return measurePhotoCatalogPackRecord(value, profile); }
 export function encodePhotoCatalogPackCurrentV1(records: Iterable<PhotoCatalogPackInputCurrentV1> | AsyncIterable<PhotoCatalogPackInputCurrentV1>, options: PhotoCatalogPackOptions = {}) {
 	return encodePhotoCatalogPack(records, options, profile);
 }

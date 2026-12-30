@@ -4,7 +4,7 @@ import {normalizeCatalogOriginalRepairBindingV1,type CatalogOriginalRepairBindin
 import {id,integer,name} from './catalog/value-validation.ts';
 import {desktopPhotoLinkedIdCurrentV1 as token} from './desktop-photo-linked-contract-current-v1.ts';
 export const LINKED_GRANT_WRITE_LOCKED_MESSAGE = 'The linked folder permissions database is locked. Try revoking the folder again.';
-export function isLinkedGrantWriteLocked(error: unknown): boolean {
+export function isLinkedGrantWriteLocked(error: unknown) {
 	return error instanceof Error && error.message.endsWith(LINKED_GRANT_WRITE_LOCKED_MESSAGE);
 }
 export interface DesktopPhotoLinkedInspectionCurrentV1{readonly locatorRevision:number;readonly grantId:string;readonly status:'present'|'unavailable';readonly reason:'grant-missing'|'grant-revoked'|'root-missing'|'file-missing'|null}

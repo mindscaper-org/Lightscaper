@@ -19,7 +19,7 @@ export class PhotoCatalogArchiveSavedCollectionGuardV3 {
 		}
 	}
 	get count(): number { return this.#ids.size; }
-	admit(definition: PhotoSmartCollectionV1): void {
+	admit(definition: PhotoSmartCollectionV1) {
 		const key = id(definition.id, 'saved archive collection ID');
 		if (definition.catalogId !== this.catalog.id) throw new RangeError('Saved collection belongs to a different archive catalog.');
 		if (this.#ids.has(key)) throw new RangeError('Photo archive contains a duplicate saved collection identity.');
@@ -27,7 +27,7 @@ export class PhotoCatalogArchiveSavedCollectionGuardV3 {
 		validatePhotoSmartCollectionReferencesV1(definition, this.catalog);
 		this.#ids.add(key);
 	}
-	finish(): void {
+	finish() {
 		if (this.#ids.size !== this.#expected) throw new RangeError('Saved collection archive differs from its physical state count.');
 	}
 }

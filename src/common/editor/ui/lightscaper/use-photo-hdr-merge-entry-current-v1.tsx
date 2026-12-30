@@ -45,8 +45,7 @@ export function usePhotoHdrMergeEntryCurrentV1(options: Options) {
 	};
 	const open = (event: MouseEvent<HTMLButtonElement>) => {
 		const current = latest.current;
-		if (current !== options || current.disabled || current.generation !== options.generation || pending() || current.selectedIds.length < 2 || current.selectedIds.length > 9) return;
-		if (!current.closeMenu(event) || latest.current !== current) return;
+		if (current !== options || current.disabled || current.generation !== options.generation || pending() || current.selectedIds.length < 2 || current.selectedIds.length > 9 || !current.closeMenu(event) || latest.current !== current) return;
 		const ids = Object.freeze([...current.selectedIds]), state = { acknowledged: false, closing: false };
 		const captured = { generation: current.generation, ids, page: current.page, queryIdentity: current.queryIdentity, state };
 		const port = current.capture(ids, () => selected(captured));

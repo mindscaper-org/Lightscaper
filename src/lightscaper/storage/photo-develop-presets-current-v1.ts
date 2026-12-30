@@ -11,7 +11,7 @@ export function normalizePhotoDevelopPresetCommandCurrentV1(value: unknown): Pho
 	return normalizePhotoDevelopPresetCommandForProfileV1('current4', value) as PhotoLibraryDevelopPresetCommandCurrentV1;
 }
 export function readPhotoDevelopPresetsCurrentV1(repository: PhotoDevelopPresetReadPortV1, catalogId: string,
-	options: Readonly<{ signal?: AbortSignal }> = {}): Promise<PhotoLibraryDevelopPresetSnapshotCurrentV1> {
+	options: Readonly<{ signal?: AbortSignal }> = {}) {
 	return readPhotoDevelopPresetsForProfileV1('current4', repository, catalogId, options) as Promise<PhotoLibraryDevelopPresetSnapshotCurrentV1>;
 }
 export function readPhotoDevelopPresetCurrentV1(repository: PhotoDevelopPresetReadPortV1, catalogId: string, presetId: string,

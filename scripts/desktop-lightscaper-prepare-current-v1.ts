@@ -20,7 +20,7 @@ const execute = promisify(execFile);
 
 /** A separate managed Photo composition keeps the existing audio/video native
  * authorities intact. The package runs the same Current Photo app as the site. */
-export async function prepareLightscaperDesktopCurrentV1(repositoryRoot: string, inherited: NodeJS.ProcessEnv = process.env): Promise<void> {
+export async function prepareLightscaperDesktopCurrentV1(repositoryRoot: string, inherited: NodeJS.ProcessEnv = process.env) {
 	const environment = lightscaperDesktopBuildEnvironmentCurrentV1(inherited);
 	const target = resolveLightscaperDesktopTargetCurrentV1(environment);
 	const buildRoot = resolve(repositoryRoot, environment.SCAPE_DESKTOP_BUILD_ROOT ?? '.desktop-build');

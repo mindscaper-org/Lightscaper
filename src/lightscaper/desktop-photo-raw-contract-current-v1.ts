@@ -37,7 +37,7 @@ export function readDesktopPhotoRawInputCurrentV1(value: unknown): Readonly<Desk
 	if (typeof byteLength !== 'number' || !Number.isSafeInteger(byteLength) || byteLength < 1 || byteLength > 67_108_864 || typeof contentSha256 !== 'string' || !/^[a-f0-9]{64}$/u.test(contentSha256)) throw new RangeError('Native RAW input facts exceed their fixed purpose.');
 	return Object.freeze({ inputId, byteLength, contentSha256 });
 }
-export function readDesktopPhotoRawTicketIdCurrentV1(value: unknown): string {
+export function readDesktopPhotoRawTicketIdCurrentV1(value: unknown) {
 	const input = record(value, 'native RAW output identity', ['id']), id = field(input, 'id', 'native RAW output identity');
 	if (typeof id !== 'string' || !/^[0-9a-f]{64}$/u.test(id)) throw new TypeError('Native RAW requires its exact private output identity.'); return id;
 }

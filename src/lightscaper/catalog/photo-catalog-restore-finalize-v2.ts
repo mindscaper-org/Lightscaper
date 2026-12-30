@@ -38,7 +38,7 @@ export function finalizePhotoCatalogRestoreCandidateV2(database: IDBDatabase, co
  * Readiness changes only in the final all-store transaction, whose completion is the candidate ACK.
  */
 export async function finalizePhotoCatalogRestoreCandidateForProfileV1<Profile extends PhotoCatalogRestoreProfileV1>(profile: Profile, database: IDBDatabase,
-	context: PhotoCatalogRestoreFinalizeContextForProfileV1<Profile>, signal?: AbortSignal): Promise<void> {
+	context: PhotoCatalogRestoreFinalizeContextForProfileV1<Profile>, signal?: AbortSignal) {
 	assertPhotoCatalogRestoreProfileV1(profile);
 	const initial = photoCatalogRestoreRootRecordsV1(context.root, context.savedState);
 	const allocation = context.restoreAllocation === undefined ? undefined : normalizePhotoLibraryRestoreAllocationV1(context.restoreAllocation);

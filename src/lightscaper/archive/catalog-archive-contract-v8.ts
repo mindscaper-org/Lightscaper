@@ -7,5 +7,5 @@ import { normalizePhotoCatalogArchiveForVersion, serializePhotoCatalogArchiveFor
 export type PhotoCatalogArchiveDocumentV8 = PhotoCatalogArchiveDocumentForVersion<8>;
 export type PhotoCatalogArchiveDevelopPresetPackV8 = PhotoCatalogArchiveDevelopPresetPackForVersion<8>;
 export function normalizePhotoCatalogArchiveV8(value: unknown): PhotoCatalogArchiveDocumentV8 { return normalizePhotoCatalogArchiveForVersion(8, value); }
-export function serializePhotoCatalogArchiveV8(value: unknown): string { return serializePhotoCatalogArchiveForVersion(8, value); }
-export function assertPhotoCatalogPackManifestV8(document: PhotoCatalogArchiveDocumentV8, manifest: ScapeManifest): void { assertPhotoCatalogPackManifestForVersion(8, document, manifest); }
+export function serializePhotoCatalogArchiveV8(value: unknown) { return serializePhotoCatalogArchiveForVersion(8, value); }
+export function assertPhotoCatalogPackManifestV8(document: PhotoCatalogArchiveDocumentV8, manifest: ScapeManifest) { assertPhotoCatalogPackManifestForVersion(8, document, manifest); }

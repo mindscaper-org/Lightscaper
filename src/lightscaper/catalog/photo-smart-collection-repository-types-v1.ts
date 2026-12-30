@@ -69,7 +69,7 @@ export function readPhotoSmartCollectionPageOptionsV1(value: unknown, catalogId:
 	return Object.freeze({ continuation: next === null ? null : readContinuation(next, catalog), ...readSignal(input) });
 }
 export function assertPhotoSmartCollectionContextV1(context: PhotoSmartCollectionStorageContextV1,
-	options: PhotoSmartCollectionWriteOptionsV1 | PhotoSmartCollectionContinuationV1): void {
+	options: PhotoSmartCollectionWriteOptionsV1 | PhotoSmartCollectionContinuationV1) {
 	const catalog = 'expectedCatalogRevision' in options ? options.expectedCatalogRevision : options.catalogRevision;
 	const index = 'expectedIndexRevision' in options ? options.expectedIndexRevision : options.indexRevision;
 	const state = 'expectedStateRevision' in options ? options.expectedStateRevision : options.stateRevision;
@@ -77,10 +77,10 @@ export function assertPhotoSmartCollectionContextV1(context: PhotoSmartCollectio
 		throw new PhotoSmartCollectionRevisionConflictError();
 	}
 }
-export function smartCollectionRevisionV1(value: unknown): number {
+export function smartCollectionRevisionV1(value: unknown) {
 	return integer(value, 0, Number.MAX_SAFE_INTEGER, 'saved collection expected revision');
 }
-export function readPhotoSmartCollectionScopedKeyV1(value: unknown, catalogId: string): string {
+export function readPhotoSmartCollectionScopedKeyV1(value: unknown, catalogId: string) {
 	if (typeof value !== 'string' || value.length > 263) throw new TypeError('Saved collection key must be a bounded JSON tuple.');
 	const parts = array(JSON.parse(value) as unknown, 'saved collection key', 2, 2);
 	if (parts[0] !== catalogId || value !== photoSmartCollectionKeyV1(catalogId, id(parts[1], 'saved collection ID'))) {

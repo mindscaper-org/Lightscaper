@@ -51,7 +51,7 @@ export class DesktopPhotoLinkedLibraryCurrentV1{
   const captured:Partial<Record<keyof Port,unknown>>={};
   for(const key of ['inspectOriginal','readOriginalsPage','chooseFolder','readGrants','openScan','nextScan','closeScan','openInput','readInput','closeInput','publishInput','relinkInput','revoke'] as const){const method=port[key];if(typeof method!=='function')throw new TypeError('Complete linked library port is required.');captured[key]=(...args:unknown[])=>Reflect.apply(method,port,args) as unknown;}
   const raw=port.rawImport;if(raw!==undefined&&typeof raw!=='function')throw new TypeError('Linked RAW source must be callable.');if(raw)captured.rawImport=(value:Parameters<NonNullable<Port['rawImport']>>[0])=>Reflect.apply(raw,port,[value]) as ReturnType<NonNullable<Port['rawImport']>>;
-  this.#port=Object.freeze(captured) as unknown as Readonly<Port>;this.#fallback=captureRaw(options.rawImport);this.#parent=options.signal;
+  this.#port=Object.freeze(captured) as Readonly<Port>;this.#fallback=captureRaw(options.rawImport);this.#parent=options.signal;
   this.#source=new Source({read:this.#port.readInput,close:this.#port.closeInput},options.sourceOptions);
   const stop=()=>{this.#stop();};Reflect.apply(ADD,this.#parent,['abort',stop,{once:true}]);this.#detach=()=>{Reflect.apply(REMOVE,this.#parent,['abort',stop]);};
   if(this.#parent.aborted)this.#stop();this.#check();

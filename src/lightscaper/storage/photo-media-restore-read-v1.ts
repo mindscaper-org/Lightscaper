@@ -47,7 +47,7 @@ export function openMediaRestoreExistingV1(open: IDBFactory['open'], name: strin
 	});
 }
 
-export async function assertMediaRestoreOwnerV1(stores: Readonly<Record<string, IDBObjectStore>>, allocation: PhotoLibraryRestoreAllocationV1): Promise<void> {
+export async function assertMediaRestoreOwnerV1(stores: Readonly<Record<string, IDBObjectStore>>, allocation: PhotoLibraryRestoreAllocationV1) {
 	const row = readClosedDomainRecord(await request(stores.settings!.get(PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1)), 'media restore owner', ['key', 'value']);
 	if (readClosedDomainField(row, 'key', 'media restore owner') !== PHOTO_LIBRARY_RESTORE_OWNER_KEY_V1) throw new Error('Media restore owner is missing.');
 	assertPhotoLibraryRestoreOwnerMarkerV1(readClosedDomainField(row, 'value', 'media restore owner'), allocation, 'media');
@@ -64,7 +64,7 @@ export function mediaRestoreDescriptorV1(value: unknown, assetId: string): Photo
 		chunkToken: row.mediaChunkToken, chunkCount: row.mediaChunkCount as number, rootCount: Number(row.catalogRootCount ?? 0) });
 }
 export async function readMediaRestoreDescriptorV1(database: IDBDatabase, allocation: PhotoLibraryRestoreAllocationV1,
-	assetId: string, signal: AbortSignal): Promise<PhotoMediaRestoreDescriptorV1 | null> {
+	assetId: string, signal: AbortSignal) {
 	return catalogTransaction(database, ['settings', 'mediaAssets'], 'readonly', async stores => {
 		await assertMediaRestoreOwnerV1(stores, allocation); const row: unknown = await request(stores.mediaAssets!.get(assetId));
 		return row === undefined ? null : mediaRestoreDescriptorV1(row, assetId);
@@ -95,7 +95,7 @@ export async function readMediaRestoreCatalogPageV1(database: IDBDatabase, alloc
 }
 
 export async function assertMediaRestorePhotoRootV1(database: IDBDatabase, allocation: PhotoLibraryRestoreAllocationV1,
-	binding: PhotoMediaRestoreBindingV1, signal: AbortSignal): Promise<void> {
+	binding: PhotoMediaRestoreBindingV1, signal: AbortSignal) {
 	await catalogTransaction(database, ['settings', 'mediaAssets', 'catalogOriginalRoots'], 'readonly', async stores => {
 		await assertMediaRestoreOwnerV1(stores, allocation);
 		const root = normalizeCatalogOriginalRoot(await request(stores.catalogOriginalRoots!.get(catalogOriginalKey(allocation.catalogId, allocation.operationId, binding.photoId))));
@@ -108,7 +108,7 @@ export async function assertMediaRestorePhotoRootV1(database: IDBDatabase, alloc
 
 /** Native chunk points are hashed synchronously before the next request; no whole-body Blob/parts array. */
 export async function verifyMediaRestoreAssetV1(database: IDBDatabase, allocation: PhotoLibraryRestoreAllocationV1,
-	assetId: string, signal: AbortSignal): Promise<PhotoMediaRestoreDescriptorV1> {
+	assetId: string, signal: AbortSignal) {
 	return catalogTransaction(database, ['settings', 'mediaAssets', 'mediaAssetChunks', 'catalogOriginalRoots'], 'readonly', async stores => {
 		await assertMediaRestoreOwnerV1(stores, allocation);
 		const descriptor = mediaRestoreDescriptorV1(await request(stores.mediaAssets!.get(assetId)), assetId), digest = sha256.create();

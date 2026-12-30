@@ -148,7 +148,7 @@ export async function readPhotoStackQueryInTransaction<Row extends QueryRowIdent
 		continuation: exhausted ? null : profile.issueProgress({ catalogId, catalogRevision: root.revision,
 			indexRevision: index.indexRevision, stateRevision: state.revision, captureBucket, afterKey, pending, stackAudit }) });
 
-	async function pointRow(photoId: string): Promise<Row> {
+	async function pointRow(photoId: string) {
 		scanned++;
 		const value: unknown = await request(stores[profile.rowStore].get(photoStorageKey(catalogId, photoId)));
 		if (value === undefined) throw new ReferenceError('Collapsed query stack member is missing from the ready query index.');
@@ -156,7 +156,7 @@ export async function readPhotoStackQueryInTransaction<Row extends QueryRowIdent
 		if (row.catalogId !== catalogId || row.photoId !== photoId) throw new TypeError('Collapsed query point row has another identity.');
 		return row;
 	}
-	async function membership(photoId: string): Promise<string | null> {
+	async function membership(photoId: string) {
 		const key = photoStorageKey(catalogId, photoId), raw: unknown = await request(stores.photoStackMemberships.get(key));
 		const forward: unknown = await request(stores.photoStacks.index('memberKey').getKey(key));
 		if (raw === undefined) {

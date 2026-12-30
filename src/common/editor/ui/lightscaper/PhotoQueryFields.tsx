@@ -42,7 +42,7 @@ export interface PhotoQueryFieldsPropsV2 {
 }
 
 /** An empty reference is an incomplete local draft, never a publishable scope. */
-export function isPhotoQueryFieldsValidV2(query: PhotoLibraryQueryV2, metadataValid: boolean): boolean {
+export function isPhotoQueryFieldsValidV2(query: PhotoLibraryQueryV2, metadataValid: boolean) {
 	return metadataValid && !(query.filter && 'id' in query.filter && query.filter.id === '');
 }
 

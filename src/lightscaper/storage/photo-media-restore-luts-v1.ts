@@ -64,7 +64,7 @@ export async function auditPhotoMediaRestoreLutReachabilityV1(media: IDBDatabase
  * computed analysis remains allowed. This joins native requests and c243 body
  * authentication; the owned structured-clone raw bytes are wiped afterward. */
 export async function assertPhotoMediaRestoreLutsV1(store: IDBObjectStore,
-	declared: readonly Readonly<PhotoCatalogArchiveLutResourceV5>[], signal: AbortSignal): Promise<void> {
+	declared: readonly Readonly<PhotoCatalogArchiveLutResourceV5>[], signal: AbortSignal) {
 	for (const resource of declared) {
 		checkMediaRestoreSignalV1(signal);
 		await verifyOwnedRow(await request(store.get(resource.id)), resource, signal);

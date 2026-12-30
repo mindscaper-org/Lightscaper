@@ -8,7 +8,7 @@ import {readDesktopPhotoLibrarySessionHandleCurrentV1 as handle,type DesktopPhot
 export type DesktopPhotoLinkedInputHandleCurrentV1=Readonly<Handle<'linked-input'>>;
 export interface DesktopPhotoLinkedInputFactsCurrentV1{readonly sourceId:string;readonly displayName:string;readonly byteLength:number;readonly contentSha256:string;readonly modifiedTime:null}
 export interface DesktopPhotoLinkedInputReceiptCurrentV1{readonly handle:DesktopPhotoLinkedInputHandleCurrentV1;readonly facts:Readonly<DesktopPhotoLinkedInputFactsCurrentV1>}
-export function desktopPhotoLinkedIdCurrentV1(value:unknown):string{if(typeof value!=='string'||!/^[a-f0-9]{64}$/u.test(value))throw new TypeError('Linked capability ID must be lower64hex.');return value;}
+export function desktopPhotoLinkedIdCurrentV1(value:unknown){if(typeof value!=='string'||!/^[a-f0-9]{64}$/u.test(value))throw new TypeError('Linked capability ID must be lower64hex.');return value;}
 export function readDesktopPhotoLinkedInputCurrentV1(value:unknown):Readonly<DesktopPhotoLinkedInputReceiptCurrentV1>{
  const r=record(value,'linked input receipt',['handle','facts']),f=record(field(r,'facts','linked input receipt'),'linked input facts',['sourceId','displayName','byteLength','contentSha256','modifiedTime']);
  if(field(f,'modifiedTime','linked input facts')!==null)throw new TypeError('Native linked source has no timestamp claim.');

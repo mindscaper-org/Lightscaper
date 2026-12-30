@@ -9,7 +9,7 @@ import { PHOTO_QUERY_LIMITS_V2 } from './photo-query-types-v2.ts';
 export { readPhotoQueryBuildStateV2, type PhotoQueryBuildStateV2 } from './photo-query-build-contract-v2.ts';
 
 /** Admitted project/readRowV2 output; do not clone another full row inside the caller's transaction. */
-export async function publishPhotoQueryRowV2(stores: Readonly<Record<string, IDBObjectStore>>, value: PhotoQueryRowV2, mode: 'insert' | 'replace' | 'rebuild'): Promise<void> {
+export async function publishPhotoQueryRowV2(stores: Readonly<Record<string, IDBObjectStore>>, value: PhotoQueryRowV2, mode: 'insert' | 'replace' | 'rebuild') {
 	const row = value, admittedMode = oneOf(mode, ['insert', 'replace', 'rebuild'] as const, 'query2 publication mode');
 	const rawBuild: unknown = await request(stores.photoQueryBuildStatesV2.get(row.catalogId));
 	const build = rawBuild === undefined ? readPhotoQueryBuildStateV2({ id: row.catalogId, schemaVersion: 2, ready: false, afterKey: null, indexedCount: 0 }, row.catalogId)

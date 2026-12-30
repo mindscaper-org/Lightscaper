@@ -11,5 +11,5 @@ export interface PhotoDevelopClipboardV4 {
 }
 export function createPhotoDevelopClipboardV4(value: unknown) { return createPhotoDevelopClipboardForProfileV1('current4', value); }
 export function normalizePhotoDevelopClipboardV4(value: unknown) { return normalizePhotoDevelopClipboardForProfileV1('current4', value); }
-export function serializePhotoDevelopClipboardV4(value: unknown): string { return JSON.stringify(normalizePhotoDevelopClipboardV4(value)); }
+export function serializePhotoDevelopClipboardV4(value: unknown) { return JSON.stringify(normalizePhotoDevelopClipboardV4(value)); }
 export function parsePhotoDevelopClipboardV4(value: string) { return normalizePhotoDevelopClipboardV4(readPhotoDevelopClipboardJsonV1(value)); }

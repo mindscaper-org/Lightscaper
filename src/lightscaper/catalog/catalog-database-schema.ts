@@ -5,7 +5,7 @@ import { PHOTO_QUERY_INDEXES_V1 } from './photo-query-index-v1.ts';
 import { PHOTO_QUERY_INDEXES_V2 } from './photo-query-index-v2.ts';
 
 /** Called only inside the owning native versionchange transaction. */
-export function createPhotoCatalogStoresV1(database: IDBDatabase): void {
+export function createPhotoCatalogStoresV1(database: IDBDatabase) {
 	for (const storeName of PHOTO_CATALOG_STORES) {
 		if (database.objectStoreNames.contains(storeName)) continue;
 		const store = database.createObjectStore(storeName, { keyPath: storeName === 'photoStackStates' || storeName === 'photoSmartCollectionStates' ? 'catalogId'

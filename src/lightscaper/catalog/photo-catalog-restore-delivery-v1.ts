@@ -26,20 +26,20 @@ export class PhotoCatalogRestoreDeliveryV1 {
 	}
 	get byteLength(): number { return this.#bytes; }
 
-	admit(document: PhotoCatalogRestoreDeliveredDocumentV1): void {
+	admit(document: PhotoCatalogRestoreDeliveredDocumentV1) {
 		const packet = this.#packet(document);
 		if (this.#entries.has(packet.key)) throw new RangeError('Duplicate restore delivery identity.');
 		const bytes = 4 + packet.key.length + 32;
 		if (bytes > this.#maximumBytes - this.#bytes) throw new RangeError('Restore delivery exceeds its byte budget.');
 		this.#entries.set(packet.key, packet.digest); this.#bytes += bytes;
 	}
-	assertDelivered(document: PhotoCatalogRestoreDeliveredDocumentV1): void {
+	assertDelivered(document: PhotoCatalogRestoreDeliveredDocumentV1) {
 		const packet = this.#packet(document), expected = this.#entries.get(packet.key);
 		if (!expected || expected.some((byte, index) => byte !== packet.digest[index])) {
 			throw new TypeError('Restored document differs from its admitted delivery.');
 		}
 	}
-	clear(): void { this.#entries.clear(); this.#bytes = 4 + this.#catalogId.length; }
+	clear() { this.#entries.clear(); this.#bytes = 4 + this.#catalogId.length; }
 
 	#packet(document: PhotoCatalogRestoreDeliveredDocumentV1) {
 		const value = document as unknown as Readonly<Record<string, unknown>>, kind = field(value, 'kind');

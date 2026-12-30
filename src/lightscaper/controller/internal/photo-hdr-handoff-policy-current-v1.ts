@@ -7,7 +7,7 @@ import { normalizeImageDevelopStateThroughV4 } from '../../../common/editor/imag
 import { PHOTO_HDR_HANDOFF_LIMITS_CURRENT_V1 } from './photo-hdr-handoff-limits.ts';
 
 export { PHOTO_HDR_HANDOFF_LIMITS_CURRENT_V1 } from './photo-hdr-handoff-limits.ts';
-export function isPhotoHdrHandoffOriginalCurrentV1(original: Readonly<{ mimeType: unknown }>): boolean {
+export function isPhotoHdrHandoffOriginalCurrentV1(original: Readonly<{ mimeType: unknown }>) {
 	const mime = Object.getOwnPropertyDescriptor(original, 'mimeType');
 	if (!mime || !Object.hasOwn(mime, 'value')) throw new TypeError('HDR handoff MIME must be own data.');
 	return mime.value === IMAGE_HDR_ORIGINAL_MIME_TYPE_V1;

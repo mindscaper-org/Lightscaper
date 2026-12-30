@@ -4,6 +4,6 @@ import {PhotoLinkedCommandsContextCurrentV1} from './photo-linked-commands-conte
 import type {ExecutePhotoOriginalRecoveryV1} from './use-photo-original-recovery.ts';
 /** Register only the Current complete workflow; its existing destination
  * registry owns accepted menu/poll work through actual generation retirement. */
-export function usePhotoLinkedWorkflowCurrentV1(current:boolean,execute:ExecutePhotoOriginalRecoveryV1,register:(close:()=>Promise<void>)=>()=>void):void{
+export function usePhotoLinkedWorkflowCurrentV1(current:boolean,execute:ExecutePhotoOriginalRecoveryV1,register:(close:()=>Promise<void>)=>()=>void){
  const owner=useContext(PhotoLinkedCommandsContextCurrentV1);useEffect(()=>{if(!current||!owner)return;return owner.register(execute,register);},[current,owner,execute,register]);
 }

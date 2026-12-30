@@ -6,7 +6,7 @@ import { LightscaperPhotoBackendContextCurrentV1 } from './photo-library-backend
 
 /** Reuses the existing Kernel's full workspace retirement owner. This hook
 	* never guesses a partial set of editors, transfers, or Session consumers. */
-export function useLightscaperPhotoBackendWorkspaceCurrentV1(options: LightscaperDesktopLifecycleHookOptions): void {
+export function useLightscaperPhotoBackendWorkspaceCurrentV1(options: LightscaperDesktopLifecycleHookOptions) {
 	const owner = useContext(LightscaperPhotoBackendContextCurrentV1), latest = useRef(options); latest.current = options;
 	useEffect(() => {
 		if (!owner) return;

@@ -16,7 +16,7 @@ export interface PhotoCatalogRestoreAuditTotalsV1 { memberships: number; stackMe
 
 /** One source and its independently bounded projections at a time; this is not a whole-heap byte claim. */
 export async function auditPhotoCatalogRestoreRecordV1(stores: PhotoCatalogRestoreStoresV1, store: PhotoCatalogRestoreStoreV1,
-	key: string, context: PhotoCatalogRestoreFinalizeContextV1, totals: PhotoCatalogRestoreAuditTotalsV1): Promise<void> {
+	key: string, context: PhotoCatalogRestoreFinalizeContextV1, totals: PhotoCatalogRestoreAuditTotalsV1) {
 	if (store === 'photos') {
 		const rows = await photoRows(stores, key, context);
 		context.assertDelivered('photo', rows.photo.document);
@@ -50,7 +50,7 @@ export async function auditPhotoCatalogRestoreRecordV1(stores: PhotoCatalogResto
 	}
 }
 
-export function auditPhotoCatalogRestoreKeyV1(store: PhotoCatalogRestoreStoreV1, key: string, catalogId: string): void {
+export function auditPhotoCatalogRestoreKeyV1(store: PhotoCatalogRestoreStoreV1, key: string, catalogId: string) {
 	// Every expected derived key/value was checked forward. Native unique primary keys plus exact
 	// global counts prove the bijection; reverse inventory never reloads full metadata or recipes.
 	if (store === 'photoSmartCollectionSummaries') { readPhotoSmartCollectionAuditKeyV1(key, catalogId); return; }

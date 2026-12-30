@@ -42,13 +42,13 @@ export function normalizePhotoCatalogArchiveV4(value: unknown): PhotoCatalogArch
 	return Object.freeze({ ...previous, schemaVersion: 4, developPresetPack });
 }
 
-export function serializePhotoCatalogArchiveV4(value: unknown): string {
+export function serializePhotoCatalogArchiveV4(value: unknown) {
 	const text = serializeScapeProjectDocument(normalizePhotoCatalogArchiveV4(value), { currentProjectSchemaFamily: 'lightscaper' });
 	if (new TextEncoder().encode(text).byteLength > LIMITS.maximumDocumentBytes) throw new RangeError('Photo archive document exceeds its byte limit.');
 	return text;
 }
 
-export function assertPhotoCatalogPackManifestV4(document: PhotoCatalogArchiveDocumentV4, manifest: ScapeManifest): void {
+export function assertPhotoCatalogPackManifestV4(document: PhotoCatalogArchiveDocumentV4, manifest: ScapeManifest) {
 	if (manifest.project.schemaFamily !== 'lightscaper' || manifest.project.schemaVersion !== 4) throw new TypeError('Archive manifest schema differs from its document.');
 	const pack = document.developPresetPack;
 	if (manifest.assets.length !== document.packs.length + document.stackPacks.length + document.savedCollectionPacks.length + (pack ? 1 : 0)) {

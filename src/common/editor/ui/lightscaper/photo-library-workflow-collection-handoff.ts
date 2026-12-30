@@ -63,7 +63,7 @@ function paging(value: unknown, catalog: boolean) {
 	const cursor = Object.hasOwn(input, 'cursor') ? field(input, 'cursor', label) : undefined;
 	if (cursor !== undefined && cursor !== null && (typeof cursor !== 'string' || cursor.length > 4_096)) throw new TypeError('Collection chooser requires a bounded cursor.');
 	const selected = Object.hasOwn(input, 'selectedId') ? field(input, 'selectedId', label) : undefined;
-	return Object.freeze({ ...options, ...(cursor !== undefined ? { cursor: cursor } : {}),
+	return Object.freeze({ ...options, ...(cursor !== undefined ? { cursor } : {}),
 		...(selected !== undefined ? { selectedId: selected === null ? null : id(selected) } : {}) });
 }
 

@@ -16,7 +16,7 @@ export interface PhotoResourceReachabilityCurrentV1 {
  * authority and portable namespace admission remain independently owned. */
 export function createPhotoResourceReachabilityCurrentV1(): Readonly<PhotoResourceReachabilityCurrentV1> {
 	const closure = createImageDevelopResourceReachabilityCurrentV1(); let sealed = false;
-	return Object.freeze({ addPhoto(value: unknown): void {
+	return Object.freeze({ addPhoto(value: unknown) {
 		open(); const photo = normalizePhotoDocumentCurrentV1(value), packet = createImageDevelopResourceReachabilityCurrentV1();
 		for (const version of photo.versions) {
 			packet.addDevelop(version.develop);

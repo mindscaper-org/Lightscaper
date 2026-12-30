@@ -66,18 +66,18 @@ export class PhotoCatalogRestoreDeliveryForProfileV1<Profile extends PhotoCatalo
 		this.#bytes = 4 + this.#catalogId.length;
 	}
 	get byteLength(): number { return this.#bytes; }
-	admit(document: PhotoCatalogRestoreDeliveredDocumentForProfileV1<Profile>): void {
+	admit(document: PhotoCatalogRestoreDeliveredDocumentForProfileV1<Profile>) {
 		const packet = this.#packet(document);
 		if (this.#entries.has(packet.key)) throw new RangeError('Duplicate restore delivery identity.');
 		const bytes = 4 + packet.key.length + 32;
 		if (bytes > this.#maximumBytes - this.#bytes) throw new RangeError('Restore delivery exceeds its byte budget.');
 		this.#entries.set(packet.key, packet.digest); this.#bytes += bytes;
 	}
-	assertDelivered(document: PhotoCatalogRestoreDeliveredDocumentForProfileV1<Profile>): void {
+	assertDelivered(document: PhotoCatalogRestoreDeliveredDocumentForProfileV1<Profile>) {
 		const packet = this.#packet(document), expected = this.#entries.get(packet.key);
 		if (!expected || expected.some((byte, index) => byte !== packet.digest[index])) throw new TypeError('Restored document differs from its admitted delivery.');
 	}
-	clear(): void { this.#entries.clear(); this.#bytes = 4 + this.#catalogId.length; }
+	clear() { this.#entries.clear(); this.#bytes = 4 + this.#catalogId.length; }
 	#packet(value: PhotoCatalogRestoreDeliveredDocumentForProfileV1<Profile>) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, 'kind');
 		if (!descriptor || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Delivery kind requires inert own data.');

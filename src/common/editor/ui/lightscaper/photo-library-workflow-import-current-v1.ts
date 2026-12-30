@@ -16,9 +16,9 @@ export function detachPhotoLibraryImportGestureCurrentV1(files: unknown, options
 	return detachPhotoLibraryImportGestureForProfileV1('current3', files, options, captureSignal);
 }
 export function executePhotoLibraryImportGestureCurrentV1(owner: Pick<PhotoLibrarySessionPortCurrentV1, 'importFiles' | 'developImportCurrent'>,
-	draft: ReturnType<typeof detachPhotoLibraryImportGestureCurrentV1>, signal: AbortSignal, publish: () => void): Promise<void> {
+	draft: ReturnType<typeof detachPhotoLibraryImportGestureCurrentV1>, signal: AbortSignal, publish: () => void) {
 	return executePhotoLibraryImportGestureForProfileV1('current3', owner, draft, signal, publish);
 }
-export function detachPhotoLibraryImportDevelopPresetCurrentV1(value: unknown): PhotoLibraryDevelopPresetReadV3 {
+export function detachPhotoLibraryImportDevelopPresetCurrentV1(value: unknown) {
 	return detachPhotoLibraryImportDevelopPresetForProfileV1('current3', value);
 }

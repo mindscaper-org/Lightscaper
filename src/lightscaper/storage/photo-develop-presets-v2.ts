@@ -7,18 +7,18 @@ import { normalizePhotoDevelopPresetCommandForProfileV1, readPhotoDevelopPresets
 export type { PhotoDevelopPresetOptionsV2 } from './internal/photo-develop-presets-kernel-v1.ts';
 
 /** Permanent strict legacy owner; Current rows and declarations remain refused. */
-export function normalizePhotoDevelopPresetCommandV2(value: unknown): PhotoLibraryDevelopPresetCommandV2 {
+export function normalizePhotoDevelopPresetCommandV2(value: unknown) {
 	return normalizePhotoDevelopPresetCommandForProfileV1('legacy2', value) as PhotoLibraryDevelopPresetCommandV2;
 }
 export function readPhotoDevelopPresetsV2(repository: PhotoDevelopPresetReadPortV1, catalogId: string,
-	options: Readonly<{ signal?: AbortSignal }> = {}): Promise<PhotoLibraryDevelopPresetSnapshotV2> {
+	options: Readonly<{ signal?: AbortSignal }> = {}) {
 	return readPhotoDevelopPresetsForProfileV1('legacy2', repository, catalogId, options) as Promise<PhotoLibraryDevelopPresetSnapshotV2>;
 }
 export function readPhotoDevelopPresetV2(repository: PhotoDevelopPresetReadPortV1, catalogId: string, presetId: string,
-	expectedRevision: number, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<PhotoLibraryDevelopPresetBodyV2> {
+	expectedRevision: number, options: Readonly<{ signal?: AbortSignal }> = {}) {
 	return readPhotoDevelopPresetForProfileV1('legacy2', repository, catalogId, presetId, expectedRevision, options) as Promise<PhotoLibraryDevelopPresetBodyV2>;
 }
 export function applyPhotoDevelopPresetV2(repository: PhotoDevelopPresetSettingsPortV1, catalog: unknown, value: unknown,
-	options: PhotoDevelopPresetOptionsV2 = {}): Promise<PhotoLibraryDevelopPresetSnapshotV2> {
+	options: PhotoDevelopPresetOptionsV2 = {}) {
 	return applyPhotoDevelopPresetForProfileV1('legacy2', repository, catalog, value, options) as Promise<PhotoLibraryDevelopPresetSnapshotV2>;
 }

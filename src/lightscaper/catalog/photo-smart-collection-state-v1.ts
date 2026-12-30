@@ -21,6 +21,6 @@ export function normalizePhotoSmartCollectionsStateV1(value: unknown): Readonly<
 		collectionCount: integer(field(input, 'collectionCount'), 0, PHOTO_SMART_COLLECTION_LIMITS_V1.maximumCollections, 'smart collection count') });
 }
 
-export function serializePhotoSmartCollectionsStateV1(value: unknown): string {
+export function serializePhotoSmartCollectionsStateV1(value: unknown) {
 	return JSON.stringify(normalizePhotoSmartCollectionsStateV1(value));
 }

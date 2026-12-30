@@ -35,12 +35,12 @@ export function readValidatedPhotoCatalogRootV1(value: unknown): PhotoCatalogRoo
 	return root;
 }
 
-export function migrateLightscaperDocumentV1(value: unknown): LightscaperDocumentV1 {
+export function migrateLightscaperDocumentV1(value: unknown) {
 	// The first supported successor must migrate this v1. No earlier identity is supported.
 	return validateLightscaperDocumentV1(value);
 }
 
-export function cloneLightscaperDocumentV1(value: unknown): LightscaperDocumentV1 {
+export function cloneLightscaperDocumentV1(value: unknown) {
 	return validateLightscaperDocumentV1(value);
 }
 

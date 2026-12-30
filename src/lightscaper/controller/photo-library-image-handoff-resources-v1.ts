@@ -4,6 +4,6 @@ import type { CubeLutSourcePortV1 } from '../../common/editor/imaging/cube-lut-s
 import type { VideoCubeLutReferenceV1 } from '../../common/imaging/cube-lut-reference-contract.ts';
 import type { PhotoLibrarySessionPortsV2 } from './photo-library-session-ports-v2.ts';
 import { withPhotoLibraryImageHandoffResourcesForProfileV1 } from './internal/photo-library-image-handoff-kernel-v1.ts';
-export function withPhotoLibraryImageHandoffResourcesV1<Result>(ports: PhotoLibrarySessionPortsV2, references: readonly Readonly<VideoCubeLutReferenceV1>[], signal: AbortSignal, prepare: () => Promise<void>, consume: (withLutBytes: CubeLutSourcePortV1['withBytes']) => Result | Promise<Result>): Promise<Result> {
+export function withPhotoLibraryImageHandoffResourcesV1<Result>(ports: PhotoLibrarySessionPortsV2, references: readonly Readonly<VideoCubeLutReferenceV1>[], signal: AbortSignal, prepare: () => Promise<void>, consume: (withLutBytes: CubeLutSourcePortV1['withBytes']) => Result | Promise<Result>) {
 	return withPhotoLibraryImageHandoffResourcesForProfileV1('legacy2', ports, { luts: references, brushes: [] }, signal, prepare, readers => consume(readers.withLutBytes));
 }

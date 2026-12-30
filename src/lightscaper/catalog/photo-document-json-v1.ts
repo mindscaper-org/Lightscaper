@@ -2,7 +2,7 @@
 
 import { LIGHTSCAPER_CATALOG_LIMITS as LIMITS } from './types.ts';
 
-export function assertPhotoDocumentByteBudgetV1(value: string): void {
+export function assertPhotoDocumentByteBudgetV1(value: string) {
 	if (value.length > LIMITS.maximumDocumentBytes || new TextEncoder().encode(value).byteLength > LIMITS.maximumDocumentBytes) {
 		throw new RangeError('Lightscaper document exceeds its byte budget.');
 	}

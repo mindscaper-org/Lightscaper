@@ -14,5 +14,5 @@ export interface PhotoDevelopClipboardV3 {
 /** Whole external JSON retains repairs but never authenticates mask bodies. */
 export function createPhotoDevelopClipboardV3(value: unknown) { return createPhotoDevelopClipboardForProfileV1('current3', value); }
 export function normalizePhotoDevelopClipboardV3(value: unknown) { return normalizePhotoDevelopClipboardForProfileV1('current3', value); }
-export function serializePhotoDevelopClipboardV3(value: unknown): string { return JSON.stringify(normalizePhotoDevelopClipboardV3(value)); }
+export function serializePhotoDevelopClipboardV3(value: unknown) { return JSON.stringify(normalizePhotoDevelopClipboardV3(value)); }
 export function parsePhotoDevelopClipboardV3(value: string) { return normalizePhotoDevelopClipboardV3(readPhotoDevelopClipboardJsonV1(value)); }

@@ -45,7 +45,7 @@ export class PhotoCommandOwnerV1 {
 	get canUndo(): boolean { return this.#history.past.length > 0; }
 	get canRedo(): boolean { return this.#history.future.length > 0; }
 
-	async execute(command: unknown, options: PhotoCommandOptionsV1 = {}): Promise<PhotoDocumentV1> {
+	async execute(command: unknown, options: PhotoCommandOptionsV1 = {}) {
 		return this.#transition((history) => {
 			const draft = applyPhotoCommandV1(history.present, command);
 			return serializeLightscaperDocumentV1(draft) === serializeLightscaperDocumentV1(history.present)

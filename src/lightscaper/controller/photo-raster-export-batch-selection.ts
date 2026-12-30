@@ -11,6 +11,6 @@ export interface PreparedPhotoRasterBatchSelection {
 }
 
 
-export function preparePhotoRasterBatchSelection(value: unknown, execute: ExecutePhotoDevelopV2, signal: AbortSignal): Promise<Readonly<PreparedPhotoRasterBatchSelection>> {
+export function preparePhotoRasterBatchSelection(value: unknown, execute: ExecutePhotoDevelopV2, signal: AbortSignal) {
 	return preparePhotoRasterBatchSelectionForProfileV1('legacy2', value, execute, signal);
 }

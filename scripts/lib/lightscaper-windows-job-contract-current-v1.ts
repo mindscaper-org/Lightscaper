@@ -46,9 +46,7 @@ export function readLightscaperWindowsJobReceiptCurrentV1(value: unknown,
 		|| !(fields.activeProcesses === null || uint32(fields.activeProcesses))) throw malformed();
 	const failure = fields.failure === null ? null : readFailure(fields.failure);
 	const cleanupFailures = readFailures(fields.cleanupFailures);
-	if (fields.processId === 0 && (fields.exitCode !== null || fields.activeProcesses !== null || failure === null)) throw malformed();
-	if (fields.readersRetired && fields.processId !== 0 && fields.activeProcesses !== 0) throw malformed();
-	if (failure === null && (fields.processId === 0 || (fields.exitCode === null && cleanupFailures.length === 0))) throw malformed();
+	if (fields.processId === 0 && (fields.exitCode !== null || fields.activeProcesses !== null || failure === null) || fields.readersRetired && fields.processId !== 0 && fields.activeProcesses !== 0 || failure === null && (fields.processId === 0 || (fields.exitCode === null && cleanupFailures.length === 0))) throw malformed();
 	return Object.freeze({ schemaVersion: 1, nonce: expected.nonce, stage: expected.stage,
 		processId: fields.processId, exitCode: fields.exitCode, expired: fields.expired,
 		forcedTermination: fields.forcedTermination, readersRetired: fields.readersRetired,

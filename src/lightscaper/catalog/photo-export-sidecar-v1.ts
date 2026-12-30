@@ -29,9 +29,9 @@ export interface PhotoExportSidecarV1 {
 export const PHOTO_EXPORT_SIDECAR_SUFFIX_V1 = '.lightscaper.json';
 export const PHOTO_EXPORT_SIDECAR_MIME_TYPE_V1 = 'application/json';
 /** Permanently strict Photo1/2 wire. The shared kernel never silently upgrades it. */
-export function createPhotoExportSidecarV1(value: unknown, binding: PhotoExportSidecarBindingV1): PhotoExportSidecarV1 {
+export function createPhotoExportSidecarV1(value: unknown, binding: PhotoExportSidecarBindingV1) {
 	return createPhotoExportSidecarForProfileV1('legacy1', value, binding);
 }
-export function normalizePhotoExportSidecarV1(value: unknown): PhotoExportSidecarV1 { return normalizePhotoExportSidecarForProfileV1('legacy1', value); }
+export function normalizePhotoExportSidecarV1(value: unknown) { return normalizePhotoExportSidecarForProfileV1('legacy1', value); }
 export function serializePhotoExportSidecarV1(value: unknown): string { return serializePhotoExportSidecarForProfileV1('legacy1', value); }
-export function parsePhotoExportSidecarV1(value: string): PhotoExportSidecarV1 { return parsePhotoExportSidecarForProfileV1('legacy1', value); }
+export function parsePhotoExportSidecarV1(value: string) { return parsePhotoExportSidecarForProfileV1('legacy1', value); }

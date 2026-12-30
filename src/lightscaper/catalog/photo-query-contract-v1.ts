@@ -51,7 +51,7 @@ export function readPhotoQueryRowV1(value: unknown): PhotoQueryRowV1 {
 		creator: text(field(input, 'creator'), 'query creator'), location: text(field(input, 'location'), 'query location'),
 		keywordIds: uniqueIds(field(input, 'keywordIds'), 'query keywords', LIGHTSCAPER_CATALOG_LIMITS.maximumMemberships),
 		collectionIds: uniqueIds(field(input, 'collectionIds'), 'query collections', LIGHTSCAPER_CATALOG_LIMITS.maximumMemberships),
-		fileNameSort: summary.fileName.toLowerCase(), captureBucket: (summary.captureLocal === null ? 1 : 0),
+		fileNameSort: summary.fileName.toLowerCase(), captureBucket: summary.captureLocal === null ? 1 : 0,
 		captureSort: summary.captureLocal ?? '', ratingSort: summary.rating });
 	if (new TextEncoder().encode(JSON.stringify(row)).byteLength > PHOTO_QUERY_LIMITS_V1.maximumRowBytes) throw new RangeError('Photo query row exceeds its byte budget.');
 	return row;

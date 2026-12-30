@@ -53,13 +53,13 @@ export function normalizePhotoCatalogArchiveV1(value: unknown): PhotoCatalogArch
 		id: catalog.id, title: name(field(input, 'title'), 'photo archive title'), catalog, packs: Object.freeze(packs) });
 }
 
-export function serializePhotoCatalogArchiveV1(value: unknown): string {
+export function serializePhotoCatalogArchiveV1(value: unknown) {
 	const text = serializeScapeProjectDocument(normalizePhotoCatalogArchiveV1(value), { currentProjectSchemaFamily: 'lightscaper' });
 	if (new TextEncoder().encode(text).byteLength > PHOTO_CATALOG_ARCHIVE_LIMITS_V1.maximumDocumentBytes) throw new RangeError('Photo archive document exceeds its byte limit.');
 	return text;
 }
 
-export function assertPhotoCatalogPackManifestV1(document: PhotoCatalogArchiveDocumentV1, manifest: ScapeManifest): void {
+export function assertPhotoCatalogPackManifestV1(document: PhotoCatalogArchiveDocumentV1, manifest: ScapeManifest) {
 	if (manifest.assets.length !== document.packs.length) throw new RangeError('Photo archive manifest has a different pack count.');
 	const assets = new Map(manifest.assets.map((asset) => [asset.sourceId, asset]));
 	for (const pack of document.packs) {
@@ -87,7 +87,7 @@ export class PhotoCatalogArchiveIdentityGuard {
 
 	get count(): number { return this.#identity.photoCount; }
 
-	admit(photo: PhotoCatalogIndexSourceV1): void {
+	admit(photo: PhotoCatalogIndexSourceV1) {
 		if (photo.catalogId !== this.catalog.id) throw new RangeError('Photo belongs to a different archive catalog.');
 		if (this.#identity.hasPhoto(photo.id)) throw new RangeError('Photo archive contains a duplicate photo identity.');
 		if (photo.folderId !== null && !this.#folders.has(photo.folderId)

@@ -29,9 +29,7 @@ export function usePhotoRasterExportEntry(options: {
 	const occupied = (value: PhotoRasterExportEntry | null) => value !== null && (value.mode === 'single' || !value.settled);
 	const admit = (event: MouseEvent<HTMLButtonElement>, format: 'png' | 'jpeg' | 'batch') => {
 		const current = latest.current;
-		if (!currentMenu() || current.disabled || occupied(currentEntry())) return;
-		if (format === 'batch' ? !current.selected.length : !current.selection) return;
-		if (!current.closeMenu(event) || !currentMenu()) return;
+		if (!currentMenu() || current.disabled || occupied(currentEntry()) || (format === 'batch' ? !current.selected.length : !current.selection) || !current.closeMenu(event) || !currentMenu()) return;
 		const base = { key: crypto.randomUUID(), generation, visible: true, settled: false };
 		if (format === 'batch') {
 			const selection = Object.freeze(current.selected.map(row => Object.freeze({ photoId: row.id, fileName: row.fileName })));

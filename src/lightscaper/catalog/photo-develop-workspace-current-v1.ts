@@ -30,7 +30,7 @@ export function parsePhotoDevelopWorkspaceCurrentV1(value: string): PhotoDevelop
 	}
 	const parsed: unknown = JSON.parse(value); return normalizePhotoDevelopWorkspaceCurrentV1(parsed);
 }
-export function serializePhotoDevelopWorkspaceCurrentV1(value: unknown): string {
+export function serializePhotoDevelopWorkspaceCurrentV1(value: unknown) {
 	return JSON.stringify(normalizePhotoDevelopWorkspaceCurrentV1(value));
 }
 export function upgradePhotoDevelopWorkspaceV3(value: unknown): PhotoDevelopWorkspaceV3 {

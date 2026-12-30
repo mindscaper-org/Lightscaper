@@ -6,10 +6,10 @@ import { PHOTO_DEVELOP_PROXY_LIMITS_V1, type PhotoDevelopFrameViewV1 } from './p
 
 export type PhotoDevelopFrameOptionsV3 = ImageDevelopFrameOptionsV3;
 export function withPhotoDevelopProxyFrameV3<Result>(value: unknown,
-	consume: (view: Readonly<PhotoDevelopFrameViewV1>) => Result | Promise<Result>, options: PhotoDevelopFrameOptionsV3 = {}): Promise<Result> {
+	consume: (view: Readonly<PhotoDevelopFrameViewV1>) => Result | Promise<Result>, options: PhotoDevelopFrameOptionsV3 = {}) {
 	return withImageDevelopFrameV3(value, consume, PHOTO_DEVELOP_PROXY_LIMITS_V1, options);
 }
 export function withPhotoDevelopFullResolutionFrameV3<Result>(value: unknown,
-	consume: (view: Readonly<PhotoDevelopFrameViewV1>) => Result | Promise<Result>, options: PhotoDevelopFrameOptionsV3 = {}): Promise<Result> {
+	consume: (view: Readonly<PhotoDevelopFrameViewV1>) => Result | Promise<Result>, options: PhotoDevelopFrameOptionsV3 = {}) {
 	return withImageDevelopFrameV3(value, consume, PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1, options);
 }

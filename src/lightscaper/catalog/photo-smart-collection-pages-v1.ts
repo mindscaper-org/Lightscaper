@@ -28,7 +28,7 @@ export async function readPhotoSmartCollectionPageV1(database: IDBDatabase, cata
 				if (!current) { resolve(); return; }
 				void visit(current).catch(reject);
 			};
-			async function visit(current: IDBCursorWithValue): Promise<void> {
+			async function visit(current: IDBCursorWithValue) {
 				assertNotAborted(signal);
 				const key = readPhotoSmartCollectionScopedKeyV1(current.primaryKey, catalog);
 				if (lastKey !== null && key <= lastKey) throw new TypeError('Saved collection summary page keys are not ordered.');

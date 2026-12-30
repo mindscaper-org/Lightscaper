@@ -9,7 +9,7 @@ export function useLightscaperWorkspaceEvents(options: {
 	readonly isCurrent: () => boolean;
 	readonly show: () => void;
 	readonly readPage: () => Promise<unknown>;
-}): void {
+}) {
 	const { app, name, isCurrent, show, readPage } = options;
 	const showCurrent = useRef(show); showCurrent.current = show;
 	useEffect(() => {

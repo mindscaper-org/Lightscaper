@@ -14,6 +14,6 @@ export interface PhotoManagedImportPortsCurrentV1 extends Omit<PhotoManagedImpor
 	readonly verifyResources?: (photo: PhotoDocumentCurrentV1, signal?: AbortSignal) => Promise<void>;
 }
 
-export function capturePhotoManagedImportPortsCurrentV1(ports: PhotoManagedImportPortsCurrentV1): Readonly<PhotoManagedImportPortsCurrentV1> {
+export function capturePhotoManagedImportPortsCurrentV1(ports: PhotoManagedImportPortsCurrentV1) {
 	return capturePhotoManagedImportPortsForProfileV1(ports, true);
 }
