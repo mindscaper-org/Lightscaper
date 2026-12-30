@@ -15,7 +15,7 @@ const settings: PhotoLibraryImportSettingsV1 = { rename: null, metadata: { title
 test('plain legacy imports omit settings and return a finished reviewable receipt even when all per-file results failed', async () => {
 	const port = createImportTestPort(); let calls = 0;
 	const failed = { ...imported, photoId: null, status: 'failed' as const, message: 'Unsupported source' };
-	port.importFiles = async (files, options) => { calls++; assert.equal(files[0], file); assert.equal(Object.hasOwn(options ?? {}, 'settings'), false); return [failed]; };
+	port.importFiles = async (files, options) => { calls++; assert.equal(files[0], file); assert.ok(!Object.hasOwn(options ?? {}, 'settings')); return [failed]; };
 	const mounted = await mountImportWorkflow(async () => port);
 	try {
 		await act(async () => { assert.deepEqual(await mounted.current.importFiles([file]), { outcome: 'acknowledged',
@@ -28,7 +28,7 @@ test('authored settings are detached before lazy acquisition and pre-ack refusal
 	const ready = deferred<ReturnType<typeof createImportTestPort>>(), port = createImportTestPort();
 	const mutable = { rename: { template: '{stem}.{extension}', sequenceStart: 1, sequencePadding: 3 }, metadata: { creator: 'Initial' }, keywordIds: ['keyword'] };
 	port.importFiles = async (_files, options) => { assert.equal(options?.settings?.metadata.creator, 'Initial');
-		assert.equal(Object.isFrozen(options?.settings?.metadata), true); throw new Error('Invalid name template'); };
+		assert.ok(Object.isFrozen(options?.settings?.metadata)); throw new Error('Invalid name template'); };
 	const mounted = await mountImportWorkflow(() => ready.promise);
 	let pending: Promise<unknown> | undefined;
 	try {

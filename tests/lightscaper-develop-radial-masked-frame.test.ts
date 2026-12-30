@@ -101,7 +101,7 @@ test('a held radial output joins opaque cancellation before wiping output and re
 	const observed = work.then(() => ({ failed: false, error: undefined as unknown }), error => ({ failed: true, error: error as unknown }));
 	try { await Promise.race([entered.promise, work]); stop.abort(reason); assert.equal(await remainsPending(work), true); assert.deepEqual([...(output ?? [])], EXPECTED); }
 	finally { release.resolve(); await observed; }
-	const result = await observed; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true);
+	const result = await observed; assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason));
 	assert.ok(output?.every(byte => byte === 0)); assert.ok(body?.every(byte => byte === 0)); assert.deepEqual([...frame.pixels], SOURCE);
 });
 
@@ -122,5 +122,5 @@ test('radial request and source bytes are captured before a resource await, and 
 	const outcome = overlay.then(() => ({ error: undefined as unknown }), error => ({ error: error as unknown }));
 	try { await Promise.race([ready.promise, overlay]); stop.abort(reason); assert.equal(await remainsPending(overlay), true); assert.deepEqual([...(borrowed ?? [])], [51, 153, 255, 153, 51]); }
 	finally { hold.resolve(); await outcome; }
-	assert.equal(Object.is((await outcome).error, reason), true); assert.ok(borrowed?.every(byte => byte === 0));
+	assert.ok(Object.is((await outcome).error, reason)); assert.ok(borrowed?.every(byte => byte === 0));
 });

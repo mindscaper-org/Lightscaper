@@ -284,7 +284,7 @@ test('legacy nonpaired preparation admits the existing reader JSON representatio
 			openJournal: options => openPhotoLibraryExportJournalSession(f.host, options), readSidecar: async request => ` ${await f.readSidecar(request)}\n` });
 		const plan = f.plan(owner), destinations = await owner.prepareFreshDestinations(plan, f.runtime, '{index:2}-{name}');
 		assert.deepEqual(Object.keys(owner.journal!), ['schemaVersion', 'kind', 'catalogId', 'revision', 'batchId', 'format', 'filenameTemplate', 'members']);
-		assert.equal(Object.hasOwn(owner.journal!.members[0], 'sidecar'), false); assert.equal(Object.hasOwn(owner.journal!.members[0].binding, 'sidecarSha256'), false);
+		assert.ok(!Object.hasOwn(owner.journal!.members[0], 'sidecar')); assert.ok(!Object.hasOwn(owner.journal!.members[0].binding, 'sidecarSha256'));
 		await destinations.retireAndJoin(); await owner.closeAndJoin();
 	} finally { await f.close(); }
 });

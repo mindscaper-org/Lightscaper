@@ -8,7 +8,7 @@ void test('Actual native selected Session lease opens after genuine Catalog/Orig
 	fixture(context, async f => {
 		assert.equal(f.lease.catalogId, f.selected.catalogId); assert.equal(f.lease.selectionToken, f.selected.selectionToken);
 		assert.ok(f.lease.signal instanceof AbortSignal); assert.equal(f.lease.signal.aborted, false);
-		assert.equal(Object.isFrozen(f.lease), true); assert.equal(Object.isFrozen(f.components), true);
+		assert.ok(Object.isFrozen(f.lease)); assert.ok(Object.isFrozen(f.components));
 		const root = await f.components.catalog.loadCatalog(f.lease.catalogId); assert.ok(root); assert.equal(root.photoCount, 2);
 		const photo = await f.components.catalog.loadPhoto(root.id, f.photos[0].id); assert.ok(photo);
 		assert.deepEqual(await f.components.media.inspectCatalogOriginalBody({ catalogId: root.id, importId: null, photoId: photo.id,

@@ -45,7 +45,7 @@ test('process4 carries exactly one fixed RAW mode beside complete unchanged repa
 	assert.notEqual(result.rawDevelopment, input.rawDevelopment); assert.notEqual(result.repairs, input.repairs);
 	assert.equal(result.effects[1].enabled, false); assert.equal(result.masks[0].inputs[1].sourceRef, BRUSH);
 	input.rawDevelopment.mode = 'canonical'; assert.deepEqual(result, before); assert.deepEqual(input.repairs, before.repairs);
-	assert.equal(Object.hasOwn(result.rawDevelopment, 'exposureScale'), false);
+	assert.ok(!Object.hasOwn(result.rawDevelopment, 'exposureScale'));
 });
 
 test('the new through4 reader preserves old canonical bytes while every permanent and existing Current reader stays strict', () => {
@@ -54,7 +54,7 @@ test('the new through4 reader preserves old canonical bytes while every permanen
 		assert.equal(JSON.stringify(normalizeImageDevelopStateThroughV3(value)), wire);
 		assert.equal(JSON.stringify(normalizeImageDevelopStateThroughV4(value)), wire);
 		assert.equal(JSON.stringify(normalizeImageDevelopStateCurrentV1(value)), wire);
-		assert.equal(Object.hasOwn(value, 'rawDevelopment'), false);
+		assert.ok(!Object.hasOwn(value, 'rawDevelopment'));
 		assert.throws(() => normalizeImageDevelopStateV4(value));
 	}
 	const value = fourth();

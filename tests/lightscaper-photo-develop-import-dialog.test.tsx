@@ -30,8 +30,8 @@ test('whole Import dialog reads no Develop menu by default and submits only an e
 			await mounted.event('[data-photo-import-options]', 'onToggle', { currentTarget: { open: value } });
 		} assert.equal(reads, 2);
 		await mounted.event('form', 'onSubmit', { preventDefault() {} }); assert.equal(calls, 1);
-		assert.deepEqual(request?.developPreset, choice); assert.equal(Object.isFrozen(request?.developPreset), true);
-		assert.equal(Object.hasOwn(request ?? {}, 'settings'), false); assert.equal(Object.hasOwn(request?.developPreset ?? {}, 'body'), false);
+		assert.deepEqual(request?.developPreset, choice); assert.ok(Object.isFrozen(request?.developPreset));
+		assert.ok(!Object.hasOwn(request ?? {}, 'settings')); assert.ok(!Object.hasOwn(request?.developPreset ?? {}, 'body'));
 		assert.equal(file.name, '東京 é source.png');
 	} finally { await mounted.dispose(); }
 });

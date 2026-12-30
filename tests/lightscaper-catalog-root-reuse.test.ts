@@ -18,7 +18,7 @@ function rootInput() {
 }
 function assertDeepFrozen(value: unknown) {
 	if (value === null || typeof value !== 'object') return;
-	assert.equal(Object.isFrozen(value), true);
+	assert.ok(Object.isFrozen(value));
 	for (const child of Object.values(value)) assertDeepFrozen(child);
 }
 function maximumRoot() {
@@ -93,7 +93,7 @@ test('exact2MiB root is reusable; shape-valid frozen oversize roots still refuse
 	const maximum = maximumRoot(), validated = readValidatedPhotoCatalogRootV1(maximum);
 	assert.equal(readValidatedPhotoCatalogRootV1(validated), validated);
 	const oversized = normalizePhotoCatalogRootV1({ ...maximum, name: maximum.name + 'x' });
-	assert.equal(Object.isFrozen(oversized), true);
+	assert.ok(Object.isFrozen(oversized));
 	assert.throws(() => readValidatedPhotoCatalogRootV1(oversized), /byte budget/iu);
 	assert.throws(() => validateLightscaperDocumentV1(oversized), /byte budget/iu);
 	assert.throws(() => readValidatedPhotoCatalogRootV1({ ...maximum, revision: 10 }), /byte budget/iu);

@@ -120,7 +120,7 @@ void test('Lightscaper Session handles refuse unrelated authorities and invalid 
 void test('Lightscaper Session transport capacities stay separate from Original value limits', options, () => {
 	assert.deepEqual(limits, { maximumActiveRequests: 16, maximumHandles: 16, maximumInFlightChunks: 1,
 		maximumChunkBytes: 1_048_576, maximumRetainedBodyBytes: 134_217_728 });
-	assert.ok(Object.isFrozen(limits)); assert.equal(Object.hasOwn(limits, 'maximumOriginalBytes'), false);
+	assert.ok(Object.isFrozen(limits)); assert.ok(!Object.hasOwn(limits, 'maximumOriginalBytes'));
 });
 
 void test('Lightscaper Session channel inventory is fixed and contains no lifecycle retirement DTO channel', options, () => {

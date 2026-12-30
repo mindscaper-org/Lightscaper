@@ -132,8 +132,8 @@ test('preparation owns detached immutable identities and removes only admitted n
 	const prepared = prepareLinearGlobalEffectsV1([effect('white-balance-v1'), input,
 		effect('tone-ladder-v1', { exposure: 5 }, 'disabled', false)]);
 	assert.equal(prepared.length, 1); const owned = prepared[0];
-	assert.equal(owned.id, 'authored'); assert.equal(Object.isFrozen(prepared), true);
-	assert.equal(Object.isFrozen(owned), true); assert.equal(Object.isFrozen(owned.params0), true); assert.equal(Object.isFrozen(owned.params1), true);
+	assert.equal(owned.id, 'authored'); assert.ok(Object.isFrozen(prepared));
+	assert.ok(Object.isFrozen(owned)); assert.ok(Object.isFrozen(owned.params0)); assert.ok(Object.isFrozen(owned.params1));
 	input.params.exposure = -5; input.id = 'changed'; input.enabled = false;
 	assert.equal(owned.id, 'authored'); assert.equal(sample(owned, 0.25), 0.5);
 	assert.deepEqual(prepareLinearGlobalEffectsV1([]), []);

@@ -29,7 +29,7 @@ test('scoped presentation paints authenticated before/after frames and retains o
 	assert.deepEqual(painted, [Array.from(pixels), Array.from(pixels)]);
 	assert.equal(owner.snapshot().status, 'ready'); assert.equal(owner.snapshot().after?.sampledPixels, 2);
 	assert.ok(backing); assert.equal(new Uint8Array(backing).every(byte => byte === 0), true);
-	assert.equal(Object.hasOwn(owner.snapshot(), 'pixels'), false); await owner.close();
+	assert.ok(!Object.hasOwn(owner.snapshot(), 'pixels')); await owner.close();
 });
 
 test('old preview retirement barrier settles before any new source/body/runtime admission', async () => {

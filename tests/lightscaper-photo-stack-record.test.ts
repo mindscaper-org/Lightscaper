@@ -17,7 +17,7 @@ test('private forward membership projection preserves ordered canonical document
 	input.photoIds.reverse();
 	assert.deepEqual(stored.document.photoIds, ['photo-a', 'photo-b']);
 	assert.deepEqual(readPhotoStackRecordV1(stored, 'catalog', 'catalog|stack'), stored.document);
-	assert.equal(Object.hasOwn(stored.document, 'memberKeys'), false);
+	assert.ok(!Object.hasOwn(stored.document, 'memberKeys'));
 });
 
 test('closed private stack reads refuse every missing, unordered or corrupted membership projection without invoking accessors', () => {

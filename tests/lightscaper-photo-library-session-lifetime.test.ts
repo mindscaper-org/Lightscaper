@@ -26,7 +26,7 @@ test('the current Session writer is single and Close joins every admitted reader
 for (const reason of [null, NaN, -0]) test(`the first caller cancellation survives subsequent Session Close (${Object.is(reason, -0) ? '-0' : String(reason)})`, async () => {
 	const lifetime = new PhotoLibrarySessionLifetime(), caller = new AbortController(), entered = deferred<void>(), release = deferred<void>();
 	const result = lifetime.operation(async signal => { entered.resolve(); await release.promise; Reflect.apply(CHECK, signal, []); }, caller.signal);
-	const observed = result.then(() => assert.fail('cancelled operation delivered'), error => { assert.equal(Object.is(error, reason), true); });
+	const observed = result.then(() => assert.fail('cancelled operation delivered'), error => { assert.ok(Object.is(error, reason)); });
 	await entered.promise; caller.abort(reason);
 	const closing = lifetime.close(async () => undefined);
 	await remainsPending(closing); release.resolve(); await observed; await closing;

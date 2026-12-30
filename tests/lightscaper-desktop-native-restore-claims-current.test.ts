@@ -9,7 +9,7 @@ void test('Native restore candidate claims belong to an actual fresh registry al
 	await fixture(async f => {
 		const candidate = await begin(f.scopes), row = (await f.scopes.readAllocationPage()).allocations[0];
 		assert.ok(row); assert.equal(row.state, 'created'); assert.deepEqual(row.allocation, candidate.allocation);
-		assert.equal(Object.isFrozen(candidate), true); assert.equal(Object.isFrozen(candidate.catalogClaim), true); assert.deepEqual(Object.keys(candidate.catalogClaim), []);
+		assert.ok(Object.isFrozen(candidate)); assert.ok(Object.isFrozen(candidate.catalogClaim)); assert.deepEqual(Object.keys(candidate.catalogClaim), []);
 		assert.throws(() => f.scopes.describe(candidate)); await assert.rejects(f.scopes.resume(candidate.allocation.namespaceToken));
 		let actualPath = '';
 		await openComponent(candidate.catalogClaim, 'catalog', async binding => {

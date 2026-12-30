@@ -24,7 +24,7 @@ test('Lightscaper native collapsed Query2 places matching covers globally for ev
 				assert.deepEqual(Object.keys(page).sort(), ['schemaVersion', 'kind', 'catalogId', 'catalogName', 'totalCount', 'catalogRevision', 'indexRevision', 'stateRevision', 'items', 'scanned', 'continuation'].sort());
 				assert.equal(page.schemaVersion, 2); assert.equal(page.kind, 'collapsed-photo-query-page'); assert.equal(page.catalogId, CATALOG);
 				assert.equal(page.catalogName, f.root.name); assert.equal(page.totalCount, 130); assert.equal(page.catalogRevision, 3);
-				assert.equal(page.indexRevision, 11); assert.equal(page.stateRevision, 5); assert.equal(Object.isFrozen(page), true); assert.equal(Object.isFrozen(page.items), true);
+				assert.equal(page.indexRevision, 11); assert.equal(page.stateRevision, 5); assert.ok(Object.isFrozen(page)); assert.ok(Object.isFrozen(page.items));
 			}
 		}
 		assert.ok('😀.jpg' < '\uE000.jpg', 'Fixture separates UTF16 order from UTF8 text collation.');

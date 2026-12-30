@@ -30,8 +30,8 @@ test('native resource factories are own captured capabilities and remain fenced 
 			const a = await getCube(), b = await getBrush();
 			assert.equal(await getCube(), a); assert.equal(await getBrush(), b);
 			for (const resources of [a, b]) {
-				assert.equal(Object.isFrozen(resources), true); assert.equal(Object.isFrozen(resources.source), true);
-				assert.equal(Object.hasOwn(resources, 'verifyReferencesV1'), true); assert.equal(typeof resources.verifyReferencesV1, 'function');
+				assert.ok(Object.isFrozen(resources)); assert.ok(Object.isFrozen(resources.source));
+				assert.ok(Object.hasOwn(resources, 'verifyReferencesV1')); assert.equal(typeof resources.verifyReferencesV1, 'function');
 			}
 			const closing = owner.close(); assert.equal(owner.close(), closing); await closing;
 			await assert.rejects(getCube()); await assert.rejects(getBrush());

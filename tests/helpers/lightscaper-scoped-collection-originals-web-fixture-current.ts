@@ -89,5 +89,5 @@ function createFixture(context: TestContext, base: Awaited<ReturnType<typeof rep
 }
 export async function collectionExactFailureCurrentV1(work: Promise<unknown>, expected: unknown) {
 	const outcome = await work.then(() => ({ failed: false, error: undefined as unknown }), (error: unknown) => ({ failed: true, error }));
-	assert.equal(outcome.failed, true); assert.equal(Object.is(outcome.error, expected), true);
+	assert.equal(outcome.failed, true); assert.ok(Object.is(outcome.error, expected));
 }

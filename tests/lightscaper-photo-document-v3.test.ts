@@ -58,8 +58,8 @@ test('strict Photo3 retains inactive repaired versions, redo and snapshots as de
 	assert.equal(selected.repairs.spots[0]?.enabled, false); assert.equal(selected.masks[0]?.schemaVersion, 2);
 	assert.equal(selected.masks[0]?.inputs.find(input => input.name === 'Paint')?.sourceRef, BRUSH);
 	assert.equal(selected.masks[0]?.inputs.find(input => input.name === 'Unused')?.sourceRef, 'external-unused');
-	assert.equal(selected.effects[0]?.enabled, false); assert.equal(Object.isFrozen(selected.repairs.spots[0]?.source), true);
-	assert.equal(Object.isFrozen(result.versions[0]?.workspace?.snapshots), true); assert.equal(Object.isFrozen(result.original), true);
+	assert.equal(selected.effects[0]?.enabled, false); assert.ok(Object.isFrozen(selected.repairs.spots[0]?.source));
+	assert.ok(Object.isFrozen(result.versions[0]?.workspace?.snapshots)); assert.ok(Object.isFrozen(result.original));
 	const mutable = raw.versions[1].develop;
 	if (!('repairs' in mutable)) throw new Error('Expected mutable repair fixture.');
 	mutable.repairs.spots[0].source.x = 0.9;

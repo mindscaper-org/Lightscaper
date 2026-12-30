@@ -15,7 +15,7 @@ const TABLE = 'CREATE TABLE native_photo_library_writer_guard (singleton INTEGER
 
 test('Lightscaper native writer guard owns exact empty LSLW schema, fixed parents and real WAL durability', async () =>
 	fixture(async f => {
-		const guard = f.own(await acquire(f.appDataPath)); guard.assertCurrent(); assert.equal(Object.isFrozen(guard), true);
+		const guard = f.own(await acquire(f.appDataPath)); guard.assertCurrent(); assert.ok(Object.isFrozen(guard));
 		const db = new DatabaseSync(f.databasePath, { readOnly: true });
 		try {
 			assert.equal(db.prepare('PRAGMA application_id').get()?.application_id, 0x4c534c57); assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 1);

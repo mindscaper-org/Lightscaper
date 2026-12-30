@@ -41,8 +41,8 @@ test('metadata overrides distinguish omitted fields from explicit blank and pres
 		await mounted.event('[data-import-metadata="caption"]', 'onChange', { currentTarget: { value: 'First\nSecond\tline' } });
 		assert.equal(value.metadata.caption, 'First\nSecond\tline');
 		await mounted.event('[data-import-override="title"]', 'onChange', { currentTarget: { checked: false } });
-		assert.equal(Object.hasOwn(value.metadata, 'title'), false); assert.equal(Object.hasOwn(value.metadata, 'creator'), false);
-		assert.equal(Object.isFrozen(value), true); assert.equal(Object.isFrozen(value.metadata), true); assert.equal(Object.isFrozen(value.keywordIds), true);
+		assert.ok(!Object.hasOwn(value.metadata, 'title')); assert.ok(!Object.hasOwn(value.metadata, 'creator'));
+		assert.ok(Object.isFrozen(value)); assert.ok(Object.isFrozen(value.metadata)); assert.ok(Object.isFrozen(value.keywordIds));
 	} finally { await mounted.dispose(); }
 });
 
@@ -58,7 +58,7 @@ test('rename controls preserve literal templates and include only authored numer
 		await mounted.event('[data-import-sequence-start]', 'onChange', { currentTarget: { valueAsNumber: 7 } });
 		await mounted.event('[data-import-sequence-padding]', 'onChange', { currentTarget: { valueAsNumber: 6 } });
 		assert.deepEqual(value.rename, { template: '{stem}-東京-{sequence}.{extension}', sequenceStart: 7, sequencePadding: 6 });
-		assert.equal(Object.isFrozen(value.rename), true);
+		assert.ok(Object.isFrozen(value.rename));
 		await mounted.event('[data-import-rename]', 'onChange', { currentTarget: { checked: false } }); assert.equal(value.rename, null);
 	} finally { await mounted.dispose(); }
 });

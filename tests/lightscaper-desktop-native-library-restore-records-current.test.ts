@@ -13,9 +13,9 @@ const receipt = (): LightscaperNativePhotoLibraryRestoreReceiptCurrentV1 => ({ s
 
 void test('Native restore scalar receipt retains exact restored epochs, complete inventory digests and counts without browser database names', () => {
 	const input = receipt(), value = read(input, allocation);
-	assert.deepEqual(value, input); assert.equal(Object.isFrozen(value), true); assert.notEqual(value, input);
+	assert.deepEqual(value, input); assert.ok(Object.isFrozen(value)); assert.notEqual(value, input);
 	assert.equal(Reflect.set(input, 'photoCount', 9), true); assert.equal(value.photoCount, 6);
-	assert.equal(Object.hasOwn(value, 'catalogDatabaseName'), false); assert.equal(Object.hasOwn(value, 'mediaDatabaseName'), false);
+	assert.ok(!Object.hasOwn(value, 'catalogDatabaseName')); assert.ok(!Object.hasOwn(value, 'mediaDatabaseName'));
 });
 void test('Native restore receipt accepts a genuinely empty scalar inventory without interpreting it as publication authority', () => {
 	const empty = read({ ...receipt(), photoCount: 0, stackCount: 0, originalCount: 0, originalByteLength: 0 }, allocation);

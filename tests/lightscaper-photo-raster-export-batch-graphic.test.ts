@@ -19,7 +19,7 @@ const request = (body = new Blob([ABC])) => ({ body, ...PLACEMENT });
 
 test('Light batch graphic intent is closed, detached and entirely scalar', () => {
 	const input = intent(), output = normalizePhotoRasterBatchGraphicIntentV1(input);
-	assert.deepEqual(output, input); assert.notEqual(output, input); assert.equal(Object.isFrozen(output), true);
+	assert.deepEqual(output, input); assert.notEqual(output, input); assert.ok(Object.isFrozen(output));
 	input.opacity = 0; assert.equal(output.opacity, 0.6);
 	assert.deepEqual(normalizePhotoRasterBatchGraphicIntentV1(output), output);
 	for (const change of [{ schemaVersion: 2 }, { kind: 'graphic' }, { body: new Blob([ABC]) }, { contentSha256: SHA.toUpperCase() },
@@ -38,8 +38,8 @@ test('Light prepares an independent literal SHA and pins placement before its fi
 	const pending = preparePhotoRasterBatchGraphicV1(input); input.opacity = 0; input.anchor = 'top-left' as typeof input.anchor;
 	const prepared = await pending;
 	assert.deepEqual(prepared.intent, intent()); assert.deepEqual(prepared.request, request(prepared.request.body));
-	assert.notEqual(prepared.request.body, original); assert.equal(Object.isFrozen(prepared), true);
-	assert.equal(Object.isFrozen(prepared.request), true); assert.equal(Object.isFrozen(prepared.intent), true);
+	assert.notEqual(prepared.request.body, original); assert.ok(Object.isFrozen(prepared));
+	assert.ok(Object.isFrozen(prepared.request)); assert.ok(Object.isFrozen(prepared.intent));
 	assert.equal(capturePreparedPhotoRasterBatchGraphicV1(prepared), prepared);
 	assert.deepEqual(new Uint8Array(await original.arrayBuffer()), ABC);
 });

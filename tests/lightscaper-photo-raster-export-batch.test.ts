@@ -62,8 +62,8 @@ function fixture() {
 	return { owner: new PhotoRasterExportBatchQueue(runtime), runtime, destinations, events, writes, frames, snapshots, hooks };
 }
 function captureFailure(value: unknown) {
-	assert.ok(value instanceof PhotoRasterExportBatchError); assert.equal(Object.isFrozen(value.failure), true);
-	assert.equal(Object.isFrozen(value.failure.receipt), true); return value;
+	assert.ok(value instanceof PhotoRasterExportBatchError); assert.ok(Object.isFrozen(value.failure));
+	assert.ok(Object.isFrozen(value.failure.receipt)); return value;
 }
 
 test('batch capture detaches ordered identities, revisions, settings and stable filename indices', () => {
@@ -73,7 +73,7 @@ test('batch capture detaches ordered identities, revisions, settings and stable 
 	assert.deepEqual(plan.members.map(member => [member.jobId, member.photoId, member.versionId, member.expectedRevision, member.index, member.fileName]),
 		[['batch:1', 'one', 'master', 3, 1, '01-First.png'], ['batch:2', 'two', 'master', 3, 2, '02-Second.png']]);
 	assert.deepEqual(plan.output?.sizing, { kind: 'fit', width: 64, height: 48, allowUpscale: false });
-	assert.equal(Object.isFrozen(plan), true); assert.equal(Object.isFrozen(plan.members), true); assert.equal(Object.isFrozen(plan.members[0]), true);
+	assert.ok(Object.isFrozen(plan)); assert.ok(Object.isFrozen(plan.members)); assert.ok(Object.isFrozen(plan.members[0]));
 });
 
 test('collision, duplicate identity, sparse/oversized arrays and accessor plans refuse before authority acquisition', async () => {
@@ -121,7 +121,7 @@ test('opaque destination admission and retirement failures retain their distinct
 		f.runtime.prepareDestinations = () => authority;
 		const owner = new PhotoRasterExportBatchQueue(f.runtime), error = captureFailure(await owner.start(input()).catch((cause: unknown) => cause));
 		assert.equal(error.failure.cause, primary); assert.equal(error.failure.cleanup?.cause, cleanup);
-		assert.equal(retired, 1); assert.equal(Object.isFrozen(error.failure.cleanup), true); assert.deepEqual(f.events, []);
+		assert.equal(retired, 1); assert.ok(Object.isFrozen(error.failure.cleanup)); assert.deepEqual(f.events, []);
 	}
 });
 
@@ -298,7 +298,7 @@ test('opaque Symbol, undefined and proxy primaries plus distinct cleanup causes 
 	for (const primary of [Symbol('primary'), undefined, proxy]) {
 		const cleanup = Symbol('cleanup'), f = fixture(); f.runtime.execute = async () => { throw primary; }; f.hooks.retire = async () => { throw cleanup; };
 		const owner = new PhotoRasterExportBatchQueue(f.runtime), error = captureFailure(await owner.start(input()).catch((failure: unknown) => failure));
-		assert.equal(error.failure.cause, primary); assert.equal(error.failure.cleanup?.cause, cleanup); assert.equal(Object.isFrozen(error.failure.cleanup), true);
+		assert.equal(error.failure.cause, primary); assert.equal(error.failure.cleanup?.cause, cleanup); assert.ok(Object.isFrozen(error.failure.cleanup));
 		assert.deepEqual(error.failure.receipt.members.map(member => member.state), ['failed', 'failed']);
 	}
 });

@@ -70,7 +70,7 @@ test('the original Save gesture prepares its destination and commits exact indep
 	assert.deepEqual(f.writes, [PNG]); assert.ok(f.events.indexOf('open') > f.events.indexOf('original-settled'));
 	assert.deepEqual(receipt, { status: 'saved', photoId: 'photo-1', versionId: 'master', revision: 3,
 		width: 2, height: 1, byteLength: PNG.length, fileName: 'Summer.png', method: 'file-system-access' });
-	assert.ok(!('frame' in receipt)); assert.ok(!('bytes' in receipt)); assert.equal(Object.isFrozen(receipt), true);
+	assert.ok(!('frame' in receipt)); assert.ok(!('bytes' in receipt)); assert.ok(Object.isFrozen(receipt));
 	assert.deepEqual(Array.from(f.encoded()!), PNG.map(() => 0)); assert.deepEqual(Array.from(f.source.pixels), [9, 31, 57, 255, 80, 100, 120, 255]);
 	assert.equal(f.owner.isPending(), false);
 });

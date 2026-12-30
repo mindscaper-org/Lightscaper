@@ -154,7 +154,7 @@ test('HDR preparation snapshots selected native samples synchronously and retire
 		const prepared = await work, actual = new Uint8Array(await prepared.body.arrayBuffer());
 		for (let at = 0; at < actual.length; at += 4) assert.deepEqual([...actual.subarray(at, at + 4)], [255, 188, 0, 255]);
 		assert.equal(capture.owned.length, 2); assert.ok(capture.owned.every(plane => plane.every(value => value === 0)));
-		assert.equal(prepared.outputSha256, digest(actual)); assert.equal(Object.hasOwn(prepared, 'original'), false);
+		assert.equal(prepared.outputSha256, digest(actual)); assert.ok(!Object.hasOwn(prepared, 'original'));
 	} finally { capture.restore(); }
 });
 

@@ -45,7 +45,7 @@ test('Current Frame source admits an actual native RAW Original receipt beside a
 	assert.deepEqual(normalizeFramescaperImageSourceCurrentV1(f.source), f.source);
 	assert.deepEqual(normalizeFramescaperImageSourceV4(JSON.parse(JSON.stringify(f.source))), f.source);
 	assert.deepEqual(f.source, before); assert.equal(f.source.original.sha256, digest(f.original));
-	assert.equal(Object.isFrozen(normalizeFramescaperImageSourceV4(f.source).raw.descriptor), true);
+	assert.ok(Object.isFrozen(normalizeFramescaperImageSourceV4(f.source).raw.descriptor));
 });
 
 test('permanent Source1/2/3 and legacy resource transport refuse Source4 while all unchanged Current recipes retain their schema', async () => {
@@ -115,7 +115,7 @@ test('streamed word digest yields and preserves opaque cancellation identity or 
 	const before = words.slice(), stop = new AbortController(), opaque = Proxy.revocable({}, {}); opaque.revoke();
 	setTimeout(() => { stop.abort(opaque.proxy); }, 0);
 	const outcome = observed(framescaperRawOriginalPixelsSha256V1(wordFrame(words, 128, 128), stop.signal));
-	const result = await outcome; assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, opaque.proxy), true);
+	const result = await outcome; assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, opaque.proxy));
 	assert.deepEqual(words, before);
 	const detached = new Uint16Array(before);
 	setTimeout(() => { structuredClone(detached.buffer, { transfer: [detached.buffer] }); }, 0);

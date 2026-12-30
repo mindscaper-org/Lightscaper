@@ -27,7 +27,7 @@ export function inspectNativeOriginalChunksCurrentV1(backing: NativeRecords, dat
 		assert.equal(assets.length, 1); const asset = assets[0];
 		assert.ok(Number.isSafeInteger(binding.size) && binding.size > 0);
 		assert.match(binding.sha256, /^[a-f0-9]{64}$/u);
-		assert.equal(asset.storage, MEDIA_ASSET_CHUNK_STORAGE_TYPE); assert.equal(Object.hasOwn(asset, 'blob'), false);
+		assert.equal(asset.storage, MEDIA_ASSET_CHUNK_STORAGE_TYPE); assert.ok(!Object.hasOwn(asset, 'blob'));
 		assert.equal(asset.size, binding.size); assert.equal(asset.sha256, binding.sha256);
 		assert.equal(asset.mediaContentDigestVersion, 1); assert.ok(isMediaContentToken(asset.mediaContentToken));
 		if (binding.mediaContentToken !== undefined) assert.equal(asset.mediaContentToken, binding.mediaContentToken);
@@ -45,7 +45,7 @@ export function inspectNativeOriginalChunksCurrentV1(backing: NativeRecords, dat
 			assert.equal(chunk.sourceId, binding.sourceId); assert.equal(chunk.mediaChunkToken, token);
 			assert.equal(chunk.key, mediaAssetChunkKey(token, index)); assert.equal(chunk.index, index);
 			assert.equal(chunk.byteLength, size); assert.equal(chunk.payloadEncoding, 'array-buffer-v1');
-			assert.equal(Object.hasOwn(chunk, 'payload'), false); assert.ok(chunk.payloadBytes instanceof ArrayBuffer);
+			assert.ok(!Object.hasOwn(chunk, 'payload')); assert.ok(chunk.payloadBytes instanceof ArrayBuffer);
 			const bytes = new Uint8Array(chunk.payloadBytes); assert.equal(bytes.byteLength, size);
 			if (expectedBytes !== undefined) assert.deepEqual(bytes, expectedBytes.subarray(offset, offset + size));
 			hash.update(bytes); offset += size;

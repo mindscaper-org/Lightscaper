@@ -40,7 +40,7 @@ test('Lightscaper desktop ships the immutable RAW runtime and complete correspon
 	assert.equal(receipt.kind, 'lightscaper-desktop-pinned-libraw-wasm-v1');
 	assert.equal(receipt.files.length, 33);
 	assert.equal(receipt.totalByteLength, 8_832_280);
-	assert.equal(Object.isFrozen(receipt.files), true);
+	assert.ok(Object.isFrozen(receipt.files));
 	const expected = new Map([
 		[`${PREFIX}libraw.wasm`, '7f9f4e791177114e5224e52c85f7be8b5d79bc5e48e1f87a4f69b1f6edf52c29'],
 		[`${PREFIX}recovery-abi2/libraw-recovery.wasm`, 'ee86c46d33cfb424cdc8468255ec349a823cc2221f5a0e5a54cc8571808b09b7'],

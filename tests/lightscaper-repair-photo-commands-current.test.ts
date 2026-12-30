@@ -45,7 +45,7 @@ test('current commands explicitly set and record process3 while old command owne
 	const command = normalizePhotoDevelopWorkspaceCommandCurrentV1(record(recipe));
 	assert.equal(command.type, 'record-develop');
 	if (command.type !== 'record-develop') assert.fail('The authored record command changed kind');
-	assert.deepEqual(command.develop, recipe); assert.equal(Object.isFrozen(command.develop), true);
+	assert.deepEqual(command.develop, recipe); assert.ok(Object.isFrozen(command.develop));
 	const set = applyPhotoCommandCurrentV1(seed, { type: 'set-develop', develop: recipe });
 	assert.equal(set.schemaVersion, 3); assert.deepEqual(set.versions[0]?.develop, recipe);
 	const next = applyPhotoCommandCurrentV1(seed, command);

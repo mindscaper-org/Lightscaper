@@ -41,8 +41,8 @@ test('photo cache binds complete normalized plans while retaining shared physica
 	for (const identity of current.stored) {
 		assert.equal(identity.kind, 'photo-preview-cache'); assert.equal(identity.sourceId, 'shared-original');
 		assert.equal(identity.originalByteLength, 123); assert.equal(identity.originalSha256, 'a'.repeat(64));
-		assert.equal(Object.hasOwn(identity, 'timestamp'), false);
-		assert.equal(Object.hasOwn(identity, 'originalMediaContentToken'), false);
+		assert.ok(!Object.hasOwn(identity, 'timestamp'));
+		assert.ok(!Object.hasOwn(identity, 'originalMediaContentToken'));
 		assert.ok(Object.isFrozen(identity)); assert.ok(new TextEncoder().encode(JSON.stringify(identity)).length <= 4_096);
 	}
 	assert.deepEqual(JSON.parse(current.stored[0].metadata), plan());

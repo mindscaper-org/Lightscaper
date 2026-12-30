@@ -56,7 +56,7 @@ test('native GPU uniforms are detached and deeply frozen with exactly the existi
 	const expected = prepareLinearGlobalEffectsV1([input])[0], prepared = api.preparePixelFrameWebGl2GlobalsCurrentV1([input]);
 	const value = api.readPixelFrameWebGl2GlobalCurrentV1(prepared[0]);
 	assert.deepEqual(value.params0, expected.params0); assert.deepEqual(value.params1, expected.params1);
-	for (const owned of [prepared, prepared[0], value, value.params0, value.params1]) assert.equal(Object.isFrozen(owned), true);
+	for (const owned of [prepared, prepared[0], value, value.params0, value.params1]) assert.ok(Object.isFrozen(owned));
 	input.id = 'changed'; input.enabled = false; input.params.exposure = -5; input.params.whites = 100;
 	assert.equal(value.id, 'authored'); assert.deepEqual(value.params0, expected.params0); assert.deepEqual(value.params1, expected.params1);
 	assert.deepEqual(api.readPixelFrameWebGl2GlobalCurrentV1(prepared[0]), value);

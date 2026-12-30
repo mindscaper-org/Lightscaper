@@ -24,7 +24,7 @@ function sameActualRetirement(value: Record<string, unknown>, receipt: Receipt) 
 	assert.equal(value.liveReaderIdsTruncated, false);
 	assert.equal(value.launchError, receipt.launchError);
 	assert.equal(value.schemaVersion, 1); assert.equal(value.kind, 'lightscaper-managed-process-diagnostic-current-v1');
-	assert.equal(Object.hasOwn(value, 'status'), false, 'Diagnostic text grants no process success or retirement authority.');
+	assert.ok(!Object.hasOwn(value, 'status'), 'Diagnostic text grants no process success or retirement authority.');
 }
 
 void test('actual joined nonzero child preserves separate exit, retirement and both bounded stream tails in a serializable diagnostic', options, async () => {

@@ -16,7 +16,7 @@ test('Develop import workflow detaches the scalar choice before lazy acquisition
 	const ready = deferred<ReturnType<typeof createImportTestPort>>(); let developed = 0, legacy = 0;
 	const port = { ...createImportTestPort(), developImport: { listPresets: async () => menu,
 		importFiles: async (_files: readonly File[], request: { developPreset: ReturnType<typeof choice>; onAcknowledged?: (value: typeof item) => void }) => {
-			developed++; assert.deepEqual(request.developPreset, choice()); assert.equal(Object.isFrozen(request.developPreset), true);
+			developed++; assert.deepEqual(request.developPreset, choice()); assert.ok(Object.isFrozen(request.developPreset));
 			request.onAcknowledged?.(item); return [item];
 		} } };
 	port.importFiles = async () => { legacy++; return [item]; };

@@ -52,7 +52,7 @@ test('independent native body decodes signed HDR, tiny, negative-zero and nonwor
 	const literal = literalBody(), before = literal.bytes.slice(); let exposed: Float32Array<ArrayBuffer> | undefined;
 	await withDecodedImageHdrOriginalV1({ bytes: literal.bytes }, view => {
 		exposed = view.frame.pixels; assert.deepEqual(view.frame.descriptor, descriptor); assert.deepEqual(bits(view.frame.pixels), bits(frame().pixels));
-		assert.equal(Object.is(view.frame.pixels[5], -0), true); assert.ok(view.frame.pixels[0] > 1);
+		assert.ok(Object.is(view.frame.pixels[5], -0)); assert.ok(view.frame.pixels[0] > 1);
 		assert.equal(view.pixelsSha256, digest(literal.bytes.subarray(literal.payloadOffset))); assert.deepEqual(view.provenance, provenance());
 	});
 	assert.ok(exposed); assert.ok(new Uint8Array(exposed.buffer).every(byte => byte === 0)); assert.deepEqual(literal.bytes, before);

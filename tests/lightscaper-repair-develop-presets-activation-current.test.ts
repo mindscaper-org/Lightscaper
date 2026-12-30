@@ -36,7 +36,7 @@ test('selected Current runtime exposes native Presets3 while keeping its genuine
 		const child = presets(f.session.develop), catalogId = f.photos[0].catalogId;
 		const value = await child.list({ schemaVersion: 3, catalogId });
 		assert.deepEqual(value, { schemaVersion: 3, catalogId, revision: 0, presets: [] });
-		assert.equal(Object.isFrozen(child), true); assert.equal(Object.isFrozen(value), true);
+		assert.ok(Object.isFrozen(child)); assert.ok(Object.isFrozen(value));
 		const legacy = f.session.legacyDevelop?.presets; assert.ok(legacy);
 		assert.deepEqual(await legacy.list({ schemaVersion: 2, catalogId }), { schemaVersion: 2, catalogId, revision: 0, presets: [] });
 	} finally { await f.close(); }

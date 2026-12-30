@@ -54,7 +54,7 @@ void test('Current RAW import preparation uses actual uploaded native plane and 
    ownership:[{photoId:'input-photo',originalId:'input-original',originalStorageKey:'input-body',masterVersionId:'input-master'}]}, {rawImport:f.source});
   try {const result=await f.track(stream.next());assert.equal(result.done,false);assert.equal(result.value?.outcome,'prepared');assert.ok(result.value?.outcome==='prepared');
    assert.equal(result.value.photo.original.storageKey,'input-body');assert.equal(result.value.photo.original.contentSha256,hash(f.bytes));assert.equal(result.value.photo.original.width,f.photo.original.width);
-   assert.equal(result.value.photo.original.mimeType,'image/x-adobe-dng');assert.equal(Object.hasOwn(result.value,'decodeArtifact'),false);assert.equal(f.state.starts,1);assert.deepEqual(f.sourceEvents,['entered','retired']);}
+   assert.equal(result.value.photo.original.mimeType,'image/x-adobe-dng');assert.ok(!Object.hasOwn(result.value,'decodeArtifact'));assert.equal(f.state.starts,1);assert.deepEqual(f.sourceEvents,['entered','retired']);}
   finally {await stream.return(undefined);}
  })
 );

@@ -15,7 +15,7 @@ const imported = { index: 0, fileName: file.name, photoId: 'photo', status: 'imp
 test('actual File menu keeps a refused draft open; retry acknowledges the original source and opens receipt review', async () => {
 	const port = createImportTestPort(); let opens = 0, calls = 0, presetReads = 0;
 	port.readImportPresets = async () => { presetReads++; return { revision: 0, presets: [] }; };
-	port.importFiles = async (files, options) => { calls++; assert.equal(files[0], file); assert.equal(Object.hasOwn(options ?? {}, 'settings'), false);
+	port.importFiles = async (files, options) => { calls++; assert.equal(files[0], file); assert.ok(!Object.hasOwn(options ?? {}, 'settings'));
 		if (calls === 1) throw new Error('Catalog temporarily unavailable'); options?.onAcknowledged?.(imported); return [imported]; };
 	const mounted = await mount(async () => { opens++; return port; });
 	try {

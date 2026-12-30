@@ -30,7 +30,7 @@ test('named snapshots retain detached settings independently of history and neve
 	assert.equal(present(restored).effects[0].params.exposure, 1);
 	assert.equal(restored.entries.length, 3);
 	assert.deepEqual(restored.snapshots, workspace.snapshots);
-	assert.equal(Object.isFrozen(restored.snapshots[0].develop.effects[0].params), true);
+	assert.ok(Object.isFrozen(restored.snapshots[0].develop.effects[0].params));
 	const deleted = deletePhotoDevelopSnapshotV1(restored, 'snapshot-1');
 	assert.equal(deleted.snapshots.length, 0);
 	assert.deepEqual(present(deleted), present(restored));

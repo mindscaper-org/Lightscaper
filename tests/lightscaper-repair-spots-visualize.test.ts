@@ -51,7 +51,7 @@ test('visualization snapshots before yielding, joins the real consumer, and wipe
 		}, PROFILE);
 		held.work = work.then(() => { assert.fail('Opaque consumer rejection disappeared.'); }, (error: unknown) => ({ error }));
 		input.pixels.fill(255); await entered(held.work, marker.promise); assert.equal(await remainsPending(held.work), true);
-		release.resolve(); assert.equal(Object.is((await held.work).error, reason.proxy), true);
+		release.resolve(); assert.ok(Object.is((await held.work).error, reason.proxy));
 		assert.equal(shadows, 0); assert.ok(held.bytes?.every(value => value === 0)); assert.deepEqual(input.pixels, new Uint8Array(before.length).fill(255));
 	} finally { release.resolve(); await Promise.allSettled(held.work ? [held.work] : []); }
 });
@@ -62,7 +62,7 @@ test('native cancellation joins diagnostic work without delivery or caller mutat
 	const work = visualize({ frame: input, signal: stop.signal }, () => { deliveries++; }, PROFILE);
 	const outcome = work.then(() => ({ success: true }), (error: unknown) => ({ error }));
 	const aborting = new Promise<void>(resolve => { setTimeout(() => { stop.abort(reason.proxy); resolve(); }, 0); });
-	const result = await outcome; await aborting; assert.ok('error' in result); assert.equal(Object.is(result.error, reason.proxy), true);
+	const result = await outcome; await aborting; assert.ok('error' in result); assert.ok(Object.is(result.error, reason.proxy));
 	assert.equal(deliveries, 0); assert.deepEqual(input.pixels, before);
 });
 
@@ -87,7 +87,7 @@ test('transferring an exposed diagnostic backing is an explicit cleanup failure 
 			structuredClone(value.pixels.buffer, { transfer: [value.pixels.buffer] }); if (primary) throw reason.proxy;
 		}, PROFILE).then(() => ({ success: true }), (error: unknown) => ({ error }));
 		assert.ok('error' in result);
-		if (primary) { assert.ok(result.error instanceof AggregateError); assert.equal(Object.is(result.error.errors[0], reason.proxy), true); assert.equal(result.error.errors.length, 2); }
+		if (primary) { assert.ok(result.error instanceof AggregateError); assert.ok(Object.is(result.error.errors[0], reason.proxy)); assert.equal(result.error.errors.length, 2); }
 		else assert.match(String(result.error), /detach|retirement|wipe/u);
 	}
 	assert.deepEqual(input.pixels, before);

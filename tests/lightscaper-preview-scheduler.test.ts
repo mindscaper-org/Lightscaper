@@ -46,7 +46,7 @@ test('coalesced requests perform one bounded job and return an independent kerne
 	assert.equal(one, same); assert.equal(one.outcome, 'ready'); assert.equal(second.outcome, 'ready');
 	if (one.outcome === 'ready') {
 		assert.equal(one.cache, 'stored'); assert.deepEqual(new Uint8Array(await one.preview.body.arrayBuffer()), frame.pixels);
-		assert.equal(Object.hasOwn(one.preview, 'original'), false);
+		assert.ok(!Object.hasOwn(one.preview, 'original'));
 	}
 	assert.deepEqual(current.stats(), { reads: 2, decoded: 2, loads: 2, stores: 2, trims: 0 });
 	await scheduler.close(); assert.deepEqual(scheduler.status(), { closed: true, active: false, queued: 0, pendingRequests: 0 });

@@ -11,7 +11,7 @@ test('Lightscaper genuine native media owner exposes the exact five-member strea
 		assert.equal((await f.media.getAssetMetadata('entrypoint-seed'))?.size, 3);
 		const value = input(601, 4096), writer = await begin(f.media, value.original.storageKey, value.metadata, value.options);
 		try {
-			assert.equal(Object.hasOwn(f.media, 'beginAssetWrite'), true);
+			assert.ok(Object.hasOwn(f.media, 'beginAssetWrite'));
 			assert.deepEqual(Reflect.ownKeys(writer).sort(), ['abort', 'bytesWritten', 'commit', 'maximumChunkBytes', 'write']);
 			assert.equal(writer.maximumChunkBytes, 4 * 1024 * 1024); assert.equal(writer.bytesWritten, 0);
 			assert.equal(typeof writer.write, 'function'); assert.equal(typeof writer.commit, 'function'); assert.equal(typeof writer.abort, 'function');

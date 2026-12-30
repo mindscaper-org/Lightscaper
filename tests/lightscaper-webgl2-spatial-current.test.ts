@@ -41,7 +41,7 @@ for (const fixture of cases) test(`${fixture.value.type}: private writer delegat
 	await writeLinearSpatialEffectV1(native, input.pixels, expected, new Uint8Array(0)); await write(pass, input, actual);
 	assert.deepEqual(new Uint32Array(actual.buffer), new Uint32Array(expected.buffer)); assert.deepEqual(input.pixels, before);
 	assert.deepEqual(actual.slice(0, 4), input.pixels.slice(0, 4));
-	for (let at = 3; at < actual.length; at += 4) assert.equal(Object.is(actual[at], input.pixels[at]), true);
+	for (let at = 3; at < actual.length; at += 4) assert.ok(Object.is(actual[at], input.pixels[at]));
 });
 
 test('native detail output obeys an independent linear-segment binomial literal without RGB clipping', async () => {

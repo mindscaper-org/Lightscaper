@@ -152,8 +152,8 @@ test('held Pack4 demand cancellation joins captured source retirement and retain
 	t.after(async () => { release.resolve(); retired.resolve(); await outcome; });
 	assert.equal(await Promise.race([entered.promise.then(() => true), outcome.then(() => false)]), true);
 	stop.abort(reason); release.resolve(); assert.equal(await remainsPending(outcome), true); retired.resolve(); const result = await outcome;
-	assert.ok(result.failed); assert.ok(result.error instanceof AggregateError); assert.equal(Object.is(result.error.errors[0], reason), true);
-	assert.equal(Object.is(result.error.errors[1], cleanup), true); assert.equal(consumers, 0); assert.equal(leaves, 1);
+	assert.ok(result.failed); assert.ok(result.error instanceof AggregateError); assert.ok(Object.is(result.error.errors[0], reason));
+	assert.ok(Object.is(result.error.errors[1], cleanup)); assert.equal(consumers, 0); assert.equal(leaves, 1);
 });
 
 test('permanent legacy pack bytes/readers keep their exact profiles and refuse explicit Photo3/Row3', async () => {

@@ -44,7 +44,7 @@ test('V3 native pre-abort preserves the opaque first reason before repair, frame
 	const unread = new Proxy({}, { ownKeys() { traps++; throw Error('Pre-aborted V3 reflected nested authority'); } });
 	const outcome = await observe(withImageDevelopFrameV3({ frame: unread, develop: unread, signal: stop.signal },
 		() => { delivered++; }, PROFILE, unread));
-	assert.equal(outcome.failed, true); assert.equal(Object.is(outcome.error, reason), true);
+	assert.equal(outcome.failed, true); assert.ok(Object.is(outcome.error, reason));
 	assert.equal(traps, 0); assert.equal(delivered, 0);
 });
 
@@ -110,7 +110,7 @@ test('V3 caller cancellation joins a held native brush body retirement before an
 		await Promise.race([entered.promise, work]); stop.abort(reason); assert.equal(retained.signal, stop.signal);
 		assert.equal(await remainsPending(work), true); assert.equal(delivered, 0); assert.equal(retained.body?.[16], 255);
 	} finally { release.resolve(); await outcome; }
-	const result = await outcome; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true);
+	const result = await outcome; assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason));
 	assert.ok(retained.body?.every(value => value === 0)); assert.deepEqual(frame.pixels, before); assert.equal(body.bytes[16], 255);
 });
 
@@ -127,7 +127,7 @@ test('V3 native cancellation joins real Heal solver work before acquiring later 
 	// Halo population/context/RHS are below16384 visits; the first native timer is in64 Jacobi sweeps.
 	const cancellation = setTimeout(() => { stop.abort(reason); }, 0);
 	try {
-		const result = await outcome; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true);
+		const result = await outcome; assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason));
 		assert.equal(delivered, 0); assert.equal(resources, 0); assert.deepEqual(frame.pixels, before);
 	} finally { clearTimeout(cancellation); }
 });
@@ -145,7 +145,7 @@ test('V3 holds repaired final pixels and observed overlay until an admitted cons
 		assert.ok(retained.pixels); assert.ok(retained.coverage);
 		assert.equal(new Uint8Array(retained.pixels)[7], 255); assert.deepEqual([...new Uint8Array(retained.coverage)], [255, 255, 255]);
 	} finally { release.resolve(); await outcome; }
-	const result = await outcome; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true);
+	const result = await outcome; assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason));
 	assert.ok(retained.pixels); assert.ok(retained.coverage);
 	assert.ok(new Uint8Array(retained.pixels).every(value => value === 0)); assert.ok(new Uint8Array(retained.coverage).every(value => value === 0));
 	assert.deepEqual(input.frame.pixels, before);
@@ -161,7 +161,7 @@ test('V3 final pixel and overlay cleanup ignores native geometry and fill shadow
 		}
 		throw reason;
 	}, PROFILE));
-	assert.equal(outcome.failed, true); assert.equal(Object.is(outcome.error, reason), true); assert.equal(getters, 0);
+	assert.equal(outcome.failed, true); assert.ok(Object.is(outcome.error, reason)); assert.equal(getters, 0);
 	assert.ok(retained.pixels); assert.ok(retained.coverage);
 	assert.ok(new Uint8Array(retained.pixels).every(value => value === 0)); assert.ok(new Uint8Array(retained.coverage).every(value => value === 0));
 	assert.deepEqual(input.frame.pixels, before);
@@ -190,7 +190,7 @@ test('V3 detached current and overlay produce ordered distinct retirement failur
 	}, PROFILE));
 	assert.equal(outcome.failed, true); assert.ok(outcome.error instanceof AggregateError);
 	const failures: readonly unknown[] = outcome.error.errors;
-	assert.equal(failures.length, 3); assert.equal(Object.is(failures[0], reason), true);
+	assert.equal(failures.length, 3); assert.ok(Object.is(failures[0], reason));
 	assert.ok(failures[1] instanceof Error); assert.ok(failures[2] instanceof Error); assert.notEqual(failures[1], failures[2]);
 	assert.match(failures[1].message, /current|frame|pixel/iu); assert.match(failures[2].message, /overlay|coverage/iu);
 	assert.ok(transferred.every(bytes => bytes.some(value => value !== 0))); assert.deepEqual(input.frame.pixels, before);

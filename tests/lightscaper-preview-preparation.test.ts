@@ -25,7 +25,7 @@ test('preview plans enforce fixed tier budgets, rounded fit geometry and no upsc
 test('persisted plan normalization accepts JSON goldens and rejects changed recipe, output, identity and future versions', () => {
 	const current = plan(); assert.deepEqual(normalizePhotoPreviewPlanV1(JSON.parse(JSON.stringify(current))), current);
 	for (const changed of [ { ...current, schemaVersion: 2 }, { ...current, kind: 'photo' }, { ...current, key: 'b'.repeat(64) }, { ...current, recipe: { ...current.recipe, version: 2 } }, { ...current, output: descriptor(1, 1) }, { ...current, byteLength: 1 }, { ...current, extra: true } ]) assert.throws(() => normalizePhotoPreviewPlanV1(changed));
-	assert.equal(Object.isFrozen(current), true); assert.equal(Object.isFrozen(current.binding), true); assert.equal(Object.isFrozen(current.source), true); assert.equal(Object.isFrozen(current.output), true);
+	assert.ok(Object.isFrozen(current)); assert.ok(Object.isFrozen(current.binding)); assert.ok(Object.isFrozen(current.source)); assert.ok(Object.isFrozen(current.output));
 	assert.notEqual(planPhotoPreviewV1({ binding: { ...binding(), contentSha256: 'b'.repeat(64) }, source: descriptor(), tier: 'thumbnail' }).key, current.key);
 	assert.notEqual(planPhotoPreviewV1({ binding: binding(), source: descriptor(), tier: 'fit-screen' }).key, current.key);
 });
@@ -48,7 +48,7 @@ test('prepared bodies contain exactly golden RGBA and an independent output dige
 	assert.equal(prepared.binding.byteLength, 123); assert.ok(prepared.body.size < prepared.binding.byteLength);
 	assert.deepEqual(source.pixels, before); source.pixels.fill(0);
 	assert.deepEqual(new Uint8Array(await prepared.body.arrayBuffer()), before, 'published immutable body is independent of caller pixels');
-	assert.deepEqual(prepared.descriptor, descriptor()); assert.equal(Object.hasOwn(prepared, 'original'), false);
+	assert.deepEqual(prepared.descriptor, descriptor()); assert.ok(!Object.hasOwn(prepared, 'original'));
 });
 
 test('a rectangular thumbnail evaluates its complete independent nearest-sample golden', async () => {

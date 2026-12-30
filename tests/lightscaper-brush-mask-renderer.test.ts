@@ -192,7 +192,7 @@ test('Photo source signal and recipe are pinned before held body cleanup; opaque
 	const outcome = work.then(() => ({ failed: false, error: undefined as unknown }), (error: unknown) => ({ failed: true, error }));
 	try { await Promise.race([entered.promise, work]); stop.abort(reason); assert.equal(nativeSignal, stop.signal); assert.equal(await remainsPending(work), true); assert.equal(consumed, 0); }
 	finally { release.resolve(); await outcome; }
-	const result = await outcome; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true);
+	const result = await outcome; assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason));
 	assert.ok(sourceBytes?.every(value => value === 0)); assert.deepEqual([...frame.pixels], [0, 0, 0, 255]);
 });
 
@@ -209,7 +209,7 @@ test('borrowed actual pixels and projected coverage stay alive through held cons
 	try { await Promise.race([entered.promise, work]); stop.abort(reason); assert.equal(await remainsPending(work), true);
 		assert.deepEqual([...(pixels ?? [])], [0, 0, 0, 128, 255, 255, 255, 255]); assert.deepEqual([...(coverage ?? [])], [0, 255]); }
 	finally { release.resolve(); await outcome; }
-	const result = await outcome; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true);
+	const result = await outcome; assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason));
 	assert.ok(pixels?.every(value => value === 0)); assert.ok(coverage?.every(value => value === 0)); assert.deepEqual([...frame.pixels], [0, 0, 0, 128, 0, 0, 0, 255]);
 });
 
@@ -261,7 +261,7 @@ test('owned final Photo frame and overlay backing retirement ignores borrower bu
 		throw opaque.proxy;
 	}, maskSource);
 	const outcome = await work.then(() => assert.fail('Opaque consumer unexpectedly fulfilled'), (error: unknown) => ({ error }));
-	assert.equal(Object.is(outcome.error, opaque.proxy), true); assert.equal(pixelGetters, 0); assert.equal(overlayGetters, 0);
+	assert.ok(Object.is(outcome.error, opaque.proxy)); assert.equal(pixelGetters, 0); assert.equal(overlayGetters, 0);
 	assert.ok(pixelBacking); assert.ok(overlayBacking); assert.ok(new Uint8Array(pixelBacking).every(value => value === 0));
 	assert.ok(new Uint8Array(overlayBacking).every(value => value === 0)); assert.deepEqual([...frame.pixels], [0, 0, 0, 128]);
 });
@@ -277,6 +277,6 @@ test('owned standalone suffix coverage backing retirement ignores borrower buffe
 		throw opaque.proxy;
 	}, maskSource);
 	const outcome = await work.then(() => assert.fail('Opaque projection consumer unexpectedly fulfilled'), (error: unknown) => ({ error }));
-	assert.equal(Object.is(outcome.error, opaque.proxy), true); assert.equal(getters, 0); assert.ok(backing);
+	assert.ok(Object.is(outcome.error, opaque.proxy)); assert.equal(getters, 0); assert.ok(backing);
 	assert.ok(new Uint8Array(backing).every(value => value === 0));
 });

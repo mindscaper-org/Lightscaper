@@ -19,8 +19,8 @@ for (const retention of ['linked', 'managed'] as const) void test(`Native restor
 	assert.deepEqual(result.policy, { schemaVersion: 1, kind: 'native-photo-library-restore-source-policy',
 		profile: 'embedded-originals-as-managed-copies/v1', sourceOriginalSha256: digest(input.original),
 		destinationOriginalSha256: digest(expected.original), converted: retention === 'linked' });
-	assert.equal(Object.isFrozen(result), true); assert.equal(Object.isFrozen(result.policy), true);
-	assert.equal(Object.isFrozen(result.source), true); assert.equal(Object.isFrozen(result.photo), true);
+	assert.ok(Object.isFrozen(result)); assert.ok(Object.isFrozen(result.policy));
+	assert.ok(Object.isFrozen(result.source)); assert.ok(Object.isFrozen(result.photo));
 	if (retention === 'linked') assert.notEqual(result.policy.sourceOriginalSha256, result.policy.destinationOriginalSha256);
 	else assert.equal(result.policy.sourceOriginalSha256, result.policy.destinationOriginalSha256);
 });

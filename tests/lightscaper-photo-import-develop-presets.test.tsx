@@ -35,7 +35,7 @@ for (const locale of ['en', 'de']) test(`${locale}: mounted Import options list 
 			await mounted.event(select, 'onChange', { currentTarget: { value: value2 } });
 		}
 		assert.deepEqual(changes, [choice, { ...choice, presetId: 'partial' }, null]);
-		assert.equal(Object.isFrozen(changes[0]), true); assert.deepEqual(Object.keys(changes[0]!), ['schemaVersion', 'catalogId', 'presetId', 'expectedRevision']);
+		assert.ok(Object.isFrozen(changes[0])); assert.deepEqual(Object.keys(changes[0]!), ['schemaVersion', 'catalogId', 'presetId', 'expectedRevision']);
 		assert.equal(reads, 1); // No selected body/read/apply capability is exposed to this component.
 	} finally { await mounted.dispose(); }
 });

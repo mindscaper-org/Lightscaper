@@ -64,7 +64,7 @@ test('Lightscaper installs its registered surface without claiming unavailable p
 	assert.equal(manifest.display, 'standalone');
 	assert.deepEqual(manifest.launch_handler, { client_mode: ['navigate-existing', 'auto'] });
 	for (const field of ['screenshots', 'file_handlers', 'share_target', 'shortcuts']) {
-		assert.equal(Object.hasOwn(manifest, field), false, `${field} requires an implemented workflow`);
+		assert.ok(!Object.hasOwn(manifest, field), `${field} requires an implemented workflow`);
 	}
 	assert.deepEqual(productScreenshotNames('lightscaper'), []);
 	assert.deepEqual(productInstallScreenshots('lightscaper'), []);

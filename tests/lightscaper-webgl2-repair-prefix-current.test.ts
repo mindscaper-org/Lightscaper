@@ -72,7 +72,7 @@ test('actual Jacobi cancellation joins prefix owner and wipes both native planes
 	try {
 		const outcome = await owner.run(async () => { initial = owner.floats(frame.pixels.length); initial.set(frame.pixels); return replayPixelFrameWebGl2RepairPrefixCurrentV1(prefix, { descriptor: frame.descriptor, pixels: initial }, owner, () => {}, stop.signal); })
 			.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-		assert.equal(outcome.ok, false); if (outcome.ok) assert.fail('Cancelled native prefix escaped.'); assert.equal(Object.is(outcome.error, opaque.proxy), true);
+		assert.equal(outcome.ok, false); if (outcome.ok) assert.fail('Cancelled native prefix escaped.'); assert.ok(Object.is(outcome.error, opaque.proxy));
 		assert.ok(initial?.every(n => n === 0)); assert.equal(owned.length, 3);
 		assert.ok(owned.every(view => view.every(n => n === 0))); assert.equal(frame.pixels[0], 2);
 	} finally { clearTimeout(timer); frame.pixels.fill(0); }

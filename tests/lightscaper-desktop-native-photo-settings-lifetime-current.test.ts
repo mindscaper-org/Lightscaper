@@ -12,7 +12,7 @@ test('Lightscaper native settings exposes a stable frozen own eight-method capab
 	fixture(async f => {
 		const descriptor = Object.getOwnPropertyDescriptor(f.owner, 'settingsRepository');
 		assert.ok(descriptor && Object.hasOwn(descriptor, 'value')); assert.equal(descriptor.value, f.values);
-		assert.equal(f.owner.settingsRepository, f.values); assert.equal(Object.isFrozen(f.values), true);
+		assert.equal(f.owner.settingsRepository, f.values); assert.ok(Object.isFrozen(f.values));
 		assert.deepEqual(Object.keys(f.values).sort(), [...METHODS].sort());
 		for (const name of METHODS) {
 			const method = Object.getOwnPropertyDescriptor(f.values, name);

@@ -42,7 +42,7 @@ test('actual Current preview captures temporary proof for After and obtains a fr
 		softProof = undefined; await mounted.render(); await act(async () => { await settle(); });
 		assert.notEqual(mounted.dom.one('[data-photo-develop-after]'), p3); assert.equal(mounted.dom.one('[data-photo-develop-before]'), before);
 		assert.notEqual(mounted.dom.one('[data-photo-develop-mask-overlay]'), p3Overlay);
-		assert.equal(Object.hasOwn(retained.at(-1) as object, 'softProof'), false, 'Off preserves the exact existing request shape.');
+		assert.ok(!Object.hasOwn(retained.at(-1) as object, 'softProof'), 'Off preserves the exact existing request shape.');
 	} finally { const joins = [...retirements]; await mounted.dispose(); await Promise.allSettled(joins.map(retire => retire()));
 		PhotoLibraryDevelopPresentationCurrentV1.prototype.setView = method; canvas.restore(); }
 });

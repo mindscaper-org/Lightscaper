@@ -89,7 +89,7 @@ test('scoped radial coverage joins held cancellation and wipes only after its bo
 	const outcome = work.then(() => ({ failed: false, error: undefined as unknown }), error => ({ failed: true, error: error as unknown }));
 	try { await Promise.race([entered.promise, work]); stop.abort(reason); assert.equal(await remainsPending(work), true); assert.deepEqual([...(borrowed ?? [])], [51, 153, 255, 153, 51]); }
 	finally { release.resolve(); await outcome; }
-	const result = await outcome; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true); assert.ok(borrowed?.every(byte => byte === 0));
+	const result = await outcome; assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason)); assert.ok(borrowed?.every(byte => byte === 0));
 });
 
 test('legacy linear and rectangle canonical bytes and coverage stay unchanged', () => {

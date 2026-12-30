@@ -29,7 +29,7 @@ test('legacy photo bytes omit workspace until an explicit develop history or sna
 	const { photo } = photoArchiveFixture();
 	assert.equal(serializeLightscaperDocumentV1(photo).includes('workspace'), false);
 	const legacy = applyPhotoCommandV1(photo, { type: 'set-develop', develop: settings(1) });
-	assert.equal(Object.hasOwn(legacy.versions[0], 'workspace'), false);
+	assert.ok(!Object.hasOwn(legacy.versions[0], 'workspace'));
 	const edited = applyPhotoCommandV1(photo, edit(1));
 	assert.equal(edited.versions.length, 1);
 	assert.equal(edited.versions[0].workspace?.entries.length, 2);
@@ -44,7 +44,7 @@ test('history and snapshots belong to one version and are never virtual copies o
 	photo = applyPhotoCommandV1(photo, edit(2));
 	photo = applyPhotoCommandV1(photo, { type: 'create-virtual-copy', id: 'copy', name: 'Alternate', createdAt: CREATED });
 	assert.equal(photo.versions.length, 2);
-	assert.equal(Object.hasOwn(photo.versions[1], 'workspace'), false);
+	assert.ok(!Object.hasOwn(photo.versions[1], 'workspace'));
 	photo = applyPhotoCommandV1(photo, edit(-1));
 	assert.equal(photo.versions[0].workspace?.snapshots.length, 1);
 	assert.equal(photo.versions[1].workspace?.snapshots.length, 0);

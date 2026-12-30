@@ -128,7 +128,7 @@ test('preabort preserves a revoked opaque reason before frame reflection, while 
 	const opaque = Proxy.revocable({}, {}); opaque.revoke(); const abort = new AbortController(); abort.abort(opaque.proxy); let reflected = 0;
 	const source = new Proxy({}, { getOwnPropertyDescriptor() { reflected++; throw new Error('frame'); }, getPrototypeOf() { reflected++; throw new Error('frame'); } });
 	const result = await observed(encodePixelFramePng16V1(source, { signal: abort.signal })); assert.equal(result.ok, false);
-	if (result.ok) assert.fail('Pre-aborted PNG16 completed.'); assert.equal(Object.is(result.error, opaque.proxy), true); assert.equal(reflected, 0);
+	if (result.ok) assert.fail('Pre-aborted PNG16 completed.'); assert.ok(Object.is(result.error, opaque.proxy)); assert.equal(reflected, 0);
 	await assert.rejects(encodePixelFramePng16V1(words([1, 2, 3, 4]), { signal: Object.create(AbortSignal.prototype) }), TypeError);
 	await assert.rejects(encodePixelFramePng16V1(words([1, 2, 3, 4]), { get signal() { throw new Error('getter'); } }), /data/iu);
 });
@@ -137,7 +137,7 @@ test('native cancellation joins a real row task and preserves source words witho
 	const source = randomWords(), before = source.pixels.slice(), abort = new AbortController(), opaque = Proxy.revocable({}, {}); opaque.revoke();
 	const timer = setTimeout(() => { abort.abort(opaque.proxy); }, 0);
 	try { const result = await observed(encodePixelFramePng16V1(source, { signal: abort.signal })); assert.equal(result.ok, false);
-		if (result.ok) assert.fail('Cancelled PNG16 published.'); assert.equal(Object.is(result.error, opaque.proxy), true);
+		if (result.ok) assert.fail('Cancelled PNG16 published.'); assert.ok(Object.is(result.error, opaque.proxy));
 	} finally { clearTimeout(timer); }
 	assert.deepEqual(source.pixels, before);
 });
@@ -195,7 +195,7 @@ test('an actual codec boundary transfer preserves opaque primary plus physical r
 	});
 	const outcome = await observed(encodePixelFramePng16V1(source)); assert.equal(outcome.ok, false);
 	if (outcome.ok) assert.fail('Transferred owned row escaped retirement.'); assert.ok(outcome.error instanceof AggregateError);
-	const failures: unknown[] = outcome.error.errors; assert.equal(Object.is(failures[0], opaque.proxy), true);
+	const failures: unknown[] = outcome.error.errors; assert.ok(Object.is(failures[0], opaque.proxy));
 	assert.ok(failures.slice(1).some(error => error instanceof TypeError && /detach/iu.test(error.message)));
 	assert.equal(transferred, true); assert.ok(rolling.length > 0);
 	for (const backing of [...outputs, ...rolling]) assert.ok(new Uint8Array(backing).every(byte => byte === 0)); assert.deepEqual(source.pixels, before);
@@ -210,7 +210,7 @@ test('cancellation during final container assembly rejects exact reason after re
 	});
 	const source = randomWords(), before = source.pixels.slice();
 	try { const result = await observed(encodePixelFramePng16V1(source, { signal: abort.signal })); assert.equal(result.ok, false);
-		if (result.ok) assert.fail('Cancelled PNG16 container escaped.'); assert.equal(Object.is(result.error, reason), true);
+		if (result.ok) assert.fail('Cancelled PNG16 container escaped.'); assert.ok(Object.is(result.error, reason));
 	} finally { clearTimeout(timer); }
 	assert.ok(outputs.length > 1); for (const backing of outputs) assert.ok(new Uint8Array(backing).every(byte => byte === 0)); assert.deepEqual(source.pixels, before);
 });

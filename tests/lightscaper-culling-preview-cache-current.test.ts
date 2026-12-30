@@ -56,7 +56,7 @@ test('Light Current camera culling cache uses actual paired storage and preserve
 	assert.equal(identity.originalSha256, sha256); assert.equal(identity.originalByteLength, original.byteLength);
 	assert.equal(identity.sourceId, binding.storageKey); assert.deepEqual(JSON.parse(identity.metadata), plan());
 	assert.ok(new TextEncoder().encode(JSON.stringify(identity)).length < 4096);
-	assert.equal(Object.hasOwn(identity, 'originalMediaContentToken'), false);
+	assert.ok(!Object.hasOwn(identity, 'originalMediaContentToken'));
 	const loaded = await new PhotoCullingPreviewCacheCurrentV1(f.core).load(plan()); assert.ok(loaded);
 	const { body: loadedBody, ...loadedScalars } = loaded, { body: preparedBody, ...preparedScalars } = value;
 	assert.deepEqual(loadedScalars, preparedScalars);

@@ -56,13 +56,13 @@ test('neutral draft presentation shows literal repaired effect-input range cover
 	const f = fixture(), develop = recipe(), wire = JSON.stringify(develop);
 	try {
 		f.owner.setView({ develop, after: f.after }); await f.owner.drain(); assert.deepEqual(f.planes.get(f.after), AFTER);
-		assert.equal(f.planes.has(f.overlay), false); assert.equal(Object.hasOwn(f.requests[0], 'maskOverlay'), false);
+		assert.equal(f.planes.has(f.overlay), false); assert.ok(!Object.hasOwn(f.requests[0], 'maskOverlay'));
 		for (const mode of ['color', 'grayscale'] as const) {
 			f.owner.setView({ develop, after: f.after, overlay: f.overlay, maskOverlay: selection, maskOverlayMode: mode }); await f.owner.drain();
 			assert.deepEqual(f.planes.get(f.after), AFTER);
 			assert.deepEqual(f.planes.get(f.overlay), COVERAGE.flatMap(value => mode === 'grayscale' ? [value, value, value, 255] : [255, 48, 48, value]));
 			assert.equal(f.owner.snapshot().status, 'ready'); assert.deepEqual(f.owner.snapshot().extent, { width: 2, height: 1 });
-			assert.deepEqual(f.requests.at(-1)?.maskOverlay, selection); assert.equal(Object.hasOwn(f.requests.at(-1)!, 'maskOverlayMode'), false);
+			assert.deepEqual(f.requests.at(-1)?.maskOverlay, selection); assert.ok(!Object.hasOwn(f.requests.at(-1)!, 'maskOverlayMode'));
 		}
 		assert.equal(JSON.stringify(develop), wire); assert.ok(f.backings.every(bytes => bytes.every(byte => byte === 0)));
 		await f.owner.close(); assert.equal(f.planes.size, 0);
@@ -87,7 +87,7 @@ test('replacement clears old targets, joins the held actual render and starts on
 		f.owner.setView({ develop: recipe(), after: f.after, overlay: f.overlay, maskOverlay: selection, maskOverlayMode: 'grayscale' });
 		f.owner.setView({ develop: recipe(), after: f.after }); await settle(); assert.equal(f.requests.length, 1); assert.equal(f.planes.size, 0);
 		release.resolve(); await f.owner.drain(); assert.equal(f.requests.length, 2); assert.equal(f.maximum(), 1);
-		assert.equal(Object.hasOwn(f.requests[1], 'maskOverlay'), false); assert.deepEqual(f.planes.get(f.after), AFTER);
+		assert.ok(!Object.hasOwn(f.requests[1], 'maskOverlay')); assert.deepEqual(f.planes.get(f.after), AFTER);
 		assert.equal(f.planes.has(f.overlay), false); assert.ok(f.backings.every(bytes => bytes.every(byte => byte === 0)));
 	} finally { release.resolve(); await f.owner.close(); }
 });
@@ -138,7 +138,7 @@ test('opaque cleanup failure after replacement cancellation survives drain and i
 	const closing = owner.close(); assert.equal(await remainsPending(closing), true); release.resolve();
 	for (const work of [closing, owner.drain()]) {
 		const result = await work.then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
-		assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, proxy), true);
+		assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, proxy));
 	}
 	assert.equal(owner.close(), closing);
 });

@@ -15,7 +15,7 @@ test('create/update/delete publish paired saved-query documents and small author
 		const created = await f.repository.saveSmartCollection(definition(), null, await f.writeOptions());
 		assert.equal(created.definition?.revision, 0); assert.equal(created.catalogRevision, 1); assert.equal(created.indexRevision, 1);
 		assert.deepEqual(created.state, { schemaVersion: 1, kind: 'photo-smart-collections-state', catalogId: 'catalog', revision: 1, collectionCount: 1 });
-		assert.equal(Object.hasOwn(created, 'root'), false); assert.ok(Object.isFrozen(created));
+		assert.ok(!Object.hasOwn(created, 'root')); assert.ok(Object.isFrozen(created));
 		assert.deepEqual(await f.repository.loadSmartCollection('catalog', 'saved'), normalizePhotoSmartCollectionV1(definition()));
 		const candidate = { ...definition(), name: 'Authored name', query: { ...definition().query, text: 'Canon lens' } };
 		const edited = await f.repository.saveSmartCollection(candidate, 0, await f.writeOptions());

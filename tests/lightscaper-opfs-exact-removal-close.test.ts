@@ -63,7 +63,7 @@ for (const terminal of ['worker-fault', 'client-close'] as const) test(`Light ex
 		const result = await work; assert.equal(held, true, 'Timeout must not retire physical removal ownership.');
 		assert.equal(result.ok, false);
 		if (!result.ok) {
-			if (terminal === 'worker-fault') assert.equal(Object.is(result.error, fault), true);
+			if (terminal === 'worker-fault') assert.ok(Object.is(result.error, fault));
 			else { assert.ok(result.error instanceof Error); assert.match(result.error.message, /worker is closed/iu); }
 		}
 		assert.equal(client.isAvailable(), false); assert.equal(worker.terminated, 1);

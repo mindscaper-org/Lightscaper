@@ -48,7 +48,7 @@ test('permanent export settings expose no profile control and legacy/Output2 res
 	assert.deepEqual(captureRasterExportSettingsOutputCurrentV1(restoreRasterExportSettingsCurrentV1(legacy, '{name}', 'png'), 'png'), legacy);
 	const previous = { schemaVersion: 2 as const, bitDepth: 16 as const, ...legacy };
 	const restored = restoreRasterExportSettingsCurrentV1(previous, '{name}', 'png');
-	assert.equal(Object.hasOwn(restored, 'profile'), false); assert.deepEqual(captureRasterExportSettingsOutputCurrentV1(restored, 'png'), previous);
+	assert.ok(!Object.hasOwn(restored, 'profile')); assert.deepEqual(captureRasterExportSettingsOutputCurrentV1(restored, 'png'), previous);
 });
 
 test('actual selected preset UI saves and reapplies Output3 through the native Current Session child', async () => {

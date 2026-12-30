@@ -190,8 +190,8 @@ test('clipboard moves detached develop settings between photos without copying p
 	const { repository, owner, photos } = await fixture();
 	await owner.execute({ type: 'set-develop', develop: settings() });
 	const clipboard = owner.copyDevelop();
-	assert.equal(Object.hasOwn(clipboard, 'original'), false);
-	assert.equal(Object.hasOwn(clipboard, 'photoId'), false);
+	assert.ok(!Object.hasOwn(clipboard, 'original'));
+	assert.ok(!Object.hasOwn(clipboard, 'photoId'));
 	const second = await PhotoCommandOwnerV1.open(repository, 'catalog-1', 'photo-2');
 	await second.pasteDevelop(clipboard);
 	assert.deepEqual(second.history.present.original, photos[1].original);
@@ -204,7 +204,7 @@ test('clipboard moves detached develop settings between photos without copying p
 	second.setClipboard(mutable);
 	mutable.develop.geometry.rotationDegrees = 90;
 	assert.equal(second.clipboard?.develop.geometry.rotationDegrees, 0);
-	assert.equal(Object.isFrozen(second.clipboard?.develop.effects[0]?.params), true);
+	assert.ok(Object.isFrozen(second.clipboard?.develop.effects[0]?.params));
 	await owner.close(); await second.close(); await repository.close();
 });
 

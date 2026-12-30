@@ -300,7 +300,7 @@ for (const active of ['red', 'blue'] as const) test(`active ${active} CA → Def
 	const ca = effect('chromatic-aberration-v1', { red: active === 'red' ? -100 : 0, blue: active === 'blue' ? -100 : 0 });
 	const corrected = await cpuOptics(source, ca), reconstructed = active === 'red' ? 0 : 2, copied = active === 'red' ? 2 : 0;
 	assert.ok(corrected.pixels[reconstructed] > source.pixels[reconstructed], 'The native CA writer actually reconstructs this input.');
-	for (const channel of [copied, 1, 3]) assert.equal(Object.is(corrected.pixels[channel], source.pixels[channel]), true);
+	for (const channel of [copied, 1, 3]) assert.ok(Object.is(corrected.pixels[channel], source.pixels[channel]));
 	const defringe = effect('defringe-v1', { purple: 1e-6, green: 0, edgeThreshold: 25 });
 	const scalar = { red: 0, green: 0, blue: 0, redChanged: false, greenChanged: false, blueChanged: false };
 	writeImageDefringeKernelPixelV1(prepareDefringeEffectV1(defringe), corrected.pixels, 3, 1, 0, 0, linearKernelEncodedV1, scalar);
@@ -308,9 +308,9 @@ for (const active of ['red', 'blue'] as const) test(`active ${active} CA → Def
 	assert.ok(scalar.green > linearKernelEncodedV1(corrected.pixels[1]));
 	const unrounded = linearKernelDecodedV1(scalar.green);
 	assert.ok(unrounded > corrected.pixels[1], 'Defringe makes a genuine positive correction before the Float32 store.');
-	assert.equal(Object.is(Math.fround(unrounded), source.pixels[1]), true, 'A changed component can round back to its Original value.');
+	assert.ok(Object.is(Math.fround(unrounded), source.pixels[1]), 'A changed component can round back to its Original value.');
 	const expected = await cpuOptics(corrected, defringe), passes = [opticsPass(ca, source.descriptor), opticsPass(defringe, source.descriptor)];
-	assert.equal(Object.is(expected.pixels[1], Math.fround(unrounded)), true);
+	assert.ok(Object.is(expected.pixels[1], Math.fround(unrounded)));
 	assert.equal(await validate(source, expected, passes, check), true);
 	const result = frame(3, 1, expected.pixels); result.pixels[1] = shifted(expected.pixels[1], 1);
 	assert.equal(await validate(source, result, passes, check), true,
@@ -379,7 +379,7 @@ test('optics preserve per-stage Float32 underflow, signed zero and authored raw-
 	assert.equal(expected.pixels[0], 0);
 	const tiny = effect('chromatic-aberration-v1', { red: -(1e-20), blue: 0 }), corrected = await cpuOptics(source, tiny);
 	assert.equal(await validate(source, corrected, [opticsPass(tiny, source.descriptor)], check), true);
-	assert.equal(Object.is(corrected.pixels[9], -0), true); assert.equal(Object.is(corrected.pixels[11], 0), true);
+	assert.ok(Object.is(corrected.pixels[9], -0)); assert.ok(Object.is(corrected.pixels[11], 0));
 });
 
 test('optics identity, descriptor binding and the complete mixed chain reject before source or result pixels', async () => {

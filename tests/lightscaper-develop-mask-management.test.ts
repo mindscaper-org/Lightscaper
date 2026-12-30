@@ -53,7 +53,7 @@ test('duplicate keeps every composed/matte node, unused input and brush identity
 	assert.equal(result.maskBindings.some(binding => binding.maskId === 'copy'), false); assert.deepEqual(input, before);
 	assert.deepEqual(result.effects, before.effects); assert.deepEqual(result.geometry, before.geometry); assert.equal(result.processVersion, 2);
 	assert.equal(result.masks.find(mask => mask.id === 'copy')?.inputs[0]?.sourceRef, BRUSH);
-	assert.equal(Object.isFrozen(result), true); assert.equal(Object.isFrozen(result.masks), true);
+	assert.ok(Object.isFrozen(result)); assert.ok(Object.isFrozen(result.masks));
 	Reflect.set(input.masks[0]!, 'kind', 'mask'); assert.equal(result.masks.find(mask => mask.id === 'copy')?.kind, 'matte');
 });
 

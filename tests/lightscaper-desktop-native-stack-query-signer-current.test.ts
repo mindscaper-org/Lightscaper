@@ -35,7 +35,7 @@ test('Lightscaper native stack Query2 signer preserves the exact owning normaliz
 			assert.deepEqual(value, normalized); assert.match(value.progressSha256, /^[a-f0-9]{64}$/u);
 			const { progressSha256: _signature, ...body } = value; assert.deepEqual(body, unsigned);
 			assert.ok(Buffer.byteLength(JSON.stringify(value), 'utf8') <= PHOTO_STACK_QUERY_LIMITS_V2.maximumContinuationBytes);
-			assert.equal(Object.isFrozen(value), true); authenticate(database, value); authenticate(database, value);
+			assert.ok(Object.isFrozen(value)); authenticate(database, value); authenticate(database, value);
 		}
 	});
 });
@@ -77,7 +77,7 @@ test('Lightscaper native stack Query2 signer snapshots borrowed unsigned arrays 
 		const unsigned = pending(), value = issue(database, unsigned, query);
 		assert.ok(unsigned.afterKey && unsigned.pending); Reflect.set(unsigned.afterKey, 1, 'moved'); Reflect.set(unsigned.pending, 'nextMember', 1000);
 		assert.deepEqual(value.afterKey, ['catalog', 'photo-1']); assert.equal(value.pending?.nextMember, 63);
-		assert.equal(Object.isFrozen(value.afterKey), true); assert.equal(Object.isFrozen(value.pending), true); authenticate(database, value);
+		assert.ok(Object.isFrozen(value.afterKey)); assert.ok(Object.isFrozen(value.pending)); authenticate(database, value);
 	});
 });
 

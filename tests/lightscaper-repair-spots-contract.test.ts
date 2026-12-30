@@ -27,9 +27,9 @@ test('repair scalar admission preserves ordered Clone and Heal definitions and d
 	const input = repairs([spot({ id: 'second', mode: 'heal', feather: 0.25 }), spot({ id: 'first', enabled: false })]);
 	const before = structuredClone(input), result = normalizeImageDevelopRepairSpotsV1(input);
 	assert.deepEqual(result, before); assert.deepEqual(result.spots.map(value => value.id), ['second', 'first']);
-	assert.equal(Object.isFrozen(result), true); assert.equal(Object.isFrozen(result.spots), true);
+	assert.ok(Object.isFrozen(result)); assert.ok(Object.isFrozen(result.spots));
 	for (const value of result.spots) {
-		assert.equal(Object.isFrozen(value), true); assert.equal(Object.isFrozen(value.target), true); assert.equal(Object.isFrozen(value.source), true);
+		assert.ok(Object.isFrozen(value)); assert.ok(Object.isFrozen(value.target)); assert.ok(Object.isFrozen(value.source));
 	}
 	const first = input.spots[0] as SpotFixture;
 	first.target.x = 0; first.source.y = 1; first.radius = 1; first.id = 'changed';
@@ -50,8 +50,8 @@ test('canonical repair numbers retain scalar endpoints and convert negative zero
 		radius: 1, feather: -0, opacity: -0 })]));
 	const value = result.spots[0];
 	assert.deepEqual(value.target, { x: 0, y: 1 }); assert.deepEqual(value.source, { x: 1, y: 0 });
-	assert.equal(Object.is(value.target.x, -0), false); assert.equal(Object.is(value.source.y, -0), false);
-	assert.equal(Object.is(value.feather, -0), false); assert.equal(Object.is(value.opacity, -0), false);
+	assert.ok(!Object.is(value.target.x, -0)); assert.ok(!Object.is(value.source.y, -0));
+	assert.ok(!Object.is(value.feather, -0)); assert.ok(!Object.is(value.opacity, -0));
 	assert.equal(normalizeImageDevelopRepairSpotsV1(repairs([spot({ radius: Number.MIN_VALUE })])).spots[0].radius, Number.MIN_VALUE);
 	for (const field of ['radius', 'feather', 'opacity']) for (const scalar of [NaN, Infinity, -Infinity]) {
 		assert.throws(() => normalizeImageDevelopRepairSpotsV1(repairs([{ ...spot(), [field]: scalar }])));
@@ -109,9 +109,9 @@ test('the Clone planner uses original pixel centers, shorter-side radius and an 
 	assert.equal(result.width, 10); assert.equal(result.height, 5);
 	assert.equal(result.cloneVisits, 2); assert.equal(result.healRelaxations, 0); assert.equal(result.maximumScratchBytes, 0);
 	assert.equal(result.kernelWorkingBytes, 400); assert.equal(result.stageWorkingBytes, 800);
-	assert.equal(Object.isFrozen(result), true); assert.equal(Object.isFrozen(result.spots), true);
-	assert.equal(Object.isFrozen(result.spots[0]), true); assert.equal(Object.isFrozen(result.spots[0].rectangle), true);
-	assert.equal(Object.isFrozen(result.spots[0].target), true); assert.equal(Object.isFrozen(result.spots[0].sourceDelta), true);
+	assert.ok(Object.isFrozen(result)); assert.ok(Object.isFrozen(result.spots));
+	assert.ok(Object.isFrozen(result.spots[0])); assert.ok(Object.isFrozen(result.spots[0].rectangle));
+	assert.ok(Object.isFrozen(result.spots[0].target)); assert.ok(Object.isFrozen(result.spots[0].sourceDelta));
 });
 
 test('Heal planning includes its actual clipped one-pixel halo and charges64 sweeps and all scratch planes', () => {
@@ -122,7 +122,7 @@ test('Heal planning includes its actual clipped one-pixel halo and charges64 swe
 	assert.deepEqual(result.spots[0].halo, { x: 5, y: 1, width: 4, height: 3 });
 	assert.equal(result.cloneVisits, 0); assert.equal(result.healRelaxations, 768);
 	assert.equal(result.maximumScratchBytes, 5356); assert.equal(result.kernelWorkingBytes, 5756); assert.equal(result.stageWorkingBytes, 6156);
-	assert.equal(Object.isFrozen(result.spots[0].halo), true); assert.equal(Object.isFrozen(result.repairs), true);
+	assert.ok(Object.isFrozen(result.spots[0].halo)); assert.ok(Object.isFrozen(result.repairs));
 	assert.deepEqual(input, before);
 });
 
@@ -195,5 +195,5 @@ test('this foundation never expands strict process1, process2 or their existing 
 	assert.throws(() => normalizeImageDevelopStateV1OrV2({ ...legacy, processVersion: 3 }));
 	assert.equal(JSON.stringify(normalizeImageDevelopStateV1(legacy)), json);
 	assert.equal(JSON.stringify(normalizeImageDevelopStateV1OrV2(legacy)), json);
-	assert.equal(Object.hasOwn(normalizeImageDevelopStateV2({ ...legacy, processVersion: 2 }), 'repairs'), false);
+	assert.ok(!Object.hasOwn(normalizeImageDevelopStateV2({ ...legacy, processVersion: 2 }), 'repairs'));
 });

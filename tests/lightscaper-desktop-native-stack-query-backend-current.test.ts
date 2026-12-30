@@ -13,7 +13,7 @@ test('Lightscaper native collapsed Query2 captures inert closed requests before 
 	fixture(database => {
 		seed(database, 2); const borrowed = { schemaVersion: 2, kind: 'photo-catalog-query', text: 'missing' };
 		const admitted = admit(CATALOG, { query: borrowed }); borrowed.text = 'Ordinary';
-		assert.equal(admitted.query.text, 'missing'); assert.equal(Object.isFrozen(admitted), true);
+		assert.equal(admitted.query.text, 'missing'); assert.ok(Object.isFrozen(admitted));
 		assert.equal(readAdmitted(database, admitted).items.length, 0);
 		let calls = 0;
 		assert.throws(() => admit(CATALOG, { get query() { calls++; return query(); } }));

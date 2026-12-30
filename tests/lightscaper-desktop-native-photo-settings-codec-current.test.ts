@@ -48,7 +48,7 @@ test('Lightscaper settings codec preserves property order, own undefined and hol
 	const result = await roundTrip(value);
 	assert.deepEqual(Object.keys(result), Object.keys(structuredClone(value)));
 	assert.ok(Object.hasOwn(result, 'z')); assert.equal(result.z, undefined);
-	assert.equal(Object.hasOwn(result.array, 0), false); assert.equal(Object.hasOwn(result.array, 1), true);
+	assert.ok(!Object.hasOwn(result.array, 0)); assert.ok(Object.hasOwn(result.array, 1));
 	assert.deepEqual(Object.getOwnPropertyDescriptor(result, '__proto__')?.value, { literal: true });
 	assert.equal(Object.getPrototypeOf(result), Object.prototype);
 });

@@ -27,7 +27,7 @@ test('existing HDR contract exports keep the exact profile values and the same f
 	assert.equal(profile.IMAGE_HDR_ORIGINAL_SUFFIX_V1, '.lshdr');
 	assert.equal(profile.IMAGE_HDR_ORIGINAL_MAGIC_V1, 'LSCHDRF1');
 	const limits = profile.IMAGE_HDR_ORIGINAL_LIMITS_V1;
-	assert.equal(Object.isFrozen(limits), true);
+	assert.ok(Object.isFrozen(limits));
 	assert.equal(Reflect.set(limits, 'maximumInputs', 10), false);
 	assert.equal(contract.IMAGE_HDR_ORIGINAL_LIMITS_V1.maximumInputs, 9);
 	assert.deepEqual(limits, { headerBytes: 64, maximumMetadataBytes: 65_536, maximumEncodedBytes: 205_520_896,
@@ -48,6 +48,6 @@ test('inert limits still admit the declared RGBFloat32LE body and RGBAFloat32 co
 	assert.ok(limits.maximumInputOriginalBytes < limits.maximumEncodedBytes);
 	assert.equal(typeof contract.normalizeImageHdrOriginalProvenanceV1, 'function');
 	assert.equal(typeof contract.serializeImageHdrOriginalProvenanceV1, 'function');
-	assert.equal(Object.hasOwn(profile, 'normalizeImageHdrOriginalProvenanceV1'), false);
-	assert.equal(Object.hasOwn(profile, 'serializeImageHdrOriginalProvenanceV1'), false);
+	assert.ok(!Object.hasOwn(profile, 'normalizeImageHdrOriginalProvenanceV1'));
+	assert.ok(!Object.hasOwn(profile, 'serializeImageHdrOriginalProvenanceV1'));
 });

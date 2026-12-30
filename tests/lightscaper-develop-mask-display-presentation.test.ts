@@ -61,7 +61,7 @@ for (const resolution of ['proxy', 'full'] as const) test(`${resolution} graysca
 	const actual = createPhotoDevelopRenderRuntimeV2(), entered = deferred<void>(), release = deferred<void>(), target = targets();
 	const retained: PixelFrameV1['pixels'][] = [];
 	const hold: PhotoLibraryDevelopProxyRuntimeV2['withProxy'] = (request, consume) => {
-		assert.deepEqual(request.maskOverlay, { maskId: 'mask', effectId: 'tone' }); assert.equal(Object.hasOwn(request, 'maskOverlayMode'), false);
+		assert.deepEqual(request.maskOverlay, { maskId: 'mask', effectId: 'tone' }); assert.ok(!Object.hasOwn(request, 'maskOverlayMode'));
 		return actual[resolution === 'full' ? 'withFullResolution' : 'withProxy'](request, async output => {
 			assert.ok(output.maskOverlay); assert.deepEqual([...output.maskOverlay.coverage], RANGE_COVERAGE);
 			retained.push(output.frame.pixels, output.maskOverlay.coverage); const result = await consume(output);
@@ -78,7 +78,7 @@ for (const resolution of ['proxy', 'full'] as const) test(`${resolution} graysca
 		release.resolve(); await state.owner.drain(); assert.equal(state.owner.snapshot().status, 'ready');
 		assert.deepEqual(state.owner.snapshot().extent, { before: { width: 5, height: 1 }, after: { width: 4, height: 1 } });
 		assert.ok([...retained, ...state.backings].every(bytes => bytes.every(byte => byte === 0)));
-		assert.equal(Object.hasOwn(state.owner.snapshot(), 'maskOverlayMode'), false);
+		assert.ok(!Object.hasOwn(state.owner.snapshot(), 'maskOverlayMode'));
 		await state.owner.close(); assert.deepEqual(state.clears, [target.before, target.after, target.overlay]);
 	} finally { release.resolve(); await state.owner.close(); }
 });
@@ -91,7 +91,7 @@ test('absent mode retains literal legacy color bytes and switching presentation 
 		state.owner.setView({ ...request, maskOverlayMode: 'grayscale' }); await state.owner.drain(); const second = state.owner.snapshot();
 		assert.equal(second.status, 'ready'); assert.deepEqual(state.painted.get(target.overlay), grayscale(RANGE_COVERAGE));
 		assert.deepEqual(state.painted.get(target.after), RANGE_AFTER); assert.deepEqual(second.before, first.before); assert.deepEqual(second.after, first.after);
-		assert.deepEqual(second.extent, first.extent); assert.equal(JSON.stringify(request.develop), wire); assert.equal(Object.hasOwn(request.develop, 'displayMode'), false);
+		assert.deepEqual(second.extent, first.extent); assert.equal(JSON.stringify(request.develop), wire); assert.ok(!Object.hasOwn(request.develop, 'displayMode'));
 		state.owner.setView({ ...request, maskOverlayMode: 'color' }); await state.owner.drain(); assert.deepEqual(state.painted.get(target.overlay), color(RANGE_COVERAGE));
 	} finally { await state.owner.close(); }
 });

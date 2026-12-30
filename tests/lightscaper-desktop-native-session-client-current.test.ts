@@ -11,7 +11,7 @@ import { nativeSessionClientFixtureCurrentV1 as fixture } from './helpers/lights
 
 void test('Complete protocol desktop factory returns actual Current class and all children backed by real selected storage and fixed anchor presets', { timeout: 15_000 }, async context =>
 	fixture(context, async f => {
-		const session = await f.open(); assert.ok(session instanceof Session); assert.equal(Object.hasOwn(session, 'close'), true);
+		const session = await f.open(); assert.ok(session instanceof Session); assert.ok(Object.hasOwn(session, 'close'));
 		for (const name of ['develop', 'legacyDevelop', 'developImport', 'developImportCurrent', 'cubeLuts', 'maskRasterSource', 'imageHandoff', 'imageHandoffCurrent',
 			'imageReceive', 'imageReceiveCurrent', 'collectionHandoff', 'collectionHandoffCurrent', 'batchRenameCurrent', 'cullingNavigation', 'exportJournal', 'exportJournalCurrent',
 			'exportPresets', 'exportPresetsCurrent', 'savedCollections', 'hdrMergeCurrent']) assert.notEqual(Reflect.get(session, name), undefined, `Complete Current child ${name}`);

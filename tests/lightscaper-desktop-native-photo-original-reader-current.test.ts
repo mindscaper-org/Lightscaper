@@ -10,7 +10,7 @@ test('Lightscaper native Original reader returns authenticated bounded detached 
 	fixture(async f => {
 		let escaped: { read(offset: number, length: number): Promise<Uint8Array> } | undefined;
 		const receipt = await f.reader.withOriginal(f.request, async view => {
-			escaped = view; assert.deepEqual(view.original, f.entry.original); assert.equal(Object.isFrozen(view), true);
+			escaped = view; assert.deepEqual(view.original, f.entry.original); assert.ok(Object.isFrozen(view));
 			const chunks: Uint8Array[] = [];
 			for (let offset = 0; offset < f.entry.bytes.length; offset += 1024 * 1024) chunks.push(await view.read(offset, Math.min(1024 * 1024, f.entry.bytes.length - offset)));
 			assert.equal(sha(Buffer.concat(chunks)), sha(f.entry.bytes));

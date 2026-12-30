@@ -138,8 +138,8 @@ test('Lightscaper union preserves vendor map slots and nonproduction route owner
 	assert.ok(summary[join(f.root, BROWSER_PATH)].functions.covered > 0);
 	assert.ok(summary[join(f.root, NODE_PATH)].functions.covered > 0);
 	assert.deepEqual(preparedNode['source-map-cache'][nodeUrl].data.sources, [join(f.root, NODE_PATH), routeUrl]);
-	assert.equal(Object.hasOwn(summary, join(f.root, 'src/xml/1.0/ed5.ts')), false);
-	assert.equal(Object.hasOwn(summary, join(f.root, 'desktop/index.ts')), false);
+	assert.ok(!Object.hasOwn(summary, join(f.root, 'src/xml/1.0/ed5.ts')));
+	assert.ok(!Object.hasOwn(summary, join(f.root, 'desktop/index.ts')));
 	assert.equal(readFileSync(originalPath, 'utf8'), original); assert.equal(JSON.stringify(profile), original);
 	assert.equal(readFileSync(nodePath, 'utf8'), nodeBytes); assert.equal(JSON.stringify(node), nodeBytes);
 });

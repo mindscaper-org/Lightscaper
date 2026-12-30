@@ -81,7 +81,7 @@ test('normal readiness still refuses blocked promotion while opted-in inspection
 	assert.deepEqual(second.rows[0]?.binding, { catalogId: 'catalog-1', importId: 'import-1', photoId: 'photo-1',
 		sourceId: 'source-1', assetId: 'original-1', sha256: photoArchiveFixture().photo.original.contentSha256,
 		size: 3, name: 'Photo 1.png', mimeType: 'image/png' });
-	assert.equal(Object.hasOwn(second.rows[0].binding, 'mediaContentToken'), false);
+	assert.ok(!Object.hasOwn(second.rows[0].binding, 'mediaContentToken'));
 	await assert.rejects(owner.readPage(), /missing at promotion/iu);
 	assert.equal(f.calls.includes('ordinary-page'), false);
 	assert.equal(f.roots.length, 1); await owner.close();

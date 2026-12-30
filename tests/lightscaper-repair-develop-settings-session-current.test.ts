@@ -105,7 +105,7 @@ test('authenticated selected dirty brush copy joins real body scope before publi
 		work = child.copySelected({ ...f.source(0, draft), selection: local }); void work.then(() => { published = true; }, () => undefined);
 		await Promise.race([entered.promise, work.then(() => assert.fail('Authentic body borrower never entered'))]);
 		assert.equal(published, false); assert.equal(await remainsPending(work), true); assert.ok(f.borrowed[0].some(byte => byte !== 0));
-		held.resolve(); const packet = await work; assert.equal(published, true); assert.deepEqual(packet.develop.masks, draft.masks); assert.equal(Object.isFrozen(packet), true);
+		held.resolve(); const packet = await work; assert.equal(published, true); assert.deepEqual(packet.develop.masks, draft.masks); assert.ok(Object.isFrozen(packet));
 		f.hooks.borrowedBrush = async () => undefined;
 		const merged = child.merge({ schemaVersion: 3, target: f.photos[1].versions[0].develop, settings: packet }); assert.deepEqual(merged.masks, draft.masks);
 		const receipt = await child.applyBatch(batch(f, { kind: 'paste', settings: packet })); assert.equal(receipt.outcomes[0]!.status, 'applied');

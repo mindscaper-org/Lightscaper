@@ -162,7 +162,7 @@ test('proof metadata and declared aggregate admission precede pixel authority an
 	const opaque = Proxy.revocable({}, {}); opaque.revoke(); const stop = new AbortController(); stop.abort(opaque.proxy);
 	const outcome = await withImageOutputSoftProofCurrentV1({ frame: source, softProof: new Proxy({}, { getPrototypeOf() { throw new Error('unreachable proof'); } }), signal: stop.signal }, () => undefined)
 		.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-	assert.equal(outcome.ok, false); if (!outcome.ok) assert.equal(Object.is(outcome.error, opaque.proxy), true); assert.equal(reads, 0);
+	assert.equal(outcome.ok, false); if (!outcome.ok) assert.ok(Object.is(outcome.error, opaque.proxy)); assert.equal(reads, 0);
 	assert.throws(() => prepareImageOutputSoftProofCurrentV1({ profile: 'srgb', bitDepth: 8, persisted: true }), TypeError);
 });
 
@@ -177,7 +177,7 @@ test('proof joins held cancellation, pins physical retirement against shadows an
 	try {
 		await Promise.race([entered.promise, outcome.then(() => assert.fail('Proof consumer did not enter.'))]); stop.abort(opaque.proxy);
 		assert.equal(await remainsPending(outcome), true); release.resolve(); const result = await outcome;
-		assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, opaque.proxy), true);
+		assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, opaque.proxy));
 		assert.ok(retained); assert.equal(retained.every(value => value === 0), true);
 	} finally { release.resolve(); await outcome; }
 	let moved: ArrayBuffer | undefined;
@@ -185,8 +185,8 @@ test('proof joins held cancellation, pins physical retirement against shadows an
 		moved = structuredClone(view.frame.pixels.buffer, { transfer: [view.frame.pixels.buffer] }); throw opaque.proxy;
 	}).then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 	assert.equal(failed.ok, false); if (!failed.ok) {
-		assert.equal(Object.is(failed.error, opaque.proxy), false); assert.ok(failed.error instanceof AggregateError);
-		assert.equal(Object.is(failed.error.errors[0], opaque.proxy), true); assert.ok(failed.error.errors[1] instanceof TypeError);
+		assert.ok(!Object.is(failed.error, opaque.proxy)); assert.ok(failed.error instanceof AggregateError);
+		assert.ok(Object.is(failed.error.errors[0], opaque.proxy)); assert.ok(failed.error.errors[1] instanceof TypeError);
 	}
 	assert.ok(moved); new Uint8Array(moved).fill(0);
 });

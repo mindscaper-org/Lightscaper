@@ -214,7 +214,7 @@ test('V5 held-next cancellation precedes late metadata/original admission and jo
 			await Promise.race([returnEntered.promise, work]); assert.equal(returned, 1);
 			assert.equal(await remainsPending(work), true); assert.equal(traps, 0);
 		} finally { nextRelease.resolve(); returnRelease.resolve(); await work; }
-		if (mode === 'same') assert.equal(Object.is(failure, primary.proxy), true);
+		if (mode === 'same') assert.ok(Object.is(failure, primary.proxy));
 		else {
 			const leaves = failureLeaves(failure, [primary.proxy, cleanup]);
 			assert.equal(leaves.filter(error => Object.is(error, primary.proxy)).length, 1);

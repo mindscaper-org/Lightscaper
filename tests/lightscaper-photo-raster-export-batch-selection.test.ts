@@ -28,7 +28,7 @@ test('menu selection detaches page order and captures the active versions/revisi
 	assert.equal(prepared.catalogId, 'catalog'); assert.deepEqual(f.reads, ['two', 'one']);
 	assert.deepEqual(prepared.members, [{ photoId: 'two', versionId: 'version:1', expectedRevision: 4, sourceFileName: 'Second.png' },
 		{ photoId: 'one', versionId: 'version:0', expectedRevision: 3, sourceFileName: 'First.png' }]);
-	assert.equal(Object.isFrozen(selected[0]), true); assert.equal(Object.isFrozen(prepared.members[0]), true);
+	assert.ok(Object.isFrozen(selected[0])); assert.ok(Object.isFrozen(prepared.members[0]));
 });
 test('abort during a held read joins the actual read and refuses late stale publication', async () => {
 	const f = fixture(), stop = new AbortController(); f.setHold();

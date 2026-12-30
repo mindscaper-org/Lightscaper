@@ -90,7 +90,7 @@ test('Lightscaper native Query2 preserves every sort direction, UTF16 filename o
 		assert.deepEqual(Object.keys(page).sort(), ['catalogId', 'catalogName', 'catalogRevision', 'continuation', 'indexRevision', 'items', 'kind', 'scanned', 'schemaVersion', 'totalCount'].sort());
 		assert.equal(page.schemaVersion, 2); assert.equal(page.kind, 'photo-query-page'); assert.equal(page.catalogName, f.root.name);
 		assert.equal(page.catalogRevision, 3); assert.equal(page.indexRevision, 11); assert.equal(page.totalCount, 130);
-		assert.equal(Object.isFrozen(page), true); assert.equal(Object.isFrozen(page.items), true);
+		assert.ok(Object.isFrozen(page)); assert.ok(Object.isFrozen(page.items));
 	})
 );
 

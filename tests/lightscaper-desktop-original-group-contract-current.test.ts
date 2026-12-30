@@ -9,7 +9,7 @@ test('Lightscaper group wire binds a closed receipt to every ordered complete Or
 	const first = originalStageRequestCurrentV1(), second = { ...first, photoId: 'alias', original: { ...first.original, id: 'alias-source', name: 'Alias' } };
 	const value = { id: 'a'.repeat(64), originals: [structuredClone(first.original), structuredClone(second.original)] };
 	const ticket = read(value, [first, second]); value.originals.reverse(); assert.equal(Reflect.set(value.originals[0], 'name', 'late'), true);
-	assert.equal(ticket.id, 'a'.repeat(64)); assert.deepEqual(ticket.originals, [first.original, second.original]); assert.equal(Object.isFrozen(ticket.originals), true);
+	assert.equal(ticket.id, 'a'.repeat(64)); assert.deepEqual(ticket.originals, [first.original, second.original]); assert.ok(Object.isFrozen(ticket.originals));
 });
 
 test('Lightscaper group wire refuses malformed, sparse, reordered, changed and augmented Original vectors', () => {

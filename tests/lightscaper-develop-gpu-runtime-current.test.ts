@@ -60,10 +60,10 @@ test('native Full GPU preview snapshots every source sample before its first asy
 });
 
 test('ordinary Current CPU and permanent V3 factories retain their existing exact entry points', async () => {
-	const permanent = createPhotoDevelopRenderRuntimeV3(); assert.equal(Object.hasOwn(permanent, 'withGpuPreview'), false);
+	const permanent = createPhotoDevelopRenderRuntimeV3(); assert.ok(!Object.hasOwn(permanent, 'withGpuPreview'));
 	const current = createPhotoDevelopRenderRuntimeCurrentV1(), source = frame([-.125, .25, 2, 1]);
 	const value = await current.withFullResolution({ frame: source, develop: defaultImageDevelopStateV2(), signal: new AbortController().signal }, view => {
-		assert.equal(Object.hasOwn(view, 'execution'), false); return [...view.frame.pixels];
+		assert.ok(!Object.hasOwn(view, 'execution')); return [...view.frame.pixels];
 	});
 	assert.deepEqual(value, [...source.pixels]);
 });

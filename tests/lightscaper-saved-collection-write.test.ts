@@ -15,7 +15,7 @@ test('actual create update delete retain CAS truth and expose no recipe in publi
 		const create = admitPhotoLibrarySavedCommandV1({ type: 'create', context, name: 'Saved', queryJson }, () => 'saved');
 		let ack = await applyPhotoLibrarySavedCollectionV1(f.repository, 'catalog', create);
 		assert.equal(ack.outcome, 'created'); assert.equal(ack.summary?.revision, 0); assert.equal(ack.context.collectionCount, 1);
-		assert.equal(Object.hasOwn(ack, 'definition'), false); context = ack.context;
+		assert.ok(!Object.hasOwn(ack, 'definition')); context = ack.context;
 		const update = admitPhotoLibrarySavedCommandV1({ type: 'update', context, collectionId: 'saved', expectedDefinitionRevision: 0, name: 'Edited', queryJson }, () => { throw new Error('No create'); });
 		ack = await applyPhotoLibrarySavedCollectionV1(f.repository, 'catalog', update);
 		assert.equal(ack.outcome, 'updated'); assert.equal(ack.summary?.revision, 1); assert.equal(ack.context.catalogRevision, 2);

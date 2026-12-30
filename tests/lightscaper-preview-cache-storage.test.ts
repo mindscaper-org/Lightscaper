@@ -37,7 +37,7 @@ test(`the narrow preview cache survives ${nativeModes.reopen} independently of o
 		const cache = store.getPreviewCache(); assert.equal(cache, store.getPreviewCache()); assert.ok(Object.isFrozen(cache));
 		assert.deepEqual(Object.keys(cache).sort(), ['load', 'store', 'trim']);
 		assert.deepEqual(Object.keys(store.mediaRepository).sort(), originalPort);
-		for (const method of ['saveDerivative', 'createBinaryDerivativeCache', 'assetRecord', 'beginAssetMaintenance']) assert.equal(Object.hasOwn(store.mediaRepository, method), false);
+		for (const method of ['saveDerivative', 'createBinaryDerivativeCache', 'assetRecord', 'beginAssetMaintenance']) assert.ok(!Object.hasOwn(store.mediaRepository, method));
 		await store.mediaRepository.writeAsset(source.photo.original.storageKey, source.original);
 		const reference = [{ photoId: source.photo.id, assetId: source.photo.original.storageKey, sourceId: source.photo.original.id,
 			sha256: source.photo.original.contentSha256, size: source.photo.original.byteLength }];

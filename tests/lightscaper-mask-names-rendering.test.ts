@@ -48,7 +48,7 @@ test('named recipe planning validates metadata and uses a strict legacy computat
 	const before = planAdmittedImageDevelopMasksV1(recipe(plain), 3, 1, PHOTO_DEVELOP_PROXY_LIMITS_V1.render);
 	const plan = planAdmittedImageDevelopMasksV1(develop, 3, 1, PHOTO_DEVELOP_PROXY_LIMITS_V1.render);
 	assert.deepEqual(plan, before); assert.equal(plan.bindings[0]?.graph.schemaVersion, 1);
-	assert.equal(Object.hasOwn(plan.bindings[0].graph, 'name'), false); assert.equal(JSON.stringify(develop), wire);
+	assert.ok(!Object.hasOwn(plan.bindings[0].graph, 'name')); assert.equal(JSON.stringify(develop), wire);
 	assert.throws(() => planAdmittedImageDevelopMasksV1(recipe({ ...label, name: ' Water ' }), 3, 1, PHOTO_DEVELOP_PROXY_LIMITS_V1.render));
 });
 

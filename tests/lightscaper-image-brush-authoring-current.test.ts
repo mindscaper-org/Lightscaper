@@ -39,7 +39,7 @@ test('neutral brush owner authors real paint/erase/undo/redo and installs a genu
 		f.owner.append(stroke('erase', .5)); assert.deepEqual(await f.owner.withDisplay(alpha => [...alpha]), CROSS.map(value => value ? 64 : 0));
 		f.owner.undo(); f.owner.redo(); f.owner.undo(); f.owner.append(stroke()); assert.equal(f.owner.snapshot().history.strokes.length, 2);
 		assert.deepEqual(await f.owner.withDisplay(alpha => [...alpha]), CROSS); assert.equal(f.installs(), 0);
-		const receipt = await f.owner.install(); assert.equal(receipt.projectId, 'real-frame-project'); assert.equal(Object.hasOwn(receipt, 'catalogId'), false);
+		const receipt = await f.owner.install(); assert.equal(receipt.projectId, 'real-frame-project'); assert.ok(!Object.hasOwn(receipt, 'catalogId'));
 		assert.equal(receipt.created, true); assert.equal(f.owner.snapshot().receipt, receipt);
 		assert.ok(f.seen.every(bytes => bytes.every(byte => byte === 0)));
 	} finally { await f.owner.cancelAndJoin(); }
@@ -75,7 +75,7 @@ test('neutral Close joins a held replay consumer and preserves exact opaque fail
 		const work = f.owner.withDisplay(async alpha => { observed = alpha; entered.resolve(); await release.promise; throw revoked.proxy; });
 		const outcome = work.then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error })); await entered.promise;
 		const closing = f.owner.cancelAndJoin(); assert.equal(await remainsPending(closing), true); assert.deepEqual([...(observed ?? [])], CROSS);
-		release.resolve(); const result = await outcome; assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, revoked.proxy), true);
+		release.resolve(); const result = await outcome; assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, revoked.proxy));
 		await closing; assert.ok(observed?.every(byte => byte === 0));
 	} finally { release.resolve(); await f.owner.cancelAndJoin(); }
 });
@@ -98,7 +98,7 @@ test('neutral replay certifies its actual physical backing and retains an opaque
 		}).then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
 		assert.equal(result.ok, false); if (!result.ok) {
 			assert.ok(result.error instanceof AggregateError); const errors: unknown = Object.getOwnPropertyDescriptor(result.error, 'errors')?.value;
-			assert.ok(Array.isArray(errors)); assert.equal(errors.length, 2); assert.equal(Object.is(errors[0], revoked.proxy), true); assert.ok(errors[1] instanceof TypeError);
+			assert.ok(Array.isArray(errors)); assert.equal(errors.length, 2); assert.ok(Object.is(errors[0], revoked.proxy)); assert.ok(errors[1] instanceof TypeError);
 		}
 	} finally { if (transferred) new Uint8Array(transferred).fill(0); await f.owner.cancelAndJoin(); }
 });

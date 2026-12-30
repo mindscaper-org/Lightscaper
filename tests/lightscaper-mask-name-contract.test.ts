@@ -27,8 +27,8 @@ test('named graph admission detaches the complete graph while preserving IDs, ma
 	assert.equal(result.id, 'retained-mask'); assert.equal(result.outputNodeId, 'output');
 	assert.equal(result.inputs.find(value => value.name === 'Paint')?.sourceRef, BRUSH);
 	assert.equal(result.inputs.find(value => value.name === 'Unused')?.sourceRef, 'external-unused-source');
-	assert.equal(Object.isFrozen(result), true); assert.equal(Object.isFrozen(result.nodes), true);
-	assert.equal(Object.isFrozen(result.inputs[0]), true); assert.deepEqual(input, before);
+	assert.ok(Object.isFrozen(result)); assert.ok(Object.isFrozen(result.nodes));
+	assert.ok(Object.isFrozen(result.inputs[0])); assert.deepEqual(input, before);
 	input.nodes[1].id = 'changed'; input.inputs[0].sourceRef = 'changed';
 	assert.deepEqual(result, { ...legacy, schemaVersion: 2, name: 'Sky' });
 });
@@ -37,7 +37,7 @@ test('the unnamed V1 owner remains exact and refuses named fields or a successor
 	const legacy = normalizeVideoMaskMatteGraphV1(graph());
 	assert.deepEqual(normalizeVideoMaskMatteGraphV1OrV2(graph()), legacy);
 	assert.equal(JSON.stringify(normalizeVideoMaskMatteGraphV1OrV2(graph())), JSON.stringify(legacy));
-	assert.equal(Object.hasOwn(legacy, 'name'), false);
+	assert.ok(!Object.hasOwn(legacy, 'name'));
 	assert.throws(() => normalizeVideoMaskMatteGraphV1(named()));
 	assert.throws(() => normalizeVideoMaskMatteGraphV1({ ...graph(), name: 'Sky' }));
 	assert.throws(() => normalizeVideoMaskMatteGraphV2(graph()));
@@ -81,10 +81,10 @@ test('controls and unpaired surrogate code units refuse while genuine surrogate 
 test('the computational view strips only name and version and stays detached from persistence metadata', () => {
 	const input = named('Sky'), expected = normalizeVideoMaskMatteGraphV1(graph());
 	const result = videoMaskMatteGraphComputationV1(input);
-	assert.deepEqual(result, expected); assert.equal(Object.hasOwn(result, 'name'), false);
+	assert.deepEqual(result, expected); assert.ok(!Object.hasOwn(result, 'name'));
 	assert.deepEqual(videoMaskMatteGraphComputationV1(graph()), expected);
 	assert.deepEqual(videoMaskMatteGraphComputationV1(renameVideoMaskMatteGraphV2(input, 'Water')), expected);
-	assert.equal(input.name, 'Sky'); assert.equal(input.schemaVersion, 2); assert.equal(Object.isFrozen(result), true);
+	assert.equal(input.name, 'Sky'); assert.equal(input.schemaVersion, 2); assert.ok(Object.isFrozen(result));
 });
 
 test('closed named admission rejects missing, extra, inherited and future-version state without running getters or coercion', () => {

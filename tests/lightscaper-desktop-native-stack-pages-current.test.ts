@@ -76,7 +76,7 @@ test('Lightscaper native stack summaries preserve65 and full64 continuation page
 		assert.deepEqual(first.continuation, { catalogId: 'catalog', scope: 'stacks', catalogRevision: 3, indexRevision: 11, stateRevision: 5, afterKey: 'catalog|stack-000063' });
 		const next = readLightscaperNativeStackPageCurrentV1(database, 'catalog', { continuation: first.continuation });
 		assert.equal(next.items.length, count - 64); assert.equal(next.continuation, null); assert.equal(forbidden, 0);
-		assert.equal(Object.isFrozen(first.items), true); assert.equal(database.isTransaction, false);
+		assert.ok(Object.isFrozen(first.items)); assert.equal(database.isTransaction, false);
 	});
 });
 

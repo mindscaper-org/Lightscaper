@@ -79,8 +79,8 @@ test('exact EN and DE records retain every trial and use worst per-locale neares
 		{ locale: 'de', serialEditP95Ms: 100, burstLatestReadyP95Ms: 200 }]);
 	assert.equal(result.diagnostics[0].observations.serialTrials[0].presentedAtMs - result.diagnostics[0].observations.serialTrials[0].inputAtMs, 99_999);
 	assert.equal(result.diagnostics[1].observations.burstTrials.length, 6);
-	assert.equal(result.rendererClass, 'unknown'); assert.equal(Object.isFrozen(result.diagnostics[0].observations.coldOpen), true);
-	assert.equal(Object.isFrozen(result.diagnostics[1].fixture.goldens), true);
+	assert.equal(result.rendererClass, 'unknown'); assert.ok(Object.isFrozen(result.diagnostics[0].observations.coldOpen));
+	assert.ok(Object.isFrozen(result.diagnostics[1].fixture.goldens));
 });
 
 test('missing, duplicate, extra or partial locale records cannot silently pool or replace failed samples', () => {

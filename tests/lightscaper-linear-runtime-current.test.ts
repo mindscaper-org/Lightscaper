@@ -17,7 +17,7 @@ import { observeTestOutcome as outcome } from './helpers/test-promise-outcome.ts
 function linearRuntime() {
 	const runtime = createPhotoDevelopRenderRuntimeV3();
 	assert.equal(typeof runtime.withLinearWorkingFrame, 'function');
-	assert.equal(Object.isFrozen(runtime), true);
+	assert.ok(Object.isFrozen(runtime));
 	return <Result>(request: Readonly<PhotoLibraryDevelopFrameRequestV3>, consume: (frame: Readonly<PixelFrameV1>) => Result | Promise<Result>) =>
 		runtime.withLinearWorkingFrame(request, consume);
 }

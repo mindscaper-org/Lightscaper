@@ -176,7 +176,7 @@ test('cancelled durable binary admission settles without inspecting the caller r
 		caller.abort(reason); filesystem.releaseAll();
 		const result = await work;
 		assert.equal(result.ok, false);
-		if (!result.ok) assert.equal(Object.is(result.error, reason), true);
+		if (!result.ok) assert.ok(Object.is(result.error, reason));
 		assert.equal(reflected, 0);
 		assert.equal(pathLeases(native).length, 0);
 		assert.equal(filesystem.files.size, 0);

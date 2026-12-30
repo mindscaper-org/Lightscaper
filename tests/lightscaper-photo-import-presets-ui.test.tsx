@@ -28,7 +28,7 @@ test('choosing a named preset is inert; explicit Load detaches and freezes its e
 		await mounted.event('[data-import-preset-load]', 'onClick'); const value = changes[0]; assert.ok(value); assert.deepEqual(value, stored);
 		input.metadata.title = 'Replaced'; input.keywordIds.push('other'); input.rename.template = 'Changed';
 		assert.equal(value?.metadata.title, 'Stored'); assert.deepEqual(value?.keywordIds, ['hidden']); assert.equal(value?.rename?.template, stored.rename.template);
-		assert.equal(Object.isFrozen(value), true); assert.equal(Object.isFrozen(value?.metadata), true); assert.equal(Object.isFrozen(value?.keywordIds), true);
+		assert.ok(Object.isFrozen(value)); assert.ok(Object.isFrozen(value?.metadata)); assert.ok(Object.isFrozen(value?.keywordIds));
 	} finally { await mounted.dispose(); }
 });
 
@@ -103,7 +103,7 @@ test('one pending save snapshots the recipe and refuses duplicate or busy clicks
 		await act(async () => { const click = reactProps(mounted.dom.one('[data-import-preset-save]')).onClick; click?.({}); click?.({}); });
 		assert.equal(calls.length, 1); value = { ...value, metadata: { title: 'Later' } }; busy = true; await mounted.render();
 		await mounted.event('[data-import-preset-save]', 'onClick'); assert.equal(calls.length, 1);
-		assert.ok(calls[0]?.type === 'save'); assert.equal(calls[0].settings.metadata.title, 'First'); assert.equal(Object.isFrozen(calls[0].settings), true);
+		assert.ok(calls[0]?.type === 'save'); assert.equal(calls[0].settings.metadata.title, 'First'); assert.ok(Object.isFrozen(calls[0].settings));
 		await act(async () => { held.resolve({ revision: 8, presets: [] }); });
 	} finally { held.resolve({ revision: 8, presets: [] }); await mounted.dispose(); }
 });

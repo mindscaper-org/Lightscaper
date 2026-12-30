@@ -23,7 +23,7 @@ function outcome(work: Promise<unknown>) {
 	return work.then(() => ({ failed: false, error: undefined as unknown }), (error: unknown) => ({ failed: true, error }));
 }
 async function exactFailure(work: Promise<unknown>, reason: unknown) {
-	const result = await outcome(work); assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true);
+	const result = await outcome(work); assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason));
 }
 function bodies(inputs = [resource()]): MaskRasterSourcePortV1 {
 	return { async withBytes(reference, consume) {
@@ -42,7 +42,7 @@ test('brush source capture pins genuine own method and receiver without function
 	const captured = captureMaskRasterSourceV1(source);
 	source.withBytes = () => assert.fail('Replacement method used');
 	assert.equal(await captured.withBytes(input.reference, bytes => bytes[16]), 0);
-	assert.equal(calls, 1); assert.equal(reflected, 0); assert.equal(Object.isFrozen(captured), true);
+	assert.equal(calls, 1); assert.equal(reflected, 0); assert.ok(Object.isFrozen(captured));
 });
 
 test('source admission rejects inherited/accessor methods and preserves exact opaque reflection failures', () => {
@@ -52,7 +52,7 @@ test('source admission rejects inherited/accessor methods and preserves exact op
 	for (const value of [undefined, null, {}, inherited, accessor, { withBytes: 3 }]) assert.throws(() => captureMaskRasterSourceV1(value));
 	const reason = opaque();
 	try { captureMaskRasterSourceV1(new Proxy({}, { getOwnPropertyDescriptor() { throw reason; } })); assert.fail('Expected refusal'); }
-	catch (error) { assert.equal(Object.is(error, reason), true); }
+	catch (error) { assert.ok(Object.is(error, reason)); }
 	assert.equal(getters, 0);
 });
 
@@ -66,9 +66,9 @@ test('serial complete authentication joins each source cleanup before next and r
 		events.push(`retired:${input.bytes[19]}`); return result;
 	} };
 	const work = withMaskRasterSourceScopeV1([first.reference, second.reference, first.reference], selected(first.reference), source, scope => {
-		saved = scope; assert.equal(Object.isFrozen(scope), true);
+		saved = scope; assert.ok(Object.isFrozen(scope));
 		const view = scopedBrushMaskResourceV1(scope, first.reference.storageKey); alpha = view.alpha;
-		assert.equal(Object.isFrozen(view), true); assert.deepEqual(view.reference, first.reference); assert.deepEqual([...view.alpha], [0, 64, 128, 255]);
+		assert.ok(Object.isFrozen(view)); assert.deepEqual(view.reference, first.reference); assert.deepEqual([...view.alpha], [0, 64, 128, 255]);
 		assert.throws(() => scopedBrushMaskResourceV1(scope, second.reference.storageKey));
 		assert.deepEqual(events, ['read:255', 'retired:255', 'read:254', 'retired:254']); return 'retained';
 	});
@@ -155,7 +155,7 @@ test('closure proof rejects forged scope before requirements reflection and resp
 	await exactFailure(withMaskRasterSourceScopeV1([input.reference], new Set(), bodies(), scope => {
 		assertMaskRasterSourceScopeV1(scope, [input.reference]); stop.abort(reason);
 		try { assertMaskRasterSourceScopeV1(scope, requirements); assert.fail('Cancelled scope admitted'); }
-		catch (error) { assert.equal(Object.is(error, reason), true); }
+		catch (error) { assert.ok(Object.is(error, reason)); }
 	}, stop.signal), reason);
 	assert.equal(traps, 0);
 });
@@ -181,7 +181,7 @@ test('working-byte proof refuses forged identities without reflection and uses t
 	for (const value of [hostile, opaque(), { kind: 'mask-raster-source-scope-v1' }]) assert.throws(() => maskRasterSourceScopeWorkingBytesV1(value), TypeError);
 	await exactFailure(withMaskRasterSourceScopeV1([input.reference], selected(input.reference), bodies(), scope => {
 		assert.equal(maskRasterSourceScopeWorkingBytesV1(scope), 148); stop.abort(reason);
-		try { maskRasterSourceScopeWorkingBytesV1(scope); assert.fail('Cancelled peak proof admitted'); } catch (error) { assert.equal(Object.is(error, reason), true); }
+		try { maskRasterSourceScopeWorkingBytesV1(scope); assert.fail('Cancelled peak proof admitted'); } catch (error) { assert.ok(Object.is(error, reason)); }
 	}, stop.signal), reason);
 	assert.equal(traps, 0);
 });
@@ -271,7 +271,7 @@ test('source cleanup failure remains exact and distinct authentication failure i
 	const result = await outcome(withMaskRasterSourceScopeV1([input.reference], selected(input.reference), both, () => { consumers++; }));
 	assert.equal(result.failed, true); assert.ok(result.error instanceof AggregateError);
 	const errors: unknown = Object.getOwnPropertyDescriptor(result.error, 'errors')?.value; assert.ok(Array.isArray(errors));
-	assert.equal(errors.length, 2); assert.equal(Object.is(errors[0], primary), true); assert.equal(Object.is(errors[1], reason), true); assert.equal(consumers, 0);
+	assert.equal(errors.length, 2); assert.ok(Object.is(errors[0], primary)); assert.ok(Object.is(errors[1], reason)); assert.equal(consumers, 0);
 });
 
 test('identical authentication and source failures preserve the exact primary without aggregate duplication', async () => {
@@ -281,7 +281,7 @@ test('identical authentication and source failures preserve the exact primary wi
 		try { await consume(bytes); } catch (error) { primary = error; throw error; } assert.fail('Invalid body admitted');
 	} };
 	const result = await outcome(withMaskRasterSourceScopeV1([input.reference], selected(input.reference), source, () => assert.fail('Scope delivered')));
-	assert.equal(result.failed, true); assert.equal(Object.is(result.error, primary), true);
+	assert.equal(result.failed, true); assert.ok(Object.is(result.error, primary));
 });
 
 test('cancellation during held source cleanup joins before refusing consumer with exact native opaque reason', async () => {
@@ -399,11 +399,11 @@ test('consumer failure joins ignored work and preserves each distinct child clea
 		finally { release.resolve(); await result; }
 		assert.ok(child); await exactFailure(child, cleanup); assert.ok(alpha?.every(value => value === 0));
 		const failure = await result; assert.equal(failure.failed, true);
-		if (!distinct) assert.equal(Object.is(failure.error, primary), true);
+		if (!distinct) assert.ok(Object.is(failure.error, primary));
 		else {
 			assert.ok(failure.error instanceof AggregateError);
 			const errors: unknown = Object.getOwnPropertyDescriptor(failure.error, 'errors')?.value; assert.ok(Array.isArray(errors));
-			assert.equal(errors.length, 2); assert.equal(Object.is(errors[0], primary), true); assert.equal(Object.is(errors[1], cleanup), true);
+			assert.equal(errors.length, 2); assert.ok(Object.is(errors[0], primary)); assert.ok(Object.is(errors[1], cleanup));
 		}
 	}
 });

@@ -59,7 +59,7 @@ async function cancelledAcquisition(cut: Exclude<AcquisitionCut, 'close-result' 
 		await pending(work, closing, () => resourceCloses, timeoutMs === undefined ? 0 : 10);
 		assert.equal(worker.terminated, 0); assert.equal(fixture.files.has('new.blob'), true); unchanged(fixture);
 		fixture.removalRelease.resolve(); const result = await work; await closing; await worker.drain();
-		assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, reason), true);
+		assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, reason));
 		assert.equal(fixture.files.has('new.blob'), false); assert.equal(resourceCloses, 1); assert.equal(worker.terminated, 1);
 		assert.equal(fixture.file().calls.filter(value => value === 'close').length, Number(cut !== 'file'));
 		if (cut !== 'open-result') assert.equal(fixture.file().calls.includes('truncate'), false);
@@ -118,7 +118,7 @@ test('late successful acquisition preserves local opaque cancellation alongside 
 		await entered(fixture.removalEntered.promise, work, 'real abort/remove refusal');
 		await settle(3); assert.equal(await remainsPending(work), true); fixture.removalRelease.resolve();
 		const result = await work; assert.equal(result.ok, false);
-		if (!result.ok) { assert.ok(result.error instanceof AggregateError); assert.equal(Object.is(result.error.cause, reason), true);
+		if (!result.ok) { assert.ok(result.error instanceof AggregateError); assert.ok(Object.is(result.error.cause, reason));
 			assert.equal(result.error.errors.some((value: unknown) => Object.is(value, reason)), true);
 			assert.equal(result.error.errors.some((value: unknown) => !Object.is(value, reason) && value instanceof Error && /controlled removal remains refused/u.test(value.message)), true); }
 		await worker.drain(); assert.equal(fixture.file().calls.filter(value => value === 'close').length, 1);
@@ -195,7 +195,7 @@ test('native pre-abort refuses acquisition without posting or reflecting the opa
 	assert.equal(await client.initialize(fixture.directory as unknown as FileSystemDirectoryHandle), true); const count = worker.requests.length; caller.abort(reason);
 	try {
 		const result = await observed(client.openWriter('media-asset-chunk-write', 'new.blob', caller.signal));
-		assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, reason), true);
+		assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, reason));
 		assert.equal(worker.requests.length, count); assert.equal(fixture.files.size, 0); assert.equal(reflected, 0);
 	} finally { client.close(); await fixture.dispose(); }
 });
@@ -253,7 +253,7 @@ test('fresh default runtime3 public import Close drains actual repository worker
 		assert.equal(fixture.file().calls.includes('truncate'), false); assert.equal(fixture.file().calls.includes('write'), false);
 		fixture.release.resolve(); await entered(fixture.removalEntered.promise, importing, 'actual repository reclamation'); await pending(importing, closing, () => mediaCloses + catalogCloses);
 		fixture.removalRelease.resolve(); const result = await importing; await closing;
-		assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, reason), true);
+		assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, reason));
 		assert.equal(mediaCloses, 1); assert.equal(catalogCloses, 1); assert.equal(fixture.file().calls.filter(value => value === 'close').length, 1);
 		assert.equal(fixture.file().calls.includes('truncate'), false); assert.equal(fixture.file().calls.includes('write'), false);
 		assert.ok(fixture.path); assert.equal(fixture.files.has(fixture.path), false); assert.equal(fixture.files.size, 1); assert.deepEqual(fixture.files.get(priorPath)?.bytes, PNG);

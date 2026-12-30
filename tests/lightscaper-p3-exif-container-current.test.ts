@@ -176,7 +176,7 @@ test('profiled pre-abort wins over hostile metadata and downstream aggregate can
 	let reads = 0; const hostile = new Proxy({}, { getPrototypeOf() { reads++; throw new Error('Unreachable metadata.'); } });
 	const aborted = await compose(hostile, () => 1, { signal: stop.signal })
 		.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-	assert.equal(aborted.ok, false); if (!aborted.ok) assert.equal(Object.is(aborted.error, opaque.proxy), true); assert.equal(reads, 0);
+	assert.equal(aborted.ok, false); if (!aborted.ok) assert.ok(Object.is(aborted.error, opaque.proxy)); assert.equal(reads, 0);
 	const next = new AbortController(), cleanup = new Error('downstream retirement'), primary = new AggregateError([opaque.proxy, cleanup]);
 	let retained: Uint8Array | undefined;
 	const failed = await compose(request(png(8), 8), output => { retained = output; next.abort(Symbol('late abort')); throw primary; }, { signal: next.signal })
@@ -194,7 +194,7 @@ test('profiled cancellation joins a held consumer, wipes its physical output and
 		await Promise.race([entered.promise, outcome.then(result => { if (!result.ok) throw result.error; throw new Error('Consumer never entered.'); })]);
 		stop.abort(primary.proxy); assert.equal(await remainsPending(outcome), true);
 		assert.ok(plane); assert.equal(plane.some(value => value !== 0), true); release.resolve(); const result = await outcome;
-		assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, primary.proxy), true);
+		assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, primary.proxy));
 		assert.equal(plane.every(value => value === 0), true); assert.deepEqual(source, before);
 	} finally { release.resolve(); await outcome; }
 });
@@ -210,8 +210,8 @@ test('profiled physical retirement pins backing against shadows and aggregates o
 		moved = structuredClone(output.buffer, { transfer: [output.buffer] }); throw revoked.proxy;
 	}).then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
 	assert.equal(outcome.ok, false); if (!outcome.ok) {
-		assert.equal(Object.is(outcome.error, revoked.proxy), false); assert.ok(outcome.error instanceof AggregateError);
-		assert.equal(Object.is(outcome.error.errors[0], revoked.proxy), true); assert.ok(outcome.error.errors[1] instanceof TypeError);
+		assert.ok(!Object.is(outcome.error, revoked.proxy)); assert.ok(outcome.error instanceof AggregateError);
+		assert.ok(Object.is(outcome.error.errors[0], revoked.proxy)); assert.ok(outcome.error.errors[1] instanceof TypeError);
 	}
 	assert.ok(moved); new Uint8Array(moved).fill(0); assert.deepEqual(source, before);
 });

@@ -29,7 +29,7 @@ function develop(spots: readonly unknown[]) { return { ...defaultImageDevelopSta
 function invert() { return createVideoEffect('point-curves-v1', { id: 'invert', params: { master: [{ x: 0, y: 1 }, { x: 1, y: 0 }] } }); }
 function encodedOriginal(pixels: readonly number[], height = 1) {
 	const width = pixels.length / (height * 4), header = new Uint8Array(13), view = new DataView(header.buffer);
-	assert.equal(Number.isInteger(width), true); view.setUint32(0, width); view.setUint32(4, height); header.set([8, 6], 8);
+	assert.ok(Number.isInteger(width)); view.setUint32(0, width); view.setUint32(4, height); header.set([8, 6], 8);
 	const rows = new Uint8Array(pixels.length + height);
 	for (let y = 0; y < height; y++) rows.set(pixels.slice(y * width * 4, (y + 1) * width * 4), y * (width * 4 + 1) + 1);
 	return new Uint8Array(Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pngChunk('IHDR', header),

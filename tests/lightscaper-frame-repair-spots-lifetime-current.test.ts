@@ -92,7 +92,7 @@ test('Light Source1 late cancelled native body transfer retires returned backing
 	const work = observed(openFramescaperCurrentImageFrameSource(store, f.source, stop.signal));
 	try { await entered(held.promise, work); assert.ok(backing); assert.ok(new Uint8Array(backing).some(byte => byte !== 0)); stop.abort(reason);
 		assert.equal(await remainsPending(work), true); release.resolve(); const outcome = await work;
-		assert.equal(outcome.ok, false); if (!outcome.ok) assert.equal(Object.is(outcome.error, reason), true);
+		assert.equal(outcome.ok, false); if (!outcome.ok) assert.ok(Object.is(outcome.error, reason));
 		assert.ok(backing.byteLength === 0 || new Uint8Array(backing).every(byte => byte === 0)); assert.deepEqual(new Uint8Array(await f.blob.arrayBuffer()), f.pack.bytes);
 	} finally { release.resolve(); const value = await work; if (value.ok) await value.value.closeAndJoin(); }
 });
@@ -107,7 +107,7 @@ for (const version of [1, 2, 3] as const) test(`Light Source${String(version)} c
 	})); let closing: Promise<void> | undefined;
 	try { await entered(held.promise, work); closing = reader.closeAndJoin(); assert.equal(reader.closeAndJoin(), closing);
 		assert.equal(await remainsPending(work), true); assert.equal(await remainsPending(closing), true); assert.ok(backing); assert.ok(new Uint8Array(backing).some(byte => byte !== 0));
-		release.resolve(); const outcome = await work; await closing; assert.equal(outcome.ok, false); if (!outcome.ok) assert.equal(Object.is(outcome.error, revoked.proxy), true);
+		release.resolve(); const outcome = await work; await closing; assert.equal(outcome.ok, false); if (!outcome.ok) assert.ok(Object.is(outcome.error, revoked.proxy));
 		assert.equal(reflected, 0); assert.ok(new Uint8Array(backing).every(byte => byte === 0)); assert.deepEqual(new Uint8Array(await f.blob.arrayBuffer()), f.pack.bytes);
 	} finally { release.resolve(); await work; await (closing ?? reader.closeAndJoin()); }
 });
@@ -117,7 +117,7 @@ test('Light canonical borrow links per-borrow cancellation and retires the compl
 	const reason = Symbol('canonical borrow cancelled'); let backing: ArrayBuffer | undefined;
 	const work = observed(canonical(reader, async frame => { backing = frame.pixels.buffer; held.resolve(); await release.promise; return 'late'; }, stop.signal));
 	try { await entered(held.promise, work); stop.abort(reason); assert.equal(await remainsPending(work), true); release.resolve(); const result = await work;
-		assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, reason), true); assert.ok(backing); assert.ok(new Uint8Array(backing).every(byte => byte === 0));
+		assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, reason)); assert.ok(backing); assert.ok(new Uint8Array(backing).every(byte => byte === 0));
 	} finally { release.resolve(); await work; await reader.closeAndJoin(); }
 });
 
@@ -140,7 +140,7 @@ for (const fail of [false, true]) test(`Light canonical borrow refuses actual ba
 		closing = reader.closeAndJoin(); assert.equal(await remainsPending(work), true); assert.equal(await remainsPending(closing), true);
 		release.resolve(); const outcome = await work; await closing; assert.equal(outcome.ok, false);
 		if (!outcome.ok) {
-			if (fail) { assert.ok(outcome.error instanceof AggregateError); assert.equal(Object.is(outcome.error.cause, primary), true);
+			if (fail) { assert.ok(outcome.error instanceof AggregateError); assert.ok(Object.is(outcome.error.cause, primary));
 				assert.equal(outcome.error.errors.some((error: unknown) => Object.is(error, primary)), true);
 				assert.equal(outcome.error.errors.some((error: unknown) => error instanceof TypeError && /backing|detach|retire/iu.test(error.message)), true);
 			} else { assert.ok(outcome.error instanceof TypeError); assert.match(outcome.error.message, /backing|detach|retire/iu); }

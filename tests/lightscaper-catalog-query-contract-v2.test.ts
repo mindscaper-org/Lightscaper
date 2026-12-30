@@ -55,7 +55,7 @@ test('complete maximal effective metadata and memberships exceed V1 bytes but fi
 		if (character === 'ࠀ' || character === '\ud800' || character === '\udc00') assert.ok(bytes(row) > PHOTO_QUERY_LIMITS_V1.maximumRowBytes);
 		assert.deepEqual(readPhotoQueryRowV2(JSON.parse(JSON.stringify(row)) as unknown), row);
 		for (const excluded of ['summary', 'metadata', 'original', 'versions', 'develop', 'extractedMetadata', 'body', 'storageKey']) {
-			assert.equal(Object.hasOwn(row, excluded), false, excluded);
+			assert.ok(!Object.hasOwn(row, excluded), excluded);
 		}
 	}
 });
@@ -68,7 +68,7 @@ test('all effective metadata fields project once, including zero offsets and aut
 	const row = projectPhotoQueryRowV2(photo);
 	assert.deepEqual(effectiveMetadata(row), photo.metadata); assert.equal(row.schemaVersion, 2);
 	assert.deepEqual(photoQuerySummaryV2(row), photoSummary(photo));
-	assert.ok(metadataKeys.every(key => Object.hasOwn(row, key))); assert.equal(Object.hasOwn(row, 'summary'), false);
+	assert.ok(metadataKeys.every(key => Object.hasOwn(row, key))); assert.ok(!Object.hasOwn(row, 'summary'));
 	assert.equal(row.captureTime?.offsetMinutes, 0);
 	const absent = projectPhotoQueryRowV2(normalizePhotoDocumentV1({ ...photo, metadata: { ...photo.metadata,
 		modifiedTime: null, captureTime: null, cameraMake: null, cameraModel: null, lens: null,
@@ -89,7 +89,7 @@ test('conflicting extracted alternatives stay with the unchanged photo rather th
 	assert.equal(row.iso, 200); assert.equal(row.creator, ''); assert.equal(row.cameraMake, 'Authored camera');
 	assert.deepEqual(effectiveMetadata(row), photo.metadata); assert.equal(JSON.stringify(photo), previous);
 	assert.equal(JSON.stringify(row).includes('Source camera'), false); assert.equal(JSON.stringify(row).includes('Source artist'), false);
-	assert.equal(Object.hasOwn(row, 'exif'), false); assert.equal(Object.hasOwn(row, 'iptc'), false);
+	assert.ok(!Object.hasOwn(row, 'exif')); assert.ok(!Object.hasOwn(row, 'iptc'));
 });
 
 test('row admission detaches and freezes capture and memberships without retaining caller objects', () => {

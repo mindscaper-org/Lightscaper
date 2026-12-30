@@ -47,7 +47,7 @@ test('full admitted traversal retains inactive versions, disabled references, re
 	closure.addPhoto({ ...original, schemaVersion: 2, versions: [{ ...original.versions[0], develop: copied }] });
 	copied.effects[0].params.lut.domainMin[0] = -1;
 	const refs = closure.finish(); assert.deepEqual(refs, Array.from({ length: 8 }, (_, index) => reference(index + 1)));
-	assert.equal(Object.isFrozen(refs), true); assert.equal(Object.isFrozen(refs[0].domainMin), true);
+	assert.ok(Object.isFrozen(refs)); assert.ok(Object.isFrozen(refs[0].domainMin));
 	assert.equal(closure.finish(), refs);
 	assert.throws(() => closure.addPhoto(photoArchiveFixture().photo), /sealed/iu);
 	assert.throws(() => closure.addPreset(preset(9)), /sealed/iu);

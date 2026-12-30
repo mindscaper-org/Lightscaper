@@ -17,11 +17,11 @@ test('a successfully admitted definition is reused by identity including its ful
 	const input = definition(originalTerm);
 	const admitted = admitPhotoSmartCollectionSaveV1(input, null);
 	assert.notEqual(admitted, input); assert.equal(admitPhotoSmartCollectionSaveV1(admitted, null), admitted);
-	assert.equal(admitPhotoSmartCollectionSaveV1(admitted, 0), admitted); assert.equal(Object.isFrozen(admitted.query), true);
+	assert.equal(admitPhotoSmartCollectionSaveV1(admitted, 0), admitted); assert.ok(Object.isFrozen(admitted.query));
 	const predicate = admitted.query.predicate!;
-	assert.equal(Object.isFrozen(predicate), true);
+	assert.ok(Object.isFrozen(predicate));
 	if (predicate.kind !== 'all') assert.fail('Expected group');
-	assert.equal(Object.isFrozen(predicate.terms), true); assert.equal(Object.isFrozen(predicate.terms[0]), true);
+	assert.ok(Object.isFrozen(predicate.terms)); assert.ok(Object.isFrozen(predicate.terms[0]));
 	input.name = 'Changed'; input.query.text = 'Changed'; originalTerm.value = 'Changed';
 	assert.equal(admitted.name, 'Saved'); assert.equal(admitted.query.text, 'canon');
 	assert.equal(admitPhotoSmartCollectionSaveV1(admitted, 0).query, admitted.query);

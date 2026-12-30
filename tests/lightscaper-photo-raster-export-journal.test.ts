@@ -130,7 +130,7 @@ test('two explicit replacement writers cannot erase the winning new pending queu
 
 test('paired journal records a separately bounded JSON companion and keeps legacy bytes unchanged', () => {
 	const old = fixture(), paired = fixture(true);
-	assert.equal(Object.hasOwn(old, 'sidecarEnabled'), false); assert.equal(Object.hasOwn(old.members[0], 'sidecar'), false);
+	assert.ok(!Object.hasOwn(old, 'sidecarEnabled')); assert.ok(!Object.hasOwn(old.members[0], 'sidecar'));
 	assert.equal(paired.sidecarEnabled, true); assert.deepEqual(paired.members[0].sidecar, { state: 'pending', delivery: null });
 	assert.deepEqual(normalizePhotoRasterExportJournalV1(JSON.parse(JSON.stringify(paired))), paired);
 	assert.throws(() => normalizePhotoRasterExportJournalV1({ ...paired, members: paired.members.map(member => ({ ...member, binding: { originalSha256: member.binding.originalSha256, recipeSha256: member.binding.recipeSha256, lutSha256: member.binding.lutSha256 } })) }));

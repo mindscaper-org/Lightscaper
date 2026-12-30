@@ -29,7 +29,7 @@ test('native optics preparation captures detached frozen scalar ABI and the same
 		assert.equal(read(pass), pass); assert.equal(isOptics(pass), true); assert.equal(pass.type, type); assert.equal(pass.kind, kind); assert.equal(pass.id, 'optics');
 		assert.deepEqual(pass.sourceDescriptor, descriptor(3, 5)); assert.deepEqual(pass.descriptor, descriptor(3, 5));
 		assert.deepEqual(pass.params0, p0); assert.deepEqual(pass.params1, p1); assert.equal(pass.supported, true);
-		for (const value of [pass, pass.sourceDescriptor, pass.descriptor, pass.params0, pass.params1]) assert.equal(Object.isFrozen(value), true);
+		for (const value of [pass, pass.sourceDescriptor, pass.descriptor, pass.params0, pass.params1]) assert.ok(Object.isFrozen(value));
 		selected.enabled = false; selected.params.amount = 0; assert.deepEqual(pass.params0, p0); assert.deepEqual(pass.params1, p1);
 	}
 });
@@ -132,7 +132,7 @@ test('opaque preabort and yielded transfer failures retain exact outcomes throug
 	const source = frame([2, 3, 4, 1]), pass = prepare(effect('lens-distortion-v1', { amount: 100 }), source.descriptor), stop = new AbortController();
 	const revoked = Proxy.revocable({}, {}); revoked.revoke(); stop.abort(revoked.proxy);
 	const result = await write(pass, source, new Float32Array(4), stop.signal).then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
-	assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, revoked.proxy), true);
+	assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, revoked.proxy));
 	for (const transfer of ['abort', 'source', 'target'] as const) {
 		const large = frame(Array.from({ length: 512 * 512 * 4 }, () => 1), 512, 512), target = new Float32Array(large.pixels.length);
 		const prepared = prepare(effect('chromatic-aberration-v1', { red: -100 }), large.descriptor);
@@ -143,7 +143,7 @@ test('opaque preabort and yielded transfer failures retain exact outcomes throug
 		try {
 			const result = await write(prepared, large, target, controller.signal).then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
 			assert.equal(result.ok, false); if (!result.ok) {
-				if (transfer === 'abort') assert.equal(Object.is(result.error, revoked.proxy), true);
+				if (transfer === 'abort') assert.ok(Object.is(result.error, revoked.proxy));
 				else assert.ok(result.error instanceof TypeError && /detach|changed/u.test(result.error.message));
 			}
 		}

@@ -51,7 +51,7 @@ test('a selected snapshot reads one definition and paired summary in the same fi
 			assert.equal(f.indexedDB.stats.getRequests.slice(gets).filter((row: RecordedGet) => row.store === input).length, 1);
 		}
 		assert.equal(f.indexedDB.stats.cursorRequests.length, cursors); assert.deepEqual(contents(f), before);
-		assert.equal(Object.hasOwn(snapshot, 'root'), false); assert.equal(Object.hasOwn(snapshot, 'referenceKeys'), false);
+		assert.ok(!Object.hasOwn(snapshot, 'root')); assert.ok(!Object.hasOwn(snapshot, 'referenceKeys'));
 		assert.equal(f.indexedDB.stats.activeTransactions, 0);
 	} finally { f.database.transaction = native; await close(f); }
 });

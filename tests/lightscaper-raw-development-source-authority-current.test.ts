@@ -30,7 +30,7 @@ test('only the active real fixed-profile RAW lease authorizes a matching source-
 				const projected = prepareImageDevelopRawSourceCurrentV1(develop, normalizedWrapper);
 				assert.equal(projected.processVersion, 3); assert.deepEqual(projected.effects, develop.effects);
 				assert.deepEqual(projected.masks, develop.masks); assert.deepEqual(projected.geometry, develop.geometry);
-				assert.equal(Object.hasOwn(projected, 'rawDevelopment'), false); assert.equal(develop.processVersion, 4);
+				assert.ok(!Object.hasOwn(projected, 'rawDevelopment')); assert.equal(develop.processVersion, 4);
 				assert.throws(() => assertRawRecoveryFrameAuthorityV1(view.frame, profile === 'linear-headroom-v1' ? 'highlight-recovery-v1' : 'linear-headroom-v1'));
 				assert.throws(() => assertRawRecoveryFrameAuthorityV1({ ...view.frame, pixels: view.frame.pixels.slice() }, profile));
 				assert.throws(() => assertRawRecoveryFrameAuthorityV1({ ...view.frame, descriptor: { ...view.frame.descriptor, width: 16 } }, profile));
@@ -60,5 +60,5 @@ test('canonical source selection preserves legacy admission and privately projec
 	assert.equal(fourth.processVersion, 4);
 	const projection = prepareImageDevelopRawSourceCurrentV1(fourth, null);
 	assert.equal(projection.processVersion, 3); assert.deepEqual(projection.effects, fourth.effects);
-	assert.deepEqual(projection.geometry, fourth.geometry); assert.equal(Object.hasOwn(projection, 'rawDevelopment'), false);
+	assert.deepEqual(projection.geometry, fourth.geometry); assert.ok(!Object.hasOwn(projection, 'rawDevelopment'));
 });

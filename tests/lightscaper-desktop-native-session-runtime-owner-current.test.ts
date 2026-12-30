@@ -17,7 +17,7 @@ void test('Native Current factory retains actual class prototype and closes its 
 		let session: Session | undefined;
 		try {
 			session = await f.open(); assert.ok(session instanceof Session); assert.equal(Object.getPrototypeOf(session), Session.prototype);
-			assert.equal(Object.hasOwn(session, 'close'), true); const page = await session.readPage(); assert.equal(page.totalCount, f.photos.length);
+			assert.ok(Object.hasOwn(session, 'close')); const page = await session.readPage(); assert.equal(page.totalCount, f.photos.length);
 			const closing = session.close(); assert.equal(session.close(), closing); await closing; assert.equal(innerCloses, 1);
 			await assert.rejects(session.readPage());
 		} finally { await session?.close(); Kernel.prototype.close = original; }

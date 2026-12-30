@@ -32,7 +32,7 @@ test('GPU geometry metadata captures natural extent, exact crop bounds and deepl
 	assert.deepEqual(pass.mapping.outputToAperture, [0, .5, 0, -.5, 0, 1]);
 	assert.deepEqual(pass.mapping.apertureToSource, [2, 0, 1, 0, 2, 0, 0, 0, 1]);
 	for (const value of [pass, pass.sourceDescriptor, pass.descriptor, pass.mapping, pass.mapping.crop,
-		pass.mapping.outputToAperture, pass.mapping.apertureToSource, pass.bounds, pass.integerTransform]) assert.equal(Object.isFrozen(value), true);
+		pass.mapping.outputToAperture, pass.mapping.apertureToSource, pass.bounds, pass.integerTransform]) assert.ok(Object.isFrozen(value));
 	input.rotationDegrees = 0; input.crop.x = 0;
 	assert.deepEqual(pass.integerTransform, [0, 1, 1, -1, 0, 1]); assert.equal(pass.integerPermutation, true); assert.equal(pass.supported, true);
 	assert.deepEqual(prepare({ ...geometry(), rotationDegrees: 45 }, descriptor(3, 2)).descriptor, descriptor(4, 4));
@@ -120,7 +120,7 @@ test('pre-abort opaque identity wins before plan/source reflection and transfer 
 	const stop = new AbortController(), revoked = Proxy.revocable({}, {}); revoked.revoke(); stop.abort(revoked.proxy);
 	const source = frame(1, 1, rgba(2)), pass = prepare(geometry(), source.descriptor), target = new Float32Array(4).fill(9);
 	const outcome = await write(pass, source, target, stop.signal).then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
-	assert.equal(outcome.ok, false); if (!outcome.ok) assert.equal(Object.is(outcome.error, revoked.proxy), true);
+	assert.equal(outcome.ok, false); if (!outcome.ok) assert.ok(Object.is(outcome.error, revoked.proxy));
 	assert.deepEqual(target, new Float32Array(4).fill(9));
 	const detached = new Float32Array(4); structuredClone(detached.buffer, { transfer: [detached.buffer] });
 	await assert.rejects(write(pass, source, detached), /detach|dedicated|length|target/u);
@@ -138,7 +138,7 @@ test('delegated geometry joins bounded yields and preserves cancellation or phys
 			const result = await write(pass, source, target, stop.signal).then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
 			assert.equal(result.ok, false);
 			if (!result.ok) {
-				if (mode === 'abort') assert.equal(Object.is(result.error, revoked.proxy), true);
+				if (mode === 'abort') assert.ok(Object.is(result.error, revoked.proxy));
 				else assert.ok(result.error instanceof TypeError && /detach|changed/u.test(result.error.message));
 			}
 		} finally { clearTimeout(timer); }

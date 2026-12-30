@@ -13,7 +13,7 @@ test('own-data metadata Proxy snapshots preserve title, multiline caption and un
 	assert.equal(getters, 0);
 	assert.deepEqual(result, { title: 'Authored title', caption: 'First line\nSecond line',
 		captureTime: { local: '2026-10-08T11:12:13.000', offsetMinutes: null } });
-	assert.equal(Object.isFrozen(result), true); assert.equal(Object.isFrozen(result.captureTime), true);
+	assert.ok(Object.isFrozen(result)); assert.ok(Object.isFrozen(result.captureTime));
 	values.title = 'Replaced'; values.captureTime.local = '2026-10-09T12:13:14';
 	assert.equal(result.title, 'Authored title'); assert.equal(result.captureTime?.local, '2026-10-08T11:12:13.000');
 });

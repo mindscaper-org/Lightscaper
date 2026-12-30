@@ -23,7 +23,7 @@ test('photo copy paints bundled English or German without opening an absent cata
 	try {
 		assert.equal(mounted.copy.photoFileMenu, 'File');
 		assert.equal(mounted.copy.photoEditor, 'Photo editor');
-		assert.equal(Object.hasOwn(mounted.copy, 'fileMenu'), false);
+		assert.ok(!Object.hasOwn(mounted.copy, 'fileMenu'));
 		assert.deepEqual(Object.keys(mounted.copy).sort(), [...Object.keys(LIGHTSCAPER_EDITOR_COPY_BY_LOCALE.en),
 			'lightscaperTitle', 'lightscaperMetaDescription', 'photoEditor', 'workspacePhoto'].sort());
 		assert.ok(Object.isFrozen(mounted.copy));
@@ -46,7 +46,7 @@ test('a late previous locale cannot replace the current translated photo copy', 
 		assert.equal(mounted.copy.workspacePhoto, 'Archivo library');
 		await act(async () => { french.resolve(catalog('fr', 'Fichier')); });
 		assert.equal(mounted.copy.photoFileMenu, 'Archivo');
-		assert.equal(Object.hasOwn(mounted.copy, 'fileMenu'), false);
+		assert.ok(!Object.hasOwn(mounted.copy, 'fileMenu'));
 		await mounted.render('de', loaders);
 		assert.equal(mounted.copy.photoFileMenu, 'Datei');
 	} finally {

@@ -28,7 +28,7 @@ test('inverse admission detaches closed scalar fences and retains selected-slot 
 	const input = inverse(), packet = normalizePhotoBatchRenameUndoV1(input);
 	input.items[0].previousDisplayName = 'Changed.png';
 	assert.equal(packet.items[0]?.previousDisplayName, 'Old.png'); assert.equal(packet.items[0]?.index, 2);
-	assert.equal(Object.isFrozen(packet), true); assert.ok(packet.items.every(Object.isFrozen));
+	assert.ok(Object.isFrozen(packet)); assert.ok(packet.items.every(Object.isFrozen));
 	assert.deepEqual(normalizePhotoBatchRenameUndoV1(JSON.parse(JSON.stringify(packet)) as unknown), packet);
 });
 

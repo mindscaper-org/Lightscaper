@@ -54,7 +54,7 @@ test('an outer cancellation revokes session availability with its exact native r
 	try {
 		stop.abort(reason); assert.equal(session.isCurrent(), false);
 		const outcome = await session.withOriginalFrame(() => undefined).then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-		assert.equal(outcome.ok, false); if (!outcome.ok) assert.equal(Object.is(outcome.error, reason), true); assert.equal(f.commands.length, 0);
+		assert.equal(outcome.ok, false); if (!outcome.ok) assert.ok(Object.is(outcome.error, reason)); assert.equal(f.commands.length, 0);
 	} finally { await session.closeAndJoin(); }
 });
 test('mask-name Apply uses the real Frame command and provenance while preserving Original and pack', async () => {
@@ -111,7 +111,7 @@ test('opaque caller cancellation wins over source drift during an accepted nativ
 	try {
 		await entered.promise; const reason = Proxy.revocable({}, {}); reason.revoke(); stop.abort(reason.proxy);
 		f.controller.project = { ...f.controller.project, name: 'Concurrent valid drift' }; release.resolve(); const result = await work;
-		assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, reason.proxy), true); assert.equal(consumed, 0);
+		assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, reason.proxy)); assert.equal(consumed, 0);
 	} finally { release.resolve(); await work; await session.closeAndJoin(); }
 	assert.equal(videoPreviewAuthoringPausedV1(f.controller), false);
 });
@@ -122,7 +122,7 @@ test('selected Frame open checks cancellation and joins accepted preview before 
 	try {
 		await entered.promise; assert.equal(await remainsPending(opening), true); const reason = Symbol('stop'); stop.abort(reason);
 		assert.equal(await remainsPending(opening), true); release.resolve(); const result = await opening;
-		assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, reason), true);
+		assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, reason));
 		assert.deepEqual(f.calls, []); assert.equal(videoPreviewAuthoringPausedV1(f.controller), false);
 	} finally { release.resolve(); const result = await opening; if (result.ok) await result.value.closeAndJoin(); unregister(); }
 });

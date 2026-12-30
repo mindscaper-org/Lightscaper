@@ -146,8 +146,8 @@ test('Lightscaper root indexes and per-photo aggregates round-trip independently
 		assert.deepEqual(parseLightscaperDocumentV1(encoded), document);
 		assert.deepEqual(cloneLightscaperDocumentV1(document), document);
 		assert.notEqual(cloneLightscaperDocumentV1(document), document);
-		assert.equal(Object.isFrozen(document), true);
-		assert.equal(Object.hasOwn(document, 'tracks'), false);
+		assert.ok(Object.isFrozen(document));
+		assert.ok(!Object.hasOwn(document, 'tracks'));
 	}
 	assert.ok(serializeLightscaperDocumentV1(root()).length < 2_000);
 	assert.equal(normalizedRoot().photoCount, 100_000);
@@ -228,9 +228,9 @@ test('photo versions retain immutable original digests and shared masks are boun
 	masked.effects[0].params.brightness = 0.9;
 	assert.equal(detached.masks[0]?.nodes[0]?.kind === 'vector-shape' && detached.masks[0].nodes[0].width, 1);
 	assert.equal(detached.effects[0]?.params.brightness, 0.1);
-	assert.equal(Object.isFrozen(detached.effects[0]?.params), true);
-	assert.equal(Object.isFrozen(detached.masks[0]?.nodes[0]), true);
-	assert.equal(Object.isFrozen(detached.geometry), true);
+	assert.ok(Object.isFrozen(detached.effects[0]?.params));
+	assert.ok(Object.isFrozen(detached.masks[0]?.nodes[0]));
+	assert.ok(Object.isFrozen(detached.geometry));
 	assert.deepEqual(defaultPhotoDevelopV1().effects, []);
 });
 
@@ -303,7 +303,7 @@ test('original still references retain raw MIME and large dimensions independent
 	const validated = validateLightscaperDocumentV1(raw) as PhotoDocumentV1;
 	assert.equal(validated.original.mimeType, 'image/x-canon-cr2');
 	assert.equal(validated.original.width, 65_536);
-	assert.equal(Object.hasOwn(validated.original, 'sampleFormat'), false);
+	assert.ok(!Object.hasOwn(validated.original, 'sampleFormat'));
 	assert.throws(() => validateLightscaperDocumentV1({ ...raw, original: { ...raw.original, contentSha256: 'bad' } }), /digest/iu);
 	const removedDevelop = { ...validated, versions: [{ ...validated.versions[0], develop: defaultPhotoDevelopV1() }] };
 	const restored = commitPhotoHistoryV1(createPhotoHistoryV1(validated), removedDevelop);

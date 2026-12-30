@@ -25,7 +25,7 @@ test('maximal legal authored text and memberships fit the derived row bound with
 	assert.equal(row.caption, words); assert.deepEqual(row.keywordIds, ids);
 	assert.equal(row.collectionIds.length, 1_024);
 	assert.ok(new TextEncoder().encode(JSON.stringify(row)).byteLength <= 524_288);
-	assert.equal(Object.hasOwn(row, 'original'), false); assert.equal(Object.hasOwn(row, 'versions'), false);
+	assert.ok(!Object.hasOwn(row, 'original')); assert.ok(!Object.hasOwn(row, 'versions'));
 });
 
 test('persisted row readers refuse future fields, shadowed projections and accessors without invocation', () => {

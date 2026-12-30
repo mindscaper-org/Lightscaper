@@ -65,7 +65,7 @@ test('Current import preserves the exact native opaque pre-abort reason before F
 	const { proxy, revoke } = Proxy.revocable({}, {}); revoke(); const controller = new AbortController(); controller.abort(proxy);
 	const options = { signal: controller.signal }; Object.defineProperty(options, 'developPreset', { enumerable: true, get() { assert.fail('Pre-abort must precede metadata.'); } });
 	try { detachPhotoLibraryImportGestureCurrentV1([file], options); assert.fail('The aborted gesture must refuse.'); }
-	catch (reason) { assert.equal(Object.is(reason, proxy), true); }
+	catch (reason) { assert.ok(Object.is(reason, proxy)); }
 });
 
 test('actual Current workflow acquires once and reads its named native preset menu without inspecting the permanent V2 child', async () => {

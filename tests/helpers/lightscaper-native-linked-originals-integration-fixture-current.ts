@@ -112,5 +112,5 @@ export function linkedBytesCurrentV1(value: unknown): Uint8Array {
 	assert.ok(value instanceof Uint8Array, 'Actual native transport must deliver bounded Uint8Array bytes.'); return value;
 }
 export async function linkedExactFailureCurrentV1(work: Promise<unknown>, reason: unknown) {
-	let failed = false; await work.then(() => undefined, error => { failed = true; assert.equal(Object.is(error, reason), true); }); assert.equal(failed, true);
+	let failed = false; await work.then(() => undefined, error => { failed = true; assert.ok(Object.is(error, reason)); }); assert.equal(failed, true);
 }

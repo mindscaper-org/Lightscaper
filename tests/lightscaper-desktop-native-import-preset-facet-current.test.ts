@@ -14,7 +14,7 @@ const options = { timeout: 15_000 };
 
 void test('Lightscaper native import presets vend only four frozen own methods bound to the fixed anchor', options, async context => {
 	const f = await fixture(context), { get, readEntry, putIfAbsent, replaceIfCurrent } = f.values;
-	assert.deepEqual(Object.keys(f.values).sort(), [...METHODS].sort()); assert.equal(Object.isFrozen(f.values), true);
+	assert.deepEqual(Object.keys(f.values).sort(), [...METHODS].sort()); assert.ok(Object.isFrozen(f.values));
 	for (const key of METHODS) { const descriptor = Object.getOwnPropertyDescriptor(f.values, key); assert.ok(descriptor && Object.hasOwn(descriptor, 'value')); }
 	assert.equal(await get(f.key), undefined); assert.deepEqual(await readEntry(f.key), { present: false });
 	assert.equal(await putIfAbsent(f.key, { revision: 1, nested: { value: 1 } }), true);

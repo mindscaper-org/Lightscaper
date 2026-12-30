@@ -93,7 +93,7 @@ test('photo records retain exact original, extracted facts, develop state and re
 	assert.equal(serializeLightscaperDocumentV1(rows.photo.document), before);
 	assert.ok(Object.isFrozen(rows)); assert.ok(Object.isFrozen(rows.photo)); assert.ok(Object.isFrozen(rows.memberships));
 	assert.ok(Object.isFrozen(rows.photo.document.versions[0].develop));
-	assert.equal(Object.hasOwn(rows, 'original'), false); assert.equal(Object.hasOwn(rows, 'body'), false);
+	assert.ok(!Object.hasOwn(rows, 'original')); assert.ok(!Object.hasOwn(rows, 'body'));
 });
 
 test('raw photo admission rejects foreign identities, missing root references and non-document content', () => {

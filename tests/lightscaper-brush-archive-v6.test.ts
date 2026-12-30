@@ -153,7 +153,7 @@ test('known native publication ACK wins late cancellation; exact opaque body fai
 		async rollback() { destination.events.push('rollback'); throw cleanup; } })); }
 	catch (error) { failure = error; }
 	const leaves = failureLeaves(failure, [primary, cleanup]); assert.equal(leaves.length, 2);
-	assert.equal(Object.is(leaves[0], primary), true); assert.equal(Object.is(leaves[1], cleanup), true);
+	assert.ok(Object.is(leaves[0], primary)); assert.ok(Object.is(leaves[1], cleanup));
 	assert.deepEqual(destination.events, ['photo', 'presets', 'lut', 'rollback']); assert.equal(destination.masks.length, 0);
 	const stop = new AbortController(), published = target(); await importPhotoCatalogArchiveV6(blob, async () => ({ ...published.stage,
 		async publish() { published.events.push('publish'); stop.abort(primary); } }), { signal: stop.signal }); assert.equal(published.events.at(-1), 'publish');
@@ -162,14 +162,14 @@ test('known native publication ACK wins late cancellation; exact opaque body fai
 test('V6 opaque mask source failure retains native destination abort failure and releases its writer', async () => {
 	const f = fixture(), revoked = Proxy.revocable({}, {}), primary = revoked.proxy, cleanup = Object.freeze({ abort: true }); revoked.revoke();
 	const events: string[] = [], writable = new WritableStream<Uint8Array>({ write() { events.push('write'); }, close() { events.push('close'); },
-		abort(reason) { assert.equal(Object.is(reason, primary), true); events.push('abort'); throw cleanup; } });
+		abort(reason) { assert.ok(Object.is(reason, primary)); events.push('abort'); throw cleanup; } });
 	const source: MaskRasterSourcePortV1 = { async withBytes() { throw primary; } }; let failure: unknown;
 	try { await exportPhotoCatalogArchiveV6(f.root, [f.record], [], null, [], f.row, lutSource, source, { writable }); }
 	catch (error) { failure = error; }
 	// Actual ZIP retirement repeats the stream's original failure after native abort rejects.
 	const leaves = failureLeaves(failure, [primary, cleanup]); assert.equal(leaves.length, 3);
-	assert.equal(Object.is(leaves[0], primary), true); assert.equal(Object.is(leaves[1], cleanup), true);
-	assert.equal(Object.is(leaves[2], primary), true);
+	assert.ok(Object.is(leaves[0], primary)); assert.ok(Object.is(leaves[1], cleanup));
+	assert.ok(Object.is(leaves[2], primary));
 	assert.ok(events.includes('write')); assert.equal(events.filter(event => event === 'abort').length, 1);
 	assert.equal(events.includes('close'), false); assert.equal(writable.locked, false);
 });

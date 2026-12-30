@@ -35,7 +35,7 @@ test('native publication preserves stored expected field order and acknowledges 
 		assert.equal(result.outcome, 'acknowledged'); assert.equal(guards, 3);
 		if (result.outcome === 'acknowledged') { assert.deepEqual(result.receipt, journal.candidateReceipt); assert.equal(result.reconciled, false); }
 		assert.deepEqual(await f.values.get(POINTER_KEY), commit.replacementPointer); assert.deepEqual(await f.values.get(key), commit);
-		assert.equal(Object.isFrozen(result), true); assert.equal(f.raw.stats.activeTransactions, 0);
+		assert.ok(Object.isFrozen(result)); assert.equal(f.raw.stats.activeTransactions, 0);
 	} finally { f.database.close(); }
 });
 

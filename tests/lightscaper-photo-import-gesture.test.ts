@@ -10,7 +10,7 @@ test('authored snapshots preserve blank versus omission, Unicode, and all1024 ID
 	const input = { rename: { template: '{stem}-東京.{extension}', sequenceStart: 2, sequencePadding: 4 },
 		metadata: { creator: '', caption: 'é\n東京' }, keywordIds: Array.from({ length: 1_024 }, (_, index) => `keyword${String(index)}`) };
 	const snapshot = detachPhotoLibraryImportSettingsV1(input); input.metadata.creator = 'Changed'; input.keywordIds.pop(); input.rename.template = 'Changed';
-	assert.equal(snapshot.metadata.creator, ''); assert.equal(Object.hasOwn(snapshot.metadata, 'title'), false);
+	assert.equal(snapshot.metadata.creator, ''); assert.ok(!Object.hasOwn(snapshot.metadata, 'title'));
 	assert.equal(snapshot.metadata.caption, 'é\n東京'); assert.equal(snapshot.keywordIds.length, 1_024); assert.equal(snapshot.rename?.template, '{stem}-東京.{extension}');
 	for (const value of [snapshot, snapshot.metadata, snapshot.rename, snapshot.keywordIds]) assert.ok(Object.isFrozen(value));
 	assert.throws(() => detachPhotoLibraryImportSettingsV1({ ...input, keywordIds: Array(1_025).fill('keyword') }));

@@ -42,7 +42,7 @@ test('one exact diagnostic recomputes all nine metrics using five measured trial
 	assert.equal(result.metricGatePassed, true); assert.equal(result.status, 'passed');
 	assert.deepEqual(result.rawSampleCounts, { warmupTrials: 1, measuredTrials: 5, scrollFrameIntervals: 160 });
 	assert.deepEqual(result.browser, { name: 'chromium', version: '140.0.0' });
-	assert.equal(Object.isFrozen(result.metrics), true); assert.equal(Object.isFrozen(result.fixture), true);
+	assert.ok(Object.isFrozen(result.metrics)); assert.ok(Object.isFrozen(result.fixture));
 	assert.equal(result.attemptCount, 1); assert.equal(result.retryCount, 0);
 });
 
@@ -246,8 +246,8 @@ test('admitted diagnostics detach and freeze all caller-owned observations', () 
 	const value = diagnostic(); const admitted = parseLightscaperLargeLibraryDiagnostic(consoleLine(value));
 	value.observations.importTrials[1].elapsedMs = 500_000;
 	assert.equal(evaluate(admitted).metrics['photoLibrary.importP95Ms'], 50);
-	assert.equal(Object.isFrozen(admitted.observations.importTrials), true);
-	assert.equal(Object.isFrozen(admitted.observations.importTrials[0]), true);
+	assert.ok(Object.isFrozen(admitted.observations.importTrials));
+	assert.ok(Object.isFrozen(admitted.observations.importTrials[0]));
 	const cyclic: Record<string, unknown> = {}; cyclic.config = cyclic;
 	assert.throws(() => createPendingLightscaperLargeLibraryResult(diagnostic(), cyclic), /bound/iu);
 });

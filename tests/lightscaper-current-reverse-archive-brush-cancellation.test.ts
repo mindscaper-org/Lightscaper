@@ -37,8 +37,8 @@ test('Current reverse archive joins an escaped brush borrower through opaque can
 
 	release.resolve();
 	const outcome = await joins.work, child = await joins.child;
-	assert.equal(outcome.ok, false); if (!outcome.ok) assert.equal(Object.is(outcome.error, opaque.proxy), true);
-	assert.equal(child.ok, false); if (!child.ok) assert.equal(Object.is(child.error, opaque.proxy), true);
+	assert.equal(outcome.ok, false); if (!outcome.ok) assert.ok(Object.is(outcome.error, opaque.proxy));
+	assert.equal(child.ok, false); if (!child.ok) assert.ok(Object.is(child.error, opaque.proxy));
 	assert.ok(held.bytes?.every(value => value === 0));
 	assert.ok(held.view);
 	await assert.rejects(held.view.withMaskRasterBytes(held.view.maskRasterReferences[0], () => assert.fail('A retired archive reader cannot lend another body.')), /closed|retired/iu);

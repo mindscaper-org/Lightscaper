@@ -15,7 +15,7 @@ function descriptor(name = 'Owned photo.liscape') {
 test('Lightscaper archive descriptor preserves only the exact native seven-field range authority for every Scape suffix', () => {
 	for (const name of ['Photo.liscape', 'Legacy.scape', 'Sound.sscape', 'Frame.fscape', 'Ä photo.LISCAPE']) {
 		const input = descriptor(name), result = readDescriptor(input);
-		assert.deepEqual(result, input); assert.equal(Object.isFrozen(result), true); assert.notEqual(result, input);
+		assert.deepEqual(result, input); assert.ok(Object.isFrozen(result)); assert.notEqual(result, input);
 	}
 	assert.equal(readDescriptor({ ...descriptor(), size: Number.MAX_SAFE_INTEGER }).size, Number.MAX_SAFE_INTEGER);
 });

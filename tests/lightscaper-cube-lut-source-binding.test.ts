@@ -18,7 +18,7 @@ test('Photo resource binding captures the method and receiver without reading a 
 	const captured = capturePhotoCubeLutSource(port);
 	port.withBytes = () => { throw Error('Mutable replacement used'); };
 	assert.equal(await captured.withBytes(reference, bytes => bytes[0]), 17);
-	assert.equal(calls, 1); assert.equal(reflected, 0); assert.equal(Object.isFrozen(captured), true);
+	assert.equal(calls, 1); assert.equal(reflected, 0); assert.ok(Object.isFrozen(captured));
 });
 
 test('Photo resource binding requires an own data method and preserves opaque reflection failure identity', () => {

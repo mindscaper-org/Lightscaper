@@ -114,7 +114,7 @@ test('indexed digest pages return verified matching original identities and skip
 		const page = await store.mediaRepository.catalogOriginals.findDigestPage(reference.sha256);
 		assert.deepEqual(page.matches.map(({ assetId }) => assetId), ['verified']);
 		assert.equal(page.matches[0]?.size, reference.size);
-		assert.equal(Object.hasOwn(page.matches[0] ?? {}, 'blob'), false);
+		assert.ok(!Object.hasOwn(page.matches[0] ?? {}, 'blob'));
 		assert.equal(indexedDB.stats.getAllRequests.length, 0);
 		await assert.rejects(store.mediaRepository.catalogOriginals.retain('catalog', [{ ...reference, assetId: 'legacy' }]), /verified/u);
 	} finally { await store.close(); }
@@ -188,7 +188,7 @@ test('authoritative roots protect zero-hint originals while unrelated caller hin
 		const row = indexedDB.records(databaseName, 'mediaAssets')[0];
 		indexedDB.seedRecord(databaseName, 'mediaAssets', { ...row, catalogRootCount: 0 });
 		const unrelated = await store.writeMediaAsset('unrelated', new Blob(['unrelated']), { catalogRootCount: 999 });
-		assert.equal(Object.hasOwn(unrelated, 'catalogRootCount'), false);
+		assert.ok(!Object.hasOwn(unrelated, 'catalogRootCount'));
 		await assert.rejects(store.deleteSource(reference.assetId), /catalog original/u);
 		const result = await store.pruneUnreferencedSources({ minimumAgeMs: 0, now: Date.now() + 172_800_000 });
 		assert.deepEqual(result.deletedSourceIds, ['unrelated']);

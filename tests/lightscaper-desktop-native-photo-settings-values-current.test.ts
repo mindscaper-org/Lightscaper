@@ -76,7 +76,7 @@ test('Lightscaper native settings CAS uses insertion order, omission, binary typ
 	}
 	await s.put('number', Infinity);
 	assert.equal(await s.replaceIfCurrent('number', NaN, -0), true);
-	assert.equal(Object.is(await s.get('number'), -0), true);
+	assert.ok(Object.is(await s.get('number'), -0));
 });
 
 test('Lightscaper native settings independent connections have one conditional insert, replace and delete winner', async context => {

@@ -112,7 +112,7 @@ test('a final pending notification cannot replace an earlier opaque canceled cle
 	const mounted = await mountPhotoImportUi(() => <PhotoDevelopCubeLutV2 effect={owner.snapshot().draft!.effects[0]} effects={owner.snapshot().draft!.effects}
 		owner={owner} copy={photoDevelopCopy('en').shared} disabled={false} isCurrent={() => true} importCubeLut={importCubeLut} onPending={onPending} registerRetirement={registerRetirement} />);
 	const check = (error: unknown) => {
-		assert.equal(Object.is(error, notification), false, 'Final notification replaced the primary cleanup failure');
+		assert.ok(!Object.is(error, notification), 'Final notification replaced the primary cleanup failure');
 		assert.ok(error instanceof AggregateError); const errors = error.errors as unknown[];
 		assert.equal(errors.length, 2); assert.ok(Object.is(errors[0], primary)); assert.ok(Object.is(errors[1], notification));
 	};

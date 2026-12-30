@@ -7,7 +7,7 @@ import { admitPhotoLibraryBackupRequestV1 } from '../src/lightscaper/controller/
 test('closed scalar backup options detach caller data and preserve the shared512MiB maximum', () => {
 	const input = { maximumBlobBytes: 8192 }, admitted = admitPhotoLibraryBackupRequestV1(input);
 	input.maximumBlobBytes = 1;
-	assert.equal(admitted.maximumBlobBytes, 8192); assert.equal(Object.isFrozen(admitted), true);
+	assert.equal(admitted.maximumBlobBytes, 8192); assert.ok(Object.isFrozen(admitted));
 	assert.equal(admitPhotoLibraryBackupRequestV1().maximumBlobBytes, 512 * 1024 * 1024);
 	for (const value of [{ extra: true }, { maximumBlobBytes: 0 }, { maximumBlobBytes: 512 * 1024 * 1024 + 1 },
 		{ maximumBlobBytes: NaN }, { maximumBlobBytes: Infinity }, { maximumBlobBytes: 1.5 }]) assert.throws(() => admitPhotoLibraryBackupRequestV1(value));

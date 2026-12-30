@@ -15,7 +15,7 @@ test('saved command admission retains one branded candidate and no query JSON co
 	let ids = 0;
 	const command = admitPhotoLibrarySavedCommandV1({ type: 'create', context, name: 'Saved', queryJson }, () => { ids++; return 'saved'; });
 	assert.equal(command.collectionId, 'saved'); assert.equal(command.definition?.query.schemaVersion, 2);
-	assert.equal(Object.hasOwn(command, 'queryJson'), false); assert.equal(ids, 1);
+	assert.ok(!Object.hasOwn(command, 'queryJson')); assert.equal(ids, 1);
 	assert.ok(Object.isFrozen(command)); assert.ok(Object.isFrozen(command.definition?.query));
 	assert.equal(admitPhotoLibrarySavedCommandV1(command, () => { throw new Error('No new ID'); }), command);
 });

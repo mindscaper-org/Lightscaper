@@ -35,7 +35,7 @@ test('linear crop preserves signed HDR and subbyte samples without touching sour
 	const plan = prepareLinearGeometryV1({ ...legacy(), crop: { x: 0.25, y: 0, width: 0.5, height: 1 } }, source.descriptor, LIMITS);
 	assert.equal(plan.descriptor.width, 2); assert.equal(plan.descriptor.height, 2);
 	assert.equal(plan.byteLength, 64); assert.equal(plan.sampleCount, 16);
-	assert.equal(Object.isFrozen(plan), true); assert.equal(Object.isFrozen(plan.descriptor), true);
+	assert.ok(Object.isFrozen(plan)); assert.ok(Object.isFrozen(plan.descriptor));
 	const target = new Float32Array(plan.sampleCount).fill(19);
 	await writeLinearGeometryV1(plan, source, target);
 	assert.deepEqual(target, rgba(1 / 65535, 4, 1 / 1024, 3));
@@ -136,7 +136,7 @@ test('pre-abort preserves opaque identity before source, target or plan reflecti
 	const hostile = new Proxy({}, { get() { probes++; throw new Error('get'); }, getOwnPropertyDescriptor() { probes++; throw new Error('own'); }, getPrototypeOf() { probes++; throw new Error('prototype'); } });
 	const outcome = await writeLinearGeometryV1(hostile as ReturnType<typeof prepareLinearGeometryV1>, hostile as LinearWorkingPixelFrameV1,
 		hostile as Float32Array<ArrayBuffer>, stop.signal).then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
-	assert.equal(outcome.ok, false); if (!outcome.ok) assert.equal(Object.is(outcome.error, reason.proxy), true);
+	assert.equal(outcome.ok, false); if (!outcome.ok) assert.ok(Object.is(outcome.error, reason.proxy));
 	assert.equal(probes, 0);
 });
 

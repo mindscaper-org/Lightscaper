@@ -41,7 +41,7 @@ test('saved full Query2 preserves live keyword text, manual filter and effective
 		const saved = await collect(f); assert.deepEqual(saved.found, Array.from({ length: 130 }, (_, n) => n)
 			.filter(n => n % 2 === 0 && n % 6 >= 2).map(n => queryPhotoV1(n).id));
 		for (const page of saved.pages) { assert.equal(page.mode, 'ordinary'); assert.equal(page.collectionId, 'saved');
-			assert.equal(page.definitionRevision, 0); assert.equal(page.collectionStateRevision, 1); assert.equal(Object.hasOwn(page, 'query'), false); }
+			assert.equal(page.definitionRevision, 0); assert.equal(page.collectionStateRevision, 1); assert.ok(!Object.hasOwn(page, 'query')); }
 		assert.equal(f.indexedDB.stats.getAllRequests.length, 0); assert.equal(f.indexedDB.stats.countRequests.length, 0);
 		const root = await f.repository.loadCatalog('catalog'); assert.ok(root);
 		await f.repository.saveCatalog({ ...root, keywords: root.keywords.map(node => ({ ...node, name: 'Renamed keyword' })) }, root.revision);

@@ -22,7 +22,7 @@ test('Lightscaper native legacy collapsed Query1 keeps exact five-field pages an
 			assert.deepEqual(result.ids, expected(f, selected)); assert.equal(new Set(result.ids).size, 126);
 			for (const page of result.pages) {
 				assert.deepEqual(Object.keys(page).sort(), ['catalogName', 'continuation', 'items', 'scanned', 'totalCount']);
-				assert.equal(page.catalogName, f.root.name); assert.equal(page.totalCount, 130); assert.equal(Object.isFrozen(page), true); assert.equal(Object.isFrozen(page.items), true);
+				assert.equal(page.catalogName, f.root.name); assert.equal(page.totalCount, 130); assert.ok(Object.isFrozen(page)); assert.ok(Object.isFrozen(page.items));
 				if (page.continuation) assert.deepEqual(Object.keys(page.continuation).sort(), ['schemaVersion', 'kind', 'catalogId', 'catalogRevision', 'indexRevision', 'stateRevision', 'querySha256', 'captureBucket', 'afterKey', 'pending', 'stackAudit', 'progressSha256'].sort());
 			}
 		}

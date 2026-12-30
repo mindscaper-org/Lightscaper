@@ -96,7 +96,7 @@ test('source and range scalars are captured before a yielding evaluation, then b
 	graph.nodes[0].lower = 0; graph.nodes[0].upper = 1; pixels.fill(0);
 	try { await Promise.race([entered.promise, work]); stop.abort(reason); assert.equal(await remainsPending(work), true); assert.equal(borrowed?.every(value => value === 223), true); }
 	finally { release.resolve(); await outcome; }
-	const result = await outcome; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true);
+	const result = await outcome; assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason));
 	assert.ok(borrowed?.every(byte => byte === 0)); assert.equal(pixels.every(byte => byte === 0), true);
 });
 

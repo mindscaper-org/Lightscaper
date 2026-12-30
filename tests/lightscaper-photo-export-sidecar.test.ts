@@ -91,7 +91,7 @@ test('capture detaches every retained recipe/metadata branch and never delivers 
 	assert.ok(Object.isFrozen(packet) && Object.isFrozen(packet.binding) && Object.isFrozen(packet.version.develop.effects));
 	metadata.title = 'Later'; geometry.rotationDegrees = 10;
 	assert.equal(serializePhotoExportSidecarV1(packet), text);
-	for (const field of ['storageKey', 'retention', 'body', 'pixels', 'versions', 'workspace']) assert.equal(Object.hasOwn(packet.original, field), false);
+	for (const field of ['storageKey', 'retention', 'body', 'pixels', 'versions', 'workspace']) assert.ok(!Object.hasOwn(packet.original, field));
 	assert.deepEqual(Object.keys(packet.version).sort(), ['createdAt', 'develop', 'id', 'kind', 'name']);
 	assert.equal(text.includes('original-1'), false);
 });

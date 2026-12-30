@@ -60,7 +60,7 @@ test('mount and recipe edits do no work; explicit preview submits exact scalars 
 		assert.equal(requests.length, 0); await mounted.preview();
 		assert.equal(requests[0]?.selection, snapshot.selection); assert.equal(requests[0]?.catalogId, snapshot.catalogId);
 		assert.deepEqual(requests[0]?.rename, { template: '{stem}-原本 e\u0301-{sequence}.{extension}', sequenceStart: 7, sequencePadding: 6 });
-		assert.equal(Object.isFrozen(requests[0]), true); assert.equal(Object.isFrozen(requests[0]?.rename), true);
+		assert.ok(Object.isFrozen(requests[0])); assert.ok(Object.isFrozen(requests[0]?.rename));
 		assert.equal(mounted.dom.container.querySelectorAll('[data-batch-rename-plan-row]').length, 2);
 		assert.match(mounted.dom.container.textContent, /e\u0301-東京\.png/u); assert.match(mounted.dom.container.textContent, /Chosen-7\.PNG/u);
 		await mounted.click('[data-batch-rename-apply]'); assert.equal(applied[0], planned);

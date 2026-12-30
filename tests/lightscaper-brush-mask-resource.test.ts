@@ -56,7 +56,7 @@ test('prepared body cleanup pins backing before a borrower shadows buffer and pr
 		Object.defineProperty(prepared.bytes, 'buffer', { get() { getters++; throw cleanupImpostor; } });
 		throw opaque.proxy;
 	}).then(() => ({ error: undefined as unknown }), (error: unknown) => ({ error }));
-	assert.equal(getters, 0); assert.equal(Object.is(result.error, opaque.proxy), true); assert.ok(borrowed?.every(value => value === 0));
+	assert.equal(getters, 0); assert.ok(Object.is(result.error, opaque.proxy)); assert.ok(borrowed?.every(value => value === 0));
 });
 
 test('complete body authentication rejects framing, length and digest errors before delivering any alpha', async () => {
@@ -106,7 +106,7 @@ test('held borrowed alpha joins cancellation, retains the exact opaque first rea
 		await Promise.race([entered.promise, work]); stop.abort(reason); source.fill(13); await settle(3);
 		assert.equal(settled, false); assert.deepEqual([...borrowed!], [0, 64, 128, 255]);
 	} finally { release.resolve(); await outcome; }
-	const result = await outcome; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true);
+	const result = await outcome; assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason));
 	assert.ok(borrowed?.every(value => value === 0)); assert.ok(source.every(value => value === 13));
 });
 
@@ -121,5 +121,5 @@ test('pre-cancelled and shadowed native signals refuse without bytes reflection;
 	const opaque = Proxy.revocable({}, {}); opaque.revoke(); let borrowed: Uint8Array | undefined;
 	const failure = await withBrushMaskResourceV1({ reference: KEY, bytes: body() }, resource => { borrowed = resource.alpha; throw opaque.proxy; }).then(
 		() => ({ error: undefined as unknown }), (error: unknown) => ({ error }));
-	assert.equal(Object.is(failure.error, opaque.proxy), true); assert.ok(borrowed?.every(value => value === 0)); assert.equal(delivered, 0);
+	assert.ok(Object.is(failure.error, opaque.proxy)); assert.ok(borrowed?.every(value => value === 0)); assert.equal(delivered, 0);
 });

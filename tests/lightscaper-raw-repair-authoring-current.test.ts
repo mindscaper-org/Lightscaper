@@ -76,7 +76,7 @@ test('Current native Original cancellation and Close join a held real word consu
 		await entered.promise; stop.abort(reason.proxy);
 		const closing = owner.cancelAndJoin(); assert.equal(owner.cancelAndJoin(), closing); assert.equal(await remainsPending(closing), true);
 		assert.ok(f.borrowed.at(-1)?.some(value => value !== 0)); release.resolve();
-		const result = await outcome; assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, reason.proxy), true);
+		const result = await outcome; assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, reason.proxy));
 		await closing; assert.ok(f.borrowed.every(pixels => pixels.every(value => value === 0)));
 		assert.deepEqual(new Uint8Array(await f.body.arrayBuffer()), f.bytes);
 	} finally { release.resolve(); if (work) await Promise.allSettled([work]); await owner.cancelAndJoin(); await f.workers.close(); }
@@ -90,5 +90,5 @@ test('Current pre-abort rejects before any malformed Original metadata is reflec
 		'withOriginalFrame', { enumerable: true, get() { probes++; throw new Error('Original getter'); } });
 	let error: unknown;
 	try { new authoring.ImageRepairSpotsAuthoringCurrentV1(options); } catch (reason) { error = reason; }
-	assert.equal(Object.is(error, reason.proxy), true); assert.equal(probes, 0);
+	assert.ok(Object.is(error, reason.proxy)); assert.equal(probes, 0);
 });

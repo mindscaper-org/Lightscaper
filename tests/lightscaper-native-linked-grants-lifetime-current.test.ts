@@ -88,7 +88,7 @@ void test('Lightscaper preaborted native caller refuses before chooser IO withou
 		let calls = 0, traps = 0; const owner = await f.open(async () => { calls++; return f.selected; }), caller = new AbortController();
 		const reason = new Proxy({}, { ownKeys() { traps++; return []; }, get() { traps++; throw new Error('opaque reason reflected'); } }); caller.abort(reason);
 		let refused = false;
-		try { await owner.authorize({ signal: caller.signal }); } catch (error) { refused = true; assert.equal(Object.is(error, reason), true); }
+		try { await owner.authorize({ signal: caller.signal }); } catch (error) { refused = true; assert.ok(Object.is(error, reason)); }
 		assert.equal(refused, true); assert.equal(calls, 0); assert.equal(traps, 0);
 	})
 );

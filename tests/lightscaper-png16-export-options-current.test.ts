@@ -48,7 +48,7 @@ test('Current output captures keep default bytes exact and explicit output versi
 	for (const bitDepth of [8, 16] as const) {
 		const value = { schemaVersion: 2, bitDepth, ...legacy }, output = capturePhotoRasterExportOutputCurrentV1(value, 'png');
 		assert.deepEqual(output, value); assert.deepEqual(capturePhotoRasterExportOutputCurrentV1(JSON.parse(JSON.stringify(output)), 'png'), value);
-		assert.equal(Object.isFrozen(output), true); assert.equal(Object.isFrozen(output.sizing), true);
+		assert.ok(Object.isFrozen(output)); assert.ok(Object.isFrozen(output.sizing));
 		assert.throws(() => capturePhotoRasterExportOutput(value), /unsupported field/u);
 	}
 	assert.deepEqual(normalizePhotoRasterExportPresetCurrentV1(PRESET), PRESET);

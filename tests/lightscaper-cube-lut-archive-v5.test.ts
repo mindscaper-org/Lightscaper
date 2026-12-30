@@ -106,7 +106,7 @@ test('broken early source settlement still joins the body and retains distinct o
 	await entered.promise; assert.equal(await remainsPending(work), true); release.resolve(); await work;
 	assert.ok(failure instanceof AggregateError); assert.deepEqual(failure.errors, [primary, cleanup]); assert.ok(retained?.every(value => value === 0)); assert.equal(traps, 0);
 	const same = borrowPhotoCubeLutArchiveSourceV1({ async withBytes(_ref, consume) { return await consume(new Uint8Array(LUT_BODY)); } });
-	try { await same(LUT_REFERENCE, async () => { throw NaN; }); } catch (error) { failure = error; } assert.equal(Object.is(failure, NaN), true);
+	try { await same(LUT_REFERENCE, async () => { throw NaN; }); } catch (error) { failure = error; } assert.ok(Object.is(failure, NaN));
 });
 
 test('new importer preserves strict V1 and V2 photo bytes and exact resource/preset absence', async () => {

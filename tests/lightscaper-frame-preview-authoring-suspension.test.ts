@@ -26,7 +26,7 @@ test('a failed pause subscriber still joins every accepted preview before releas
 	const work = suspendVideoPreviewForAuthoringV1(controller).then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 	try {
 		await entered.promise; assert.equal(await remainsPending(work), true); assert.equal(videoPreviewAuthoringPausedV1(controller), true);
-		release.resolve(); const result = await work; assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, reason), true);
+		release.resolve(); const result = await work; assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, reason));
 		assert.equal(videoPreviewAuthoringPausedV1(controller), false);
 	} finally { release.resolve(); await work; unregister(); unsubscribe(); }
 });
@@ -43,13 +43,13 @@ test('Frame suspension joins all retirements before returning the exact failure 
 	const two = registerVideoPreviewAuthoringParticipantV1(controller, async () => { entered.resolve(); await release.promise; });
 	const work = suspendVideoPreviewForAuthoringV1(controller).then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 	try { await entered.promise; assert.equal(await remainsPending(work), true); release.resolve(); const result = await work;
-		assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, reason), true); assert.equal(videoPreviewAuthoringPausedV1(controller), false);
+		assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, reason)); assert.equal(videoPreviewAuthoringPausedV1(controller), false);
 	} finally { release.resolve(); await work; one(); two(); }
 });
 test('Frame suspension checks opaque pre-abort before observing or retiring preview participants', async () => {
 	const controller = {}, stop = new AbortController(), reason = Proxy.revocable({}, {}); reason.revoke(); stop.abort(reason.proxy); let called = 0;
 	const unregister = registerVideoPreviewAuthoringParticipantV1(controller, () => { called++; return Promise.resolve(); });
 	try { const result = await suspendVideoPreviewForAuthoringV1(controller, stop.signal).then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-		assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, reason.proxy), true); assert.equal(called, 0); assert.equal(videoPreviewAuthoringPausedV1(controller), false);
+		assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, reason.proxy)); assert.equal(called, 0); assert.equal(videoPreviewAuthoringPausedV1(controller), false);
 	} finally { unregister(); }
 });

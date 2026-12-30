@@ -20,7 +20,7 @@ test('ready journal binds complete scalar receipt and preserves detached expecte
 	const raw = structuredClone(journal), admitted = normalizePhotoLibraryRestoreJournalV1(raw);
 	raw.allocation.ownerToken = 'c'.repeat(32); raw.expectedPointer.catalogId = 'changed'; raw.candidateReceipt.photoCount = 8;
 	assert.deepEqual(admitted, journal); assert.deepEqual(Object.keys(admitted.expectedPointer), Object.keys(expectedPointer));
-	for (const object of [admitted, admitted.allocation, admitted.expectedPointer, admitted.candidateReceipt]) assert.equal(Object.isFrozen(object), true);
+	for (const object of [admitted, admitted.allocation, admitted.expectedPointer, admitted.candidateReceipt]) assert.ok(Object.isFrozen(object));
 });
 
 test('staging intent is physically explicit before any candidate exists and cannot publish', () => {

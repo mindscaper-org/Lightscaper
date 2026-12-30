@@ -44,7 +44,7 @@ test('Current capability capture preserves the exact opaque pre-abort reason bef
 	const { proxy: reason, revoke } = Proxy.revocable({}, {}); revoke(); const controller = new AbortController(); controller.abort(reason);
 	let observed = 0; const owner = new Proxy({}, { getOwnPropertyDescriptor() { observed++; assert.fail('A pre-abort must precede capability observation.'); } });
 	try { capturePhotoLibraryBatchRenameCurrentV1(owner, controller.signal); assert.fail('An aborted Current capability must refuse.'); }
-	catch (error) { assert.equal(Object.is(error, reason), true); }
+	catch (error) { assert.ok(Object.is(error, reason)); }
 	assert.equal(observed, 0);
 });
 

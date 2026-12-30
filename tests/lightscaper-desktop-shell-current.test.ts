@@ -92,7 +92,7 @@ test('preload exposes only closed Lightscaper lifecycle methods and removes subs
 		removeListener: (channel, listener) => { assert.equal(listeners.get(channel), listener); listeners.delete(channel); removals++; },
 	});
 	assert.deepEqual(Object.keys(api).sort(), ['finishArchive', 'getEnvironment', 'onArchiveAvailable', 'onCloseRequested', 'onMenuCommand', 'photoRestore', 'photoSession', 'respondToClose', 'signalReady', 'takeArchive']);
-	assert.equal(Object.isFrozen(api), true);
+	assert.ok(Object.isFrozen(api));
 	assert.deepEqual(await api.getEnvironment(), ENVIRONMENT);
 	await api.signalReady(); await api.respondToClose({ requestId: FIRST, allow: false });
 	assert.deepEqual(invokes.map(([channel]) => channel), [CHANNELS.environment, CHANNELS.ready, CHANNELS.respond]);

@@ -11,7 +11,7 @@ const allocation = { schemaVersion: 1 as const, kind: 'photo-library-restore-all
 test('legacy pointer keeps its exact closed document and fixed namespaces', () => {
 	const raw = { catalogId: 'catalog', kind: 'photo-library', schemaVersion: 1 };
 	const pointer = readPhotoLibraryLocationPointerV2(raw);
-	assert.deepEqual(Object.keys(pointer), Object.keys(raw)); assert.deepEqual(pointer, raw); assert.equal(Object.isFrozen(pointer), true);
+	assert.deepEqual(Object.keys(pointer), Object.keys(raw)); assert.deepEqual(pointer, raw); assert.ok(Object.isFrozen(pointer));
 	assert.deepEqual(resolvePhotoLibraryLocationV2(pointer), { catalogId: 'catalog', namespaceToken: null,
 		catalogDatabaseName: 'lightscaper-photo-catalog-v1', mediaDatabaseName: 'lightscaper-photo-media-v2' });
 });

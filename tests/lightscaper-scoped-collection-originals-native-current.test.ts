@@ -92,7 +92,7 @@ test('Native collection cancellation joins held actual OPFS-port write, group ti
 		const outcome = work.then(() => ({ okay: true, error: undefined as unknown }), (error: unknown) => ({ okay: false, error }));
 		try { await f.reached(entered.promise, work); stop.abort(reason); const closing = f.session.close();
 			assert.equal(await remainsPending(work), true); assert.equal(await remainsPending(closing), true); release.release();
-			const result = await outcome; assert.equal(result.okay, false); assert.equal(Object.is(result.error, reason), true);
+			const result = await outcome; assert.equal(result.okay, false); assert.ok(Object.is(result.error, reason));
 			await closing; assert.equal(delivered, 0); assert.equal(f.counts().closes, 1); assert.equal(f.counts().stages, 0);
 		} finally { release.release(); await Promise.allSettled([work, outcome]); }
 	})

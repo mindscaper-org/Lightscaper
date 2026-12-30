@@ -29,7 +29,7 @@ test('Light ordinary still promotion preserves the unchanged pack and genuine su
 	assert.deepEqual(result.provenance.origin, request.origin); assert.deepEqual(request, before);
 	assert.deepEqual(normalizeFramescaperImageSourceV2(result), result);
 	assert.ok(Object.isFrozen(result)); assert.ok(Object.isFrozen(result.develop.geometry)); assert.ok(Object.isFrozen(result.provenance.original));
-	assert.equal(Object.hasOwn(result, 'originalBlob'), false); assert.equal(Object.hasOwn(result, 'canonicalFrameSha256'), false);
+	assert.ok(!Object.hasOwn(result, 'originalBlob')); assert.ok(!Object.hasOwn(result, 'canonicalFrameSha256'));
 });
 
 for (const format of ['png', 'jpeg', 'gif', 'webp', 'bmp']) test(`Light ordinary ${format} promotion derives a canonical MIME projection without changing the archived hint`, () => {

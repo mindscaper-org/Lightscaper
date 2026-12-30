@@ -22,7 +22,7 @@ async function fixture(context: TestContext) {
 
 test('Lightscaper native physical binding stores authentic bytes without manufacturing Photo dimensions or alias metadata', async context => {
 	const f = await fixture(context), proof = await f.owner.storeBinding(binding, chunks());
-	assert.equal(Object.isFrozen(proof), true); assert.deepEqual(Reflect.ownKeys(proof), []);
+	assert.ok(Object.isFrozen(proof)); assert.deepEqual(Reflect.ownKeys(proof), []);
 	await f.owner.verifyBinding(binding);
 	assert.deepEqual(await f.owner.readBinding(binding, 3, 11), bytes.slice(3, 14));
 	const database = new DatabaseSync(f.databasePath);

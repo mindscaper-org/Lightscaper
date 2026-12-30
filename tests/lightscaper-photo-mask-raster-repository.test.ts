@@ -22,7 +22,7 @@ function opaque() {
 	return { reason, traps: () => traps };
 }
 async function exactFailure(work: Promise<unknown>, reason: unknown) {
-	await work.then(() => assert.fail('Expected exact refusal'), (error: unknown) => { assert.equal(Object.is(error, reason), true); });
+	await work.then(() => assert.fail('Expected exact refusal'), (error: unknown) => { assert.ok(Object.is(error, reason)); });
 }
 async function fixture(durable: boolean) {
 	const name = `lightscaper-brush-${crypto.randomUUID()}`, raw = createInstrumentedIndexedDB(), memory = getMemoryDatabase(name);

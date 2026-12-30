@@ -12,12 +12,12 @@ void test('Lightscaper actual linked input hashes genuine native bytes before SQ
 		try {
 			assert.deepEqual(counts(peer), [0,0,0,0,0]);
 			assert.equal(entry.input.facts.contentSha256, hash(entry.bytes)); assert.equal(entry.input.facts.byteLength, entry.bytes.byteLength);
-			assert.equal(entry.input.facts.modifiedTime, null); assert.equal(Object.isFrozen(entry.input.facts), true);
+			assert.equal(entry.input.facts.modifiedTime, null); assert.ok(Object.isFrozen(entry.input.facts));
 			assert.equal(await withInput(entry.input, f.mediaDatabasePath, async view => hash(await view.read(0, view.byteLength))), hash(entry.bytes));
 			const receipt = await f.publish(entry, false);
 			assert.equal(receipt.sourceId, entry.photo.original.storageKey); assert.equal(receipt.sha256, hash(entry.bytes)); assert.equal(receipt.size, entry.bytes.byteLength);
 			assert.equal(receipt.storage, 'native-photo-linked-original'); assert.equal(receipt.privateNote, 'detached descriptive field');
-			for (const key of ['path','grantId','locatorId','nativePath','root_count','media_content_token']) assert.equal(Object.hasOwn(receipt,key), false);
+			for (const key of ['path','grantId','locatorId','nativePath','root_count','media_content_token']) assert.ok(!Object.hasOwn(receipt,key));
 			assert.deepEqual(counts(peer), [1,1,1,1,0]);
 			assert.equal((await readdir(paths(f.appDataPath).bodiesRoot)).length,0);
 			const staged = await f.media.catalogOriginals.readPage({ catalogId: CATALOG, importId: IMPORT });

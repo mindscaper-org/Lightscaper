@@ -19,9 +19,9 @@ void test('Desktop metadata clone preserves own order, undefined, UTF16, cycles 
 	source.map = new Map<unknown, unknown>([[source, array]]); source.set = new Set([source, array]);
 	Object.defineProperty(source, '__proto__', { value: 'ordinary key', enumerable: true, writable: true });
 	const result = object(await exchange(source));
-	assert.deepEqual(Object.keys(result), Object.keys(source)); assert.equal(Object.hasOwn(result, 'z'), true); assert.equal(result.z, undefined);
-	assert.equal(result.a, source.a); assert.equal(Object.is(result.negative, -0), true); assert.ok(Number.isNaN(result.nan)); assert.equal(result.huge, source.huge);
-	assert.equal(result.self, result); assert.ok(Array.isArray(result.array)); assert.equal(result.array.length, 4); assert.equal(Object.hasOwn(result.array, 0), false);
+	assert.deepEqual(Object.keys(result), Object.keys(source)); assert.ok(Object.hasOwn(result, 'z')); assert.equal(result.z, undefined);
+	assert.equal(result.a, source.a); assert.ok(Object.is(result.negative, -0)); assert.ok(Number.isNaN(result.nan)); assert.equal(result.huge, source.huge);
+	assert.equal(result.self, result); assert.ok(Array.isArray(result.array)); assert.equal(result.array.length, 4); assert.ok(!Object.hasOwn(result.array, 0));
 	assert.equal(result.array[2], result); assert.ok(result.map instanceof Map); assert.equal(result.map.get(result), result.array);
 	assert.ok(result.set instanceof Set); assert.ok(result.set.has(result)); assert.equal(Object.getPrototypeOf(result), Object.prototype);
 	assert.equal(result.__proto__, 'ordinary key');

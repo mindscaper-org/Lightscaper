@@ -65,7 +65,7 @@ test('Lightscaper native stream metadata retains the exact reserved inventory an
 		const input = Object.fromEntries(RESERVED.map(key => [key, 'caller-forged']));
 		const expected = binding(), captured = await capture('streamed', { ...input, name: 'name', mimeType: 'application/test', custom: 1n });
 		const receipt = install(f.db, captured, expected, await proof(f, expected));
-		for (const key of RESERVED) if (!['sourceId', 'size', 'sha256', 'storage', 'mimeType', 'committedAt', 'pendingProjectUntil'].includes(key)) assert.equal(Object.hasOwn(receipt, key), false);
+		for (const key of RESERVED) if (!['sourceId', 'size', 'sha256', 'storage', 'mimeType', 'committedAt', 'pendingProjectUntil'].includes(key)) assert.ok(!Object.hasOwn(receipt, key));
 		assert.equal(receipt.sourceId, 'streamed'); assert.equal(receipt.sha256, expected.contentSha256); assert.equal(receipt.size, BODY.byteLength);
 		assert.equal(receipt.custom, 1n); assert.equal(receipt.mimeType, 'application/test');
 	});

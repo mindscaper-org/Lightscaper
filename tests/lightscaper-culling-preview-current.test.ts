@@ -26,7 +26,7 @@ test('Light Current camera culling contains actual embedded extent inside the Or
 		...first, ...first, ...second, ...second, ...black, ...black, ...black, ...black]));
 	assert.deepEqual(value.descriptor, descriptor(4, 4));
 	assert.equal(value.outputSha256, digest(new Uint8Array(await value.body.arrayBuffer())));
-	assert.equal(Object.hasOwn(value, 'original'), false);
+	assert.ok(!Object.hasOwn(value, 'original'));
 });
 
 test('Light Current camera culling has an explicit decoder-pinned recipe distinct from the permanent Original preview', () => {

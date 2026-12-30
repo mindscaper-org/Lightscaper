@@ -47,7 +47,7 @@ test('native pre-abort preserves an opaque first reason before nested frame or r
 	const unread = new Proxy({}, { ownKeys() { traps++; throw Error('Pre-aborted repair inspected nested authority'); } });
 	const outcome = await observe(withRepairSpotsPixelFrameV1({ frame: unread, repairs: unread, signal: stop.signal },
 		() => { delivered++; }, PROFILE));
-	assert.equal(outcome.failed, true); assert.equal(Object.is(outcome.error, reason), true);
+	assert.equal(outcome.failed, true); assert.ok(Object.is(outcome.error, reason));
 	assert.equal(traps, 0); assert.equal(delivered, 0);
 });
 
@@ -117,7 +117,7 @@ test('native cancellation during actual yielding work prevents delivery and pres
 	let delivered = 0;
 	const work = withRepairSpotsPixelFrameV1({ ...request(value, [definition]), signal: stop.signal }, () => { delivered++; }, PROFILE);
 	const observed = observe(work); stop.abort(reason); const outcome = await observed;
-	assert.equal(outcome.failed, true); assert.equal(Object.is(outcome.error, reason), true);
+	assert.equal(outcome.failed, true); assert.ok(Object.is(outcome.error, reason));
 	assert.equal(delivered, 0); assert.deepEqual(value.pixels, original);
 });
 
@@ -132,7 +132,7 @@ test('queued native cancellation joins a genuine Heal Jacobi yield without deliv
 	// The kernel's first queued timer is therefore a real solver yield, before this native abort.
 	const cancellation = setTimeout(() => { stop.abort(reason); }, 0);
 	try {
-		const outcome = await observed; assert.equal(outcome.failed, true); assert.equal(Object.is(outcome.error, reason), true);
+		const outcome = await observed; assert.equal(outcome.failed, true); assert.ok(Object.is(outcome.error, reason));
 		assert.equal(delivered, 0); assert.deepEqual(value.pixels, original);
 	} finally { clearTimeout(cancellation); }
 });
@@ -150,7 +150,7 @@ test('held output consumers join cancellation before native backing wipe and pre
 		assert.equal(await remainsPending(work), true); assert.ok(retained.backing);
 		assert.deepEqual([...new Uint8Array(retained.backing)], [...original]); assert.deepEqual(value.pixels, original);
 	} finally { release.resolve(); await observed; }
-	const outcome = await observed; assert.equal(outcome.failed, true); assert.equal(Object.is(outcome.error, reason), true);
+	const outcome = await observed; assert.equal(outcome.failed, true); assert.ok(Object.is(outcome.error, reason));
 	assert.ok(retained.backing); assert.equal(new Uint8Array(retained.backing).every(byte => byte === 0), true);
 	assert.deepEqual(value.pixels, original);
 });
@@ -164,7 +164,7 @@ test('consumer buffer and fill shadows cannot replace an opaque failure or preve
 			{ get() { getters++; throw Error('Borrower shadow replaced cleanup authority'); } });
 		throw reason;
 	}, PROFILE));
-	assert.equal(outcome.failed, true); assert.equal(Object.is(outcome.error, reason), true); assert.equal(getters, 0);
+	assert.equal(outcome.failed, true); assert.ok(Object.is(outcome.error, reason)); assert.equal(getters, 0);
 	assert.ok(retained.backing); assert.equal(new Uint8Array(retained.backing).every(byte => byte === 0), true);
 	assert.deepEqual(value.pixels, original);
 });
@@ -203,7 +203,7 @@ test('detached output cleanup retains an opaque consumer primary and a distinct 
 	}, PROFILE));
 	assert.equal(outcome.failed, true); assert.ok(outcome.error instanceof AggregateError);
 	const failures: readonly unknown[] = outcome.error.errors;
-	assert.equal(failures.length, 2); assert.equal(Object.is(failures[0], reason), true);
+	assert.equal(failures.length, 2); assert.ok(Object.is(failures[0], reason));
 	assert.ok(failures[1] instanceof Error); assert.match(failures[1].message, /detach|backing|retire|wipe|cleanup/iu);
 	assert.ok(retained.transferred); assert.deepEqual(retained.transferred, original); assert.deepEqual(value.pixels, original);
 });

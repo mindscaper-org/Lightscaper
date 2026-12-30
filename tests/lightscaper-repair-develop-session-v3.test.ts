@@ -60,7 +60,7 @@ test('Develop3 records complete repair history, snapshot and virtual copy throug
 	const f = await fixture();
 	try {
 		const port = createPhotoLibraryDevelopSessionV3(f.host);
-		assert.equal(port.schemaVersion, 3); assert.equal(Object.hasOwn(port, 'settings'), false); assert.equal(Object.hasOwn(port, 'presets'), false);
+		assert.equal(port.schemaVersion, 3); assert.ok(!Object.hasOwn(port, 'settings')); assert.ok(!Object.hasOwn(port, 'presets'));
 		let view = await port.read({ schemaVersion: 3, photoId: 'photo-1' }); assert.equal(view.develop.processVersion, 1);
 		let ack = await port.apply({ schemaVersion: 3, photoId: 'photo-1', expectedRevision: 0, command: record() });
 		assert.equal(ack.schemaVersion, 3); assert.equal(ack.snapshot.revision, 1); assert.deepEqual(ack.snapshot.develop, repaired());

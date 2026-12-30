@@ -176,7 +176,7 @@ test('Light failed snapshot releases the path for its queued successor without r
 	try {
 		await entered(fixture, first); const second = fixture.start(read('after-failure')); await pending(second);
 		fixture.release.resolve(); const failure = await first; assert.equal(failure.ok, false);
-		if (!failure.ok) assert.equal(Object.is(failure.error, reason), true);
+		if (!failure.ok) assert.ok(Object.is(failure.error, reason));
 		assert.deepEqual(readBytes(success(await second)), [...ORIGINAL]);
 		assert.deepEqual(await blobBytes(success(await fixture.start(snapshot('after-release')))), [...ORIGINAL]); preserved(fixture);
 	} finally { await fixture.cleanup(); }

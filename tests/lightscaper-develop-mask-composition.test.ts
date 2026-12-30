@@ -72,7 +72,7 @@ test('named selected matte and mixed legacy donors preserve identities, names, e
 	assert.notEqual(composite.outputNodeId, target.outputNodeId); assert.equal(result.processVersion, 2);
 	assert.deepEqual(result.effects, input.effects); assert.deepEqual(result.geometry, input.geometry); assert.deepEqual(result.maskBindings, input.maskBindings);
 	assert.deepEqual(result.masks.filter(mask => mask.id !== 'selected'), input.masks.filter(mask => mask.id !== 'selected'));
-	assert.deepEqual(input, before); assert.equal(Object.isFrozen(result), true); assert.equal(Object.isFrozen(composite.nodes), true);
+	assert.deepEqual(input, before); assert.ok(Object.isFrozen(result)); assert.ok(Object.isFrozen(composite.nodes));
 	assert.deepEqual(manageImageDevelopMasksV3(input, COMPOSE), result, 'Alias allocation is deterministic.');
 });
 
@@ -201,6 +201,6 @@ test('composition detaches every returned node, input and path while leaving the
 	const raw = { ...defaultImageDevelopStateV1(), masks: [graph('selected'), graph('operand')] }, before = structuredClone(raw);
 	const result = manageImageDevelopMasksV3(raw, COMPOSE), wire = JSON.stringify(result);
 	assert.deepEqual(raw, before); raw.masks[0].nodes[0].width = 0.5;
-	assert.equal(JSON.stringify(result), wire); assert.equal(Object.isFrozen(selected(result).nodes[0]), true);
+	assert.equal(JSON.stringify(result), wire); assert.ok(Object.isFrozen(selected(result).nodes[0]));
 	assert.notEqual(selected(result).nodes[0], raw.masks[0].nodes[0]);
 });

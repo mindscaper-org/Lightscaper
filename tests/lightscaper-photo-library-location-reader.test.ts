@@ -35,7 +35,7 @@ test('restored selection authenticates permanent history before deriving either 
 	assert.deepEqual(keys, [PHOTO_LIBRARY_CATALOG_POINTER_KEY_V1, photoLibraryRestoreCommitKeyV1(allocation.namespaceToken)]);
 	assert.deepEqual(selected.location, { catalogId: 'catalog', namespaceToken: allocation.namespaceToken,
 		...photoLibraryRestoreNamespacesV1(allocation) });
-	assert.deepEqual(selected.allocation, allocation); assert.equal(Object.isFrozen(selected.allocation), true);
+	assert.deepEqual(selected.allocation, allocation); assert.ok(Object.isFrozen(selected.allocation));
 });
 
 test('missing, malformed and mismatched permanent history never fall back to the default library', async () => {

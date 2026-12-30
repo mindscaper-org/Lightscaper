@@ -55,7 +55,7 @@ test('Lightscaper native catalog snapshot is bounded detached state and survives
 	fixture((database, path) => {
 		assert.equal(readLightscaperNativeCatalogSnapshotCurrentV1(database, 'catalog'), null);
 		const root = seed(database, 3), before = readLightscaperNativeCatalogSnapshotCurrentV1(database, 'catalog');
-		assert.deepEqual(before, { catalog: root, indexRevision: 11 }); assert.equal(Object.isFrozen(before), true); assert.equal(Object.isFrozen(before?.catalog), true);
+		assert.deepEqual(before, { catalog: root, indexRevision: 11 }); assert.ok(Object.isFrozen(before)); assert.ok(Object.isFrozen(before?.catalog));
 		database.prepare('UPDATE native_photo_catalogs SET index_revision = 12 WHERE id = ?').run(root.id);
 		assert.equal(before?.indexRevision, 11); assert.equal(readLightscaperNativeCatalogSnapshotCurrentV1(database, root.id)?.indexRevision, 12);
 		const reopened = new DatabaseSync(path, { readOnly: true, allowExtension: false });
@@ -74,8 +74,8 @@ test('Lightscaper native summary pages use global key order and SQLite refuses a
 		});
 		assert.deepEqual(collect(database), ids(130)); assert.equal(denied, 0);
 		const page = readLightscaperNativeCatalogSummaryPageCurrentV1(database, 'catalog');
-		assert.equal(page.items.length, 64); assert.equal(Object.isFrozen(page), true); assert.equal(Object.isFrozen(page.items), true);
-		assert.equal(Object.hasOwn(page.items[0], 'versions'), false); assert.equal(database.isTransaction, false);
+		assert.equal(page.items.length, 64); assert.ok(Object.isFrozen(page)); assert.ok(Object.isFrozen(page.items));
+		assert.ok(!Object.hasOwn(page.items[0], 'versions')); assert.equal(database.isTransaction, false);
 	})
 );
 

@@ -32,7 +32,7 @@ test('rename explicitly promotes a legacy recipe without changing any graph iden
 		? { ...mask, schemaVersion: 2, name: 'Café' } : mask) });
 	assert.deepEqual(result.masks.map(videoMaskMatteGraphComputationV1), input.masks);
 	assert.deepEqual(result.effects, input.effects); assert.deepEqual(result.maskBindings, input.maskBindings);
-	assert.deepEqual(input, before); assert.equal(Object.isFrozen(result), true);
+	assert.deepEqual(input, before); assert.ok(Object.isFrozen(result));
 	assert.equal(result.masks.find(mask => mask.id === 'other')?.inputs[0]?.sourceRef, BRUSH);
 });
 
@@ -53,7 +53,7 @@ test('clearing a name restores just that graph V1 and retains the explicitly sel
 	const baseline = recipe(), named = manageImageDevelopMasksV2(baseline, { type: 'rename', maskId: 'selected', name: 'Sky' });
 	const cleared = manageImageDevelopMasksV2(named, { type: 'rename', maskId: 'selected', name: ' \t\n ' });
 	assert.deepEqual(cleared, { ...baseline, processVersion: 2 });
-	assert.equal(cleared.processVersion, 2); assert.equal(Object.hasOwn(cleared.masks.find(mask => mask.id === 'selected')!, 'name'), false);
+	assert.equal(cleared.processVersion, 2); assert.ok(!Object.hasOwn(cleared.masks.find(mask => mask.id === 'selected')!, 'name'));
 	assert.deepEqual(manageImageDevelopMasksV2(named, { type: 'rename', maskId: 'selected', name: '' }), cleared);
 });
 

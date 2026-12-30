@@ -68,7 +68,7 @@ test('native preaborted opaque reason wins hostile collection request reflection
 test('permanent legacy collection retains exact View1/Sidecar1 bytes for genuine Photo2 and refuses full repaired Current Photos', async () => {
 	const legacy = await repairSequenceCurrentFixture({ count: 2, mixed: false });
 	try { await legacy.session.collectionHandoff.withCapture(legacy.manualBinding, view => {
-		assert.equal(view.schemaVersion, 1); assert.equal(Object.hasOwn(view, 'maskRasterReferences'), false);
+		assert.equal(view.schemaVersion, 1); assert.ok(!Object.hasOwn(view, 'maskRasterReferences'));
 		for (const [index, entry] of view.photos.entries()) assert.equal(entry.factsJson,
 			serializePhotoExportSidecarV1(createPhotoExportSidecarV1(legacy.selectedPhotos[index], entry.binding)));
 	}); } finally { await legacy.close(); }

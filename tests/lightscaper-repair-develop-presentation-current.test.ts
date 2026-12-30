@@ -171,7 +171,7 @@ test('fitted display lifetime preserves opaque primary and pinned physical wipes
 		for (const key of ['buffer', 'fill', 'byteLength']) Object.defineProperty(value.frame.pixels, key, { get() { shadows++; throw Error('Display cleanup inspected shadow'); } });
 		throw reason.proxy;
 	}, 'proxy').then(() => ({ success: true }), (error: unknown) => ({ error }));
-	assert.ok('error' in result); assert.equal(Object.is(result.error, reason.proxy), true); assert.equal(shadows, 0); assert.ok(backing?.every(byte => byte === 0)); assert.deepEqual(input.pixels, before);
+	assert.ok('error' in result); assert.ok(Object.is(result.error, reason.proxy)); assert.equal(shadows, 0); assert.ok(backing?.every(byte => byte === 0)); assert.deepEqual(input.pixels, before);
 });
 
 test('display fitting refuses oversized full frames before pixel authority and transferred display output cannot certify cleanup', async () => {

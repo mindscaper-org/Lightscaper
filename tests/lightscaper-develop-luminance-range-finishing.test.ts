@@ -116,7 +116,7 @@ test('actual Frame Close joins held capture cancellation, preserves its opaque r
 		await Promise.race([entered.promise, work]); stop.abort(reason); closing = execution.dispose();
 		assert.equal(execution.dispose(), closing); assert.equal(await remainsPending(work), true); assert.equal(await remainsPending(closing), true);
 	} finally { release.resolve(); await outcome; await (closing ?? execution.dispose()); }
-	const result = await outcome; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true);
+	const result = await outcome; assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason));
 	assert.ok(target.every(byte => byte === 0)); assert.deepEqual([...source], SOURCE);
 });
 

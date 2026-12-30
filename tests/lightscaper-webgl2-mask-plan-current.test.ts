@@ -81,7 +81,7 @@ test('complete checkpoint order distinguishes declared-only, selected disabled o
 			assert.deepEqual(extent(request.descriptor), [request.binding.width, request.binding.height]);
 		}
 		for (const value of [plan, plan.slots, plan.checkpoints, plan.graphAdmissionRequests, ...plan.slots, ...plan.checkpoints,
-			...plan.checkpoints.map(checkpoint => checkpoint.blend), ...plan.graphAdmissionRequests]) assert.equal(Object.isFrozen(value), true);
+			...plan.checkpoints.map(checkpoint => checkpoint.blend), ...plan.graphAdmissionRequests]) assert.ok(Object.isFrozen(value));
 	}
 });
 

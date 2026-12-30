@@ -53,7 +53,7 @@ test('current Close joins a held actual native resource verifier and opaque canc
 		const closing = f.owner.close(); assert.equal(f.owner.close(), closing); assert.equal(await remainsPending(closing), true);
 		await assert.rejects(f.owner.redo(), { code: 'PHOTO_COMMAND_CLOSED' });
 		release.resolve(); const result = await outcome;
-		assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true); await closing;
+		assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason)); await closing;
 		assert.equal(f.owner.history, before); assert.deepEqual(await f.repository().loadPhoto('catalog-1', 'photo-1'), f.seed);
 	} finally { release.resolve(); await outcome; await f.close(); }
 });
@@ -127,7 +127,7 @@ test('current preabort and native abort during inert command admission retain op
 			if (preabort) stop.abort(reason);
 			const unread = new Proxy({}, { ownKeys() { reflected++; if (preabort) assert.fail('Pre-aborted command read'); stop.abort(reason); throw Error('Admission error'); } });
 			const result = await observe(f.owner.execute(unread, { signal: stop.signal }));
-			assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true); assert.equal(reflected, preabort ? 0 : 1);
+			assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason)); assert.equal(reflected, preabort ? 0 : 1);
 			assert.equal(f.owner.history, before); assert.deepEqual(await f.repository().loadPhoto('catalog-1', 'photo-1'), f.seed);
 		}
 	} finally { await f.close(); }

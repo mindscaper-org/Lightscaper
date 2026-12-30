@@ -152,7 +152,7 @@ test('inactive repairs are exact native no-ops, while callback cancellation join
 		output = view.pixels; await Promise.resolve(); abort.abort(reason); return 'unpublishable';
 	}, PROFILE).then(result => ({ ok: true as const, result }), (error: unknown) => ({ ok: false as const, error }));
 	assert.equal(outcome.ok, false); if (outcome.ok) assert.fail('Cancelled native output was published.');
-	assert.equal(Object.is(outcome.error, reason), true); assert.ok(output?.every(sample => sample === 0));
+	assert.ok(Object.is(outcome.error, reason)); assert.ok(output?.every(sample => sample === 0));
 });
 
 test('scalar repair preparation captures closed immutable metadata and reports serial native scratch', () => {
@@ -215,13 +215,13 @@ test('native repair kernel checks exact cancellation before writes and after a r
 	const first = await writeLinearRepairsV1(plan, value.pixels, output, scratch, abort.signal)
 		.then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
 	assert.equal(first.ok, false); if (first.ok) assert.fail('An already cancelled repair wrote output.');
-	assert.equal(Object.is(first.error, reason), true); assert.ok(output.every(sample => sample === 17));
+	assert.ok(Object.is(first.error, reason)); assert.ok(output.every(sample => sample === 17));
 	const during = new AbortController(), timer = setTimeout(() => { during.abort(reason); }, 0);
 	try {
 		const result = await writeLinearRepairsV1(plan, value.pixels, output, scratch, during.signal)
 			.then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
 		assert.equal(result.ok, false); if (result.ok) assert.fail('A cancelled native repair completed.');
-		assert.equal(Object.is(result.error, reason), true); assert.deepEqual(value.pixels, before);
+		assert.ok(Object.is(result.error, reason)); assert.deepEqual(value.pixels, before);
 	} finally { clearTimeout(timer); output.fill(0); scratch.fill(0); }
 });
 

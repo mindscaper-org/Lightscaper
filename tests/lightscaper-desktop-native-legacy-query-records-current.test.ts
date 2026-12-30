@@ -22,7 +22,7 @@ test('Lightscaper native Legacy Query1 row reader retains exact Current1/2/3 pro
 	for (const photo of [current, upgradePhotoDocumentV2(current), upgradePhotoDocumentCurrentV1(current)]) {
 		const row = projectPhotoQueryRowV1(photo), actual = readLightscaperNativeLegacyQueryRowCurrentV1(nativeRow(photo));
 		assert.deepEqual(actual, row); assert.ok(Object.isFrozen(actual)); assert.ok(Object.isFrozen(actual.summary));
-		assert.equal(Object.hasOwn(actual, 'photoRevision'), false); assert.equal(actual.summary.photoRevision, photo.revision);
+		assert.ok(!Object.hasOwn(actual, 'photoRevision')); assert.equal(actual.summary.photoRevision, photo.revision);
 	}
 	const row = projectPhotoQueryRowV1(current);
 	for (const change of [{ photo_key: 'catalog|wrong' }, { catalog_id: 'other' }, { photo_id: 'wrong' }, { photo_revision: 1 },

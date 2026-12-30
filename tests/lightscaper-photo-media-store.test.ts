@@ -131,11 +131,11 @@ test('Photo originals use durable byte chunks when OPFS is unavailable', async (
 		await store.mediaRepository.writeAsset('byte-backed-original', new Blob([bytes]), { name: 'Original.dng' });
 		const asset = setup.backing.records(setup.databaseName, 'mediaAssets')[0];
 		assert.equal(asset.storage, 'indexeddb-media-chunks-v1');
-		assert.equal(Object.hasOwn(asset, 'blob'), false);
+		assert.ok(!Object.hasOwn(asset, 'blob'));
 		const chunks = setup.backing.records(setup.databaseName, 'mediaAssetChunks');
 		assert.equal(chunks.length, 1);
 		assert.equal(chunks[0].payloadEncoding, 'array-buffer-v1');
-		assert.equal(Object.hasOwn(chunks[0], 'payload'), false);
+		assert.ok(!Object.hasOwn(chunks[0], 'payload'));
 		assert.deepEqual(new Uint8Array(chunks[0].payloadBytes as ArrayBuffer), bytes);
 	} finally { await store.close(); }
 	const reopened = setup.create();
@@ -435,7 +435,7 @@ test('the bound original verifier supplies the catalog publication callback dire
 test('the public media port exposes only originals and custody', async () => {
 	const setup = fixture();
 	const store = setup.create();
-	assert.equal(Object.isFrozen(store.mediaRepository), true);
+	assert.ok(Object.isFrozen(store.mediaRepository));
 	assert.deepEqual(Object.keys(store.mediaRepository).sort(), ['beginAssetWrite', 'catalogOriginals',
 		'deleteAsset', 'getAssetMetadata', 'inspectCatalogOriginalBody', 'loadAsset', 'restoreCatalogOriginalBody', 'writeAsset']);
 	for (const method of ['saveDerivative', 'loadDerivative', 'assetRecords', 'beginAssetMaintenance']) {

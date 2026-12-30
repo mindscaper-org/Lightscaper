@@ -82,7 +82,7 @@ test('Light RAW held native consumer cancellation joins before opaque reason and
 	const observed = work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
 	try { await entered.promise; stop.abort(reason.proxy); assert.equal(await remainsPending(work), true); assert.ok(original?.some(value => value !== 0)); }
 	finally { release.resolve(); }
-	const outcome = await observed; if (outcome.ok) assert.fail('Cancelled native borrower completed.'); assert.equal(Object.is(outcome.error, reason.proxy), true);
+	const outcome = await observed; if (outcome.ok) assert.fail('Cancelled native borrower completed.'); assert.ok(Object.is(outcome.error, reason.proxy));
 	assert.ok(original && words); assert.ok(original.every(value => value === 0)); assert.ok(words.every(value => value === 0)); assert.equal(f.workers.active(), 0);
 });
 

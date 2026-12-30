@@ -17,7 +17,7 @@ async function open(fixture: WriterAcquisitionFixture, client: OpfsSyncWorkerCli
 	fixture.seed(PRIOR_PATH, PRIOR); fixture.path = PATH;
 	assert.equal(await client.initialize(fixture.directory as unknown as FileSystemDirectoryHandle), true);
 	const writer = await client.openWriter('media-asset-chunk-write', PATH);
-	assert.equal(Object.isFrozen(writer), true); await writer.write(BYTES);
+	assert.ok(Object.isFrozen(writer)); await writer.write(BYTES);
 	assert.deepEqual(fixture.file().bytes, BYTES);
 	return writer;
 }
@@ -60,7 +60,7 @@ async function abortControl(failure?: Error): Promise<void> {
 		await assert.rejects(writer.write(Uint8Array.of(0)), /closed/u);
 		caller.abort(reason); closing = lifetime.close(async () => { resources++; client.close(); });
 		assert.equal(lifetime.close(async () => assert.fail('Second resource cleanup.')), closing);
-		caller.abort(Symbol('later cancellation')); assert.ok(joined); assert.equal(Object.is(joined.reason, reason), true);
+		caller.abort(Symbol('later cancellation')); assert.ok(joined); assert.ok(Object.is(joined.reason, reason));
 		await assert.rejects(lifetime.operation(async () => assert.fail('New work entered.')), /closed/u);
 		await pastDeadline(work, closing, () => resources); retained(fixture); assert.equal(worker.terminated, 0);
 		assert.equal(duplicate, aborting, 'Every duplicate abort must join the cached physical cleanup.');
@@ -72,9 +72,9 @@ async function abortControl(failure?: Error): Promise<void> {
 		if (!result.ok) {
 			assert.ok(failure); assert.ok(result.error instanceof Error);
 			assert.equal(result.error.name, failure.name); assert.equal(result.error.message, failure.message);
-			assert.equal(repeated.ok, false); if (!repeated.ok) assert.equal(Object.is(repeated.error, result.error), true);
+			assert.equal(repeated.ok, false); if (!repeated.ok) assert.ok(Object.is(repeated.error, result.error));
 			const later = await observed(writer.abort()); assert.equal(later.ok, false);
-			if (!later.ok) assert.equal(Object.is(later.error, result.error), true);
+			if (!later.ok) assert.ok(Object.is(later.error, result.error));
 			retained(fixture);
 		} else {
 			assert.equal(fixture.files.has(PATH), false); assert.deepEqual(fixture.file().bytes, BYTES);
@@ -120,9 +120,9 @@ async function completedCloseCleanup(failure?: Error) {
 		if (!result.ok) {
 			if (failure) {
 				assert.ok(result.error instanceof Error); assert.equal(result.error.name, failure.name); assert.equal(result.error.message, failure.message);
-				assert.equal(repeated.ok, false); if (!repeated.ok) assert.equal(Object.is(repeated.error, result.error), true);
+				assert.equal(repeated.ok, false); if (!repeated.ok) assert.ok(Object.is(repeated.error, result.error));
 				retained(fixture);
-			} else { assert.equal(Object.is(result.error, reason), true); assert.equal(repeated.ok, true); assert.equal(fixture.files.has(PATH), false); }
+			} else { assert.ok(Object.is(result.error, reason)); assert.equal(repeated.ok, true); assert.equal(fixture.files.has(PATH), false); }
 		}
 		assert.equal(writer.abort(), aborting); assert.equal(resources, 1); assert.equal(worker.terminated, 1);
 		assert.deepEqual(fixture.files.get(PRIOR_PATH)?.bytes, PRIOR);
@@ -178,11 +178,11 @@ for (const terminal of ['worker-fault', 'client-close'] as const) test(`admitted
 		if (terminal === 'worker-fault') worker.fail(fault); else client.close();
 		const result = await work; await closing; assert.equal(result.ok, false);
 		if (!result.ok) {
-			if (terminal === 'worker-fault') assert.equal(Object.is(result.error, fault), true);
+			if (terminal === 'worker-fault') assert.ok(Object.is(result.error, fault));
 			else { assert.ok(result.error instanceof Error); assert.match(result.error.message, /worker is closed/iu); }
 			assert.ok(aborting); assert.equal(writer.abort(), aborting);
 			const duplicate = await observed(writer.abort()); assert.equal(duplicate.ok, false);
-			if (!duplicate.ok) assert.equal(Object.is(duplicate.error, result.error), true);
+			if (!duplicate.ok) assert.ok(Object.is(duplicate.error, result.error));
 		}
 		assert.deepEqual(beforeFault, { work: true, close: true, resources: 0, terminated: 0 });
 		assert.equal(resources, 1); assert.equal(worker.terminated, 1); assert.equal(client.isAvailable(), false); retained(fixture);

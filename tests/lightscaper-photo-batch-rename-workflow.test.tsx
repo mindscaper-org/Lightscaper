@@ -56,7 +56,7 @@ test('selection capture snapshots bounded page-order IDs before acquisition and 
 		const ids = ['a', 'b']; let pending: Promise<void> | undefined;
 		await act(async () => { pending = mounted.current.readBatchRenameSelection(ids); await settle(); }); ids.reverse();
 		await act(async () => { factory.resolve(owner); await pending; });
-		assert.deepEqual(selected, ['a', 'b']); assert.equal(Object.isFrozen(selected), true);
+		assert.deepEqual(selected, ['a', 'b']); assert.ok(Object.isFrozen(selected));
 		assert.equal(mounted.current.batchRenameSnapshot, snapshot);
 		const admitted = mounted.current.planBatchRename({ ...snapshot, rename });
 		assert.ok(!(admitted instanceof Promise)); assert.equal(plans, 1); assert.deepEqual(admitted, plan);

@@ -54,7 +54,7 @@ for (const process of [1, 2] as const) test(`Light Photo${process} master preser
 	assert.deepEqual(photo.metadata, f.request.metadata); assert.deepEqual(photo.extractedMetadata, f.request.extractedMetadata);
 	assert.deepEqual(parsePhotoDocumentV1OrV2(serializePhotoDocumentV1OrV2(photo)), photo); assert.deepEqual(f.request, before);
 	assert.ok(Object.isFrozen(photo)); assert.ok(Object.isFrozen(photo.original)); assert.ok(Object.isFrozen(photo.versions[0]!.develop.effects));
-	assert.equal(Object.hasOwn(photo, 'source'), false); assert.equal(Object.hasOwn(photo, 'provenance'), false);
+	assert.ok(!Object.hasOwn(photo, 'source')); assert.ok(!Object.hasOwn(photo, 'provenance'));
 });
 
 for (const process of [1, 2] as const) test(`Light selected virtual copy process ${process} retains its role/name/time beside a fresh neutral master`, () => {

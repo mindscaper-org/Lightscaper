@@ -96,7 +96,7 @@ test('RAW reader propagates an exact opaque cancellation only after the accepted
 		const work = reader.withCanonicalFrame(async frame => { assert.ok(frame.pixels instanceof Uint16Array); held = frame.pixels; entered.resolve(); await release.promise; }, stop.signal)
 			.then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
 		try { await entered.promise; stop.abort(reason); assert.equal(await remainsPending(work), true); release.resolve(); const outcome = await work;
-			assert.equal(outcome.ok, false); if (!outcome.ok) assert.equal(Object.is(outcome.error, reason), true); assert.ok(held!.every(word => word === 0));
+			assert.equal(outcome.ok, false); if (!outcome.ok) assert.ok(Object.is(outcome.error, reason)); assert.ok(held!.every(word => word === 0));
 		} finally { release.resolve(); await work; await reader.closeAndJoin(); }
 	}); } finally { release.resolve(); await f.close(); }
 });

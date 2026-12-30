@@ -16,7 +16,7 @@ const receipt = { schemaVersion: 1, kind: 'native-photo-library-restore-ready', 
 const value = () => ({ schemaVersion: 1, kind: 'native-photo-library-restore-commit', previous: before, replacement: after, allocation,
 	registryOwner: '1'.repeat(32), manifestSha256: '2'.repeat(64), receipt });
 void test('Lightscaper native selection keeps default/restored generations explicit and detached without browser names', () => {
-	for (const input of [before, after]) { const result = selection(input); assert.deepEqual(result, input); assert.notEqual(result, input); assert.equal(Object.isFrozen(result), true); }
+	for (const input of [before, after]) { const result = selection(input); assert.deepEqual(result, input); assert.notEqual(result, input); assert.ok(Object.isFrozen(result)); }
 	assert.equal(POINTER, 'photo-library:native-selected-v1'); assert.equal(ACTIVE, 'photo-library:native-restore-active-v1');
 	assert.equal(commitKey(allocation.namespaceToken), `photo-library:native-restore-commit-v1:${allocation.namespaceToken}`);
 });
@@ -25,7 +25,7 @@ void test('Lightscaper native selection admission never mutates exact stored poi
 	const exact = canonicalKeyValueComparison(input); assert.deepEqual(selection(input), before); assert.equal(canonicalKeyValueComparison(input), exact);
 });
 void test('Lightscaper native permanent commit admits complete same-catalog fresh generation plus native ready facts', () => {
-	const result = commit(value()); assert.deepEqual(result, value()); assert.equal(Object.isFrozen(result), true);
+	const result = commit(value()); assert.deepEqual(result, value()); assert.ok(Object.isFrozen(result));
 	assert.notEqual(result.previous, before); assert.notEqual(result.receipt, receipt); assert.ok(new TextEncoder().encode(JSON.stringify(result)).length <= 4096);
 });
 for (const [label, patch] of [

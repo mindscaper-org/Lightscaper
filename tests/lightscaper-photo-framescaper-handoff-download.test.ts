@@ -127,7 +127,7 @@ test('Light collection delivery starts picker in the gesture and returns only ac
 	input.prepareSave = value => { events.push('picker'); assert.equal(value.purpose, 'project-copy'); assert.equal(value.suggestedName, 'Selected collection.fscape');
 		return { mode: 'blob', fileName: 'Chosen.fscape', target: { browserDownload: true } }; };
 	input.target.checkCurrent = async () => { events.push('current'); };
-	input.buildArchive = async value => { events.push('archive'); assert.deepEqual(value.binding, input.target.binding); assert.equal(Object.hasOwn(value.binding, 'photoId'), false);
+	input.buildArchive = async value => { events.push('archive'); assert.deepEqual(value.binding, input.target.binding); assert.ok(!Object.hasOwn(value.binding, 'photoId'));
 		return { blob, fileName: 'Selected collection.fscape', projectId: 'project', sequenceId: 'sequence', photoCount: 2 }; };
 	input.saveFile = value => { assert.equal(value.suggestedName, 'Chosen.fscape'); assert.equal(value.blob, blob); return { method: 'download', fileName: 'Chosen.fscape', size: 3 }; };
 	const work = controller.startCollection(input); assert.deepEqual(events, ['picker']);

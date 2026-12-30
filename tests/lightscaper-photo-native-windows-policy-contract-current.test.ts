@@ -116,5 +116,5 @@ void test('opaque cancellation joins the actual host query and contained control
  let watching = true; const entered = (async () => { while (watching) { try { await readFile(f.marker); return true; } catch (error) { if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error; } context.signal.throwIfAborted(); await new Promise(resolve => setTimeout(resolve, 10)); } return false; })();
  let actualHostEntered: boolean; try { actualHostEntered = await Promise.race([entered, operation.then(() => false, () => false)]); } finally { watching = false; await entered; } assert.equal(actualHostEntered, true, 'the actual host query must enter before cancellation');
  controller.abort(reason); const outcome = await operation.then(() => ({ rejected: false, reason: undefined }), error => ({ rejected: true, reason: error as unknown }));
- assert.equal(outcome.rejected, true); assert.equal(Object.is(outcome.reason, reason), true); assert.equal(traps, 0); assert.equal(await readFile(f.stopped, 'utf8'), 'host-joined');
+ assert.equal(outcome.rejected, true); assert.ok(Object.is(outcome.reason, reason)); assert.equal(traps, 0); assert.equal(await readFile(f.stopped, 'utf8'), 'host-joined');
 }, 'config-hold'));

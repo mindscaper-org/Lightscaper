@@ -127,9 +127,9 @@ for (const same of [true, false]) test(`Scoped collection preserves ${same ? 'sa
 		const primary = Symbol('Collection failed'), cleanup = same ? primary : Symbol('Group cleanup failed');
 		f.hooks.close = async () => { throw cleanup; };
 		const outcome = await f.capture(() => { throw primary; }).then(() => ({ error: undefined as unknown }), (error: unknown) => ({ error }));
-		if (same) assert.equal(Object.is(outcome.error, primary), true);
+		if (same) assert.ok(Object.is(outcome.error, primary));
 		else { assert.ok(outcome.error instanceof AggregateError); assert.equal(outcome.error.errors.length, 2);
-			assert.equal(Object.is(outcome.error.errors[0], primary), true); assert.equal(Object.is(outcome.error.errors[1], cleanup), true); }
+			assert.ok(Object.is(outcome.error.errors[0], primary)); assert.ok(Object.is(outcome.error.errors[1], cleanup)); }
 		assert.equal(f.calls().closes, 1);
 	})
 );
@@ -144,7 +144,7 @@ test('Scoped group capability and receiver are captured by actual Session constr
 test('Permanent legacy collection keeps strict View1 facts while using complete scoped group acquisition', { timeout: 15_000 }, async context =>
 	fixture(context, async f => {
 		await f.session.collectionHandoff.withCapture(f.base.manualBinding, async view => {
-			assert.equal(view.schemaVersion, 1); assert.equal(Object.hasOwn(view, 'maskRasterReferences'), false);
+			assert.equal(view.schemaVersion, 1); assert.ok(!Object.hasOwn(view, 'maskRasterReferences'));
 			assert.equal(f.requests[0].length, f.base.selectedPhotos.length);
 			for (const entry of view.photos) await view.withOriginal(entry.binding.photoId, async body => {
 				assert.equal(sha(new Uint8Array(await body.arrayBuffer())), entry.original.contentSha256);

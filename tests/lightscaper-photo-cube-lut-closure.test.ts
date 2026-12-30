@@ -20,7 +20,7 @@ test('a scalar collector admits both explicit state versions without upgrading o
 	closure.addDevelop(active); closure.addDevelop(disabled); closure.addDevelop(state(2));
 	active.effects[0].params.lut.domainMin[0] = -1; disabled.effects.length = 0;
 	const refs = closure.finish(); assert.deepEqual(refs, [reference(1), reference(2)]);
-	assert.equal(Object.isFrozen(refs), true); assert.equal(Object.isFrozen(refs[0].domainMin), true);
+	assert.ok(Object.isFrozen(refs)); assert.ok(Object.isFrozen(refs[0].domainMin));
 	assert.equal(closure.finish(), refs);
 	assert.throws(() => closure.addDevelop(state(3)), /sealed/iu);
 });

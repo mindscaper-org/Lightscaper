@@ -148,10 +148,10 @@ for (const shared of [false, true]) void test(`Current image handoff preserves $
 		const outcome = await f.image(() => { throw primary; }).then(() => ({ failed: false, error: undefined as unknown }),
 			(error: unknown) => ({ failed: true, error }));
 		assert.equal(outcome.failed, true); assert.equal(f.calls().releases, 1);
-		if (shared) assert.equal(Object.is(outcome.error, primary), true);
+		if (shared) assert.ok(Object.is(outcome.error, primary));
 		else {
 			assert.ok(outcome.error instanceof AggregateError); assert.equal(outcome.error.errors.length, 2);
-			assert.equal(Object.is(outcome.error.errors[0], primary), true); assert.equal(Object.is(outcome.error.errors[1], cleanup), true);
+			assert.ok(Object.is(outcome.error.errors[0], primary)); assert.ok(Object.is(outcome.error.errors[1], cleanup));
 		}
 	});
 });

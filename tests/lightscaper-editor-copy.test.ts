@@ -41,12 +41,12 @@ test('the lazy photo source preserves every corrected English and German flat id
 		assert.equal(translations?.[key], copy.de[key], key);
 		assert.equal(EDITOR_ENGLISH_COPY[key], copy.en[key], key);
 		assert.equal(german[key], copy.de[key], key);
-		assert.equal(Object.hasOwn(SITE_COPY_BY_LOCALE.en, key), false, key);
-		assert.equal(Object.hasOwn(LIGHTSCAPER_BRAND_COPY_DE, key), false, key);
+		assert.ok(!Object.hasOwn(SITE_COPY_BY_LOCALE.en, key), key);
+		assert.ok(!Object.hasOwn(LIGHTSCAPER_BRAND_COPY_DE, key), key);
 	}
 	for (const key of ['lightscaperTitle', 'lightscaperMetaDescription', 'photoEditor', 'workspacePhoto'] as const) {
-		assert.equal(Object.hasOwn(SITE_COPY_BY_LOCALE.en, key), true, key);
-		assert.equal(Object.hasOwn(LIGHTSCAPER_BRAND_COPY_DE, key), true, key);
+		assert.ok(Object.hasOwn(SITE_COPY_BY_LOCALE.en, key), key);
+		assert.ok(Object.hasOwn(LIGHTSCAPER_BRAND_COPY_DE, key), key);
 		assert.equal(german[key], LIGHTSCAPER_BRAND_COPY_DE[key], key);
 	}
 	assert.equal(german.productEditors, 'Editoren');

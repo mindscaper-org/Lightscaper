@@ -19,7 +19,7 @@ async function select(mounted: Awaited<ReturnType<typeof mountPhotoImportUi>>, f
 test('default plain submission omits settings and closes only after the acknowledged asynchronous outcome', async () => {
 	const held = deferred<PhotoLibraryImportGestureReceiptV1>(), props = { ...importDialogProps() }; let closes = 0, reads = 0, calls = 0;
 	props.onClose = () => { closes++; }; props.readPresets = async () => { reads++; return { revision: 0, presets: [] }; };
-	props.onImport = (files, options) => { calls++; assert.equal(files[0], source); assert.equal(Object.hasOwn(options ?? {}, 'settings'), false); return held.promise; };
+	props.onImport = (files, options) => { calls++; assert.equal(files[0], source); assert.ok(!Object.hasOwn(options ?? {}, 'settings')); return held.promise; };
 	const mounted = await mountPhotoImportUi(() => <PhotoImportDialog {...props} />);
 	try {
 		await select(mounted); await mounted.event('form', 'onSubmit', { preventDefault() {} });

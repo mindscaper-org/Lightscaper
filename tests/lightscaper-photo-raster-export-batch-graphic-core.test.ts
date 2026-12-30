@@ -26,7 +26,7 @@ test('batch scalar capture retains a detached graphic fingerprint and placement'
 	const raw = { ...intent, opacity: Number(intent.opacity) }, plan = capturePhotoRasterExportBatchV1({ ...input(), graphicWatermark: raw });
 	assert.deepEqual(Reflect.get(plan, 'graphicWatermark'), intent); raw.opacity = 0.2;
 	assert.deepEqual(Reflect.get(plan, 'graphicWatermark'), intent);
-	assert.equal(Object.isFrozen(Reflect.get(plan, 'graphicWatermark')), true);
+	assert.ok(Object.isFrozen(Reflect.get(plan, 'graphicWatermark')));
 });
 
 async function fixture() {

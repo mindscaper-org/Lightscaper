@@ -35,7 +35,7 @@ test('a 64-name page retains unseen loaded-preset IDs and changes only explicitl
 		await mounted.event('[data-import-keywords-next]', 'onClick'); assert.equal(mounted.dom.container.querySelectorAll('[data-membership-id]').length, 6);
 		await mounted.event('[data-membership-remove="keyword-069"]', 'onClick');
 		await mounted.event('[data-definition-choose="extra"]', 'onClick'); await mounted.event('[data-import-keyword-add]', 'onClick');
-		assert.deepEqual(new Set(value), new Set([...ids.slice(0, -1), 'extra'])); assert.equal(Object.isFrozen(value), true);
+		assert.deepEqual(new Set(value), new Set([...ids.slice(0, -1), 'extra'])); assert.ok(Object.isFrozen(value));
 	} finally { await mounted.dispose(); }
 });
 

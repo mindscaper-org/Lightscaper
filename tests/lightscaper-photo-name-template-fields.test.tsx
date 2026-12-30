@@ -24,7 +24,7 @@ test('both menu workflows preserve exact Unicode and detached numeric drafts thr
 			await mounted.event(`[data-${dataPrefix}-sequence-start]`, 'onChange', { currentTarget: { valueAsNumber: 7 } });
 			await mounted.event(`[data-${dataPrefix}-sequence-padding]`, 'onChange', { currentTarget: { valueAsNumber: 6 } });
 			assert.deepEqual(value, { template, sequenceStart: 7, sequencePadding: 6 });
-			assert.equal(Object.isFrozen(value), true); assert.equal(initial.sequenceStart, 1);
+			assert.ok(Object.isFrozen(value)); assert.equal(initial.sequenceStart, 1);
 			assert.equal(reactProps(mounted.dom.one(`[data-${dataPrefix}-template]`)).maxLength, 256);
 			assert.equal(reactProps(mounted.dom.one(`[data-${dataPrefix}-sequence-padding]`)).max, 16);
 		} finally { await mounted.dispose(); }
@@ -38,7 +38,7 @@ test('cleared numeric input remains an unadmitted draft rather than fabricating 
 	const mounted = await mountPhotoImportUi(() => <Harness />);
 	try {
 		await mounted.event('[data-batch-rename-sequence-start]', 'onChange', { currentTarget: { valueAsNumber: NaN } });
-		assert.equal(Number.isNaN(value.sequenceStart), true);
+		assert.ok(Number.isNaN(value.sequenceStart));
 		assert.equal(mounted.dom.one('[data-batch-rename-sequence-start]').value, '');
 	} finally { await mounted.dispose(); }
 });

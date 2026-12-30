@@ -11,7 +11,7 @@ test('Current metadata authoring keeps the complete source setting while existin
 	const original = setImageDevelopRawDevelopmentCurrentV1(defaultImageDevelopStateV1(), { schemaVersion: 1, mode: 'recovery' });
 	assert.equal(original.processVersion, 4); const before = JSON.stringify(original);
 	const editable = prepareImageDevelopAuthoringCurrentV1(original); assert.equal(editable.processVersion, 3);
-	assert.equal(Object.hasOwn(editable, 'rawDevelopment'), false);
+	assert.ok(!Object.hasOwn(editable, 'rawDevelopment'));
 	const edited = normalizeImageDevelopStateV3({ ...editable, geometry: { ...editable.geometry, rotationDegrees: 90 } });
 	const result = retainImageDevelopRawDevelopmentCurrentV1(original, edited); assert.equal(result.processVersion, 4);
 	assert.ok(result.processVersion === 4 && editable.processVersion === 3); assert.equal(result.rawDevelopment.mode, 'recovery');

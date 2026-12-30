@@ -91,7 +91,7 @@ test('held range output and observed coverage join opaque cancellation before ei
 	const outcome = work.then(() => ({ failed: false, error: undefined as unknown }), error => ({ failed: true, error: error as unknown }));
 	try { await Promise.race([entered.promise, work]); stop.abort(reason); assert.equal(await remainsPending(work), true); assert.deepEqual([...(pixels ?? [])], EXPECTED); assert.equal(coverage?.[1], 223); }
 	finally { release.resolve(); await outcome; }
-	const result = await outcome; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true);
+	const result = await outcome; assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason));
 	assert.ok(pixels?.every(value => value === 0)); assert.ok(coverage?.every(value => value === 0)); assert.deepEqual([...frame.pixels], PIXELS);
 });
 

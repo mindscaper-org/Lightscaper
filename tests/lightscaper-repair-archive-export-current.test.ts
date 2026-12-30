@@ -188,7 +188,7 @@ test('opaque provisional brush failure retains distinct rollback; positive nativ
 	try { await importArchive(blob, async () => ({ ...failed.stage, async writeMaskRaster() { throw primary; }, async rollback() { failed.events.push('rollback'); throw cleanup; } })); }
 	catch (error) { failure = error; }
 	const observed = leaves(failure, [primary, cleanup]); assert.equal(observed.length, 2);
-	assert.equal(Object.is(observed[0], primary), true); assert.equal(Object.is(observed[1], cleanup), true); assert.equal(failed.events.includes('publish'), false);
+	assert.ok(Object.is(observed[0], primary)); assert.ok(Object.is(observed[1], cleanup)); assert.equal(failed.events.includes('publish'), false);
 	const stop = new AbortController(), destination = target(); await importArchive(blob, async () => ({ ...destination.stage,
 		async publish() { destination.events.push('publish'); stop.abort(primary); } }), { signal: stop.signal }); assert.equal(destination.events.at(-1), 'publish');
 });
@@ -229,7 +229,7 @@ test('Current source next failure joins held return and retains each distinct op
 	assert.equal(await Promise.race([retiring.promise.then(() => true), outcome.then(() => false)]), true);
 	assert.equal(await remainsPending(outcome), true); returnRelease.resolve(); const result = await outcome; assert.ok(result.failed);
 	const failures = leaves(result.error, [primary, cleanup]); assert.equal(failures.length, 2);
-	assert.equal(Object.is(failures[0], primary), true); assert.equal(Object.is(failures[1], cleanup), true); assert.equal(returns, 1);
+	assert.ok(Object.is(failures[0], primary)); assert.ok(Object.is(failures[1], cleanup)); assert.equal(returns, 1);
 });
 
 test('legacy export/read frontdoors permanently refuse repaired Photos, Row3 and Archive7 before target publication', async () => {

@@ -38,8 +38,8 @@ function plain3() { return { ...defaultImageDevelopStateV1(), processVersion: 3,
 test('strict process3 has mandatory empty repairs and detached deeply frozen scalar state', () => {
 	const input = plain3(), result = normalizeImageDevelopStateV3(input);
 	assert.deepEqual(result, input); assert.equal(result.processVersion, 3);
-	assert.equal(Object.isFrozen(result), true); assert.equal(Object.isFrozen(result.repairs), true);
-	assert.equal(Object.isFrozen(result.repairs.spots), true); assert.equal(Object.isFrozen(result.geometry), true);
+	assert.ok(Object.isFrozen(result)); assert.ok(Object.isFrozen(result.repairs));
+	assert.ok(Object.isFrozen(result.repairs.spots)); assert.ok(Object.isFrozen(result.geometry));
 	assert.notEqual(result, input); assert.notEqual(result.repairs, input.repairs);
 	assert.deepEqual(normalizeImageDevelopStateCurrentV1(input), result);
 });
@@ -53,8 +53,8 @@ test('process3 retains complete named and resource-bearing process2 metadata wit
 	assert.equal(result.masks[0]?.inputs.find(value => value.name === 'Unused')?.sourceRef, 'external-unused');
 	assert.equal(result.effects[1]?.enabled, false); assert.deepEqual(result.effects[1], legacy.effects[1]);
 	assert.deepEqual(result.repairs.spots.map(value => value.id), ['first', 'second']);
-	assert.equal(Object.isFrozen(result.repairs.spots[0]?.source), true);
-	assert.equal(Object.isFrozen(result.masks[0]?.inputs), true); assert.deepEqual(input, before);
+	assert.ok(Object.isFrozen(result.repairs.spots[0]?.source));
+	assert.ok(Object.isFrozen(result.masks[0]?.inputs)); assert.deepEqual(input, before);
 	input.repairs.spots[0].source.x = 0.9; input.masks[0].name = 'Changed'; input.masks[0].inputs[0].sourceRef = 'changed';
 	assert.deepEqual(result, { ...legacy, processVersion: 3, repairs: before.repairs });
 });
@@ -64,7 +64,7 @@ test('the current dispatcher preserves old owners and their exact canonical byte
 	for (const value of [v1, v2]) {
 		const result = normalizeImageDevelopStateCurrentV1(value);
 		assert.equal(JSON.stringify(result), JSON.stringify(value)); assert.equal(result.processVersion, value.processVersion);
-		assert.equal(Object.hasOwn(result, 'repairs'), false);
+		assert.ok(!Object.hasOwn(result, 'repairs'));
 	}
 	assert.equal(JSON.stringify(normalizeImageDevelopStateV1(v1)), JSON.stringify(v1));
 	assert.equal(JSON.stringify(normalizeImageDevelopStateV2(v2)), JSON.stringify(v2));
@@ -141,7 +141,7 @@ test('only explicit repair replacement promotes process1 or process2 and preserv
 		const before = structuredClone(value), repairs = { schemaVersion: 1, spots: [spot()] };
 		const result = replaceImageDevelopRepairSpotsV1(value, repairs);
 		assert.deepEqual(result, { ...before, processVersion: 3, repairs });
-		assert.deepEqual(value, before); assert.equal(Object.isFrozen(result.repairs.spots[0]), true);
+		assert.deepEqual(value, before); assert.ok(Object.isFrozen(result.repairs.spots[0]));
 		repairs.spots[0].target.x = 0.1; assert.equal(result.repairs.spots[0]?.target.x, 0.7);
 		assert.equal(normalizeImageDevelopStateCurrentV1(value).processVersion, value.processVersion);
 	}

@@ -150,7 +150,7 @@ test('held borrowed coverage joins before opaque cancellation settles and every 
 		await entered.promise; stop.abort(revoked.proxy); assert.equal(await remainsPending(work), true);
 		assert.deepEqual(borrowed && [...borrowed], [128, 128, 128, 128]);
 	} finally { release.resolve(); }
-	const result = await outcome; assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, revoked.proxy), true);
+	const result = await outcome; assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, revoked.proxy));
 	assert.ok(borrowed?.every(byte => byte === 0));
 });
 
@@ -175,7 +175,7 @@ test('a graph subset cannot hide the live retained resource peak of its genuine 
 		}
 	});
 	const result = await parent.then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
-	assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, budgetFailure), true); assert.equal(delivered, 0);
+	assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, budgetFailure)); assert.equal(delivered, 0);
 });
 
 test('yielded scoped graph observes its native scope cancellation with absent or independent request signal', async () => {
@@ -190,9 +190,9 @@ test('yielded scoped graph observes its native scope cancellation with absent or
 			await Promise.resolve(); assert.equal(delivered, 0); stop.abort(revoked.proxy); await child;
 		}, stop.signal);
 		const parentResult = await parent.then(() => ({ ok: true as const }), (error: unknown) => ({ ok: false as const, error }));
-		assert.equal(parentResult.ok, false); if (!parentResult.ok) assert.equal(Object.is(parentResult.error, revoked.proxy), true);
+		assert.equal(parentResult.ok, false); if (!parentResult.ok) assert.ok(Object.is(parentResult.error, revoked.proxy));
 		assert.ok(child); const result = await child; assert.equal(result.ok, false);
-		if (!result.ok) assert.equal(Object.is(result.error, revoked.proxy), true);
+		if (!result.ok) assert.ok(Object.is(result.error, revoked.proxy));
 		assert.equal(delivered, 0); assert.equal(requestStop.signal.aborted, false);
 	}
 });
@@ -216,9 +216,9 @@ test('scoped consumer joins before native scope cancellation rejects independent
 			stop.abort(revoked.proxy); assert.equal(await remainsPending(parent), true);
 			assert.ok(child); assert.equal(await remainsPending(child), true); assert.deepEqual(borrowed && [...borrowed], [128, 128, 128, 128]);
 		} finally { release.resolve(); await outcome; if (child) await child; }
-		const result = await outcome; assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, revoked.proxy), true);
+		const result = await outcome; assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, revoked.proxy));
 		assert.ok(child); const childResult = await child; assert.equal(childResult.ok, false);
-		if (!childResult.ok) assert.equal(Object.is(childResult.error, revoked.proxy), true);
+		if (!childResult.ok) assert.ok(Object.is(childResult.error, revoked.proxy));
 		assert.ok(borrowed?.every(byte => byte === 0)); assert.equal(requestStop.signal.aborted, false);
 	}
 });

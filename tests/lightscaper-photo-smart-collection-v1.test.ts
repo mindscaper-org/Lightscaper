@@ -205,7 +205,7 @@ test('empty retained state preserves monotonic revision and bounded collection c
 	for (const input of [{ ...state, schemaVersion: 2 }, { ...state, kind: 'photo-smart-collection' }, { ...state, extra: 1 },
 		{ ...state, collectionCount: 10_001 }, { ...state, collectionCount: -1 }, { ...state, collectionCount: 0.5 },
 		{ ...state, revision: Number.MAX_SAFE_INTEGER + 1 }, { ...state, revision: NaN }]) assert.throws(() => normalizePhotoSmartCollectionsStateV1(input));
-	assert.equal(Object.is(normalizePhotoSmartCollectionsStateV1({ ...state, revision: -0 }).revision, -0), false);
+	assert.ok(!Object.is(normalizePhotoSmartCollectionsStateV1({ ...state, revision: -0 }).revision, -0));
 });
 
 test('seeded round trips preserve complete query identity and deterministic reference projection', () => {

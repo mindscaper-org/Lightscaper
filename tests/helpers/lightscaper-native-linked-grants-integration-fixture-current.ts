@@ -87,8 +87,8 @@ export async function invokeGrantUnknownCurrentV1(owner: Owner | typeof Grants, 
 }
 export function grantProjectionCurrentV1(value: Grant) {
 	assert.deepEqual(Object.keys(value).sort(), ['displayName', 'grantId', 'revision', 'revoked']);
-	assert.match(value.grantId, /^[0-9a-f]{64}$/u); assert.equal(Object.isFrozen(value), true);
-	assert.equal(typeof value.displayName, 'string'); assert.equal(Number.isSafeInteger(value.revision), true); assert.equal(typeof value.revoked, 'boolean');
+	assert.match(value.grantId, /^[0-9a-f]{64}$/u); assert.ok(Object.isFrozen(value));
+	assert.equal(typeof value.displayName, 'string'); assert.ok(Number.isSafeInteger(value.revision)); assert.equal(typeof value.revoked, 'boolean');
 }
 export async function grantAuthorizeCurrentV1(owner: Owner, options?: Options): Promise<Grant> {
 	const result = await owner.authorize(options); assert.ok(result); grantProjectionCurrentV1(result); return result;

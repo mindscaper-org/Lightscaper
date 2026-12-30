@@ -61,7 +61,7 @@ test('sRGB identity and neutral axes preserve exact authored values including ne
 	const api = await owner(), target = new Float64Array(4);
 	for (const write of [api.writeImageOutputColorLinearV1, api.writeImageOutputColorWorkingV1]) {
 		write('srgb', -0, -.25, 2, target);
-		assert.equal(Object.is(target[0], -0), true); assert.equal(target[1], -.25); assert.equal(target[2], 2);
+		assert.ok(Object.is(target[0], -0)); assert.equal(target[1], -.25); assert.equal(target[2], 2);
 		for (const value of [-.5, 0, .0031308, .18, 1, 4]) {
 			write('display-p3', value, value, value, target);
 			assert.deepEqual(Array.from(target.subarray(0, 3)), [value, value, value]);
@@ -101,7 +101,7 @@ test('encoded byte input has exact sRGB identity and independent P3 primary lite
 test('scalar pixel writing refuses forged preparations and nonfinite or non-unit source samples', async () => {
 	const api = await owner(), target = new Float64Array(4);
 	const plan = api.prepareImageOutputColorProfileV1({ profile: 'display-p3', bitDepth: 16, source: 'linear-srgb' });
-	assert.equal(Object.isFrozen(plan), true);
+	assert.ok(Object.isFrozen(plan));
 	assert.throws(() => api.writeImageOutputColorPixelV1({ ...plan }, 0, 0, 0, 1, target));
 	for (const pixel of [[NaN, 0, 0, 1], [0, Infinity, 0, 1], [0, 0, 0, -.1], [0, 0, 0, 1.1]]) {
 		assert.throws(() => api.writeImageOutputColorPixelV1(plan, pixel[0], pixel[1], pixel[2], pixel[3], target));

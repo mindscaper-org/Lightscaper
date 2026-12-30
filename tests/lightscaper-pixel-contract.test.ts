@@ -35,7 +35,7 @@ test('pixel descriptor round trips declared depth and gamut without changing ver
 				const original = descriptor({ sampleFormat, primaries, transfer });
 				const read = readPixelFrameDescriptorV1(JSON.parse(JSON.stringify(original)) as unknown);
 				assert.deepEqual(read, original);
-				assert.equal(Object.isFrozen(read), true);
+				assert.ok(Object.isFrozen(read));
 				assert.notEqual(read, original);
 			}
 		}
@@ -99,7 +99,7 @@ test('float linear HDR RGB is representable while nonfinite samples and invalid 
 	const pixels = new Float32Array([-0.5, 4, 2, 1, 0, 0.25, 12, 0]);
 	const frame = readPixelFrameV1({ descriptor: original, pixels });
 	assert.equal(frame.pixels, pixels);
-	assert.equal(Object.isFrozen(frame), true);
+	assert.ok(Object.isFrozen(frame));
 	assert.throws(() => admitPixelFrameV1(original), /not admitted/u);
 	assert.doesNotThrow(() => admitPixelFrameV1(original, {
 		profiles: [{ sampleFormat: 'float32', primaries: 'bt2020', transfer: 'linear' }],
@@ -223,7 +223,7 @@ test('invalid and empty admission profile sets fail closed without changing defa
 	assert.throws(() => admitPixelFrameV1(descriptor(), { profiles: new Array(1) as unknown[] }), /data property/u);
 	assert.throws(() => admitPixelFrameV1(descriptor(), { profiles: Array(257).fill(PIXEL_FRAME_CURRENT_PROFILES_V1[0]) as unknown[] }), /entries/u);
 	assert.throws(() => admitPixelFrameV1(descriptor(), { allowUnknown: true }), /unsupported field/u);
-	assert.equal(Object.isFrozen(PIXEL_FRAME_CURRENT_PROFILES_V1), true);
-	assert.equal(Object.isFrozen(PIXEL_FRAME_CURRENT_PROFILES_V1[0]), true);
+	assert.ok(Object.isFrozen(PIXEL_FRAME_CURRENT_PROFILES_V1));
+	assert.ok(Object.isFrozen(PIXEL_FRAME_CURRENT_PROFILES_V1[0]));
 	assert.doesNotThrow(() => admitPixelFrameV1(descriptor()));
 });

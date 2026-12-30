@@ -106,7 +106,7 @@ test('Current PNG16 cancellation joins the held consumer and wipes output while 
 	try {
 		await entered.promise; stop.abort(opaque.proxy); assert.equal(await remainsPending(outcome), true);
 		assert.ok(exposed); assert.equal((exposed).some(byte => byte !== 0), true); release.resolve();
-		const result = await outcome; assert.equal(result.ok, false); if (!result.ok) assert.equal(Object.is(result.error, opaque.proxy), true);
+		const result = await outcome; assert.equal(result.ok, false); if (!result.ok) assert.ok(Object.is(result.error, opaque.proxy));
 		assert.equal((exposed).every(byte => byte === 0), true); assert.deepEqual(bytes, before);
 	} finally { release.resolve(); await outcome; }
 });

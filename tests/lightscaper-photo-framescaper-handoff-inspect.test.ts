@@ -47,7 +47,7 @@ test('Light archive source inspection lists authenticated scalar choices without
 	assert.deepEqual(choices.sources, [{ sourceId: f.sourceId, name: f.photo.versions[0].name, originalName: f.photo.original.name,
 		processVersion: 1, width: 1, height: 1, versionKind: 'master' }]);
 	assert.ok(Object.isFrozen(choices)); assert.ok(Object.isFrozen(choices.sources)); assert.ok(Object.isFrozen(choices.sources[0]));
-	assert.equal(Object.hasOwn(choices, 'originalBlob'), false); assert.equal(Object.hasOwn(choices.sources[0], 'develop'), false);
+	assert.ok(!Object.hasOwn(choices, 'originalBlob')); assert.ok(!Object.hasOwn(choices.sources[0], 'develop'));
 	assert.deepEqual(new Uint8Array(await f.archive.arrayBuffer()), before);
 });
 
@@ -101,7 +101,7 @@ test('Light ordinary source inspection distinguishes actual timeline and bin cho
 	assert.deepEqual(choices.sources[0].imageClips, [{ clipId: firstClip, sequenceId, sequenceName, scope: 'timeline' },
 		{ clipId: 'real-bin-clip', sequenceId, sequenceName, scope: 'bin' }]);
 	assert.ok(Object.isFrozen(choices.sources[0].imageClips)); assert.ok(choices.sources[0].imageClips.every(Object.isFrozen));
-	assert.equal(Object.hasOwn(choices, 'selectedClipId'), false);
+	assert.ok(!Object.hasOwn(choices, 'selectedClipId'));
 });
 
 test('Light ordinary source inspection leaves source-only images unavailable and admits genuine bin-only clips', async () => {
@@ -146,7 +146,7 @@ test('Light source inspection retains two distinct choices in project order with
 	});
 	const result = await inspectPhotoFramescaperHandoffSourcesV1({ archive });
 	assert.deepEqual(result.sources.map(source => [source.sourceId, source.name]), [[f.sourceId, f.photo.versions[0].name], ['second-image', 'Second saved recipe']]);
-	assert.equal(Object.hasOwn(result, 'selectedSourceId'), false); assert.equal(result.unsupportedImageCount, 0);
+	assert.ok(!Object.hasOwn(result, 'selectedSourceId')); assert.equal(result.unsupportedImageCount, 0);
 });
 
 test('Light source inspection reports mask-bound geometry as unavailable without discarding its recipe', async () => {

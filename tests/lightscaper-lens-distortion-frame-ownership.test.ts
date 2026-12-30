@@ -73,7 +73,7 @@ for (const processVersion of [1, 2] as const) for (const detach of ['frame', 'co
 		try {
 			await Promise.race([entered.promise, work]); assert.equal(await remainsPending(outcome), true); assert.ok(attached?.some(value => value !== 0));
 			release.resolve(); const result = await outcome; assert.equal(result.ok, false); if (result.ok) assert.fail('Transferred native output must refuse retirement.');
-			assert.equal(Object.is(result.error, opaque.proxy), false); assert.ok(result.error instanceof AggregateError);
+			assert.ok(!Object.is(result.error, opaque.proxy)); assert.ok(result.error instanceof AggregateError);
 			assert.ok(Object.is(result.error.cause, opaque.proxy), 'The primary failure must remain the exact outer cause.');
 			assert.equal(result.error.errors.length, 2); assert.ok(Object.is(result.error.errors[0], opaque.proxy));
 			assert.ok(result.error.errors[1] instanceof TypeError, 'Only the one transferred physical backing should fail retirement.');

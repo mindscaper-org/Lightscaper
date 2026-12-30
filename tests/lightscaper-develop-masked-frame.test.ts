@@ -100,7 +100,7 @@ test('held masked delivery joins opaque cancellation before wiping its output an
 	const observed = work.then(() => ({ failed: false, reason: undefined as unknown }), error => ({ failed: true, reason: error as unknown }));
 	try { await Promise.race([entered.promise, work]); stop.abort(reason); assert.equal(await remainsPending(work), true); }
 	finally { release.resolve(); await observed; }
-	const result = await observed; assert.equal(result.failed, true); assert.equal(Object.is(result.reason, reason), true);
+	const result = await observed; assert.equal(result.failed, true); assert.ok(Object.is(result.reason, reason));
 	assert.ok(output?.every(byte => byte === 0)); assert.ok(body?.every(byte => byte === 0)); assert.deepEqual([...frame.pixels], SOURCE_RGBA);
 });
 
@@ -124,7 +124,7 @@ test('the same graph overlays at its explicit effect input before projecting eac
 	for (const [effectId, expected] of [['first', [96, 32]], ['second', [191, 64]]] as const) {
 		let borrowed: Uint8Array | undefined;
 		const result = await withImageDevelopMaskOverlayV1({ develop, source: { width: 4, height: 1 }, maskId: 'mask', effectId }, view => {
-			assert.equal(Object.isFrozen(view), true); assert.equal(view.maskId, 'mask'); assert.equal(view.effectId, effectId);
+			assert.ok(Object.isFrozen(view)); assert.equal(view.maskId, 'mask'); assert.equal(view.effectId, effectId);
 			assert.equal(view.width, 2); assert.equal(view.height, 1); borrowed = view.coverage; return [...view.coverage];
 		}, PHOTO_DEVELOP_PROXY_LIMITS_V1);
 		// First binds before crop: [32,96,159,223] -> [32,96] -> [96,32].
@@ -156,7 +156,7 @@ test('projected overlay cancellation joins a held borrower and preserves its opa
 	const observed = work.then(() => ({ failed: false, error: undefined as unknown }), error => ({ failed: true, error: error as unknown }));
 	try { await Promise.race([entered.promise, work]); stop.abort(reason); assert.equal(await remainsPending(work), true); assert.deepEqual([...(borrowed ?? [])], [223, 159, 96, 32]); }
 	finally { release.resolve(); await observed; }
-	const result = await observed; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true);
+	const result = await observed; assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason));
 	assert.ok(borrowed?.every(byte => byte === 0));
 });
 

@@ -59,7 +59,7 @@ test('Lightscaper desktop profile agrees with main-process identity without enab
 		sessionPartition: 'persist:lightscaper-production', executableName: 'lightscaper',
 		category: 'Graphics;Photography',
 	});
-	assert.equal(Object.isFrozen(profile.desktop), true);
+	assert.ok(Object.isFrozen(profile.desktop));
 	assert.equal(profile.projectFileExtension, '.liscape');
 	assert.deepEqual(profile.applicationFeatures, {});
 	assert.equal(profile.capabilities.audioRecording, false);

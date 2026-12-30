@@ -134,7 +134,7 @@ test('one serial batch uses selected-slot numbering and preserves immutable sour
 		assert.equal(receipt.undo?.items.length, 3);
 		for (const [key, photo] of f.documents) preserved(photo, before.get(key)!);
 		assert.deepEqual(f.calls.filter(call => call.startsWith('write:')), ['write:photo-3', 'write:photo-1', 'write:photo-2']);
-		assert.equal(Object.isFrozen(receipt), true); assert.ok(receipt.items.every(Object.isFrozen));
+		assert.ok(Object.isFrozen(receipt)); assert.ok(receipt.items.every(Object.isFrozen));
 	} finally { await f.session.close(); }
 });
 

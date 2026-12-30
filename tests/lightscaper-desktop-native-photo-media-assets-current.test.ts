@@ -39,7 +39,7 @@ test('Lightscaper native assets strip caller provenance and paths while retainin
 		const result = (await publish(f, 'asset', new Blob(['body']), { name: 'name', mimeType: 'application/test', extra: { value: 1n, body: customBlob },
 			path: '/foreign/path', sourceId: 'foreign', sha256: 'f'.repeat(64), size: 999, mediaContentToken: 'forged',
 			catalogRootCount: 99, mediaContentDigestVersion: 1, storage: 'foreign' })).metadata;
-		for (const key of ['path', 'mediaContentToken', 'catalogRootCount', 'mediaContentDigestVersion', 'blob', 'mediaChunkToken']) assert.equal(Object.hasOwn(result, key), false);
+		for (const key of ['path', 'mediaContentToken', 'catalogRootCount', 'mediaContentDigestVersion', 'blob', 'mediaChunkToken']) assert.ok(!Object.hasOwn(result, key));
 		assert.equal(result.sourceId, 'asset'); assert.equal(result.size, 4); assert.equal(result.storage, 'native-photo-original');
 		const extra = result.extra as { value: bigint; body: Blob }; assert.equal(extra.value, 1n); assert.equal(await extra.body.text(), 'metadata');
 	})

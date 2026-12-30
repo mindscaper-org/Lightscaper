@@ -17,7 +17,7 @@ test('Lightscaper actual native media offers captured own publication/read metho
 		for (const key of ['writeAsset', 'getAssetMetadata', 'deleteAsset', 'verifyOriginal', 'readOriginal'] as const) {
 			const descriptor = Object.getOwnPropertyDescriptor(f.media, key); assert.ok(descriptor && Object.hasOwn(descriptor, 'value')); assert.equal(typeof descriptor.value, 'function');
 		}
-		assert.equal(Object.isFrozen(f.media.catalogOriginals), true);
+		assert.ok(Object.isFrozen(f.media.catalogOriginals));
 		const names = ['retain', 'stage', 'release', 'releaseStaged', 'promote', 'readPage', 'findDigestPage'];
 		assert.deepEqual(Object.keys(f.media.catalogOriginals).sort(), names.sort());
 		for (const key of names) {

@@ -83,7 +83,7 @@ test('IndexedDB diagnostic output commits copied ArrayBuffer bytes and construct
 		await writer.write(Uint8Array.of(5)); await writer.close();
 		const stored = rows(raw).find(row => row.token === TOKEN)!;
 		assert.ok(stored.bytes instanceof ArrayBuffer); assert.deepEqual(new Uint8Array(stored.bytes), Uint8Array.of(2, 3, 5));
-		assert.equal(Object.hasOwn(stored, 'blob'), false, 'the durable row never depends on nested Blob serialization');
+		assert.ok(!Object.hasOwn(stored, 'blob'), 'the durable row never depends on nested Blob serialization');
 		assert.equal(observed.written.length, 1); assert.equal(new Uint8Array(observed.written[0]).every(value => value === 0), true);
 		const first = await stage.read(), second = await stage.read();
 		assert.notEqual(first, second, 'each read constructs a new native Blob from its own transaction result');

@@ -26,7 +26,7 @@ test('row 64 advances to the joined next-page identity only after its actual sav
 	const next = ids(64, 16), published = page(['newcomer', ...next]); let request: Advance | undefined;
 	const work = culling.execute('photo-63', async (_signal, advance?: Advance) => {
 		entered.resolve(); assert.ok(advance, 'Enabled last-row culling must request joined lookahead.'); request = advance;
-		assert.equal(Object.isFrozen(advance), true); assert.equal(Object.isFrozen(advance.successorIds), true);
+		assert.ok(Object.isFrozen(advance)); assert.ok(Object.isFrozen(advance.successorIds));
 		assert.deepEqual(advance.successorIds, []); assert.equal(advance.isCurrent(), true);
 		advance.captureNextPage(next); next[0] = 'caller-mutated'; entered.resolve(); return result.promise;
 	}, { autoAdvance: true });
@@ -169,7 +169,7 @@ test('workflow admission detaches the IDs and pins both native-free callbacks wi
 		captureNextPage(next: readonly string[]) { assert.equal(this, input); assert.deepEqual(next, ['c']); calls++; } };
 	const captured = capturePhotoLibraryCullAdvanceRequestV1(input); original[0] = 'mutation';
 	input.isCurrent = () => false; input.captureNextPage = () => { assert.fail('A replacement callback must not be invoked.'); };
-	assert.equal(Object.isFrozen(captured), true); assert.deepEqual(captured.successorIds, ['b']);
+	assert.ok(Object.isFrozen(captured)); assert.deepEqual(captured.successorIds, ['b']);
 	assert.equal(captured.isCurrent(), true); captured.captureNextPage(['c']); assert.equal(calls, 2);
 });
 

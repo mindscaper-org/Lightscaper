@@ -36,7 +36,7 @@ test('the current Photo runtime binds its resource before later mutation and bot
 		assert.deepEqual(result.pixels, [137, 0, 0, 127]); assert.equal(result.histogram.bins.red[137], 1);
 		assert.ok(borrowed?.every(byte => byte === 0));
 	}
-	assert.equal(calls, 2); assert.equal(reflected, 0); assert.equal(Object.isFrozen(runtime), true);
+	assert.equal(calls, 2); assert.equal(reflected, 0); assert.ok(Object.isFrozen(runtime));
 });
 
 test('the current runtime admits legacy settings without migration and refuses resource capabilities inside a render request', async () => {

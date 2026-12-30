@@ -17,7 +17,7 @@ void test('Native restore abort joins held real producer next and return before 
 			await f.reached(next.entered, work); assert.equal(visits, 1); stop.abort(reason); const closing = f.media.close();
 			assert.equal(await remainsPending(work), true); assert.equal(await remainsPending(closing), true);
 			next.release(); await f.reached(returned.entered, work); assert.equal(await remainsPending(closing), true);
-			returned.release(); const result = await outcome; assert.equal(result.failed, true); assert.equal(Object.is(result.error, reason), true); await closing;
+			returned.release(); const result = await outcome; assert.equal(result.failed, true); assert.ok(Object.is(result.error, reason)); await closing;
 		} finally { next.release(); returned.release(); await Promise.allSettled([work, outcome]); }
 	}, { signal: stop.signal });
 });

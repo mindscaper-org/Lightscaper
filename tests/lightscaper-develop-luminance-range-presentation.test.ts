@@ -51,7 +51,7 @@ for (const resolution of ['proxy', 'full'] as const) test(`actual ${resolution} 
 		assert.equal(owner.snapshot().status, 'pending'); assert.equal(owner.snapshot().extent, null); assert.equal(await remainsPending(owner.drain()), true);
 		release.resolve(); await owner.drain(); assert.equal(owner.snapshot().status, 'ready');
 		assert.deepEqual(owner.snapshot().extent, { before: { width: 4, height: 1 }, after: { width: 4, height: 1 } });
-		assert.ok(backings.every(bytes => bytes.every(byte => byte === 0))); assert.equal(Object.hasOwn(owner.snapshot(), 'maskOverlay'), false);
+		assert.ok(backings.every(bytes => bytes.every(byte => byte === 0))); assert.ok(!Object.hasOwn(owner.snapshot(), 'maskOverlay'));
 		await owner.close(); assert.deepEqual(cleared, [target.before, target.after, target.overlay]);
 	} finally { release.resolve(); await owner.close(); }
 });

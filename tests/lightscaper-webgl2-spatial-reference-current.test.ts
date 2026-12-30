@@ -46,9 +46,9 @@ test('a genuine native neighborhood correction can round back to Original withou
 	const center = encode(source.pixels[4]), mean = (encode(low) + 2 * center + encode(low)) / 4;
 	const corrected = decode(center + (center - mean) / 256);
 	assert.ok(center > mean); assert.ok(corrected > source.pixels[4]);
-	assert.equal(Object.is(Math.fround(corrected), source.pixels[4]), true);
+	assert.ok(Object.is(Math.fround(corrected), source.pixels[4]));
 	const expected = await nativeSpatial(source, value), pass = spatialPass(value, source.descriptor);
-	assert.equal(Object.is(expected.pixels[4], Math.fround(corrected)), true);
+	assert.ok(Object.is(expected.pixels[4], Math.fround(corrected)));
 	assert.equal(await validate(source, expected, [pass], check), true);
 	const result = frame(3, expected.pixels); result.pixels[4] = shifted(expected.pixels[4], 1);
 	assert.equal(await validate(source, result, [pass], check), true,

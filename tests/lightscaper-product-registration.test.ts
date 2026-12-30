@@ -15,8 +15,8 @@ test('Lightscaper enables its menu-backed photo catalog, Develop, export and con
 	assert.equal(identity.defaultWorkspace, 'photo-library');
 	const profile = productProfile('lightscaper');
 	assert.equal(profile.projectFileExtension, '.liscape');
-	assert.equal(Object.isFrozen(profile), true);
-	assert.equal(Object.isFrozen(profile.capabilities), true);
+	assert.ok(Object.isFrozen(profile));
+	assert.ok(Object.isFrozen(profile.capabilities));
 	assert.deepEqual(profile.importChoices, ['photos']);
 	assert.deepEqual(profile.exportChoices, ['photos', 'scape']);
 	assert.deepEqual(snapshotProjectFeatureCapabilities(profile.capabilities).availableFeatureIds, [
@@ -44,7 +44,7 @@ test('product navigation enumerates every peer without a binary fallback', () =>
 	for (const source of PRODUCT_IDS) {
 		const peers = otherProductIds(source);
 		assert.deepEqual(peers, PRODUCT_IDS.filter((product) => product !== source));
-		assert.equal(Object.isFrozen(peers), true);
+		assert.ok(Object.isFrozen(peers));
 		for (const target of peers) {
 			assert.equal(productHref(target, 'de', { builtProductId: source }), `${productWebOrigin(target)}/de/`);
 		}

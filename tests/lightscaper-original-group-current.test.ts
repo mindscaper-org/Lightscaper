@@ -80,7 +80,7 @@ void test('Original group cancellation joins late acquisition and cleanup withou
 		const work = f.track(withGroup(owner, [request()], () => { deliveries++; }, f.stop.signal)), observed = outcome(work);
 		await Promise.race([entered.promise, work]); context.signal.throwIfAborted(); f.stop.abort(reason); assert.equal(await remainsPending(work), true);
 		release.open(); await Promise.race([retiring.promise, observed]); assert.equal(await remainsPending(work), true); retire.open();
-		const result = await observed; assert.equal(result.okay, false); if (!result.okay) assert.equal(Object.is(result.error, reason), true);
+		const result = await observed; assert.equal(result.okay, false); if (!result.okay) assert.ok(Object.is(result.error, reason));
 		assert.equal(deliveries, 0); assert.equal(closes, 1); assert.equal(traps, 0);
 	} finally { release.open(); retire.open(); await f.close(); }
 });
@@ -98,9 +98,9 @@ for (const same of [false, true]) void test(`Original group preserves ${same ? '
 	const { withPhotoLibraryOriginalGroupCurrentV1: withGroup } = await groupModule(); const primary = Symbol('Consumer'), cleanup = same ? primary : Symbol('Cleanup');
 	const result = await outcome(withGroup(source({ bodies: [file], async close() { throw cleanup; } }), [request()], () => { throw primary; }));
 	assert.equal(result.okay, false); if (result.okay) assert.fail('Expected failure.');
-	if (same) assert.equal(Object.is(result.error, primary), true);
+	if (same) assert.ok(Object.is(result.error, primary));
 	else { assert.ok(result.error instanceof AggregateError); assert.equal(result.error.errors.length, 2);
-		assert.equal(Object.is(result.error.errors[0], primary), true); assert.equal(Object.is(result.error.errors[1], cleanup), true); }
+		assert.ok(Object.is(result.error.errors[0], primary)); assert.ok(Object.is(result.error.errors[1], cleanup)); }
 });
 
 void test('Original group admission refuses hostile, conflicting or oversized requests before invoking the source', { timeout: 15_000 }, async () => {

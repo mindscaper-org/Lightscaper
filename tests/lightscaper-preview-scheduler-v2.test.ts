@@ -158,7 +158,7 @@ for (const [label, reason] of [['null', null], ['NaN', Number.NaN], ['negative z
 		const outcome = work.then(() => ({ ok: true, reason: undefined as unknown }), (value: unknown) => ({ ok: false, reason: value }));
 		await entered.promise; stop.abort(reason); const closed = scheduler.close().then(() => true, () => false);
 		release.resolve(); const result = await outcome;
-		assert.equal(await closed, true); assert.equal(result.ok, false); assert.equal(Object.is(result.reason, reason), true);
+		assert.equal(await closed, true); assert.equal(result.ok, false); assert.ok(Object.is(result.reason, reason));
 		assert.equal(f.stats.decodes, 0); assert.equal(f.stats.stores, 0);
 	});
 }
