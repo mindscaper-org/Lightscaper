@@ -167,10 +167,11 @@ test('shared current transfer and image leaves have neutral owners without timel
 const MASK_PROCESSING_DEPENDENCIES = {
 	'video-mask-luminance-range-v1.ts': ['../foundation/closed-domain-value.ts', './imaging/pixel-frame-contract-v1.ts'],
 	'video-mask-color-range-v1.ts': [],
-	'video-mask-matte-graph-work-v1.ts': ['./video-mask-matte-v24.ts', '../imaging/mask-path-raster.ts'],
+	'video-mask-matte-graph-work-v1.ts': ['./video-mask-matte-v24.ts', '../imaging/mask-path-raster.ts', '../foundation/safe-integer-range.ts'],
 	'../imaging/mask-path-raster.ts': [],
 	'video-mask-matte-rgba-v13.ts': ['../foundation/closed-domain-value.ts', './video-mask-matte-v24.ts', './video-mask-luminance-range-v1.ts',
-		'./video-mask-color-range-v1.ts', './video-mask-matte-graph-work-v1.ts', './imaging/image-develop-brush-mask-v1.ts', './imaging/mask-raster-source-scope-v1.ts'],
+		'./video-mask-color-range-v1.ts', './video-mask-matte-graph-work-v1.ts', './imaging/image-develop-brush-mask-v1.ts', './imaging/mask-raster-source-scope-v1.ts',
+		'../foundation/safe-integer-range.ts'],
 } as const;
 void test('the finite generic mask pixel closure keeps exact imaging ownership and closed runtime dependencies', () => {
 	const group = chunkGroups.find(candidate => candidate.name === 'editor-imaging'); assert.ok(group);
@@ -189,7 +190,8 @@ void test('the finite generic mask pixel closure keeps exact imaging ownership a
 		assert.deepEqual(dynamicRelativeImports(source), [], path);
 		for (const specifier of dependencies) {
 			const target = resolveRelativeModule(resolve(ROOT, path), specifier); assert.ok(target, specifier);
-			assert.equal(chunkGroupForModulePath(target), specifier === '../foundation/closed-domain-value.ts' ? 'editor-neutral-foundations' : 'editor-imaging', specifier);
+			const neutral = specifier === '../foundation/closed-domain-value.ts' || specifier === '../foundation/safe-integer-range.ts';
+			assert.equal(chunkGroupForModulePath(target), neutral ? 'editor-neutral-foundations' : 'editor-imaging', specifier);
 		}
 	}
 	for (const leaf of ['video-mask-matte-ffmpeg-v1.ts', 'video-mask-luminance-range-v2.ts', 'video-mask-color-range-v2.ts', 'video-mask-project-v1.ts', 'video-mask-path-raster-v2.ts']) {
@@ -204,7 +206,8 @@ test('shared scalar admission and archive JSON leaves keep exact owners and fini
 		'scape-literal-json-keys.ts': ['editor-neutral-foundations', ['./project-traversal-node-limit-error.ts']],
 		'project-traversal-node-limit-error.ts': ['editor-neutral-foundations', []],
 		'published-project-binary.ts': ['editor-neutral-foundations', []],
-		'scape-project-document-encode.ts': ['editor-scape-archive-bytes', ['./published-project-binary.ts', './scape-literal-json-keys.ts']],
+		'scape-project-document-encode.ts': ['editor-scape-archive-bytes', ['./published-project-binary.ts', './scape-literal-json-keys.ts',
+			'../foundation/non-array-object.ts', '../foundation/safe-integer-range.ts']],
 	} as const;
 	for (const [leaf, [owner, dependencies]] of Object.entries(contracts)) {
 		const path = `src/common/editor/${leaf}`;
