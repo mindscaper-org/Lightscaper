@@ -8,6 +8,7 @@ import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRep
 import { normalizePhotoHdrPreviewPlanCurrentV1, type PhotoHdrPreviewPlanCurrentV1 } from './photo-hdr-preview-plan-current-v1.ts';
 import { normalizePhotoOriginalBindingCurrentV1, PHOTO_HDR_ORIGINAL_SOURCE_LIMITS_CURRENT_V1, type PhotoHdrOriginalBindingCurrentV1 } from './photo-original-binding-current-v1.ts';
 import type { PhotoPreviewTierV1 } from './photo-preview-plan-v1.ts';
+import { clamp } from '../../common/foundation/number-clamp.ts';
 
 export interface PreparedPhotoHdrPreviewCurrentV1 {
 	readonly schemaVersion: 1; readonly kind: 'photo-preview'; readonly key: string;
@@ -58,7 +59,7 @@ export async function preparePhotoHdrPreviewCurrentV1(value: unknown): Promise<R
 		const pixels = owner.bytes(plan.byteLength), budget = new RepairTaskBudgetV1(check);
 		for (let at = 0; at < snapshot.length; at += 4) {
 			for (let channel = 0; channel < 3; channel++) {
-				const linear = Math.max(0, Math.min(1, snapshot[at + channel]));
+				const linear = clamp(snapshot[at + channel], 0, 1);
 				pixels[at + channel] = Math.round(255 * (linear <= .0031308 ? linear * 12.92 : 1.055 * linear ** (1 / 2.4) - .055));
 			}
 			pixels[at + 3] = Math.round(snapshot[at + 3] * 255);

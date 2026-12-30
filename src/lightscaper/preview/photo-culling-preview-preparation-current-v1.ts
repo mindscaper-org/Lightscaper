@@ -9,6 +9,7 @@ import { captureRepairSignalV1, checkRepairSignalV1, withRepairPixelFrameLifetim
 import { normalizePhotoPreviewOriginalBindingV1, PHOTO_PREVIEW_SOURCE_LIMITS_V1,
 	type PhotoPreviewOriginalBindingV1, type PhotoPreviewTierV1 } from './photo-preview-plan-v1.ts';
 import { normalizePhotoCullingPreviewPlanCurrentV1, type PhotoCullingPreviewPlanCurrentV1 } from './photo-culling-preview-plan-current-v1.ts';
+import { clamp } from '../../common/foundation/number-clamp.ts';
 
 export const PHOTO_CULLING_PREVIEW_WORKING_BYTES_CURRENT_V1 = 192 * 1024 * 1024;
 export type PhotoCullingPreviewRepresentationCurrentV1 = 'camera-embedded' | 'neutral-original';
@@ -58,8 +59,8 @@ export async function preparePhotoCullingPreviewCurrentV1(value: unknown): Promi
 		const snapshot = owner.copy(new Uint8Array(backing, offset, metadata.byteLength), metadata.byteLength), output = owner.bytes(plan.byteLength);
 		const sourceWidth = frame.descriptor.width, sourceHeight = frame.descriptor.height, targetWidth = plan.output.width, targetHeight = plan.output.height;
 		const scale = Math.min(targetWidth / sourceWidth, targetHeight / sourceHeight);
-		const width = representation === 'neutral-original' ? targetWidth : Math.max(1, Math.min(targetWidth, Math.round(sourceWidth * scale)));
-		const height = representation === 'neutral-original' ? targetHeight : Math.max(1, Math.min(targetHeight, Math.round(sourceHeight * scale)));
+		const width = representation === 'neutral-original' ? targetWidth : clamp(Math.round(sourceWidth * scale), 1, targetWidth);
+		const height = representation === 'neutral-original' ? targetHeight : clamp(Math.round(sourceHeight * scale), 1, targetHeight);
 		const left = Math.floor((targetWidth - width) / 2), top = Math.floor((targetHeight - height) / 2);
 		const task = async () => { check(); await new Promise<void>(resolve => { setTimeout(resolve, 0); }); check(); };
 		try {
