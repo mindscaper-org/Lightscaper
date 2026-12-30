@@ -137,11 +137,15 @@ test('controls target their own reviewed photo, native descendant keys and modif
 		assert.equal(await mounted.key('photo-2', 'P', { altKey: true }), false);
 		assert.equal(await mounted.key('photo-2', 'Delete', { metaKey: true }), false);
 		await mounted.event('[data-survey-photo="photo-0"]', 'onFocus');
-		await mounted.event('[data-survey-rating="photo-0"]', 'onChange', { currentTarget: { value: '4' } });
-		await mounted.event('[data-survey-flag="photo-3"]', 'onChange', { currentTarget: { value: 'reject' } });
-		await mounted.event('[data-survey-label="photo-0"]', 'onChange', { currentTarget: { value: 'purple' } });
-		await mounted.event('[data-survey-rating="photo-0"]', 'onChange', { currentTarget: { value: '6' } });
-		await mounted.event('[data-survey-label="photo-0"]', 'onChange', { currentTarget: { value: 'future' } });
+		for (const [input, value2] of [
+			['[data-survey-rating="photo-0"]', '4'],
+			['[data-survey-flag="photo-3"]', 'reject'],
+			['[data-survey-label="photo-0"]', 'purple'],
+			['[data-survey-rating="photo-0"]', '6'],
+			['[data-survey-label="photo-0"]', 'future'],
+		] as const) {
+			await mounted.event(input, 'onChange', { currentTarget: { value: value2 } });
+		}
 		assert.deepEqual(calls, [['focus', 'photo-0'], ['rate', 'photo-0', 4], ['flag', 'photo-3', 'reject'], ['color', 'photo-0', 'purple']]);
 	} finally { await mounted.dispose(); }
 });

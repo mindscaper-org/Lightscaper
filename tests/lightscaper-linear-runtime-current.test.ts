@@ -11,6 +11,7 @@ import { normalizeImageDevelopStateCurrentV1 } from '../src/common/editor/imagin
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
 import { gradientGraph } from './helpers/lightscaper-masked-frame-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as outcome } from './helpers/test-promise-outcome.ts';
 
 /** Exercise the actual declared factory child, with its original receiver. */
 function linearRuntime() {
@@ -36,7 +37,7 @@ function uint16Frame(values: readonly number[], primaries: 'srgb' | 'bt709' = 's
 function request(frame: PixelFrameV1, develop = recipe(), signal = new AbortController().signal): PhotoLibraryDevelopFrameRequestV3 { return { frame, develop, signal }; }
 function floatValues(values: readonly number[]) { return [...Float32Array.from(values)]; }
 function rawBytes(frame: Readonly<PixelFrameV1>): Uint8Array { return new Uint8Array(frame.pixels.buffer, frame.pixels.byteOffset, frame.pixels.byteLength); }
-function outcome<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 async function enteredBeforeSettlement(work: Promise<unknown>, entered: Promise<void>) {
 	await Promise.race([entered, work.then(() => { assert.fail('The real factory operation settled before entering the consumer.'); }, (error: unknown) => { throw error; })]);
 }

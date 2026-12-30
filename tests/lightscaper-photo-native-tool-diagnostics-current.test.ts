@@ -27,8 +27,9 @@ process.stderr.write('FAILED: ACTUAL_FIRST_NINJA_TARGET\\n' + 'e'.repeat(20000) 
 		assert.ok(error instanceof Error); assert.match(error.message, /Photo native tool failed \(9, null\)/u);
 		assert.match(error.message, /owned\.cpp\(3,7\): error C2491: ACTUAL_FIRST_MSVC_FAILURE/u);
 		assert.match(error.message, /FAILED: ACTUAL_FIRST_NINJA_TARGET/u);
-		assert.ok(error.message.indexOf('ACTUAL_FIRST_MSVC_FAILURE') < error.message.indexOf('stdout (tail)'));
-		assert.ok(error.message.indexOf('ACTUAL_FIRST_NINJA_TARGET') < error.message.indexOf('stdout (tail)'));
+		for (const input of ['ACTUAL_FIRST_MSVC_FAILURE', 'ACTUAL_FIRST_NINJA_TARGET'] as const) {
+			assert.ok(error.message.indexOf(input) < error.message.indexOf('stdout (tail)'));
+		}
 		assert.match(error.message, /ACTUAL_STDOUT_TAIL/u); assert.match(error.message, /ACTUAL_STDERR_TAIL/u);
 		assert.ok(error.message.length <= 25_000); return true;
 	});

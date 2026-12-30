@@ -5,6 +5,7 @@ import test from 'node:test';
 import { withDefringePixelFrameV1 as borrow } from '../src/common/editor/imaging/pixel-frame-defringe-v1.ts';
 import { prepareLinearDefringeV1 as prepare, writeLinearDefringeV1 as write } from '../src/common/editor/imaging/pixel-frame-linear-defringe-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 const LIMITS = { maximumSidePixels: 65_536, maximumPixels: 67_108_864, maximumBytes: 268_435_456 };
 const BYTE = { schemaVersion: 1, width: 3, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const;
@@ -18,7 +19,7 @@ function floats(values: readonly number[], primaries: 'srgb' | 'bt709' = 'srgb')
 }
 function encoded(value: number) { const n = Math.abs(value); return Math.sign(value) * (n <= .0031308 ? n * 12.92 : 1.055 * n ** (1 / 2.4) - .055); }
 function decoded(value: number) { const n = Math.abs(value); return Math.sign(value) * (n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4); }
-function observed<Value>(task: Promise<Value>) { return task.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 async function reached(task: Promise<unknown>, entered: Promise<void>) {
 	await Promise.race([entered, task.then(() => assert.fail('Defringe settled before its consumer.'), (error: unknown) => { throw error; })]);
 }

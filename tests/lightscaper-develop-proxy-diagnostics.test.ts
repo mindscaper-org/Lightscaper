@@ -86,8 +86,9 @@ test('exact EN and DE records retain every trial and use worst per-locale neares
 test('missing, duplicate, extra or partial locale records cannot silently pool or replace failed samples', () => {
 	for (const values of [[], [diagnostic()], [diagnostic(), diagnostic()], [...pair(), diagnostic('de')], [diagnostic(), diagnostic('fr')],
 		[diagnostic(), { ...diagnostic('de'), observations: null }]]) assert.throws(() => parseLightscaperDevelopProxyDiagnostic(output(values)));
-	assert.throws(() => parseLightscaperDevelopProxyDiagnostic(output().replace('"locale":"en"', '"locale":"en","locale":"en"')), /duplicate/iu);
-	assert.throws(() => parseLightscaperDevelopProxyDiagnostic(output().replace('"locale":"en"', '"locale":"en","loc\\u0061le":"en"')), /duplicate/iu);
+	for (const input of ['"locale":"en","locale":"en"', '"locale":"en","loc\\u0061le":"en"'] as const) {
+		assert.throws(() => parseLightscaperDevelopProxyDiagnostic(output().replace('"locale":"en"', input)), /duplicate/iu);
+	}
 	assert.throws(() => parseLightscaperDevelopProxyDiagnostic(null));
 	assert.throws(() => parseLightscaperDevelopProxyDiagnostic('x'.repeat(16 * 1024 * 1024 + 1)), /bound/iu);
 });

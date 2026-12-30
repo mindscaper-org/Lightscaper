@@ -14,6 +14,7 @@ import { applyFramescaperProjectCommand } from '../src/framescaper/editor-projec
 import { PROFILE, LUT, LUT_BODY } from './helpers/framescaper-editable-image-current-fixture.ts';
 import { replaceImageDevelopRepairSpotsV1 } from '../src/common/editor/imaging/image-develop-repair-commands-v1.ts';
 import { videoPreviewAuthoringPausedV1 } from '../src/common/editor/controller/clip-video/video-preview-authoring-suspension-v1.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 type Draft = <Result>(request: { develop: ImageDevelopStateCurrentV1; reference: unknown; bytes: Uint8Array; maskOverlay?: { maskId: string; effectId: string } }, consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>) => Promise<Result>;
 const SELECTION = Object.freeze({ maskId: 'paint', effectId: 'invert' });
 function invert() { return createVideoEffect('point-curves-v1', { id: 'invert', params: { master: [{ x: 0, y: 1 }, { x: 1, y: 0 }] } }); }
@@ -23,7 +24,7 @@ function develop(base: unknown, key: string) {
 }
 function snapshot(view: Readonly<ImageDevelopFrameViewV1>) { return { width: view.frame.descriptor.width, height: view.frame.descriptor.height, pixels: [...view.frame.pixels], ...(view.maskOverlay ? { coverage: [...view.maskOverlay.coverage] } : {}) }; }
 function render(session: FramescaperImageDevelopAuthoringSessionCurrentV1) { const value = (session as typeof session & { withBrushDraftFrame?: WithImageBrushMaskDraftFrameV1 }).withBrushDraftFrame; assert.ok(value); return value; }
-function observed<Value>(promise: Promise<Value>) { return promise.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 function deferred<Value>() { let resolve!: (value: Value | PromiseLike<Value>) => void; const promise = new Promise<Value>(yes => { resolve = yes; }); return { promise, resolve }; }
 async function pending(promise: Promise<unknown>) { let settled = false; void promise.then(() => { settled = true; }, () => { settled = true; }); await new Promise<void>(resolve => setImmediate(resolve)); return !settled; }
 function fixture(cube = false) {

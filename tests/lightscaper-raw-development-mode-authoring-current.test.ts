@@ -11,15 +11,14 @@ import type { PhotoLibraryDevelopOriginalPortCurrentV1 } from '../src/common/edi
 import { rawRecoveryWorkerFixtureV2 } from './helpers/lightscaper-raw-recovery-worker-current-fixture.ts';
 import { rawRecoveryDngFixtureV1 } from './helpers/lightscaper-raw-recovery-dng-current-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observe } from './helpers/test-promise-outcome.ts';
 
 let module: WebAssembly.Module;
 test.before(async () => {
 	const bytes = new Uint8Array(await readFile(new URL('../runtime-assets/libraw/0.22.2/recovery-abi2/libraw-recovery.wasm', import.meta.url)));
 	try { module = await compilePinnedLibRawRecoveryModuleV2(bytes); } finally { bytes.fill(0); }
 });
-function observe<Result>(work: Promise<Result>) {
-	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-}
+
 async function nativeOriginal() {
 	const workers = await rawRecoveryWorkerFixtureV2(), bytes = rawRecoveryDngFixtureV1().bytes;
 	const hooks = { afterConsume: async () => undefined as void }, planes: Float32Array[] = [], requests: unknown[] = [];

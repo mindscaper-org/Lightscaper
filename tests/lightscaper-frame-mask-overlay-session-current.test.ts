@@ -14,13 +14,14 @@ import { replaceImageDevelopRepairSpotsV1 } from '../src/common/editor/imaging/i
 import { videoPreviewAuthoringPausedV1 } from '../src/common/editor/controller/clip-video/video-preview-authoring-suspension-v1.ts';
 import { editableImageFixture, CORNERS, PROFILE, LUT, LUT_BODY } from './helpers/framescaper-editable-image-current-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 type Session = Awaited<ReturnType<NonNullable<ReturnType<typeof framescaperImageDevelopAuthoringForCurrentV1>>['open']>>;
 function draft(session: Session) {
 	const native = session.withDraftFrame;
 	assert.ok(native, 'A selected Frame Session must lend its real rendered local draft.'); return native;
 }
-function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 function invert(id = 'invert') { return createVideoEffect('point-curves-v1', { id, params: { master: [{ x: 0, y: 1 }, { x: 1, y: 0 }] } }); }
 function range(develop: unknown) {
 	return normalizeImageDevelopStateCurrentV1({ ...normalizeImageDevelopStateCurrentV1(develop), effects: [invert()], masks: [{ schemaVersion: 1, id: 'range', kind: 'matte', inputs: [],

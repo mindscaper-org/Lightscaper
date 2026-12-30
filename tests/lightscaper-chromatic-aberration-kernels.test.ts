@@ -6,6 +6,7 @@ import { planImageChromaticAberrationV1 } from '../src/common/editor/imaging/ima
 import { withChromaticAberrationPixelFrameV1 as borrow } from '../src/common/editor/imaging/pixel-frame-chromatic-aberration-v1.ts';
 import { prepareLinearChromaticAberrationV1 as prepare, writeLinearChromaticAberrationV1 as write } from '../src/common/editor/imaging/pixel-frame-linear-chromatic-aberration-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 const LIMITS = { maximumSidePixels: 65_536, maximumPixels: 67_108_864, maximumBytes: 268_435_456 };
 const BYTE = { schemaVersion: 1, width: 3, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const;
@@ -15,7 +16,7 @@ function bytes(values = SOURCE) { return { descriptor: { ...BYTE, width: values.
 function floats(values: readonly number[], primaries: 'srgb' | 'bt709' = 'srgb') {
 	return { descriptor: { ...LINEAR, width: values.length / 4, primaries }, pixels: Float32Array.from(values) };
 }
-function observed<Value>(task: Promise<Value>) { return task.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 async function reached(task: Promise<unknown>, entered: Promise<void>) {
 	await Promise.race([entered, task.then(() => assert.fail('CA settled before its consumer.'), (error: unknown) => { throw error; })]);
 }
@@ -47,10 +48,13 @@ test('Byte CA independently reconstructs radial R/B while Green and reference al
 
 test('Corrected zero-support channel becomes zero while hidden Green, zero-controlled Blue and original zero alpha remain intact', async () => {
 	const source = bytes([47, 31, 7, 0, 255, 11, 70, 255, 15, 9, 140, 0]);
-	assert.deepEqual(await borrow({ frame: source, red: 100, blue: 0 }, frame => [...frame.pixels], { limits: LIMITS }),
-		[0, 31, 7, 0, 255, 11, 70, 255, 0, 9, 140, 0]);
-	assert.deepEqual(await borrow({ frame: source, red: -100, blue: 0 }, frame => [...frame.pixels], { limits: LIMITS }),
-		[255, 31, 7, 0, 255, 11, 70, 255, 255, 9, 140, 0]);
+	for (const [input, expected] of [
+		[100, 0],
+		[-100, 255],
+	] as const) {
+		assert.deepEqual(await borrow({ frame: source, red: input, blue: 0 }, frame => [...frame.pixels], { limits: LIMITS }),
+			[expected, 31, 7, 0, 255, 11, 70, 255, expected, 9, 140, 0]);
+	}
 });
 
 for (const control of [-1e-12, -1e-20]) test(`Tiny nonzero CA ${control} retains inward support before absolute-coordinate cancellation in byte and native planes`, async () => {

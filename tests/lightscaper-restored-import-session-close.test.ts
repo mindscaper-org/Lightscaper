@@ -30,6 +30,7 @@ import { mediaRestoreFixture, mediaRestoreRoot } from './helpers/lightscaper-med
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { inspectNativeOriginalChunksCurrentV1 } from './helpers/lightscaper-physical-original-chunks-current.ts';
 import { qualifyPhotoRestoredImportSessionCloseNativeV1, type PhotoRestoredImportSessionCloseCutV1 } from './helpers/lightscaper-restored-import-session-close-native-v1.ts';
+import { observeTestOutcome } from './helpers/test-promise-outcome.ts';
 
 type Mode = 'stage' | 'publish' | 'retire';
 const ownerCuts = { stage: 'stage-completed-ack', publish: 'publish-completed-ack', retire: 'retire-completed-ack' } satisfies
@@ -46,7 +47,7 @@ function locks() {
 	} } as LockManager;
 }
 function outcome<Value>(work: Promise<Value>) {
-	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
+	return observeTestOutcome(work);
 }
 
 // A scoped Node bitmap/canvas platform fixture lets the current runtime's real

@@ -173,8 +173,12 @@ test('workspace3 retains fixed history and snapshot capacities and rejects dupli
 	assert.equal(workspace.entries.length, 100); assert.equal(workspace.cursor, 99);
 	for (let index = 0; index < 100; index++) workspace = savePhotoDevelopSnapshotCurrentV1(workspace,
 		{ id: `saved-${String(index)}`, name: `Saved ${String(index)}`, createdAt: CREATED });
-	assert.throws(() => savePhotoDevelopSnapshotCurrentV1(workspace, { id: 'saved-0', name: 'Replace', createdAt: CREATED }));
-	assert.throws(() => savePhotoDevelopSnapshotCurrentV1(workspace, { id: 'overflow', name: 'Overflow', createdAt: CREATED }));
+	for (const [input, input2] of [
+		['saved-0', 'Replace'],
+		['overflow', 'Overflow'],
+	] as const) {
+		assert.throws(() => savePhotoDevelopSnapshotCurrentV1(workspace, { id: input, name: input2, createdAt: CREATED }));
+	}
 	assert.equal(workspace.snapshots.length, 100);
 	assert.throws(() => normalizePhotoDevelopWorkspaceCurrentV1({ ...workspace, cursor: 100 }));
 	assert.throws(() => normalizePhotoDevelopWorkspaceCurrentV1({ ...workspace, entries: [...workspace.entries, workspace.entries[0]] }));

@@ -20,6 +20,7 @@ import { rawDngFixtureV1 } from './helpers/lightscaper-raw-dng-current-fixture.t
 import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fixture.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { inspectNativeOriginalChunksCurrentV1 } from './helpers/lightscaper-physical-original-chunks-current.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 type Fixture = Awaited<ReturnType<typeof repairSettingsFixture>>;
 type Workers = Awaited<ReturnType<typeof rawWorkerFixtureV1>>;
@@ -34,7 +35,7 @@ function selected(bytes: Uint8Array<ArrayBuffer>, name = 'Native sensor.DNG') { 
 function request(files: File[]) { return { files, catalog: CATALOG, createdAt: '2026-10-16T00:00:00.000Z',
 	ownership: files.map((_, index) => ({ photoId: `raw-photo-${index}`, originalId: `raw-original-${index}`, originalStorageKey: `raw-storage-${index}`, masterVersionId: `raw-master-${index}` })) }; }
 async function collect(values: AsyncIterable<PhotoImportOutcomeCurrentV1>) { const result: PhotoImportOutcomeCurrentV1[] = []; for await (const value of values) result.push(value); return result; }
-function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 function nativeReader(workers: Workers): typeof withDecodedRawOriginalV1 {
 	return (value, consume) => withDecodedRawOriginalV1(value, consume, { loadModule: moduleBytes, createWorker: workers.createWorker });
 }

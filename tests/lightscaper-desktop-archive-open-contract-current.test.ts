@@ -37,8 +37,9 @@ test('Lightscaper archive descriptor rejects paths, foreign routes, widened fiel
 
 test('Lightscaper archive finish and availability wire records are closed inert scalar values', () => {
 	assert.deepEqual(readFinish({ id: 'b'.repeat(64) }), { id: 'b'.repeat(64) });
-	assert.deepEqual(readAvailability({ available: true }), { available: true });
-	assert.deepEqual(readAvailability({ available: false }), { available: false });
+	for (const input of [true, false] as const) {
+		assert.deepEqual(readAvailability({ available: input }), { available: input });
+	}
 	for (const value of [{ id: 'x' }, { id: 'b'.repeat(64), path: 'secret' }, {}, null]) assert.throws(() => readFinish(value));
 	for (const value of [true, { available: 1 }, { available: true, descriptor: descriptor() }]) assert.throws(() => readAvailability(value));
 });

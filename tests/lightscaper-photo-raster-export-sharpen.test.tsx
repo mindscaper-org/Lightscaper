@@ -40,9 +40,13 @@ test('optional sharpening starts off and Save captures its parameters synchronou
 	const f = fixture(), m = await mountPhotoImportUi(() => <PhotoPngExportDialog {...f.props} />);
 	try { await act(async () => { await settle(); });
 		assert.equal(reactProps(m.dom.one('[data-photo-raster-export-sharpen]')).checked, false); assert.equal(m.dom.find('[data-photo-raster-export-sharpen-amount]'), null);
-		await m.event('[data-photo-raster-export-sizing]', 'onChange', { target: { value: 'percentage' } });
-		await m.event('[data-photo-raster-export-percentage]', 'onChange', { target: { value: '50' } });
-		await m.event('[data-photo-raster-export-resample]', 'onChange', { target: { value: 'nearest' } });
+		for (const [input, value2] of [
+			['[data-photo-raster-export-sizing]', 'percentage'],
+			['[data-photo-raster-export-percentage]', '50'],
+			['[data-photo-raster-export-resample]', 'nearest'],
+		] as const) {
+			await m.event(input, 'onChange', { target: { value: value2 } });
+		}
 		await m.event('[data-photo-raster-export-sharpen]', 'onChange', { target: { checked: true } });
 		await act(async () => { reactProps(m.dom.one('[data-photo-png-export-save]')).onClick?.({}); assert.deepEqual(f.names, ['Export original.png']); await settle(); });
 		assert.deepEqual(rgba(f.outputs[0]), [10, 10, 10, 255, 190, 190, 190, 255]);

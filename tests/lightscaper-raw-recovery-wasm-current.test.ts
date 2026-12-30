@@ -6,9 +6,18 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { decodeLibRawOriginalWasmV1 } from '../src/common/editor/raw/libraw-wasm-instance-v1.ts';
 import { decodeLibRawRecoveryWasmV2 } from '../src/common/editor/raw/libraw-wasm-instance-v2.ts';
-import { RAW_RECOVERY_BLACK, RAW_RECOVERY_HEIGHT, RAW_RECOVERY_HIGHLIGHT_RED, RAW_RECOVERY_ROIS, RAW_RECOVERY_WHITE,
-	RAW_RECOVERY_WIDTH, rawRecoveryDngFixtureV1, rawRecoverySensorSampleV1 } from './helpers/lightscaper-raw-recovery-dng-current-fixture.ts';
-import type { RawRecoveryOrientationV1, RawRecoveryRoiV1 } from './helpers/lightscaper-raw-recovery-dng-current-fixture.ts';
+import {
+	RAW_RECOVERY_BLACK,
+	RAW_RECOVERY_HEIGHT,
+	RAW_RECOVERY_HIGHLIGHT_RED,
+	RAW_RECOVERY_ROIS,
+	RAW_RECOVERY_WHITE,
+	RAW_RECOVERY_WIDTH,
+	rawRecoveryDngFixtureV1,
+	rawRecoverySensorSampleV1,
+	type RawRecoveryOrientationV1,
+	type RawRecoveryRoiV1,
+} from './helpers/lightscaper-raw-recovery-dng-current-fixture.ts';
 
 type Recovery = ReturnType<typeof decodeLibRawRecoveryWasmV2>;
 type Call = (...args: number[]) => number;

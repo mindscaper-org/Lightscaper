@@ -24,13 +24,12 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { MemoryLockManager } from './helpers/offline-browser-runtime-store-fixture.ts';
+import { observeTestOutcome as outcome } from './helpers/test-promise-outcome.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
-function outcome<Value>(work: Promise<Value>) {
-	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-}
+
 const CROSS = [0, 255, 0, 0, 255, 255, 255, 0, 0, 255, 0, 0, 0, 0, 0, 0];
 function stamp(mode: 'paint' | 'erase' = 'paint', opacity = 1): BrushMaskStrokeV1 {
 	return { mode, radius: 0.25, hardness: 1, opacity, points: [{ x: 0.375, y: 0.375 }] };

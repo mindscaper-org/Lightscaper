@@ -21,6 +21,7 @@ import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as outcome } from './helpers/test-promise-outcome.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
@@ -123,7 +124,7 @@ async function zip(blob: Blob) {
 	assert.ok(document && typeof document === 'object');
 	return { entries, document: document as Record<string, unknown> };
 }
-function outcome<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 async function enteredBeforeFailure(entered: Promise<void>, work: Promise<unknown>) {
 	assert.equal(await Promise.race([entered.then(() => true), outcome(work).then(() => false)]), true, 'Actual source must be reached before backup settles.');
 }

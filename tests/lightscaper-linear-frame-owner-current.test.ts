@@ -6,12 +6,13 @@ import { withImageDevelopLinearFrameV1 } from '../src/common/editor/imaging/imag
 import { defaultImageDevelopStateV1 } from '../src/common/editor/imaging/image-develop-state-v1.ts';
 import { createVideoEffectV2 } from '../src/common/editor/video-effects-v2.ts';
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 const LIMITS = Object.freeze({ maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumBytes: 268_435_456 });
 const PROFILE = Object.freeze({ source: LIMITS, render: LIMITS });
 const descriptor = (sampleFormat: 'float32' | 'unorm16', width = 1, height = 1) => ({ schemaVersion: 1 as const, width, height, sampleFormat, primaries: 'bt709' as const, transfer: 'linear' as const });
 const recipe = (effects: readonly unknown[] = []) => ({ ...defaultImageDevelopStateV1(), effects });
-function observed<Result>(promise: Promise<Result>) { return promise.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 function deferred<Value>() { let resolve!: (value: Value | PromiseLike<Value>) => void; const promise = new Promise<Value>(yes => { resolve = yes; }); return { promise, resolve }; }
 
 test('linear frame owner consumes only the genuine Uint16 span and returns direct normalized Float32 values without a byte stage', async () => {

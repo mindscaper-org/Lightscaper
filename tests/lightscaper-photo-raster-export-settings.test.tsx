@@ -50,10 +50,14 @@ test('the default output controls preserve the original filename and dimensions 
 test('a menu-opened export applies output-only sizing and a filename template before synchronously preparing its destination', async () => {
 	const f = fixture(), before = f.source.slice(), m = await mountPhotoImportUi(() => <PhotoPngExportDialog {...f.props} />);
 	try { await act(async () => { await settle(); });
-		await m.event('[data-photo-raster-export-sizing]', 'onChange', { target: { value: 'percentage' } });
-		await m.event('[data-photo-raster-export-percentage]', 'onChange', { target: { value: '50' } });
-		await m.event('[data-photo-raster-export-resample]', 'onChange', { target: { value: 'bilinear' } });
-		await m.event('[data-photo-raster-export-filename-template]', 'onChange', { target: { value: '{name}-{index:3}' } });
+		for (const [input, value2] of [
+			['[data-photo-raster-export-sizing]', 'percentage'],
+			['[data-photo-raster-export-percentage]', '50'],
+			['[data-photo-raster-export-resample]', 'bilinear'],
+			['[data-photo-raster-export-filename-template]', '{name}-{index:3}'],
+		] as const) {
+			await m.event(input, 'onChange', { target: { value: value2 } });
+		}
 		await act(async () => { reactProps(m.dom.one('[data-photo-png-export-save]')).onClick?.({}); assert.deepEqual(f.names, ['Export original-001.png']); await settle(); });
 		assert.deepEqual(decode(f.outputs[0]), { width: 1, height: 1, scanlines: [0, 100, 100, 0, 255] }); assert.deepEqual(f.source, before);
 	} finally { await m.dispose(); await f.destinations.retireAndJoin(); }

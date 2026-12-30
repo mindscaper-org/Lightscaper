@@ -16,12 +16,13 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mediaRestoreFixture, mediaRestoreRoot } from './helpers/lightscaper-media-restore-fixture.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
+import { observeTestOutcome as observe } from './helpers/test-promise-outcome.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
 const IMPORT = 'interrupted-import', TIME = '2026-10-11T00:00:00.000Z';
-function observe<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 async function fixture() {
 	const native = mediaRestoreFixture(), mediaName = `lightscaper-photo-current-recovery-${crypto.randomUUID()}`, catalogName = `repair-recovery-${crypto.randomUUID()}`;
 	const media = new PhotoMediaStoreV1({ indexedDB: native.factory, databaseName: mediaName, locks: null, preferOpfs: false, syncWorkerClient: null });

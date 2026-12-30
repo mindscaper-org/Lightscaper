@@ -71,8 +71,9 @@ test('Lightscaper native settings CAS uses insertion order, omission, binary typ
 	await s.put('value', { label: '\ud800', bytes: new Uint8Array([5, 6]) });
 	assert.equal(await s.replaceIfCurrent('value', { label: '\ud801', bytes: new Uint8Array([5, 6]) }, 0), false);
 	assert.equal(await s.replaceIfCurrent('value', { label: '\ud800', bytes: new Int8Array([5, 6]) }, 0), false);
-	assert.equal(await s.deleteIfCurrent('value', { label: '\ud800', bytes: new Uint8Array([5, 6]) }), true);
-	assert.equal(await s.deleteIfCurrent('value', { label: '\ud800', bytes: new Uint8Array([5, 6]) }), false);
+	for (const expected of [true, false] as const) {
+		assert.equal(await s.deleteIfCurrent('value', { label: '\ud800', bytes: new Uint8Array([5, 6]) }), expected);
+	}
 	await s.put('number', Infinity);
 	assert.equal(await s.replaceIfCurrent('number', NaN, -0), true);
 	assert.equal(Object.is(await s.get('number'), -0), true);

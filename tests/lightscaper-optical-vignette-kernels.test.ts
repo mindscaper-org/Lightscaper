@@ -6,6 +6,7 @@ import { prepareImageOpticalVignetteKernelV1 as scalar, imageOpticalVignetteGain
 import { withOpticalVignettePixelFrameV1 as borrow } from '../src/common/editor/imaging/pixel-frame-optical-vignette-v1.ts';
 import { prepareLinearOpticalVignetteV1 as prepare, writeLinearOpticalVignetteV1 as write } from '../src/common/editor/imaging/pixel-frame-linear-optical-vignette-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 const LIMITS = { maximumSidePixels: 65_536, maximumPixels: 67_108_864, maximumBytes: 268_435_456 };
 const BYTE = { schemaVersion: 1, width: 3, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const;
@@ -15,7 +16,7 @@ function bytes(values: readonly number[]) { return { descriptor: { ...BYTE, widt
 function floats(values: readonly number[], primaries: 'srgb' | 'bt709' = 'srgb') {
 	return { descriptor: { ...LINEAR, width: values.length / 4, primaries }, pixels: Float32Array.from(values) };
 }
-function observed<Value>(task: Promise<Value>) { return task.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 async function reached(task: Promise<unknown>, entered: Promise<void>) {
 	await Promise.race([entered, task.then(() => assert.fail('Optical vignette settled before its consumer.'), (error: unknown) => { throw error; })]);
 }

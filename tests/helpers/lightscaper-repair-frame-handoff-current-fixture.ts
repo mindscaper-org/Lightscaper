@@ -18,6 +18,7 @@ import { repairBackupCurrentFixture, readRepairBackupArchive } from './lightscap
 import { decodePng, ORIGINAL, repairRecipe } from './lightscaper-repair-raster-export-current-fixture.ts';
 import { LUT_BODY, LUT_REFERENCE, profile } from './lightscaper-masked-frame-fixture.ts';
 import { SETTINGS_TIME } from './lightscaper-repair-settings-current-fixture.ts';
+import { observeTestOutcome } from './test-promise-outcome.ts';
 
 export interface RepairImageCaptureView extends Omit<PhotoLibraryImageHandoffViewV1, 'schemaVersion'> {
 	readonly schemaVersion: 2;
@@ -31,7 +32,9 @@ export interface RepairImageReadView extends Omit<RepairImageCaptureView, 'facts
 	readonly projectRevision: number;
 }
 export interface RepairImageReceipt extends Omit<PhotoLibraryImageReceiveReceiptV1, 'schemaVersion'> { readonly schemaVersion: 2 }
-export function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+export function observed<Value>(work: Promise<Value>) {
+	return observeTestOutcome(work);
+}
 export function sha256(bytes: Uint8Array | string) { return createHash('sha256').update(bytes).digest('hex'); }
 
 /** Decode only real PNG bytes below the unchanged Original signature/SHA/size

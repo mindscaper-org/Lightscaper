@@ -78,9 +78,13 @@ test('construction pins selected query/resource/Original receivers and methods b
 	f.hooks.verifyBrush = async () => { entered.resolve(); await release.promise; };
 	const work = f.capture(view => assert.equal(view.photos.length, 4)), outcome = sequenceOutcome(work);
 	try { assert.equal(await Promise.race([entered.promise.then(() => 'entered'), outcome.then(() => 'settled')]), 'entered');
-		Object.defineProperty(f.ports, 'cubeLutResources', { value: async () => { throw Symbol('late LUT factory'); } });
-		Object.defineProperty(f.ports, 'maskRasterResources', { value: async () => { throw Symbol('late brush factory'); } });
-		Object.defineProperty(f.backup, 'loadOriginal', { value: async () => { throw Symbol('late Original loader'); } });
+		for (const [property, value2, value3] of [
+			['ports', 'cubeLutResources', 'late LUT factory'],
+			['ports', 'maskRasterResources', 'late brush factory'],
+			['backup', 'loadOriginal', 'late Original loader'],
+		] as const) {
+			Object.defineProperty(f[property], value2, { value: async () => { throw Symbol(value3); } });
+		}
 		release.resolve(); const result = await outcome; assert.equal(result.ok, true);
 	} finally { release.resolve(); await outcome; await f.close(); }
 });

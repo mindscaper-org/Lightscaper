@@ -7,6 +7,7 @@ import { withLensDistortionPixelFrameV1 } from '../src/common/editor/imaging/pix
 import { prepareLinearLensDistortionV1, writeLinearLensDistortionV1 } from '../src/common/editor/imaging/pixel-frame-linear-lens-distortion-v1.ts';
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 const LIMITS = Object.freeze({ maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumBytes: 268_435_456 });
 const BYTE = Object.freeze({ schemaVersion: 1, width: 3, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const);
@@ -20,9 +21,7 @@ function native(values: readonly number[], primaries: 'srgb' | 'bt709' = 'srgb')
 function raw(frame: Readonly<PixelFrameV1>): Uint8Array<ArrayBuffer> {
 	return new Uint8Array(frame.pixels.buffer, frame.pixels.byteOffset, frame.pixels.byteLength);
 }
-function observed<Value>(work: Promise<Value>) {
-	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-}
+
 function close(actual: number, expected: number) { assert.ok(Math.abs(actual - expected) < 1e-12, `${actual} differs from ${expected}`); }
 async function reached(work: Promise<unknown>, entered: Promise<void>) {
 	await Promise.race([entered, work.then(() => assert.fail('Lens owner settled before its consumer.'), (error: unknown) => { throw error; })]);

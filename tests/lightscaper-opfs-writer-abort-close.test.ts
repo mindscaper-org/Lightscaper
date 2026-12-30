@@ -32,8 +32,9 @@ async function entered<Value>(gate: Promise<void>, work: ReturnType<typeof obser
 function retained(fixture: WriterAcquisitionFixture) {
 	assert.equal(fixture.files.has(PATH), true, 'A held or failed removal cannot prove physical absence.');
 	assert.deepEqual(fixture.file().bytes, BYTES); assert.deepEqual(fixture.files.get(PRIOR_PATH)?.bytes, PRIOR);
-	assert.equal(fixture.file().calls.filter(call => call === 'close').length, 1);
-	assert.equal(fixture.file().calls.filter(call => call === 'write').length, 1);
+	for (const input of ['close', 'write'] as const) {
+		assert.equal(fixture.file().calls.filter(call => call === input).length, 1);
+	}
 }
 
 async function pastDeadline(work: Promise<unknown>, closing: Promise<unknown>, resources: () => number) {

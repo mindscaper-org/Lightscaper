@@ -18,11 +18,10 @@ import { repairSettingsFixture } from './helpers/lightscaper-repair-settings-cur
 import { rawDngFixtureV1 } from './helpers/lightscaper-raw-dng-current-fixture.ts';
 import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 type Fixture = Awaited<ReturnType<typeof repairSettingsFixture>>;
 function digest(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
-function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
-
 /** Inspect only genuine selected catalog/media state. The instrumented native
  * database supplies transport, never cache ACKs, body hashes or native pixels. */
 async function state(f: Fixture, photoId: string) {

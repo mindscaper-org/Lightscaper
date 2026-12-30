@@ -25,6 +25,7 @@ import { currentAppLocks } from './helpers/lightscaper-current-app-fixture.tsx';
 import { queryPhotoV1 } from './helpers/lightscaper-catalog-query-fixture.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 const MIME = 'image/x-lightscaper-hdr';
 const RGB = Float32Array.from([3, .5, -.25, 1e-30, -0, 1 / 65535]);
@@ -103,7 +104,7 @@ async function retainedHdrSession() {
 }
 
 function rawBytes(frame: Readonly<PixelFrameV1>): Uint8Array { return new Uint8Array(frame.pixels.buffer, frame.pixels.byteOffset, frame.pixels.byteLength); }
-function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 function directHdr() {
 	const bytes = hdrBody(), binding = { sourceKind: 'hdr-original' as const, catalogId: 'catalog', photoId: 'hdr', originalId: 'hdr-source', storageKey: 'hdr-body',
 		contentSha256: digest(bytes), byteLength: bytes.length, width: 2, height: 1 };

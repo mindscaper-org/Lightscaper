@@ -9,6 +9,7 @@ import {
 } from '../src/common/editor/imaging/native-develop-proxy-source-current-v1.ts';
 import type { PixelFrameDescriptorV1, PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as result } from './helpers/test-promise-outcome.ts';
 
 const LINEAR = { schemaVersion: 1, width: 1, height: 1, sampleFormat: 'float32', primaries: 'srgb', transfer: 'linear' } as const satisfies PixelFrameDescriptorV1;
 function words(values: readonly number[], width = values.length / 4, height = 1, primaries: 'srgb' | 'bt709' = 'srgb'): PixelFrameV1 {
@@ -23,9 +24,7 @@ function byteFrame(pixels = Uint8Array.of(1, 127, 254, 63)): PixelFrameV1 {
 function raw(frame: Readonly<PixelFrameV1>): Uint8Array<ArrayBuffer> {
 	return new Uint8Array(frame.pixels.buffer, frame.pixels.byteOffset, frame.pixels.byteLength);
 }
-function result<Value>(work: Promise<Value>) {
-	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-}
+
 async function enteredBeforeSettlement(work: Promise<unknown>, entered: Promise<void>) {
 	await Promise.race([entered, work.then(() => { assert.fail('Proxy work settled before entering its consumer.'); }, (error: unknown) => { throw error; })]);
 }

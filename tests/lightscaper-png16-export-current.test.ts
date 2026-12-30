@@ -6,6 +6,7 @@ import { inflateSync } from 'node:zlib';
 import { Zlib } from 'fflate';
 import { encodePixelFramePng16V1 } from '../src/common/editor/imaging/pixel-frame-png16-v1.ts';
 import { encodePixelFramePngV1 } from '../src/common/editor/imaging/pixel-frame-png-v1.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 function words(values: readonly number[], width = values.length / 4, height = 1) {
 	return { descriptor: { schemaVersion: 1 as const, width, height, sampleFormat: 'unorm16' as const,
@@ -50,7 +51,7 @@ function parse(bytes: Uint8Array) {
 	for (let row = 0; row < height; row++) { assert.equal(raw[row * stride], 0); for (let offset = row * stride + 1; offset < (row + 1) * stride; offset += depth / 8) samples.push(depth === 16 ? raw.readUInt16BE(offset) : raw[offset]); }
 	return { width, height, depth, samples, raw: Array.from(raw), idatCount: chunks.length - 3 };
 }
-function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 function nativeBacking(value: ArrayBufferLike) { assert.ok(value instanceof ArrayBuffer); return value; }
 
 test('PNG16 writes literal big-endian RGBA16 scanlines, IHDR16, sRGB, zlib and every independent CRC', async () => {

@@ -25,6 +25,7 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mediaRestoreFixture, mediaRestoreRoot } from './helpers/lightscaper-media-restore-fixture.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { qualifyPhotoRestoredPreviewSessionCloseNativeV1, type PhotoRestoredPreviewSessionCloseCutV1 } from './helpers/lightscaper-restored-preview-session-close-native-v1.ts';
+import { observeTestOutcome } from './helpers/test-promise-outcome.ts';
 
 // These Node controls qualify selected ownership with an acknowledged cache
 // fixture. They do not run a browser decoder or claim native transaction cuts.
@@ -42,7 +43,7 @@ function locks() {
 	} } as LockManager;
 }
 function outcome<Value>(operation: Promise<Value>) {
-	return operation.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
+	return observeTestOutcome(operation);
 }
 
 async function fixture() {

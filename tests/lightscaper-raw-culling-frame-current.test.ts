@@ -13,6 +13,7 @@ import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-cont
 import type { OpenFramescaperBrowserNativeImageV1 } from '../src/common/editor/timeline-image-native-decode-v1.ts';
 import { rawDngFixtureV1 } from './helpers/lightscaper-raw-dng-current-fixture.ts';
 import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fixture.ts';
+import { observeTestOutcome as observe } from './helpers/test-promise-outcome.ts';
 
 let compiled: Promise<WebAssembly.Module> | undefined;
 function moduleBytes() {
@@ -65,9 +66,7 @@ function deferred<Value>() {
 	let resolve!: (value: Value | PromiseLike<Value>) => void;
 	const promise = new Promise<Value>(done => { resolve = done; }); return { promise, resolve };
 }
-function observe<Value>(work: Promise<Value>) {
-	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-}
+
 const ORDERS = [[], [1, 2, 3, 4, 5, 6], [2, 1, 4, 3, 6, 5], [6, 5, 4, 3, 2, 1], [5, 6, 3, 4, 1, 2],
 	[1, 3, 5, 2, 4, 6], [5, 3, 1, 6, 4, 2], [6, 4, 2, 5, 3, 1], [2, 4, 6, 1, 3, 5]] as const;
 const FLIPS = [0, 0, 1, 3, 2, 4, 6, 7, 5] as const;

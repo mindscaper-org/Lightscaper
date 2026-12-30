@@ -6,9 +6,12 @@ import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { inspectLightscaperWindowsJobHelperCurrentV1, lightscaperWindowsJobTargetCurrentV1,
-	revalidateLightscaperWindowsJobAdmissionCurrentV1 } from '../scripts/lib/lightscaper-windows-job-helper-current-v1.ts';
-import type { LightscaperWindowsJobAdmissionCurrentV1 } from '../scripts/lib/lightscaper-windows-job-helper-current-v1.ts';
+import {
+	inspectLightscaperWindowsJobHelperCurrentV1,
+	lightscaperWindowsJobTargetCurrentV1,
+	revalidateLightscaperWindowsJobAdmissionCurrentV1,
+	type LightscaperWindowsJobAdmissionCurrentV1,
+} from '../scripts/lib/lightscaper-windows-job-helper-current-v1.ts';
 
 function pe(machine = 0x8664): Buffer {
 	const bytes = Buffer.alloc(128); bytes.write('MZ'); bytes.writeUInt32LE(64, 0x3c);

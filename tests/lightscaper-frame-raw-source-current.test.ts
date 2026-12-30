@@ -19,6 +19,7 @@ import { withPreparedBrushMaskResourceV1 } from '../src/common/editor/imaging/br
 import { createRawFrameFixtureCurrentV1 } from './helpers/lightscaper-raw-frame-current-fixture.ts';
 import { profile, LUT_REFERENCE } from './helpers/lightscaper-masked-frame-fixture.ts';
 import { repairRecipe } from './helpers/lightscaper-repair-raster-export-current-fixture.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 let captured: ReturnType<typeof nativeSource> | undefined;
@@ -37,8 +38,6 @@ function edited(source: Source, value: unknown) {
 function wordFrame(words: Uint16Array<ArrayBuffer>, width = words.length / 4, height = 1) {
 	return { descriptor: { schemaVersion: 1, width, height, sampleFormat: 'unorm16', primaries: 'srgb', transfer: 'linear' }, pixels: words };
 }
-function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
-
 test('Current Frame source admits an actual native RAW Original receipt beside an unchanged byte presentation pack and process1 recipe', async () => {
 	const f = await fixture(), before = structuredClone(f.source);
 	assert.equal(f.source.raw.rawFlip, 6); assert.equal(f.source.raw.descriptor.sampleFormat, 'unorm16');

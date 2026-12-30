@@ -7,10 +7,11 @@ import { OpfsSyncWorkerRuntime } from '../../src/common/editor/storage/opfs-sync
 import { PHOTO_MEDIA_NAMESPACES_V1 } from '../../src/lightscaper/storage/photo-media-store.ts';
 import { deferred } from './async-test-control.ts';
 import { InstrumentedKeyRange } from './instrumented-indexeddb-keys.ts';
+import { observeTestOutcome } from './test-promise-outcome.ts';
 
 export type AcquisitionCut = 'file' | 'access' | 'open-result' | 'open-error' | 'close-result' | 'abort-result' | 'remove-result';
 export function observed<Value>(work: Promise<Value>) {
-	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
+	return observeTestOutcome(work);
 }
 
 export class ControlledFile {

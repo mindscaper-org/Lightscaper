@@ -10,8 +10,9 @@ import { encodeFramescaperImageConversionReceiptV1 } from '../src/common/editor/
 import { decodeFramescaperImageFramePackHeaderV1, encodeFramescaperImageFramePackHeaderV1, FRAMESCAPER_IMAGE_FRAME_PACK_HEADER_BYTES } from '../src/common/editor/timeline-image-frame-pack-v1-layout.ts';
 import { rawDerivedFrameFixtureCurrentV1 } from './helpers/lightscaper-raw-derived-frame-current-fixture.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observe } from './helpers/test-promise-outcome.ts';
 
-function observe<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 function retired(values: readonly ArrayBuffer[]) { for (const value of values) assert.ok(new Uint8Array(value).every(byte => byte === 0)); }
 function sha256(value: Uint8Array) { return createHash('sha256').update(value).digest('hex'); }
 

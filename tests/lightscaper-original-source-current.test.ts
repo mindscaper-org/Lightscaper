@@ -6,11 +6,10 @@ import { acquirePhotoLibraryOriginalCurrentV1, capturePhotoLibraryOriginalSource
 	type PhotoLibraryOriginalSourceCurrentV1 } from '../src/lightscaper/controller/photo-library-original-source-current-v1.ts';
 import { queryPhotoV1 } from './helpers/lightscaper-catalog-query-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as outcome } from './helpers/test-promise-outcome.ts';
 
 const body = new Blob([Uint8Array.of(1, 2, 3)]);
 function request() { const photo = queryPhotoV1(); return { catalogId: photo.catalogId, photoId: photo.id, original: { ...photo.original, byteLength: 3 } }; }
-function outcome<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
-
 test('Original source captures method receiver and detached complete Original before acquisition yields', { timeout: 15_000 }, async () => {
 	const entered = deferred<void>(), release = deferred<void>(), input = request(); let captured: Parameters<PhotoLibraryOriginalSourceCurrentV1['acquire']>[0] | undefined;
 	const source: PhotoLibraryOriginalSourceCurrentV1 = { async acquire(value) {

@@ -31,9 +31,9 @@ for (const locale of ['en', 'de']) test(`${locale}: mounted Import options list 
 		assert.match(mounted.dom.container.textContent, new RegExp(messages.presets, 'u'));
 		assert.deepEqual(Array.from(mounted.dom.container.querySelectorAll('option'), option => option.textContent),
 			[messages.noPreset, `Full look (${messages.full})`, `WB only (${messages.partial})`]);
-		await mounted.event(select, 'onChange', { currentTarget: { value: 'full' } });
-		await mounted.event(select, 'onChange', { currentTarget: { value: 'partial' } });
-		await mounted.event(select, 'onChange', { currentTarget: { value: '' } });
+		for (const value2 of ['full', 'partial', ''] as const) {
+			await mounted.event(select, 'onChange', { currentTarget: { value: value2 } });
+		}
 		assert.deepEqual(changes, [choice, { ...choice, presetId: 'partial' }, null]);
 		assert.equal(Object.isFrozen(changes[0]), true); assert.deepEqual(Object.keys(changes[0]!), ['schemaVersion', 'catalogId', 'presetId', 'expectedRevision']);
 		assert.equal(reads, 1); // No selected body/read/apply capability is exposed to this component.

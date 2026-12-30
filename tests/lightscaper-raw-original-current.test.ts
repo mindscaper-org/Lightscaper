@@ -21,15 +21,14 @@ import { queryPhotoV1 } from './helpers/lightscaper-catalog-query-fixture.ts';
 import { rawDngFixtureV1 } from './helpers/lightscaper-raw-dng-current-fixture.ts';
 import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fixture.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 const WASM = new URL('../runtime-assets/libraw/0.22.2/libraw.wasm', import.meta.url);
 let modulePromise: Promise<WebAssembly.Module> | undefined;
 function moduleBytes() {
 	modulePromise ??= readFile(WASM).then(bytes => compilePinnedLibRawModuleV1(new Uint8Array(bytes))); return modulePromise;
 }
-function observed<Value>(work: Promise<Value>) {
-	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-}
+
 function retainedRaw(orientation: 1 | 3 | 6 | 8 = 1) {
 	const bytes = rawDngFixtureV1(orientation).bytes, template = queryPhotoV1();
 	const photo = normalizePhotoDocumentCurrentV1({ ...template, schemaVersion: 3,

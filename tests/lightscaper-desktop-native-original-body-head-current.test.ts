@@ -55,8 +55,9 @@ void test('Lightscaper native head writes require caller transaction and a reser
 void test('Lightscaper native locator reservation has fixed generation debt and refuses duplicate identities', options, async t => {
 	await fixture(t, db => {
 		seed(db); for (let n = 0; n < 9; n++) { t.signal.throwIfAborted(); reserved(db, n.toString(16).padStart(64, '0')); }
-		assert.throws(() => immediate(db, () => reserve(db, binding, 'f'.repeat(64))));
-		assert.throws(() => immediate(db, () => reserve(db, binding, '0'.repeat(64))));
+		for (const input of ['f', '0'] as const) {
+			assert.throws(() => immediate(db, () => reserve(db, binding, input.repeat(64))));
+		}
 		assert.equal(db.prepare("SELECT count(*) AS n FROM native_photo_original_body_locators WHERE locator_id<>'legacy'").get()?.n, 9);
 		assert.equal(readHead(db, binding).revision, null);
 	});

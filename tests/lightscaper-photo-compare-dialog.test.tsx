@@ -111,10 +111,14 @@ test('controls edit their own side while nested inputs and modifier keys retain 
 		for (const key of ['ArrowRight', '5', 's', 'Enter']) assert.equal(await mounted.key('candidate', key, { target: select as unknown as Element }), false);
 		assert.equal(await mounted.key('candidate', '5', { ctrlKey: true }), false);
 		assert.equal(await mounted.key('candidate', 'P', { altKey: true }), false);
-		await mounted.event('[data-compare-rating="candidate"]', 'onChange', { currentTarget: { value: '5' } });
-		await mounted.event('[data-compare-flag="reference"]', 'onChange', { currentTarget: { value: 'reject' } });
-		await mounted.event('[data-compare-label="candidate"]', 'onChange', { currentTarget: { value: 'purple' } });
-		await mounted.event('[data-compare-label="candidate"]', 'onChange', { currentTarget: { value: 'future' } });
+		for (const [input, value2] of [
+			['[data-compare-rating="candidate"]', '5'],
+			['[data-compare-flag="reference"]', 'reject'],
+			['[data-compare-label="candidate"]', 'purple'],
+			['[data-compare-label="candidate"]', 'future'],
+		] as const) {
+			await mounted.event(input, 'onChange', { currentTarget: { value: value2 } });
+		}
 		assert.deepEqual(calls, [['rating', 'photo-2', 5], ['flag', 'photo-0', 'reject'], ['label', 'photo-2', 'purple']]);
 	} finally { await mounted.dispose(); }
 });

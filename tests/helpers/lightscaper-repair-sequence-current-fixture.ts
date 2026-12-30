@@ -32,6 +32,7 @@ import { InstrumentedKeyRange } from './instrumented-indexeddb-keys.ts';
 import { LUT_BODY, LUT_REFERENCE, profile } from './lightscaper-masked-frame-fixture.ts';
 import { decodePng, pngBytes, ORIGINAL, repairRecipe } from './lightscaper-repair-raster-export-current-fixture.ts';
 import { SETTINGS_TIME } from './lightscaper-repair-settings-current-fixture.ts';
+import { observeTestOutcome } from './test-promise-outcome.ts';
 
 /** Future value shape is local to the test fixture until the actual legacy
  * owner RED qualifies its named successor. No future value module is imported. */
@@ -45,7 +46,7 @@ export interface RepairSequenceFixtureOptions {
 	readonly originalBytes?: Uint8Array<ArrayBuffer>; readonly retainedPlacement?: 'redo' | 'snapshot' | 'inactive';
 }
 export function sequenceOutcome<Value>(work: Promise<Value>) {
-	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
+	return observeTestOutcome(work);
 }
 
 /** Actual Current repositories, native DB stores, original roots and resource

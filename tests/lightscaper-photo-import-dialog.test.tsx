@@ -76,8 +76,9 @@ test('collapsing options after a failed preset save retains its name and allocat
 		await mounted.event('[data-photo-import-options]', 'onToggle', { currentTarget: { open: true } });
 		await mounted.event('[data-import-preset-name]', 'onChange', { currentTarget: { value: '撮影 preset' } });
 		await mounted.event('[data-import-preset-save]', 'onClick'); assert.deepEqual(commands, ['preset1']);
-		await mounted.event('[data-photo-import-options]', 'onToggle', { currentTarget: { open: false } });
-		await mounted.event('[data-photo-import-options]', 'onToggle', { currentTarget: { open: true } });
+		for (const value of [false, true] as const) {
+			await mounted.event('[data-photo-import-options]', 'onToggle', { currentTarget: { open: value } });
+		}
 		assert.equal(Reflect.get(mounted.dom.one('[data-import-preset-name]'), 'value'), '撮影 preset');
 		await mounted.event('[data-import-preset-save]', 'onClick'); assert.deepEqual(commands, ['preset1', 'preset1']); assert.equal(allocations, 1);
 	} finally { await mounted.dispose(); }

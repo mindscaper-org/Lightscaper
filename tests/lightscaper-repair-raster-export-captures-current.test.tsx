@@ -12,14 +12,13 @@ import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
+import { observeTestOutcome as outcome } from './helpers/test-promise-outcome.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 after(() => { if (prior) Object.defineProperty(globalThis, 'IDBKeyRange', prior); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
 const TIME = '2026-10-12T00:00:00.000Z';
 type Workflow = ReturnType<typeof usePhotoLibraryWorkflowCurrentV1>;
-function outcome<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
-
 async function fixture(retainedLegacy = false) {
 	const native = mediaRestoreFixture(), seeded = await seedCurrentAppPhoto(native.factory, currentAppLocks());
 	const session = await createPhotoLibrarySessionCurrentV1(seeded.options);

@@ -26,8 +26,9 @@ test('whole Import dialog reads no Develop menu by default and submits only an e
 		Reflect.set(mounted.dom.one('input'), 'files', [file]); await mounted.event('input', 'onChange');
 		await mounted.event('[data-photo-import-options]', 'onToggle', { currentTarget: { open: true } }); assert.equal(reads, 1);
 		await mounted.event('[data-import-develop-choice]', 'onChange', { currentTarget: { value: 'look' } });
-		await mounted.event('[data-photo-import-options]', 'onToggle', { currentTarget: { open: false } });
-		await mounted.event('[data-photo-import-options]', 'onToggle', { currentTarget: { open: true } }); assert.equal(reads, 2);
+		for (const value of [false, true] as const) {
+			await mounted.event('[data-photo-import-options]', 'onToggle', { currentTarget: { open: value } });
+		} assert.equal(reads, 2);
 		await mounted.event('form', 'onSubmit', { preventDefault() {} }); assert.equal(calls, 1);
 		assert.deepEqual(request?.developPreset, choice); assert.equal(Object.isFrozen(request?.developPreset), true);
 		assert.equal(Object.hasOwn(request ?? {}, 'settings'), false); assert.equal(Object.hasOwn(request?.developPreset ?? {}, 'body'), false);

@@ -63,8 +63,9 @@ test('Current RAW Before remains canonical while After uses the actual selected 
 			assert.deepEqual(f.events, ['before-start', 'before-retired', 'after-start']);
 			assert.deepEqual(f.calls, { original: 1, derived: 1, preview: 0 });
 			assert.deepEqual(owner.snapshot().extent, { before: { width: 96, height: 128 }, after: { width: 96, height: 128 } });
-			assert.ok(f.derived.words.every(buffer => new Uint8Array(buffer).every(value => value === 0)));
-			assert.ok(f.derived.floats.every(buffer => new Uint8Array(buffer).every(value => value === 0)));
+			for (const property of ['words', 'floats'] as const) {
+				assert.ok(f.derived[property].every(buffer => new Uint8Array(buffer).every(value => value === 0)));
+			}
 		} finally { await owner.close(); await f.close(); }
 	}
 });

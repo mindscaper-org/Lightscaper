@@ -75,8 +75,9 @@ export function installDirectoryModel(fixture: Readonly<{ directory: object }>, 
 		}
 		return result as Value;
 	};
-	Object.defineProperty(globalThis, 'FileSystemHandle', { configurable: true, value: ControlledDirectoryHandle });
-	Object.defineProperty(globalThis, 'FileSystemDirectoryHandle', { configurable: true, value: ControlledDirectoryHandle });
+	for (const value2 of ['FileSystemHandle', 'FileSystemDirectoryHandle'] as const) {
+		Object.defineProperty(globalThis, value2, { configurable: true, value: ControlledDirectoryHandle });
+	}
 	Object.defineProperty(globalThis, 'structuredClone', { configurable: true, value: cloning });
 	return { identity,
 		refuseNextClone() { cloneFailure = new DOMException('Controlled directory serialization refused.', 'DataCloneError'); },

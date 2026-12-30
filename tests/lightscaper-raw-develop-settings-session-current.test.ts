@@ -11,6 +11,7 @@ import { normalizeImageDevelopStateV4 } from '../src/common/editor/imaging/image
 import { repairSettingsFixture, brushSettingsRecipe, SETTINGS_TIME } from './helpers/lightscaper-repair-settings-current-fixture.ts';
 import { repairRecipe } from './helpers/lightscaper-repair-raster-export-current-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observe } from './helpers/test-promise-outcome.ts';
 
 type Fixture = Awaited<ReturnType<typeof repairSettingsFixture>>;
 const FULL = Object.freeze({ effectTypes: 'all', geometry: true, localAdjustments: true, repairs: true, rawDevelopment: true });
@@ -35,8 +36,6 @@ function batch(f: Fixture, action: PhotoLibraryDevelopBatchRequestCurrentV1['act
 		targets: indexes.map(index => ({ photoId: f.photos[index].id, versionId: f.photos[index].activeVersionId, expectedRevision: f.photos[index].revision })),
 		action, label: 'RAW source settings', createdAt: SETTINGS_TIME };
 }
-function observe<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
-
 // These cases prove real selected catalog/Original/settings publication. The
 // fixture's PNG Original is deliberately unchanged; RAW pixel evaluation and
 // camera suitability belong to the independent native decoder/render tests.

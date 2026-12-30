@@ -15,6 +15,7 @@ import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture.ts';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 const CATALOG = 'catalog-1', CATALOG_DATABASE = 'lightscaper-hdr-publication-catalog', MEDIA_DATABASE = 'lightscaper-hdr-publication-media';
 const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5RkAAAAASUVORK5CYII='), character => character.charCodeAt(0));
@@ -90,7 +91,7 @@ function publisher(catalog: PhotoCatalogRepositoryCurrentV1): DerivedPublish {
 	return (...args) => Reflect.apply(method, catalog, args) as ReturnType<DerivedPublish>;
 }
 
-function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 async function replaceNativePhoto(f: Awaited<ReturnType<typeof publicationFixture>>, photo: ReturnType<typeof normalizePhotoDocumentCurrentV1>): Promise<void> {
 	const opening = f.native.factory.open(CATALOG_DATABASE), database = await new Promise<IDBDatabase>((resolve, reject) => {
 		opening.onsuccess = () => { resolve(opening.result); }; opening.onerror = () => { reject(opening.error); };

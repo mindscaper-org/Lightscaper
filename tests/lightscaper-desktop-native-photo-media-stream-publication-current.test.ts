@@ -9,9 +9,11 @@ import { captureLightscaperNativePhotoMediaMetadataCurrentV1 as capture,
 import { installLightscaperNativePhotoMediaStreamAssetCurrentV1 as install,
 	getLightscaperNativePhotoMediaAssetCurrentV1 as get } from '../desktop/lightscaper-native-photo-media-assets-current-v1.ts';
 import { LIGHTSCAPER_NATIVE_PHOTO_MEDIA_RESERVED_METADATA_CURRENT_V1 as BLOB_RESERVED } from '../desktop/lightscaper-native-photo-media-blob-current-v1.ts';
-import { deriveLightscaperNativePhotoOriginalPathsCurrentV1 as paths,
-	lightscaperNativePhotoOriginalBodyPathCurrentV1 as bodyPath } from '../desktop/lightscaper-native-original-index-current-v1.ts';
-import type { LightscaperNativeOriginalBindingCurrentV1 as Binding } from '../desktop/lightscaper-native-original-index-current-v1.ts';
+import {
+	deriveLightscaperNativePhotoOriginalPathsCurrentV1 as paths,
+	lightscaperNativePhotoOriginalBodyPathCurrentV1 as bodyPath,
+	type LightscaperNativeOriginalBindingCurrentV1 as Binding,
+} from '../desktop/lightscaper-native-original-index-current-v1.ts';
 import { nativeMediaAssetFixtureCurrentV1 as fixture, type NativeMediaAssetFixtureCurrentV1 as Fixture } from './helpers/lightscaper-native-photo-media-assets-fixture-current.ts';
 
 const BODY = new TextEncoder().encode('genuine streamed file bytes');

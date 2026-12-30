@@ -18,10 +18,14 @@ test('Lightscaper owns its product tests while cross-product tests stay common',
 		return path;
 	};
 	try {
-		assert.equal(classifyNodeTestFile(root, fixture('catalog.test.ts', "import '../src/lightscaper/catalog.ts';")), 'lightscaper');
-		assert.equal(classifyNodeTestFile(root, fixture('lightscaper-menu.test.ts', '')), 'lightscaper');
-		assert.equal(classifyNodeTestFile(root, fixture('handoff.test.ts', "import '../src/lightscaper/catalog.ts'; import '../src/framescaper/project.ts';")), 'common');
-		assert.equal(classifyNodeTestFile(root, fixture('lightscaper-soundscaper-handoff.test.ts', '')), 'common');
+		for (const [input, input2, expected] of [
+			['catalog.test.ts', 'import \'../src/lightscaper/catalog.ts\';', 'lightscaper'],
+			['lightscaper-menu.test.ts', '', 'lightscaper'],
+			['handoff.test.ts', 'import \'../src/lightscaper/catalog.ts\'; import \'../src/framescaper/project.ts\';', 'common'],
+			['lightscaper-soundscaper-handoff.test.ts', '', 'common'],
+		]) {
+			assert.equal(classifyNodeTestFile(root, fixture(input, input2)), expected);
+		}
 		assert.ok(NODE_TEST_SHARD_IDS.includes('lightscaper'));
 		assert.deepEqual(parseNodeTestSelection(['--shard=lightscaper']), { shard: 'lightscaper' });
 		assert.equal(classifyProductionCoveragePath('src/lightscaper/catalog/documents.ts'), 'lightscaper');

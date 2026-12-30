@@ -7,8 +7,9 @@ import { DESKTOP_PHOTO_LIBRARY_SESSION_CHANNELS_CURRENT_V1 as channels } from '.
 
 const value = (bytes: unknown) => ({ operation: 'write', handle: { kind: 'upload', id: 'a'.repeat(64) }, sequence: 0, offset: 0, bytes });
 void test('Shared upload admission refuses overbound chunks before cloning their whole body', { timeout: 15_000 }, () => {
-	assert.throws(() => packet(channels.upload, value(new Uint8Array(1_048_577)), 'catalog'), RangeError);
-	assert.throws(() => packet(channels.upload, value(new Uint8Array(0)), 'catalog'), RangeError);
+	for (const input of [1_048_577, 0] as const) {
+		assert.throws(() => packet(channels.upload, value(new Uint8Array(input)), 'catalog'), RangeError);
+	}
 	assert.throws(() => packet(channels.upload, value(new Uint8Array(new SharedArrayBuffer(1))), 'catalog'));
 	const resizable = Reflect.construct(ArrayBuffer, [1, { maxByteLength: 2 }]) as ArrayBuffer;
 	assert.throws(() => packet(channels.upload, value(new Uint8Array(resizable)), 'catalog'));

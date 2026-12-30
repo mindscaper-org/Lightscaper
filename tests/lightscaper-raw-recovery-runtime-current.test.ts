@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withDecodedRawRecoveryFrameV2, type LibRawWorkerPortV2,
 	type LibRawRuntimeOptionsV2, type RawRecoveryProfileV2 } from '../src/common/editor/raw/libraw-runtime-v2.ts';
+import { observeTestOutcome } from './helpers/test-promise-outcome.ts';
 
 // These explicit transport doubles qualify lifecycle and boundary admission.
 // Actual Float32 reconstruction is proved separately with the pinned native
@@ -17,7 +18,7 @@ function deferred<Value>() {
 	const promise = new Promise<Value>(yes => { resolve = yes; }); return { promise, resolve };
 }
 function observed<Result>(promise: Promise<Result>) {
-	return promise.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
+	return observeTestOutcome(promise);
 }
 class TransportWorker implements LibRawWorkerPortV2 {
 	readonly listeners = new Map<EventName, Set<Listener>>();

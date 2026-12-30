@@ -10,9 +10,12 @@ import { createImportTestPort } from './helpers/photo-import-workflow-fixture.ts
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { deferred, settle } from './helpers/async-test-control.ts';
-import type { PhotoLibrarySavedCollectionCommandV1, PhotoLibrarySavedCollectionDefinitionV1,
-	PhotoLibrarySavedCollectionPortV1 } from '../src/common/editor/photo-library-saved-collection-port-v1.ts';
-import type { PhotoLibrarySavedCollectionSnapshotV1 } from '../src/common/editor/photo-library-saved-collection-port-v1.ts';
+import type {
+	PhotoLibrarySavedCollectionCommandV1,
+	PhotoLibrarySavedCollectionDefinitionV1,
+	PhotoLibrarySavedCollectionPortV1,
+	PhotoLibrarySavedCollectionSnapshotV1,
+} from '../src/common/editor/photo-library-saved-collection-port-v1.ts';
 import { mountSurveyApp, surveyAppOwner } from './helpers/lightscaper-survey-app-fixture.tsx';
 
 for (const locale of ['en', 'de']) test(`actual ${locale} saved-filter entry points belong to View and do not eagerly load resources or controls`, async () => {

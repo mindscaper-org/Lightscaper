@@ -8,6 +8,7 @@ import { decodeLibRawRecoveryWasmV2 } from '../src/common/editor/raw/libraw-wasm
 import { withDecodedRawRecoveryFrameV2, type RawRecoveryProfileV2 } from '../src/common/editor/raw/libraw-runtime-v2.ts';
 import { rawRecoveryWorkerFixtureV2 } from './helpers/lightscaper-raw-recovery-worker-current-fixture.ts';
 import { rawRecoveryDngFixtureV1 } from './helpers/lightscaper-raw-recovery-dng-current-fixture.ts';
+import { observeTestOutcome as observe } from './helpers/test-promise-outcome.ts';
 
 let module: WebAssembly.Module;
 test.before(async () => {
@@ -18,10 +19,6 @@ function deferred<Value>() {
 	let resolve!: (value: Value | PromiseLike<Value>) => void;
 	const promise = new Promise<Value>(yes => { resolve = yes; }); return { promise, resolve };
 }
-function observe<Result>(promise: Promise<Result>) {
-	return promise.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-}
-
 for (const profile of ['linear-headroom-v1', 'highlight-recovery-v1'] as const) test(`Actual production recovery worker transfers ${profile} oriented native words and exits before consumption`, async () => {
 	const bytes = rawRecoveryDngFixtureV1({ orientation: 6 }).bytes, before = bytes.slice(), workers = await rawRecoveryWorkerFixtureV2();
 	const expected = decodeLibRawRecoveryWasmV2(module, bytes, profile); let backing: ArrayBuffer | undefined;

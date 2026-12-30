@@ -11,6 +11,7 @@ import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-cont
 import { openFramescaperCurrentImageFrameSource, type FramescaperCurrentImageFrameReader } from '../src/framescaper/timeline-image-current-frame-source.ts';
 import { ORIGINAL, pngBytes, repairRecipe } from './helpers/lightscaper-repair-raster-export-current-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome } from './helpers/test-promise-outcome.ts';
 
 const OPTIONS = { concurrency: false, timeout: 5_000 };
 function fixture(schemaVersion: 1 | 2 | 3 = 1, frameCount = 1) {
@@ -30,7 +31,9 @@ function fixture(schemaVersion: 1 | 2 | 3 = 1, frameCount = 1) {
 	const blob = new Blob([new Uint8Array(pack.bytes)]), store = { loadMediaAsset(key: string) { assert.equal(this, store); assert.equal(key, source.storageKey); return Promise.resolve(blob); } };
 	return { original, pixels, pack, source, blob, store };
 }
-function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+function observed<Value>(work: Promise<Value>) {
+	return observeTestOutcome(work);
+}
 async function entered<Value>(gate: Promise<void>, work: ReturnType<typeof observed<Value>>): Promise<void> {
 	await Promise.race([gate, work.then(value => { if (!value.ok) throw value.error; assert.fail('Actual native operation did not reach its held boundary.'); })]);
 }

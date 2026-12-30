@@ -18,6 +18,7 @@ import { readPhotoDevelopPresetForProfileV1 } from '../src/lightscaper/storage/i
 import type { PhotoLibraryDevelopImportRequestCurrentV1 } from '../src/common/editor/photo-library-develop-import-port-current-v1.ts';
 import type { PhotoLibraryImportItemV1 } from '../src/common/editor/photo-library-session-port-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 type Fixture = Awaited<ReturnType<typeof repairPresetsFixture>>;
 const OPTIONS = { concurrency: false, timeout: 30_000 };
@@ -29,8 +30,6 @@ function choice(f: Fixture, revision = 1, id = 'raw-recovery'): PhotoLibraryDeve
 	return { schemaVersion: 3, developPreset: { schemaVersion: 3, catalogId: f.root.id, presetId: id, expectedRevision: revision } };
 }
 function importer(f: Fixture) { const value = f.session.developImportCurrent; assert.ok(value); return value; }
-function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
-
 async function savePreset(f: Fixture, brush = false) {
 	const retained = brush ? await f.installBrush() : undefined;
 	const base = retained ? brushSettingsRecipe(retained.reference) : f.source().develop;

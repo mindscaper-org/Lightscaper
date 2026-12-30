@@ -11,10 +11,7 @@ import { queryPhotoV1 } from './helpers/lightscaper-catalog-query-fixture.ts';
 import { rawDerivedOriginalFixtureCurrentV1, rawDerivedOriginalNativeCurrentV1 } from './helpers/lightscaper-raw-derived-original-current-fixture.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { capturePhotoLibraryDevelopDerivedReadCurrentV1 } from '../src/common/editor/photo-library-develop-original-current-v1.ts';
-
-function observed<Value>(work: Promise<Value>) {
-	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-}
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 test('selected derived read capture detaches exact identity and profile without invoking hostile metadata', () => {
 	const input = { schemaVersion: 1, photoId: 'photo-raw', expectedRevision: 7, profile: 'highlight-recovery-v1' };

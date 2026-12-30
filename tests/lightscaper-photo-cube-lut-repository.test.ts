@@ -40,8 +40,9 @@ async function fixture(native: boolean) {
 for (const native of [false, true]) test(`${native ? 'native' : 'memory'} LUT body insertion/reuse/reopen preserves exact bytes and separate custody`, async () => {
 	const f = await fixture(native), input = resource(), repository = f.create();
 	try {
-		assert.deepEqual(await repository.put(input.reference, input.bytes), { reference: input.reference, created: true });
-		assert.deepEqual(await repository.put(input.reference, input.bytes), { reference: input.reference, created: false });
+		for (const expected of [true, false] as const) {
+			assert.deepEqual(await repository.put(input.reference, input.bytes), { reference: input.reference, created: expected });
+		}
 		await repository.withBytes(input.reference, bytes => { assert.deepEqual(bytes, input.bytes); bytes.fill(0); });
 		await repository.close();
 		const reopened = f.create();

@@ -28,6 +28,7 @@ import { LUT_BODY, LUT_REFERENCE } from './helpers/lightscaper-lut-archive-fixtu
 import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture.ts';
 import { installDirectoryModel } from './helpers/lightscaper-opfs-original-staging-fixture.ts';
 import { qualifyPhotoDefaultImportSessionCloseNativeV1, type PhotoDefaultImportSessionCloseCutV1 } from './helpers/lightscaper-default-import-session-close-native-v1.ts';
+import { observeTestOutcome } from './helpers/test-promise-outcome.ts';
 
 type Mode = 'original' | 'stage' | 'publish' | 'retire';
 const ownerCuts = { original: 'original-completed-ack', stage: 'stage-completed-ack', publish: 'publish-completed-ack', retire: 'retire-completed-ack' } satisfies
@@ -46,7 +47,7 @@ function locks() {
 	} } as LockManager;
 }
 function outcome<Value>(work: Promise<Value>) {
-	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
+	return observeTestOutcome(work);
 }
 
 // Scoped Node platform/storage ports exercise the actual async file-storage

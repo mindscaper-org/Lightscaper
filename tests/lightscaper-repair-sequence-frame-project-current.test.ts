@@ -105,6 +105,7 @@ test('Light permanent collection ProjectV1 remains strict Source2 and unchanged 
 	const input = sources(), legacy = [input[2]], identity = { ...IDENTITY, clipIds: ['legacy-clip'] };
 	const old = createPhotoFramescaperCollectionHandoffProjectV1(legacy, identity);
 	assert.deepEqual(await currentProject(legacy, identity), old);
-	assert.throws(() => createPhotoFramescaperCollectionHandoffProjectV1([input[0]], identity), /version|unsupported|source/iu);
-	assert.throws(() => createPhotoFramescaperCollectionHandoffProjectV1([input[1]], identity), /version|unsupported|source/iu);
+	for (const input2 of [0, 1] as const) {
+		assert.throws(() => createPhotoFramescaperCollectionHandoffProjectV1([input[input2]], identity), /version|unsupported|source/iu);
+	}
 });

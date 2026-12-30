@@ -9,11 +9,10 @@ import { withDecodedRawRecoveryFrameV2 } from '../src/common/editor/raw/libraw-r
 import { RAW_RECOVERY_ROIS } from './helpers/lightscaper-raw-recovery-dng-current-fixture.ts';
 import { rawDerivedOriginalFixtureCurrentV1, rawDerivedOriginalNativeCurrentV1 } from './helpers/lightscaper-raw-derived-original-current-fixture.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observe } from './helpers/test-promise-outcome.ts';
 
 const PROFILE = 'highlight-recovery-v1' as const;
-function observe<Value>(work: Promise<Value>) {
-	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-}
+
 function request(f: ReturnType<typeof rawDerivedOriginalFixtureCurrentV1>) { return { binding: f.binding, body: f.body, profile: PROFILE }; }
 function retired(values: readonly ArrayBuffer[]) { for (const buffer of values) assert.ok(new Uint8Array(buffer).every(value => value === 0)); }
 

@@ -81,8 +81,9 @@ test('Light collection rejects all source, clip and container identifier collisi
 
 test('Light collection refuses legacy, future and animated source authority and unsafe identity data', () => {
 	const input = sources(), one = { ...IDENTITY, clipIds: ['clip-first'] }; let getters = 0;
-	assert.throws(() => createPhotoFramescaperCollectionHandoffProjectV1([{ ...input[0], schemaVersion: 1 }], one));
-	assert.throws(() => createPhotoFramescaperCollectionHandoffProjectV1([{ ...input[0], schemaVersion: 3 }], one));
+	for (const input2 of [1, 3] as const) {
+		assert.throws(() => createPhotoFramescaperCollectionHandoffProjectV1([{ ...input[0], schemaVersion: input2 }], one));
+	}
 	assert.throws(() => createPhotoFramescaperCollectionHandoffProjectV1([{ ...input[0], canonical: { ...input[0]!.canonical, frameCount: 2 } }], one));
 	assert.throws(() => createPhotoFramescaperCollectionHandoffProjectV1(input, { ...IDENTITY, now: 'invalid' }));
 	assert.throws(() => createPhotoFramescaperCollectionHandoffProjectV1(input, { ...IDENTITY, name: '' }));

@@ -28,15 +28,14 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { MemoryLockManager } from './helpers/offline-browser-runtime-store-fixture.ts';
+import { observeTestOutcome as outcome } from './helpers/test-promise-outcome.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
 const ORIGINAL = [0, 0, 0, 128, 0, 0, 0, 255], EXPECTED = [0, 0, 0, 128, 255, 255, 255, 255];
 type SelectedFactory = (source: Readonly<CubeLutSourcePortV1>, maskSource?: Readonly<MaskRasterSourcePortV1>) => Promise<Readonly<PhotoLibraryDevelopProxyRuntimeV2>>;
-function outcome<Value>(operation: Promise<Value>) {
-	return operation.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-}
+
 function selectedSource(session: PhotoLibrarySessionPortV2) {
 	const value: unknown = Reflect.get(session, 'maskRasterSource');
 	assert.ok(typeof value === 'object' && value !== null);

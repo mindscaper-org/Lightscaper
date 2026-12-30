@@ -31,8 +31,9 @@ export function seedHistoricalLinkedSchemaCurrentV1(db: DatabaseSync, version: 1
 	if (version === 3) {
 		const locator = db.prepare('INSERT INTO native_photo_original_body_locators VALUES(?,?,?,?)');
 		locator.run(LINKED_SCHEMA_SHA_CURRENT_V1, 'legacy', 3, 'legacy-sha-v1');
-		locator.run(LINKED_SCHEMA_SHA_CURRENT_V1, 'd'.repeat(64), 3, 'generation-v1');
-		locator.run(LINKED_SCHEMA_SHA_CURRENT_V1, 'e'.repeat(64), 3, 'generation-v1');
+		for (const value of ['d', 'e'] as const) {
+			locator.run(LINKED_SCHEMA_SHA_CURRENT_V1, value.repeat(64), 3, 'generation-v1');
+		}
 		db.prepare('INSERT INTO native_photo_original_body_heads VALUES(?,?,?,?)').run(LINKED_SCHEMA_SHA_CURRENT_V1, 'd'.repeat(64), 3, 7);
 	}
 }

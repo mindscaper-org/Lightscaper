@@ -283,8 +283,9 @@ for (const failed of [false, true]) test(`actual Entry2 capability-only replacem
 		for (let turn = 0; turn < 64 && !mounted.dom.find('[data-photo-develop-effects]'); turn++) await flush();
 		const choose = mounted.dom.container.querySelectorAll('select').find(value => value.parentNode?.textContent.startsWith(messages.choose)); assert.ok(choose);
 		await act(async () => { reactProps(choose).onChange?.({ currentTarget: { value: 'cube-lut-profile-v1' } }); });
-		await act(async () => { reactProps(button(messages.add)).onClick?.({}); await settle(); });
-		await act(async () => { reactProps(button(messages.save)).onClick?.({}); await settle(); });
+		for (const property of ['add', 'save'] as const) {
+			await act(async () => { reactProps(button(messages[property])).onClick?.({}); await settle(); });
+		}
 		const saved = await fixture.repository.loadPhoto('catalog-1', fixture.photos[0].id); assert.ok(saved); assert.equal(saved.schemaVersion, 2);
 		for (let turn = 0; turn < 64 && (!button(messages.cancel).hasAttribute('disabled') || mounted.dom.one('[data-photo-develop-preview]').getAttribute('data-state') !== 'missing'); turn++) await flush();
 		assert.equal(mounted.dom.one('[data-photo-develop-preview]').getAttribute('data-state'), 'missing'); assert.equal(button(messages.cancel).hasAttribute('disabled'), true);

@@ -103,8 +103,9 @@ test('durable originals, scalar journal and protective roots survive a Photo med
 		assetId: fixturePhoto.photo.original.storageKey, sourceId: fixturePhoto.photo.original.id,
 		sha256: fixturePhoto.photo.original.contentSha256, size: fixturePhoto.photo.original.byteLength }]);
 	const journal = { catalogId: 'catalog-1', importId: 'import-1', state: 'staged' };
-	assert.equal(await first.settingsRepository.putIfAbsent('photo-import:catalog-1', journal), true);
-	assert.equal(await first.settingsRepository.putIfAbsent('photo-import:catalog-1', journal), false);
+	for (const expected of [true, false] as const) {
+		assert.equal(await first.settingsRepository.putIfAbsent('photo-import:catalog-1', journal), expected);
+	}
 	await first.close();
 	assert.equal(setup.backing.recordCount(setup.databaseName, 'settings'), 1);
 	const reopened = setup.create();

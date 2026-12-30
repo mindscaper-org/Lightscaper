@@ -9,6 +9,7 @@ import { withDecodedRawFrameV1, withRawEmbeddedPreviewV1 } from '../src/common/e
 import type { LibRawRuntimeOptionsV1 } from '../src/common/editor/raw/libraw-runtime-v1.ts';
 import { rawDngFixtureV1, rawDngSensorSample } from './helpers/lightscaper-raw-dng-current-fixture.ts';
 import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fixture.ts';
+import { observeTestOutcome as observe } from './helpers/test-promise-outcome.ts';
 
 type Call = (...args: number[]) => number;
 type RawApi = WebAssembly.Exports & Readonly<{ memory: WebAssembly.Memory; _initialize: Call;
@@ -65,9 +66,7 @@ function deferred<Value>() {
 	let resolve!: (value: Value | PromiseLike<Value>) => void;
 	const promise = new Promise<Value>(done => { resolve = done; }); return { promise, resolve };
 }
-function observe<Value>(work: Promise<Value>) {
-	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-}
+
 async function cameraBytes() {
 	const bytes = new Uint8Array(await readFile(new URL('../vendor/lightscaper-raw-fixtures/D60.CRW', import.meta.url)));
 	assert.equal(bytes.length, 4_363_206);

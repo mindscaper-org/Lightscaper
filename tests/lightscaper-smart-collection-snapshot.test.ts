@@ -47,8 +47,9 @@ test('a selected snapshot reads one definition and paired summary in the same fi
 		assert.deepEqual(snapshot.definition?.query.predicate, definition().query.predicate);
 		assert.ok(Object.isFrozen(snapshot.definition)); assert.ok(Object.isFrozen(snapshot.definition?.query));
 		assert.deepEqual(transactions, [{ stores: ['catalogs', 'catalogStates', 'photoSmartCollections', 'photoSmartCollectionSummaries', 'photoSmartCollectionStates'], mode: 'readonly' }]);
-		assert.equal(f.indexedDB.stats.getRequests.slice(gets).filter((row: RecordedGet) => row.store === 'photoSmartCollections').length, 1);
-		assert.equal(f.indexedDB.stats.getRequests.slice(gets).filter((row: RecordedGet) => row.store === 'photoSmartCollectionSummaries').length, 1);
+		for (const input of ['photoSmartCollections', 'photoSmartCollectionSummaries'] as const) {
+			assert.equal(f.indexedDB.stats.getRequests.slice(gets).filter((row: RecordedGet) => row.store === input).length, 1);
+		}
 		assert.equal(f.indexedDB.stats.cursorRequests.length, cursors); assert.deepEqual(contents(f), before);
 		assert.equal(Object.hasOwn(snapshot, 'root'), false); assert.equal(Object.hasOwn(snapshot, 'referenceKeys'), false);
 		assert.equal(f.indexedDB.stats.activeTransactions, 0);

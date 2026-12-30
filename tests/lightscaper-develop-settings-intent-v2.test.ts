@@ -14,8 +14,9 @@ test('the current settings source closes schema2 identity and full refs before a
 	const detached = detachPhotoDevelopSettingsSourceV2(input);
 	input.catalogId = 'changed'; Reflect.set(recipe.effects[0].params.lut as object, 'storageKey', 'changed');
 	assert.equal(detached.schemaVersion, 2); assert.equal(detached.catalogId, 'catalog'); assert.deepEqual(detached.develop, currentRecipe());
-	assert.throws(() => detachPhotoDevelopSettingsSourceV2({ ...input, schemaVersion: 1 }));
-	assert.throws(() => detachPhotoDevelopSettingsSourceV2({ ...input, schemaVersion: 3 }));
+	for (const input2 of [1, 3] as const) {
+		assert.throws(() => detachPhotoDevelopSettingsSourceV2({ ...input, schemaVersion: input2 }));
+	}
 });
 
 test('current source refuses callback/coercion/raw-body authority and preserves explicit null', () => {

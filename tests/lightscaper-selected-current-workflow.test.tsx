@@ -16,6 +16,7 @@ import { mediaRestoreFixture } from './helpers/lightscaper-media-restore-fixture
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
+import { observeTestOutcome as outcome } from './helpers/test-promise-outcome.ts';
 
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
@@ -30,8 +31,6 @@ function slot(factory: CreatePhotoLibrarySessionCurrentV1, renderer: CreatePhoto
 		lifetime: new AbortController(), beforeDrain: null, pending: null, active: null, query: null, savedCollectionId: null,
 		stackCollapsed: false, page: null, batchRenamePlanner: null, backupRuntime: null, backupLoading: null, retirement: null };
 }
-function outcome<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
-
 test('Current selected hook stays cold in StrictMode and publishes actual native repair ACK through one cached Session', async () => {
 	const f = await fixture(); let opens = 0, renders = 0, view: ReturnType<typeof usePhotoLibraryWorkflowCurrentV1> | null = null;
 	const factory = async () => { opens++; return f.open(); }, renderer: CreatePhotoLibraryDevelopProxyRuntimeV3 = async (source, maskSource) => {

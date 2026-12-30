@@ -49,8 +49,9 @@ test('busy fields refuse programmatic handlers as well as native user interactio
 		busy copy={copy} dataPrefix="batch-rename" />);
 	try {
 		await mounted.event('[data-batch-rename-template]', 'onChange', { currentTarget: { value: 'Overwrite' } });
-		await mounted.event('[data-batch-rename-sequence-start]', 'onChange', { currentTarget: { valueAsNumber: 9 } });
-		await mounted.event('[data-batch-rename-sequence-padding]', 'onChange', { currentTarget: { valueAsNumber: 9 } });
+		for (const input of ['[data-batch-rename-sequence-start]', '[data-batch-rename-sequence-padding]'] as const) {
+			await mounted.event(input, 'onChange', { currentTarget: { valueAsNumber: 9 } });
+		}
 		assert.equal(writes, 0); assert.equal(reactProps(mounted.dom.one('[data-batch-rename-template]')).disabled, true);
 	} finally { await mounted.dispose(); }
 });

@@ -92,9 +92,13 @@ function pixels(bytes: Uint8Array) {
 }
 async function chooseGraphic(ui: Awaited<ReturnType<typeof mount>>) {
 	await ui.event('[data-image-export-graphic-enabled]', 'onChange', { currentTarget: { checked: true } });
-	await ui.event('[data-image-export-graphic-width]', 'onChange', { currentTarget: { value: '100' } });
-	await ui.event('[data-image-export-graphic-margin]', 'onChange', { currentTarget: { value: '0' } });
-	await ui.event('[data-image-export-graphic-opacity]', 'onChange', { currentTarget: { value: '50' } });
+	for (const [input, value2] of [
+		['[data-image-export-graphic-width]', '100'],
+		['[data-image-export-graphic-margin]', '0'],
+		['[data-image-export-graphic-opacity]', '50'],
+	] as const) {
+		await ui.event(input, 'onChange', { currentTarget: { value: value2 } });
+	}
 	await ui.event('[data-image-export-graphic-file]', 'onChange', { currentTarget: { files: [GRAPHIC], value: 'Mark.png' } });
 	await waitFor(async () => { await act(async () => { await settle(); }); return fieldProps(ui.dom.one('[data-photo-batch-export-start]')).disabled === false; }, 'graphic hash');
 }

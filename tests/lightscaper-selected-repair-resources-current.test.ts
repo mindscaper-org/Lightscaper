@@ -11,10 +11,11 @@ import { PhotoMediaStoreV1 } from '../src/lightscaper/storage/photo-media-store.
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observe } from './helpers/test-promise-outcome.ts';
 
 const TEXT = 'LUT_3D_SIZE 2\n0 0 0\n1 0 0\n0 1 0\n1 1 0\n0 0 1\n1 0 1\n0 1 1\n1 1 1';
 const TIME = '2026-10-11T00:00:00.000Z';
-function observe<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 async function fixture() {
 	const raw = createInstrumentedIndexedDB(), databaseName = `lightscaper-photo-current-resources-${crypto.randomUUID()}`;
 	const media = new PhotoMediaStoreV1({ indexedDB: raw as unknown as IDBFactory, databaseName, preferOpfs: false, locks: null });

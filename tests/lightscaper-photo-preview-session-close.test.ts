@@ -170,8 +170,9 @@ async function qualifyHeldRead(injectFailure: boolean) {
 			if (injectFailure) { assert.equal(closed.ok, false); if (!closed.ok) assert.equal(Object.is(closed.reason, primary), true); }
 			else assert.equal(closed.ok, true);
 			assert.equal(state.mediaCloses, 1); assert.equal(state.catalogCloses, 1);
-			assert.ok(events.indexOf('held-cache-read-released') < events.indexOf('selected-media-close'));
-			assert.ok(events.indexOf('held-cache-read-released') < events.indexOf('selected-catalog-close'));
+			for (const input of ['selected-media-close', 'selected-catalog-close'] as const) {
+				assert.ok(events.indexOf('held-cache-read-released') < events.indexOf(input));
+			}
 		} finally {
 			release.resolve(); await preview;
 			await (closing ?? settlement(session.close()));

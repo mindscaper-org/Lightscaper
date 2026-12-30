@@ -7,11 +7,14 @@ import { createImageDevelopSelectedPresetV4 } from '../src/common/editor/imaging
 import { normalizeImageDevelopStateCurrentV1 } from '../src/common/editor/imaging/image-develop-state-current-v1.ts';
 import { repairBackupCurrentFixture, readRepairBackupArchive, repairBackupDestination } from './helpers/lightscaper-repair-backup-current-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome } from './helpers/test-promise-outcome.ts';
 
 type Fixture = Awaited<ReturnType<typeof repairBackupCurrentFixture>>;
 interface Pack { readonly entry: string; readonly photoCount: number }
 interface Resource { readonly id: string; readonly entry: string; readonly reference: { readonly storageKey: string; readonly sha256: string } }
-function outcome<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+function outcome<Value>(work: Promise<Value>) {
+	return observeTestOutcome(work);
+}
 async function archive(f: Fixture) {
 	const result = await f.session.backupCatalog(); assert.ok(result.blob); assert.equal(result.byteLength, result.blob.size);
 	return { ...await readRepairBackupArchive(result.blob), result };

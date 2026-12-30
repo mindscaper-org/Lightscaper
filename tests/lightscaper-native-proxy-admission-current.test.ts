@@ -10,12 +10,13 @@ import { createVideoEffect } from '../src/common/editor/video-effects.js';
 import { developPropertiesFixtureCurrentV1 } from './helpers/lightscaper-develop-properties-current-fixture.ts';
 import { brushSettingsRecipe } from './helpers/lightscaper-repair-settings-current-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 function recipe(patch: Readonly<Record<string, unknown>> = {}) {
 	return normalizeImageDevelopStateCurrentV1({ ...defaultImageDevelopStateV2(), processVersion: 3,
 		repairs: { schemaVersion: 1, spots: [] }, ...patch });
 }
-function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 function trappedFrame(sampleFormat: 'unorm8' | 'unorm16' | 'float32' = 'float32', width = 4096, height = 1) {
 	let reads = 0; const marker = Symbol('source-pixels-authority');
 	const descriptor: PixelFrameDescriptorV1 = { schemaVersion: 1, width, height, sampleFormat, primaries: 'srgb', transfer: sampleFormat === 'unorm8' ? 'srgb' : 'linear' };

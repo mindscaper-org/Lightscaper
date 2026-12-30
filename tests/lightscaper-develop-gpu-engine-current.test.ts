@@ -16,6 +16,7 @@ import { parseCubeLutV1 } from '../src/common/imaging/cube-lut-v1.ts';
 import type { CubeLutSourcePortV1 } from '../src/common/editor/imaging/cube-lut-source-port-v1.ts';
 import { withPreparedBrushMaskResourceV1 } from '../src/common/editor/imaging/brush-mask-resource-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as outcome } from './helpers/test-promise-outcome.ts';
 
 const OWNER = new URL('../src/common/editor/imaging/image-develop-gpu-current-v1.ts', import.meta.url);
 interface Execution { readonly backend: 'webgl2' | 'cpu'; readonly reason?: string }
@@ -40,10 +41,6 @@ function lut() {
 		byteLength: body.byteLength, size: body.size, domainMin: body.domainMin, domainMax: body.domainMax } };
 }
 function opaque() { const value = Proxy.revocable({}, {}); value.revoke(); return value.proxy; }
-function outcome<Value>(work: Promise<Value>) {
-	return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-}
-
 test('without a native canvas the complete tone recipe evaluates signed HDR through the real CPU engine', async () => {
 	const api = await owner(), source = frame([.16, .785, 4, .375, -.18, -.18, -.18, 1]), before = source.pixels.slice();
 	const develop = recipe([createVideoEffect('tone-ladder-v1', { id: 'tone', params: {

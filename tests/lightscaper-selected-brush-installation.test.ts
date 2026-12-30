@@ -28,13 +28,14 @@ import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { mediaRestoreFixture, mediaRestoreRoot } from './helpers/lightscaper-media-restore-fixture.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 import { MemoryLockManager } from './helpers/offline-browser-runtime-store-fixture.ts';
+import { observeTestOutcome } from './helpers/test-promise-outcome.ts';
 
 const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
 Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
 after(() => { if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous); else Reflect.deleteProperty(globalThis, 'IDBKeyRange'); });
 const MEDIA_STORES = ['mediaAssets', 'catalogOriginalRoots', 'analysis', 'videoDerivatives', 'videoDerivativeCacheEntries'] as const;
 function outcome<Value>(operation: Promise<Value>) {
-	return operation.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
+	return observeTestOutcome(operation);
 }
 function isSource(value: unknown): value is Readonly<MaskRasterSourcePortV1> {
 	if (typeof value !== 'object' || value === null) return false;

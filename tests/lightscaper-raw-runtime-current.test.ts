@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withDecodedRawFrameV1, withRawEmbeddedPreviewV1,
 	type LibRawWorkerPortV1, type LibRawRuntimeOptionsV1 } from '../src/common/editor/raw/libraw-runtime-v1.ts';
+import { observeTestOutcome as observed } from './helpers/test-promise-outcome.ts';
 
 // These explicit transport doubles qualify ownership/lifetime only. Decoder
 // pixels and native ABI are independently exercised by the actual-Wasm tests.
@@ -14,9 +15,7 @@ function deferred<Value>() {
 	let resolve!: (value: Value | PromiseLike<Value>) => void;
 	const promise = new Promise<Value>(yes => { resolve = yes; }); return { promise, resolve };
 }
-function observed<Result>(promise: Promise<Result>) {
-	return promise.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
-}
+
 class TransportWorker implements LibRawWorkerPortV1 {
 	readonly listeners = new Map<EventName, Set<Listener>>();
 	readonly posted = deferred<void>();

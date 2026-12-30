@@ -24,8 +24,9 @@ void test('Actual Main service supplies native catalog/query/stack/saved/custody
 	await fixture(context, async f => {
 		const photo = await f.call(channels.catalog, { operation: 'load-photo', photoId: f.photos[0].id }); assert.ok(photo);
 		const page = await f.call(channels.catalog, { operation: 'summaries', request: {} }); assert.ok(page && typeof page === 'object');
-		assert.equal((await f.call(channels.query, { operation: 'rebuild-v1' })) !== undefined, true);
-		assert.equal((await f.call(channels.query, { operation: 'rebuild-v2' })) !== undefined, true);
+		for (const input of ['rebuild-v1', 'rebuild-v2'] as const) {
+			assert.equal((await f.call(channels.query, { operation: input })) !== undefined, true);
+		}
 		assert.ok(await f.call(channels.stacks, { operation: 'state' })); assert.ok(await f.call(channels.saved, { operation: 'state' }));
 		const roots = await f.call(channels.custody, { operation: 'page', importId: null, afterKey: null }); assert.ok(roots);
 		await assert.rejects(f.call(channels.catalog, { operation: 'load-photo', photoId: f.photos[0].id, catalogId: 'foreign' }));

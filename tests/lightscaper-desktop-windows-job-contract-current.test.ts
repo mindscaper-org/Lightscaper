@@ -2,9 +2,12 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { LIGHTSCAPER_WINDOWS_JOB_FAILURE_STAGES_CURRENT_V1,
-	lightscaperWindowsJobProcessReceiptCurrentV1, readLightscaperWindowsJobReceiptCurrentV1 } from '../scripts/lib/lightscaper-windows-job-contract-current-v1.ts';
-import type { LightscaperWindowsJobProofCurrentV1 } from '../scripts/lib/lightscaper-windows-job-contract-current-v1.ts';
+import {
+	LIGHTSCAPER_WINDOWS_JOB_FAILURE_STAGES_CURRENT_V1,
+	lightscaperWindowsJobProcessReceiptCurrentV1,
+	readLightscaperWindowsJobReceiptCurrentV1,
+	type LightscaperWindowsJobProofCurrentV1,
+} from '../scripts/lib/lightscaper-windows-job-contract-current-v1.ts';
 
 const identity = { nonce: '0123456789abcdef0123456789abcdef', stage: 1 as const };
 function terminal(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -56,8 +59,9 @@ test('Lightscaper Windows Job receipt admits every pinned native failure stage i
 		const value = readLightscaperWindowsJobReceiptCurrentV1(terminal({ failure: { stage, code: 1460 } }), identity);
 		assert.equal(value.failure?.stage, stage); assert.ok(Object.isFrozen(value.failure));
 	}
-	assert.ok(LIGHTSCAPER_WINDOWS_JOB_FAILURE_STAGES_CURRENT_V1.includes('job-list'));
-	assert.ok(LIGHTSCAPER_WINDOWS_JOB_FAILURE_STAGES_CURRENT_V1.includes('verify-job'));
+	for (const input of ['job-list', 'verify-job'] as const) {
+		assert.ok(LIGHTSCAPER_WINDOWS_JOB_FAILURE_STAGES_CURRENT_V1.includes(input));
+	}
 });
 
 test('Lightscaper Windows Job receipt requires actual main retirement and empty Job for a created process', () => {

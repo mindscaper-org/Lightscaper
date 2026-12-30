@@ -12,6 +12,7 @@ import { repairPresetsFixture } from './helpers/lightscaper-repair-presets-curre
 import { brushSettingsRecipe } from './helpers/lightscaper-repair-settings-current-fixture.ts';
 import { ORIGINAL } from './helpers/lightscaper-repair-raster-export-current-fixture.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome } from './helpers/test-promise-outcome.ts';
 
 type Fixture = Awaited<ReturnType<typeof repairPresetsFixture>>;
 const OPTIONS = { concurrency: false, timeout: 10_000 };
@@ -34,7 +35,9 @@ async function saved(f: Fixture, id = 'repair-preset', expectedRevision = 0) {
 	const ack = await cap.write({ schemaVersion: 3, catalogId: f.root.id, command: { type: 'save', expectedRevision, preset } });
 	return { draft, brush, preset, ack };
 }
-function observed<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+function observed<Value>(work: Promise<Value>) {
+	return observeTestOutcome(work);
+}
 function restoreProperty(owner: object, key: string, descriptor: PropertyDescriptor | undefined) {
 	if (descriptor) Object.defineProperty(owner, key, descriptor); else Reflect.deleteProperty(owner, key);
 }

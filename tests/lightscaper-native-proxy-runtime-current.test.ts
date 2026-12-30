@@ -9,6 +9,7 @@ import { defaultImageDevelopStateV2 } from '../src/common/editor/imaging/image-d
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as outcome } from './helpers/test-promise-outcome.ts';
 
 const WIDTH = 4096, PROXY_WIDTH = 2048;
 function recipe(sharpen = false) {
@@ -36,8 +37,6 @@ function decoded(value: number) {
 	const magnitude = Math.abs(value);
 	return Math.sign(value) * (magnitude <= .04045 ? magnitude / 12.92 : ((magnitude + .055) / 1.055) ** 2.4);
 }
-function outcome<Value>(work: Promise<Value>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
-
 test('Actual Current withProxy admits full native words and evaluates only the fitted native proxy rather than refusing the Original extent', async () => {
 	const runtime = createPhotoDevelopRenderRuntimeCurrentV1(), frame = nativeWords(), before = raw(frame).slice();
 	let backing: Uint8Array | undefined;

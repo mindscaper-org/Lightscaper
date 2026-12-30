@@ -5,6 +5,7 @@ import test from 'node:test';
 import { ImageHdrMergeAuthoringCurrentV1 } from '../src/common/editor/controller/shared/image-hdr-merge-authoring-current-v1.ts';
 import type { ImageHdrMergeAuthoringPortCurrentV1, ImageHdrMergeAuthoringOptionsCurrentV1 } from '../src/common/editor/image-hdr-merge-authoring-port-current-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { observeTestOutcome as observe } from './helpers/test-promise-outcome.ts';
 
 const DIAGNOSTICS = Object.freeze({ motionPixels: 0, inconsistentPixels: 0, referenceClippedPixels: 1, unresolvedPixels: 0, fallbackChannels: 0 });
 const SELECTION = Object.freeze({ schemaVersion: 1, sources: Object.freeze([
@@ -12,7 +13,7 @@ const SELECTION = Object.freeze({ schemaVersion: 1, sources: Object.freeze([
 	Object.freeze({ key: 'photo-b@7', label: 'Bracket B.dng', width: 2, height: 1, exposureSeconds: .04, aperture: 4, iso: 100 }),
 ]), suggestedExposureMultipliers: Object.freeze([1, 4]) });
 
-function observe<T>(work: Promise<T>) { return work.then(value => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error })); }
+
 function model() {
 	const calls: { kind: string; options?: Readonly<ImageHdrMergeAuthoringOptionsCurrentV1>; signal?: AbortSignal }[] = [];
 	const receipt = Object.freeze({ product: 'test-publication', id: 'created-result' });

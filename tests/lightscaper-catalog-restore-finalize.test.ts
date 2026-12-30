@@ -62,8 +62,12 @@ test('candidate readiness authenticates all three archived kinds and preserves r
 		assert.equal(f.checked.length, 261); assert.equal(new Set(f.checked).size, 261);
 		assert.deepEqual(f.indexedDB.records(DB, 'catalogs'), [f.initial.root]);
 		assert.deepEqual(f.indexedDB.records(DB, 'photoSmartCollectionStates'), [f.initial.savedState]);
-		assert.deepEqual(f.indexedDB.records(DB, 'photoQueryBuildStatesV2'), [{ id: 'catalog', schemaVersion: 2, ready: true, afterKey: null, indexedCount: 130 }]);
-		assert.deepEqual(f.indexedDB.records(DB, 'photoQueryBuildStates'), [{ id: 'catalog', schemaVersion: 1, ready: true, afterKey: null, indexedCount: 130 }]);
+		for (const [input, expected] of [
+			['photoQueryBuildStatesV2', 2],
+			['photoQueryBuildStates', 1],
+		] as const) {
+			assert.deepEqual(f.indexedDB.records(DB, input), [{ id: 'catalog', schemaVersion: expected, ready: true, afterKey: null, indexedCount: 130 }]);
+		}
 		assert.deepEqual(f.indexedDB.records(DB, 'photoStackStates'), [{ schemaVersion: 1, kind: 'photo-stack-state', catalogId: 'catalog', revision: 0, stackCount: 1 }]);
 		assert.equal(f.indexedDB.stats.cursorRequests.length, 0); assert.equal(f.indexedDB.stats.getAllRequests.length, 0);
 		assert.ok(f.indexedDB.stats.keyCursorRequests.every((row: Readonly<{ delivered: number }>) => row.delivered <= 64));
