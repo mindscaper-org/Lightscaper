@@ -8,6 +8,7 @@ import PhotoDefinitionSelector, { type PhotoDefinitionSelectorCopyV1 } from '../
 import type { PhotoLibraryDefinitionPageV1, PhotoLibraryDefinitionRowV1 } from '../src/common/editor/photo-library-session-port-v1.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const copy: PhotoDefinitionSelectorCopyV1 = { photoDefinitionRoot: 'Root', photoDefinitionUp: 'Up', photoDefinitionNext: 'Next',
 	photoDefinitionReload: 'Reload', photoDefinitionChoose: 'Choose', photoDefinitionOpen: 'Open', photoDefinitionClear: 'Clear',
@@ -98,10 +99,9 @@ test('revision errors remain visible until explicit reload, and unmount aborts d
 type Props = React.ComponentProps<typeof PhotoDefinitionSelector>;
 async function mount(props: Props) {
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }; const previous = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const render = async (next: Props) => { await act(async () => { root.render(<PhotoDefinitionSelector {...next} />); }); };
 	await render(props);
 	return { dom, render, async click(selector: string) { await act(async () => { reactProps(dom.one(selector)).onClick?.({}); }); },
-		async dispose() { try { await act(async () => { root.unmount(); }); } finally { dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous; } } };
+		async dispose() { try { await act(async () => { root.unmount(); }); } finally { dom.restore(); restoreActEnvironment(); } } };
 }

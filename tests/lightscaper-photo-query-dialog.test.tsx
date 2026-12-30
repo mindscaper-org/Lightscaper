@@ -12,6 +12,7 @@ import { deferred } from './helpers/async-test-control.ts';
 import { bundledLightscaperEditorCopyForLocale } from '../src/common/i18n/lightscaper-editor-copy.ts';
 import { PHOTO_METADATA_QUERY_COLUMNS_V2 as metadataColumns } from '../src/lightscaper/catalog/photo-metadata-query-columns-v2.ts';
 import { normalizePhotoSmartQueryV2 } from '../src/lightscaper/catalog/photo-smart-query-v2.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const hooks = registerHooks({ load: (url, context, next) => url.endsWith('.css')
 	? { format: 'module', source: '', shortCircuit: true } : next(url, context) });
@@ -138,8 +139,7 @@ test('choosing a smart collection submits its ID while the selected-label refres
 type Props = Omit<React.ComponentProps<typeof PhotoQueryDialog>, 'metadataColumns' | 'normalizeMetadataPredicate'>;
 async function mount(props: Props) {
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }; const previous = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const render = async (next: Props) => { await act(async () => { root.render(<PhotoQueryDialog {...next} metadataColumns={metadataColumns}
 		normalizeMetadataPredicate={predicate => normalizePhotoSmartQueryV2({ schemaVersion: 2, kind: 'photo-smart-query', predicate }).predicate} />); }); };
 	const one = (selector: string) => {
@@ -151,5 +151,5 @@ async function mount(props: Props) {
 	return { dom, one, render, async change(selector: string, value: string) { await act(async () => { reactProps(one(selector)).onChange?.({ currentTarget: { value } }); }); },
 		async click(selector: string) { await act(async () => { reactProps(dom.one(selector)).onClick?.({}); }); },
 		async submit() { await act(async () => { reactProps(dom.one('form')).onSubmit?.({ preventDefault() {} }); }); },
-		async dispose() { try { await act(async () => { root.unmount(); }); } finally { dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous; } } };
+		async dispose() { try { await act(async () => { root.unmount(); }); } finally { dom.restore(); restoreActEnvironment(); } } };
 }
