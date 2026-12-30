@@ -21,12 +21,10 @@ export function capturePhotoLibrarySessionPortsCurrentV1(ports: PhotoLibrarySess
 	return capturePhotoLibrarySessionPortsForProfileV1(ports, true);
 }
 function capturePhotoLibrarySessionPortsForProfileV1<Ports extends PhotoLibrarySessionPortsV2 | PhotoLibrarySessionPortsCurrentV1>(ports: Ports, current = false): Readonly<Ports> {
-	const catalog = ports.catalog, media = ports.media, journal = ports.journal, stacks = ports.stacks, smart = ports.smartCollections;
+	const { catalog, media, journal, stacks, smartCollections: smart } = ports;
 	const settings = ports.settings, presetSettings = ports.developPresetSettings, exportPresets = ports.exportPresetSettings, inspection = ports.originalInspection,
 		restoration = ports.originalRestoration, backup = ports.backup, originalSource = ports.originalSource;
-	const initialize = ports.initialize, closeResources = ports.closeResources, exclusive = ports.exclusive,
-		verifyResources = ports.verifyResources, cubeLutResources = ports.cubeLutResources, maskRasterResources = ports.maskRasterResources, createPreviewScheduler = ports.createPreviewScheduler,
-		prepare = ports.prepare, importPhotos = ports.importPhotos, createId = ports.createId, now = ports.now;
+	const { initialize, closeResources, exclusive, verifyResources, cubeLutResources, maskRasterResources, createPreviewScheduler, prepare, importPhotos, createId, now } = ports;
 	const managed = capturePhotoManagedImportPortsForProfileV1({ catalog, media, journal,
 		...(exclusive === undefined ? {} : { exclusive }), ...(verifyResources === undefined ? {} : { verifyResources }) } as PhotoManagedImportPortsV2 | PhotoManagedImportPortsCurrentV1, current);
 	return Object.freeze({

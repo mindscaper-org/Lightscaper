@@ -64,8 +64,8 @@ export async function withPhotoLibraryCollectionHandoffForProfileV1<Result>(
 	check(signal);
 	if (catalogId !== request.catalogId) throw new Error('Collection handoff selected catalog changed.');
 	const backup = ports.backup, load = backup?.loadOriginal, catalog = ports.catalog, loadPhoto = catalog.loadPhoto,
-		loadCatalog = catalog.loadCatalog, readQuery = catalog.readQueryPageV2, saved = ports.smartCollections, verify = ports.verifyResources, scoped = ports.originalSource;
-	const lutFactory = ports.cubeLutResources, maskFactory = ports.maskRasterResources;
+		loadCatalog = catalog.loadCatalog, readQuery = catalog.readQueryPageV2, { smartCollections: saved, verifyResources: verify, originalSource: scoped } = ports;
+	const { cubeLutResources: lutFactory, maskRasterResources: maskFactory } = ports;
 	const resources: Pick<Ports, 'cubeLutResources' | 'maskRasterResources'> = Object.freeze({
 		cubeLutResources: typeof lutFactory === 'function' ? () => Reflect.apply(lutFactory, ports, []) : undefined,
 		maskRasterResources: typeof maskFactory === 'function' ? () => Reflect.apply(maskFactory, ports, []) : undefined,

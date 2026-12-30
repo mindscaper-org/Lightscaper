@@ -182,7 +182,7 @@ class Candidate {
 			const iterate = source?.[Symbol.asyncIterator];
 			if (typeof iterate !== 'function') throw new TypeError('Restore original requires an async byte source.');
 			const originalIterator = Reflect.apply(iterate, source, []);
-			const nextMethod = originalIterator.next, returnMethod = originalIterator.return;
+			const { next: nextMethod, return: returnMethod } = originalIterator;
 			if (typeof nextMethod !== 'function' || (returnMethod !== undefined && typeof returnMethod !== 'function')) throw new TypeError('Restore byte iterator requires native method capabilities.');
 			const next = (...args: Parameters<typeof nextMethod>) => Reflect.apply(nextMethod, originalIterator, args);
 			const leave = returnMethod === undefined ? undefined : (...args: Parameters<typeof returnMethod>) => Reflect.apply(returnMethod, originalIterator, args);

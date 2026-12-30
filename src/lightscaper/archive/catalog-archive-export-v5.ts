@@ -83,7 +83,7 @@ function portableRecords(photos: Iterable<PhotoCatalogPackInputV2> | AsyncIterab
 		const iterate = Symbol.asyncIterator in photos ? photos[Symbol.asyncIterator] : photos[Symbol.iterator];
 		if (typeof iterate !== 'function') throw new TypeError('A photo archive iterator is required.');
 		const owner = Reflect.apply(iterate, photos, []) as AsyncIterator<PhotoCatalogPackInputV2> | Iterator<PhotoCatalogPackInputV2>;
-		const next = owner.next, leave = owner.return;
+		const { next, return: leave } = owner;
 		if (typeof next !== 'function' || leave !== undefined && typeof leave !== 'function') throw new TypeError('A photo archive iterator is incomplete.');
 		const done = Object.freeze({ done: true, value: undefined });
 		let retired = false, failureOwnsRetirement = false, retiring: Promise<IteratorResult<PhotoCatalogPackInputV2>> | undefined;

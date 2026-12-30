@@ -79,7 +79,7 @@ async function createFixture(context: TestContext, c: Readonly<ComponentsCurrent
 	const active = new Set<Promise<unknown>>(), gates = new Set<() => void>();
 	const requests: Readonly<Request>[][] = [], files: File[] = [], reads: number[] = [];
 	let opens = 0, closes = 0, singles = 0;
-	const actual = c.originalTickets.transport, openGroup = actual.openGroup, readGroup = actual.readGroup, closeGroup = actual.closeGroup;
+	const actual = c.originalTickets.transport, { openGroup, readGroup, closeGroup } = actual;
 	assert.equal(typeof openGroup, 'function', 'Real native ticket server must expose group admission after actual publication.');
 	assert.equal(typeof readGroup, 'function'); assert.equal(typeof closeGroup, 'function');
 	const storage = originalGroupFixtureCurrentV1(context);

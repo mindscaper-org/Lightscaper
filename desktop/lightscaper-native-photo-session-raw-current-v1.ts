@@ -82,7 +82,7 @@ export class LightscaperNativePhotoSessionRawCurrentV1 {
   }
   const tickets = Tickets.create({ inputs: this.#inputs, scope: this.#scope, unretired: () => { this.#quarantine(new Error('Main RAW input ticket retirement is unproved.')); } });
   const close = tickets.close; this.#ticketClose = () => Reflect.apply(close, tickets, []);
-  const transport = tickets.transport, open = transport.open, read = transport.read, retire = transport.close;
+  const transport = tickets.transport, { open, read, close: retire } = transport;
   this.#inputTransport = Object.freeze<Transport>({ open: (request, options) => Reflect.apply(open, transport, [request, options]) as ReturnType<Transport['open']>,
    read: (ticket, offset, length) => Reflect.apply(read, transport, [ticket, offset, length]) as ReturnType<Transport['read']>, close: ticket => Reflect.apply(retire, transport, [ticket]) as ReturnType<Transport['close']> });
   return this.#inputTransport;

@@ -12,7 +12,7 @@ export interface PhotoDevelopPresetsHostBindingCurrentV1 extends PhotoDevelopSet
  * lifetime. Stored presets never enter the clipboard child's private issuer. */
 export function createPhotoDevelopPresetChildrenCurrentV1(host: PhotoDevelopPresetsHostBindingCurrentV1) {
 	const settingsHost = bindPhotoDevelopSettingsHostCurrentV1(host), ports = host.ports;
-	const luts = ports.cubeLutResources, brushes = ports.maskRasterResources;
+	const { cubeLutResources: luts, maskRasterResources: brushes } = ports;
 	const resources = Object.freeze({ cubeLutResources: async () => {
 		if (!luts) throw new Error('Selected LUT resources are unavailable.');
 		return Reflect.apply(luts, ports, []);

@@ -144,7 +144,7 @@ export class LightscaperNativePhotoSessionRawInputsCurrentV1 {
   } catch (error) { return Promise.reject(error); }
  }
  async #borrow<Value>(entry: Entry, consume: (view: Readonly<View>) => Value | PromiseLike<Value>, signal: AbortSignal) {
-  const source = entry.read!; const read = source.read, close = source.close; const active = new Set<Promise<Uint8Array>>(); let ended = false, busy = false;
+  const source = entry.read!; const { read, close } = source; const active = new Set<Promise<Uint8Array>>(); let ended = false, busy = false;
   let failed = false, primary: unknown, result!: Value;
   const current = () => { this.#current(); check(signal); };
   try {

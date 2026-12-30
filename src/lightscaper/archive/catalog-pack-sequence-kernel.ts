@@ -30,7 +30,7 @@ export class PhotoCatalogPackSequence<Profile extends PhotoCatalogPackDocumentPr
 		if (documentProfile !== 'legacy2' && documentProfile !== 'current3' && documentProfile !== 'current4') throw new RangeError('Unsupported fixed photo pack sequence profile.');
 		const iterate = Symbol.asyncIterator in source ? source[Symbol.asyncIterator] : source[Symbol.iterator];
 		const iterator = Reflect.apply(iterate, source, []) as AsyncIterator<PhotoCatalogPackInputForProfile<Profile>> | Iterator<PhotoCatalogPackInputForProfile<Profile>>;
-		const next = iterator.next, leave = iterator.return;
+		const { next, return: leave } = iterator;
 		if (typeof next !== 'function' || leave !== undefined && typeof leave !== 'function') throw new TypeError('A photo pack iterator is required.');
 		this.#next = async () => await Reflect.apply(next, iterator, []) as IteratorResult<PhotoCatalogPackInputForProfile<Profile>>;
 		this.#leave = async () => leave === undefined ? undefined : await Reflect.apply(leave, iterator, []);

@@ -173,7 +173,7 @@ export function usePhotoLibraryWorkflow(createSession?: CreatePhotoLibrarySessio
 		await action({ signal, acquire: async () => {
 			const owner = await acquire(current); signal.throwIfAborted(); const port = owner.develop;
 			if (!port || typeof port.read !== 'function' || typeof port.apply !== 'function') throw new Error('Photo develop is unavailable.');
-			const settings = port.settings, presets = port.presets;
+			const { settings, presets } = port;
 			return Object.freeze({ read: port.read.bind(port), apply: port.apply.bind(port),
 				...(settings ? { settings: Object.freeze({ copy: settings.copy.bind(settings), merge: settings.merge.bind(settings),
 					adjust: settings.adjust.bind(settings), applyBatch: settings.applyBatch.bind(settings) }) } : {}),

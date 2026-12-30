@@ -12,7 +12,7 @@ interface Ports {
 /** Capture selected acquisition and the genuine legacy receiver before any
  * metadata await. No source is acquired until its exact Photo is demanded. */
 export function capturePhotoLibraryBackupOriginalSourceCurrentV1(ports: Ports): Readonly<PhotoLibraryOriginalSourceCurrentV1> {
-	const source = ports.originalSource, load = ports.loadOriginal;
+	const { originalSource: source, loadOriginal: load } = ports;
 	return capturePhotoLibraryOriginalSourceCurrentV1(source, typeof load === 'function' ? async (original, signal) => {
 		const body: unknown = await Reflect.apply(load, ports, [original, signal]);
 		if (signal !== undefined) Reflect.apply(CHECK, signal, []);

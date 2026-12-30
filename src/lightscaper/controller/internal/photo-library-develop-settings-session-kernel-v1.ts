@@ -50,7 +50,7 @@ export function createPhotoLibraryDevelopSettingsSessionForProfileV1(profile: 'c
 /** One fixed-profile writer/batch loop. Current copy admits resources only
  * through its same-child selected source adapter; legacy behavior stays strict. */
 export function createPhotoLibraryDevelopSettingsSessionForProfileV1(profile: Profile, host: Host): Readonly<PhotoLibraryDevelopSettingsPortV2 | PhotoLibraryDevelopSettingsPortV3 | PhotoLibraryDevelopSettingsPortCurrentV1> {
-	assertProfile(profile); const mutate = host.mutate, withPhoto = host.withPhoto;
+	assertProfile(profile); const { mutate, withPhoto } = host;
 	if (typeof mutate !== 'function' || typeof withPhoto !== 'function') throw new TypeError('Develop batches require the Session writer and photo owner.');
 	const presetStorage = profile !== 'legacy2' ? (host as PhotoLibraryDevelopSettingsSessionHostCurrentV1).presetStorage : undefined;
 	const pinned = { ...(presetStorage ? { presetStorage: pinPresetStorage(presetStorage) } : {}), mutate: (run: Parameters<typeof mutate>[0], signal?: AbortSignal) => Reflect.apply(mutate, host, [run, signal]),
@@ -210,7 +210,7 @@ function adjustCurrent(value: unknown) {
 }
 
 function pinPresetStorage(storage: PhotoLibraryDevelopPresetStorageCurrentV1): Readonly<PhotoLibraryDevelopPresetStorageCurrentV1> {
-	const resources = storage.resources, luts = resources.cubeLutResources, brushes = resources.maskRasterResources;
+	const resources = storage.resources, { cubeLutResources: luts, maskRasterResources: brushes } = resources;
 	if (typeof luts !== 'function' || typeof brushes !== 'function') throw new TypeError('Native preset application requires selected resource factories.');
 	return Object.freeze({ settings: borrowPhotoDevelopPresetSettingsV2(storage.settings), catalog: storage.catalog,
 		resources: Object.freeze({ cubeLutResources: () => Reflect.apply(luts, resources, []) as ReturnType<typeof luts>,

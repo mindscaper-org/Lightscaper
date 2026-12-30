@@ -58,7 +58,7 @@ export class DesktopPhotoLinkedLibraryCurrentV1{
  }
  bind(session:Session){
   this.#check();if(!(session instanceof Session))throw new TypeError('A genuine Current Session is required.');if(this.#session||SESSIONS.has(session))throw new Error('Linked library is already bound.');
-  const imported=session.importFiles,read=session.readPage,develop=session.developImportCurrent;
+  const { importFiles: imported, readPage: read, developImportCurrent: develop } = session;
   if(typeof imported!=='function'||typeof read!=='function'||!develop||typeof develop.importFiles!=='function')throw new TypeError('Actual complete Current Session import children required.');
   this.#session=session;this.#sessionImport=(...args)=>Reflect.apply(imported,session,args) as ReturnType<typeof imported>;this.#readPage=(...args)=>Reflect.apply(read,session,args) as ReturnType<typeof read>;
   const importDevelop=develop.importFiles,list=develop.listPresets;

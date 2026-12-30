@@ -26,7 +26,7 @@ test('native resource factories are own captured capabilities and remain fenced 
 		try {
 			const cube = Object.getOwnPropertyDescriptor(owner, 'cubeLutResources'), brush = Object.getOwnPropertyDescriptor(owner, 'maskRasterResources');
 			assert.ok(cube && Object.hasOwn(cube, 'value')); assert.ok(brush && Object.hasOwn(brush, 'value'));
-			const getCube = owner.cubeLutResources, getBrush = owner.maskRasterResources;
+			const { cubeLutResources: getCube, maskRasterResources: getBrush } = owner;
 			const a = await getCube(), b = await getBrush();
 			assert.equal(await getCube(), a); assert.equal(await getBrush(), b);
 			for (const resources of [a, b]) {

@@ -131,7 +131,7 @@ function failureMessage(error: unknown, signal?: AbortSignal) {
 const nativeReason = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
 function checkOptional(signal?: AbortSignal) { if (signal !== undefined) check(signal); }
 function capture<Profile extends PhotoCommandProfileV1>(ports: PhotoBatchRenameSessionPortsForProfileV1<Profile>) {
-	const repository = ports.repository, load = repository.loadPhoto, mutate = ports.mutate, withPhoto = ports.withPhoto;
+	const repository = ports.repository, load = repository.loadPhoto, { mutate, withPhoto } = ports;
 	if ([load, mutate, withPhoto].some(method => typeof method !== 'function')) throw new TypeError('Current batch rename requires complete captured capabilities.');
 	return {
 		loadPhoto: (...args: Parameters<typeof load>) => Reflect.apply(load, repository, args),

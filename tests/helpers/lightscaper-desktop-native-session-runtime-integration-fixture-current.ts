@@ -86,7 +86,7 @@ async function createFixture(context: TestContext, directory: string, first: Sco
 	let manager = first, closing: Promise<void> | undefined, opens = 0, localCloses = 0;
 	const hooks = { opened: async (_lease: Lease): Promise<void> => undefined };
 	const service: Service = { async open(options, localOwner) {
-		assert.equal(this, service); opens++; const name = options.name, signal = options.signal, close = localOwner.close, actualManager = manager;
+		assert.equal(this, service); opens++; const { name, signal } = options, close = localOwner.close, actualManager = manager;
 		const local = { close: () => { localCloses++; return Reflect.apply(close, localOwner, []); } };
 		const selection = await actualManager.openSelected({ name, ...(signal ? { signal } : {}) });
 		const lease = await actualManager.openSessionLease(selection.scope, local, signal ? { signal } : {}); leases.push(lease); await hooks.opened(lease); const { linked: mainLinked, ...components } = lease.components; assert.equal(mainLinked, undefined); return Object.freeze({ ...lease, components: Object.freeze(components) });

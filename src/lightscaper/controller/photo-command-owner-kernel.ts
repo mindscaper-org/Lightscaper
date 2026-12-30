@@ -22,7 +22,7 @@ type Clipboard = PhotoDevelopClipboardV1 | PhotoDevelopClipboardV2;
 const NativeController = AbortController, ANY_SIGNAL = AbortSignal.any;
 
 function captureRepository<Profile extends PhotoCommandProfileV1>(repository: PhotoCommandRepositoryForProfileV1<Profile>): PhotoCommandRepositoryForProfileV1<Profile> {
-	const load = repository.loadPhoto, save = repository.savePhoto;
+	const { loadPhoto: load, savePhoto: save } = repository;
 	if (typeof load !== 'function' || typeof save !== 'function') throw new TypeError('Photo commands require a repository port.');
 	return Object.freeze({
 		loadPhoto: (...args: Parameters<typeof load>) => Reflect.apply(load, repository, args) as ReturnType<typeof load>,

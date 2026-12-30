@@ -61,8 +61,8 @@ export function admitPhotoLibraryOriginalInspectionRequestV1(value: unknown): Re
 export async function readPhotoLibraryOriginalInspectionPageCore(catalogId: string, ports: PhotoOriginalInspectionPortsCore, cursor: PhotoOriginalInspectionCursorCore | null,
 	startupFailure: PhotoLibraryOriginalInspectionFailureV1 | null, signal: AbortSignal, normalizePhoto: (value: unknown) => Projection): Promise<PhotoLibraryOriginalInspectionPageV1> {
 	check(signal);
-	const catalog = ports.catalog, journal = ports.journal, custody = ports.media.custody, inspector = ports.originalInspection;
-	const loadCatalog = catalog.loadCatalog, loadPhoto = catalog.loadPhoto, get = journal.get, readPage = custody.readPage, inspect = inspector.inspect;
+	const { catalog, journal } = ports, custody = ports.media.custody, inspector = ports.originalInspection;
+	const { loadCatalog, loadPhoto } = catalog, get = journal.get, readPage = custody.readPage, inspect = inspector.inspect;
 	for (const method of [loadCatalog, loadPhoto, get, readPage, inspect]) if (typeof method !== 'function') throw new TypeError('Original inspection requires complete captured capabilities.');
 	check(signal);
 	const snapshot = await capture();

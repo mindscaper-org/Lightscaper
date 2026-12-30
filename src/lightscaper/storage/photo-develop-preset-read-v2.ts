@@ -31,7 +31,7 @@ export function borrowPhotoDevelopPresetEntryReaderV2(repository: PhotoDevelopPr
 
 /** Capture all methods before initialization or an acquisition wait. */
 export function borrowPhotoDevelopPresetSettingsV2(repository: PhotoDevelopPresetSettingsPortV1): PhotoDevelopPresetSettingsPortV1 {
-	const readEntry = borrowPhotoDevelopPresetEntryReaderV2(repository), put = repository.putIfAbsent, replace = repository.replaceIfCurrent;
+	const readEntry = borrowPhotoDevelopPresetEntryReaderV2(repository), { putIfAbsent: put, replaceIfCurrent: replace } = repository;
 	if (typeof put !== 'function' || typeof replace !== 'function') throw new TypeError('Develop presets require conditional write capabilities.');
 	return Object.freeze({ readEntry, get: async key => {
 		const entry = await readEntry(key); return entry.present ? entry.value : undefined;

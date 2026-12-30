@@ -23,7 +23,7 @@ export interface DesktopPhotoLibrarySessionClientTransportCurrentV1 {
 const RANDOM = crypto.getRandomValues, ADD = EventTarget.prototype.addEventListener, REMOVE = EventTarget.prototype.removeEventListener;
 const ABORT = AbortController.prototype.abort, REASON = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
 export function createDesktopPhotoLibrarySessionServiceCurrentV1(transport: Readonly<DesktopPhotoLibrarySessionClientTransportCurrentV1>): Service {
-	const invokeMethod = transport.invoke, install = transport.installRetirement;
+	const { invoke: invokeMethod, installRetirement: install } = transport;
 	if (typeof invokeMethod !== 'function' || typeof install !== 'function') throw new TypeError('Installed native Session transport required.');
 	const invoke: Invoke = (channel, value) => Reflect.apply(invokeMethod, transport, [channel, value]);
 	let opening = false;

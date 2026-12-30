@@ -17,7 +17,7 @@ export interface PhotoLibraryBackupInventoryPorts extends PhotoLibraryBackupSour
 
 /** Pin all borrowed method identities and receivers before a held read can replace them. */
 export function borrowPhotoLibraryBackupInventoryPorts(ports: PhotoLibraryBackupInventoryPorts): PhotoLibraryBackupInventoryPorts {
-	const catalog = ports.catalog, stacks = ports.stacks, originalSource = capturePhotoLibraryBackupOriginalSourceCurrentV1(ports);
+	const { catalog, stacks } = ports, originalSource = capturePhotoLibraryBackupOriginalSourceCurrentV1(ports);
 	const capture = catalog.captureSmartCollectionArchiveV1, readStackState = stacks?.readStackState,
 		readStackPage = stacks?.readStackPage, loadStack = stacks?.loadStack;
 	if (typeof capture !== 'function' || typeof readStackState !== 'function'

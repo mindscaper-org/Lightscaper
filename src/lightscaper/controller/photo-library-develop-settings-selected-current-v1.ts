@@ -51,8 +51,8 @@ export function createPhotoDevelopSelectedSettingsForProfileV1(profile: 'current
  * envelope; current4 translates only at the owning pure metadata call. */
 export function createPhotoDevelopSelectedSettingsForProfileV1(profile: 'current3' | 'current4', host: PhotoDevelopSelectedSettingsHostCurrentV1): Readonly<SelectedV3 | SelectedV4> {
 	if (profile !== 'current3' && profile !== 'current4') throw new TypeError('Unsupported selected settings profile.');
-	const repository = host.repository, load = repository.loadPhoto, initialize = host.ready, run = host.operation;
-	const verifyPhoto = host.verifyPhotoResources, verifyDevelop = host.verifyDevelopResources;
+	const repository = host.repository, load = repository.loadPhoto, { ready: initialize, operation: run } = host;
+	const { verifyPhotoResources: verifyPhoto, verifyDevelopResources: verifyDevelop } = host;
 	if ([load, initialize, run, verifyPhoto, verifyDevelop].some(fn => typeof fn !== 'function')) throw new TypeError('Selected settings require complete Current source verification.');
 	const issued = new WeakMap<object, string>();
 	return Object.freeze({ copySelected, admit, merge }) as Readonly<SelectedV3 | SelectedV4>;

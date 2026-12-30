@@ -56,7 +56,7 @@ export function createPhotoLibraryDevelopPresetsSessionForProfileV1(profile: Pro
 	const legacy = profile === 'legacy2' ? host as PhotoLibraryDevelopPresetsSessionHostV2 : undefined;
 	const schemaVersion = profile === 'legacy2' ? 2 as const : 3 as const;
 	const storage = host.storage, settings = borrowPhotoDevelopPresetSettingsV2(storage.settings);
-	const initialize = host.ready, operation = host.operation, mutate = host.mutate, catalog = storage.catalog, readCatalog = catalog.loadCatalog, verify = legacy?.storage.verifyResources;
+	const { ready: initialize, operation, mutate } = host, catalog = storage.catalog, readCatalog = catalog.loadCatalog, verify = legacy?.storage.verifyResources;
 	const resources = legacy ? undefined : captureResources((host as PhotoLibraryDevelopPresetsSessionHostCurrentV1).storage.resources);
 	if ([initialize, operation, mutate, readCatalog].some(method => typeof method !== 'function')
 		|| (verify !== undefined && typeof verify !== 'function')) throw new TypeError('Complete preset host capabilities are required.');
@@ -139,7 +139,7 @@ function signalOptions(profile: Profile, value: unknown) {
 	return admit(profile, signal, () => readPhotoDevelopSignalOptionsV2(value));
 }
 function captureResources(host: PhotoResourceVerificationHostCurrentV1): Readonly<PhotoResourceVerificationHostCurrentV1> {
-	const luts = host.cubeLutResources, brushes = host.maskRasterResources;
+	const { cubeLutResources: luts, maskRasterResources: brushes } = host;
 	if (typeof luts !== 'function' || typeof brushes !== 'function') throw new TypeError('Current presets require selected resource factories.');
 	return Object.freeze({ cubeLutResources: () => Reflect.apply(luts, host, []) as ReturnType<typeof luts>,
 		maskRasterResources: () => Reflect.apply(brushes, host, []) as ReturnType<typeof brushes> });

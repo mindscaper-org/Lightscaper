@@ -13,7 +13,7 @@ import type { PhotoLibraryDevelopOriginalSessionHostCurrentV1 as Host } from './
  * decoder simply because they share the same selected Original source. */
 export function createPhotoLibraryDevelopNativeOriginalSessionCurrentV1(host: Host, source: Readonly<PhotoLibraryRawSourceCurrentV1>,
  fallback: Readonly<PhotoLibraryDevelopOriginalPortV1>): Readonly<PhotoLibraryDevelopOriginalPortV1> {
- const ready = host.ready, operation = host.operation, repository = host.repository, load = repository.loadPhoto;
+ const { ready, operation, repository } = host, load = repository.loadPhoto;
  const withFallback = fallback.withFrame;
  return Object.freeze<PhotoLibraryDevelopOriginalPortV1>({ withFrame: async <Value>(value: PhotoLibraryDevelopOriginalReadV1,
   consume: (view: Readonly<PhotoLibraryDevelopOriginalFrameV1>) => Value | Promise<Value>, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<Value> => {

@@ -17,7 +17,7 @@ export function createDesktopPhotoSessionRawClientCurrentV1(c: Calls) {
 		read: (ticket, offset, length) => c.send('rawRead', () => ({ ticket, offset, length }), value => { try { return copy(value); } finally { Reflect.apply(FILL, value, [0]); } }),
 		close: ticket => c.send('rawClose', () => ({ ticket }), retired, undefined, true, true),
 	}, { signal: c.signal });
-	const sourceClose = source.close, sourceInput = source.forInput, operations = new Set<Promise<unknown>>();
+	const { close: sourceClose, forInput: sourceInput } = source, operations = new Set<Promise<unknown>>();
 	let cleanupFailure: unknown, cleanupFailed = false;
 	let busy = false, stopped = false, closing: Promise<void> | undefined;
 	const raw = Object.freeze<RawSource>({ withFrame: (...args) => c.own(() => source.raw.withFrame(...args)), withPreview: (...args) => c.own(() => source.raw.withPreview(...args)) });

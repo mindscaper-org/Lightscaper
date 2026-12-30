@@ -29,7 +29,7 @@ export class DesktopPhotoRawSourceCurrentV1 {
 	constructor(transport: Readonly<Transport>, options: Readonly<{ signal?: AbortSignal }> = {}) {
 		const input = record(options, 'renderer RAW owner options', ['signal'], []), signal = Object.hasOwn(input, 'signal') ? captureRepairSignalV1(field(input, 'signal', 'renderer RAW owner options')) : undefined;
 		this.#signal = signal ? AbortSignal.any([signal, this.#stop.signal]) : this.#stop.signal;
-		const open = transport.open, read = transport.read, close = transport.close;
+		const { open, read, close } = transport;
 		if (typeof open !== 'function' || typeof read !== 'function' || typeof close !== 'function') throw new TypeError('Renderer RAW requires the installed output transport.');
 		this.#transport = Object.freeze<Transport>({ open: (...args) => Reflect.apply(open, transport, args) as ReturnType<Transport['open']>,
 			read: (...args) => Reflect.apply(read, transport, args) as ReturnType<Transport['read']>, close: (...args) => Reflect.apply(close, transport, args) as ReturnType<Transport['close']> });

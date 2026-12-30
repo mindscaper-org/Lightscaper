@@ -87,7 +87,7 @@ export async function qualifyPhotoDefaultImportSessionCloseNativeV1(cutValue: un
 		selection = await readDefaultImportSelectionNativeV1(nativeFactory); const donorSelection = selection;
 		check(donorSelection.allocation === null && donorSelection.pointer.schemaVersion === 1, 'Donor must use the real default profile.');
 		const lut = (await session.cubeLuts.importFile(new Blob([CUBE], { type: 'text/plain' }))).reference;
-		const develop = session.develop, presets = develop.presets, settings = develop.settings;
+		const develop = session.develop, { presets, settings } = develop;
 		check(presets !== undefined && settings !== undefined, 'Actual current selected Develop preset facade is missing.');
 		const recipe = { ...defaultImageDevelopStateV2(), effects: [{ id: 'default-disabled-profile', type: 'cube-lut-profile-v1' as const, enabled: false, params: { lut } }] };
 		const preset = presets.create({ schemaVersion: 2, id: 'default-import-preset', name: 'Default disabled LUT', settings: settings.copy({ schemaVersion: 2, develop: recipe,

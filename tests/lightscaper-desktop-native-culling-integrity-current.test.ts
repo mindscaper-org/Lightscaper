@@ -91,7 +91,7 @@ function observeOnlySelectedAggregate(database: DatabaseSync, selected: string) 
 		const inspect = (row: Record<string, SQLOutputValue> | undefined): void => {
 			if (row === undefined) return; delivered++; assert.equal(row.photo_id, selected, 'Only the selected whole aggregate may be read.');
 		};
-		const get = statement.get, all = statement.all, iterate = statement.iterate;
+		const { get, all, iterate } = statement;
 		statement.get = function (...args: unknown[]) { const row = Reflect.apply(get, statement, args) as ReturnType<typeof get>; inspect(row); return row; };
 		statement.all = function (...args: unknown[]) { const rows = Reflect.apply(all, statement, args) as ReturnType<typeof all>; rows.forEach(inspect); return rows; };
 		statement.iterate = function (...args: unknown[]) {

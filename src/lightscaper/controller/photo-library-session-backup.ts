@@ -24,8 +24,8 @@ export async function backupPhotoLibrarySession(host: Host, options: PhotoLibrar
 	const backup = ports.backup, stacks = ports.stacks, catalog = ports.catalog, resources = ports.cubeLutResources,
 		maskResources = ports.maskRasterResources;
 	if (!backup || !stacks || !presetSettings || !resources) throw new Error('Photo catalog backup is unavailable.');
-	const snapshot = backup.readSnapshot, capture = backup.captureSmartCollectionArchiveV1, loadOriginal = backup.loadOriginal,
-		summaries = catalog.readSummaryPage, photo = catalog.loadPhoto;
+	const { readSnapshot: snapshot, captureSmartCollectionArchiveV1: capture, loadOriginal } = backup,
+		{ readSummaryPage: summaries, loadPhoto: photo } = catalog;
 	const originalSource = capturePhotoLibraryOriginalSourceCurrentV1(ports.originalSource, typeof loadOriginal === 'function'
 		? (original, signal) => Reflect.apply(loadOriginal, backup, [original, signal]) : undefined);
 	const borrowed = borrowPhotoLibraryBackupInventoryPortsV2({ catalog: {

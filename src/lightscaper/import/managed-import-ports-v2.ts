@@ -25,10 +25,10 @@ export function capturePhotoManagedImportPortsV2(ports: PhotoManagedImportPortsV
 
 /** Fixed frontdoors share capability capture only, never document admission. */
 export function capturePhotoManagedImportPortsForProfileV1<Ports extends PhotoManagedImportPortsV2 | PhotoManagedImportPortsCurrentV1>(ports: Ports, current = false): Readonly<Ports> {
-	const catalog = ports.catalog, media = ports.media, custody = media.custody, journal = ports.journal;
+	const { catalog, media } = ports, custody = media.custody, journal = ports.journal;
 	const managedLookup = current ? (ports as PhotoManagedImportPortsCurrentV1).media.findManagedOriginalDigestPageCurrentV1 : undefined;
 	const stageLinked = current ? (ports as PhotoManagedImportPortsCurrentV1).media.stageLinkedOriginalCurrentV1 : undefined;
-	const verify = ports.verifyResources, exclusive = ports.exclusive, allocate = ports.createImportId;
+	const { verifyResources: verify, exclusive, createImportId: allocate } = ports;
 	const cryptoOwner = globalThis.crypto, uuid = cryptoOwner.randomUUID;
 	return Object.freeze({
 		catalog: Object.freeze({ loadCatalog: pin(catalog.loadCatalog, catalog), loadPhoto: pin(catalog.loadPhoto, catalog),

@@ -16,7 +16,7 @@ interface Host {
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
 export function createPhotoLibraryDevelopImportSessionV2(host: Host): Readonly<PhotoLibraryDevelopImportPortV2> {
-	const settings = host.settings, ready = host.ready, operation = host.operation, importFiles = host.importFiles;
+	const { settings, ready, operation, importFiles } = host;
 	return Object.freeze<PhotoLibraryDevelopImportPortV2>({ schemaVersion: 2,
 		async listPresets(options = {}) {
 			const { signal } = readPhotoDevelopSignalOptionsV2(options), reader = borrowPhotoImportDevelopPresetReaderV2(settings);

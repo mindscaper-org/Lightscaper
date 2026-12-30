@@ -20,7 +20,7 @@ function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 export function readPhotoLibrarySessionExportSidecarForProfileV1(profile: 'legacy2' | 'current3', host: SidecarHost, value: unknown, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<string> {
 	if (profile !== 'legacy2' && profile !== 'current3') throw new TypeError('Unsupported fixed Session sidecar profile.');
 	const { signal } = profile === 'current3' ? readPhotoLibraryExportSignalOptionsV1(options) : readPhotoDevelopSignalOptionsV2(options);
-	const run = host.operation, initialize = host.ready, catalog = host.catalog, load = catalog.loadPhoto;
+	const { operation: run, ready: initialize, catalog } = host, load = catalog.loadPhoto;
 	let binding!: Readonly<PhotoLibraryExportSidecarRequest>;
 	return Reflect.apply(run, host, [async (admitted) => {
 		try {
@@ -39,7 +39,7 @@ export function createPhotoLibrarySessionExportJournalPortV1(profile: 'legacy2',
 export function createPhotoLibrarySessionExportJournalPortV1(profile: 'current3', host: PhotoLibraryExportJournalHostCurrentV1): Readonly<PhotoLibraryExportJournalPort>;
 export function createPhotoLibrarySessionExportJournalPortV1(profile: 'legacy2' | 'current3', host: PhotoLibraryExportJournalHostV1 | PhotoLibraryExportJournalHostCurrentV1): Readonly<PhotoLibraryExportJournalPort> {
 	if (profile !== 'legacy2' && profile !== 'current3') throw new TypeError('Unsupported fixed Session journal profile.');
-	const initialize = host.ready, run = host.operation, original = host.loadOriginal, verify = host.verifyResources, scoped = host.originalSource;
+	const { ready: initialize, operation: run, loadOriginal: original, verifyResources: verify, originalSource: scoped } = host;
 	const originalSource = scoped === undefined ? undefined : capturePhotoLibraryOriginalSourceCurrentV1(scoped);
 	const packet = Object.freeze({ settings: host.settings, catalog: host.catalog,
 		...(originalSource === undefined ? {} : { originalSource }),

@@ -9,7 +9,7 @@ import { createPhotoLibraryDevelopDerivedOriginalSessionCurrentV1 } from './phot
  * derived pixels add no independent lifetime, repository or Original owner. */
 export function createPhotoLibrarySessionDevelopCurrentV1(host: PhotoLibraryDevelopSessionHostCurrentV1) {
 	const repository = host.repository, load = repository.loadPhoto;
-	const initialize = host.ready, operation = host.operation, edit = host.edit;
+	const { ready: initialize, operation, edit } = host;
 	if ([load, initialize, operation, edit].some(method => typeof method !== 'function')) throw new TypeError('Current Develop requires the selected Session capabilities.');
 	const bound: PhotoLibraryDevelopSessionHostCurrentV1 = Object.freeze({
 		repository: Object.freeze({ loadPhoto: (...args: Parameters<typeof load>) => Reflect.apply(load, repository, args) as ReturnType<typeof load> }),

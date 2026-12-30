@@ -28,7 +28,7 @@ const SET = NativeBytes.prototype.set, FILL = NativeBytes.prototype.fill, CHECK 
  * The one private encoded body is bounded by 1MiB+16 and wiped on the entire
  * mutation's settlement, including admission/readiness failures before run. */
 export function createPhotoLibraryDevelopMaskRasterSessionV1(host: Host): Readonly<PhotoLibraryDevelopMaskRasterPortV1> {
-	const source = host.source, resources = host.resources, mutate = host.mutate;
+	const { source, resources, mutate } = host;
 	if (typeof resources !== 'function' || typeof mutate !== 'function') throw new TypeError('Develop brush installation requires selected Session capabilities.');
 	return Object.freeze<PhotoLibraryDevelopMaskRasterPortV1>({ schemaVersion: 1, source,
 		install(referenceValue, bytesValue, options) {

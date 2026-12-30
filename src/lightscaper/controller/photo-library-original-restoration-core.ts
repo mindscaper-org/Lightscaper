@@ -33,8 +33,8 @@ export function admitPhotoLibraryOriginalRestorationRequestV1(value: unknown, op
 export async function restorePhotoLibraryOriginalBodyCore(catalogId: string, ports: PhotoOriginalRestorationPortsCore, target: PhotoLibraryOriginalRestoreTargetV1,
 	selected: Blob, signal: AbortSignal, normalizePhoto: (value: unknown) => Projection): Promise<PhotoLibraryOriginalRestorationReceiptV1> {
 	check(signal);
-	const catalog = ports.catalog, journal = ports.journal, restoration = ports.originalRestoration;
-	const loadCatalog = catalog.loadCatalog, loadPhoto = catalog.loadPhoto, get = journal.get, restore = restoration.restoreCatalogOriginalBody;
+	const { catalog, journal, originalRestoration: restoration } = ports;
+	const { loadCatalog, loadPhoto } = catalog, get = journal.get, restore = restoration.restoreCatalogOriginalBody;
 	for (const method of [loadCatalog, loadPhoto, get, restore]) if (typeof method !== 'function') throw new TypeError('Original restoration requires complete captured capabilities.');
 	check(signal);
 	if (catalogId !== target.binding.catalogId) throw new Error('Restoration target belongs to another catalog.');

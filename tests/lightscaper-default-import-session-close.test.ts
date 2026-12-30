@@ -98,7 +98,7 @@ async function fixture(native: ReturnType<typeof mediaRestoreFixture>, lockPort:
 		const stored = native.raw(DEFAULT_CATALOG).records(DEFAULT_CATALOG, 'photos') as unknown[]; assert.equal(stored.length, 1);
 		catalogId = readStoredPhotoV1OrV2(stored[0]).catalogId;
 		const lut = (await setup.cubeLuts.importFile(new Blob([LUT_BODY], { type: 'text/plain' }))).reference; assert.deepEqual(lut, LUT_REFERENCE);
-		const develop = setup.develop, presets = develop.presets, settings = develop.settings; assert.ok(presets); assert.ok(settings);
+		const develop = setup.develop, { presets, settings } = develop; assert.ok(presets); assert.ok(settings);
 		const recipe = { ...defaultImageDevelopStateV2(), effects: [{ id: 'disabled-lut', type: 'cube-lut-profile-v1' as const, enabled: false, params: { lut } }] };
 		const preset = presets.create({ schemaVersion: 2, id: 'preset', name: 'Current disabled LUT', settings: settings.copy({
 			schemaVersion: 2, develop: recipe, selection: { effectTypes: 'all', geometry: true, localAdjustments: true } }) });

@@ -38,9 +38,9 @@ const check = (signal: AbortSignal) => { Reflect.apply(CHECK, signal, []); };
 export function openPhotoLibraryExportJournalForProfileV1(profile: 'legacy2' | 'current3', host: Host, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<Readonly<PhotoLibraryExportJournalAccess>> {
 	if (profile !== 'legacy2' && profile !== 'current3') throw new TypeError('Unsupported fixed export journal profile.');
 	const { signal } = profile === 'current3' ? readPhotoLibraryExportSignalOptionsV1(options) : readPhotoDevelopSignalOptionsV2(options), store = host.settings;
-	const get = store.get, insert = store.putIfAbsent, replace = store.replaceIfCurrent, run = host.operation, initialize = host.ready;
+	const { get, putIfAbsent: insert, replaceIfCurrent: replace } = store, { operation: run, ready: initialize } = host;
 	const remove = store.deleteIfCurrent;
-	const catalog = host.catalog, loadPhoto = catalog.loadPhoto, loadOriginal = host.loadOriginal, verifyResources = host.verifyResources, scoped = host.originalSource;
+	const catalog = host.catalog, loadPhoto = catalog.loadPhoto, { loadOriginal, verifyResources, originalSource: scoped } = host;
 	const source = scoped === undefined && loadOriginal === undefined ? undefined : capturePhotoLibraryOriginalSourceCurrentV1(scoped,
 		loadOriginal === undefined ? undefined : (original, signal) => Reflect.apply(loadOriginal, host, [original, signal]));
 	if ([get, insert, replace, run, initialize].some(method => typeof method !== 'function')) throw new TypeError('Photo export journal Session requires selected CAS capabilities.');

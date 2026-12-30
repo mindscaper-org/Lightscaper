@@ -13,8 +13,8 @@ export interface PhotoDevelopSettingsHostBindingCurrentV1 extends Pick<PhotoLibr
  * or resource wait. This adapter adds no writer, lifetime or render source. */
 export function bindPhotoDevelopSettingsHostCurrentV1(host: PhotoDevelopSettingsHostBindingCurrentV1): Readonly<PhotoLibraryDevelopSettingsSessionHostCurrentV1> {
 	const ports = host.ports, repository = ports.catalog, load = repository.loadPhoto, verify = ports.verifyResources;
-	const luts = ports.cubeLutResources, brushes = ports.maskRasterResources;
-	const ready = host.ready, operation = host.operation, mutate = host.mutate, withPhoto = host.withPhoto;
+	const { cubeLutResources: luts, maskRasterResources: brushes } = ports;
+	const { ready, operation, mutate, withPhoto } = host;
 	const resources = { cubeLutResources: async () => { if (!luts) throw new Error('Selected LUT resources are unavailable.'); return Reflect.apply(luts, ports, []); },
 		maskRasterResources: async () => { if (!brushes) throw new Error('Selected brush resources are unavailable.'); return Reflect.apply(brushes, ports, []); } };
 	return Object.freeze<PhotoLibraryDevelopSettingsSessionHostCurrentV1>({ repository: { loadPhoto: (...args: Parameters<typeof load>) => Reflect.apply(load, repository, args) as ReturnType<typeof load> },

@@ -18,7 +18,7 @@ export interface PhotoDevelopSettingsHookForProfileV1<Profile extends ProfileV1>
 
 export function usePhotoDevelopSettingsForProfileV1<Profile extends ProfileV1>(profile: Profile, options: Readonly<{ generation: unknown; execute: ExecuteForProfileV1<Profile> }>): PhotoDevelopSettingsHookForProfileV1<Profile> {
 	if (profile !== 'legacy2' && profile !== 'current3') throw new TypeError('Unknown fixed Develop settings hook profile.');
-	const execute = options.execute, generation = options.generation;
+	const { execute, generation } = options;
 	const binding = useRef({ execute, generation, receiver: options });
 	if (binding.current.execute !== execute || binding.current.generation !== generation) binding.current = { execute, generation, receiver: options };
 	const captured = binding.current;

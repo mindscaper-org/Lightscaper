@@ -112,7 +112,7 @@ export async function rasterExportMatrixFixture() {
 		const actual = session, events: string[] = [], outputs: { name: string; mimeType: string; bytes: Uint8Array }[] = [];
 		const encoded: Uint8Array[] = [], fresh: Uint8Array[] = [], borrowed: PixelFrameV1['pixels'][] = [];
 		const renderer = createPhotoDevelopRenderRuntimeV3({ source: actual.cubeLuts.source, maskSource: actual.maskRasterSource });
-		const read = actual.readMetadata, sidecar = actual.readExportSidecarCurrent; assert.ok(sidecar);
+		const { readMetadata: read, readExportSidecarCurrent: sidecar } = actual; assert.ok(sidecar);
 		const originalPort = actual.develop.original!;
 		const withFrame = originalPort.withFrame;
 		const withOriginalFrame: PhotoLibraryDevelopOriginalPortV1['withFrame'] = async <Result>(bound: Readonly<PhotoLibraryDevelopOriginalReadV1>,

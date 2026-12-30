@@ -26,7 +26,7 @@ const recipe = (exposure: number) => normalizeImageDevelopStateV1OrV2({ ...defau
 async function fixture() {
 	const canvas = currentAppCanvasBoundary(), retirements = new Set<() => Promise<void>>();
 	const prototype = PhotoLibraryDevelopPresentationCurrentV1.prototype;
-	const pause = prototype.pause, subscribe = prototype.subscribe;
+	const { pause, subscribe } = prototype;
 	const pauseDescriptor = Object.getOwnPropertyDescriptor(prototype, 'pause'), subscribeDescriptor = Object.getOwnPropertyDescriptor(prototype, 'subscribe');
 	const listeners = new WeakMap<Owner, (snapshot: Snapshot) => void>(), owners: Owner[] = [];
 	const holds: ReturnType<typeof deferred<void>>[] = [];

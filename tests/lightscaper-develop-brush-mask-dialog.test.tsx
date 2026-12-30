@@ -241,7 +241,7 @@ test('display waits for the actual opening outcome before painting and authentic
 		maskBindings: [{ effectId: 'warm', maskId: 'retained' }] });
 	const prototype = PhotoLibraryBrushMaskAuthoringV1.prototype, openDescriptor = Object.getOwnPropertyDescriptor(prototype, 'open'), displayDescriptor = Object.getOwnPropertyDescriptor(prototype, 'withDisplay');
 	assert.ok(openDescriptor); assert.ok(displayDescriptor);
-	const open = prototype.open, display = prototype.withDisplay, entered = deferred<void>(), release = deferred<void>();
+	const { open, withDisplay: display } = prototype, entered = deferred<void>(), release = deferred<void>();
 	const state: { held: boolean; owner?: PhotoLibraryBrushMaskAuthoringV1; opening?: Promise<void>; displays: number; painted?: Promise<unknown> } = { held: false, displays: 0 };
 	Object.defineProperty(prototype, 'open', { ...openDescriptor, value: function (this: PhotoLibraryBrushMaskAuthoringV1,
 		request: Parameters<PhotoLibraryBrushMaskAuthoringV1['open']>[0]) {

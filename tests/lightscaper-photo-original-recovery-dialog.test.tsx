@@ -56,7 +56,7 @@ async function mount(initial: PhotoOriginalRecoveryDialogPropsV1) {
 	// input's native cancel subscription so this witness cannot pass via JSX.
 	const prototype = ReactTestElement.prototype, listeners = new WeakMap<ReactTestElement, Set<EventListener>>();
 	const priorAdd = Object.getOwnPropertyDescriptor(prototype, 'addEventListener'), priorRemove = Object.getOwnPropertyDescriptor(prototype, 'removeEventListener');
-	const add = prototype.addEventListener, remove = prototype.removeEventListener;
+	const { addEventListener: add, removeEventListener: remove } = prototype;
 	Object.defineProperty(prototype, 'addEventListener', { configurable: true, value: function (this: ReactTestElement, ...args: unknown[]) {
 		const [type, listener] = args;
 		if (type === 'cancel' && typeof listener === 'function') {

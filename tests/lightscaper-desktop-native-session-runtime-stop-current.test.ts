@@ -16,7 +16,7 @@ void test('Native public Close synchronously fences actual Current handoff and b
 			}) }) });
 		} };
 		const session = await f.track(create({ name: 'Actual synchronous Current Close', service, originalSourceOptions: { storage: f.storage.storage } }));
-		const collection = session.collectionHandoffCurrent, image = session.imageHandoffCurrent, masks = session.develop.maskRasters;
+		const { collectionHandoffCurrent: collection, imageHandoffCurrent: image } = session, masks = session.develop.maskRasters;
 		assert.ok(collection); assert.ok(image); assert.ok(masks);
 		const root = await f.components.catalog.loadCatalog(f.selected.catalogId), photo = f.photos[0]; assert.ok(root);
 		const entered = f.gate(), release = f.gate(); let closing: Promise<void> | undefined;

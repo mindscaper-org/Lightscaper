@@ -29,11 +29,11 @@ export interface PhotoLibraryHdrMergeSessionHostCurrentV1 {
 /** Private canonical readers borrow the accepted outer mutation/operation.
  * Calling the public Session or acquiring its writer again is unnecessary. */
 export function createPhotoLibraryHdrMergeSessionCurrentV1(host: PhotoLibraryHdrMergeSessionHostCurrentV1): Readonly<PhotoLibraryHdrMergePortCurrentV1> | undefined {
-	const ports = host.ports, catalog = ports.catalog, read = catalog.loadPhoto, publish = catalog.publishDerivedPhotoCurrentV1;
+	const ports = host.ports, catalog = ports.catalog, { loadPhoto: read, publishDerivedPhotoCurrentV1: publish } = catalog;
 	const backup = ports.backup, loadOriginal = backup?.loadOriginal;
 	if (publish === undefined || (loadOriginal === undefined && ports.originalSource === undefined)) return undefined;
 	const original = capturePhotoLibraryDevelopOriginalSourceCurrentV1(ports.originalSource, backup);
-	const operation = host.operation, mutate = host.mutate, ready = host.ready, reset = host.resetReady;
+	const { operation, mutate, ready, resetReady: reset } = host;
 	const allocate = ports.createId ?? (() => crypto.randomUUID()), now = ports.now ?? (() => new Date().toISOString());
 	for (const method of [read, publish, operation, mutate, ready, reset, allocate, now]) if (typeof method !== 'function') throw new TypeError('HDR Session requires complete captured ownership capabilities.');
 	const load = (catalogId: string, photoId: string) => Reflect.apply(read, catalog, [catalogId, photoId]) as ReturnType<typeof read>;

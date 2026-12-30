@@ -52,7 +52,7 @@ export async function withPhotoLibraryImageHandoffForProfileV1<Result>(profile: 
 	request: Readonly<PhotoLibraryImageHandoffRequestV1>, consume: (view: Readonly<View>) => Result | Promise<Result>, signal: AbortSignal): Promise<Result> {
 	assertProfile(profile); check(signal);
 	if (catalogId !== request.catalogId) throw new Error('Image handoff selected catalog changed.');
-	const backup = ports.backup, load = backup?.loadOriginal, catalog = ports.catalog, loadPhoto = catalog.loadPhoto, verify = ports.verifyResources, scoped = ports.originalSource;
+	const backup = ports.backup, load = backup?.loadOriginal, catalog = ports.catalog, loadPhoto = catalog.loadPhoto, { verifyResources: verify, originalSource: scoped } = ports;
 	if ((scoped === undefined && typeof load !== 'function') || typeof loadPhoto !== 'function') throw new Error('Image handoff original source is unavailable.');
 	const source = capturePhotoLibraryOriginalSourceCurrentV1(scoped, load === undefined ? undefined
 		: (original, signal) => Reflect.apply(load, backup, [original, signal]));
@@ -131,7 +131,7 @@ export async function withPhotoLibraryImageHandoffForProfileV1<Result>(profile: 
 export async function withPhotoLibraryImageHandoffResourcesForProfileV1<Result>(profile: Profile, ports: Pick<Ports, 'cubeLutResources' | 'maskRasterResources'>, references: References,
 	signal: AbortSignal, prepare: () => Promise<void>, consume: (readers: Readonly<Readers>) => Result | Promise<Result>): Promise<Result> {
 	assertProfile(profile); check(signal);
-	const lutFactory = ports.cubeLutResources, maskFactory = ports.maskRasterResources;
+	const { cubeLutResources: lutFactory, maskRasterResources: maskFactory } = ports;
 	let lut: Readonly<CubeLutSourcePortV1> | undefined, mask: Readonly<MaskRasterSourcePortV1> | undefined;
 	if (references.luts.length) {
 		if (typeof lutFactory !== 'function') throw new Error('Image handoff LUT source is unavailable.');

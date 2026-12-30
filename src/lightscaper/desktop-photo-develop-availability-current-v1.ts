@@ -26,7 +26,7 @@ export class DesktopPhotoDevelopAvailabilityOwnerCurrentV1 {
 	private constructor() {}
 	static create(storage: Readonly<Storage>, local: Local, linked: Linked): DesktopPhotoDevelopAvailabilityOwnerCurrentV1 {
 		const owner = new DesktopPhotoDevelopAvailabilityOwnerCurrentV1(); local.ownLocal(owner);
-		const assert = local.assertAccepting, stop = local.stop; owner.#parent = local.signal;
+		const { assertAccepting: assert, stop } = local; owner.#parent = local.signal;
 		owner.#assert = () => { Reflect.apply(assert, local, []); }; owner.#fence = () => { Reflect.apply(stop, local, []); };
 		owner.#current(); owner.#catalogId = id(storage.catalogId, 'selected availability catalog');
 		const catalog = storage.components.catalog, load = catalog.loadPhoto, inspect = linked.inspectOriginal;

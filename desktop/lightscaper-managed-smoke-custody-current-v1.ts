@@ -105,7 +105,7 @@ interface LightscaperSmokeChunkReadPortsCurrentV1 {
 /** This fixture's complete body fits one canonical chunk. Count the native
  * token index as well as checking its record, so extra bodies cannot hide. */
 export async function readLightscaperSmokeChunkBodyCurrentV1(value: unknown, ports: LightscaperSmokeChunkReadPortsCurrentV1): Promise<Blob> {
-	const metadata = dataRecord(value, 'Restored media metadata'), token = metadata.mediaChunkToken, size = metadata.size;
+	const metadata = dataRecord(value, 'Restored media metadata'), { mediaChunkToken: token, size } = metadata;
 	if (typeof token !== 'string' || !token || token.length > 256 || typeof metadata.sourceId !== 'string' || !metadata.sourceId
 		|| typeof size !== 'number' || !Number.isSafeInteger(size) || size < 1 || size > 65_536
 		|| metadata.mediaChunkCount !== 1 || metadata.mediaChunkBytes !== MEDIA_ASSET_STREAM_CHUNK_BYTES) throw new Error('Restored media chunk geometry is invalid.');

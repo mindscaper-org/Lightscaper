@@ -44,7 +44,7 @@ function field(input: ClosedDomainRecord, key: string): unknown { return readClo
 
 function adapt(input: ClosedDomainRecord): Readonly<PhotoImportMetadataV1> {
 	const extractedMetadata = normalizeImageMetadataV1(field(input, 'extractedMetadata'));
-	const exif = extractedMetadata.exif, iptc = extractedMetadata.iptc;
+	const { exif, iptc } = extractedMetadata;
 	let metadata = normalizePhotoMetadataV1({ ...emptyPhotoMetadataV1(name(field(input, 'fileName'), 'photo filename')),
 		modifiedTime: field(input, 'modifiedTime') });
 	const notices: Readonly<PhotoImportMappingNoticeV1>[] = [];

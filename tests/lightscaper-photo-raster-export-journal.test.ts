@@ -41,7 +41,7 @@ test('reopened journals retain started uncertainty and committed download initia
 	await reopened.started('batch:2', true); await reopened.closeAndJoin();
 });
 test('lost insert and replacement acknowledgements reconcile only exact native readback', async () => {
-	const settings = store(), insert = settings.putIfAbsent, replace = settings.replaceIfCurrent;
+	const settings = store(), { putIfAbsent: insert, replaceIfCurrent: replace } = settings;
 	settings.putIfAbsent = async function (...args) { await insert.apply(this, args); throw undefined; };
 	settings.replaceIfCurrent = async function (...args) { await replace.apply(this, args); throw Symbol('lost ACK'); };
 	const owner = new PhotoRasterExportJournalOwnerV1(settings, 'catalog'); await owner.create(fixture()); await owner.started('batch:1');

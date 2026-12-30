@@ -31,7 +31,7 @@ export async function capturePhotoLibraryBackupMetadataWalkForProfileV1<Mode ext
 	if (profile === 'current3') check(signal);
 	const catalogId = id(catalogValue, 'backup catalog ID'); check(signal);
 	if (typeof admitPhoto !== 'function') throw new TypeError('Backup metadata requires an owning Photo admission.');
-	const readSnapshot = catalogPort.readSnapshot, readSummaryPage = catalogPort.readSummaryPage, loadPhoto = catalogPort.loadPhoto;
+	const { readSnapshot, readSummaryPage, loadPhoto } = catalogPort;
 	if ([readSnapshot, readSummaryPage, loadPhoto].some(method => typeof method !== 'function')) throw new TypeError('Current backup metadata capabilities are required.');
 	const initial = await snapshot();
 	// Admission happens in the shared walk; this preflight retains no Photo.

@@ -82,8 +82,8 @@ export async function publishManagedHdrPhotoCurrentV1(catalogIdValue: string,
 	const entry = record(entryValue, 'generated HDR entry', ['photo', 'original']);
 	const original = canonicalMediaContentBlob(field(entry, 'original', 'generated HDR entry'));
 	const admitted = admitManagedHdrPhotoPublicationCurrentV1(catalogIdValue, selectionsValue, field(entry, 'photo', 'generated HDR entry'), original.size);
-	const catalog = ports.catalog, publish = catalog.publishDerivedPhotoCurrentV1, loadCatalog = catalog.loadCatalog, loadPhoto = catalog.loadPhoto;
-	const verify = ports.verifyResources, exclusive = ports.exclusive, allocate = ports.createImportId;
+	const catalog = ports.catalog, { publishDerivedPhotoCurrentV1: publish, loadCatalog, loadPhoto } = catalog;
+	const { verifyResources: verify, exclusive, createImportId: allocate } = ports;
 	if ([publish, loadCatalog, loadPhoto].some(method => typeof method !== 'function')
 		|| [verify, exclusive, allocate].some(method => method !== undefined && typeof method !== 'function')) throw new TypeError('Generated HDR publication requires complete native ownership capabilities.');
 	const compatible = capturePhotoManagedImportPortsCurrentV1({

@@ -98,7 +98,7 @@ export async function withPhotoFramescaperHandoffReadForProfileV1<Result>(profil
 				throw new ReferenceError('Ordinary image receive requires an explicit matching image clip and existing sequence.');
 			}
 			const validation = validateTimelineImageCurrentArchiveAssets(framescaperProjectTimelineImageFoundationShapeAssistance(project), envelope.manifest);
-			const resources = editable ? handoffResourceReferencesForProfileV1(profile, editable) : { luts: [], brushes: [] }, lutReferences = resources.luts, maskRasterReferences = resources.brushes;
+			const resources = editable ? handoffResourceReferencesForProfileV1(profile, editable) : { luts: [], brushes: [] }, { luts: lutReferences, brushes: maskRasterReferences } = resources;
 			const hdr = sourceFacts.schemaVersion === 5;
 			if (sourceFacts.original.byteLength > (hdr ? HDR_LIMITS.originalBytes : MAXIMUM_ORIGINAL) || sourceFacts.assetByteLength + [...lutReferences, ...maskRasterReferences].reduce((sum, ref) => sum + ref.byteLength, 0) > (hdr ? HDR_LIMITS.bodyBytes : MAXIMUM_BODIES)) {
 				throw new RangeError('Photo editable archive selected bodies exceed their fixed byte capacity.');

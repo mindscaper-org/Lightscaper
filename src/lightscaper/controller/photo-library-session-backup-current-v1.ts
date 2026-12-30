@@ -26,14 +26,14 @@ export async function backupPhotoLibrarySessionCurrentV1(host: Host, options: Ph
 	let request: ReturnType<typeof admitPhotoLibraryBackupRequestV1>;
 	try { request = admitPhotoLibraryBackupRequestV1(options); }
 	catch (error) { if (firstSignal !== undefined) Reflect.apply(CHECK, firstSignal, []); throw error; }
-	const { ports, presetSettings } = host, mutate = host.mutate;
+	const { ports, presetSettings, mutate } = host;
 	if (typeof mutate !== 'function') throw new TypeError('Current backup requires the selected native mutation owner.');
 	const mutation = <Result>(run: (catalogId: string, signal: AbortSignal) => Promise<Result>, signal?: AbortSignal) => Reflect.apply(mutate<Result>, host, [run, signal]);
 	const backup = ports.backup, stacks = ports.stacks, catalog = ports.catalog, resources = ports.cubeLutResources,
 		maskResources = ports.maskRasterResources;
 	if (!backup || !stacks || !presetSettings || !resources) throw new Error('Photo catalog backup is unavailable.');
-	const snapshot = backup.readSnapshot, capture = backup.captureSmartCollectionArchiveV1, loadOriginal = backup.loadOriginal,
-		summaries = catalog.readSummaryPage, photo = catalog.loadPhoto;
+	const { readSnapshot: snapshot, captureSmartCollectionArchiveV1: capture, loadOriginal } = backup,
+		{ readSummaryPage: summaries, loadPhoto: photo } = catalog;
 	const originalSource = capturePhotoLibraryOriginalSourceCurrentV1(ports.originalSource, typeof loadOriginal === 'function'
 		? (original, signal) => Reflect.apply(loadOriginal, backup, [original, signal]) : undefined);
 	const borrowed = borrowPhotoLibraryBackupInventoryPortsCurrentV1({ catalog: {

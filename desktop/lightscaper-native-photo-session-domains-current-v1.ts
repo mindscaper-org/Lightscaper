@@ -72,7 +72,7 @@ export function dispatchLightscaperNativePhotoSessionDomainCurrentV1(lease: Leas
 	return family === 'settings' ? settings(lease, p, signal) : Promise.reject(new TypeError('Unknown native domain operation.'));
 }
 async function settings(lease: Lease, p: Packet, signal: AbortSignal) {
-	const domain = p.domain, op = p.operation, key = op === 'read-import-intent' ? '' : keyFor(lease.catalogId, domain);
+	const { domain, operation: op } = p, key = op === 'read-import-intent' ? '' : keyFor(lease.catalogId, domain);
 	const selected = lease.components.settings;
 	if (op === 'read-import-intent') return selected.readImportIntentCurrentV1(lease.catalogId);
 	if (op === 'get' || op === 'read-entry') {

@@ -44,7 +44,7 @@ export async function writePhotoCatalogArchiveKernel<Document, Profile extends P
 	prepare: (packs: readonly PhotoCatalogArchivePackV1[], writer: PhotoCatalogArchivePackWriter) => Promise<Readonly<{
 		document: Document; text: string; schemaVersion: 5 | 6 | 7 | 8; beforeFinish?: () => Promise<void> }>>,
 	options: PhotoCatalogArchiveExportOptions, profile: PhotoCatalogArchiveWriterProfile<Profile>, maximumStreamingOutputBytes = profile.maximumStreamingOutputBytes): Promise<PhotoCatalogArchiveWrittenResult<Document>> {
-	const signal = options.signal, writable = options.writable, streaming = Boolean(writable),
+	const { signal, writable } = options, streaming = Boolean(writable),
 		blobMaximum = options.maximumBlobBytes ?? SCAPE_WEB_CORE_BLOB_MAXIMUM_BYTES;
 	if (!Number.isSafeInteger(blobMaximum) || blobMaximum < 1 || blobMaximum > SCAPE_WEB_CORE_BLOB_MAXIMUM_BYTES) throw new RangeError('Photo archive Blob maximum must tighten the shared maximum.');
 	if (!Number.isSafeInteger(maximumStreamingOutputBytes) || maximumStreamingOutputBytes < 1

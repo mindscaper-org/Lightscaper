@@ -34,7 +34,7 @@ function check(signal?: AbortSignal) { if (signal !== undefined) Reflect.apply(C
 export function capturePhotoLibraryOriginalSourceCurrentV1(source: PhotoLibraryOriginalSourceCurrentV1 | undefined,
 	fallback?: Fallback): Readonly<PhotoLibraryOriginalSourceCurrentV1> {
 	if (source !== undefined) {
-		const acquire = source.acquire, acquireGroup = source.acquireGroup, raw = capturePhotoLibraryRawSourceCurrentV1(source.raw);
+		const { acquire, acquireGroup } = source, raw = capturePhotoLibraryRawSourceCurrentV1(source.raw);
 		if (typeof acquire !== 'function') throw new TypeError('Original source requires an acquire capability.');
 		if (acquireGroup !== undefined && typeof acquireGroup !== 'function') throw new TypeError('Original source requires a callable group capability.');
 		return Object.freeze({ ...(raw ? { raw } : {}), acquire: (request: Readonly<PhotoLibraryOriginalRequestCurrentV1>, options?: Readonly<{ signal?: AbortSignal }>) =>

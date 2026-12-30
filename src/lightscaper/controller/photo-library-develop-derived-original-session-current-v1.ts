@@ -22,7 +22,7 @@ function check(signal?: AbortSignal): void { if (signal) Reflect.apply(CHECK, si
  * The decoder's phase fences share this same operation, identity and revision. */
 export function createPhotoLibraryDevelopDerivedOriginalSessionCurrentV1(host: PhotoLibraryDevelopDerivedOriginalSessionHostCurrentV1): Readonly<PhotoLibraryDevelopOriginalPortCurrentV1> {
 	const repository = host.repository, reader = repository.loadPhoto, initialize = host.ready;
-	const operation = host.operation, originalReader = host.loadOriginal, decode = host.withDerivedFrame ?? withPhotoOriginalDerivedFrameCurrentV1;
+	const { operation, loadOriginal: originalReader } = host, decode = host.withDerivedFrame ?? withPhotoOriginalDerivedFrameCurrentV1;
 	const originalSource = capturePhotoLibraryOriginalSourceCurrentV1(host.originalSource, typeof originalReader === 'function'
 		? (original, signal) => Reflect.apply(originalReader, host, [original, signal]) as Promise<unknown> : undefined);
 	for (const method of [reader, initialize, operation, decode]) {

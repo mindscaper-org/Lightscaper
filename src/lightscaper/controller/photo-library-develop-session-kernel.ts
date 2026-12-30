@@ -68,11 +68,11 @@ export function createPhotoLibraryDevelopSessionForProfileV1(profile: 'current4'
 export function createPhotoLibraryDevelopSessionForProfileV1(profile: Profile, host: Host): Readonly<Port> {
 	assertProfile(profile);
 	const legacy = profile === 'legacy2' ? host as PhotoLibraryDevelopSessionHostV2 : null;
-	const repository = host.repository, originalSource = host.originalSource, presetStorage = legacy?.presetStorage, maskRasters = host.maskRasters;
+	const { repository, originalSource } = host, presetStorage = legacy?.presetStorage, maskRasters = host.maskRasters;
 	const settingsCurrent = legacy ? undefined : (host as PhotoLibraryDevelopSessionHostV3 | PhotoLibraryDevelopSessionHostCurrentV1).settingsCurrent;
 	const presetsCurrent = legacy ? undefined : (host as PhotoLibraryDevelopSessionHostV3 | PhotoLibraryDevelopSessionHostCurrentV1).presetsCurrent;
 	const supplied = profile === 'current4' ? (host as PhotoLibraryDevelopSessionHostCurrentV1).original : undefined;
-	const initialize = host.ready, readPhoto = repository.loadPhoto, borrowedOperation = host.operation, borrowedEdit = host.edit;
+	const initialize = host.ready, readPhoto = repository.loadPhoto, { operation: borrowedOperation, edit: borrowedEdit } = host;
 	const borrowedMutate = legacy?.mutate;
 	if ([initialize, readPhoto, borrowedOperation, borrowedEdit].some(method => typeof method !== 'function')) throw new TypeError('Complete Develop host capabilities are required.');
 	const ready = () => Reflect.apply(initialize, host, []);

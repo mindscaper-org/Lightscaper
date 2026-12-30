@@ -7,7 +7,7 @@ export function ownPhotoCatalogArchiveByteStreamCurrentV1(chunks: AsyncIterable<
 	stream: ReadableStream<Uint8Array>; close(): Promise<void>;
 }> {
 	const iterate = chunks[Symbol.asyncIterator], iterator = Reflect.apply(iterate, chunks, []);
-	const next = iterator.next, leave = iterator.return;
+	const { next, return: leave } = iterator;
 	if (typeof next !== 'function' || leave !== undefined && typeof leave !== 'function') throw new TypeError('Photo archive requires a complete encoder iterator.');
 	let reading: Promise<IteratorResult<Uint8Array>> | undefined, closing: Promise<void> | undefined, closed = false, done = false;
 	const pullFailures: unknown[] = [];

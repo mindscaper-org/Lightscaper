@@ -69,7 +69,7 @@ export class PhotoCatalogRepositoryKernelV2 {
 		if (mode !== 'legacy2' && mode !== 'current3') throw new RangeError('Unsupported fixed Photo document authority.');
 		this.#mode = mode;
 		if (!options.indexedDB || typeof options.indexedDB.open !== 'function') throw new TypeError('A durable IndexedDB factory is required.');
-		const verifyOriginal = options.verifyOriginal, verifyResources = options.verifyResources;
+		const { verifyOriginal, verifyResources } = options;
 		if (typeof verifyOriginal !== 'function') throw new TypeError('Original custody verification is required.');
 		if (verifyResources !== undefined && typeof verifyResources !== 'function') throw new TypeError('Resource verification must be a function.');
 		const original: typeof verifyOriginal = (...args) => Reflect.apply(verifyOriginal, options, args);

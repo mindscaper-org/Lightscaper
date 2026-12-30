@@ -133,7 +133,7 @@ export async function exportPhotoFramescaperCollectionHandoffArchiveForProfileV1
 		});
 		const hdr = profile === 'current3' && photos.some(photo => isPhotoHdrHandoffOriginalCurrentV1(photo.original));
 		const maximumBodies = hdr ? HDR_LIMITS.bodyBytes : MAXIMUM_BODIES, maximumArchive = hdr ? HDR_LIMITS.archiveBytes : MAXIMUM_ARCHIVE;
-		const selectedResources = closure.finish(), references = selectedResources.luts, masks = selectedResources.brushes, captured = array(field(view, 'lutReferences', label), 'Collection LUT entries', 0, 4_094).map(normalizeVideoCubeLutReferenceV1);
+		const selectedResources = closure.finish(), { luts: references, brushes: masks } = selectedResources, captured = array(field(view, 'lutReferences', label), 'Collection LUT entries', 0, 4_094).map(normalizeVideoCubeLutReferenceV1);
 		if (photos.length + references.length + masks.length + 2 > 4_096) throw new RangeError('Collection archive exceeds its fixed entry capacity.');
 		if (JSON.stringify(references) !== JSON.stringify(captured)) throw new Error('Collection archive captured resource closure changed.');
 		if (profile === 'current3') {

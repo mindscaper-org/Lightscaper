@@ -8,7 +8,7 @@ export async function openLightscaperNativePhotoSessionArchiveCurrentV1(lease: L
 	const booking = reserved ?? handles.reserve('archive'); let close: (() => Promise<void>) | undefined;
 	try {
 		const capture = await lease.components.catalog.captureSmartCollectionArchiveV1(lease.catalogId, { signal });
-		const source = capture.definitions, iterator = source[Symbol.asyncIterator](), next = iterator.next, end = iterator.return, verify = capture.verify;
+		const source = capture.definitions, iterator = source[Symbol.asyncIterator](), { next, return: end } = iterator, verify = capture.verify;
 		if (typeof next !== 'function' || typeof end !== 'function' || typeof verify !== 'function') throw new TypeError('Native archive requires its actual complete iterator.');
 		let pending: Promise<IteratorResult<PhotoSmartCollectionV1>> | undefined, closing: Promise<void> | undefined, verifying: Promise<void> | undefined, closed = false;
 		close = () => {

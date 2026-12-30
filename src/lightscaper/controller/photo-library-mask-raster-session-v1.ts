@@ -21,7 +21,7 @@ const CHECK = AbortSignal.prototype.throwIfAborted;
  * readiness owners. No borrower, connection, queue or closing owner is added.
  * Capture the loader before readiness and each actual source before borrowing. */
 export function createPhotoLibraryMaskRasterSourceV1(host: Host): Readonly<MaskRasterSourcePortV1> {
-	const ready = host.ready, operation = host.operation, resources = host.resources;
+	const { ready, operation, resources } = host;
 	if (typeof ready !== 'function' || typeof operation !== 'function'
 		|| (resources !== undefined && typeof resources !== 'function')) throw new TypeError('Selected brush source requires callable Session capabilities.');
 	return Object.freeze<MaskRasterSourcePortV1>({ withBytes<Result>(input: Readonly<BrushMaskResourceReferenceV1>,

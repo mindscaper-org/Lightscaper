@@ -125,7 +125,7 @@ test('reentrant current runtime Close during admission owns the pending demand b
 });
 
 test('current runtime captures original native factory and lock receivers without callable metadata', async () => {
-	const f = fixture(), factory = f.factory, open = factory.open, remove = factory.deleteDatabase, request = f.options.locks.request; let reads = 0;
+	const f = fixture(), factory = f.factory, { open, deleteDatabase: remove } = factory, request = f.options.locks.request; let reads = 0;
 	const protect = <Method extends (...args: never[]) => unknown>(method: Method, receiver: unknown) => new Proxy(method, {
 		apply(target, self, args) { assert.equal(self, receiver); return Reflect.apply(target, self, args); },
 		get() { assert.fail('Callable metadata reflected'); },

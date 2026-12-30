@@ -31,7 +31,7 @@ export function createPhotoLibraryDevelopOriginalSessionCore(host: PhotoLibraryD
 	admitSource: (binding: Readonly<PhotoPreviewOriginalBindingV1>) => void = admitByteSource,
 	normalizeBinding: (value: unknown, original: PhotoOriginalV1) => Readonly<PhotoPreviewOriginalBindingV1> = normalizePhotoPreviewOriginalBindingV1): Readonly<PhotoLibraryDevelopOriginalPortV1> {
 	const repository = host.repository, reader = repository.loadPhoto, initialize = host.ready;
-	const operation = host.operation, originalReader = host.loadOriginal, decode = host.withFrame ?? defaultDecoder;
+	const { operation, loadOriginal: originalReader } = host, decode = host.withFrame ?? defaultDecoder;
 	const originalSource = capturePhotoLibraryOriginalSourceCurrentV1(host.originalSource, typeof originalReader === 'function'
 		? (original, signal) => Reflect.apply(originalReader, host, [original, signal]) as Promise<unknown> : undefined);
 	for (const method of [reader, initialize, operation, decode]) {

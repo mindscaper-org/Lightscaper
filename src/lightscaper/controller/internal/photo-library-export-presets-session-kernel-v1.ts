@@ -19,7 +19,7 @@ const CHECK = AbortSignal.prototype.throwIfAborted;
 export async function openPhotoLibraryExportPresetsForProfileV1(profile: PhotoExportPresetProfileV1, host: PhotoLibraryExportPresetsSessionHostV1,
 	options: Readonly<{ signal?: AbortSignal }> = {}): Promise<Readonly<PhotoLibraryExportPresetsAccessCurrentV1>> {
 	if (profile !== 'legacy1' && profile !== 'current1') throw new TypeError('Unsupported fixed export preset Session profile.');
-	const settings = borrowPhotoDevelopPresetSettingsV2(host.settings), ready = host.ready, run = host.operation, mutate = host.mutate;
+	const settings = borrowPhotoDevelopPresetSettingsV2(host.settings), { ready, operation: run, mutate } = host;
 	const signal = readPhotoDevelopSignalOptionsV2(options).signal;
 	const operation: PhotoLibraryExportPresetsSessionHostV1['operation'] = (...args) => Reflect.apply(run, host, args);
 	const catalogId = await operation(async admitted => { const selected = await Reflect.apply(ready, host, []); Reflect.apply(CHECK, admitted, []); return id(selected, 'export preset catalog ID'); }, signal);

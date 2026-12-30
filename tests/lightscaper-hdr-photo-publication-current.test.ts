@@ -233,7 +233,7 @@ test('source row reads and derived Photo insertion belong to the same native rea
 		transaction.objectStore = name => {
 			const store = Reflect.apply(open, transaction, [name]);
 			if (name === 'photos') {
-				const get = store.get, put = store.put;
+				const { get, put } = store;
 				store.get = key => { accesses.push({ transaction, action: 'get', key }); return Reflect.apply(get, store, [key]) as IDBRequest<unknown>; };
 				store.put = (value: unknown, key?: IDBValidKey) => {
 					const storedKey: unknown = value && typeof value === 'object' ? Object.getOwnPropertyDescriptor(value, 'key')?.value : key;

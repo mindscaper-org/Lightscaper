@@ -61,7 +61,7 @@ export function createPhotoLibraryImageReceiveSessionForProfileV1(profile: Profi
 	const resetReady = pin<PhotoLibraryImageReceiveHostForProfileV1['resetReady']>(field(input, 'resetReady', 'image receive host'), host);
 	const cryptoOwner = globalThis.crypto, uuid = cryptoOwner.randomUUID;
 	const createId = ports.createId ?? (() => Reflect.apply(uuid, cryptoOwner, []) as string), now = ports.now ?? (() => Reflect.apply(ISO, new NativeDate(), []));
-	const resourceOwner = ports.cubeLutResources, maskOwner = ports.maskRasterResources;
+	const { cubeLutResources: resourceOwner, maskRasterResources: maskOwner } = ports;
 	const deps = record(dependencies, 'image receive native dependencies', ['openImage'], []);
 	const openImage = Object.hasOwn(deps, 'openImage') ? pin<OpenFramescaperBrowserNativeImageV1>(field(deps, 'openImage', 'image receive native dependencies'), dependencies) : undefined;
 	return Object.freeze<ReceivePort>({ receive(value, options = {}) {

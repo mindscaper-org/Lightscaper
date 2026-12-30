@@ -25,7 +25,7 @@ export function createPhotoLibraryRestoreRuntimeForProfileV1(profile: PhotoCatal
 	const catalogName = name(field('name'), 'catalog name');
 	const factory = (Object.hasOwn(input, 'indexedDB') ? field('indexedDB') : globalThis.indexedDB) as IDBFactory;
 	if (!factory) throw new TypeError('Restore requires durable IndexedDB.');
-	const open = factory.open, remove = factory.deleteDatabase;
+	const { open, deleteDatabase: remove } = factory;
 	if (typeof open !== 'function' || typeof remove !== 'function') throw new TypeError('Restore requires durable IndexedDB.');
 	const native = Object.freeze({ open: pin(open, factory), deleteDatabase: pin(remove, factory) }) as IDBFactory;
 	const port = (Object.hasOwn(input, 'locks') ? field('locks') : globalThis.navigator?.locks ?? null) as Pick<LockManager, 'request'> | null;

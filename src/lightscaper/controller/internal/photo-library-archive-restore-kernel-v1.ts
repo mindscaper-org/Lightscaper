@@ -55,7 +55,7 @@ export async function restorePhotoLibraryArchiveForProfileV1(profile: PhotoCatal
 	if (signal !== undefined) assertMediaRestoreSignalV1(signal);
 	const factory = field('indexedDB') as IDBFactory;
 	if (!factory || typeof factory.open !== 'function' || typeof factory.deleteDatabase !== 'function') throw new TypeError('Restore requires durable IndexedDB.');
-	const open = factory.open, removeDatabase = factory.deleteDatabase;
+	const { open, deleteDatabase: removeDatabase } = factory;
 	const native = Object.freeze({ open: (...args: Parameters<typeof open>) => Reflect.apply(open, factory, args),
 		deleteDatabase: (...args: Parameters<typeof removeDatabase>) => Reflect.apply(removeDatabase, factory, args) }) as IDBFactory;
 	const lockPort = field('locks') as Pick<LockManager, 'request'> | null;
@@ -169,8 +169,8 @@ export async function restorePhotoLibraryArchiveForProfileV1(profile: PhotoCatal
 						assertHeld(); media = await createPhotoMediaRestoreCandidateForProfileV1(profile, { indexedDB: native, allocation, root, signal: stop.signal,
 							developPresets: presetPack === null ? null : { rowSchemaVersion: presetPack.rowSchemaVersion, revision: presetPack.revision, presetCount: presetPack.presetCount }, lutResources, maskRasters });
 						const catalogOwner = catalog, mediaOwner = media;
-						const photoMethod = catalogOwner.writePhoto, stackMethod = catalogOwner.writeStack, savedMethod = catalogOwner.writeSavedCollection,
-							originalMethod = mediaOwner.writeOriginal, presetMethod = mediaOwner.writeDevelopPresets, lutMethod = mediaOwner.writeLut, maskMethod = mediaOwner.writeMaskRaster,
+						const { writePhoto: photoMethod, writeStack: stackMethod, writeSavedCollection: savedMethod } = catalogOwner,
+							{ writeOriginal: originalMethod, writeDevelopPresets: presetMethod, writeLut: lutMethod, writeMaskRaster: maskMethod } = mediaOwner,
 							catalogFinish = catalogOwner.finish, mediaFinish = mediaOwner.finish;
 						const writePhoto = (...args: Parameters<typeof photoMethod>) => Reflect.apply(photoMethod, catalogOwner, args),
 							writeStack = (...args: Parameters<typeof stackMethod>) => Reflect.apply(stackMethod, catalogOwner, args),

@@ -31,10 +31,9 @@ function check(signal?: AbortSignal) { if (signal) Reflect.apply(CHECK, signal, 
  * Function metadata such as bind/name/length is never borrowed authority. */
 export function borrowPhotoLibraryBackupInventoryPortsForProfileV1<Mode extends Profile>(profile: Mode, ports: PortsFor<Mode>): PortsFor<Mode> {
 	assertProfile(profile);
-	const catalog = ports.catalog, stacks = ports.stacks;
+	const { catalog, stacks } = ports;
 	const snapshot = catalog.readSnapshot, summaries = catalog.readSummaryPage, photo = catalog.loadPhoto,
-		capture = catalog.captureSmartCollectionArchiveV1, state = stacks.readStackState, page = stacks.readStackPage,
-		stack = stacks.loadStack;
+		capture = catalog.captureSmartCollectionArchiveV1, { readStackState: state, readStackPage: page, loadStack: stack } = stacks;
 	const originalSource = capturePhotoLibraryBackupOriginalSourceCurrentV1(ports);
 	if ([snapshot, summaries, photo, capture, state, page, stack].some(method => typeof method !== 'function')) {
 		throw new TypeError('Current backup requires complete catalog, stack, saved and original capabilities.');

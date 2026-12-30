@@ -151,7 +151,7 @@ test('Current File export waits for the held actual cached Develop preview Close
 		masks: [{ schemaVersion: 1, id: 'brush', kind: 'mask', inputs: [{ name: 'alpha', kind: 'alpha', sourceRef: installed.reference.storageKey }],
 			nodes: [{ id: 'alpha', kind: 'alpha', inputName: 'alpha' }], outputNodeId: 'alpha' }], maskBindings: [{ maskId: 'brush', effectId: 'invert' }] });
 	const before = await f.inspect(), frames: number[][] = [], scopes: PhotoLibraryDevelopProxyViewV3['frame']['pixels'][] = [], signals: AbortSignal[] = [];
-	const actual = f.runtime, proxy = actual.withProxy, full = actual.withFullResolution, phases: ('proxy' | 'full')[] = []; let calls = 0;
+	const actual = f.runtime, { withProxy: proxy, withFullResolution: full } = actual, phases: ('proxy' | 'full')[] = []; let calls = 0;
 	const render = <Result,>(phase: 'proxy' | 'full', request: Readonly<PhotoLibraryDevelopFrameRequestV3>,
 		consume: (view: PhotoLibraryDevelopProxyViewV3) => Result | Promise<Result>): Promise<Result> => {
 		if (phase === 'full') {

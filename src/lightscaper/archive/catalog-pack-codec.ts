@@ -219,7 +219,7 @@ class PhotoPackCursor {
 		check(signal);
 		const iterate = source?.[Symbol.asyncIterator];
 		if (typeof iterate !== 'function') throw new TypeError('Photo pack requires an asynchronous byte source.');
-		const iterator = Reflect.apply(iterate, source, []), next = iterator.next, leave = iterator.return;
+		const iterator = Reflect.apply(iterate, source, []), { next, return: leave } = iterator;
 		if (typeof next !== 'function' || (leave !== undefined && typeof leave !== 'function')) throw new TypeError('Photo pack requires native iterator methods.');
 		this.#next = () => Reflect.apply(next, iterator, []) as Promise<IteratorResult<Uint8Array>>;
 		this.#leave = leave === undefined ? undefined : () => Reflect.apply(leave, iterator, []) as Promise<IteratorResult<Uint8Array>>;

@@ -125,7 +125,7 @@ class RestoreStage implements PhotoCatalogRestoreStageV2 {
 
 	constructor(readonly profile: PhotoCatalogRestoreProfileV1, factory: IDBFactory, readonly databaseName: string, records: PhotoCatalogRestoreRootRecordsV1,
 		signal: AbortSignal | undefined, release: () => void, claim: () => void, allocation?: PhotoLibraryRestoreAllocationV1) {
-		const open = factory.open, remove = factory.deleteDatabase;
+		const { open, deleteDatabase: remove } = factory;
 		this.#open = (...args) => Reflect.apply(open, factory, args);
 		this.#delete = (...args) => Reflect.apply(remove, factory, args);
 		this.#inspectionFactory = Object.freeze({ open: this.#open });

@@ -33,7 +33,7 @@ async function mount(options: {
 	let host: Window | undefined; const previous = new Map<string, PropertyDescriptor | undefined>();
 	const props: LightscaperAppPropsCurrentV1 = { locale: 'en',
 		createSession: async () => {
-			opens++; const session = await createPhotoLibrarySessionCurrentV1(seeded.options), close = session.close, readPage = session.readPage;
+			opens++; const session = await createPhotoLibrarySessionCurrentV1(seeded.options), { close, readPage } = session;
 			sessions.push(session);
 			Object.defineProperty(session, 'close', { configurable: true, value: async () => {
 				closes++; await options.closeGate; await (Reflect.apply(close, session, []));
