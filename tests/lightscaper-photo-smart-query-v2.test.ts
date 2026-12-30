@@ -73,15 +73,23 @@ test('closed group admission snapshots native array length without invoking call
 });
 
 test('case folding and explicit text operators include copyright and multiline authored values', () => {
-	assert.equal(matches({ kind: 'text', column: 'file-name', operator: 'equals', value: 'image été.JPG' }), true);
-	assert.equal(matches({ kind: 'text', column: 'camera-model', operator: 'starts-with', value: 'MODEL' }), true);
-	assert.equal(matches({ kind: 'text', column: 'lens', operator: 'contains', value: '50' }), true);
+	for (const [input, input2, input3] of [
+		['file-name', 'equals', 'image été.JPG'],
+		['camera-model', 'starts-with', 'MODEL'],
+		['lens', 'contains', '50'],
+	] as const) {
+		assert.equal(matches({ kind: 'text', column: input, operator: input2, value: input3 }), true);
+	}
 	assert.equal(matches({ kind: 'text', column: 'copyright', operator: 'contains', value: 'owner\neditor' }, subject({ copyright: 'Owner\nEditor' })), true);
 	assert.equal(matches({ kind: 'text', column: 'caption', operator: 'equals', value: 'one\ttwo' }, subject({ caption: 'One\tTwo' })), true);
 	assert.equal(matches({ kind: 'text', column: 'title', operator: 'equals', value: 'Authored' }), false);
 	for (const operator of ['contains', 'starts-with']) assert.throws(() => normalizePhotoSmartQueryV2(wrapper({ kind: 'text', column: 'title', operator, value: '' })));
-	assert.throws(() => normalizePhotoSmartQueryV2(wrapper({ kind: 'text', column: 'title', operator: 'contains', value: 'a\nb' })));
-	assert.throws(() => normalizePhotoSmartQueryV2(wrapper({ kind: 'text', column: 'caption', operator: 'contains', value: '\0' })));
+	for (const [input, input2] of [
+		['title', 'a\nb'],
+		['caption', '\u0000'],
+	] as const) {
+		assert.throws(() => normalizePhotoSmartQueryV2(wrapper({ kind: 'text', column: input, operator: 'contains', value: input2 })));
+	}
 	assert.throws(() => normalizePhotoSmartQueryV2(wrapper({ kind: 'text', column: 'title', operator: 'equals', value: 'x'.repeat(257) })));
 });
 

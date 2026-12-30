@@ -74,9 +74,13 @@ test('prepared dependency policy never calls a neighborhood output an Original p
 	assert.equal(prepare(effect('noise-reduction-v1', { color: 100 }), descriptor()).inputPolicy, 'neighborhood');
 	assert.equal(prepare(effect('dehaze-v1', { amount: 100 }), descriptor()).inputPolicy, 'neighborhood');
 	assert.equal(prepare(effect('dehaze-v1', { amount: -100 }), descriptor()).inputPolicy, 'pointwise-independent');
-	assert.equal(prepare(effect('post-crop-vignette-v1', { amount: -100, highlights: 0 }), descriptor()).inputPolicy, 'pointwise-independent');
-	assert.equal(prepare(effect('post-crop-vignette-v1', { amount: 100, highlights: 100 }), descriptor()).inputPolicy, 'pointwise-independent');
-	assert.equal(prepare(effect('post-crop-vignette-v1', { amount: -100, highlights: 100 }), descriptor()).inputPolicy, 'pointwise-coupled');
+	for (const [input, input2, expected] of [
+		[-100, 0, 'pointwise-independent'],
+		[100, 100, 'pointwise-independent'],
+		[-100, 100, 'pointwise-coupled'],
+	] as const) {
+		assert.equal(prepare(effect('post-crop-vignette-v1', { amount: input, highlights: input2 }), descriptor()).inputPolicy, expected);
+	}
 });
 
 test('caller parameter mutation cannot change uniforms or the retained private native plan', async () => {

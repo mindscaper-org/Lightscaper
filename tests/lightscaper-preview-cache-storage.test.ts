@@ -52,9 +52,9 @@ test(`the narrow preview cache survives ${nativeModes.reopen} independently of o
 		const physicalOriginal = inspectNativeOriginalChunksCurrentV1(current.indexedDB, current.databaseName, originalBinding);
 		const fullReadBaseline = structuredClone(current.indexedDB.stats.getAllRequests);
 		assert.equal((await cache.store(value.prepared)).outcome, 'stored');
-		assert.equal(current.indexedDB.recordCount(current.databaseName, 'videoDerivatives'), 1);
-		assert.equal(current.indexedDB.recordCount(current.databaseName, 'videoDerivativeCacheEntries'), 1);
-		assert.equal(current.indexedDB.recordCount(current.databaseName, 'mediaAssets'), 1);
+		for (const input of ['videoDerivatives', 'videoDerivativeCacheEntries', 'mediaAssets'] as const) {
+			assert.equal(current.indexedDB.recordCount(current.databaseName, input), 1);
+		}
 		await store.close();
 		await assert.rejects(cache.load(value.plan), /closed/u);
 		const reopened = current.create();
@@ -86,8 +86,9 @@ test(`a paired cache request ${nativeModes.fault} rolls back both cache rows and
 		const roots = await store.mediaRepository.catalogOriginals.readPage({ catalogId: source.photo.catalogId });
 		current.indexedDB.failNextPutForStore('videoDerivativeCacheEntries');
 		await assert.rejects(store.getPreviewCache().store(value.prepared));
-		assert.equal(current.indexedDB.recordCount(current.databaseName, 'videoDerivatives'), 0);
-		assert.equal(current.indexedDB.recordCount(current.databaseName, 'videoDerivativeCacheEntries'), 0);
+		for (const input of ['videoDerivatives', 'videoDerivativeCacheEntries'] as const) {
+			assert.equal(current.indexedDB.recordCount(current.databaseName, input), 0);
+		}
 		assert.equal(await store.getPreviewCache().load(value.plan), null);
 		assert.deepEqual(await store.mediaRepository.catalogOriginals.readPage({ catalogId: source.photo.catalogId }), roots);
 		await store.verifyOriginal(source.photo.original);
@@ -115,9 +116,13 @@ test('terminal close cancels and joins an admitted cache transaction while retai
 	current.indexedDB.onNextGetForStore('mediaAssets', () => { closing = store.close(); });
 	await assert.rejects(cache.store(value.prepared), /closed|cancelled/u);
 	assert.ok(closing); await closing;
-	assert.equal(current.indexedDB.recordCount(current.databaseName, 'videoDerivatives'), 0);
-	assert.equal(current.indexedDB.recordCount(current.databaseName, 'videoDerivativeCacheEntries'), 0);
-	assert.equal(current.indexedDB.recordCount(current.databaseName, 'mediaAssets'), 1);
+	for (const [input, expected] of [
+		['videoDerivatives', 0],
+		['videoDerivativeCacheEntries', 0],
+		['mediaAssets', 1],
+	] as const) {
+		assert.equal(current.indexedDB.recordCount(current.databaseName, input), expected);
+	}
 	const reopened = current.create();
 	try { await reopened.verifyOriginal(source.photo.original); assert.equal(await reopened.getPreviewCache().load(value.plan), null); }
 	finally { await reopened.close(); }

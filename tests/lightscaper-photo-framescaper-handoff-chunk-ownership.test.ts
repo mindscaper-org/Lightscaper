@@ -45,7 +45,11 @@ test('actual App startup does not import editable-copy archive, frame factories,
 		'src/lightscaper/controller/photo-framescaper-handoff-inspect-v1.ts', 'src/lightscaper/controller/photo-library-image-receive-session.ts', 'src/lightscaper/controller/photo-framescaper-handoff-read-v1.ts', 'src/lightscaper/controller/photo-framescaper-handoff-download.ts',
 		'src/lightscaper/controller/photo-framescaper-handoff-archive-v1.ts', 'src/lightscaper/controller/photo-framescaper-collection-handoff-archive-v1.ts', 'src/lightscaper/controller/photo-framescaper-collection-handoff-project-v1.ts',
 		'src/framescaper/editor-project-factory.ts', 'src/common/editor/timeline-image-native-decode-v1.ts']) assert.equal(reached.has(name), false, name);
-	assert.ok(dynamicRelativeImports(source(resolve(ROOT, 'src/common/editor/ui/lightscaper/use-photo-framescaper-handoff-entry.tsx'))).includes('./PhotoFramescaperHandoffDialog.tsx'));
-	assert.ok(dynamicRelativeImports(source(resolve(ROOT, 'src/common/editor/ui/lightscaper/use-photo-framescaper-handoff-entry.tsx'))).includes('./PhotoFramescaperReceiveDialog.tsx'));
-	assert.ok(dynamicRelativeImports(source(resolve(ROOT, 'src/common/editor/ui/lightscaper/use-photo-framescaper-handoff-entry.tsx'))).includes('./PhotoFramescaperCollectionHandoffDialog.tsx'));
+	for (const input of [
+		'./PhotoFramescaperHandoffDialog.tsx',
+		'./PhotoFramescaperReceiveDialog.tsx',
+		'./PhotoFramescaperCollectionHandoffDialog.tsx',
+	] as const) {
+		assert.ok(dynamicRelativeImports(source(resolve(ROOT, 'src/common/editor/ui/lightscaper/use-photo-framescaper-handoff-entry.tsx'))).includes(input));
+	}
 });

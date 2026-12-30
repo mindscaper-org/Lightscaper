@@ -39,8 +39,9 @@ function assertPacket(source: Readonly<ImageDevelopStateV3>, selection: ImageDev
 	repaired(packet.develop); assert.equal(packet.schemaVersion, Object.hasOwn(selection, 'rawDevelopment') ? 4 : 3);
 	assert.deepEqual(packet.selection, { ...selection, effectTypes: selection.effectTypes === 'all' ? 'all' : [...selection.effectTypes].sort() });
 	assert.deepEqual(packet.develop.effects, source.effects.filter(effect => donated(source, selection, effect)));
-	assert.deepEqual(packet.develop.masks, selection.localAdjustments ? source.masks : []);
-	assert.deepEqual(packet.develop.maskBindings, selection.localAdjustments ? source.maskBindings : []);
+	for (const property of ['masks', 'maskBindings'] as const) {
+		assert.deepEqual(packet.develop[property], selection.localAdjustments ? source[property] : []);
+	}
 	assert.deepEqual(packet.develop.geometry, selection.geometry ? source.geometry : defaultImageDevelopStateV1().geometry);
 	assert.deepEqual(packet.develop.repairs, selection.repairs ? source.repairs : { schemaVersion: 1, spots: [] });
 }
@@ -52,9 +53,13 @@ function assertApplied(target: Readonly<ImageDevelopStateV3>, packet: Readonly<I
 	assert.deepEqual(result.effects.filter(effect => retained.some(original => original.id === effect.id)), retained);
 	assert.equal(new Set(result.effects.map(effect => effect.id)).size, result.effects.length);
 	assert.equal(new Set(result.masks.map(mask => mask.id)).size, result.masks.length);
-	assert.deepEqual(result.masks, packet.selection.localAdjustments ? packet.develop.masks : target.masks);
-	assert.deepEqual(result.geometry, packet.selection.geometry ? packet.develop.geometry : target.geometry);
-	assert.deepEqual(result.repairs, packet.selection.repairs ? packet.develop.repairs : target.repairs);
+	for (const [property, expected] of [
+		['masks', 'localAdjustments'],
+		['geometry', 'geometry'],
+		['repairs', 'repairs'],
+	] as const) {
+		assert.deepEqual(result[property], packet.selection[expected] ? packet.develop[property] : target[property]);
+	}
 	if (!packet.selection.localAdjustments) assert.deepEqual(result.maskBindings, target.maskBindings);
 	else {
 		assert.equal(result.maskBindings.length, packet.develop.maskBindings.length);

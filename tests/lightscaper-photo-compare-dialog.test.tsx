@@ -73,9 +73,13 @@ test('real dialog shell presents exactly two injected fits, scalar culling facts
 		calls.push([id, label]); return <canvas data-fit-photo={id} role="img" aria-label={label} />;
 	} }));
 	try {
-		assert.equal(mounted.dom.container.querySelectorAll('[role="dialog"]').length, 1);
-		assert.equal(mounted.dom.container.querySelectorAll('[data-compare-side]').length, 2);
-		assert.equal(mounted.dom.container.querySelectorAll('canvas').length, 2);
+		for (const [input, expected] of [
+			['[role="dialog"]', 1],
+			['[data-compare-side]', 2],
+			['canvas', 2],
+		] as const) {
+			assert.equal(mounted.dom.container.querySelectorAll(input).length, expected);
+		}
 		assert.deepEqual(calls, [['photo-0', 'Reference: e\u0301-0-<&>.PNG'], ['photo-2', 'Candidate: e\u0301-2-<&>.PNG']]);
 		assert.match(mounted.dom.container.textContent, /Rating: 0/u); assert.match(mounted.dom.container.textContent, /Flag: Pick/u);
 		assert.match(mounted.dom.container.textContent, /Color label: Blue/u);

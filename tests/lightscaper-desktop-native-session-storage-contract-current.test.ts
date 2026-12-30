@@ -85,9 +85,13 @@ void test('Lightscaper complete renderer storage contract accepts an actual sele
 			const cache = storage.components.media.createBinaryDerivativeCache(PHOTO_PREVIEW_CACHE_PROFILE_V1);
 			assert.deepEqual(await cache.trim(context.signal), { removedEntries: 0, removedBytes: 0, more: false });
 			assert.equal(typeof storage.components.catalog.captureSmartCollectionArchiveV1, 'function');
-			assert.equal(typeof storage.components.media.beginAssetWrite, 'function');
-			assert.equal(typeof storage.components.media.inspectCatalogOriginalBody, 'function');
-			assert.equal(typeof storage.components.media.restoreCatalogOriginalBody, 'function');
+			for (const property of [
+				'beginAssetWrite',
+				'inspectCatalogOriginalBody',
+				'restoreCatalogOriginalBody',
+			] as const) {
+				assert.equal(typeof storage.components.media[property], 'function');
+			}
 			assert.deepEqual(Object.keys(storage.importPresets).sort(), ['get', 'putIfAbsent', 'readEntry', 'replaceIfCurrent']);
 			assert.ok(Object.values(required).every(value => value === true));
 			await storage.close(); assert.equal(localCloses, 1);

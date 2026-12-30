@@ -34,9 +34,13 @@ void test('Lightscaper native preview sibling open cannot discard a genuinely ac
 void test('Lightscaper native preview stage INSERT ignore rolls back its unadvertised body', { timeout: 15000 }, async context => fixture(context, async f => {
 	f.db.exec('CREATE TRIGGER ignore_preview_stage BEFORE INSERT ON native_photo_preview_staging BEGIN SELECT RAISE(IGNORE); END');
 	await assert.rejects(f.owner.createBinaryDerivativeCache(profile()).store(f.identity('ignorestage', 5), new Blob(['bytes']), digest('bytes')));
-	assert.equal(f.db.prepare('SELECT count(*) AS n FROM native_photo_preview_entries').get()?.n, 0);
-	assert.equal(f.db.prepare('SELECT count(*) AS n FROM native_photo_preview_bodies').get()?.n, 0);
-	assert.equal(f.db.prepare('SELECT count(*) AS n FROM native_photo_preview_chunks').get()?.n, 0);
+	for (const input of [
+		'SELECT count(*) AS n FROM native_photo_preview_entries',
+		'SELECT count(*) AS n FROM native_photo_preview_bodies',
+		'SELECT count(*) AS n FROM native_photo_preview_chunks',
+	] as const) {
+		assert.equal(f.db.prepare(input).get()?.n, 0);
+	}
 	f.db.exec('DROP TRIGGER ignore_preview_stage');
 }));
 

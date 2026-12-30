@@ -140,8 +140,8 @@ test('Lightscaper native saved name codec preserves exact legal UTF16 strings th
 			assert.equal(raw?.name, JSON.stringify(name)); assert.equal(readSummary(raw, 'catalog').name, name);
 			assert.equal(snapshot(db, () => capture(db, 'catalog', d.id)).definition?.name, name);
 		}
-		assert.throws(() => readSummary(scalar({ name: '"\\u0053aved 0"' }), 'catalog'));
-		assert.throws(() => readSummary(scalar({ name: 'null' }), 'catalog'));
-		assert.throws(() => readSummary(scalar({ name: '[]' }), 'catalog'));
+		for (const input of ['"\\u0053aved 0"', 'null', '[]'] as const) {
+			assert.throws(() => readSummary(scalar({ name: input }), 'catalog'));
+		}
 	} finally { db.close(); }
 });

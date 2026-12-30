@@ -75,9 +75,13 @@ test('real shell renders only the selected mosaic, replacing the focused thumbna
 		calls.push(['thumbnail', id, label]); return <canvas data-thumb-photo={id} />;
 	}, renderFitScreen: (id, label) => { calls.push(['fit', id, label]); return <canvas data-fit-photo={id} />; } }));
 	try {
-		assert.equal(mounted.dom.container.querySelectorAll('[role="dialog"]').length, 1);
-		assert.equal(mounted.dom.container.querySelectorAll('[data-survey-photo]').length, 3);
-		assert.equal(mounted.dom.container.querySelectorAll('canvas').length, 3);
+		for (const [input, expected] of [
+			['[role="dialog"]', 1],
+			['[data-survey-photo]', 3],
+			['canvas', 3],
+		] as const) {
+			assert.equal(mounted.dom.container.querySelectorAll(input).length, expected);
+		}
 		assert.deepEqual(calls, [['thumbnail', 'photo-0', 'Photo: e\u0301-0-<&>.PNG'], ['fit', 'photo-2', 'Focused photo: e\u0301-2-<&>.PNG'],
 			['thumbnail', 'photo-3', 'Photo: e\u0301-3-<&>.PNG']]);
 		assert.match(mounted.dom.container.textContent, /Rating: 0/u); assert.match(mounted.dom.container.textContent, /Flag: Pick/u);
@@ -98,9 +102,13 @@ test('a full survey mosaic resolves photo and preview identities without rescann
 	try {
 		const tiles = [...mounted.dom.container.querySelectorAll('[data-survey-photo]')];
 		assert.deepEqual(tiles.map(tile => tile.getAttribute('data-survey-photo')), ids);
-		assert.equal(mounted.dom.container.querySelectorAll('[data-fit-photo]').length, 1);
-		assert.equal(mounted.dom.container.querySelectorAll('[data-thumb-photo]').length, 63);
-		assert.equal(mounted.dom.container.querySelectorAll('[data-survey-preview-unavailable]').length, 1);
+		for (const [input, expected] of [
+			['[data-fit-photo]', 1],
+			['[data-thumb-photo]', 63],
+			['[data-survey-preview-unavailable]', 1],
+		] as const) {
+			assert.equal(mounted.dom.container.querySelectorAll(input).length, expected);
+		}
 		assert.ok(rowReads <= ids.length * 16, `Read ${rowReads} photo identities while rendering ${ids.length} tiles`);
 		assert.equal(targetReads, ids.length);
 	} finally { await mounted.dispose(); }

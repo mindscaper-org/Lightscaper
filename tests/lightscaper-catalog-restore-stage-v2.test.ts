@@ -45,9 +45,13 @@ test('named current restore preserves complete mixed Photo1/2 bytes and exact pr
 		const ack = await stage.finish(); assert.equal(ack.photoCount, 2); assert.equal(ack.catalogRevision, root.revision);
 		for (const photo of [current.record.photo, old]) {
 			const rows = photoCatalogRestorePhotoRecordsV2(root, photo);
-			assert.deepEqual(f.indexedDB.records(DATABASE, 'photos').find((row: { key: string }) => row.key === rows.photo.key), rows.photo);
-			assert.deepEqual(f.indexedDB.records(DATABASE, 'summaries').find((row: { key: string }) => row.key === rows.photo.key), rows.summary);
-			assert.deepEqual(f.indexedDB.records(DATABASE, 'photoQueryRowsV2').find((row: { key: string }) => row.key === rows.photo.key), rows.queryV2);
+			for (const [input, expected] of [
+				['photos', 'photo'],
+				['summaries', 'summary'],
+				['photoQueryRowsV2', 'queryV2'],
+			] as const) {
+				assert.deepEqual(f.indexedDB.records(DATABASE, input).find((row: { key: string }) => row.key === rows.photo.key), rows[expected]);
+			}
 		}
 		const db = await database(f.factory); assert.deepEqual([...db.objectStoreNames].sort(), [...PHOTO_CATALOG_STORES].sort()); db.close();
 		assert.equal(f.indexedDB.records(DATABASE, 'photoQueryBuildStatesV2')[0].ready, true);

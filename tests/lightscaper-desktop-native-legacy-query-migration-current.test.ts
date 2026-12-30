@@ -163,15 +163,23 @@ test('Lightscaper native Legacy Query1 actual schema enforces scoped custody, re
 			insert.run(key, catalog, photo, revision, text, bytes, bucket, capture, rating);
 		};
 		const bytes = new Uint8Array([0, 97]);
-		assert.throws(() => write('catalog|missing', 'catalog', 'missing', 0, '{}', bytes, 1, '', 0));
-		assert.throws(() => write('other|photo-0', 'other', 'photo-0', 0, '{}', bytes, 1, '', 0));
-		assert.throws(() => write('wrong', 'catalog', 'photo-0', 0, '{}', bytes, 1, '', 0));
-		assert.throws(() => write('catalog|photo-0', 'catalog', 'photo-0', -1, '{}', bytes, 1, '', 0));
+		for (const [input, input2, input3, input4] of [
+			['catalog|missing', 'catalog', 'missing', 0],
+			['other|photo-0', 'other', 'photo-0', 0],
+			['wrong', 'catalog', 'photo-0', 0],
+			['catalog|photo-0', 'catalog', 'photo-0', -1],
+		] as const) {
+			assert.throws(() => write(input, input2, input3, input4, '{}', bytes, 1, '', 0));
+		}
 		assert.throws(() => write('catalog|photo-0', 'catalog', 'photo-0', 0, 'ä'.repeat(262_145), bytes, 1, '', 0));
 		assert.throws(() => write('catalog|photo-0', 'catalog', 'photo-0', 0, '{}', new Uint8Array([0]), 1, '', 0));
-		assert.throws(() => write('catalog|photo-0', 'catalog', 'photo-0', 0, '{}', bytes, 0, '', 0));
-		assert.throws(() => write('catalog|photo-0', 'catalog', 'photo-0', 0, '{}', bytes, 1, '2026-01-01T00:00:00.000', 0));
-		assert.throws(() => write('catalog|photo-0', 'catalog', 'photo-0', 0, '{}', bytes, 1, '', 6));
+		for (const [input, input2, input3] of [
+			[0, '', 0],
+			[1, '2026-01-01T00:00:00.000', 0],
+			[1, '', 6],
+		] as const) {
+			assert.throws(() => write('catalog|photo-0', 'catalog', 'photo-0', 0, '{}', bytes, input, input2, input3));
+		}
 		const build = database.prepare('INSERT INTO native_photo_query_builds_v1 VALUES (?,?,?,?)');
 		assert.throws(() => build.run('missing', 0, null, 0)); assert.throws(() => build.run('catalog', 2, null, 0));
 		assert.throws(() => build.run('catalog', 0, 'other|photo-0', 0)); assert.throws(() => build.run('catalog', 0, 'catalog|bad|photo', 0));

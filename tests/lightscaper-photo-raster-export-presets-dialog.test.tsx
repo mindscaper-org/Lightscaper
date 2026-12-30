@@ -67,10 +67,14 @@ async function ready(m: Mounted, format: 'png' | 'jpeg' = 'png') {
 }
 async function choose(m: Mounted, id = 'print') { await m.event('[data-photo-export-preset-select]', 'onChange', { currentTarget: { value: id } }); }
 function recipeDisplayed(m: Mounted) {
-	assert.equal(reactProps(m.dom.one('[data-photo-raster-export-sizing]')).value, 'percentage');
-	assert.equal(reactProps(m.dom.one('[data-photo-raster-export-percentage]')).value, '50');
-	assert.equal(reactProps(m.dom.one('[data-photo-raster-export-resample]')).value, 'nearest');
-	assert.equal(reactProps(m.dom.one('[data-photo-raster-export-metadata]')).value, 'capture');
+	for (const [input, expected] of [
+		['[data-photo-raster-export-sizing]', 'percentage'],
+		['[data-photo-raster-export-percentage]', '50'],
+		['[data-photo-raster-export-resample]', 'nearest'],
+		['[data-photo-raster-export-metadata]', 'capture'],
+	] as const) {
+		assert.equal(reactProps(m.dom.one(input)).value, expected);
+	}
 	assert.equal(reactProps(m.dom.one('[data-photo-raster-export-sharpen]')).checked, true);
 	assert.equal(reactProps(m.dom.one('[data-photo-raster-export-sharpen-amount]')).value, '37');
 	assert.equal(reactProps(m.dom.one('[data-photo-raster-export-sharpen-threshold]')).value, '9');
