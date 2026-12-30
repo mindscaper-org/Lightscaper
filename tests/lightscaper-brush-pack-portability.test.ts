@@ -146,7 +146,7 @@ test('pack portability refusal joins captured source close and retains its disti
 	const entered = deferred<void>(), release = deferred<void>(), cleanup = Object.freeze({ cleanup: true });
 	let next = 0, returned = 0, consumed = 0, failure: unknown;
 	const source = { [Symbol.asyncIterator]() { return { async next() {
-		if (next++) return { done: true as const, value: undefined }; return { done: false as const, value: bytes };
+		return next++ ? { done: true as const, value: undefined } : { done: false as const, value: bytes };
 	}, async return() { returned++; entered.resolve(); await release.promise; throw cleanup; } }; } };
 	const work = readPhotoCatalogPackV2(source, async () => { consumed++; }).catch((error: unknown) => { failure = error; });
 	try {
@@ -186,7 +186,7 @@ test('V5 refused record joins upstream retirement and preserves a distinct faile
 	const f = lutArchiveFixture(), record = brushPhoto('inactive'), entered = deferred<void>(), release = deferred<void>();
 	const cleanup = Object.freeze({ cleanup: true }); let next = 0, returned = 0, failure: unknown;
 	const photos = { [Symbol.asyncIterator]() { return { async next() {
-		if (next++) return { done: true as const, value: undefined }; return { done: false as const, value: record };
+		return next++ ? { done: true as const, value: undefined } : { done: false as const, value: record };
 	}, async return() { returned++; entered.resolve(); await release.promise; throw cleanup; } }; } };
 	const work = exportPhotoCatalogArchiveV5(f.root, photos, [], null, [], null, undefined).catch((error: unknown) => { failure = error; });
 	try { await Promise.race([entered.promise, work]); assert.equal(await remainsPending(work), true); assert.equal(returned, 1); }

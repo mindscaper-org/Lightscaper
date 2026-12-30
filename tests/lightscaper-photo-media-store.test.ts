@@ -151,8 +151,7 @@ test('a failed original slice read joins durable staging retirement without publ
 	const nativeRead = Blob.prototype.arrayBuffer;
 	let reads = 0;
 	context.mock.method(Blob.prototype, 'arrayBuffer', function (this: Blob) {
-		if (++reads === 2) return Promise.reject(primary);
-		return Reflect.apply(nativeRead, this, []);
+		return ++reads === 2 ? Promise.reject(primary) : Reflect.apply(nativeRead, this, []);
 	});
 	try {
 		await assert.rejects(store.mediaRepository.writeAsset('failed-byte-original', new Blob(['Original'])), error => error === primary);

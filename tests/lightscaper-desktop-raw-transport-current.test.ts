@@ -25,8 +25,7 @@ for (const { label, manifest, load } of [
 			globalThis.fetch = (input, options) => {
 				const url = String(input); calls.push({ url, options });
 				if (url !== local) return Promise.reject(new Error(`Offline package attempted an external fetch: ${url}`));
-				if (transportFailure) return Promise.reject(unavailable);
-				return Promise.resolve(new Response(responseBytes.slice()));
+				return transportFailure ? Promise.reject(unavailable) : Promise.resolve(new Response(responseBytes.slice()));
 			};
 			await assert.rejects(load(), error => error === unavailable);
 			transportFailure = false;

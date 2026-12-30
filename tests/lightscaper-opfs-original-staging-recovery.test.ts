@@ -286,8 +286,7 @@ test('an opaque NotFound impostor cannot certify absence or consume a real lease
 	const prefix = await captureOriginalPrefix(), context = await replayOriginalPrefix(prefix);
 	const opaque = Proxy.revocable({}, {}); opaque.revoke(); const reading = context.fixture.directory.getFileHandle;
 	context.fixture.directory.getFileHandle = (path, options = {}) => {
-		if (path === prefix.lease.path && !options.create) return Promise.reject(opaque.proxy);
-		return reading(path, options);
+		return path === prefix.lease.path && !options.create ? Promise.reject(opaque.proxy) : reading(path, options);
 	};
 	try {
 		const media = context.open(), first = await observed(media.ready()); assert.equal(first.ok, false);

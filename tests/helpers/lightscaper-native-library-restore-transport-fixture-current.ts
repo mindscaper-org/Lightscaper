@@ -25,8 +25,7 @@ async function make(base: Parameters<Parameters<typeof target>[1]>[0], context: 
 	if (channel === CHANNELS.begin) return service.begin(owner, packet);
 	if (channel === CHANNELS.write) return service.write(owner, packet);
 	if (channel === CHANNELS.commit) return service.commit(owner, packet);
-	if (channel === CHANNELS.abort) return service.abort(owner, packet);
-	return Promise.reject(new Error('Unknown test transport channel.'));
+	return channel === CHANNELS.abort ? service.abort(owner, packet) : Promise.reject(new Error('Unknown test transport channel.'));
 	};
 	return { ...base, get scopes() { return base.scopes; }, directory, appDataPath: base.directory, service, owner, transport: Object.freeze({ invoke }),
 	track<T>(work: Promise<T>): Promise<T> { tasks.add(work); void work.then(() => tasks.delete(work), () => tasks.delete(work)); return work; },

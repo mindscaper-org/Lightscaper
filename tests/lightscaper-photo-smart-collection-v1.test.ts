@@ -20,8 +20,7 @@ function query(predicate: unknown, filter: unknown = null) {
 }
 function bytes(value: unknown) { return new TextEncoder().encode(JSON.stringify(value)).byteLength; }
 function deepFrozen(value: unknown) {
-	if (value === null || typeof value !== 'object') return true;
-	return Object.isFrozen(value) && Object.values(value).every(deepFrozen);
+	return value === null || typeof value !== 'object' ? true : Object.isFrozen(value) && Object.values(value).every(deepFrozen);
 }
 
 test('saved collection retains the complete canonical catalog query, not a predicate-only conversion', () => {

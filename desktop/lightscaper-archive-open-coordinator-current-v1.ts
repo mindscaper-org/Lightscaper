@@ -138,8 +138,7 @@ export function createLightscaperArchiveOpenCoordinatorCurrentV1(ports: Lightsca
 			paths.push(path); publish(); return 'queued';
 		},
 		replaceOwner(owner: object | null): Promise<void> {
-			if (closed && owner !== null) return Promise.reject(new Error('Archive native queue is closed.'));
-			return changeOwner(owner);
+			return closed && owner !== null ? Promise.reject(new Error('Archive native queue is closed.')) : changeOwner(owner);
 		},
 		takeArchive(owner: object): Promise<Readonly<DesktopLightscaperArchiveOpenDescriptorCurrentV1> | null> {
 			if (fenced) return Promise.reject(failure);

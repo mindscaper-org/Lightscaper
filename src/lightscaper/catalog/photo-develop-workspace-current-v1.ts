@@ -46,8 +46,7 @@ export function createPhotoDevelopWorkspaceCurrentV1(develop: unknown, step: Pho
 	const next = normalizeImageDevelopStateThroughV4(develop);
 	if (next.processVersion === 4) return createPhotoDevelopWorkspaceV4(next, step);
 	if (next.processVersion === 3) return createPhotoDevelopWorkspaceV3(next, step);
-	if (next.processVersion === 2) return createPhotoDevelopWorkspaceV2(next, step);
-	return createPhotoDevelopWorkspaceV1(next, step);
+	return next.processVersion === 2 ? createPhotoDevelopWorkspaceV2(next, step) : createPhotoDevelopWorkspaceV1(next, step);
 }
 /** Explicit edits may promote; retained successor workspaces never downgrade. */
 export function commitPhotoDevelopWorkspaceCurrentV1(value: unknown, develop: unknown, step: PhotoDevelopHistoryStepV1): PhotoDevelopWorkspaceCurrentV1 {

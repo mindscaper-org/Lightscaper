@@ -9,8 +9,7 @@ import { lightscaperPhotoBackendCopyCurrentV1 } from '../../../i18n/lightscaper-
 
 export default function PhotoLibraryBackendMenuCurrentV1({ locale }: Readonly<{ locale: string }>) {
 	const owner = useContext(LightscaperPhotoBackendContextCurrentV1);
-	if (!owner) return null;
-	return <BackendMenu owner={owner} locale={locale} />;
+	return !owner ? null : <BackendMenu owner={owner} locale={locale} />;
 }
 function BackendMenu({ owner, locale }: Readonly<{ owner: NonNullable<ContextType<typeof LightscaperPhotoBackendContextCurrentV1>>; locale: string }>) {
 	const snapshot = useSyncExternalStore(owner.subscribe, owner.snapshot, owner.snapshot), copy = lightscaperPhotoBackendCopyCurrentV1(locale);

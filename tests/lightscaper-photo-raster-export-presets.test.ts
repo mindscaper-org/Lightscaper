@@ -53,7 +53,7 @@ test('lost CAS ACK reconciles only the exact complete next row and retains opaqu
 test('distinct opaque publication and readback failures stay in an owned immutable-error relationship', async () => {
 	const r = repository(), primary = Symbol('publication'), cleanup = undefined; let reads = 0;
 	const ports = { get: r.get.bind(r), replaceIfCurrent: r.replaceIfCurrent.bind(r),
-		readEntry(key: string) { if (reads++) return Promise.reject(cleanup); return r.readEntry(key); }, putIfAbsent: async () => { throw primary; } };
+		readEntry(key: string) { return reads++ ? Promise.reject(cleanup) : r.readEntry(key); }, putIfAbsent: async () => { throw primary; } };
 	await assert.rejects(writePhotoExportPresetV1(ports, 'catalog', { type: 'save', expectedRevision: 0, preset: RECIPE }), error => {
 		assert.ok(error instanceof AggregateError); assert.equal(error.cause, primary); assert.deepEqual(error.errors, [primary, cleanup]); return true;
 	});

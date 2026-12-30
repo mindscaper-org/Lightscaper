@@ -136,6 +136,5 @@ function mappedOffset(orientation: number, x: number, y: number, width: number, 
 	if (orientation === 4) return ((height - 1 - y) * width + x) * 4;
 	if (orientation === 5) return (x * height + y) * 4;
 	if (orientation === 6) return (x * height + height - 1 - y) * 4;
-	if (orientation === 7) return ((width - 1 - x) * height + height - 1 - y) * 4;
-	return ((width - 1 - x) * height + y) * 4;
+	return orientation === 7 ? ((width - 1 - x) * height + height - 1 - y) * 4 : ((width - 1 - x) * height + y) * 4;
 }

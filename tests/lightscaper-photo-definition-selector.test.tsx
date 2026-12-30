@@ -53,8 +53,7 @@ test('a replaced reader aborts the old demand and its late page cannot replace f
 test('opening a folder from the keyboard moves focus to the first child or the empty-folder recovery control', async () => {
 	const mounted = await mount({ kind: 'folder', selectedId: null, copy, onSelect: () => undefined, readPage: async request => {
 		if (request.parentId === 'parent') return { ...page([node('child', 'parent')]), parent: node('parent') };
-		if (request.parentId === 'child') return { ...page([]), parent: node('child', 'parent') };
-		return page([node('parent')]);
+		return request.parentId === 'child' ? { ...page([]), parent: node('child', 'parent') } : page([node('parent')]);
 	} });
 	try {
 		const document = mounted.dom.container.ownerDocument;

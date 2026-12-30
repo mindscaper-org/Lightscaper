@@ -270,9 +270,7 @@ test('Light reverse reader captures LUT identity and refuses foreign lifetime wi
 test('Light reverse reader cancels and joins a held LUT borrower before wiping owned bytes', async () => {
 	const f = await fixture(), entered = deferred<void>(), release = deferred<void>(), stop = new AbortController(), reason = Symbol('cancel-LUT');
 	let borrowed: Uint8Array | undefined;
-	const work = withPhotoFramescaperHandoffReadV1({ archive: f.archive, sourceId: f.sourceId, signal: stop.signal }, async view => {
-		return await view.withLutBytes(LUT_REFERENCE, async bytes => { borrowed = bytes; entered.resolve(); await release.promise; assert.deepEqual(bytes, LUT_BODY); });
-	});
+	const work = withPhotoFramescaperHandoffReadV1({ archive: f.archive, sourceId: f.sourceId, signal: stop.signal }, async view => await view.withLutBytes(LUT_REFERENCE, async bytes => { borrowed = bytes; entered.resolve(); await release.promise; assert.deepEqual(bytes, LUT_BODY); }));
 	const refusal = assert.rejects(work, error => error === reason);
 	await entered.promise; stop.abort(reason); assert.equal(await remainsPending(work), true); assert.deepEqual(borrowed, LUT_BODY);
 	release.resolve(); await refusal; assert.ok(borrowed); assert.ok(borrowed.every(value => value === 0));

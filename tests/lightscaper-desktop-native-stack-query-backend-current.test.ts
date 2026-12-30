@@ -59,8 +59,7 @@ test('Lightscaper native collapsed Query2 preserves primary cancellation when ac
 		seed(database, 2); const stop = new AbortController(), reason = Object.freeze({ cause: 'owned abort' });
 		database.setAuthorizer((action, first) => {
 			if (action === constants.SQLITE_READ && first === 'native_photo_query_rows_v2') stop.abort(reason);
-			if (action === constants.SQLITE_TRANSACTION && first === 'ROLLBACK') return constants.SQLITE_DENY;
-			return constants.SQLITE_OK;
+			return action === constants.SQLITE_TRANSACTION && first === 'ROLLBACK' ? constants.SQLITE_DENY : constants.SQLITE_OK;
 		});
 		try {
 			let failure: unknown; try { read(database, CATALOG, { signal: stop.signal }); } catch (error) { failure = error; }

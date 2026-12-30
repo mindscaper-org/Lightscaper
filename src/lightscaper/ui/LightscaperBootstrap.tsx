@@ -65,10 +65,8 @@ export default function LightscaperBootstrap(props: LightscaperAppPropsCurrentV1
 	}, []);
 	const loadMetadataQueryRuntime = useCallback(async () => (await import('../photo-metadata-query-ui-runtime.ts')).PHOTO_METADATA_QUERY_RUNTIME_V2, []);
 	const loadSavedFilterRuntime = useCallback(async () => (await import('../photo-saved-filter-ui-runtime-v1.ts')).PHOTO_SAVED_FILTER_RUNTIME_V1, []);
-	const loadDevelopProxyRuntime = useCallback<CreatePhotoLibraryDevelopProxyRuntimeV3>(async (source, maskSource) => {
-		return (await import('../photo-develop-render-runtime-current-v1.ts')).createPhotoDevelopRenderRuntimeCurrentV1({ source,
-			...(maskSource === undefined ? {} : { maskSource }) });
-	}, []);
+	const loadDevelopProxyRuntime = useCallback<CreatePhotoLibraryDevelopProxyRuntimeV3>(async (source, maskSource) => (await import('../photo-develop-render-runtime-current-v1.ts')).createPhotoDevelopRenderRuntimeCurrentV1({ source,
+		...(maskSource === undefined ? {} : { maskSource }) }), []);
 	const nativeSelected = !customized && selection.backend === 'native';
 	const selectedSession = suppliedSession ?? (nativeSelected ? native?.createSession ?? createSession : createSession);
 	const diagnostic = useMemo(() => new PhotoLibraryDebugSoakOwnerCurrentV1(backend, selectedSession), [backend, selectedSession]);

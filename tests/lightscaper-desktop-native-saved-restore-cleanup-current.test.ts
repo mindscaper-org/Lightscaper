@@ -16,8 +16,7 @@ test('Lightscaper native private saved restore preserves constructor rollback cl
 		const source = seed(active), candidate = await fresh(dirname(path), source.root, 11), db = candidate.database;
 		db.setAuthorizer((action, first) => {
 			if (action === constants.SQLITE_INSERT && first === 'native_photo_smart_collection_states') return constants.SQLITE_DENY;
-			if (action === constants.SQLITE_TRANSACTION && first === 'ROLLBACK') return constants.SQLITE_DENY;
-			return constants.SQLITE_OK;
+			return action === constants.SQLITE_TRANSACTION && first === 'ROLLBACK' ? constants.SQLITE_DENY : constants.SQLITE_OK;
 		});
 		let failure: unknown;
 		try {

@@ -72,8 +72,7 @@ function captureSettings(settings: PhotoDevelopPresetSettingsPortV1): PhotoDevel
 }
 function optional<Port extends object, Key extends keyof Port>(port: Port, key: Key): Partial<Pick<Port, Key>> {
 	const value = port[key];
-	if (value === undefined) return {};
-	return { [key]: pin(value as (...args: never[]) => unknown, port) } as Partial<Pick<Port, Key>>;
+	return value === undefined ? {} : { [key]: pin(value as (...args: never[]) => unknown, port) } as Partial<Pick<Port, Key>>;
 }
 function pin<Method extends (...args: never[]) => unknown>(method: Method, receiver: unknown) {
 	if (typeof method !== 'function') throw new TypeError('Current photo Session requires callable selected capabilities.');

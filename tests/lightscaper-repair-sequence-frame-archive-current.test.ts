@@ -182,6 +182,5 @@ function paddedPng(padding: number) {
 }
 
 function leaves(error: unknown): readonly unknown[] {
-	if (!(error instanceof AggregateError)) return [error];
-	return (error.errors as readonly unknown[]).flatMap(leaves);
+	return !(error instanceof AggregateError) ? [error] : (error.errors as readonly unknown[]).flatMap(leaves);
 }

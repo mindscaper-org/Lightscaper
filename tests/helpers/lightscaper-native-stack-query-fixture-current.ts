@@ -110,8 +110,7 @@ export function collectNativeStackQueryCurrentV1(database: DatabaseSync, query: 
 export function forbidNativeStackQueryAggregatesCurrentV1(database: DatabaseSync) {
 	database.setAuthorizer((action, table, column) => {
 		if (action === constants.SQLITE_READ && table === 'native_photos' && column === 'document') return constants.SQLITE_DENY;
-		if (action === constants.SQLITE_FUNCTION && column?.toLowerCase() === 'count') return constants.SQLITE_DENY;
-		return constants.SQLITE_OK;
+		return action === constants.SQLITE_FUNCTION && column?.toLowerCase() === 'count' ? constants.SQLITE_DENY : constants.SQLITE_OK;
 	});
 }
 

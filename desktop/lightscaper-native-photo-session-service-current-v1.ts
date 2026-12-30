@@ -25,7 +25,7 @@ export class LightscaperNativePhotoSessionServiceCurrentV1 {
 		if (this.#closed || this.#entries.has(documentOwner)) return Promise.reject(new Error('Native document connection is closed or already registered.'));
 		if (!documentOwner || typeof documentOwner !== 'object') return Promise.reject(new TypeError('An actual authenticated document owner is required.'));
 		let closeActual: (() => Promise<void>) | undefined;
-		const entry = new Connection(() => { if (!closeActual) return Promise.resolve(); return closeActual(); }); this.#entries.set(documentOwner, entry);
+		const entry = new Connection(() => { return !closeActual ? Promise.resolve() : closeActual(); }); this.#entries.set(documentOwner, entry);
 		let work: Promise<Readonly<Descriptor>>;
 		try {
 			if (signal !== undefined) assertPhotoStackQuerySignalV1(signal); entry.captureOpeningSignal(signal);

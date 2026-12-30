@@ -31,8 +31,7 @@ function source(f: Fixture) {
 	const develop = recipe(), provenance = createImageDevelopHandoffProvenanceCurrentV1({ develop,
 		original: f.source.provenance.original, origin: f.source.provenance.origin });
 	const selected = normalizeFramescaperImageSourceCurrentV1({ ...f.source, develop, provenance });
-	if (selected.schemaVersion !== 4) return assert.fail('The native RAW fixture must remain Source4.');
-	return selected;
+	return selected.schemaVersion !== 4 ? assert.fail('The native RAW fixture must remain Source4.') : selected;
 }
 function photo(f: Fixture) {
 	const template = queryPhotoV1();

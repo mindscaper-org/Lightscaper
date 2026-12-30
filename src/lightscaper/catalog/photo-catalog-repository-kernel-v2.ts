@@ -112,9 +112,7 @@ export class PhotoCatalogRepositoryKernelV2 {
 	}
 
 	async readSnapshot(catalogId: string, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<PhotoCatalogSnapshotV1 | null> {
-		return this.#run(async () => {
-			return readCatalogSnapshotV1(await this.#open(), catalogId, options);
-		});
+		return this.#run(async () => readCatalogSnapshotV1(await this.#open(), catalogId, options));
 	}
 
 	async captureSmartCollectionArchiveV1(catalogId: string, options: PhotoSmartCollectionSignalOptionsV1 = {}) {
@@ -201,9 +199,7 @@ export class PhotoCatalogRepositoryKernelV2 {
 	}
 
 	async readSummaryPage(catalogId: string, options: PhotoSummaryPageRequestV1 = {}): Promise<PhotoSummaryPageV1> {
-		return this.#run(async () => {
-			return readCatalogSummaryPageV1(await this.#open(), catalogId, options);
-		});
+		return this.#run(async () => readCatalogSummaryPageV1(await this.#open(), catalogId, options));
 	}
 
 	close(): Promise<void> {
@@ -269,9 +265,7 @@ export class PhotoCatalogRepositoryKernelV2 {
 	}
 
 	async readQueryPage(catalogId: string, options: PhotoQueryPageRequestV1 = {}): Promise<PhotoQueryPageV1> {
-		return this.#run(async () => {
-			return readPhotoQueryPageV1(await this.#open(), catalogId, options);
-		});
+		return this.#run(async () => readPhotoQueryPageV1(await this.#open(), catalogId, options));
 	}
 	async readCullingDestinationPage(catalogId: string, context: PhotoLibraryCullingNavigationContextV1, options: PhotoLibraryCullingNavigationRequestV1) {
 		return this.#run(async () => {

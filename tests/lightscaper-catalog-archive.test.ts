@@ -179,8 +179,7 @@ test('future catalog schemas fail before acquiring a publication stage', async (
 	} }));
 	const future = await rewrite(exported.blob, (name, bytes) => {
 		if (name === 'project.json') return projectBytes;
-		if (name === 'manifest.json') return manifestBytes;
-		return bytes;
+		return name === 'manifest.json' ? manifestBytes : bytes;
 	});
 	await assert.rejects(importPhotoCatalogArchiveV1(future, async () => { assert.fail('Future state cannot acquire a stage.'); }), /schema/iu);
 });

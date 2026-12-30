@@ -113,8 +113,7 @@ test('Lightscaper native legacy collapsed intrinsic opaque abort joins rollback 
 		const cleanupStop = new AbortController();
 		database.setAuthorizer((action, command) => {
 			if (action === constants.SQLITE_READ && command === 'native_photo_query_rows_v1') cleanupStop.abort(reason);
-			if (action === constants.SQLITE_TRANSACTION && command === 'ROLLBACK') return constants.SQLITE_DENY;
-			return constants.SQLITE_OK;
+			return action === constants.SQLITE_TRANSACTION && command === 'ROLLBACK' ? constants.SQLITE_DENY : constants.SQLITE_OK;
 		});
 		let combined: unknown; try { read(database, CATALOG, { signal: cleanupStop.signal }); } catch (error) { combined = error; }
 		assert.ok(combined instanceof AggregateError); assert.equal(combined.errors[0], reason); assert.equal(combined.errors.length, 2); assert.equal(traps, 0);

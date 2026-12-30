@@ -26,7 +26,7 @@ async function mount(owner: PhotoLibraryStackPortV1, refresh: () => Promise<void
 	const execute: ExecutePhotoStackV1 = async action => {
 		if (active) return 'busy'; active = true; operations++;
 		try { await action({ signal: controller.signal, acquire: async () => owner, isCurrent: () => true, refresh }); return 'completed'; }
-		catch (error) { if (controller.signal.aborted && error === controller.signal.reason) return 'cancelled'; return 'failed'; }
+		catch (error) { return controller.signal.aborted && error === controller.signal.reason ? 'cancelled' : 'failed'; }
 		finally { active = false; }
 	};
 	function Harness() { current = usePhotoStacks({ generation, queryIdentity: query, pageIdentity: page, rows, execute }); return null; }

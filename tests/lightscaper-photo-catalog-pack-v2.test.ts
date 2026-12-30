@@ -61,7 +61,7 @@ test('held decoder cancellation joins source retirement and preserves opaque pri
 	const primary = new Proxy({}, { get() { traps++; throw Error('Reason inspected'); }, getPrototypeOf() { traps++; throw Error('Reason prototype'); } });
 	const cleanup = Object.freeze({ cleanup: true }); let offset = 0;
 	const source = { [Symbol.asyncIterator]() { return { async next() { entered.resolve(); await release.promise;
-		if (offset++) return { done: true as const, value: undefined }; return { done: false as const, value: bytes }; },
+		return offset++ ? { done: true as const, value: undefined } : { done: false as const, value: bytes }; },
 		async return() { returned++; await leave.promise; throw cleanup; } }; } };
 	let failure: unknown; const work = readPhotoCatalogPackV2(source, async () => undefined, { signal: stop.signal }).catch((error: unknown) => { failure = error; });
 	await entered.promise; stop.abort(primary); release.resolve(); assert.equal(await remainsPending(work), true);

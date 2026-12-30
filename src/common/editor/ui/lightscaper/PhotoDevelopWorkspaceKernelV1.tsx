@@ -186,8 +186,7 @@ export default function PhotoDevelopWorkspaceKernelV1(props: Props) {
 		const work = Promise.resolve().then(async () => {
 			await joinPhotoLibraryRetirementV1(collect(tasks.previews));
 			Reflect.apply(AbortSignal.prototype.throwIfAborted, stop.signal, []);
-			if (!sourceCurrent() || !isCurrent()) return null;
-			return action();
+			return !sourceCurrent() || !isCurrent() ? null : action();
 		}).finally(async () => {
 			try {
 				// A cancelled preparation also resumes an unchanged clean Source.

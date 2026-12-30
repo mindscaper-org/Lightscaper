@@ -231,25 +231,23 @@ export class PhotoMediaStoreV1 {
 		return this.#maskRasterResources;
 	}
 
-	readonly verifyOriginal = (original: PhotoOriginalV1, signal?: AbortSignal): Promise<void> => {
-		return this.#own(async () => {
-			throwIfAborted(signal);
-			const input = readClosedDomainRecord(original, 'photo original', ORIGINAL_FIELDS);
-			const storageKey = readClosedDomainField(input, 'storageKey', 'photo original');
-			const digest = readClosedDomainField(input, 'contentSha256', 'photo original');
-			const size = readClosedDomainField(input, 'byteLength', 'photo original');
-			if (typeof storageKey !== 'string' || !storageKey || storageKey.trim() !== storageKey
-				|| typeof digest !== 'string' || !/^[a-f0-9]{64}$/u.test(digest)
-				|| typeof size !== 'number' || !Number.isSafeInteger(size) || size < 1) {
-				throw new TypeError('Photo original verification requires an immutable digest, storage key and byte length.');
-			}
-			const metadata = await this.mediaRepository.getAssetMetadata(storageKey);
-			throwIfAborted(signal);
-			if (!metadata || metadata.sourceId !== storageKey || metadata.sha256 !== digest || metadata.size !== size) {
-				throw new Error('Photo original media identity does not match its verified durable asset.');
-			}
-		});
-	};
+	readonly verifyOriginal = (original: PhotoOriginalV1, signal?: AbortSignal): Promise<void> => this.#own(async () => {
+		throwIfAborted(signal);
+		const input = readClosedDomainRecord(original, 'photo original', ORIGINAL_FIELDS);
+		const storageKey = readClosedDomainField(input, 'storageKey', 'photo original');
+		const digest = readClosedDomainField(input, 'contentSha256', 'photo original');
+		const size = readClosedDomainField(input, 'byteLength', 'photo original');
+		if (typeof storageKey !== 'string' || !storageKey || storageKey.trim() !== storageKey
+			|| typeof digest !== 'string' || !/^[a-f0-9]{64}$/u.test(digest)
+			|| typeof size !== 'number' || !Number.isSafeInteger(size) || size < 1) {
+			throw new TypeError('Photo original verification requires an immutable digest, storage key and byte length.');
+		}
+		const metadata = await this.mediaRepository.getAssetMetadata(storageKey);
+		throwIfAborted(signal);
+		if (!metadata || metadata.sourceId !== storageKey || metadata.sha256 !== digest || metadata.size !== size) {
+			throw new Error('Photo original media identity does not match its verified durable asset.');
+		}
+	});
 
 	close(): Promise<void> {
 		if (this.#closing) return this.#closing;

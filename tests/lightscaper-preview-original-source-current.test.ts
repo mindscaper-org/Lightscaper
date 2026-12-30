@@ -52,8 +52,7 @@ test('Lightscaper scoped preview keeps its lease through pressure trim and the a
 	try {
 		let attempts = 0;
 		const cache = { ...f.ports.cache, async store(value: PreparedPhotoPreviewV1, signal?: AbortSignal) {
-			assert.equal(f.calls.close, 0); if (++attempts === 1) return { outcome: 'pressure' as const };
-			return f.ports.cache.store(value, signal);
+			assert.equal(f.calls.close, 0); return ++attempts === 1 ? { outcome: 'pressure' as const } : f.ports.cache.store(value, signal);
 		}, async trim() { entered.release(); await release.promise; assert.equal(f.calls.close, 0); return { removedEntries: 0, removedBytes: 0, more: false }; } };
 		const scheduler = f.make(PhotoPreviewSchedulerCurrentV1, { cache }), work = f.run(scheduler);
 		await f.wait(entered, work); context.signal.throwIfAborted(); assert.equal(f.calls.close, 0); release.release();

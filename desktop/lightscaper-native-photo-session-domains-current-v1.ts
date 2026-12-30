@@ -69,8 +69,7 @@ export function dispatchLightscaperNativePhotoSessionDomainCurrentV1(lease: Leas
 			case 'digest-page': return custody.findDigestPage(p.sha256 as string, p.afterAssetId as string | null, options);
 		}
 	}
-	if (family === 'settings') return settings(lease, p, signal);
-	return Promise.reject(new TypeError('Unknown native domain operation.'));
+	return family === 'settings' ? settings(lease, p, signal) : Promise.reject(new TypeError('Unknown native domain operation.'));
 }
 async function settings(lease: Lease, p: Packet, signal: AbortSignal) {
 	const domain = p.domain, op = p.operation, key = op === 'read-import-intent' ? '' : keyFor(lease.catalogId, domain);
