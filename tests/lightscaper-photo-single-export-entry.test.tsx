@@ -35,8 +35,8 @@ async function entryFixture() {
 	};
 }
 
-for (const format of ['png', 'jpeg'] as const) test(`File Export queue reopens the same hidden ${format} entry, including a settled receipt`, async () => {
-	await withEntry(async f => {
+for (const format of ['png', 'jpeg'] as const) test(`File Export queue reopens the same hidden ${format} entry, including a settled receipt`, async () =>
+	withEntry(async f => {
 		await f.choose(format); const first = f.readEntry(); assert.ok(first); assert.equal(first.mode, 'single');
 		assert.equal(first.visible, true); assert.equal(f.preparations, 1);
 		await act(async () => { f.owner.hide(); }); assert.equal(f.readEntry()?.visible, false);
@@ -48,62 +48,62 @@ for (const format of ['png', 'jpeg'] as const) test(`File Export queue reopens t
 		await f.choose('queue'); const reopened = f.readEntry(); assert.ok(reopened); assert.equal(reopened.key, first.key);
 		assert.equal(reopened.mode, 'single'); if (reopened.mode === 'single') assert.equal(reopened.photoId, 'photo-a');
 		assert.equal(reopened.settled, true); assert.equal(f.preparations, 1);
-	});
-});
+	})
+);
 
-test('single menu admission latches synchronously before React commits a second click', async () => {
-	await withEntry(async f => {
+test('single menu admission latches synchronously before React commits a second click', async () =>
+	withEntry(async f => {
 		const png = reactProps(f.m.dom.one('[data-single-menu="png"]')).onClick;
 		const jpeg = reactProps(f.m.dom.one('[data-single-menu="jpeg"]')).onClick;
 		assert.ok(png); assert.ok(jpeg);
 		await act(async () => { png({}); jpeg({}); assert.equal(f.preparations, 1, 'The second original gesture cannot replace a queued job.'); });
 		const queued = f.readEntry(); assert.ok(queued); assert.equal(queued.mode, 'single'); if (queued.mode === 'single') assert.equal(queued.format, 'png');
 		assert.equal(f.menuCloses, 1);
-	});
-});
+	})
+);
 
-test('a retained pre-admission menu callback cannot replace a live single job or prepare again', async () => {
-	await withEntry(async f => {
+test('a retained pre-admission menu callback cannot replace a live single job or prepare again', async () =>
+	withEntry(async f => {
 		const oldJpeg = reactProps(f.m.dom.one('[data-single-menu="jpeg"]')).onClick; assert.ok(oldJpeg);
 		await f.choose('png'); const key = f.readEntry()?.key;
 		await act(async () => { oldJpeg({}); }); assert.equal(f.readEntry()?.key, key); assert.equal(f.preparations, 1);
 		assert.equal(f.menuCloses, 1);
-	});
-});
+	})
+);
 
-test('callbacks belonging to a retired job cannot close, hide or settle its same-generation replacement', async () => {
-	await withEntry(async f => {
+test('callbacks belonging to a retired job cannot close, hide or settle its same-generation replacement', async () =>
+	withEntry(async f => {
 		await f.choose('png'); const old = f.owner, key = old.entry?.key;
 		await act(async () => { old.close(); }); assert.equal(f.readEntry(), null);
 		await f.choose('jpeg'); const replacement = f.readEntry(); assert.ok(replacement); assert.notEqual(replacement.key, key);
 		await act(async () => { old.hide(); old.settled(); old.close(); });
 		assert.deepEqual(f.readEntry(), replacement); assert.equal(f.preparations, 2);
-	});
-});
+	})
+);
 
-test('old-generation events and lifecycle callbacks cannot admit or mutate the new selected generation', async () => {
-	await withEntry(async f => {
+test('old-generation events and lifecycle callbacks cannot admit or mutate the new selected generation', async () =>
+	withEntry(async f => {
 		const stalePng = reactProps(f.m.dom.one('[data-single-menu="png"]')).onClick; assert.ok(stalePng);
 		await f.choose('png'); const old = f.owner;
 		await f.replaceGeneration({ next: true }); assert.equal(f.readEntry(), null);
 		await act(async () => { stalePng({}); }); assert.equal(f.readEntry(), null); assert.equal(f.preparations, 1);
 		await f.choose('jpeg'); const next = f.readEntry(); assert.ok(next);
 		await act(async () => { old.hide(); old.settled(); old.close(); }); assert.deepEqual(f.readEntry(), next); assert.equal(f.preparations, 2);
-	});
-});
+	})
+);
 
-test('queue admission also latches before render and refused menu closure creates no work', async () => {
-	await withEntry(async f => {
+test('queue admission also latches before render and refused menu closure creates no work', async () =>
+	withEntry(async f => {
 		f.setMenuAdmission(false); await f.choose('png'); assert.equal(f.readEntry(), null); assert.equal(f.preparations, 0);
 		f.setMenuAdmission(true);
 		const queue = reactProps(f.m.dom.one('[data-single-menu="queue"]')).onClick; assert.ok(queue);
 		await act(async () => { queue({}); queue({}); assert.equal(f.preparations, 1); });
 		assert.equal(f.readEntry()?.mode, 'batch');
-	});
-});
+	})
+);
 
-test('a retained menu gesture cannot export a different selection after the same library rerenders', async () => {
-	await withEntry(async f => {
+test('a retained menu gesture cannot export a different selection after the same library rerenders', async () =>
+	withEntry(async f => {
 		const oldPng = reactProps(f.m.dom.one('[data-single-menu="png"]')).onClick; assert.ok(oldPng);
 		await f.setSelection({ id: 'photo-b', fileName: 'Original B.png' });
 		await act(async () => { oldPng({}); });
@@ -111,5 +111,5 @@ test('a retained menu gesture cannot export a different selection after the same
 		await f.choose('png'); const admitted = f.readEntry(); assert.ok(admitted); assert.equal(admitted.mode, 'single');
 		if (admitted.mode === 'single') assert.equal(admitted.photoId, 'photo-b');
 		assert.equal(f.preparations, 1);
-	});
-});
+	})
+);

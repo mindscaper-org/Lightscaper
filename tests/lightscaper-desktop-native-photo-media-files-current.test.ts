@@ -20,8 +20,8 @@ const exists = (path: string) => lstat(path).then(() => true, (error: unknown) =
 	if (error !== null && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') return false; throw error;
 });
 
-test('Lightscaper managed media opener creates only product parents and exact genuine LSCP4 database with private WAL/FULL/FK', async () => {
-	await fixture(async directory => {
+test('Lightscaper managed media opener creates only product parents and exact genuine LSCP4 database with private WAL/FULL/FK', async () =>
+	fixture(async directory => {
 		const p = paths(directory), db = await openDatabase(directory);
 		try {
 			assert.equal(inspect(db), 'owned'); assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 4);
@@ -39,11 +39,11 @@ test('Lightscaper managed media opener creates only product parents and exact ge
 		const reopened = await openDatabase(directory);
 		try { assert.equal(inspect(reopened), 'owned'); assert.equal(reopened.prepare('SELECT byte_length FROM native_photo_original_bindings').get()?.byte_length, 3); }
 		finally { reopened.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper real historical LSCP1 passes readonly preflight then atomically migrates without creating body directories or provenance', async () => {
-	await fixture(async directory => {
+test('Lightscaper real historical LSCP1 passes readonly preflight then atomically migrates without creating body directories or provenance', async () =>
+	fixture(async directory => {
 		const p = await layout(directory), old = new DatabaseSync(p.databasePath);
 		try { historical(old); old.prepare('INSERT INTO native_photo_original_bindings VALUES(?,?,?)').run('old-binding', 'b'.repeat(64), 17); }
 		finally { old.close(); }
@@ -54,59 +54,59 @@ test('Lightscaper real historical LSCP1 passes readonly preflight then atomicall
 			assert.equal(db.prepare('SELECT count(*) AS n FROM native_photo_media_roots').get()?.n, 0);
 			assert.equal(await exists(p.bodiesRoot), false); assert.equal(await exists(p.stagingRoot), false);
 		} finally { db.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper media opener refuses missing and noncanonical appData before creating product paths', async () => {
-	await fixture(async directory => {
+test('Lightscaper media opener refuses missing and noncanonical appData before creating product paths', async () =>
+	fixture(async directory => {
 		await assert.rejects(openDatabase(join(directory, 'missing'))); await assert.rejects(openDatabase(`${directory}/./`)); await assert.rejects(openDatabase('relative'));
 		assert.deepEqual(await readdir(directory), []);
-	});
-});
+	})
+);
 
-for (const extra of [false, true]) test(`Lightscaper media opener preserves ${extra ? 'owned-v1 with extra object' : 'foreign'} SQLite bytes and mode before any WAL adoption`, async () => {
-	await fixture(async directory => {
+for (const extra of [false, true]) test(`Lightscaper media opener preserves ${extra ? 'owned-v1 with extra object' : 'foreign'} SQLite bytes and mode before any WAL adoption`, async () =>
+	fixture(async directory => {
 		const p = await layout(directory), db = new DatabaseSync(p.databasePath);
 		try { if (extra) historical(db); db.exec('CREATE TABLE foreign_bytes(value TEXT); INSERT INTO foreign_bytes VALUES(\'keep\')'); } finally { db.close(); }
 		await chmod(p.databasePath, 0o640); const before = await readFile(p.databasePath), mode = (await lstat(p.databasePath)).mode;
 		await assert.rejects(openDatabase(directory)); assert.deepEqual(await readFile(p.databasePath), before); assert.equal((await lstat(p.databasePath)).mode, mode);
 		assert.deepEqual(await readdir(p.libraryRoot), ['native-photo-originals.sqlite3']);
-	});
-});
+	})
+);
 
-for (const kind of ['symlink', 'hardlink'] as const) test(`Lightscaper media opener rejects ${kind} primary without modifying its foreign target`, async () => {
-	await fixture(async directory => {
+for (const kind of ['symlink', 'hardlink'] as const) test(`Lightscaper media opener rejects ${kind} primary without modifying its foreign target`, async () =>
+	fixture(async directory => {
 		const p = await layout(directory), target = join(directory, 'foreign.sqlite3'), db = new DatabaseSync(target);
 		try { db.exec('CREATE TABLE foreign_bytes(value TEXT)'); } finally { db.close(); }
 		await chmod(target, 0o640); const before = await readFile(target), mode = (await lstat(target)).mode;
 		if (kind === 'symlink') await symlink(target, p.databasePath, 'file'); else await link(target, p.databasePath);
 		await assert.rejects(openDatabase(directory)); assert.deepEqual(await readFile(target), before); assert.equal((await lstat(target)).mode, mode);
 		assert.equal(await exists(p.bodiesRoot), false); assert.equal(await exists(p.stagingRoot), false);
-	});
-});
+	})
+);
 
-for (const suffix of ['-wal', '-shm', '-journal']) test(`Lightscaper media opener preserves orphan ${suffix} and refuses absent primary authority`, async () => {
-	await fixture(async directory => {
+for (const suffix of ['-wal', '-shm', '-journal']) test(`Lightscaper media opener preserves orphan ${suffix} and refuses absent primary authority`, async () =>
+	fixture(async directory => {
 		const p = await layout(directory), sidecar = p.databasePath + suffix; await writeFile(sidecar, 'unowned', { mode: 0o640 });
 		const bytes = await readFile(sidecar), mode = (await lstat(sidecar)).mode;
 		await assert.rejects(openDatabase(directory)); assert.equal(await exists(p.databasePath), false);
 		assert.deepEqual(await readFile(sidecar), bytes); assert.equal((await lstat(sidecar)).mode, mode);
-	});
-});
+	})
+);
 
-test('Lightscaper media opener refuses a linked product directory and linked sidecar without changing their targets', async () => {
-	await fixture(async directory => {
+test('Lightscaper media opener refuses a linked product directory and linked sidecar without changing their targets', async () =>
+	fixture(async directory => {
 		const actual = join(directory, 'actual'); await mkdir(actual); const foreign = join(directory, 'foreign'); await mkdir(foreign); await writeFile(join(foreign, 'sentinel'), 'keep');
 		await symlink(foreign, join(actual, 'Lightscaper'), process.platform === 'win32' ? 'junction' : 'dir');
 		await assert.rejects(openDatabase(actual)); assert.deepEqual(await readdir(foreign), ['sentinel']); assert.equal(await readFile(join(foreign, 'sentinel'), 'utf8'), 'keep');
 		const clean = join(directory, 'clean'); await mkdir(clean); const p = await layout(clean), target = join(directory, 'sidecar'); await writeFile(target, 'foreign journal');
 		await link(target, p.databasePath + '-journal'); await assert.rejects(openDatabase(clean));
 		assert.equal(await exists(p.databasePath), false); assert.equal(await readFile(target, 'utf8'), 'foreign journal');
-	});
-});
+	})
+);
 
-test('Lightscaper media readonly-preflight preserves schema failure and observed actual database-close failure independently', async () => {
-	await fixture(async directory => {
+test('Lightscaper media readonly-preflight preserves schema failure and observed actual database-close failure independently', async () =>
+	fixture(async directory => {
 		const p = await layout(directory), db = new DatabaseSync(p.databasePath); try { db.exec('CREATE TABLE foreign_bytes(value TEXT)'); } finally { db.close(); }
 		const bytes = await readFile(p.databasePath), close = DatabaseSync.prototype.close, cleanup = new Error('After actual native close'); let retired = 0;
 		DatabaseSync.prototype.close = function (): void { close.call(this); retired++; throw cleanup; };
@@ -115,5 +115,5 @@ test('Lightscaper media readonly-preflight preserves schema failure and observed
 			assert.ok(failure instanceof AggregateError); assert.equal(failure.errors.length, 2); assert.equal(failure.errors[1], cleanup); assert.notEqual(failure.errors[0], cleanup); assert.equal(retired, 1);
 		} finally { DatabaseSync.prototype.close = close; }
 		assert.deepEqual(await readFile(p.databasePath), bytes);
-	});
-});
+	})
+);

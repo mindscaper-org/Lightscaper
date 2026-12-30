@@ -20,8 +20,8 @@ async function familyPorts(owner: LightscaperNativePhotoResourcesCurrentV1, fami
 	return { resources, input, verify: () => Reflect.apply(verify, resources, [[input.reference]]) };
 }
 
-test('native resource factories are own captured capabilities and remain fenced after joined Close', async () => {
-	await nativeResourceFixtureCurrentV1(async appDataPath => {
+test('native resource factories are own captured capabilities and remain fenced after joined Close', async () =>
+	nativeResourceFixtureCurrentV1(async appDataPath => {
 		const owner = await LightscaperNativePhotoResourcesCurrentV1.open({ appDataPath });
 		try {
 			const cube = Object.getOwnPropertyDescriptor(owner, 'cubeLutResources'), brush = Object.getOwnPropertyDescriptor(owner, 'maskRasterResources');
@@ -38,11 +38,11 @@ test('native resource factories are own captured capabilities and remain fenced 
 			await assert.rejects(a.put(nativeCubeResourceCurrentV1().reference, nativeCubeResourceCurrentV1().bytes));
 			await assert.rejects(b.source.withBytes(nativeBrushResourceCurrentV1().reference, () => undefined));
 		} finally { await owner.close(); }
-	});
-});
+	})
+);
 
-for (const family of ['lut', 'brush'] as const) test(`${family}: held render permits independent verify/install but never queues a second operation in a slot`, async () => {
-	await nativeResourceFixtureCurrentV1(async appDataPath => {
+for (const family of ['lut', 'brush'] as const) test(`${family}: held render permits independent verify/install but never queues a second operation in a slot`, async () =>
+	nativeResourceFixtureCurrentV1(async appDataPath => {
 		const owner = await LightscaperNativePhotoResourcesCurrentV1.open({ appDataPath }), f = await familyPorts(owner, family);
 		const entered = deferred<void>(), release = deferred<void>(); let bytes: Uint8Array | undefined;
 		let reading: Promise<unknown> | undefined;
@@ -60,11 +60,11 @@ for (const family of ['lut', 'brush'] as const) test(`${family}: held render per
 			assert.equal(await remainsPending(reading), true); assert.deepEqual(bytes, f.input.bytes);
 			release.resolve(); assert.equal(await reading, 17); assert.ok(bytes?.every(value => value === 0));
 		} finally { release.resolve(); await reading?.catch(() => undefined); await owner.close(); }
-	});
-});
+	})
+);
 
-for (const family of ['lut', 'brush'] as const) test(`${family}: Close fences synchronously, aborts read publication, joins actual consumer and wipes only after settlement`, async () => {
-	await nativeResourceFixtureCurrentV1(async appDataPath => {
+for (const family of ['lut', 'brush'] as const) test(`${family}: Close fences synchronously, aborts read publication, joins actual consumer and wipes only after settlement`, async () =>
+	nativeResourceFixtureCurrentV1(async appDataPath => {
 		const owner = await LightscaperNativePhotoResourcesCurrentV1.open({ appDataPath }), f = await familyPorts(owner, family);
 		const entered = deferred<void>(), release = deferred<void>(), caller = new AbortController();
 		let bytes: Uint8Array | undefined, reading: Promise<unknown> | undefined;
@@ -79,11 +79,11 @@ for (const family of ['lut', 'brush'] as const) test(`${family}: Close fences sy
 			assert.deepEqual(bytes, f.input.bytes); release.resolve(); assert.equal((await result).ok, false); await closing;
 			assert.ok(bytes?.every(value => value === 0)); assert.equal(getEventListeners(caller.signal, 'abort').length, 0);
 		} finally { release.resolve(); await reading?.catch(() => undefined); await owner.close(); }
-	});
-});
+	})
+);
 
-for (const family of ['lut', 'brush'] as const) test(`${family}: first opaque caller reason survives held consumer and Close without reflection`, async () => {
-	await nativeResourceFixtureCurrentV1(async appDataPath => {
+for (const family of ['lut', 'brush'] as const) test(`${family}: first opaque caller reason survives held consumer and Close without reflection`, async () =>
+	nativeResourceFixtureCurrentV1(async appDataPath => {
 		const owner = await LightscaperNativePhotoResourcesCurrentV1.open({ appDataPath }), f = await familyPorts(owner, family);
 		const entered = deferred<void>(), release = deferred<void>(), caller = new AbortController(), opaque = nativeResourceOpaqueCurrentV1();
 		let reading: Promise<unknown> | undefined, bytes: Uint8Array | undefined;
@@ -96,11 +96,11 @@ for (const family of ['lut', 'brush'] as const) test(`${family}: first opaque ca
 			release.resolve(); await refusal; await closing; assert.equal(opaque.traps(), 0);
 			assert.ok(bytes?.every(value => value === 0)); assert.equal(getEventListeners(caller.signal, 'abort').length, 0);
 		} finally { release.resolve(); await reading?.catch(() => undefined); await owner.close(); }
-	});
-});
+	})
+);
 
-for (const family of ['lut', 'brush'] as const) test(`${family}: consumer rejection stays on the admitted scope; detached borrowed bytes do not block Close`, async () => {
-	await nativeResourceFixtureCurrentV1(async appDataPath => {
+for (const family of ['lut', 'brush'] as const) test(`${family}: consumer rejection stays on the admitted scope; detached borrowed bytes do not block Close`, async () =>
+	nativeResourceFixtureCurrentV1(async appDataPath => {
 		const owner = await LightscaperNativePhotoResourcesCurrentV1.open({ appDataPath }), f = await familyPorts(owner, family);
 		const opaque = nativeResourceOpaqueCurrentV1();
 		try {
@@ -111,5 +111,5 @@ for (const family of ['lut', 'brush'] as const) test(`${family}: consumer reject
 			assert.equal(opaque.traps(), 0);
 			await nativeResourceBorrowCurrentV1(f.resources, f.input.reference, bytes => { assert.deepEqual(bytes, f.input.bytes); });
 		} finally { await owner.close(); }
-	});
-});
+	})
+);

@@ -12,8 +12,8 @@ import { CATALOG, photoId, nativeStackQueryFixtureCurrentV1 as fixture, seedNati
 
 const NAMES = ['A.jpg', 'same.jpg', 'İ.jpg', '😀.jpg', '\uE000.jpg', '💡.jpg', 'é.jpg', 'Z.jpg', '\ud800.jpg', '\udc00.jpg'];
 
-test('Lightscaper native collapsed Query2 places matching covers globally for every sort direction and UTF16 ties', async () => {
-	await fixture(database => {
+test('Lightscaper native collapsed Query2 places matching covers globally for every sort direction and UTF16 ties', async () =>
+	fixture(database => {
 		const f = seed(database, 130, { groups: [{ indices: [0, 64, 129], cover: 129 }, { indices: [100, 30, 10], cover: 100 }],
 			patch: (value, index) => normalizePhotoDocumentCurrentV1({ ...value, metadata: { ...value.metadata, fileName: NAMES[index % NAMES.length] } }) });
 		forbid(database);
@@ -28,11 +28,11 @@ test('Lightscaper native collapsed Query2 places matching covers globally for ev
 			}
 		}
 		assert.ok('😀.jpg' < '\uE000.jpg', 'Fixture separates UTF16 order from UTF8 text collation.');
-	});
-});
+	})
+);
 
-test('Lightscaper native collapsed Query2 filtered cover falls back by global tuple instead of stored member order', async () => {
-	await fixture(database => {
+test('Lightscaper native collapsed Query2 filtered cover falls back by global tuple instead of stored member order', async () =>
+	fixture(database => {
 		const f = seed(database, 130, { groups: [{ indices: [64, 129, 0], cover: 129 }] }); forbid(database);
 		for (const field of ['photo-id', 'file-name', 'capture-time', 'rating'] as const) for (const direction of ['ascending', 'descending'] as const) {
 			const selected = query({ sort: { field, direction }, predicate: { kind: 'number', column: 'iso', minimum: 200, maximum: 200 } });
@@ -40,11 +40,11 @@ test('Lightscaper native collapsed Query2 filtered cover falls back by global tu
 			assert.equal(result.ids.includes(photoId(129)), false); assert.equal(result.ids.filter(id => [photoId(0), photoId(64)].includes(id)).length, 1);
 		}
 		const none = query({ predicate: { kind: 'number', column: 'iso', minimum: 1600, maximum: 3200 } }); assert.deepEqual(collect(database, none, read).ids, []);
-	});
-});
+	})
+);
 
-test('Lightscaper native collapsed Query2 preserves all shared filters text and nested metadata eligibility', async () => {
-	await fixture(database => {
+test('Lightscaper native collapsed Query2 preserves all shared filters text and nested metadata eligibility', async () =>
+	fixture(database => {
 		const f = seed(database, 130, { groups: [{ indices: [0, 64, 129], cover: 129 }] }); forbid(database);
 		const selections = [
 			...([{ kind: 'folder', id: 'folder' }, { kind: 'keyword', id: 'keyword' }, { kind: 'collection', id: 'manual' },
@@ -63,8 +63,8 @@ test('Lightscaper native collapsed Query2 preserves all shared filters text and 
 		try { assert.throws(() => read(database, CATALOG, { query: missing }), ReferenceError); assert.deepEqual(observations.delivered, []); }
 		finally { observations.restore(); }
 		assert.ok(f.rows.some(photoQueryMatcherV2(f.root, query({ text: 'Sparse token' }))));
-	});
-});
+	})
+);
 
 test('Lightscaper native collapsed Query2 sparse full64 and capture-bucket exhaustion keep legal empty continuations', async () => {
 	await fixture(database => {
@@ -110,8 +110,8 @@ test('Lightscaper native collapsed Query2 uses one shared64 ledger for stack-key
 	});
 });
 
-test('Lightscaper native collapsed Query2 completes maximum1024 pending closure before emitting its eligible cover', async () => {
-	await fixture(database => {
+test('Lightscaper native collapsed Query2 completes maximum1024 pending closure before emitting its eligible cover', async () =>
+	fixture(database => {
 		seed(database, 1024, { groups: [{ indices: Array.from({ length: 1024 }, (_, index) => index).reverse(), cover: 0 }] }); forbid(database);
 		const observed = observe(database); let continuation: PhotoStackQueryContinuationV2 | null = null, steps = 0;
 		let winner: boolean;
@@ -124,8 +124,8 @@ test('Lightscaper native collapsed Query2 completes maximum1024 pending closure 
 			} while (!winner && continuation);
 			assert.equal(winner, true); assert.ok(steps >= 17); assert.equal(new Set(observed.delivered).size, 1024);
 		} finally { observed.restore(); }
-	});
-});
+	})
+);
 
 test('Lightscaper native collapsed Query2 maximum reversed fallback uses dated-before-unknown global order in either direction', async () => {
 	for (const direction of ['ascending', 'descending'] as const) await fixture(database => {
@@ -141,12 +141,12 @@ test('Lightscaper native collapsed Query2 maximum reversed fallback uses dated-b
 	});
 });
 
-test('Lightscaper native collapsed Query2 supports folded512-unit filename continuations', async () => {
-	await fixture(database => {
+test('Lightscaper native collapsed Query2 supports folded512-unit filename continuations', async () =>
+	fixture(database => {
 		const fileName = 'İ'.repeat(256); seed(database, 65, { patch: value => normalizePhotoDocumentCurrentV1({ ...value, metadata: { ...value.metadata, fileName } }) });
 		const selected = query({ sort: { field: 'file-name', direction: 'ascending' } }), first = read(database, CATALOG, { query: selected });
 		assert.equal(first.continuation?.afterKey?.[1], fileName.toLowerCase());
 		const next = read(database, CATALOG, { query: selected, continuation: first.continuation }); assert.deepEqual(next.items.map(row => row.photoId), [photoId(64)]);
 		assert.equal(next.continuation, null);
-	});
-});
+	})
+);

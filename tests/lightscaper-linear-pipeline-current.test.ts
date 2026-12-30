@@ -74,8 +74,8 @@ test('native masks, LUT and geometry retain authored order and project the actua
 	assert.ok(overlay?.every(byte => byte === 0));
 });
 
-test('native brush coverage authenticates complete bytes and blends without quantizing working RGB', async () => {
-	await withPreparedBrushMaskResourceV1({ width: 3, height: 1, alpha: Uint8Array.of(0, 128, 255) }, async resource => {
+test('native brush coverage authenticates complete bytes and blends without quantizing working RGB', async () =>
+	withPreparedBrushMaskResourceV1({ width: 3, height: 1, alpha: Uint8Array.of(0, 128, 255) }, async resource => {
 		const selected = frame([.123456, -.25, 2, .5, .123456, -.25, 2, .5, .123456, -.25, 2, .5]);
 		const develop = { ...recipe([createVideoEffect('tone-ladder-v1', { id: 'tone', params: { exposure: 1 } })]),
 			masks: [{ schemaVersion: 1, id: 'local', kind: 'mask', inputs: [{ name: 'paint', sourceRef: resource.reference.storageKey, kind: 'alpha' }],
@@ -89,8 +89,8 @@ test('native brush coverage authenticates complete bytes and blends without quan
 		const corrupt: MaskRasterSourcePortV1 = { withBytes: (_reference, consume) => Promise.resolve(consume(bad)) };
 		let delivered = false;
 		await assert.rejects(withImageDevelopLinearCurrentV1({ frame: selected, develop }, () => { delivered = true; }, PROFILE, { maskSource: corrupt })); assert.equal(delivered, false);
-	});
-});
+	})
+);
 
 test('complete native peak planning refuses before pixels or LUT body acquisition', async () => {
 	const resource = lut(); let pixelReads = 0, bodyReads = 0;

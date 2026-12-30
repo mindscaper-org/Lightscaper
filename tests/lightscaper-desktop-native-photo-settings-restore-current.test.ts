@@ -22,8 +22,8 @@ function restoration(letter = 'a') {
 	return { allocation, expectedPointer, candidateReceipt, journal, commit, key };
 }
 
-test('Lightscaper actual native anchor drives unchanged staging, ready, atomic pointer/history and journal retirement owners', async () => {
-	await fixture(async f => {
+test('Lightscaper actual native anchor drives unchanged staging, ready, atomic pointer/history and journal retirement owners', async () =>
+	fixture(async f => {
 		const r = restoration(); await f.values.put(POINTER, r.expectedPointer); let guarded = 0;
 		const owner = new PhotoLibraryRestoreJournalOwnerV1(f.values, () => { guarded++; });
 		await owner.stage(r.allocation, r.expectedPointer); assert.equal(owner.current?.phase, 'staging');
@@ -39,11 +39,11 @@ test('Lightscaper actual native anchor drives unchanged staging, ready, atomic p
 		const fresh = new PhotoLibraryRestoreJournalOwnerV1(f.values, () => undefined);
 		await assert.rejects(fresh.stage(r.allocation, later), /permanent history/u);
 		assert.deepEqual(await f.values.get(r.key), r.commit);
-	});
-});
+	})
+);
 
-test('Lightscaper two independent actual SQLite owners have one atomic pointer/history winner', async () => {
-	await fixture(async f => {
+test('Lightscaper two independent actual SQLite owners have one atomic pointer/history winner', async () =>
+	fixture(async f => {
 		const other = await Settings.open({ appDataPath: f.appDataPath }), a = restoration('a'), b = restoration('b');
 		try {
 			await f.values.put(POINTER, a.expectedPointer);
@@ -58,20 +58,20 @@ test('Lightscaper two independent actual SQLite owners have one atomic pointer/h
 			assert.deepEqual(await f.values.readEntry(loser.key), { present: false });
 			assert.equal(f.control.prepare('SELECT COUNT(*) AS count FROM native_photo_settings').get()?.count, 2);
 		} finally { await other.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper an already present malformed permanent history protects the exact pointer without being overwritten', async () => {
-	await fixture(async f => {
+test('Lightscaper an already present malformed permanent history protects the exact pointer without being overwritten', async () =>
+	fixture(async f => {
 		const r = restoration(); await f.values.put(POINTER, r.expectedPointer); await f.values.put(r.key, null);
 		const result = await publishPhotoLibraryRestorePointerV1({ settings: f.values, journal: r.journal, admitWrite: () => undefined });
 		assert.equal(result.outcome, 'protected-uncertain'); assert.deepEqual(await f.values.get(POINTER), r.expectedPointer);
 		assert.deepEqual(await f.values.readEntry(r.key), { present: true, value: null });
-	});
-});
+	})
+);
 
-test('Lightscaper selected labels cannot use the fixed-anchor atomic publication method', async () => {
-	await fixture(async f => {
+test('Lightscaper selected labels cannot use the fixed-anchor atomic publication method', async () =>
+	fixture(async f => {
 		const selected = await Settings.open({ appDataPath: f.appDataPath, scope: 'selected:restored.a' }), r = restoration();
 		try {
 			await selected.settingsRepository.put(POINTER, r.expectedPointer); await f.values.put(POINTER, r.expectedPointer);
@@ -80,11 +80,11 @@ test('Lightscaper selected labels cannot use the fixed-anchor atomic publication
 			assert.deepEqual(await selected.settingsRepository.readEntry(r.key), { present: false });
 			assert.deepEqual(await f.values.get(POINTER), r.expectedPointer); assert.deepEqual(await f.values.readEntry(r.key), { present: false });
 		} finally { await selected.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper queued atomic pair captures expected, replacement and history before borrowed mutation and Close', async () => {
-	await fixture(async f => {
+test('Lightscaper queued atomic pair captures expected, replacement and history before borrowed mutation and Close', async () =>
+	fixture(async f => {
 		const r = restoration(), expected = structuredClone(r.expectedPointer), replacement = structuredClone(r.commit.replacementPointer), history = structuredClone(r.commit);
 		const initial = f.values.put(POINTER, r.expectedPointer);
 		const published = f.values.replaceIfCurrentAndPutIfAbsent(POINTER, expected, replacement, r.key, history);
@@ -95,11 +95,11 @@ test('Lightscaper queued atomic pair captures expected, replacement and history 
 			assert.deepEqual(await reopened.settingsRepository.get(POINTER), r.commit.replacementPointer);
 			assert.deepEqual(await reopened.settingsRepository.get(r.key), r.commit);
 		} finally { await reopened.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper actual SQLite second INSERT refusal rolls back the pair and permits a genuine later retry', async () => {
-	await fixture(async f => {
+test('Lightscaper actual SQLite second INSERT refusal rolls back the pair and permits a genuine later retry', async () =>
+	fixture(async f => {
 		const r = restoration(); await f.values.put(POINTER, r.expectedPointer);
 		f.control.exec("CREATE TRIGGER native_settings_test_refusal BEFORE INSERT ON native_photo_settings WHEN NOT EXISTS (SELECT 1 FROM native_photo_settings WHERE scope=NEW.scope AND key=NEW.key) BEGIN SELECT RAISE(ABORT, 'Native settings INSERT refused.'); END");
 		try {
@@ -107,11 +107,11 @@ test('Lightscaper actual SQLite second INSERT refusal rolls back the pair and pe
 			assert.deepEqual(await f.values.get(POINTER), r.expectedPointer); assert.deepEqual(await f.values.readEntry(r.key), { present: false });
 		} finally { f.control.exec('DROP TRIGGER native_settings_test_refusal'); }
 		assert.equal(await f.values.replaceIfCurrentAndPutIfAbsent(POINTER, r.expectedPointer, r.commit.replacementPointer, r.key, r.commit), true);
-	});
-});
+	})
+);
 
-test('Lightscaper real deferred-FK COMMIT failure rolls back pointer, history and trigger writes together', async () => {
-	await fixture(async f => {
+test('Lightscaper real deferred-FK COMMIT failure rolls back pointer, history and trigger writes together', async () =>
+	fixture(async f => {
 		const r = restoration(); await f.values.put(POINTER, r.expectedPointer);
 		f.control.exec(`CREATE TABLE native_settings_test_parent(id INTEGER PRIMARY KEY);
 			CREATE TABLE native_settings_test_child(id INTEGER REFERENCES native_settings_test_parent(id) DEFERRABLE INITIALLY DEFERRED);
@@ -122,11 +122,11 @@ test('Lightscaper real deferred-FK COMMIT failure rolls back pointer, history an
 			assert.equal(f.control.prepare('SELECT COUNT(*) AS count FROM native_settings_test_child').get()?.count, 0);
 		} finally { f.control.exec('DROP TRIGGER native_settings_test_commit; DROP TABLE native_settings_test_child; DROP TABLE native_settings_test_parent'); }
 		assert.equal(await f.values.replaceIfCurrentAndPutIfAbsent(POINTER, r.expectedPointer, r.commit.replacementPointer, r.key, r.commit), true);
-	});
-});
+	})
+);
 
-test('Lightscaper actual pair COMMIT acknowledgement survives reentrant drain-close without reconciliation', async () => {
-	await fixture(async f => {
+test('Lightscaper actual pair COMMIT acknowledgement survives reentrant drain-close without reconciliation', async () =>
+	fixture(async f => {
 		const r = restoration(); await f.values.put(POINTER, r.expectedPointer); let closing: Promise<void> | undefined, commits = 0;
 		const result = await observe(f.databasePath, (_database, sql) => {
 			if (sql === 'COMMIT') { commits++; closing = f.owner.close(); assert.equal(f.owner.close(), closing); }
@@ -138,5 +138,5 @@ test('Lightscaper actual pair COMMIT acknowledgement survives reentrant drain-cl
 			assert.deepEqual(await reopened.settingsRepository.get(POINTER), r.commit.replacementPointer);
 			assert.deepEqual(await reopened.settingsRepository.get(r.key), r.commit);
 		} finally { await reopened.close(); }
-	});
-});
+	})
+);

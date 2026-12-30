@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { nativeSessionProtocolFixtureCurrentV1 as fixture, channels } from './helpers/lightscaper-native-session-protocol-integration-fixture-current.ts';
 
-for (const group of [false, true]) void test(`Main cancelled ${group ? 'group' : 'single'} Original acquisition joins the actual issued pin with an ID-only close`, { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+for (const group of [false, true]) void test(`Main cancelled ${group ? 'group' : 'single'} Original acquisition joins the actual issued pin with an ID-only close`, { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const requests = f.photos.slice(0, group ? 2 : 1).map(photo => ({ catalogId: f.selected.catalogId, photoId: photo.id, original: photo.original }));
 		const packet = f.envelope(group ? { requests } : { request: requests[0] });
 		const opening = f.service.dispatch(group ? channels.originalOpenGroup : channels.originalOpen, f.owner, packet);
@@ -17,5 +17,5 @@ for (const group of [false, true]) void test(`Main cancelled ${group ? 'group' :
 		// afterward to prove no physical consumer pin survived cancellation.
 		await f.call(channels.custody, { operation: 'release', photoIds: f.photos.slice(0, 2).map(photo => photo.id) });
 		await f.call(channels.upload, { operation: 'delete-asset', assetId: 'runtime-shared' });
-	});
-});
+	})
+);

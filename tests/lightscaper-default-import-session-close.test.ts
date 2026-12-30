@@ -261,4 +261,4 @@ test('default import native cut admission refuses unknown/restored/opaque values
 });
 
 for (const mode of ['original', 'stage', 'publish', 'retire'] as const) test(`actual default runtime3 import Close joins ${ownerCuts[mode]} and retains real file custody`,
-	{ concurrency: false }, async () => { await heldImport(mode); });
+	{ concurrency: false }, async () => heldImport(mode));

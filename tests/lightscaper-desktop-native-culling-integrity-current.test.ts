@@ -32,8 +32,8 @@ function repaired(photo: PhotoDocumentCurrentV1): PhotoDocumentCurrentV1 {
 		] } }] });
 }
 
-for (const [name, context] of contexts) test(`Lightscaper native culling ${name} authenticates retained repaired Current3 beyond a valid scalar summary`, async () => {
-	await fixture(async database => {
+for (const [name, context] of contexts) test(`Lightscaper native culling ${name} authenticates retained repaired Current3 beyond a valid scalar summary`, async () =>
+	fixture(async database => {
 		const f = seed(database, 2, { patch: repaired });
 		assert.equal((await read(database, CATALOG, context, { photoId: photoId(0) }))?.rows[0]?.id, photoId(0));
 		const valid = JSON.stringify(f.photos[0]), damaged = valid.replace('"radius":0.1', '"radius":-1');
@@ -41,47 +41,47 @@ for (const [name, context] of contexts) test(`Lightscaper native culling ${name}
 		database.prepare('UPDATE native_photos SET document=? WHERE photo_key=?').run(damaged, key(0));
 		await assert.rejects(read(database, CATALOG, context, { photoId: photoId(0) }));
 		assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-for (const [name, context] of contexts.filter(([, context]) => context.kind !== 'plain')) test(`Lightscaper native culling ${name} refuses same-revision non-sort query projection corruption`, async () => {
-	await fixture(async database => {
+for (const [name, context] of contexts.filter(([, context]) => context.kind !== 'plain')) test(`Lightscaper native culling ${name} refuses same-revision non-sort query projection corruption`, async () =>
+	fixture(async database => {
 		const f = seed(database, 2), legacy = context.kind === 'query' && !('schemaVersion' in context.query);
 		const row = legacy ? f.rowsV1[0]! : f.rowsV2[0]!;
 		database.prepare(`UPDATE ${legacy ? 'native_photo_query_rows_v1' : 'native_photo_query_rows_v2'} SET row_json=? WHERE photo_key=?`)
 			.run(JSON.stringify({ ...row, title: 'Forged same revision text' }), key(0));
 		await assert.rejects(read(database, CATALOG, context, { photoId: photoId(0) }), TypeError);
 		assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native culling binds full Photo to scalar summary even when both keys and revisions still agree', async () => {
-	await fixture(async database => {
+test('Lightscaper native culling binds full Photo to scalar summary even when both keys and revisions still agree', async () =>
+	fixture(async database => {
 		const f = seed(database, 2), summary = photoSummary(f.photos[0]!);
 		database.prepare('UPDATE native_photos SET summary=? WHERE photo_key=?').run(JSON.stringify({ ...summary, width: summary.width + 1 }), key(0));
 		for (const [, context] of contexts) await assert.rejects(read(database, CATALOG, context, { photoId: photoId(0) }), TypeError);
 		assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native culling cannot mistake a valid metadata row for its forged native scalar revision', async () => {
-	await fixture(async database => {
+test('Lightscaper native culling cannot mistake a valid metadata row for its forged native scalar revision', async () =>
+	fixture(async database => {
 		seed(database, 2);
 		database.prepare('UPDATE native_photo_query_rows_v2 SET photo_revision=photo_revision+1 WHERE photo_key=?').run(key(0));
 		await assert.rejects(read(database, CATALOG, { kind: 'query', query: queryV2(), collapsed: false }, { photoId: photoId(0) }), TypeError);
 		assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native culling legacy point proof preserves genuine Row1 overflow refusal', async () => {
-	await fixture(async database => {
+test('Lightscaper native culling legacy point proof preserves genuine Row1 overflow refusal', async () =>
+	fixture(async database => {
 		const f = seed(database, 2), overflow = overflowLegacyQueryPhotoCurrentV1(f.photos[0]!);
 		replaceLegacyQuerySourceCurrentV1(database, overflow);
 		for (const collapsed of [false, true]) await assert.rejects(read(database, CATALOG,
 			{ kind: 'query', query: queryV1(), collapsed }, { photoId: photoId(0) }), RangeError);
 		assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
 function observeOnlySelectedAggregate(database: DatabaseSync, selected: string) {
 	const original = database.prepare; let delivered = 0;
@@ -104,8 +104,8 @@ function observeOnlySelectedAggregate(database: DatabaseSync, selected: string) 
 	return { restore() { database.prepare = original; }, get delivered() { return delivered; } };
 }
 
-test('Lightscaper native culling all seven contexts read only the selected aggregate and need no Original body files', async () => {
-	await fixture(async database => {
+test('Lightscaper native culling all seven contexts read only the selected aggregate and need no Original body files', async () =>
+	fixture(async database => {
 		seed(database, 8);
 		database.prepare('UPDATE native_photos SET document=? WHERE photo_id<>?').run('{invalid other whole Photo', photoId(0));
 		const observation = observeOnlySelectedAggregate(database, photoId(0));
@@ -116,16 +116,16 @@ test('Lightscaper native culling all seven contexts read only the selected aggre
 			}
 			assert.ok(observation.delivered >= 7);
 		} finally { observation.restore(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native culling refuses forged packets before any actual SQLite statement', async () => {
-	await fixture(async database => {
+test('Lightscaper native culling refuses forged packets before any actual SQLite statement', async () =>
+	fixture(async database => {
 		let prepared = 0; const original = database.prepare;
 		database.prepare = function (...args: Parameters<typeof original>) { prepared++; return original.apply(database, args); };
 		try {
 			const packet = admit('catalog', { kind: 'plain' }, { photoId: 'photo' });
 			await assert.rejects(readAdmitted(database, { ...packet }), TypeError); assert.equal(prepared, 0); assert.equal(database.isTransaction, false);
 		} finally { database.prepare = original; }
-	});
-});
+	})
+);

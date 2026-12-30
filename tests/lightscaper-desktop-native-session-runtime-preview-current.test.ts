@@ -10,8 +10,8 @@ import { planPhotoPreviewV1 } from '../src/lightscaper/preview/photo-preview-pla
 import { planPhotoCullingPreviewCurrentV1 } from '../src/lightscaper/preview/photo-culling-preview-plan-current-v1.ts';
 import { nativeSessionRuntimeFixtureCurrentV1 as fixture, runtimeShaCurrentV1 as sha } from './helpers/lightscaper-desktop-native-session-runtime-integration-fixture-current.ts';
 
-void test('Complete desktop Session default HDR codec/scheduler and all three real cache adapters persist authenticated prepared bytes', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Complete desktop Session default HDR codec/scheduler and all three real cache adapters persist authenticated prepared bytes', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const session = await f.open(), photo = f.photos[2];
 		const ready = await session.readPreview(photo.id, 'thumbnail'); assert.equal(ready.outcome, 'ready');
 		if (ready.outcome !== 'ready') assert.fail('Actual default HDR preview missing.');
@@ -43,5 +43,5 @@ void test('Complete desktop Session default HDR codec/scheduler and all three re
 			const a = await new PhotoPreviewCacheV1(nextCore).load(plan), b = await new PhotoCullingPreviewCacheCurrentV1(nextCore).load(cullingPlan); assert.ok(a); assert.ok(b);
 			assert.equal(a.outputSha256, plain.outputSha256); assert.equal(b.outputSha256, camera.outputSha256); assert.equal(f.storage.counts().stages, 0);
 		} finally { pixels.fill(0); expected.fill(0); }
-	});
-});
+	})
+);

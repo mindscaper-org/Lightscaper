@@ -17,27 +17,27 @@ import { writeNativeStackQueryRowCurrentV1 as putV2 } from './helpers/lightscape
 
 const large = { groups: [{ indices: Array.from({ length: 130 }, (_, index) => index), cover: 0 }] };
 for (const table of ['native_photo_query_rows_v1', 'native_photo_stack_memberships']) {
-	test(`Lightscaper native legacy collapsed resumed missing ${table} refuses before a representative escapes`, async () => {
-		await fixture(database => {
+	test(`Lightscaper native legacy collapsed resumed missing ${table} refuses before a representative escapes`, async () =>
+		fixture(database => {
 			seed(database, 130, large); const ledger = observe(database);
 			try {
 				const first = read(database, CATALOG); assert.deepEqual(first.items, []); assert.ok(first.continuation?.pending); assert.equal(ledger.delivered.includes(photoId(100)), false);
 				database.prepare(`DELETE FROM ${table} WHERE photo_key=?`).run(key(100));
 				assert.throws(() => read(database, CATALOG, { continuation: first.continuation })); assert.equal(database.isTransaction, false);
 			} finally { ledger.restore(); }
-		});
-	});
+		})
+	);
 }
 for (const fault of ['forward', 'position', 'source'] as const) {
-	test(`Lightscaper native legacy collapsed point proof rejects actual ${fault} corruption despite ready Query2`, async () => {
-		await fixture(database => {
+	test(`Lightscaper native legacy collapsed point proof rejects actual ${fault} corruption despite ready Query2`, async () =>
+		fixture(database => {
 			seed(database, 2, { groups: [{ indices: [0, 1], cover: 0 }] });
 			if (fault === 'forward') database.prepare('DELETE FROM native_photo_stack_forward_members WHERE photo_key=?').run(key(1));
 			if (fault === 'position') database.prepare('UPDATE native_photo_stack_memberships SET member_position=999 WHERE photo_key=?').run(key(1));
 			if (fault === 'source') { database.exec('PRAGMA foreign_keys=OFF'); database.prepare('DELETE FROM native_photos WHERE photo_key=?').run(key(1)); database.exec('PRAGMA foreign_keys=ON'); }
 			assert.throws(() => read(database, CATALOG)); assert.equal(database.isTransaction, false);
-		});
-	});
+		})
+	);
 }
 
 test('Lightscaper native legacy collapsed stale root index and grouping epochs outrank missing or unready legacy build', async () => {
@@ -70,8 +70,8 @@ test('Lightscaper native legacy collapsed validates selected Row1 scalar project
 	});
 });
 
-test('Lightscaper native legacy collapsed admission detaches requests rejects forged packets and authenticates progress before BEGIN', async () => {
-	await fixture(database => {
+test('Lightscaper native legacy collapsed admission detaches requests rejects forged packets and authenticates progress before BEGIN', async () =>
+	fixture(database => {
 		seed(database, 130, large); const borrowed = { text: '' }, packet = admit(CATALOG, { query: borrowed }); borrowed.text = 'missing'; assert.ok(readAdmitted(database, packet).continuation?.pending);
 		assert.throws(() => readAdmitted(database, { ...packet })); let getters = 0;
 		assert.throws(() => admit(CATALOG, { get query() { getters++; return {}; } })); assert.equal(getters, 0);
@@ -80,11 +80,11 @@ test('Lightscaper native legacy collapsed admission detaches requests rejects fo
 		assert.throws(() => read(database, CATALOG, { continuation: { ...continuation, pending: { ...continuation.pending, nextMember: 130 } } })); assert.equal(begins, 0);
 		const other = new DatabaseSync(':memory:'); try { assert.throws(() => read(other, CATALOG, { continuation: first.continuation }), /signature|authentication|progress/iu); } finally { other.close(); }
 		database.setAuthorizer(null); database.exec('BEGIN'); assert.throws(() => read(database, CATALOG), /transaction|snapshot/iu); assert.equal(database.isTransaction, true); database.exec('ROLLBACK');
-	});
-});
+	})
+);
 
-test('Lightscaper native legacy collapsed root stack source and both projection facts share one actual WAL snapshot', async () => {
-	await fixture((database, path) => {
+test('Lightscaper native legacy collapsed root stack source and both projection facts share one actual WAL snapshot', async () =>
+	fixture((database, path) => {
 		const f = seed(database, 130, { groups: [{ indices: [0, 1], cover: 0 }] }), writer = new DatabaseSync(path); let changed = false;
 		try {
 			database.setAuthorizer((action, table) => {
@@ -100,11 +100,11 @@ test('Lightscaper native legacy collapsed root stack source and both projection 
 			assert.ok(first.continuation); assert.equal(first.continuation.catalogRevision, 3); assert.equal(first.continuation.indexRevision, 11); assert.equal(first.continuation.stateRevision, 5);
 			database.setAuthorizer(null); assert.throws(() => read(database, CATALOG, { continuation: first.continuation }), { code: 'CATALOG_REVISION_CONFLICT' }); assert.equal(read(database, CATALOG).items[0]?.photoId, photoId(1));
 		} finally { database.setAuthorizer(null); writer.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native legacy collapsed intrinsic opaque abort joins rollback and preserves cleanup failure causes', async () => {
-	await fixture(database => {
+test('Lightscaper native legacy collapsed intrinsic opaque abort joins rollback and preserves cleanup failure causes', async () =>
+	fixture(database => {
 		seed(database, 2); const stop = new AbortController(); let traps = 0;
 		const reason = new Proxy({}, { get() { traps++; throw Error('Opaque reason read.'); }, getPrototypeOf() { traps++; throw Error('Opaque reason prototype.'); } });
 		database.setAuthorizer((action, table) => { if (action === constants.SQLITE_READ && table === 'native_photo_query_rows_v1') stop.abort(reason); return constants.SQLITE_OK; });
@@ -118,5 +118,5 @@ test('Lightscaper native legacy collapsed intrinsic opaque abort joins rollback 
 		let combined: unknown; try { read(database, CATALOG, { signal: cleanupStop.signal }); } catch (error) { combined = error; }
 		assert.ok(combined instanceof AggregateError); assert.equal(combined.errors[0], reason); assert.equal(combined.errors.length, 2); assert.equal(traps, 0);
 		database.setAuthorizer(null); if (database.isTransaction) database.exec('ROLLBACK');
-	});
-});
+	})
+);

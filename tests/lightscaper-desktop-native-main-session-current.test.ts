@@ -46,8 +46,8 @@ function bridge(appDataPath: string, context: TestContext, track: (work: Promise
 	return { host, close, transport: preload(ipc), handlers, contents, event, failures, descriptor: () => descriptor };
 }
 
-void test('Installed Main host and private preload compose actual complete native Current Session through copied wire records', options, async context => {
-	await fixture(context, async f => {
+void test('Installed Main host and private preload compose actual complete native Current Session through copied wire records', options, async context =>
+	fixture(context, async f => {
 		await f.scopes.close(); const b = bridge(f.directory, context, f.track), client = service(b.transport);
 		const session = await create({ name: 'Native complete Session', service: client, originalSourceOptions: { storage: f.storage.storage } });
 		try {
@@ -56,11 +56,11 @@ void test('Installed Main host and private preload compose actual complete nativ
 			assert.equal((await session.readPreview(f.photos[2].id, 'thumbnail')).outcome, 'ready');
 			await session.close(); await b.close(); assert.deepEqual(b.failures, []); assert.equal(f.storage.counts().stages, 0);
 		} finally { await session.close(); await b.close(); }
-	});
-});
+	})
+);
 
-void test('Actual document ownership refuses foreign sender/process/frame before any borrowed request reflection', options, async context => {
-	await fixture(context, async f => {
+void test('Actual document ownership refuses foreign sender/process/frame before any borrowed request reflection', options, async context =>
+	fixture(context, async f => {
 		await f.scopes.close(); const b = bridge(f.directory, context, f.track); let reflections = 0;
 		const poison = new Proxy({}, { ownKeys() { reflections++; throw new Error('borrowed envelope'); }, get() { reflections++; throw new Error('borrowed envelope'); } });
 		try {
@@ -70,11 +70,11 @@ void test('Actual document ownership refuses foreign sender/process/frame before
 			}
 			assert.equal(reflections, 0); assert.deepEqual(b.failures, []);
 		} finally { await b.close(); }
-	});
-});
+	})
+);
 
-void test('Main host consumes actual native send admission synchronously and joins held real renderer File consumer on close', options, async context => {
-	await fixture(context, async f => {
+void test('Main host consumes actual native send admission synchronously and joins held real renderer File consumer on close', options, async context =>
+	fixture(context, async f => {
 		await f.scopes.close(); const b = bridge(f.directory, context, f.track), session = await create({ name: 'Native complete Session', service: service(b.transport), originalSourceOptions: { storage: f.storage.storage } });
 		const original = Main.prototype.dispatch; let admitted = 0, closing: Promise<void> | undefined;
 		Main.prototype.dispatch = function (...args) { admitted++; return Reflect.apply(original, this, args) as ReturnType<typeof original>; };
@@ -98,11 +98,11 @@ void test('Main host consumes actual native send admission synchronously and joi
 				release.release(); await assert.rejects(work); await closing; assert.equal(f.storage.counts().stages, 0);
 			} finally { release.release(); await work?.catch(() => undefined); await next.close(); }
 		} finally { release.release(); await session.close(); await closing; await b.close(); Main.prototype.dispatch = original; }
-	});
-});
+	})
+);
 
-void test('Native restore opening refuses a still-live selected Session before borrowed payload fields', options, async context => {
- await fixture(context, async f => {
+void test('Native restore opening refuses a still-live selected Session before borrowed payload fields', options, async context =>
+ fixture(context, async f => {
   await f.scopes.close(); const b = bridge(f.directory, context, f.track);
   let session: Awaited<ReturnType<typeof create>> | undefined;
   try {
@@ -112,5 +112,5 @@ void test('Native restore opening refuses a still-live selected Session before b
    const handler = b.handlers.get(RESTORE.begin); assert.ok(handler);
    const result = await handler(b.event, poison); assert.throws(() => response(result)); assert.equal(reflected, 0);
   } finally { await session?.close(); await b.close(); }
- });
-});
+ })
+);

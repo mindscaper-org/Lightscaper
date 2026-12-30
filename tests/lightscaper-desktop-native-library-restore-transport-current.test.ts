@@ -27,8 +27,8 @@ void test('Native matched restore runtime installs the real complete archive and
 	} finally { await owner.close(); }
 	});
 });
-void test('Native restore stream books one actual owner before borrowed reflection and refuses foreign IDs', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Native restore stream books one actual owner before borrowed reflection and refuses foreign IDs', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 	const first = await f.service.begin(f.owner, { name: 'Library', byteLength: 3 }); let reflected = 0;
 	const bad = new Proxy({}, { ownKeys() { reflected++; throw new Error('Must not inspect.'); } });
 	await assert.rejects(f.service.begin(Object.freeze({}), bad)); await assert.rejects(f.service.write(Object.freeze({}), bad)); assert.equal(reflected, 0);
@@ -36,20 +36,20 @@ void test('Native restore stream books one actual owner before borrowed reflecti
 	await assert.rejects(f.service.write(f.owner, { id: first.id, offset: 0, bytes: Uint8Array.of(4) }));
 	await f.service.abort(f.owner, { id: first.id }); assert.equal((await f.files()).length, 0);
 	const next = await f.service.begin(f.owner, { name: 'Library', byteLength: 1 }); await f.service.abort(f.owner, { id: next.id });
-	});
-});
-void test('Native restore actual length and completed-file SHA reject before any fresh generation allocation', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+	})
+);
+void test('Native restore actual length and completed-file SHA reject before any fresh generation allocation', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 	const packet = await upload(f, Uint8Array.of(1,2,3));
 	await assert.rejects(f.service.commit(f.owner, { ...packet, contentSha256: '0'.repeat(64) }));
 	assert.equal((await f.scopes.readAllocationPage()).allocations.length, 0); assert.equal((await f.files()).length, 0);
 	const short = await f.service.begin(f.owner, { name: 'Library', byteLength: 4 }); await f.service.write(f.owner, { id: short.id, offset: 0, bytes: Uint8Array.of(1) });
 	await assert.rejects(f.service.commit(f.owner, { id: short.id, contentSha256: sha(Uint8Array.of(1)) }));
 	assert.equal((await f.files()).length, 0);
-	});
-});
-void test('Native restore abort and owner close join a held actual file read and release stream capacity', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+	})
+);
+void test('Native restore abort and owner close join a held actual file read and release stream capacity', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 	const packet = await upload(f, Uint8Array.of(1,2,3));
 	await heldRead(f, async gate => {
 	 const work = f.track(f.service.commit(f.owner, packet)), observed = work.then(() => false, () => true);
@@ -59,10 +59,10 @@ void test('Native restore abort and owner close join a held actual file read and
 	 } finally { gate.release(); await Promise.allSettled([work, ...(closing ? [closing] : [])]); }
 	});
 	assert.equal((await f.files()).length, 0); assert.equal((await f.scopes.readAllocationPage()).allocations.length, 0);
-	});
-});
-void test('Native restore runtime close joins actual Blob bytes and preserves an opaque caller reason', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+	})
+);
+void test('Native restore runtime close joins actual Blob bytes and preserves an opaque caller reason', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 	const actual = Blob.prototype.arrayBuffer, entered = f.gate(), leave = f.gate(); let held = false;
 	Blob.prototype.arrayBuffer = async function() { if (!held) { held = true; entered.release(); await leave.promise; } return Reflect.apply(actual, this, []); };
 	let work: Promise<unknown> | undefined, closing: Promise<void> | undefined;
@@ -76,8 +76,8 @@ void test('Native restore runtime close joins actual Blob bytes and preserves an
 	 leave.release(); await observed; await closing;
 	} finally { leave.release(); await Promise.allSettled([...(work ? [work] : []), ...(closing ? [closing] : [])]); await owner?.close(); Blob.prototype.arrayBuffer = actual; }
 	assert.equal((await f.files()).length, 0);
-	});
-});
+	})
+);
 void test('Native restore retains actual publication ACK when the caller cancels at the real anchor COMMIT', { timeout: 15_000 }, async context => {
 	const source = await archive(context);
 	await fixture(context, async f => {

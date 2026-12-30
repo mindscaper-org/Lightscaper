@@ -7,8 +7,8 @@ import test from 'node:test';
 import { captureLightscaperNativePhotoSettingCurrentV1 as encode } from '../desktop/lightscaper-native-photo-settings-codec-current-v1.ts';
 import { nativeMediaRestoreFixtureCurrentV1 as fixture } from './helpers/lightscaper-native-media-restore-integration-fixture-current.ts';
 
-void test('Native restore body authentication never falls back to unbounded metadata decoding after its current fence', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Native restore body authentication never falls back to unbounded metadata decoding after its current fence', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		await f.writePhotos(); await f.writeResources(); await f.catalog.finish();
 		const replacement = await encode({ name: f.photos[0].original.name, mimeType: f.photos[0].original.mimeType, lastModified: 0, replaced: 'x'.repeat(128 * 1024) });
 		assert.ok(replacement.byteLength > 65536 && replacement.byteLength < 512 * 1024);
@@ -33,5 +33,5 @@ void test('Native restore body authentication never falls back to unbounded meta
 		};
 		try { await assert.rejects(f.finish()); } finally { DatabaseSync.prototype.prepare = prepare; }
 		assert.equal(injected, true); assert.ok(maximumDelivered <= 65536, `Body authentication delivered ${maximumDelivered} metadata bytes after its bound.`);
-	});
-});
+	})
+);

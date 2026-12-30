@@ -31,8 +31,8 @@ function membershipRows(database: DatabaseSync) {
 	});
 }
 
-for (const [name, context] of contexts) test(`Lightscaper native culling ${name} refreshes an actual attribute commit with a fresh inclusive resumable cursor`, async () => {
-	await fixture(async ({ store, database, photos, root, indexRevision }) => {
+for (const [name, context] of contexts) test(`Lightscaper native culling ${name} refreshes an actual attribute commit with a fresh inclusive resumable cursor`, async () =>
+	fixture(async ({ store, database, photos, root, indexRevision }) => {
 		const chosen = photos[0], oldPage = await indexedPage(store, context); assert.ok(oldPage.continuation);
 		const membershipsBefore = membershipRows(database), preserved = snapshot(database, unchanged), beforeRoot = database.prepare('SELECT * FROM native_photo_catalogs WHERE id=?').get(CATALOG); assert.ok(beforeRoot);
 		const saved = await store.savePhoto({ ...chosen, rating: 2, flag: 'pick', colorLabel: 'purple' }, chosen.revision);
@@ -64,11 +64,11 @@ for (const [name, context] of contexts) test(`Lightscaper native culling ${name}
 		assert.ok(resumed.items.every(row => !delivered.has(row.photoId)), 'The matching native reader must resume exclusively after the fresh destination window.');
 		assert.equal((await store.readSnapshot(CATALOG))?.indexRevision, indexRevision + 1);
 		assert.deepEqual(await store.readOriginal(CATALOG, chosen.id, 0, 3), Uint8Array.of(1, 2, 3));
-	});
-});
+	})
+);
 
-test('Lightscaper native culling captures mutable criteria and point before a held genuine Original upload queue wait', async () => {
-	await fixture(async ({ store, photos }) => {
+test('Lightscaper native culling captures mutable criteria and point before a held genuine Original upload queue wait', async () =>
+	fixture(async ({ store, photos }) => {
 		const entered = deferred<void>(), release = deferred<void>(); let upload: Promise<unknown> | undefined, reading: ReturnType<typeof destination> | undefined;
 		try {
 			const extra = nativePhotoCurrentV1(999);
@@ -80,11 +80,11 @@ test('Lightscaper native culling captures mutable criteria and point before a he
 			assert.equal(await remainsPending(reading), true); release.resolve(); await upload;
 			const page = await reading; assert.ok(page); assert.equal(page.rows[0]?.id, photos[0].id); assert.equal(page.rows.length, photos.length);
 		} finally { release.resolve(); await Promise.allSettled([upload, reading]); }
-	}, { count: 4 });
-});
+	}, { count: 4 })
+);
 
-test('Lightscaper native culling keeps an opaque queued caller abort and joins held Original work before cached close', async () => {
-	await fixture(async ({ store, directory, photos, indexRevision }) => {
+test('Lightscaper native culling keeps an opaque queued caller abort and joins held Original work before cached close', async () =>
+	fixture(async ({ store, directory, photos, indexRevision }) => {
 		const entered = deferred<void>(), release = deferred<void>(), stop = new AbortController(); let traps = 0;
 		const reason = new Proxy({}, { get() { traps++; throw Error('Opaque abort get'); }, getPrototypeOf() { traps++; throw Error('Opaque abort prototype'); } });
 		let upload: Promise<unknown> | undefined, reading: ReturnType<typeof destination> | undefined, observed: Promise<void> | undefined, closing: Promise<void> | undefined;
@@ -103,11 +103,11 @@ test('Lightscaper native culling keeps an opaque queued caller abort and joins h
 			try { assert.deepEqual(await reopened.loadPhoto(CATALOG, photos[0].id), photos[0]); assert.equal((await reopened.readSnapshot(CATALOG))?.indexRevision, indexRevision); }
 			finally { await reopened.close(); }
 		} finally { release.resolve(); await Promise.allSettled([upload, reading, observed, closing]); }
-	}, { count: 4 });
-});
+	}, { count: 4 })
+);
 
-test('Lightscaper native culling shutdown joins an actual65-stack count phase and event-loop yield before SQLite retirement', async () => {
-	await fixture(async ({ store, directory, photos, indexRevision }) => {
+test('Lightscaper native culling shutdown joins an actual65-stack count phase and event-loop yield before SQLite retirement', async () =>
+	fixture(async ({ store, directory, photos, indexRevision }) => {
 		const original = DatabaseSync.prototype.exec, entered = deferred<void>(), probe = deferred<void>();
 		const readers = new WeakSet<DatabaseSync>(); let commits = 0, scheduled = false, readSettled = false, closeSettled = false;
 		let reading: ReturnType<typeof destination> | undefined, refused: Promise<void> | undefined, closing: Promise<void> | undefined;
@@ -134,11 +134,11 @@ test('Lightscaper native culling shutdown joins an actual65-stack count phase an
 		const reopened = await Store.open({ appDataPath: directory });
 		try { assert.equal((await reopened.readStackState(CATALOG)).stackCount, 65); assert.equal((await reopened.readSnapshot(CATALOG))?.indexRevision, indexRevision); }
 		finally { await reopened.close(); }
-	}, { groups: 'sixty-five' });
-});
+	}, { groups: 'sixty-five' })
+);
 
-test('Lightscaper native culling read refusal after actual edit COMMIT cannot erase its durable ACK across reentrant close', async () => {
-	await fixture(async ({ store, directory, photos, root, indexRevision }) => {
+test('Lightscaper native culling read refusal after actual edit COMMIT cannot erase its durable ACK across reentrant close', async () =>
+	fixture(async ({ store, directory, photos, root, indexRevision }) => {
 		const original = DatabaseSync.prototype.exec, writers = new WeakSet<DatabaseSync>(); let closing: Promise<void> | undefined, committed = false;
 		DatabaseSync.prototype.exec = function (sql) {
 			const completing = sql === 'COMMIT' && writers.has(this); Reflect.apply(original, this, [sql]);
@@ -157,5 +157,5 @@ test('Lightscaper native culling read refusal after actual edit COMMIT cannot er
 			assert.deepEqual(await reopened.loadCatalog(CATALOG), root); assert.equal((await reopened.readSnapshot(CATALOG))?.indexRevision, indexRevision + 1);
 			assert.deepEqual(await reopened.readOriginal(CATALOG, stored.id, 0, 3), Uint8Array.of(1, 2, 3));
 		} finally { await reopened.close(); }
-	}, { count: 4 });
-});
+	}, { count: 4 })
+);

@@ -26,11 +26,11 @@ async function childProbe(directory: string): Promise<Readonly<NativeLibraryScop
 	return { opened: report.opened as boolean, retired: true };
 }
 
-test('Lightscaper actual public scope owner excludes another native Node process until parent components and global guard retire', async () => {
-	await fixture(async f => {
+test('Lightscaper actual public scope owner excludes another native Node process until parent components and global guard retire', async () =>
+	fixture(async f => {
 		const scope = await f.scopes.openDefault(); await f.scopes.openComponents(scope);
 		assert.equal((await childProbe(f.directory)).opened, false);
 		await f.scopes.close(); assert.equal((await childProbe(f.directory)).opened, true);
 		const reopened = await f.reopen(); await reopened.openComponents(await reopened.openDefault());
-	});
-});
+	})
+);

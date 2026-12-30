@@ -71,17 +71,11 @@ async function cancelledAcquisition(cut: Exclude<AcquisitionCut, 'close-result' 
 
 // These tests exercise production Worker classes through explicit Node ports,
 // never a browser worker/native OPFS claim. Real runtime envelopes are forwarded.
-for (const cut of ['file', 'access', 'open-result'] as const) test(`Light Session Close joins actual OPFS ${cut} acquisition and reclamation`, OPTIONS, async () => {
-	await cancelledAcquisition(cut);
-});
+for (const cut of ['file', 'access', 'open-result'] as const) test(`Light Session Close joins actual OPFS ${cut} acquisition and reclamation`, OPTIONS, async () => cancelledAcquisition(cut));
 
-for (const cut of ['file', 'open-result'] as const) test(`cancelled ${cut} acquisition and Close outlive real broker deadlines through cleanup`, OPTIONS, async () => {
-	await cancelledAcquisition(cut, 10);
-});
+for (const cut of ['file', 'open-result'] as const) test(`cancelled ${cut} acquisition and Close outlive real broker deadlines through cleanup`, OPTIONS, async () => cancelledAcquisition(cut, 10));
 
-test('a cancelled real acquisition ERROR terminal joins cleanup and preserves the local first reason', OPTIONS, async () => {
-	await cancelledAcquisition('file', undefined, new Error('controlled acquisition terminal failure'));
-});
+test('a cancelled real acquisition ERROR terminal joins cleanup and preserves the local first reason', OPTIONS, async () => cancelledAcquisition('file', undefined, new Error('controlled acquisition terminal failure')));
 
 test('runtime removes a file created before cancellation and joins the real remove outcome', OPTIONS, async () => {
 	const fixture = new WriterAcquisitionFixture(), { worker, client } = fixture.client(); fixture.seed('prior.blob', PRIOR); fixture.arm('file');

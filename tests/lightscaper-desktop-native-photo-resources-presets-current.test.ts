@@ -31,8 +31,8 @@ function selectedPreset(version: 3 | 4) {
 		settings: { schemaVersion: 4, kind: 'photo-develop-settings', selection: { ...selection, repairs: true, rawDevelopment: true }, develop } }, 'selected');
 }
 
-test('native family verifiers retain genuine preset1 and preset2 grammar and authenticate disabled LUTs', async () => {
-	await nativeResourceFixtureCurrentV1(async appDataPath => {
+test('native family verifiers retain genuine preset1 and preset2 grammar and authenticate disabled LUTs', async () =>
+	nativeResourceFixtureCurrentV1(async appDataPath => {
 		const owner = await LightscaperNativePhotoResourcesCurrentV1.open({ appDataPath });
 		try {
 			const lut = await owner.cubeLutResources(), brush = await owner.maskRasterResources();
@@ -44,11 +44,11 @@ test('native family verifiers retain genuine preset1 and preset2 grammar and aut
 			await assert.rejects(lut.verifyPreset(preset2)); const input = nativeCubeResourceCurrentV1();
 			await lut.put(input.reference, input.bytes); await lut.verifyPreset(preset2); await brush.verifyPreset(preset2);
 		} finally { await owner.close(); }
-	});
-});
+	})
+);
 
-for (const version of [3, 4] as const) test(`native selected preset${String(version)} verifies disabled LUT plus unbound brush input without widening external grammar`, async () => {
-	await nativeResourceFixtureCurrentV1(async appDataPath => {
+for (const version of [3, 4] as const) test(`native selected preset${String(version)} verifies disabled LUT plus unbound brush input without widening external grammar`, async () =>
+	nativeResourceFixtureCurrentV1(async appDataPath => {
 		const owner = await LightscaperNativePhotoResourcesCurrentV1.open({ appDataPath }), preset = selectedPreset(version);
 		try {
 			assert.throws(() => normalizeImageDevelopPresetCurrentV1(preset), /External mask media/u);
@@ -59,5 +59,5 @@ for (const version of [3, 4] as const) test(`native selected preset${String(vers
 			await brush.put(b.reference, b.bytes); await brush.verifyPreset(preset);
 			await assert.rejects(lut.verifyPreset({ ...preset, identity: { ...preset.identity, authoredStateSha256: '00'.repeat(32) } }));
 		} finally { await owner.close(); }
-	});
-});
+	})
+);

@@ -35,29 +35,29 @@ function collect(db: DatabaseSync, read: typeof ordinary) {
 }
 
 for (const field of ['photo-id', 'file-name', 'capture-time', 'rating'] as const) for (const direction of ['ascending', 'descending'] as const) {
-	test(`Lightscaper native saved Query2 ${field} ${direction} preserves ordinary and filtered collapsed order without aggregates`, async () => {
-		await fixture(db => {
+	test(`Lightscaper native saved Query2 ${field} ${direction} preserves ordinary and filtered collapsed order without aggregates`, async () =>
+		fixture(db => {
 			const f = seed(db, 130, { groups: [{ indices: [0, 1, 2, 3], cover: 1 }, { indices: [64, 65], cover: 64 }], patch: (p, i) => normalizePhotoDocumentCurrentV1({ ...p,
 				metadata: { ...p.metadata, fileName: ['\ud800', '\udc00', '\ue000', '𐀀', 'Same', 'same'][i % 6], captureTime: i % 3 === 0 ? null : p.metadata.captureTime } }) });
 			const selected = query({ filter: null, predicate: { kind: 'flag', value: 'pick' }, sort: { field, direction } }); select(db, selected); forbid(db);
 			const matches = photoQueryMatcherV2(f.root, selected), ids = [...f.rows].sort((a, b) => compare(a, b, selected)).filter(matches).map(row => row.photoId);
 			assert.ok(ids.length > 0); assert.deepEqual(collect(db, ordinary).ids, ids); assert.deepEqual(collect(db, collapsed).ids, expected(f, selected));
-		});
-	});
+		})
+	);
 }
 
-test('Lightscaper native saved Query2 owns recipes, closed admission and detached nested progress before SQL', async () => {
-	await fixture(db => {
+test('Lightscaper native saved Query2 owns recipes, closed admission and detached nested progress before SQL', async () =>
+	fixture(db => {
 		seed(db, 130); select(db); const first = ordinary(db, CATALOG, 'saved'); assert.ok(first.continuation);
 		const borrowed = { continuation: { ...first.continuation, sort: { ...first.continuation.sort } } }, packet = admit(CATALOG, 'saved', 'ordinary', borrowed);
 		borrowed.continuation.sort.direction = 'descending'; assert.equal(readAdmitted(db, packet).items[0]?.photoId, photoId(64));
 		assert.throws(() => readAdmitted(db, { ...packet })); assert.throws(() => ordinary(db, CATALOG, 'saved', { query: query() } as never));
 		let getter = 0; assert.throws(() => ordinary(db, CATALOG, 'saved', { get continuation() { getter++; return first.continuation; } })); assert.equal(getter, 0);
-	});
-});
+	})
+);
 
-test('Lightscaper native saved Query2 authenticates before BEGIN and rejects cross-selection/mode/connection without changing a transaction', async () => {
-	await fixture((db, path) => {
+test('Lightscaper native saved Query2 authenticates before BEGIN and rejects cross-selection/mode/connection without changing a transaction', async () =>
+	fixture((db, path) => {
 		seed(db, 130); select(db); const token = ordinary(db, CATALOG, 'saved').continuation!;
 		let begins = 0; const original = db.exec; db.exec = function (sql) { if (sql === 'BEGIN') begins++; return original.call(db, sql); };
 		try {
@@ -65,21 +65,21 @@ test('Lightscaper native saved Query2 authenticates before BEGIN and rejects cro
 			assert.throws(() => collapsed(db, CATALOG, 'saved', { continuation: token })); assert.throws(() => ordinary(db, CATALOG, 'other', { continuation: token })); assert.equal(begins, 0);
 			const second = new DatabaseSync(path); try { assert.throws(() => ordinary(second, CATALOG, 'saved', { continuation: token })); } finally { second.close(); }
 		} finally { db.exec = original; }
-	});
-});
+	})
+);
 
-for (const mode of ['ordinary', 'collapsed'] as const) test(`Lightscaper native saved ${mode} stale selection fence precedes Query2 readiness`, async () => {
-	await fixture(db => {
+for (const mode of ['ordinary', 'collapsed'] as const) test(`Lightscaper native saved ${mode} stale selection fence precedes Query2 readiness`, async () =>
+	fixture(db => {
 		seed(db, 130); select(db); const read = mode === 'ordinary' ? ordinary : collapsed, token = read(db, CATALOG, 'saved').continuation!;
 		db.exec('DELETE FROM native_photo_query_builds_v2');
 		assert.throws(() => read(db, CATALOG, 'saved'), PhotoQueryIndexNotReadyError);
 		db.exec('UPDATE native_photo_smart_collection_states SET revision=revision+1');
 		assert.throws(() => read(db, CATALOG, 'saved', { continuation: token }), PhotoSmartCollectionRevisionConflictError); assert.equal(db.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native saved collapsed pending traversal shares the64 ledger and authenticates its1024-member closure', async () => {
-	await fixture(db => {
+test('Lightscaper native saved collapsed pending traversal shares the64 ledger and authenticates its1024-member closure', async () =>
+	fixture(db => {
 		const f = seed(db, 1024, { groups: [{ indices: Array.from({ length: 1024 }, (_, i) => i), cover: 0 }] }); select(db); forbid(db);
 		const watched = observe(db);
 		try {
@@ -89,11 +89,11 @@ test('Lightscaper native saved collapsed pending traversal shares the64 ledger a
 			db.prepare('DELETE FROM native_photo_stack_memberships WHERE photo_key=?').run(`${CATALOG}|${photoId(0)}`);
 			assert.throws(() => collect(db, collapsed), /membership|forward|reverse|stack/iu);
 		} finally { watched.restore(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native saved Query2 uses one WAL snapshot for root, definition, build and page', async () => {
-	await fixture((db, path) => {
+test('Lightscaper native saved Query2 uses one WAL snapshot for root, definition, build and page', async () =>
+	fixture((db, path) => {
 		seed(db, 2); select(db); const second = new DatabaseSync(path), prepare = db.prepare; let changed = false;
 		db.prepare = function (...args: Parameters<typeof prepare>) {
 			const statement = prepare.apply(db, args);
@@ -103,14 +103,14 @@ test('Lightscaper native saved Query2 uses one WAL snapshot for root, definition
 		};
 		try { assert.equal(ordinary(db, CATALOG, 'saved').collectionStateRevision, 7); assert.equal(ordinary(db, CATALOG, 'saved').collectionStateRevision, 8); }
 		finally { db.prepare = prepare; second.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native saved Query2 refuses malformed persisted query projection and opaque abort without getters', async () => {
-	await fixture(db => {
+test('Lightscaper native saved Query2 refuses malformed persisted query projection and opaque abort without getters', async () =>
+	fixture(db => {
 		seed(db, 2); select(db); const stop = new AbortController(); let traps = 0;
 		const reason = new Proxy({}, { get() { traps++; throw Error('Opaque reason'); }, getPrototypeOf() { traps++; throw Error('Opaque reason'); } }); stop.abort(reason);
 		try { ordinary(db, CATALOG, 'saved', { signal: stop.signal }); assert.fail('Must abort'); } catch (error) { assert.equal(error, reason); } assert.equal(traps, 0);
 		db.prepare('UPDATE native_photo_query_rows_v2 SET row_json=? WHERE photo_id=?').run('{}', photoId(0)); assert.throws(() => ordinary(db, CATALOG, 'saved')); assert.equal(db.isTransaction, false);
-	});
-});
+	})
+);

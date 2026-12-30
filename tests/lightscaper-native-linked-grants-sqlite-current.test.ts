@@ -17,8 +17,8 @@ function observeExec(before: (db: DatabaseSync, sql: string) => void, after: (db
 	return () => { DatabaseSync.prototype.exec = original; };
 }
 
-for (const mutation of ['authorize', 'revoke'] as const) void test(`Lightscaper grant ${mutation} trigger refusal leaves the actual old durable rows`, options, async context => {
-	await fixture(context, async f => {
+for (const mutation of ['authorize', 'revoke'] as const) void test(`Lightscaper grant ${mutation} trigger refusal leaves the actual old durable rows`, options, async context =>
+	fixture(context, async f => {
 		const owner = await f.open(), existing = mutation === 'revoke' ? await authorize(owner) : null, peer = f.peer();
 		try {
 			peer.exec(mutation === 'authorize'
@@ -30,11 +30,11 @@ for (const mutation of ['authorize', 'revoke'] as const) void test(`Lightscaper 
 			assert.deepEqual(rows.map(row => [row.grant_id, row.revision, row.revoked]), existing ? [[existing.grantId, 0, 0]] : []);
 			if (existing) assert.deepEqual(await owner.revalidate(existing.grantId), existing);
 		} finally { peer.close(); }
-	});
-});
+	})
+);
 
-for (const mutation of ['authorize', 'revoke'] as const) void test(`Lightscaper grant ${mutation} actual COMMIT denial rolls back all row state`, options, async context => {
-	await fixture(context, async f => {
+for (const mutation of ['authorize', 'revoke'] as const) void test(`Lightscaper grant ${mutation} actual COMMIT denial rolls back all row state`, options, async context =>
+	fixture(context, async f => {
 		const owner = await f.open(), existing = mutation === 'revoke' ? await authorize(owner) : null;
 		let observed: DatabaseSync | undefined, refused = 0;
 		const restore = observeExec((db, sql) => {
@@ -48,11 +48,11 @@ for (const mutation of ['authorize', 'revoke'] as const) void test(`Lightscaper 
 		finally { observed?.setAuthorizer(null); restore(); }
 		assert.equal(refused, 1); assert.ok(observed); assert.equal(observed.isTransaction, false);
 		const page = await owner.readPage(); assert.deepEqual(page.grants, existing ? [existing] : []); assert.equal(f.notifications(), 0);
-	});
-});
+	})
+);
 
-for (const mutation of ['authorize', 'revoke'] as const) void test(`Lightscaper grant ${mutation} real COMMIT ACK survives opaque caller abort and reentrant close`, options, async context => {
-	await fixture(context, async f => {
+for (const mutation of ['authorize', 'revoke'] as const) void test(`Lightscaper grant ${mutation} real COMMIT ACK survives opaque caller abort and reentrant close`, options, async context =>
+	fixture(context, async f => {
 		const owner = await f.open(), existing = mutation === 'revoke' ? await authorize(owner) : null, caller = new AbortController();
 		let commits = 0, closing: Promise<void> | undefined, reflected = 0;
 		const opaque = new Proxy({}, { get() { reflected++; throw new Error('opaque abort reason inspected'); }, ownKeys() { reflected++; return []; } });
@@ -69,5 +69,5 @@ for (const mutation of ['authorize', 'revoke'] as const) void test(`Lightscaper 
 			if (mutation === 'authorize') { assert.ok(delivered && typeof delivered === 'object'); assert.equal(rows[0]?.grant_id, delivered.grantId); assert.equal(rows[0]?.revoked, 0); }
 			else { assert.equal(delivered, true); assert.equal(rows[0]?.grant_id, existing?.grantId); assert.equal(rows[0]?.revoked, 1); assert.equal(rows[0]?.revision, 1); }
 		} finally { peer.close(); }
-	});
-});
+	})
+);

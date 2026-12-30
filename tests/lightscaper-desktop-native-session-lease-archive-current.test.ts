@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { nativeSessionLeaseFixtureCurrentV1 as fixture, remainsPending } from './helpers/lightscaper-native-session-lease-integration-fixture-current.ts';
 
-void test('Native selected close joins actual Current ZIP File read and source iterator before Main ticket/storage retirement', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Native selected close joins actual Current ZIP File read and source iterator before Main ticket/storage retirement', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const descriptor = Object.getOwnPropertyDescriptor(Blob.prototype, 'arrayBuffer'); assert.ok(descriptor && typeof descriptor.value === 'function');
 		const native = descriptor.value as Blob['arrayBuffer'], size = Object.getOwnPropertyDescriptor(Blob.prototype, 'size')!.get!;
 		const entered = f.gate(), release = f.gate(); let armed = false, held = false, readRetired = false, written = 0;
@@ -33,5 +33,5 @@ void test('Native selected close joins actual Current ZIP File read and source i
 			release.release(); await Promise.allSettled([...(work ? [work] : []), ...(actualRead ? [actualRead] : []), ...(closing ? [closing] : [])]);
 			Object.defineProperty(Blob.prototype, 'arrayBuffer', descriptor); Object.defineProperty(f.source, 'acquire', acquireDescriptor);
 		}
-	});
-});
+	})
+);

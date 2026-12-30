@@ -148,8 +148,8 @@ test('Current projection joins held delivery, preserves opaque cancellation, wip
 	} finally { release.resolve(); await observed; }
 });
 
-test('distorted Current byte/native renders still authenticate unused native brush declarations and preserve their bodies', async () => {
-	await withPreparedBrushMaskResourceV1({ width: 3, height: 1, alpha: Uint8Array.of(0, 128, 255) }, async resource => {
+test('distorted Current byte/native renders still authenticate unused native brush declarations and preserve their bodies', async () =>
+	withPreparedBrushMaskResourceV1({ width: 3, height: 1, alpha: Uint8Array.of(0, 128, 255) }, async resource => {
 		const before = resource.bytes.slice();
 		const develop = recipe([lens()], { masks: [{ schemaVersion: 1, id: 'unused', kind: 'mask',
 			inputs: [{ name: 'paint', sourceRef: resource.reference.storageKey, kind: 'alpha' }],
@@ -167,8 +167,8 @@ test('distorted Current byte/native renders still authenticate unused native bru
 			damaged.fill(0);
 		}
 		assert.deepEqual(resource.bytes, before);
-	});
-});
+	})
+);
 
 test('Current projected coverage preserves a primary failure alongside physical transfer refusal', async () => {
 	const develop = recipe([tone(0), lens()], { masks: [graph({ id: 'coverage', kind: 'linear-gradient', start: { x: 0, y: 0 }, end: { x: 1, y: 0 } })],

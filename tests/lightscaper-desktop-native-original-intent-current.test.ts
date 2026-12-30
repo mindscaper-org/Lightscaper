@@ -49,8 +49,8 @@ test('fixed native intent read rejects physically present invalid intent rather 
 	}
 });
 
-test('native Original reader captures fixed intent method and never touches generic settings facet', { timeout: 15_000 }, async () => {
-	await nativeOriginalReaderFixtureCurrentV1(async f => {
+test('native Original reader captures fixed intent method and never touches generic settings facet', { timeout: 15_000 }, async () =>
+	nativeOriginalReaderFixtureCurrentV1(async f => {
 		const method = f.settings.readImportIntentCurrentV1, methodDescriptor = Object.getOwnPropertyDescriptor(f.settings, 'readImportIntentCurrentV1');
 		const repositoryDescriptor = Object.getOwnPropertyDescriptor(f.settings, 'settingsRepository'); assert.ok(repositoryDescriptor);
 		let reads = 0, generic = 0;
@@ -68,11 +68,11 @@ test('native Original reader captures fixed intent method and never touches gene
 			if (methodDescriptor) Object.defineProperty(f.settings, 'readImportIntentCurrentV1', methodDescriptor);
 			else Reflect.deleteProperty(f.settings, 'readImportIntentCurrentV1');
 		}
-	}, { staged: 'active-import', length: 64 });
-});
+	}, { staged: 'active-import', length: 64 })
+);
 
-test('native Original reader refuses missing fixed intent capability before creating a consumer owner', { timeout: 15_000 }, async () => {
-	await nativeOriginalReaderFixtureCurrentV1(async f => {
+test('native Original reader refuses missing fixed intent capability before creating a consumer owner', { timeout: 15_000 }, async () =>
+	nativeOriginalReaderFixtureCurrentV1(async f => {
 		const descriptor = Object.getOwnPropertyDescriptor(f.settings, 'readImportIntentCurrentV1');
 		Object.defineProperty(f.settings, 'readImportIntentCurrentV1', { configurable: true, value: undefined });
 		try { assert.throws(() => f.readerFor(), TypeError); }
@@ -80,5 +80,5 @@ test('native Original reader refuses missing fixed intent capability before crea
 			if (descriptor) Object.defineProperty(f.settings, 'readImportIntentCurrentV1', descriptor);
 			else Reflect.deleteProperty(f.settings, 'readImportIntentCurrentV1');
 		}
-	}, { length: 64 });
-});
+	}, { length: 64 })
+);

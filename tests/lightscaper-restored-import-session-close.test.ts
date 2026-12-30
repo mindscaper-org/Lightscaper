@@ -259,4 +259,4 @@ test('restored import native cut admission refuses preview/future/opaque values 
 });
 
 for (const mode of ['stage', 'publish', 'retire'] as const) test(`actual restored runtime3 import Close joins ${ownerCuts[mode]} and reopens exact mixed resources`,
-	{ concurrency: false }, async () => { await heldImport(mode); });
+	{ concurrency: false }, async () => heldImport(mode));

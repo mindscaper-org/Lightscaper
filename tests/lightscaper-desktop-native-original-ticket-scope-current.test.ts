@@ -18,8 +18,8 @@ async function publish(components: Components) {
 	return { ...value, request: { catalogId: CATALOG, photoId: value.photo.id, original: value.photo.original } };
 }
 
-test('Lightscaper Scope vends its actual ticket transport beyond the open request and captures ticket retirement', { timeout: 15_000 }, async context => {
-	await fixture(async f => {
+test('Lightscaper Scope vends its actual ticket transport beyond the open request and captures ticket retirement', { timeout: 15_000 }, async context =>
+	fixture(async f => {
 		const stop = new AbortController(), components = await f.scopes.openComponents(await f.scopes.allocate(CATALOG), { signal: stop.signal });
 		const cancel = () => { void components.close().catch(() => undefined); }; context.signal.addEventListener('abort', cancel, { once: true });
 		try {
@@ -34,11 +34,11 @@ test('Lightscaper Scope vends its actual ticket transport beyond the open reques
 			await transport.close({ id: ticket.id }); await assert.rejects(transport.read(ticket, 0, 1)); assert.equal(replacements, 0);
 			await f.scopes.close(); await f.reopen();
 		} finally { context.signal.removeEventListener('abort', cancel); await components.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper component retirement quiesces an idle real writer while joining its independent ticket range', { timeout: 15_000 }, async context => {
-	await fixture(async f => {
+test('Lightscaper component retirement quiesces an idle real writer while joining its independent ticket range', { timeout: 15_000 }, async context =>
+	fixture(async f => {
 		const scope = await f.scopes.allocate(CATALOG), components = await f.scopes.openComponents(scope), value = await publish(components);
 		const allocation = f.scopes.describe(scope); assert.ok(allocation);
 		assert.ok(components.originalTickets); const transport = components.originalTickets.transport, ticket = readTicket(await transport.open(value.request), value.request);
@@ -55,11 +55,11 @@ test('Lightscaper component retirement quiesces an idle real writer while joinin
 				gate.release(); await assert.rejects(reading); await closing; await transport.close({ id: ticket.id });
 			} finally { gate.release(); context.signal.removeEventListener('abort', cancel); await writer.abort(); await Promise.allSettled([reading, closing]); }
 		});
-	});
-});
+	})
+);
 
-test('Lightscaper parent Scope Close joins the real held ticket read before physical owners and exclusion retire', { timeout: 15_000 }, async context => {
-	await fixture(async f => {
+test('Lightscaper parent Scope Close joins the real held ticket read before physical owners and exclusion retire', { timeout: 15_000 }, async context =>
+	fixture(async f => {
 		const scope = await f.scopes.allocate(CATALOG), components = await f.scopes.openComponents(scope), value = await publish(components);
 		assert.ok(components.originalTickets); const transport = components.originalTickets.transport, ticket = readTicket(await transport.open(value.request), value.request);
 		const allocation = f.scopes.describe(scope); assert.ok(allocation);
@@ -73,5 +73,5 @@ test('Lightscaper parent Scope Close joins the real held ticket read before phys
 				gate.release(); await assert.rejects(reading); await closing; await transport.close({ id: ticket.id }); await f.reopen();
 			} finally { gate.release(); context.signal.removeEventListener('abort', cancel); await Promise.allSettled([reading, closing]); }
 		});
-	});
-});
+	})
+);

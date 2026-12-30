@@ -11,8 +11,8 @@ import { rawWorkerFixtureV1 } from './helpers/lightscaper-raw-worker-current-fix
 import { nativeRawOriginalsFixtureCurrentV1 as fixture } from './helpers/lightscaper-native-raw-originals-fixture-current.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
 
-void test('Actual Current canonical whole Web fallback retains the original Photo request captured before native availability resolves', { timeout: 15000, concurrency: false }, async context => {
- await fixture(context, async f => {
+void test('Actual Current canonical whole Web fallback retains the original Photo request captured before native availability resolves', { timeout: 15000, concurrency: false }, async context =>
+ fixture(context, async f => {
   const workers = await rawWorkerFixtureV1(), wasm = new Uint8Array(await readFile(new URL('../runtime-assets/libraw/0.22.2/libraw.wasm', import.meta.url)));
   await f.native.close(); await f.components.close(); await f.scopes.close();
   // The actual Main producer explicitly has no available decoder. It still
@@ -59,5 +59,5 @@ void test('Actual Current canonical whole Web fallback retains the original Phot
   try { await scopes.close(); } catch (error) { errors.push(error); }
   if (errors.length) throw new AggregateError([...(failed ? [primary] : []), ...errors], 'Actual native/Web fallback owners did not retire.', { cause: errors[0] });
   if (failed) throw primary;
- });
-});
+ })
+);

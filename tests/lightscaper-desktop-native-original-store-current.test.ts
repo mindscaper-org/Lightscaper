@@ -30,8 +30,8 @@ async function owned(run: (store: LightscaperNativeOriginalStoreCurrentV1, appDa
 	finally { await store?.close(); await rm(appDataPath, { recursive: true, force: true }); }
 }
 
-test('Lightscaper native Original streamed bytes and SQLite binding survive close and reopen', async () => {
-	await owned(async (store, appDataPath) => {
+test('Lightscaper native Original streamed bytes and SQLite binding survive close and reopen', async () =>
+	owned(async (store, appDataPath) => {
 		const descriptor = original(), stored = await store.store(descriptor, chunks(PAYLOAD));
 		assert.deepEqual(stored, descriptor); await store.verify(descriptor);
 		assert.deepEqual(await store.read(descriptor, 2, 9), new Uint8Array(PAYLOAD.subarray(2, 11)));
@@ -41,11 +41,11 @@ test('Lightscaper native Original streamed bytes and SQLite binding survive clos
 		const reopened = await LightscaperNativeOriginalStoreCurrentV1.open({ appDataPath });
 		try { await reopened.verify(descriptor); assert.deepEqual(await reopened.read(descriptor, 0, PAYLOAD.length), new Uint8Array(PAYLOAD)); }
 		finally { await reopened.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native Original deduplication preserves caller metadata aliases over one exact physical binding', async () => {
-	await owned(async (store) => {
+test('Lightscaper native Original deduplication preserves caller metadata aliases over one exact physical binding', async () =>
+	owned(async (store) => {
 		const first = original(), alias = original(PAYLOAD, { id: 'source-2', name: 'Another exact name.png' });
 		await store.store(first, chunks(PAYLOAD));
 		assert.deepEqual(await store.store(alias, chunks(PAYLOAD)), alias);
@@ -54,11 +54,11 @@ test('Lightscaper native Original deduplication preserves caller metadata aliase
 		await assert.rejects(store.store(original(different), chunks(different)));
 		await assert.rejects(store.store(original(PAYLOAD.subarray(1)), chunks(PAYLOAD.subarray(1))));
 		await store.verify(first);
-	});
-});
+	})
+);
 
-test('Lightscaper native Original same-key concurrent conflicting streams cannot overwrite their winner', async () => {
-	await owned(async store => {
+test('Lightscaper native Original same-key concurrent conflicting streams cannot overwrite their winner', async () =>
+	owned(async store => {
 		const other = Buffer.from(PAYLOAD); other[0] = other[0] ^ 1;
 		const inputs = [original(), original(other)], bytes = [PAYLOAD, other];
 		const results = await Promise.allSettled(inputs.map((descriptor, index) => store.store(descriptor, chunks(bytes[index]))));
@@ -67,11 +67,11 @@ test('Lightscaper native Original same-key concurrent conflicting streams cannot
 		const index = results.findIndex(value => value.status === 'fulfilled');
 		await store.verify(inputs[index]);
 		assert.deepEqual(await store.read(inputs[index], 0, PAYLOAD.length), new Uint8Array(bytes[index]));
-	});
-});
+	})
+);
 
-test('Lightscaper native Original queued writes retain their admitted descriptor before caller mutation', async () => {
-	await owned(async store => {
+test('Lightscaper native Original queued writes retain their admitted descriptor before caller mutation', async () =>
+	owned(async store => {
 		const entered = deferred<void>(), release = deferred<void>();
 		async function* held(): AsyncGenerator<Uint8Array> { entered.resolve(); await release.promise; yield PAYLOAD; }
 		const first = store.store(original(), held());
@@ -89,11 +89,11 @@ test('Lightscaper native Original queued writes retain their admitted descriptor
 		} finally {
 			release.resolve(); await Promise.allSettled([first, ...(queued ? [queued] : [])]);
 		}
-	});
-});
+	})
+);
 
-test('Lightscaper native Original admission registers work before a descriptor triggers reentrant close', async () => {
-	await owned(async store => {
+test('Lightscaper native Original admission registers work before a descriptor triggers reentrant close', async () =>
+	owned(async store => {
 		const entered = deferred<void>(), release = deferred<void>();
 		async function* held(): AsyncGenerator<Uint8Array> { entered.resolve(); await release.promise; yield PAYLOAD; }
 		let closing: Promise<void> | undefined;
@@ -104,8 +104,8 @@ test('Lightscaper native Original admission registers work before a descriptor t
 			assert.ok(closing); assert.equal(await remainsPending(closing), true);
 			release.resolve(); assert.deepEqual(await work, original()); await closing;
 		} finally { release.resolve(); await Promise.allSettled([work, ...(closing ? [closing] : [])]); }
-	});
-});
+	})
+);
 
 test('Lightscaper native Original failed short, long and corrupt streams publish no physical binding', async () => {
 	for (const variant of ['short', 'long', 'digest'] as const) {
@@ -132,8 +132,8 @@ test('Lightscaper native Original writer refuses oversized and non-byte chunks a
 	}
 });
 
-test('Lightscaper native Original writer accepts a reused producer buffer without retaining prior chunks', async () => {
-	await owned(async store => {
+test('Lightscaper native Original writer accepts a reused producer buffer without retaining prior chunks', async () =>
+	owned(async store => {
 		const bytes = Uint8Array.of(1, 2, 3, 4, 5, 6), reusable = new Uint8Array(3);
 		async function* produce(): AsyncGenerator<Uint8Array> {
 			reusable.set(bytes.subarray(0, 3)); yield reusable;
@@ -142,19 +142,19 @@ test('Lightscaper native Original writer accepts a reused producer buffer withou
 		}
 		const descriptor = original(bytes); await store.store(descriptor, produce());
 		assert.deepEqual(await store.read(descriptor, 0, bytes.length), bytes);
-	});
-});
+	})
+);
 
-test('Lightscaper native Original pre-abort refuses work before acquiring its producer', async () => {
-	await owned(async store => {
+test('Lightscaper native Original pre-abort refuses work before acquiring its producer', async () =>
+	owned(async store => {
 		const controller = new AbortController(); controller.abort(); let opened = false;
 		const source: AsyncIterable<Uint8Array> = { [Symbol.asyncIterator]() { opened = true; return chunks(PAYLOAD); } };
 		await assert.rejects(store.store(original(), source, { signal: controller.signal })); assert.equal(opened, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native Original abort and close join a held next result and fence all new admission', { timeout: 10_000 }, async () => {
-	await owned(async store => {
+test('Lightscaper native Original abort and close join a held next result and fence all new admission', { timeout: 10_000 }, async () =>
+	owned(async store => {
 		const entered = deferred<void>(), release = deferred<IteratorResult<Uint8Array>>();
 		const controller = new AbortController(); let calls = 0, returned = false;
 		const source: AsyncIterable<Uint8Array> = { [Symbol.asyncIterator]() { return {
@@ -171,35 +171,35 @@ test('Lightscaper native Original abort and close join a held next result and fe
 			release.resolve({ done: false, value: new Uint8Array(PAYLOAD) });
 			await refused; await closing; assert.equal(returned, true); await store.close();
 		} finally { release.resolve({ done: false, value: new Uint8Array(PAYLOAD) }); await refused; await closing; }
-	});
-});
+	})
+);
 
-test('Lightscaper native Original read verifies actual file bytes and refuses same-length corruption and missing files', async () => {
-	await owned(async (store, appDataPath) => {
+test('Lightscaper native Original read verifies actual file bytes and refuses same-length corruption and missing files', async () =>
+	owned(async (store, appDataPath) => {
 		const descriptor = original(); await store.store(descriptor, chunks(PAYLOAD)); await store.verify(descriptor);
 		const path = lightscaperNativePhotoOriginalBodyPathCurrentV1(deriveLightscaperNativePhotoOriginalPathsCurrentV1(appDataPath), descriptor.contentSha256);
 		await chmod(path, 0o600); await writeFile(path, Buffer.alloc(PAYLOAD.length, 7));
 		await assert.rejects(store.verify(descriptor)); await assert.rejects(store.read(descriptor, 0, 1));
 		await rm(path); await assert.rejects(store.verify(descriptor));
-	});
-});
+	})
+);
 
-test('Lightscaper native Original range reader enforces scalar bounds and the one-MiB response ceiling', async () => {
-	await owned(async store => {
+test('Lightscaper native Original range reader enforces scalar bounds and the one-MiB response ceiling', async () =>
+	owned(async store => {
 		const bytes = Buffer.alloc(LIGHTSCAPER_NATIVE_ORIGINAL_CHUNK_BYTES_CURRENT_V1 + 1, 42), descriptor = original(bytes);
 		await store.store(descriptor, chunks(bytes, LIGHTSCAPER_NATIVE_ORIGINAL_CHUNK_BYTES_CURRENT_V1));
 		assert.equal((await store.read(descriptor, 1, LIGHTSCAPER_NATIVE_ORIGINAL_CHUNK_BYTES_CURRENT_V1)).length, LIGHTSCAPER_NATIVE_ORIGINAL_CHUNK_BYTES_CURRENT_V1);
 		for (const [offset, length] of [[-1, 1], [0.5, 1], [0, 0], [0, 1.5], [0, bytes.length], [bytes.length, 1], [Number.MAX_SAFE_INTEGER, 1]]) {
 			await assert.rejects(store.read(descriptor, offset, length));
 		}
-	});
-});
+	})
+);
 
-test('Lightscaper native Original refuses a symlinked digest target without touching the foreign file', { skip: process.platform === 'win32' }, async () => {
-	await owned(async (store, appDataPath) => {
+test('Lightscaper native Original refuses a symlinked digest target without touching the foreign file', { skip: process.platform === 'win32' }, async () =>
+	owned(async (store, appDataPath) => {
 		const descriptor = original(), paths = deriveLightscaperNativePhotoOriginalPathsCurrentV1(appDataPath);
 		const path = lightscaperNativePhotoOriginalBodyPathCurrentV1(paths, descriptor.contentSha256), outside = join(appDataPath, 'foreign-original');
 		await writeFile(outside, PAYLOAD); await mkdir(dirname(path), { recursive: true }); await symlink(outside, path);
 		await assert.rejects(store.store(descriptor, chunks(PAYLOAD))); assert.deepEqual(await readFile(outside), PAYLOAD);
-	});
-});
+	})
+);

@@ -6,8 +6,8 @@ import { normalizePhotoDocumentCurrentV1 } from '../src/lightscaper/catalog/phot
 import { scopedCollectionNativeFixtureCurrentV1 as fixture, scopedCollectionNativeShaCurrentV1 as sha,
 	remainsPending } from './helpers/lightscaper-scoped-collection-originals-integration-fixture-current.ts';
 
-for (const kind of ['manual', 'smart', 'saved'] as const) test(`Native ${kind} collection authenticates all six Photo authorities and delivers real staged File bodies`, { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+for (const kind of ['manual', 'smart', 'saved'] as const) test(`Native ${kind} collection authenticates all six Photo authorities and delivers real staged File bodies`, { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		await f.capture(async view => {
 			const ids = f.photos.map(photo => photo.id); if (kind === 'saved') ids.reverse();
 			assert.deepEqual(view.photos.map(photo => photo.binding.photoId), ids);
@@ -21,11 +21,11 @@ for (const kind of ['manual', 'smart', 'saved'] as const) test(`Native ${kind} c
 			});
 		}, { signal: context.signal }, kind);
 		assert.deepEqual(f.counts(), { opens: 1, closes: 1, singles: 0, stages: 0 });
-	});
-});
+	})
+);
 
-test('Native collection holds each locator pin after root release and retires it only after whole consumer settles', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+test('Native collection holds each locator pin after root release and retires it only after whole consumer settles', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const keys = [...new Set(f.photos.map(photo => photo.original.storageKey))];
 		await f.capture(async view => {
 			await view.withOriginal(view.photos[0].binding.photoId, async body => {
@@ -39,11 +39,11 @@ test('Native collection holds each locator pin after root release and retires it
 		});
 		for (const key of keys) { await f.roots(key, false); await f.components.media.deleteAsset(key); assert.equal(await f.components.media.getAssetMetadata(key), null); }
 		assert.equal(f.counts().closes, 1); assert.equal(f.counts().stages, 0);
-	});
-});
+	})
+);
 
-for (const failure of ['same-key-root', 'different-key-body'] as const) test(`Native complete collection refuses missing later ${failure} without delivering a prefix`, { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+for (const failure of ['same-key-root', 'different-key-body'] as const) test(`Native complete collection refuses missing later ${failure} without delivering a prefix`, { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const selected = f.photos[failure === 'same-key-root' ? 2 : 3];
 		await f.components.media.catalogOriginals.release(selected.catalogId, [selected.id]);
 		if (failure === 'different-key-body') await f.components.media.deleteAsset(selected.original.storageKey);
@@ -54,11 +54,11 @@ for (const failure of ['same-key-root', 'different-key-body'] as const) test(`Na
 		// no surviving first-prefix native pin.
 		await f.roots('collection-shared', false); await f.components.media.deleteAsset('collection-shared');
 		assert.equal(await f.components.media.getAssetMetadata('collection-shared'), null);
-	});
-});
+	})
+);
 
-for (const kind of ['original', 'lut', 'brush'] as const) test(`Native collection joins escaped ${kind} child before real group/File retirement`, { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+for (const kind of ['original', 'lut', 'brush'] as const) test(`Native collection joins escaped ${kind} child before real group/File retirement`, { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const entered = f.gate(), release = f.gate(); let child: Promise<unknown> | undefined;
 		const work = f.capture(view => {
 			const hold = async (bytes: Uint8Array) => { assert.ok(bytes.byteLength); entered.release(); await release.promise; };
@@ -70,21 +70,21 @@ for (const kind of ['original', 'lut', 'brush'] as const) test(`Native collectio
 			assert.equal(await remainsPending(work), true); release.release(); assert.equal(await work, 'outer returned'); await child;
 			assert.equal(f.counts().closes, 1); assert.equal(f.counts().stages, 0);
 		} finally { release.release(); await Promise.allSettled([work, child]); }
-	});
-});
+	})
+);
 
-test('Native collection final full Photo/index fence refuses an actual catalog edit before group cleanup completes', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+test('Native collection final full Photo/index fence refuses an actual catalog edit before group cleanup completes', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		await assert.rejects(f.capture(async () => {
 			assert.equal(f.counts().closes, 0); const photo = f.photos[0];
 			await f.components.catalog.savePhoto(normalizePhotoDocumentCurrentV1({ ...photo, metadata: { ...photo.metadata, caption: 'Changed while exporting' } }), photo.revision);
 		}), /changed|revision|conflict/iu);
 		assert.equal(f.counts().closes, 1); assert.equal(f.counts().stages, 0);
-	});
-});
+	})
+);
 
-test('Native collection cancellation joins held actual OPFS-port write, group ticket and Session before cleanup', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+test('Native collection cancellation joins held actual OPFS-port write, group ticket and Session before cleanup', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const entered = f.gate(), release = f.gate(), stop = new AbortController(), reason = Symbol('Native group cancelled');
 		f.storage.hooks.write = async () => { entered.release(); await release.promise; };
 		let delivered = 0;
@@ -95,5 +95,5 @@ test('Native collection cancellation joins held actual OPFS-port write, group ti
 			const result = await outcome; assert.equal(result.okay, false); assert.equal(Object.is(result.error, reason), true);
 			await closing; assert.equal(delivered, 0); assert.equal(f.counts().closes, 1); assert.equal(f.counts().stages, 0);
 		} finally { release.release(); await Promise.allSettled([work, outcome]); }
-	});
-});
+	})
+);

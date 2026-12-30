@@ -64,8 +64,8 @@ test('Lightscaper native settings SQL bounds scope and lossless key geometry wit
 	} finally { db.close(); }
 });
 
-test('Lightscaper native settings persists exact UTF16 key bytes and opaque values across real file reopen without rewriting rows', async () => {
-	await fixture(async path => {
+test('Lightscaper native settings persists exact UTF16 key bytes and opaque values across real file reopen without rewriting rows', async () =>
+	fixture(async path => {
 		let db = new DatabaseSync(path);
 		try {
 			initialize(db); db.prepare('INSERT INTO native_photo_settings VALUES(?,?,?)').run('anchor', Uint8Array.of(0xd8, 0, 0, 0), Uint8Array.of(0, 1, 255));
@@ -74,8 +74,8 @@ test('Lightscaper native settings persists exact UTF16 key bytes and opaque valu
 			assert.ok(row); assert.equal(row.scope, 'anchor'); assert.deepEqual(row.key, Uint8Array.of(0xd8, 0, 0, 0)); assert.deepEqual(row.payload, Uint8Array.of(0, 1, 255));
 			db.close(); assert.deepEqual(await readFile(path), before);
 		} finally { if (db.isOpen) db.close(); }
-	});
-});
+	})
+);
 
 test('Lightscaper native settings fixed inspector authenticates actual read-only SQLite without repair or initialization', async () => {
 	const empty = new DatabaseSync(':memory:');
@@ -91,8 +91,8 @@ test('Lightscaper native settings fixed inspector authenticates actual read-only
 });
 
 for (const mode of ['foreign-table', 'foreign-app', 'future-version', 'extra-table', 'extra-trigger', 'weakened-table'] as const) {
-	test(`Lightscaper native settings refuses ${mode} without altering actual foreign database bytes`, async () => {
-		await fixture(async path => {
+	test(`Lightscaper native settings refuses ${mode} without altering actual foreign database bytes`, async () =>
+		fixture(async path => {
 			let db = new DatabaseSync(path);
 			try {
 				if (mode === 'foreign-table') db.exec('CREATE TABLE foreign_bytes(value BLOB); INSERT INTO foreign_bytes VALUES(zeroblob(7))');
@@ -103,8 +103,8 @@ for (const mode of ['foreign-table', 'foreign-app', 'future-version', 'extra-tab
 				db.close(); const before = await readFile(path); db = new DatabaseSync(path);
 				assert.throws(() => initialize(db)); assert.equal(db.isTransaction, false); db.close(); assert.deepEqual(await readFile(path), before);
 			} finally { if (db.isOpen) db.close(); }
-		});
-	});
+		})
+	);
 }
 
 test('Lightscaper native settings initialization never commandeers an existing transaction', () => {

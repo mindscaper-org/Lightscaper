@@ -47,8 +47,8 @@ async function heldUpload(store: Store, entered: ReturnType<typeof deferred<void
 	})());
 }
 
-test('Lightscaper native collapsed owner has a genuine method after seed and persists grouping metadata through reopen without Original bodies', async () => {
-	await fixture(async directory => {
+test('Lightscaper native collapsed owner has a genuine method after seed and persists grouping metadata through reopen without Original bodies', async () =>
+	fixture(async directory => {
 		const f = await seedOwner(directory, 130, large); let store = await Store.open({ appDataPath: directory });
 		try {
 			const first = await read(store); assert.deepEqual(first.items, []); assert.ok(first.continuation?.pending);
@@ -57,11 +57,11 @@ test('Lightscaper native collapsed owner has a genuine method after seed and per
 			await assert.rejects(read(store, { continuation: first.continuation }), /signature|authentication|progress/iu);
 			assert.deepEqual(await collect(store), [photoId(0)]);
 		} finally { await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native collapsed owner captures detached query and nested cursor before held Original work', async () => {
-	await fixture(async directory => {
+test('Lightscaper native collapsed owner captures detached query and nested cursor before held Original work', async () =>
+	fixture(async directory => {
 		await seedOwner(directory, 130, large); const store = await Store.open({ appDataPath: directory }), entered = deferred<void>(), release = deferred<void>();
 		let upload: Promise<void> | undefined, page: Promise<PhotoStackQueryPageV2> | undefined, resumed: Promise<PhotoStackQueryPageV2> | undefined;
 		try {
@@ -74,11 +74,11 @@ test('Lightscaper native collapsed owner captures detached query and nested curs
 			assert.ok((await page).continuation?.pending); assert.ok((await resumed).continuation?.pending);
 			assert.equal((await resumed).items.length, 0);
 		} finally { release.resolve(); await Promise.allSettled([upload, page, resumed]); await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native collapsed owner rejects getters and preserves exact opaque cancellation while queued', async () => {
-	await fixture(async directory => {
+test('Lightscaper native collapsed owner rejects getters and preserves exact opaque cancellation while queued', async () =>
+	fixture(async directory => {
 		await seedOwner(directory, 2); const store = await Store.open({ appDataPath: directory }), entered = deferred<void>(), release = deferred<void>();
 		let upload: Promise<void> | undefined, hostile: Promise<PhotoStackQueryPageV2> | undefined, stopped: Promise<PhotoStackQueryPageV2> | undefined, invoked = 0, traps = 0;
 		const caller = new AbortController(), reason = new Proxy({}, { get() { traps++; throw Error('Opaque reason read.'); }, getPrototypeOf() { traps++; throw Error('Opaque reason prototype.'); } });
@@ -93,11 +93,11 @@ test('Lightscaper native collapsed owner rejects getters and preserves exact opa
 			release.resolve(); await upload; await refused; await cancelled; assert.equal(invoked, 0); assert.equal(traps, 0);
 			assert.equal((await read(store)).totalCount, 2);
 		} finally { release.resolve(); await Promise.allSettled([upload, hostile, stopped]); await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native collapsed owner close fences new reads and joins a pending admitted read behind real file work', async () => {
-	await fixture(async directory => {
+test('Lightscaper native collapsed owner close fences new reads and joins a pending admitted read behind real file work', async () =>
+	fixture(async directory => {
 		await seedOwner(directory, 130, large); const store = await Store.open({ appDataPath: directory }), entered = deferred<void>(), release = deferred<void>();
 		let upload: Promise<void> | undefined, page: Promise<PhotoStackQueryPageV2> | undefined, closing: Promise<void> | undefined;
 		try {
@@ -106,11 +106,11 @@ test('Lightscaper native collapsed owner close fences new reads and joins a pend
 			await assert.rejects(read(store), { code: 'CATALOG_CLOSED' });
 			release.resolve(); await upload; assert.ok((await page).continuation?.pending); await closing; assert.equal(store.close(), closing);
 		} finally { release.resolve(); await Promise.allSettled([upload, page, closing]); await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native collapsed owner registers its read before Proxy admission can request close', async () => {
-	await fixture(async directory => {
+test('Lightscaper native collapsed owner registers its read before Proxy admission can request close', async () =>
+	fixture(async directory => {
 		await seedOwner(directory, 2); const store = await Store.open({ appDataPath: directory }); let closing: Promise<void> | undefined, trapped = false;
 		try {
 			await read(store);
@@ -118,5 +118,5 @@ test('Lightscaper native collapsed owner registers its read before Proxy admissi
 			const page = read(store, borrowed); assert.equal(trapped, true); assert.ok(closing);
 			assert.equal((await page).totalCount, 2); await closing; await assert.rejects(read(store), { code: 'CATALOG_CLOSED' });
 		} finally { await store.close(); }
-	});
-});
+	})
+);

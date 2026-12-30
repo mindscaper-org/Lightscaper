@@ -6,8 +6,8 @@ import { getLightscaperNativePhotoMediaAssetCurrentV1 as get,
 import { nativeMediaAssetFixtureCurrentV1 as fixture, nativeMediaAssetPublicationCurrentV1 as publish } from './helpers/lightscaper-native-photo-media-assets-fixture-current.ts';
 
 for (const mode of ['ignored', 'reinserted'] as const) {
-	test(`Lightscaper native asset deletion refuses a real ${mode} binding deletion and rolls back its asset`, async () => {
-		await fixture(async f => {
+	test(`Lightscaper native asset deletion refuses a real ${mode} binding deletion and rolls back its asset`, async () =>
+		fixture(async f => {
 			const { binding } = await publish(f);
 			const trigger = mode === 'ignored'
 				? "CREATE TRIGGER binding_delete_postcondition BEFORE DELETE ON native_photo_original_bindings BEGIN SELECT RAISE(IGNORE); END"
@@ -16,6 +16,6 @@ for (const mode of ['ignored', 'reinserted'] as const) {
 			try { assert.throws(() => remove(f.db, 'asset')); }
 			finally { f.db.exec('DROP TRIGGER binding_delete_postcondition'); }
 			assert.equal(f.db.isTransaction, false); assert.ok(get(f.db, 'asset')); await f.originals.verifyBinding(binding);
-		});
-	});
+		})
+	);
 }

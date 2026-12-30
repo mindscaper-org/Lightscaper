@@ -18,8 +18,8 @@ async function expectResourceCloseAbort(work: Promise<unknown>) {
 	assert.equal(rejected, true, 'Resource Close must withhold the late read result after joining its callback.');
 }
 
-test('Lightscaper parent scope Close joins held real stream write and borrowed resource consumer before releasing all child owners', async () => {
-	await fixture(async f => {
+test('Lightscaper parent scope Close joins held real stream write and borrowed resource consumer before releasing all child owners', async () =>
+	fixture(async f => {
 		const scope = await f.scopes.allocate(CATALOG), allocation = f.scopes.describe(scope); assert.ok(allocation);
 		const components = await f.scopes.openComponents(scope), resource = await bundle(61), value = input(851, 4096);
 		await install(components.resources, resource); const luts = await components.resources.cubeLutResources();
@@ -42,32 +42,32 @@ test('Lightscaper parent scope Close joins held real stream write and borrowed r
 		const reopened = await f.reopen(), restored = await reopened.openComponents(await reopened.resume(allocation.namespaceToken));
 		assert.equal(await restored.media.getAssetMetadata(value.original.storageKey), null);
 		const restoredLuts = await restored.resources.cubeLutResources(); await restoredLuts.source.withBytes(resource.lut.reference, bytes => { assert.deepEqual(bytes, resource.lut.bytes); });
-	});
-});
+	})
+);
 
-test('Lightscaper scope allocation options Proxy Close reentry drains accepted capture before parent retirement', async () => {
-	await fixture(async f => {
+test('Lightscaper scope allocation options Proxy Close reentry drains accepted capture before parent retirement', async () =>
+	fixture(async f => {
 		let closing: Promise<void> | undefined, finished = false, closedFirst = false;
 		const options = new Proxy({}, { ownKeys() { closing = f.scopes.close(); void closing.then(() => { if (!finished) closedFirst = true; }); throw Object.freeze({ capture: 'refused' }); } });
 		const pending = f.scopes.allocate(CATALOG, options), outcome = pending.then(() => { finished = true; return true; }, () => { finished = true; return false; });
 		assert.ok(closing); assert.equal(await outcome, false); await closing; assert.equal(closedFirst, false);
-	});
-});
+	})
+);
 
-test('Lightscaper component-open options Proxy Close reentry cannot leave escaped native owners after parent retirement', async () => {
-	await fixture(async f => {
+test('Lightscaper component-open options Proxy Close reentry cannot leave escaped native owners after parent retirement', async () =>
+	fixture(async f => {
 		const scope = await f.scopes.allocate(CATALOG); let closing: Promise<void> | undefined, finished = false, closedFirst = false;
 		const options = new Proxy({}, { ownKeys() { closing = f.scopes.close(); void closing.then(() => { if (!finished) closedFirst = true; }); throw Object.freeze({ open: 'refused' }); } });
 		const pending = f.scopes.openComponents(scope, options), outcome = pending.then(async value => { finished = true; await value.close(); return true; }, () => { finished = true; return false; });
 		assert.ok(closing); assert.equal(await outcome, false); await closing; assert.equal(closedFirst, false);
-	});
-});
+	})
+);
 
-test('Lightscaper real resource consumer may request parent Close without parent releasing its borrowed bytes before callback completion', async () => {
-	await fixture(async f => {
+test('Lightscaper real resource consumer may request parent Close without parent releasing its borrowed bytes before callback completion', async () =>
+	fixture(async f => {
 		const components = await f.scopes.openComponents(await f.scopes.allocate(CATALOG)), resource = await bundle(62); await install(components.resources, resource);
 		const luts = await components.resources.cubeLutResources(); let closing: Promise<void> | undefined;
 		await expectResourceCloseAbort(luts.source.withBytes(resource.lut.reference, async bytes => { closing = f.scopes.close(); assert.equal(await remainsPending(closing), true); assert.deepEqual(bytes, resource.lut.bytes); }));
 		assert.ok(closing); await closing;
-	});
-});
+	})
+);

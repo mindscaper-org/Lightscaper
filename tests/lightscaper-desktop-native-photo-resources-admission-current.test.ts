@@ -7,8 +7,8 @@ import { LightscaperNativePhotoResourcesCurrentV1 } from '../desktop/lightscaper
 import { nativeBrushResourceCurrentV1, nativeCubeResourceCurrentV1, nativeResourceFixtureCurrentV1,
 	nativeResourceBorrowCurrentV1, nativeResourceOpaqueCurrentV1, nativeResourceExactFailureCurrentV1 } from './helpers/lightscaper-native-photo-resources-fixture-current.ts';
 
-for (const family of ['lut', 'brush'] as const) test(`${family}: install synchronously captures borrowed reference and bytes before async authentication`, async () => {
-	await nativeResourceFixtureCurrentV1(async appDataPath => {
+for (const family of ['lut', 'brush'] as const) test(`${family}: install synchronously captures borrowed reference and bytes before async authentication`, async () =>
+	nativeResourceFixtureCurrentV1(async appDataPath => {
 		const owner = await LightscaperNativePhotoResourcesCurrentV1.open({ appDataPath });
 		const resources = family === 'lut' ? await owner.cubeLutResources() : await owner.maskRasterResources();
 		const input = family === 'lut' ? nativeCubeResourceCurrentV1() : nativeBrushResourceCurrentV1();
@@ -19,11 +19,11 @@ for (const family of ['lut', 'brush'] as const) test(`${family}: install synchro
 			assert.deepEqual(await installing, { reference: expected.reference, created: true });
 			await nativeResourceBorrowCurrentV1(resources, expected.reference, bytes => { assert.deepEqual(bytes, expected.bytes); });
 		} finally { await owner.close(); }
-	});
-});
+	})
+);
 
-for (const family of ['lut', 'brush'] as const) test(`${family}: register before Proxy capture closes owner and preserve caller abort over later trap failure`, async () => {
-	await nativeResourceFixtureCurrentV1(async appDataPath => {
+for (const family of ['lut', 'brush'] as const) test(`${family}: register before Proxy capture closes owner and preserve caller abort over later trap failure`, async () =>
+	nativeResourceFixtureCurrentV1(async appDataPath => {
 		const owner = await LightscaperNativePhotoResourcesCurrentV1.open({ appDataPath });
 		const resources = family === 'lut' ? await owner.cubeLutResources() : await owner.maskRasterResources();
 		const input = family === 'lut' ? nativeCubeResourceCurrentV1() : nativeBrushResourceCurrentV1();
@@ -41,11 +41,11 @@ for (const family of ['lut', 'brush'] as const) test(`${family}: register before
 				await nativeResourceBorrowCurrentV1(next, input.reference, bytes => { assert.deepEqual(bytes, input.bytes); }); }
 			finally { await reopened.close(); }
 		} finally { await owner.close(); }
-	});
-});
+	})
+);
 
-test('native resource pre-abort, closed records and byte geometry refuse without getters or reason reflection', async () => {
-	await nativeResourceFixtureCurrentV1(async appDataPath => {
+test('native resource pre-abort, closed records and byte geometry refuse without getters or reason reflection', async () =>
+	nativeResourceFixtureCurrentV1(async appDataPath => {
 		const owner = await LightscaperNativePhotoResourcesCurrentV1.open({ appDataPath }), resources = await owner.maskRasterResources(), input = nativeBrushResourceCurrentV1();
 		const caller = new AbortController(), opaque = nativeResourceOpaqueCurrentV1(); let getters = 0;
 		const ResizableBuffer = ArrayBuffer as new (size: number, options: { maxByteLength: number }) => ArrayBuffer;
@@ -63,11 +63,11 @@ test('native resource pre-abort, closed records and byte geometry refuse without
 			assert.equal(getters, 0); assert.equal(opaque.traps(), 0); assert.equal(getEventListeners(caller.signal, 'abort').length, 0);
 			assert.equal((await resources.put(input.reference, input.bytes)).created, true);
 		} finally { await owner.close(); }
-	});
-});
+	})
+);
 
-test('LUT import uses the captured native Blob body and reuses exact UTF8 bytes; declared overrides and BOM never become authority', async () => {
-	await nativeResourceFixtureCurrentV1(async appDataPath => {
+test('LUT import uses the captured native Blob body and reuses exact UTF8 bytes; declared overrides and BOM never become authority', async () =>
+	nativeResourceFixtureCurrentV1(async appDataPath => {
 		const owner = await LightscaperNativePhotoResourcesCurrentV1.open({ appDataPath }), resources = await owner.cubeLutResources(), input = nativeCubeResourceCurrentV1();
 		class LocalBlob extends Blob { override async arrayBuffer(): Promise<ArrayBuffer> { throw new Error('Borrowed Blob method invoked'); } }
 		try {
@@ -78,5 +78,5 @@ test('LUT import uses the captured native Blob body and reuses exact UTF8 bytes;
 			await assert.rejects(resources.importFile({ size: input.bytes.length, arrayBuffer: async () => input.bytes.buffer } as Blob));
 			await nativeResourceBorrowCurrentV1(resources, input.reference, bytes => { assert.deepEqual(bytes, input.bytes); });
 		} finally { await owner.close(); }
-	});
-});
+	})
+);

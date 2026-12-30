@@ -7,8 +7,8 @@ import test from 'node:test';
 import { registerLightscaperNativePhotoOriginalPinsCurrentV1 as register } from '../desktop/lightscaper-native-photo-original-read-pins-current-v1.ts';
 import { nativeOriginalReaderFixtureCurrentV1 as fixture, Originals, Media, deferred } from './helpers/lightscaper-native-photo-original-reader-fixture-current.ts';
 
-test('Lightscaper native Original pull capacity is four across actual same-namespace Media peers', { timeout: 15_000 }, async () => {
-	await fixture(async f => {
+test('Lightscaper native Original pull capacity is four across actual same-namespace Media peers', { timeout: 15_000 }, async () =>
+	fixture(async f => {
 		const peers: Media[] = [], peerReaders: Originals[] = [];
 		const witness = await open(join(f.appDataPath, 'capacity-native-read-witness'), 'wx');
 		const prototype = Object.getPrototypeOf(witness) as object, descriptor = Object.getOwnPropertyDescriptor(prototype, 'read');
@@ -44,11 +44,11 @@ test('Lightscaper native Original pull capacity is four across actual same-names
 			Object.defineProperty(prototype, 'read', descriptor);
 			for (const reader of peerReaders) await reader.close(); for (const peer of peers) await peer.close();
 		}
-	});
-});
+	})
+);
 
-test('Lightscaper native Original consumer pins refuse4095 without allocating Photo documents', { timeout: 15_000 }, async () => {
-	await fixture(async f => {
+test('Lightscaper native Original consumer pins refuse4095 without allocating Photo documents', { timeout: 15_000 }, async () =>
+	fixture(async f => {
 		const first = register(f.database), second = register(f.database), pins: Array<{ release(): void }> = [];
 		const row = f.database.prepare('SELECT media_content_token FROM native_photo_media_assets WHERE source_id=?').get(f.entry.original.storageKey);
 		assert.ok(row && typeof row.media_content_token === 'string');
@@ -57,15 +57,15 @@ test('Lightscaper native Original consumer pins refuse4095 without allocating Ph
 			assert.throws(() => second.pin(f.entry.original.storageKey, row.media_content_token as string));
 			pins.pop()!.release(); const replacement = second.pin(f.entry.original.storageKey, row.media_content_token); replacement.release();
 		} finally { for (const pin of pins) pin.release(); await first.close(); await second.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native Media close retires unused escaped read reservations before reopening capacity', { timeout: 15_000 }, async () => {
-	await fixture(async f => {
+test('Lightscaper native Media close retires unused escaped read reservations before reopening capacity', { timeout: 15_000 }, async () =>
+	fixture(async f => {
 		const peer = await Media.open({ appDataPath: f.appDataPath }), unused = Array.from({ length: 4 }, () => peer.reserveOriginalRead());
 		await peer.close();
 		const reopened = await Media.open({ appDataPath: f.appDataPath }), next: Array<{ release(): void }> = [];
 		try { for (let index = 0; index < 4; index++) next.push(reopened.reserveOriginalRead()); }
 		finally { for (const reservation of unused) reservation.release(); for (const reservation of next) reservation.release(); await reopened.close(); }
-	});
-});
+	})
+);

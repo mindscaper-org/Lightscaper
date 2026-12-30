@@ -5,8 +5,8 @@ import { consumeLightscaperNativeOriginalPublicationCurrentV1 as consumeOrdinary
 import { assert, readHead, generationChunksCurrentV1 as chunks, digestCurrentV1 as digest,
 	nativeOriginalGenerationFixtureCurrentV1 as fixture, GENERATION_OPTIONS_CURRENT_V1 as options } from './helpers/lightscaper-native-original-generation-fixture-current.ts';
 
-void test('Lightscaper ordinary native asset refuses a head advanced during its genuine file authentication', options, async context => {
-	await fixture(context, async f => {
+void test('Lightscaper ordinary native asset refuses a head advanced during its genuine file authentication', options, async context =>
+	fixture(context, async f => {
 	 const media = await Media.open({ appDataPath: f.appDataPath });
 	 try { await f.hold(async gate => {
 	  const work = f.track(media.writeAsset('ordinary-head-race', new Blob([new Uint8Array(f.bytes)]), { name: 'race.bin' }, { signal: f.signal }));
@@ -23,11 +23,11 @@ void test('Lightscaper ordinary native asset refuses a head advanced during its 
 	   assert.equal(digest(await f.store.readBinding(f.binding, 0, f.bytes.length, { signal: f.signal })), f.binding.contentSha256);
 	  } finally { gate.release(); await Promise.allSettled([work, outcome]); }
 	 }); } finally { await media.close(); }
-	});
-});
+	})
+);
 
-void test('Lightscaper returned ordinary native proof cannot substitute an older generation inside the consuming transaction', options, async context => {
-	await fixture(context, async f => {
+void test('Lightscaper returned ordinary native proof cannot substitute an older generation inside the consuming transaction', options, async context =>
+	fixture(context, async f => {
 	 const admitted = { ...f.binding, storageKey: 'ordinary-before-repair' };
 	 const proof = await f.store.storeBinding(admitted, chunks(f.bytes), { signal: f.signal });
 	 await f.repair(); const winner = readHead(f.db, f.binding); assert.equal(winner.layout, 'generation-v1');
@@ -41,5 +41,5 @@ void test('Lightscaper returned ordinary native proof cannot substitute an older
 	 f.db.exec('BEGIN IMMEDIATE');
 	 try { assert.deepEqual(consumeOrdinary(fresh, f.db), freshBinding); }
 	 finally { if (f.db.isTransaction) f.db.exec('ROLLBACK'); }
-	});
-});
+	})
+);

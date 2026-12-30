@@ -162,8 +162,8 @@ test('simultaneous consumer and source-cleanup failures retain both causes', asy
 	});
 });
 
-test('a seeded malformed pack corpus terminates without unbounded reads or metadata interpretation', async () => {
-	await fc.assert(fc.asyncProperty(fc.uint8Array({ maxLength: 512 }), async (bytes) => {
+test('a seeded malformed pack corpus terminates without unbounded reads or metadata interpretation', async () =>
+	fc.assert(fc.asyncProperty(fc.uint8Array({ maxLength: 512 }), async (bytes) => {
 		await assert.rejects(readPhotoCatalogPackV1(split(bytes), async (_photo, original) => { await collect(original); }));
-	}), { seed: 174_807, numRuns: 300 });
-});
+	}), { seed: 174_807, numRuns: 300 })
+);

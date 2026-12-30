@@ -10,8 +10,8 @@ import { assert, nativeOriginalInspectionFixtureCurrentV1 as fixture,
 	INSPECTION_OPTIONS_CURRENT_V1 as options } from './helpers/lightscaper-native-original-inspection-fixture-current.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
-void test('Lightscaper native inspection refuses shared four-read capacity before physical IO', options, async t => {
-	await fixture(t, async f => {
+void test('Lightscaper native inspection refuses shared four-read capacity before physical IO', options, async t =>
+	fixture(t, async f => {
 		const other = await Media.open({ appDataPath: f.appDataPath });
 		const slots = Array.from({ length: 4 }, () => other.reserveOriginalRead());
 		try { await f.hold(async gate => {
@@ -20,11 +20,11 @@ void test('Lightscaper native inspection refuses shared four-read capacity befor
 			await Promise.resolve(); assert.equal(entered, false);
 		}); } finally { for (const slot of slots) slot.release(); await other.close(); }
 		assert.deepEqual(await f.inspect(), { status: 'present' });
-	});
-});
+	})
+);
 
-void test('Lightscaper native held inspection pins the actual asset across independently opened Media owners', options, async t => {
-	await fixture(t, async f => {
+void test('Lightscaper native held inspection pins the actual asset across independently opened Media owners', options, async t =>
+	fixture(t, async f => {
 		const other = await Media.open({ appDataPath: f.appDataPath });
 		try { await f.hold(async gate => {
 			const work = f.inspect(); void work.catch(() => undefined);
@@ -40,8 +40,8 @@ void test('Lightscaper native held inspection pins the actual asset across indep
 			}
 			assert.deepEqual(await work, { status: 'present' }); unpinned(f.db, 'asset');
 		}); } finally { await other.close(); }
-	});
-});
+	})
+);
 
 /** Permanent quarantine is isolated from the parent's namespace registry.
  * The worker still performs/join real FS reads and actual close afterward. */

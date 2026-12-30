@@ -188,10 +188,10 @@ test('restored native cut admission refuses unknown/default/opaque values before
 });
 
 test(`V5 restored allocated runtime3 Close joins an acknowledged IndexedDB read and retains the ${cutOutcomes['completed-ack']} pair`,
-	{ concurrency: false }, async () => { await heldRestoredCacheRead(false); });
+	{ concurrency: false }, async () => heldRestoredCacheRead(false));
 
 test('V5 restored allocated runtime3 Close preserves opaque held-read failure, committed cache, original custody and default library',
-	{ concurrency: false }, async () => { await heldRestoredCacheRead(true); });
+	{ concurrency: false }, async () => heldRestoredCacheRead(true));
 
 // This explicit Node event port exercises the owning transaction join. Browser
 // cuts still provide the independent proof of native request/terminal ordering.

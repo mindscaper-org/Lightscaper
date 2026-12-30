@@ -5,8 +5,8 @@ import { LightscaperNativePhotoMediaCurrentV1 as Media } from '../desktop/lights
 import { assert, nativeOriginalInspectionFixtureCurrentV1 as fixture,
 	INSPECTION_OPTIONS_CURRENT_V1 as options } from './helpers/lightscaper-native-original-inspection-fixture-current.ts';
 
-void test('Lightscaper native one-shot inspection refuses a head switched during its real held body read', options, async t => {
-	await fixture(t, async f => {
+void test('Lightscaper native one-shot inspection refuses a head switched during its real held body read', options, async t =>
+	fixture(t, async f => {
 		const peer = await Media.open({ appDataPath: f.appDataPath });
 		try {
 			await f.hold(async gate => {
@@ -16,5 +16,5 @@ void test('Lightscaper native one-shot inspection refuses a head switched during
 			});
 			assert.deepEqual(await f.inspect(), { status: 'present' });
 		} finally { await peer.close(); }
-	});
-});
+	})
+);

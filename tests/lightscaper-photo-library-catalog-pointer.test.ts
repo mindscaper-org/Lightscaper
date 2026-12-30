@@ -239,14 +239,14 @@ async function withNavigator<Result>(value: unknown, operation: () => Promise<Re
 	}
 }
 
-test('the default initializer requires the actual shared browser lock before storage admission', async () => {
-	await withNavigator({}, async () => {
+test('the default initializer requires the actual shared browser lock before storage admission', async () =>
+	withNavigator({}, async () => {
 		const f = fixture();
 		const { exclusive: _exclusive, ...ports } = f.ports;
 		await assert.rejects(openDefaultPhotoCatalogV1(ports, { name: 'Photo library' }), /requires browser project locks/iu);
 		assert.deepEqual(f.calls, []);
-	});
-});
+	})
+);
 
 test('the default initializer uses and releases the fixed shared Lightscaper lock namespace', async () => {
 	const names: string[] = [];

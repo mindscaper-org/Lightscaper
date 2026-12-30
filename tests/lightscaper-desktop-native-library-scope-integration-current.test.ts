@@ -21,8 +21,8 @@ async function publish(components: Components, orientation: 1 | 3 | 6, label: st
 	await components.settings.settingsRepository.put('same-settings-key', { label }); return value;
 }
 
-test('Lightscaper two native generations and default physically isolate same catalog Photo asset and settings keys with real different bytes', async () => {
-	await fixture(async f => {
+test('Lightscaper two native generations and default physically isolate same catalog Photo asset and settings keys with real different bytes', async () =>
+	fixture(async f => {
 		const defaultScope = await f.scopes.openDefault(), a = await f.scopes.allocate(CATALOG), b = await f.scopes.allocate(CATALOG);
 		assert.equal(f.scopes.describe(defaultScope), null); const allocationA = f.scopes.describe(a), allocationB = f.scopes.describe(b); assert.ok(allocationA && allocationB);
 		assert.notEqual(allocationA.namespaceToken, allocationB.namespaceToken);
@@ -44,11 +44,11 @@ test('Lightscaper two native generations and default physically isolate same cat
 		assert.deepEqual(await read(restoredA.media, values[1].photo.original), values[1].bytes); assert.deepEqual(await read(restoredB.media, values[2].photo.original), values[2].bytes);
 		assert.deepEqual(await restoredA.settings.settingsRepository.get('same-settings-key'), { label: 'first' });
 		assert.deepEqual(await restoredB.settings.settingsRepository.get('same-settings-key'), { label: 'second' });
-	});
-});
+	})
+);
 
-test('Lightscaper scoped selected settings never inherit true fixed anchor values or its atomic publication capability', async () => {
-	await fixture(async f => {
+test('Lightscaper scoped selected settings never inherit true fixed anchor values or its atomic publication capability', async () =>
+	fixture(async f => {
 		const anchor = await Settings.open({ appDataPath: f.directory, scope: 'anchor' });
 		try {
 			await anchor.settingsRepository.put('anchor-only', 'actual fixed anchor');
@@ -61,11 +61,11 @@ test('Lightscaper scoped selected settings never inherit true fixed anchor value
 			assert.equal(await anchor.settingsRepository.get('anchor-only'), 'actual fixed anchor');
 			assert.deepEqual(await anchor.settingsRepository.readEntry('history'), { present: false });
 		} finally { await anchor.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper same native LUT and brush keys require independent actual installation in each generation', async () => {
-	await fixture(async f => {
+test('Lightscaper same native LUT and brush keys require independent actual installation in each generation', async () =>
+	fixture(async f => {
 		const a = await f.scopes.openComponents(await f.scopes.allocate(CATALOG)), b = await f.scopes.openComponents(await f.scopes.allocate(CATALOG)), resource = await bundle(31);
 		await install(a.resources, resource); const lutA = await a.resources.cubeLutResources(), lutB = await b.resources.cubeLutResources();
 		const brushA = await a.resources.maskRasterResources(), brushB = await b.resources.maskRasterResources();
@@ -75,11 +75,11 @@ test('Lightscaper same native LUT and brush keys require independent actual inst
 		await assert.rejects(brushB.source.withBytes(resource.brushes[0].reference, () => { assert.fail('Uninstalled generation must not read another scope brush.'); }));
 		await install(b.resources, resource); await lutB.source.withBytes(resource.lut.reference, bytes => { assert.deepEqual(bytes, resource.lut.bytes); });
 		await brushB.source.withBytes(resource.brushes[0].reference, bytes => { assert.deepEqual(bytes, resource.brushes[0].bytes); });
-	});
-});
+	})
+);
 
-test('Lightscaper native scope catalog verifier authenticates the complete Current retained closure through its own resource owner', async () => {
-	await fixture(async f => {
+test('Lightscaper native scope catalog verifier authenticates the complete Current retained closure through its own resource owner', async () =>
+	fixture(async f => {
 		const a = await f.scopes.openComponents(await f.scopes.allocate(CATALOG)), b = await f.scopes.openComponents(await f.scopes.allocate(CATALOG));
 		const resources = await Promise.all(Array.from({ length: 6 }, (_, index) => bundle(index + 40))), first = input(1), second = input(3);
 		const make = (value: ReturnType<typeof input>) => normalizePhotoDocumentCurrentV1({ ...fullPhoto(resources), id: value.photo.id,
@@ -92,5 +92,5 @@ test('Lightscaper native scope catalog verifier authenticates the complete Curre
 		await assert.rejects(b.catalog.publishPhotos(CATALOG, 0, [make(second)])); assert.equal(await b.catalog.loadPhoto(CATALOG, second.photo.id), null);
 		for (const resource of resources) await install(b.resources, resource); await b.catalog.publishPhotos(CATALOG, 0, [make(second)]);
 		assert.deepEqual(await a.catalog.loadPhoto(CATALOG, first.photo.id), make(first)); assert.deepEqual(await b.catalog.loadPhoto(CATALOG, second.photo.id), make(second));
-	});
-});
+	})
+);

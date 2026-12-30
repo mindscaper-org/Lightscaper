@@ -22,8 +22,8 @@ async function stage(owner: Owners, entry: Entry, importId: string) {
 	assert.equal(page.roots.length, 1); return page.roots[0];
 }
 
-test('Lightscaper actual Current post-ACK cancellation retains published staged custody and intent until real reopened recovery promotes it', async () => {
-	await fixture(async f => {
+test('Lightscaper actual Current post-ACK cancellation retains published staged custody and intent until real reopened recovery promotes it', async () =>
+	fixture(async f => {
 		const data = await inputs(); await data.install(f); const entry = data.entries[3], cancel = new AbortController();
 		let traps = 0, observed = 0;
 		const reason = new Proxy({}, { get() { traps++; throw Error('Opaque cancellation get'); }, getPrototypeOf() { traps++; throw Error('Opaque cancellation prototype'); } });
@@ -44,11 +44,11 @@ test('Lightscaper actual Current post-ACK cancellation retains published staged 
 		assert.deepEqual(await reopened.catalog.loadPhoto(CATALOG, entry.photo.id), entry.photo);
 		assert.deepEqual(await read(reopened.media, entry.photo.original), entry.bytes); await recover(CATALOG, reopened.ports);
 		assert.equal((await reopened.media.catalogOriginals.readPage({ catalogId: CATALOG, importId: null })).roots.length, 1);
-	});
-});
+	})
+);
 
-test('Lightscaper real recovery releases a staged missing Photo and allows atomic metadata/binding deletion and recreation', async () => {
-	await fixture(async f => {
+test('Lightscaper real recovery releases a staged missing Photo and allows atomic metadata/binding deletion and recreation', async () =>
+	fixture(async f => {
 		const entry = (await inputs()).entries[0], before = await stage(f, entry, 'interrupted-before-photo');
 		await f.close(); const reopened = await f.reopen(); await recover(CATALOG, reopened.ports);
 		assert.equal(await reopened.catalog.loadPhoto(CATALOG, entry.photo.id), null);
@@ -60,11 +60,11 @@ test('Lightscaper real recovery releases a staged missing Photo and allows atomi
 		await reopened.media.catalogOriginals.retain(CATALOG, [reference(entry.photo.original, entry.photo.id)]);
 		const current = (await reopened.media.catalogOriginals.readPage({ catalogId: CATALOG, importId: null })).roots[0];
 		assert.notEqual(current.mediaContentToken, before.mediaContentToken); assert.deepEqual(await read(reopened.media, entry.photo.original), entry.bytes);
-	});
-});
+	})
+);
 
-test('Lightscaper interrupted real stage before publication is recovered before the next Current import reserves a fresh intent', async () => {
-	await fixture(async f => {
+test('Lightscaper interrupted real stage before publication is recovered before the next Current import reserves a fresh intent', async () =>
+	fixture(async f => {
 		const data = await inputs(), first = data.entries[0], second = data.entries[1]; await stage(f, first, 'earlier-import');
 		await f.close(); const reopened = await f.reopen();
 		const result = await importManagedPhotosCurrentV1(CATALOG, [{ photo: second.photo, original: second.original }], reopened.ports);
@@ -75,11 +75,11 @@ test('Lightscaper interrupted real stage before publication is recovered before 
 		const permanent = await reopened.media.catalogOriginals.readPage({ catalogId: CATALOG, importId: null });
 		assert.deepEqual(permanent.roots.map(root => root.photoId), [second.photo.id]);
 		assert.deepEqual(await reopened.settings.settingsRepository.readEntry(photoImportIntentKeyV1(CATALOG)), { present: false });
-	});
-});
+	})
+);
 
-test('Lightscaper genuine conflicting published Photo refuses staged-root recovery without retiring the protecting intent', async () => {
-	await fixture(async f => {
+test('Lightscaper genuine conflicting published Photo refuses staged-root recovery without retiring the protecting intent', async () =>
+	fixture(async f => {
 		const entry = (await inputs()).entries[0], root = await stage(f, entry, 'conflicting-photo');
 		const conflicting = normalizePhotoDocumentCurrentV1({ ...entry.photo, original: { ...entry.photo.original, id: 'different-source' } });
 		await f.catalog.publishPhotos(CATALOG, 0, [conflicting]); await f.close(); const reopened = await f.reopen();
@@ -88,11 +88,11 @@ test('Lightscaper genuine conflicting published Photo refuses staged-root recove
 		assert.deepEqual((await reopened.media.catalogOriginals.readPage({ catalogId: CATALOG, importId: null })).roots, []);
 		assert.equal(normalizePhotoImportIntentV1(await reopened.settings.settingsRepository.get(photoImportIntentKeyV1(CATALOG)), CATALOG).importId, 'conflicting-photo');
 		assert.deepEqual(await reopened.catalog.loadPhoto(CATALOG, conflicting.id), conflicting);
-	});
-});
+	})
+);
 
-test('Lightscaper genuine missing unused retained brush refuses recovery of an actual published Current Photo3', async () => {
-	await fixture(async f => {
+test('Lightscaper genuine missing unused retained brush refuses recovery of an actual published Current Photo3', async () =>
+	fixture(async f => {
 		const data = await inputs(); await data.install(f); const entry = data.entries[3], root = await stage(f, entry, 'resource-recovery');
 		await f.catalog.publishPhotos(CATALOG, 0, [entry.photo]);
 		const database = new DatabaseSync(f.resourceDatabasePath);
@@ -103,5 +103,5 @@ test('Lightscaper genuine missing unused retained brush refuses recovery of an a
 		assert.deepEqual((await f.media.catalogOriginals.readPage({ catalogId: CATALOG, importId: null })).roots, []);
 		assert.equal(normalizePhotoImportIntentV1(await f.settings.settingsRepository.get(photoImportIntentKeyV1(CATALOG)), CATALOG).importId, 'resource-recovery');
 		assert.deepEqual(await f.catalog.loadPhoto(CATALOG, entry.photo.id), entry.photo);
-	});
-});
+	})
+);

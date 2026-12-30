@@ -12,8 +12,8 @@ import { nativeWriterFixtureCurrentV1 as fixture, beginNativeWriterCurrentV1 as 
 	nativeWriterReferenceCurrentV1 as reference, observeNativeWriterFileWritesCurrentV1 as observeWrites,
 	NATIVE_WRITER_CHUNK_CURRENT_V1 as CHUNK, NATIVE_WRITER_CATALOG_CURRENT_V1 as CATALOG } from './helpers/lightscaper-native-media-writer-integration-fixture-current.ts';
 
-test('Lightscaper >4MiB native streamed body splits real writes to1MiB and publishes exact SHA bytes with cached commit', async () => {
-	await fixture(async f => {
+test('Lightscaper >4MiB native streamed body splits real writes to1MiB and publishes exact SHA bytes with cached commit', async () =>
+	fixture(async f => {
 		const value = input(), lengths: number[] = [], writer = await begin(f.media, value.original.storageKey, value.metadata, value.options);
 		const receipt = await observeWrites(f.appDataPath, length => { lengths.push(length); }, async () => {
 			assert.equal(writer.maximumChunkBytes, CHUNK); await writer.write(value.bytes.subarray(0, CHUNK));
@@ -32,11 +32,11 @@ test('Lightscaper >4MiB native streamed body splits real writes to1MiB and publi
 			assert.equal(db.prepare('SELECT byte_length FROM native_photo_original_bindings WHERE storage_key=?').get(value.original.storageKey)?.byte_length, value.bytes.length);
 			assert.equal(db.prepare('SELECT root_count FROM native_photo_media_assets WHERE source_id=?').get(value.original.storageKey)?.root_count, 0);
 		} finally { db.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper streamed native Original supports real catalog aliases retained custody and reopen without replacement', async () => {
-	await fixture(async f => {
+test('Lightscaper streamed native Original supports real catalog aliases retained custody and reopen without replacement', async () =>
+	fixture(async f => {
 		const value = input(602, 8192), writer = await begin(f.media, value.original.storageKey, value.metadata, value.options);
 		await writeAll(writer, value.bytes); const receipt = await writer.commit();
 		const alias = normalizePhotoDocumentCurrentV1({ ...value.photo, id: 'photo-stream-alias', original: { ...value.original, id: 'source-stream-alias', name: 'Alias.dng' } });
@@ -49,50 +49,50 @@ test('Lightscaper streamed native Original supports real catalog aliases retaine
 		assert.deepEqual(await read(reopened.media, alias.original), value.bytes);
 		assert.deepEqual(await reopened.catalog.loadPhoto(CATALOG, alias.id), alias);
 		assert.equal((await reopened.media.catalogOriginals.readPage({ catalogId: CATALOG, importId: null })).roots.length, 2);
-	});
-});
+	})
+);
 
-test('Lightscaper streamed short body refuses commit and never publishes an asset or binding', async () => {
-	await fixture(async f => {
+test('Lightscaper streamed short body refuses commit and never publishes an asset or binding', async () =>
+	fixture(async f => {
 		const value = input(603, 4096), writer = await begin(f.media, value.original.storageKey, value.metadata, value.options);
 		await writer.write(value.bytes.subarray(0, value.bytes.length - 1)); await assert.rejects(writer.commit()); await writer.abort();
 		assert.equal(await f.media.getAssetMetadata(value.original.storageKey), null);
 		const db = new DatabaseSync(f.originalDatabasePath); try { assert.equal(db.prepare('SELECT 1 FROM native_photo_original_bindings WHERE storage_key=?').get(value.original.storageKey), undefined); } finally { db.close(); }
 		assert.deepEqual(await readdir(paths(f.appDataPath).stagingRoot), []);
-	});
-});
+	})
+);
 
-test('Lightscaper streamed exact length with wrong SHA refuses actual file publication and leaves no authoritative receipt', async () => {
-	await fixture(async f => {
+test('Lightscaper streamed exact length with wrong SHA refuses actual file publication and leaves no authoritative receipt', async () =>
+	fixture(async f => {
 		const value = input(604, 4096), writer = await begin(f.media, value.original.storageKey, value.metadata, { ...value.options, expectedSha256: '0'.repeat(64) });
 		await writeAll(writer, value.bytes); await assert.rejects(writer.commit()); await writer.abort();
 		assert.equal(await f.media.getAssetMetadata(value.original.storageKey), null); await assert.rejects(f.media.verifyOriginal(value.original));
 		assert.deepEqual(await readdir(paths(f.appDataPath).stagingRoot), []);
-	});
-});
+	})
+);
 
-test('Lightscaper streamed overlength write fences its actual stage without publishing metadata', async () => {
-	await fixture(async f => {
+test('Lightscaper streamed overlength write fences its actual stage without publishing metadata', async () =>
+	fixture(async f => {
 		const value = input(605, 4096), writer = await begin(f.media, value.original.storageKey, value.metadata, value.options);
 		await assert.rejects(async () => { await writer.write(new Uint8Array(value.bytes.length + 1)); });
 		await writer.abort(); await assert.rejects(writer.commit()); assert.equal(await f.media.getAssetMetadata(value.original.storageKey), null);
 		assert.deepEqual(await readdir(paths(f.appDataPath).stagingRoot), []);
-	});
-});
+	})
+);
 
-test('Lightscaper shared4MiB emission ceiling is enforced before a native stream can accept an oversized emission', async () => {
-	await fixture(async f => {
+test('Lightscaper shared4MiB emission ceiling is enforced before a native stream can accept an oversized emission', async () =>
+	fixture(async f => {
 		const value = input(606), writer = await begin(f.media, value.original.storageKey, value.metadata, value.options);
 		await assert.rejects(async () => { await writer.write(value.bytes.subarray(0, CHUNK + 1)); });
 		await writer.abort(); assert.equal(await f.media.getAssetMetadata(value.original.storageKey), null);
-	});
-});
+	})
+);
 
-test('Lightscaper committed native streamed identity refuses a second begin without changing its receipt or body', async () => {
-	await fixture(async f => {
+test('Lightscaper committed native streamed identity refuses a second begin without changing its receipt or body', async () =>
+	fixture(async f => {
 		const value = input(607, 4096), writer = await begin(f.media, value.original.storageKey, value.metadata, value.options);
 		await writeAll(writer, value.bytes); const receipt = await writer.commit();
 		await assert.rejects(begin(f.media, value.original.storageKey, { name: 'Replacement' }, value.options));
 		assert.deepEqual(await f.media.getAssetMetadata(value.original.storageKey), receipt); assert.deepEqual(await read(f.media, value.original), value.bytes);
-	});
-});
+	})
+);

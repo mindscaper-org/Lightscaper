@@ -83,8 +83,8 @@ async function inspectImported(f: Fixture, photoId: string) {
 	} finally { await Promise.all([catalog.close(), media.close()]); }
 }
 
-test('Current File import accepts genuine DNG bytes through the real native decoder and selected catalog writer', OPTIONS, async () => {
-	await withNativeImport(async (f, workers) => {
+test('Current File import accepts genuine DNG bytes through the real native decoder and selected catalog writer', OPTIONS, async () =>
+	withNativeImport(async (f, workers) => {
 		const bytes = rawDngFixtureV1().bytes, before = await f.inspect(), acknowledged: PhotoLibraryImportItemV1[] = [];
 		const receipt = await f.session.importFiles([selected(bytes)], { onAcknowledged: item => { acknowledged.push(item); } });
 		assert.equal(receipt.length, 1); assert.equal(receipt[0]?.status, 'imported'); assert.ok(receipt[0]?.photoId);
@@ -99,8 +99,8 @@ test('Current File import accepts genuine DNG bytes through the real native deco
 		await f.session.close(); const reopened = await createPhotoLibrarySessionCurrentV1(f.options);
 		try { assert.equal((await reopened.readPage()).totalCount, 2); assert.deepEqual(await inspectImported(f, receipt[0].photoId), retained); }
 		finally { await reopened.close(); }
-	});
-});
+	})
+);
 
 test('Current File import retains the pinned Canon CRW Original after actual proprietary RAW decoding', OPTIONS, async () => {
 	const pin = rawFixtures.fixtures[0]; assert.ok(pin); assert.equal(pin.fileName, 'D60.CRW'); assert.equal(pin.license, 'CC0-1.0');
@@ -203,8 +203,8 @@ test('RAW preparation joins held native setup before propagating exact cancellat
 	} finally { release.resolve(await moduleBytes()); await work; await stream.return(undefined); await workers.close(); }
 });
 
-test('Current RAW import keeps source indexes and settings while deduplicating exact Original bytes', OPTIONS, async () => {
-	await withNativeImport(async (f, workers) => {
+test('Current RAW import keeps source indexes and settings while deduplicating exact Original bytes', OPTIONS, async () =>
+	withNativeImport(async (f, workers) => {
 		const bytes = rawDngFixtureV1().bytes, files = [selected(bytes, 'same.DNG'), selected(Uint8Array.of(1, 2, 3), 'invalid.DNG'), selected(bytes, 'same.DNG')];
 		const items = await f.session.importFiles(files, { settings: { rename: { template: 'RAW-{sequence}.{extension}', sequenceStart: 7, sequencePadding: 2 },
 			metadata: { creator: 'Photographer' }, keywordIds: [] } });
@@ -216,11 +216,11 @@ test('Current RAW import keeps source indexes and settings while deduplicating e
 		assert.equal(first.photo.original.name, 'same.DNG'); assert.equal(last.photo.original.name, 'same.DNG');
 		assert.equal(first.photo.original.storageKey, last.photo.original.storageKey); assert.equal(items[2].reusedOriginal, true);
 		assert.deepEqual(first.bytes, Array.from(bytes)); assert.deepEqual(last.bytes, Array.from(bytes)); assert.equal(workers.statistics.joined, 2);
-	});
-});
+	})
+);
 
-test('Cancellation after genuine RAW catalog ACK retains the photo and immutable Original for fresh-session recovery', OPTIONS, async () => {
-	await withNativeImport(async (f, workers) => {
+test('Cancellation after genuine RAW catalog ACK retains the photo and immutable Original for fresh-session recovery', OPTIONS, async () =>
+	withNativeImport(async (f, workers) => {
 		const bytes = rawDngFixtureV1().bytes, stop = new AbortController(), opaque = Proxy.revocable({}, {}); opaque.revoke();
 		let acknowledged: PhotoLibraryImportItemV1 | undefined;
 		const result = await observed(f.session.importFiles([selected(bytes)], { signal: stop.signal, onAcknowledged: item => { acknowledged = item; stop.abort(opaque.proxy); } }));
@@ -231,5 +231,5 @@ test('Cancellation after genuine RAW catalog ACK retains the photo and immutable
 			assert.equal((await reopened.readPage()).totalCount, 2); const retained = await inspectImported(f, acknowledged.photoId);
 			assert.deepEqual(retained.bytes, Array.from(bytes)); assert.equal(retained.roots.length, 1); assert.equal(retained.roots[0]?.importId, null);
 		} finally { await reopened.close(); }
-	});
-});
+	})
+);

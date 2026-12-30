@@ -18,19 +18,19 @@ async function publish(components: Components, orientation: 1 | 3 = 1) {
 	return { ...value, request: { catalogId: CATALOG, photoId: value.photo.id, original: value.photo.original } };
 }
 
-test('Lightscaper native Original reader outlives the completed component-open request signal', { timeout: 15_000 }, async () => {
-	await fixture(async f => {
+test('Lightscaper native Original reader outlives the completed component-open request signal', { timeout: 15_000 }, async () =>
+	fixture(async f => {
 		const stop = new AbortController(), components = await f.scopes.openComponents(await f.scopes.allocate(CATALOG), { signal: stop.signal });
 		const value = await publish(components); stop.abort(Symbol('finished open request'));
 		const count = await components.originals.withOriginal(value.request, async view => {
 			const bytes = await view.read(0, 5); assert.equal(bytes.byteLength, 5); assert.equal(bytes[0], value.bytes[0]); return bytes.byteLength;
 		});
 		assert.equal(count, 5);
-	});
-});
+	})
+);
 
-test('Lightscaper parent Close cancels escaped Original reads but waits the actual consumer before closing children and releasing exclusion', { timeout: 15_000 }, async () => {
-	await fixture(async f => {
+test('Lightscaper parent Close cancels escaped Original reads but waits the actual consumer before closing children and releasing exclusion', { timeout: 15_000 }, async () =>
+	fixture(async f => {
 		const components = await f.scopes.openComponents(await f.scopes.allocate(CATALOG)), value = await publish(components);
 		const entered = deferred<void>(), release = deferred<void>(); let blocked = false;
 		const consuming = components.originals.withOriginal(value.request, async view => {
@@ -45,11 +45,11 @@ test('Lightscaper parent Close cancels escaped Original reads but waits the actu
 			release.resolve(); assert.equal(await outcome, false); await closing; assert.equal(blocked, true);
 			const reopened = await f.reopen(); await reopened.openComponents(await reopened.openDefault());
 		} finally { release.resolve(); await outcome; await closing; }
-	});
-});
+	})
+);
 
-test('Lightscaper native Original composition captures genuine catalog media and selected settings methods before vending owners', { timeout: 15_000 }, async () => {
-	await fixture(async f => {
+test('Lightscaper native Original composition captures genuine catalog media and selected settings methods before vending owners', { timeout: 15_000 }, async () =>
+	fixture(async f => {
 		const components = await f.scopes.openComponents(await f.scopes.allocate(CATALOG)), value = await publish(components);
 		let replacements = 0;
 		components.catalog.loadPhoto = async () => { replacements++; throw Error('borrowed catalog replacement'); };
@@ -58,17 +58,17 @@ test('Lightscaper native Original composition captures genuine catalog media and
 			get: async () => { replacements++; throw Error('borrowed settings replacement'); } } });
 		assert.equal(await components.originals.withOriginal(value.request, async view => (await view.read(0, 5)).byteLength), 5);
 		assert.equal(replacements, 0);
-	});
-});
+	})
+);
 
-test('Lightscaper native Original reading authenticates the stored immutable Original within its actual physical scope', { timeout: 15_000 }, async () => {
-	await fixture(async f => {
+test('Lightscaper native Original reading authenticates the stored immutable Original within its actual physical scope', { timeout: 15_000 }, async () =>
+	fixture(async f => {
 		const a = await f.scopes.openComponents(await f.scopes.allocate(CATALOG)), b = await f.scopes.openComponents(await f.scopes.allocate(CATALOG));
 		const first = await publish(a, 1), second = await publish(b, 3); let delivered = 0;
 		await assert.rejects(b.originals.withOriginal(first.request, () => { delivered++; })); assert.equal(delivered, 0);
 		assert.equal(await b.originals.withOriginal(second.request, async view => (await view.read(0, 5)).byteLength), 5);
-	});
-});
+	})
+);
 
 test('Lightscaper component Close caches its outer barrier before invoking captured synchronous reader retirement', { timeout: 15_000 }, async () => {
 	const descriptor = Object.getOwnPropertyDescriptor(Originals.prototype, 'close'); assert.ok(descriptor);
@@ -87,8 +87,8 @@ test('Lightscaper component Close caches its outer barrier before invoking captu
 	} finally { Object.defineProperty(Originals.prototype, 'close', descriptor); }
 });
 
-test('Lightscaper component Close quiesces an idle real stream while joining an independent held Original read', { timeout: 15_000 }, async context => {
-	await fixture(async f => {
+test('Lightscaper component Close quiesces an idle real stream while joining an independent held Original read', { timeout: 15_000 }, async context =>
+	fixture(async f => {
 		const scope = await f.scopes.allocate(CATALOG), components = await f.scopes.openComponents(scope), value = await publish(components);
 		const allocation = f.scopes.describe(scope); assert.ok(allocation);
 		await holdRead(appData(f.directory, allocation.namespaceToken), async gate => {
@@ -105,5 +105,5 @@ test('Lightscaper component Close quiesces an idle real stream while joining an 
 				gate.release(); await assert.rejects(reading); await closing; await f.scopes.close(); await f.reopen();
 			} finally { gate.release(); context.signal.removeEventListener('abort', cancel); await writer.abort(); await Promise.allSettled([reading, closing]); }
 		});
-	});
-});
+	})
+);

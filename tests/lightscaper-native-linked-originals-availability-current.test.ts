@@ -14,20 +14,20 @@ void test('Lightscaper linked unavailable classification admits only its private
 	assert.equal(reflected,0);
 });
 
-void test('Lightscaper actual revoked grant produces closed unavailable only after stored linked Photo and custody admission',options,async context=>{
-	await fixture(context,async f=>{
+void test('Lightscaper actual revoked grant produces closed unavailable only after stored linked Photo and custody admission',options,async context=>
+	fixture(context,async f=>{
 		const entry=await f.prepare();await f.publish(entry);assert.equal(await f.grants.revoke(f.grant.grantId),true);
 		assert.equal(unavailable(await failure(f.tickets.transport.open(f.request(entry)))),'grant-revoked');
 		assert.equal(unavailable(await failure(f.tickets.transport.open({...f.request(entry),photoId:'not-the-stored-photo'}))),null);
-	});
-});
+	})
+);
 
-void test('Lightscaper genuine native missing file is unavailable while changed root identity stays a hard failure',options,async context=>{
-	await fixture(context,async f=>{
+void test('Lightscaper genuine native missing file is unavailable while changed root identity stays a hard failure',options,async context=>
+	fixture(context,async f=>{
 		const entry=await f.prepare();await f.publish(entry);await rm(entry.file);
 		assert.equal(unavailable(await failure(f.tickets.transport.open(f.request(entry)))),'file-missing');
 		const old=join(f.directory,'held-original-root');await rename(f.rootPath,old);await mkdir(f.rootPath);
 		try{assert.equal(unavailable(await failure(f.tickets.transport.open(f.request(entry)))),null);}
 		finally{await rm(f.rootPath,{recursive:true});await rename(old,f.rootPath);}
-	});
-});
+	})
+);

@@ -48,8 +48,8 @@ async function seed(paths: Paths) {
 	const owner = new LightscaperNativeOriginalFilesCurrentV1(paths); await owner.put(BINDING, chunks()); await owner.retire();
 }
 
-test('Lightscaper native Original files join genuine partial writes and reads without losing bytes', async () => {
-	await fixture(async ({ paths, instrument }) => {
+test('Lightscaper native Original files join genuine partial writes and reads without losing bytes', async () =>
+	fixture(async ({ paths, instrument }) => {
 		let writes = 0, reads = 0;
 		const owner = new LightscaperNativeOriginalFilesCurrentV1(paths, instrument((handle, path) => {
 			if (path.endsWith('.part')) {
@@ -69,11 +69,11 @@ test('Lightscaper native Original files join genuine partial writes and reads wi
 		assert.deepEqual(await owner.read(BINDING, 3, 17), new Uint8Array(PAYLOAD.subarray(3, 20)));
 		assert.deepEqual(await readFile(lightscaperNativePhotoOriginalBodyPathCurrentV1(paths, BINDING.contentSha256)), PAYLOAD);
 		assert.ok(writes > 1); assert.ok(reads > 1); assert.deepEqual(await readdir(paths.stagingRoot), []); await owner.retire();
-	});
-});
+	})
+);
 
-test('Lightscaper native Original zero-progress write refuses publication and retires its stage', async () => {
-	await fixture(async ({ paths, instrument }) => {
+test('Lightscaper native Original zero-progress write refuses publication and retires its stage', async () =>
+	fixture(async ({ paths, instrument }) => {
 		const owner = new LightscaperNativeOriginalFilesCurrentV1(paths, instrument((handle, path) => {
 			if (path.endsWith('.part')) Object.defineProperty(handle, 'write', { value: async (buffer: Uint8Array) => ({ bytesWritten: 0, buffer }) });
 		}));
@@ -81,11 +81,11 @@ test('Lightscaper native Original zero-progress write refuses publication and re
 		assert.deepEqual(await readdir(paths.stagingRoot), []);
 		await assert.rejects(readFile(lightscaperNativePhotoOriginalBodyPathCurrentV1(paths, BINDING.contentSha256)), { code: 'ENOENT' });
 		await owner.retire();
-	});
-});
+	})
+);
 
-test('Lightscaper native Original zero-progress authentication closes its reader and refuses synthetic data', async () => {
-	await fixture(async ({ paths, instrument }) => {
+test('Lightscaper native Original zero-progress authentication closes its reader and refuses synthetic data', async () =>
+	fixture(async ({ paths, instrument }) => {
 		await seed(paths); let closed = 0;
 		const owner = new LightscaperNativeOriginalFilesCurrentV1(paths, instrument((handle, path) => {
 			if (!path.endsWith('.body')) return;
@@ -94,11 +94,11 @@ test('Lightscaper native Original zero-progress authentication closes its reader
 			Object.defineProperty(handle, 'close', { value: async () => { closed += 1; await close(); } });
 		}));
 		await assert.rejects(owner.verify(BINDING), /ended while authenticating/); assert.equal(closed, 1); await owner.retire();
-	});
-});
+	})
+);
 
-test('Lightscaper native Original refuses unlink and clean retirement after its stage close cannot be proved', async () => {
-	await fixture(async ({ paths, instrument }) => {
+test('Lightscaper native Original refuses unlink and clean retirement after its stage close cannot be proved', async () =>
+	fixture(async ({ paths, instrument }) => {
 		const closeFailure = Object.freeze({ source: 'stage-native-close-refused' }); let attempts = 0, opens = 0;
 		const owner = new LightscaperNativeOriginalFilesCurrentV1(paths, instrument((handle, path) => {
 			opens += 1;
@@ -110,12 +110,12 @@ test('Lightscaper native Original refuses unlink and clean retirement after its 
 		await assert.rejects(readFile(lightscaperNativePhotoOriginalBodyPathCurrentV1(paths, BINDING.contentSha256)), { code: 'ENOENT' });
 		await assert.rejects(owner.retire(), carries(closeFailure));
 		const before = opens; await assert.rejects(owner.put(BINDING, chunks())); await assert.rejects(owner.verify(BINDING)); assert.equal(opens, before);
-	});
-});
+	})
+);
 
 for (const phase of ['authentication', 'bounded range'] as const) {
-	test(`Lightscaper native Original ${phase} preserves its primary and refused close and fences retirement`, async () => {
-		await fixture(async ({ paths, instrument }) => {
+	test(`Lightscaper native Original ${phase} preserves its primary and refused close and fences retirement`, async () =>
+		fixture(async ({ paths, instrument }) => {
 			await seed(paths);
 			const primary = Object.freeze({ source: phase }), closeFailure = Object.freeze({ source: 'native-reader-close-refused' });
 			let fail = phase === 'authentication';
@@ -130,12 +130,12 @@ for (const phase of ['authentication', 'bounded range'] as const) {
 			if (phase === 'bounded range') { await owner.verify(BINDING); fail = true; }
 			await assert.rejects(phase === 'authentication' ? owner.verify(BINDING) : owner.read(BINDING, 0, 4), carries(primary, closeFailure));
 			await assert.rejects(owner.retire(), carries(closeFailure));
-		});
-	});
+		})
+	);
 }
 
-test('Lightscaper native Original verification joins a held native close before reporting failure', { timeout: 10_000 }, async () => {
-	await fixture(async ({ paths, instrument }) => {
+test('Lightscaper native Original verification joins a held native close before reporting failure', { timeout: 10_000 }, async () =>
+	fixture(async ({ paths, instrument }) => {
 		await seed(paths); const entered = deferred<void>(), release = deferred<void>();
 		void release.promise.catch(() => undefined);
 		const closeFailure = Object.freeze({ source: 'held-native-close-refused' });
@@ -148,5 +148,5 @@ test('Lightscaper native Original verification joins a held native close before 
 			assert.equal(await remainsPending(work), true);
 			release.reject(closeFailure); await refused; await assert.rejects(owner.retire(), carries(closeFailure));
 		} finally { release.reject(closeFailure); await refused; }
-	});
-});
+	})
+);

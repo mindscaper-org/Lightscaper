@@ -32,8 +32,8 @@ function seedHistoricalV2(db: DatabaseSync) {
 	db.prepare('INSERT INTO native_photo_media_roots VALUES(?,?,?,?)').run(Uint8Array.of(0, 1), Uint8Array.of(0, 2), 'original', '{}');
 }
 
-void test('Lightscaper LSCP4 owns exact STRICT inventory and preserves historical DDL except the typed assets FK', options, async t => {
-	await fixture(t, db => {
+void test('Lightscaper LSCP4 owns exact STRICT inventory and preserves historical DDL except the typed assets FK', options, async t =>
+	fixture(t, db => {
 		assert.equal(inspect(db), 'empty'); initialize(db); assert.equal(inspect(db), 'owned');
 		assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 4);
 		assert.deepEqual(objects(db).map(row => [row.type, row.name]), [
@@ -49,11 +49,11 @@ void test('Lightscaper LSCP4 owns exact STRICT inventory and preserves historica
 		for (const sql of [...V2.filter((_, index) => index !== 1), ...V3, currentAssetsDdl]) assert.ok(objects(db).some(row => row.sql === sql));
 		assert.equal(objects(db).some(row => row.sql === V2[1]), false);
 		const before = objects(db); initialize(db); assert.deepEqual(objects(db), before);
-	});
-});
+	})
+);
 
-for (const version of [1, 2, 3] as const) void test(`Lightscaper exact historical LSCP${version} migrates/reopens with unchanged row and body bytes, without JS payload delivery`, options, async t => {
-	await fixture(t, async (db, path, directory) => {
+for (const version of [1, 2, 3] as const) void test(`Lightscaper exact historical LSCP${version} migrates/reopens with unchanged row and body bytes, without JS payload delivery`, options, async t =>
+	fixture(t, async (db, path, directory) => {
 		if (version === 1) { historicalV1(db); db.prepare('INSERT INTO native_photo_original_bindings VALUES(?,?,?)').run('original', SHA, 3); }
 		else { (version === 2 ? historicalV2 : historicalV3)(db); seedHistoricalV2(db); }
 		if (version === 3) {
@@ -104,20 +104,20 @@ for (const version of [1, 2, 3] as const) void test(`Lightscaper exact historica
 		assert.equal(hash(await readFile(bodyPath)), hash(Uint8Array.of(1, 2, 3)));
 		const schema = objects(db), reopened = new DatabaseSync(path);
 		try { initialize(reopened); assertRows(reopened); assert.deepEqual(objects(reopened), schema); } finally { reopened.close(); }
-	});
-});
+	})
+);
 
-for (const version of [1, 2, 3] as const) void test(`Lightscaper LSCP${version} readonly preflight leaves all real primary bytes unchanged`, options, async t => {
-	await fixture(t, async (db, path) => {
+for (const version of [1, 2, 3] as const) void test(`Lightscaper LSCP${version} readonly preflight leaves all real primary bytes unchanged`, options, async t =>
+	fixture(t, async (db, path) => {
 		(version === 1 ? historicalV1 : version === 2 ? historicalV2 : historicalV3)(db);
 		const before = hash(await readFile(path)), reader = new DatabaseSync(path, { readOnly: true });
 		try { assert.equal(inspect(reader), version === 1 ? 'original-v1' : version === 2 ? 'media-v2' : 'media-v3'); } finally { reader.close(); }
 		assert.equal(hash(await readFile(path)), before);
-	});
-});
+	})
+);
 
-for (const kind of ['foreign', 'wrong-app', 'future', 'extra-table', 'extra-trigger', 'weakened'] as const) void test(`Lightscaper LSCP4 refuses ${kind} schema without changing primary bytes`, options, async t => {
-	await fixture(t, async (db, path) => {
+for (const kind of ['foreign', 'wrong-app', 'future', 'extra-table', 'extra-trigger', 'weakened'] as const) void test(`Lightscaper LSCP4 refuses ${kind} schema without changing primary bytes`, options, async t =>
+	fixture(t, async (db, path) => {
 		if (kind === 'foreign') db.exec('CREATE TABLE foreign_bytes(value TEXT)');
 		else if (kind === 'weakened') db.exec('PRAGMA application_id=1280525136; PRAGMA user_version=2; CREATE TABLE native_photo_original_bindings(storage_key TEXT)');
 		else { historicalV2(db); if (kind === 'wrong-app') db.exec('PRAGMA application_id=1');
@@ -125,33 +125,33 @@ for (const kind of ['foreign', 'wrong-app', 'future', 'extra-table', 'extra-trig
 			else db.exec(kind === 'extra-table' ? 'CREATE TABLE extra_bytes(value TEXT)' : 'CREATE TRIGGER extra_trigger AFTER INSERT ON native_photo_original_bindings BEGIN SELECT 1; END'); }
 		const before = hash(await readFile(path)); assert.throws(() => inspect(db)); assert.throws(() => initialize(db));
 		assert.equal(db.isTransaction, false); assert.equal(hash(await readFile(path)), before);
-	});
-});
+	})
+);
 
-void test('Lightscaper LSCP4 genuine denied COMMIT rolls migration back to exact LSCP2', options, async t => {
-	await fixture(t, db => {
+void test('Lightscaper LSCP4 genuine denied COMMIT rolls migration back to exact LSCP2', options, async t =>
+	fixture(t, db => {
 		historicalV2(db); seedHistoricalV2(db);
 		db.setAuthorizer((action, operation) => action === constants.SQLITE_TRANSACTION && operation === 'COMMIT' ? constants.SQLITE_DENY : constants.SQLITE_OK);
 		try { assert.throws(() => initialize(db)); } finally { db.setAuthorizer(null); }
 		assert.equal(db.isTransaction, false); assert.equal(inspect(db), 'media-v2');
 		assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 2); assert.equal(objects(db).length, 6);
-	});
-});
+	})
+);
 
-void test('Lightscaper LSCP4 preserves denied migration and actual rollback failure separately', options, async t => {
-	await fixture(t, db => {
+void test('Lightscaper LSCP4 preserves denied migration and actual rollback failure separately', options, async t =>
+	fixture(t, db => {
 		historicalV2(db);
 		db.setAuthorizer((action, operation) => action === constants.SQLITE_CREATE_INDEX || (action === constants.SQLITE_TRANSACTION && operation === 'ROLLBACK') ? constants.SQLITE_DENY : constants.SQLITE_OK);
 		let failure: unknown;
 		try { initialize(db); } catch (error) { failure = error; }
 		assert.ok(failure instanceof AggregateError); assert.equal(failure.errors.length, 2); assert.equal(db.isTransaction, true);
 		db.setAuthorizer(null); db.exec('ROLLBACK'); assert.equal(inspect(db), 'media-v2');
-	});
-});
+	})
+);
 
-void test('Lightscaper LSCP4 head composite FK refuses a locator with another byte length', options, async t => {
-	await fixture(t, db => {
+void test('Lightscaper LSCP4 head composite FK refuses a locator with another byte length', options, async t =>
+	fixture(t, db => {
 		initialize(db); db.prepare('INSERT INTO native_photo_original_body_locators VALUES(?,?,?,?)').run(SHA, 'b'.repeat(64), 3, 'generation-v1');
 		assert.throws(() => db.prepare('INSERT INTO native_photo_original_body_heads VALUES(?,?,?,?)').run(SHA, 'b'.repeat(64), 4, 0));
-	});
-});
+	})
+);

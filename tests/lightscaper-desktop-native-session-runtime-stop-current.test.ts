@@ -6,8 +6,8 @@ import { createDesktopPhotoLibrarySessionCurrentV1 as create } from '../src/ligh
 import type { DesktopPhotoLibrarySessionServiceCurrentV1 as Service } from '../src/lightscaper/desktop-photo-library-session-storage-current-v1.ts';
 import { nativeSessionRuntimeFixtureCurrentV1 as fixture, remainsPending } from './helpers/lightscaper-desktop-native-session-runtime-integration-fixture-current.ts';
 
-void test('Native public Close synchronously fences actual Current handoff and brush mutation before borrowed request reflection', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Native public Close synchronously fences actual Current handoff and brush mutation before borrowed request reflection', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		let nativeReads = 0;
 		const service: Service = { async open(input, owner) {
 			const actual = await f.service.open(input, owner), catalog = actual.components.catalog, read = catalog.readSummaryPage;
@@ -40,5 +40,5 @@ void test('Native public Close synchronously fences actual Current handoff and b
 			assert.equal(await remainsPending(closing), true); assert.ok(f.storage.counts().stages > 0);
 			release.release(); await assert.rejects(work); await closing; assert.equal(f.storage.counts().stages, 0);
 		} finally { release.release(); await Promise.allSettled([work, ...refusals, ...(closing ? [closing] : [])]); }
-	});
-});
+	})
+);

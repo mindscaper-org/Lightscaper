@@ -39,8 +39,8 @@ for (const kind of ['lut-put', 'lut-file', 'cache'] as const) void test(`Actual 
  }); } finally { Calls.prototype.reserve = actual; }
 });
 
-for (const committed of [false, true]) void test(`Actual Settings ${committed ? 'true COMMIT ACK survives' : 'false nonpublication refuses'} a stop after Main reply but before local delivery`, { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+for (const committed of [false, true]) void test(`Actual Settings ${committed ? 'true COMMIT ACK survives' : 'false nonpublication refuses'} a stop after Main reply but before local delivery`, { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   const session = await f.open(); await session.readPage(); const settings = f.components.settings.settingsRepository, key = photoImportIntentKeyV1(f.selected.catalogId);
   const intent = { schemaVersion: 1, kind: 'photo-import', catalogId: f.selected.catalogId, importId: 'held-settings-result' } as const;
   assert.equal(await settings.putIfAbsent(key, intent), true); const entered = f.gate(), release = f.gate(); let held = false;
@@ -49,6 +49,6 @@ for (const committed of [false, true]) void test(`Actual Settings ${committed ? 
   const work = committed ? settings.deleteIfCurrent(key, intent) : settings.putIfAbsent(key, intent); void work.catch(() => undefined); let closing: Promise<void> | undefined;
   try { await f.reached(entered.promise, work); closing = session.close(); assert.equal(await remainsPending(closing), true); release.release(); if (committed) assert.equal(await work, true); else await assert.rejects(work); await closing; }
   finally { release.release(); await Promise.allSettled([work, ...(closing ? [closing] : [])]); }
- });
-});
+ })
+);
 function operation(value: unknown): unknown { if (!value || typeof value !== 'object') return undefined; const p: unknown = Reflect.get(value, 'payload'); return p && typeof p === 'object' ? Reflect.get(p, 'operation') as unknown : undefined; }

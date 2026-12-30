@@ -19,18 +19,18 @@ function mixed(db: DatabaseSync) {
 }
 const count = (db: DatabaseSync, table: string) => db.prepare(`SELECT count(*) AS n FROM ${table}`).get()?.n;
 
-void test('Lightscaper LSCP4 scalar linked chain can share content identity without minting a managed binding or body head', options, async context => {
-	await fixture(context, db => {
+void test('Lightscaper LSCP4 scalar linked chain can share content identity without minting a managed binding or body head', options, async context =>
+	fixture(context, db => {
 		mixed(db);
 		assert.deepEqual(db.prepare('SELECT source_id,kind FROM native_photo_media_identities ORDER BY source_id').all().map(row => [row.source_id, row.kind]), [['linked', 'linked'], ['managed', 'managed']]);
 		assert.deepEqual(db.prepare('SELECT storage_key FROM native_photo_original_bindings').all().map(row => row.storage_key), ['managed']);
 		assert.equal(count(db, 'native_photo_original_body_heads'), 0); assert.equal(count(db, 'native_photo_original_body_locators'), 0);
 		assert.equal(count(db, 'native_photo_media_assets'), 2); assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
-	});
-});
+	})
+);
 
-void test('Lightscaper LSCP4 composite parent/asset FKs refuse missing or mismatched immutable content tuples', options, async context => {
-	await fixture(context, db => {
+void test('Lightscaper LSCP4 composite parent/asset FKs refuse missing or mismatched immutable content tuples', options, async context =>
+	fixture(context, db => {
 		initialize(db);
 		assert.throws(() => asset(db, 'missing', SHA, 3), /FOREIGN KEY/iu);
 		db.prepare('INSERT INTO native_photo_original_bindings VALUES(?,?,?)').run('managed', SHA, 3);
@@ -41,11 +41,11 @@ void test('Lightscaper LSCP4 composite parent/asset FKs refuse missing or mismat
 		assert.throws(() => asset(db, 'managed', OTHER, 3), /FOREIGN KEY/iu); assert.throws(() => asset(db, 'managed', SHA, 4), /FOREIGN KEY/iu);
 		linked(db, 'linked'); assert.throws(() => identity(db, 'linked', 'linked', OTHER, 3), /FOREIGN KEY/iu);
 		assert.throws(() => identity(db, 'linked', 'linked', SHA, 4), /FOREIGN KEY/iu);
-	});
-});
+	})
+);
 
-void test('Lightscaper LSCP4 kind branches are exact, nonnullable and exclusive even when both scalar leaves exist', options, async context => {
-	await fixture(context, db => {
+void test('Lightscaper LSCP4 kind branches are exact, nonnullable and exclusive even when both scalar leaves exist', options, async context =>
+	fixture(context, db => {
 		initialize(db); linked(db, 'same'); db.prepare('INSERT INTO native_photo_original_bindings VALUES(?,?,?)').run('same', SHA, 3);
 		const put = db.prepare('INSERT INTO native_photo_media_identities VALUES(?,?,?,?,?,?)');
 		for (const [kind, managed, link] of [ ['managed', null, null], ['linked', null, null], ['managed', 'same', 'same'],
@@ -53,11 +53,11 @@ void test('Lightscaper LSCP4 kind branches are exact, nonnullable and exclusive 
 			assert.throws(() => put.run('same', kind, SHA, 3, managed, link));
 		}
 		identity(db, 'same', 'managed'); assert.throws(() => identity(db, 'same', 'linked'), /UNIQUE/iu);
-	});
-});
+	})
+);
 
-void test('Lightscaper LSCP4 linked scalar storage enforces bounded native descriptors and preserves lossless bytes', options, async context => {
-	await fixture(context, db => {
+void test('Lightscaper LSCP4 linked scalar storage enforces bounded native descriptors and preserves lossless bytes', options, async context =>
+	fixture(context, db => {
 		initialize(db);
 		const descriptor = Uint8Array.of(83, 67, 80, 76, 1, 0, 255, 128, 0, 216, 0, 220, 0);
 		linked(db, 'linked', descriptor);
@@ -72,11 +72,11 @@ void test('Lightscaper LSCP4 linked scalar storage enforces bounded native descr
 			['bad', SHA, 3, '1'.repeat(64), '2'.repeat(64), 0, new Uint8Array(65537)], ['línked', SHA, 3, '1'.repeat(64), '2'.repeat(64), 0, descriptor],
 			['a\0b', SHA, 3, '1'.repeat(64), '2'.repeat(64), 0, descriptor],
 		] as const) assert.throws(() => insert.run(key, sha, size, grant, locator, revision, bytes));
-	});
-});
+	})
+);
 
-void test('Lightscaper LSCP4 retains explicit noncascading root→asset→typed-parent→correct-leaf retirement', options, async context => {
-	await fixture(context, db => {
+void test('Lightscaper LSCP4 retains explicit noncascading root→asset→typed-parent→correct-leaf retirement', options, async context =>
+	fixture(context, db => {
 		mixed(db);
 		const root = db.prepare('INSERT INTO native_photo_media_roots VALUES(?,?,?,?)');
 		root.run(Uint8Array.of(0, 1), Uint8Array.of(0, 1), 'managed', '{}'); root.run(Uint8Array.of(0, 2), Uint8Array.of(0, 1), 'linked', '{}');
@@ -91,11 +91,11 @@ void test('Lightscaper LSCP4 retains explicit noncascading root→asset→typed-
 		});
 		assert.equal(count(db, 'native_photo_media_assets'), 0); assert.equal(count(db, 'native_photo_media_identities'), 0);
 		assert.equal(count(db, 'native_photo_original_bindings'), 0); assert.equal(count(db, 'native_photo_linked_original_bindings'), 0);
-	});
-});
+	})
+);
 
-void test('Lightscaper LSCP4 mixed scalar custody commits both kinds in one actual transaction', options, async context => {
-	await fixture(context, db => {
+void test('Lightscaper LSCP4 mixed scalar custody commits both kinds in one actual transaction', options, async context =>
+	fixture(context, db => {
 		mixed(db); immediate(db, () => {
 			db.exec('UPDATE native_photo_media_assets SET root_count=1');
 			const insert = db.prepare('INSERT INTO native_photo_media_roots VALUES(?,?,?,?)');
@@ -103,11 +103,11 @@ void test('Lightscaper LSCP4 mixed scalar custody commits both kinds in one actu
 		});
 		assert.deepEqual(db.prepare('SELECT source_id,root_count FROM native_photo_media_assets ORDER BY source_id').all().map(row => [row.source_id, row.root_count]), [['linked', 1], ['managed', 1]]);
 		assert.equal(count(db, 'native_photo_media_roots'), 2);
-	});
-});
+	})
+);
 
-void test('Lightscaper LSCP4 scalar locator revision is separate from immutable media identity and content token', options, async context => {
-	await fixture(context, db => {
+void test('Lightscaper LSCP4 scalar locator revision is separate from immutable media identity and content token', options, async context =>
+	fixture(context, db => {
 		mixed(db);
 		const before = db.prepare('SELECT source_id,kind,sha256,size,managed_key,linked_key FROM native_photo_media_identities ORDER BY source_id').all();
 		const assets = db.prepare('SELECT source_id,sha256,size,media_content_token,hex(metadata) AS metadata,root_count,committed_at,pending_until FROM native_photo_media_assets ORDER BY source_id').all();
@@ -117,11 +117,11 @@ void test('Lightscaper LSCP4 scalar locator revision is separate from immutable 
 		assert.deepEqual(db.prepare('SELECT source_id,kind,sha256,size,managed_key,linked_key FROM native_photo_media_identities ORDER BY source_id').all(), before);
 		assert.deepEqual(db.prepare('SELECT source_id,sha256,size,media_content_token,hex(metadata) AS metadata,root_count,committed_at,pending_until FROM native_photo_media_assets ORDER BY source_id').all(), assets);
 		assert.equal(count(db, 'native_photo_original_body_heads'), 0);
-	});
-});
+	})
+);
 
-void test('Lightscaper LSCP4 later mixed-custody failure rolls back the earlier root and both counts', options, async context => {
-	await fixture(context, db => {
+void test('Lightscaper LSCP4 later mixed-custody failure rolls back the earlier root and both counts', options, async context =>
+	fixture(context, db => {
 		mixed(db); let firstInserted = false;
 		assert.throws(() => immediate(db, () => {
 			db.exec('UPDATE native_photo_media_assets SET root_count=1');
@@ -131,5 +131,5 @@ void test('Lightscaper LSCP4 later mixed-custody failure rolls back the earlier 
 		}), /FOREIGN KEY/iu);
 		assert.equal(firstInserted, true); assert.equal(count(db, 'native_photo_media_roots'), 0);
 		assert.deepEqual(db.prepare('SELECT root_count FROM native_photo_media_assets').all().map(row => row.root_count), [0, 0]);
-	});
-});
+	})
+);

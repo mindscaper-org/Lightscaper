@@ -15,8 +15,8 @@ async function put(resources: Resources, family: Family, body: Body, signal?: Ab
 		: (await resources.maskRasterResources()).put(body.reference, body.bytes, { signal });
 }
 for (const family of ['lut', 'brush'] as const) {
-	test(`Lightscaper actual native ${family} INSERT trigger refusal rolls back immutable resource publication and later real retry succeeds`, async () => {
-		await fixture(async f => {
+	test(`Lightscaper actual native ${family} INSERT trigger refusal rolls back immutable resource publication and later real retry succeeds`, async () =>
+		fixture(async f => {
 			const body = family === 'lut' ? f.bundles[0].lut : f.bundles[0].brushes[0];
 			f.bodies.exec("CREATE TRIGGER native_resource_test_refusal BEFORE INSERT ON native_photo_resources BEGIN SELECT RAISE(ABORT, 'Native resource INSERT refused.'); END");
 			try {
@@ -24,10 +24,10 @@ for (const family of ['lut', 'brush'] as const) {
 				assert.equal(f.bodies.prepare('SELECT COUNT(*) AS count FROM native_photo_resources').get()?.count, 0);
 			} finally { f.bodies.exec('DROP TRIGGER native_resource_test_refusal'); }
 			assert.equal((await put(f.resources, family, body)).created, true); assert.equal((await put(f.resources, family, body)).created, false);
-		});
-	});
-	test(`Lightscaper actual native ${family} deferred SQLite COMMIT refusal rolls back both authenticated body and genuine trigger write`, async () => {
-		await fixture(async f => {
+		})
+	);
+	test(`Lightscaper actual native ${family} deferred SQLite COMMIT refusal rolls back both authenticated body and genuine trigger write`, async () =>
+		fixture(async f => {
 			const body = family === 'lut' ? f.bundles[0].lut : f.bundles[0].brushes[0];
 			f.bodies.exec(`CREATE TABLE native_resource_test_parent(id INTEGER PRIMARY KEY);
 				CREATE TABLE native_resource_test_child(id INTEGER REFERENCES native_resource_test_parent(id) DEFERRABLE INITIALLY DEFERRED);
@@ -38,10 +38,10 @@ for (const family of ['lut', 'brush'] as const) {
 				assert.equal(f.bodies.prepare('SELECT COUNT(*) AS count FROM native_resource_test_child').get()?.count, 0);
 			} finally { f.bodies.exec('DROP TRIGGER native_resource_test_commit; DROP TABLE native_resource_test_child; DROP TABLE native_resource_test_parent'); }
 			assert.equal((await put(f.resources, family, body)).created, true);
-		});
-	});
-	test(`Lightscaper actual native ${family} COMMIT acknowledgement survives opaque cancellation and reentrant joined close`, async () => {
-		await fixture(async f => {
+		})
+	);
+	test(`Lightscaper actual native ${family} COMMIT acknowledgement survives opaque cancellation and reentrant joined close`, async () =>
+		fixture(async f => {
 			const body = family === 'lut' ? f.bundles[0].lut : f.bundles[0].brushes[0], cancel = new AbortController();
 			let traps = 0, close: Promise<void> | undefined, committed = false;
 			const opaque = new Proxy(Object.create(null) as object, { get() { traps++; throw Error('Opaque abort read.'); },
@@ -72,6 +72,6 @@ for (const family of ['lut', 'brush'] as const) {
 				else await (await resources.maskRasterResources()).source.withBytes(normalizeBrushMaskResourceReferenceV1(body.reference.storageKey), bytes => { assert.deepEqual(bytes, body.bytes); });
 				assert.equal((await put(resources, family, body)).created, false);
 			} finally { await resources.close(); }
-		});
-	});
+		})
+	);
 }

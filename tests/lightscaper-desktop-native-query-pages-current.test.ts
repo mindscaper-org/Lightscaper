@@ -73,8 +73,8 @@ function collect(database: DatabaseSync, selected: PhotoCatalogQueryV2) {
 	return { ids, pages };
 }
 
-test('Lightscaper native Query2 preserves every sort direction, UTF16 filename ordering and ties without aggregate reads', async () => {
-	await fixture(database => {
+test('Lightscaper native Query2 preserves every sort direction, UTF16 filename ordering and ties without aggregate reads', async () =>
+	fixture(database => {
 		const f = seed(database); let forbidden = 0;
 		database.setAuthorizer((action, table, column) => {
 			if (action === constants.SQLITE_READ && table === 'native_photos' && column === 'document') { forbidden += 1; return constants.SQLITE_DENY; }
@@ -91,11 +91,11 @@ test('Lightscaper native Query2 preserves every sort direction, UTF16 filename o
 		assert.equal(page.schemaVersion, 2); assert.equal(page.kind, 'photo-query-page'); assert.equal(page.catalogName, f.root.name);
 		assert.equal(page.catalogRevision, 3); assert.equal(page.indexRevision, 11); assert.equal(page.totalCount, 130);
 		assert.equal(Object.isFrozen(page), true); assert.equal(Object.isFrozen(page.items), true);
-	});
-});
+	})
+);
 
-test('Lightscaper native Query2 folded512-unit filename emits reusable UTF16 BLOB continuation', async () => {
-	await fixture(database => {
+test('Lightscaper native Query2 folded512-unit filename emits reusable UTF16 BLOB continuation', async () =>
+	fixture(database => {
 		const fileName = 'İ'.repeat(256), photos = Array.from({ length: 65 }, (_, index) => {
 			const before = photo(index); return normalizePhotoDocumentCurrentV1({ ...before, metadata: { ...before.metadata, fileName } });
 		});
@@ -105,8 +105,8 @@ test('Lightscaper native Query2 folded512-unit filename emits reusable UTF16 BLO
 		assert.equal(lightscaperNativeQueryFileNameKeyCurrentV1(fileName.toLowerCase()).byteLength, 1024);
 		const next = readLightscaperNativeQueryPageCurrentV1(database, 'catalog', { query: selected, continuation: first.continuation });
 		assert.equal(next.scanned, 1); assert.equal(next.items[0]?.photoId, 'photo-000064'); assert.equal(next.continuation, null);
-	});
-});
+	})
+);
 
 test('Lightscaper native Query2 scans candidates instead of filling sparse matches and preserves empty continuations', async () => {
 	await fixture(database => {
@@ -134,8 +134,8 @@ test('Lightscaper native Query2 crosses dated then unknown capture buckets in bo
 	});
 });
 
-test('Lightscaper native Query2 delegates all scalar filters, Unicode text and nested metadata/legacy smart predicates to existing semantics', async () => {
-	await fixture(database => {
+test('Lightscaper native Query2 delegates all scalar filters, Unicode text and nested metadata/legacy smart predicates to existing semantics', async () =>
+	fixture(database => {
 		const f = seed(database);
 		const selections = [
 			...([{ kind: 'folder', id: 'folder' }, { kind: 'keyword', id: 'keyword' }, { kind: 'collection', id: 'manual' },
@@ -153,11 +153,11 @@ test('Lightscaper native Query2 delegates all scalar filters, Unicode text and n
 		}
 		assert.throws(() => readLightscaperNativeQueryPageCurrentV1(database, 'catalog', { query: query({ filter: { kind: 'keyword', id: 'missing' } }) }), ReferenceError);
 		assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native Query2 refuses missing, unready and inconsistent builds without scanning source aggregates', async () => {
-	await fixture(database => {
+test('Lightscaper native Query2 refuses missing, unready and inconsistent builds without scanning source aggregates', async () =>
+	fixture(database => {
 		seed(database); database.exec('DELETE FROM native_photo_query_builds_v2');
 		assert.throws(() => readLightscaperNativeQueryPageCurrentV1(database, 'catalog'), { code: 'PHOTO_QUERY_INDEX_NOT_READY' });
 		database.prepare('INSERT INTO native_photo_query_builds_v2 VALUES (?,0,NULL,?)').run('catalog', 130);
@@ -165,11 +165,11 @@ test('Lightscaper native Query2 refuses missing, unready and inconsistent builds
 		database.exec('UPDATE native_photo_query_builds_v2 SET ready=1,indexed_count=129');
 		assert.throws(() => readLightscaperNativeQueryPageCurrentV1(database, 'catalog'), /count|catalog/iu);
 		assert.throws(() => readLightscaperNativeQueryPageCurrentV1(database, 'missing'), ReferenceError); assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native Query2 refuses stale root/index and foreign query or continuation identities', async () => {
-	await fixture(database => {
+test('Lightscaper native Query2 refuses stale root/index and foreign query or continuation identities', async () =>
+	fixture(database => {
 		const f = seed(database), selected = query(), first = readLightscaperNativeQueryPageCurrentV1(database, 'catalog'); assert.ok(first.continuation);
 		assert.equal(first.continuation.querySha256, photoQueryDigestV2(selected));
 		for (const changed of [{ catalogId: 'other' }, { kind: 'collapsed-photo-query' }, { afterKey: ['other', 'photo-000063'] }]) {
@@ -181,11 +181,11 @@ test('Lightscaper native Query2 refuses stale root/index and foreign query or co
 		database.prepare('UPDATE native_photo_catalogs SET index_revision=11,root_revision=4,document=?').run(json({ ...f.root, revision: 4 }));
 		assert.throws(() => readLightscaperNativeQueryPageCurrentV1(database, 'catalog', { continuation: first.continuation }), { code: 'CATALOG_REVISION_CONFLICT' });
 		assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native Query2 rejects selected-row sort/revision corruption and never reaches a later corrupt page early', async () => {
-	await fixture(database => {
+test('Lightscaper native Query2 rejects selected-row sort/revision corruption and never reaches a later corrupt page early', async () =>
+	fixture(database => {
 		const f = seed(database), first = f.rows[0], last = f.rows.at(-1)!;
 		for (const [column, changed, original] of [
 			['rating_sort', (first.ratingSort + 1) % 6, first.ratingSort], ['photo_revision', 1, first.photoRevision],
@@ -199,11 +199,11 @@ test('Lightscaper native Query2 rejects selected-row sort/revision corruption an
 		const page = readLightscaperNativeQueryPageCurrentV1(database, 'catalog'); assert.equal(page.scanned, 64);
 		const next = readLightscaperNativeQueryPageCurrentV1(database, 'catalog', { continuation: page.continuation }); assert.equal(next.scanned, 64);
 		assert.throws(() => readLightscaperNativeQueryPageCurrentV1(database, 'catalog', { continuation: next.continuation }));
-	});
-});
+	})
+);
 
-test('Lightscaper native Query2 captures requests before waits, rejects getters, and rolls back native cancellation', async () => {
-	await fixture(database => {
+test('Lightscaper native Query2 captures requests before waits, rejects getters, and rolls back native cancellation', async () =>
+	fixture(database => {
 		seed(database); const borrowed = { schemaVersion: 2, kind: 'photo-catalog-query', text: 'Sparse token' };
 		const admitted = admitLightscaperNativeQueryPageCurrentV1('catalog', { query: borrowed }); borrowed.text = 'Ordinary';
 		assert.equal(readAdmittedLightscaperNativeQueryPageCurrentV1(database, admitted).items.length, 0);
@@ -214,11 +214,11 @@ test('Lightscaper native Query2 captures requests before waits, rejects getters,
 		assert.throws(() => readLightscaperNativeQueryPageCurrentV1(database, 'catalog', { signal: cancel.signal }), (error: unknown) => error === reason);
 		assert.equal(database.isTransaction, false); database.setAuthorizer(null);
 		assert.throws(() => readLightscaperNativeQueryPageCurrentV1(database, 'catalog', { signal: cancel.signal }), (error: unknown) => error === reason);
-	});
-});
+	})
+);
 
-test('Lightscaper native Query2 root/build/scalar page retain one WAL snapshot across a real competing commit', async () => {
-	await fixture((database, path) => {
+test('Lightscaper native Query2 root/build/scalar page retain one WAL snapshot across a real competing commit', async () =>
+	fixture((database, path) => {
 		const f = seed(database), writer = new DatabaseSync(path, { allowExtension: false }); let changed = false;
 		try {
 			database.setAuthorizer((action, table) => {
@@ -237,5 +237,5 @@ test('Lightscaper native Query2 root/build/scalar page retain one WAL snapshot a
 			database.setAuthorizer(null); const next = readLightscaperNativeQueryPageCurrentV1(database, 'catalog');
 			assert.equal(next.catalogRevision, 4); assert.equal(next.indexRevision, 12); assert.equal(next.items[0]?.photoRevision, 1); assert.equal(database.isTransaction, false);
 		} finally { database.setAuthorizer(null); writer.close(); }
-	});
-});
+	})
+);

@@ -12,8 +12,8 @@ import { managedMediaIntegrationFixtureCurrentV1 as fixture, MANAGED_MEDIA_CATAL
 	managedMediaIntegrationReadCurrentV1 as read } from './helpers/lightscaper-native-managed-media-integration-fixture-current.ts';
 import { managedMediaIntegrationInputsCurrentV1 as inputs, managedMediaIntegrationShaCurrentV1 as digest } from './helpers/lightscaper-native-managed-media-integration-fixture-inputs-current.ts';
 
-test('Lightscaper actual native media offers captured own publication/read methods and the complete seven-method custody facet', async () => {
-	await fixture(async f => {
+test('Lightscaper actual native media offers captured own publication/read methods and the complete seven-method custody facet', async () =>
+	fixture(async f => {
 		for (const key of ['writeAsset', 'getAssetMetadata', 'deleteAsset', 'verifyOriginal', 'readOriginal'] as const) {
 			const descriptor = Object.getOwnPropertyDescriptor(f.media, key); assert.ok(descriptor && Object.hasOwn(descriptor, 'value')); assert.equal(typeof descriptor.value, 'function');
 		}
@@ -23,11 +23,11 @@ test('Lightscaper actual native media offers captured own publication/read metho
 		for (const key of names) {
 			const descriptor = Object.getOwnPropertyDescriptor(f.media.catalogOriginals, key); assert.ok(descriptor && Object.hasOwn(descriptor, 'value')); assert.equal(typeof descriptor.value, 'function');
 		}
-	});
-});
+	})
+);
 
-test('Lightscaper Current importer publishes real encoded raster RAW HDR and whole Photo1/2/3 process1..4 through actual native owners and reopens exact bytes', async () => {
-	await fixture(async f => {
+test('Lightscaper Current importer publishes real encoded raster RAW HDR and whole Photo1/2/3 process1..4 through actual native owners and reopens exact bytes', async () =>
+	fixture(async f => {
 		const data = await inputs(); await data.install(f); assertNativeResourceClosureCurrentV1(data.entries[3].photo, data.bundles);
 		const events: string[] = [];
 		const receipts = await importManagedPhotosCurrentV1(CATALOG, data.entries.map(({ photo, original }) => ({ photo, original })), f.ports,
@@ -60,11 +60,11 @@ test('Lightscaper Current importer publishes real encoded raster RAW HDR and who
 		assert.equal((await reopened.catalog.readSummaryPage(CATALOG)).items.length, 5);
 		// Encoded persistence and real resource verification are qualified here;
 		// no browser/native image decoder or scoped Blob loader is substituted.
-	});
-});
+	})
+);
 
-test('Lightscaper genuine Current retained-resource refusal happens before asset publication or custody', async () => {
-	await fixture(async f => {
+test('Lightscaper genuine Current retained-resource refusal happens before asset publication or custody', async () =>
+	fixture(async f => {
 		const data = await inputs(), entry = data.entries[3];
 		const result = await importManagedPhotosCurrentV1(CATALOG, [{ photo: entry.photo, original: entry.original }], f.ports);
 		assert.equal(result[0]?.status, 'failed'); assert.equal(await f.media.getAssetMetadata(entry.photo.original.storageKey), null);
@@ -73,22 +73,22 @@ test('Lightscaper genuine Current retained-resource refusal happens before asset
 		assert.deepEqual(await f.settings.settingsRepository.readEntry(photoImportIntentKeyV1(CATALOG)), { present: false });
 		await data.install(f);
 		assert.equal((await importManagedPhotosCurrentV1(CATALOG, [{ photo: entry.photo, original: entry.original }], f.ports))[0]?.status, 'imported');
-	});
-});
+	})
+);
 
-test('Lightscaper Current digest mismatch refuses real native asset/root publication and a later exact retry succeeds', async () => {
-	await fixture(async f => {
+test('Lightscaper Current digest mismatch refuses real native asset/root publication and a later exact retry succeeds', async () =>
+	fixture(async f => {
 		const entry = (await inputs()).entries[0];
 		const bad = await importManagedPhotosCurrentV1(CATALOG, [{ photo: entry.photo, original: new Blob([new Uint8Array(entry.bytes.length)]) }], f.ports);
 		assert.equal(bad[0]?.status, 'failed'); assert.equal(await f.media.getAssetMetadata(entry.photo.original.storageKey), null);
 		assert.equal(await f.catalog.loadPhoto(CATALOG, entry.photo.id), null);
 		assert.equal((await importManagedPhotosCurrentV1(CATALOG, [{ photo: entry.photo, original: entry.original }], f.ports))[0]?.status, 'imported');
 		assert.deepEqual(await read(f.media, entry.photo.original), entry.bytes);
-	});
-});
+	})
+);
 
-test('Lightscaper Current publication observer cannot revoke an actual catalog ACK by throwing an opaque value', async () => {
-	await fixture(async f => {
+test('Lightscaper Current publication observer cannot revoke an actual catalog ACK by throwing an opaque value', async () =>
+	fixture(async f => {
 		const entry = (await inputs()).entries[0]; let traps = 0, observed = 0;
 		const reason = new Proxy({}, { get() { traps++; throw Error('Opaque observer get'); }, getPrototypeOf() { traps++; throw Error('Opaque observer prototype'); } });
 		const receipt = await importManagedPhotosCurrentV1(CATALOG, [{ photo: entry.photo, original: entry.original }], f.ports, { onPublished() { observed++; throw reason; } });
@@ -96,5 +96,5 @@ test('Lightscaper Current publication observer cannot revoke an actual catalog A
 		assert.deepEqual(await f.catalog.loadPhoto(CATALOG, entry.photo.id), entry.photo);
 		assert.equal((await f.media.catalogOriginals.readPage({ catalogId: CATALOG, importId: null })).roots.length, 1);
 		assert.deepEqual(await f.settings.settingsRepository.readEntry(photoImportIntentKeyV1(CATALOG)), { present: false });
-	});
-});
+	})
+);

@@ -7,8 +7,8 @@ import { LightscaperNativePhotoOriginalsCurrentV1 as Originals } from '../deskto
 import { LightscaperNativeOriginalStoreCurrentV1 as Store } from '../desktop/lightscaper-native-original-store-current-v1.ts';
 import { nativeRawOriginalsFixtureCurrentV1 as fixture, nativeRawOriginalsHashCurrentV1 as hash } from './helpers/lightscaper-native-raw-originals-fixture-current.ts';
 
-void test('Actual component RAW retirement starts idle writer quiescence before joining a RAW admission queued behind native publication', { timeout: 15000, concurrency: false }, async context => {
- await fixture(context, async f => {
+void test('Actual component RAW retirement starts idle writer quiescence before joining a RAW admission queued behind native publication', { timeout: 15000, concurrency: false }, async context =>
+ fixture(context, async f => {
   await f.native.close(); await f.components.close(); await f.scopes.close();
   const scopes = await Scopes.open({ appDataPath: f.directory, services: { prepareRaw: f.prepare } });
   const selected = await scopes.openSelected({ name: 'RAW close dependency' }), admission = f.gate();
@@ -50,5 +50,5 @@ void test('Actual component RAW retirement starts idle writer quiescence before 
    context.signal.removeEventListener('abort', cancel); f.signal.removeEventListener('abort', cancel);
    await components.close(); await scopes.close();
   }
- });
-});
+ })
+);

@@ -96,8 +96,8 @@ test('seeded Current3 full and partial preset JSON roundtrips preserve ordered r
 	}), { seed: 2026101501, numRuns: 80 });
 });
 
-test('seeded Current3 preset packs import full and partial recipes through split UTF8 and capture the admitted row before later mutation', async () => {
-	await fc.assert(fc.asyncProperty(generatedDevelopSpecCurrentV1, partials, fc.integer({ min: 1, max: 31 }), async (spec, selection, revision) => {
+test('seeded Current3 preset packs import full and partial recipes through split UTF8 and capture the admitted row before later mutation', async () =>
+	fc.assert(fc.asyncProperty(generatedDevelopSpecCurrentV1, partials, fc.integer({ min: 1, max: 31 }), async (spec, selection, revision) => {
 		const source = generatedDevelopCurrentV1(spec);
 		const presets = [FULL, selection].map((selected, index) => createImageDevelopPresetV3({ schemaVersion: 3, id: `generated-${String(index)}`, name: `Preset é 空 ${spec.name}`,
 			settings: copyImageDevelopSettingsV3({ schemaVersion: 3, develop: source, selection: selected }) }));
@@ -107,8 +107,8 @@ test('seeded Current3 preset packs import full and partial recipes through split
 		const mutable = { ...row, presets: row.presets.map(preset => ({ ...preset, identity: { ...preset.identity } })) };
 		const detached = encodePhotoDevelopPresetPackV3(mutable, row.catalogId); mutable.presets[0].identity.name = 'Changed after admission';
 		assert.deepEqual(await readPhotoDevelopPresetPackV3(detached, row.catalogId), row);
-	}), { seed: 2026101502, numRuns: 24, endOnFailure: true });
-});
+	}), { seed: 2026101502, numRuns: 24, endOnFailure: true })
+);
 
 test('seeded local-only repaired presets remap a colliding local effect while preserving the unselected target identity and repeated application', () => {
 	fc.assert(fc.property(generatedDevelopSpecCurrentV1, generatedDevelopSpecCurrentV1, (sourceSpec, targetSpec) => {

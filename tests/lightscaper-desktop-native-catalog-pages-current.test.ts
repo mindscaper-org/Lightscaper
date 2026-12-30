@@ -51,8 +51,8 @@ function collect(database: DatabaseSync, filter?: PhotoCatalogFilterV1) {
 const ids = (count: number, accepts: (index: number) => boolean = () => true) =>
 	Array.from({ length: count }, (_, index) => index).filter(accepts).map(index => queryPhotoV1(index).id);
 
-test('Lightscaper native catalog snapshot is bounded detached state and survives actual SQLite reopen', async () => {
-	await fixture((database, path) => {
+test('Lightscaper native catalog snapshot is bounded detached state and survives actual SQLite reopen', async () =>
+	fixture((database, path) => {
 		assert.equal(readLightscaperNativeCatalogSnapshotCurrentV1(database, 'catalog'), null);
 		const root = seed(database, 3), before = readLightscaperNativeCatalogSnapshotCurrentV1(database, 'catalog');
 		assert.deepEqual(before, { catalog: root, indexRevision: 11 }); assert.equal(Object.isFrozen(before), true); assert.equal(Object.isFrozen(before?.catalog), true);
@@ -62,11 +62,11 @@ test('Lightscaper native catalog snapshot is bounded detached state and survives
 		try { assert.deepEqual(readLightscaperNativeCatalogSnapshotCurrentV1(reopened, root.id), { catalog: root, indexRevision: 12 }); }
 		finally { reopened.close(); }
 		assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native summary pages use global key order and SQLite refuses any aggregate document read', async () => {
-	await fixture(database => {
+test('Lightscaper native summary pages use global key order and SQLite refuses any aggregate document read', async () =>
+	fixture(database => {
 		seed(database); let denied = 0;
 		database.setAuthorizer((action, table, column) => {
 			if (action === constants.SQLITE_READ && table === 'native_photos' && column === 'document') { denied += 1; return constants.SQLITE_DENY; }
@@ -76,20 +76,20 @@ test('Lightscaper native summary pages use global key order and SQLite refuses a
 		const page = readLightscaperNativeCatalogSummaryPageCurrentV1(database, 'catalog');
 		assert.equal(page.items.length, 64); assert.equal(Object.isFrozen(page), true); assert.equal(Object.isFrozen(page.items), true);
 		assert.equal(Object.hasOwn(page.items[0], 'versions'), false); assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native full scalar page preserves the final empty continuation step', async () => {
-	await fixture(database => {
+test('Lightscaper native full scalar page preserves the final empty continuation step', async () =>
+	fixture(database => {
 		seed(database, 64); const first = readLightscaperNativeCatalogSummaryPageCurrentV1(database, 'catalog');
 		assert.equal(first.items.length, 64); assert.ok(first.continuation);
 		assert.deepEqual(first.continuation, { catalogId: 'catalog', indexRevision: 11, scope: 'catalog|all', afterKey: 'catalog|photo-000063' });
 		assert.deepEqual(readLightscaperNativeCatalogSummaryPageCurrentV1(database, 'catalog', { continuation: first.continuation }), { items: [], continuation: null });
-	});
-});
+	})
+);
 
-test('Lightscaper native summary membership pages retain every existing scalar filter and smart refusal', async () => {
-	await fixture(database => {
+test('Lightscaper native summary membership pages retain every existing scalar filter and smart refusal', async () =>
+	fixture(database => {
 		seed(database);
 		for (const [filter, expected] of [
 			[{ kind: 'folder', id: 'folder' }, ids(130)], [{ kind: 'collection', id: 'manual' }, ids(130)],
@@ -100,11 +100,11 @@ test('Lightscaper native summary membership pages retain every existing scalar f
 		] as const) assert.deepEqual(collect(database, filter), expected);
 		assert.deepEqual(collect(database, { kind: 'folder', id: 'missing' }), []);
 		assert.throws(() => readLightscaperNativeCatalogSummaryPageCurrentV1(database, 'catalog', { filter: { kind: 'collection', id: 'smart' } }), /smart.*query/iu);
-	});
-});
+	})
+);
 
-test('Lightscaper native continuation rejects scope substitutions and index-only stale state', async () => {
-	await fixture(database => {
+test('Lightscaper native continuation rejects scope substitutions and index-only stale state', async () =>
+	fixture(database => {
 		seed(database); const first = readLightscaperNativeCatalogSummaryPageCurrentV1(database, 'catalog'); assert.ok(first.continuation);
 		for (const changed of [{ catalogId: 'other' }, { scope: 'catalog|rating|5' }, { afterKey: 'other|photo-000063' }, { afterKey: 'catalog|../file' }]) {
 			assert.throws(() => readLightscaperNativeCatalogSummaryPageCurrentV1(database, 'catalog', { continuation: { ...first.continuation!, ...changed } }));
@@ -113,11 +113,11 @@ test('Lightscaper native continuation rejects scope substitutions and index-only
 		database.exec('UPDATE native_photo_catalogs SET index_revision = index_revision + 1');
 		assert.throws(() => readLightscaperNativeCatalogSummaryPageCurrentV1(database, 'catalog', { continuation: first.continuation }), { code: 'CATALOG_REVISION_CONFLICT' });
 		assert.equal(readLightscaperNativeCatalogSnapshotCurrentV1(database, 'catalog')?.catalog.revision, 3); assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native page admission detaches borrowed filters and never invokes getters', async () => {
-	await fixture(database => {
+test('Lightscaper native page admission detaches borrowed filters and never invokes getters', async () =>
+	fixture(database => {
 		seed(database); const filter = { kind: 'rating' as const, value: 5 };
 		const admitted = admitLightscaperNativeCatalogSummaryPageCurrentV1('catalog', { filter }); filter.value = 0;
 		assert.deepEqual(readAdmittedLightscaperNativeCatalogSummaryPageCurrentV1(database, admitted).items.map(item => item.photoId), ids(130, index => index % 6 === 5));
@@ -126,11 +126,11 @@ test('Lightscaper native page admission detaches borrowed filters and never invo
 		const cancel = new AbortController(), reason = Object.freeze({ source: 'pre-aborted-native-read' }); cancel.abort(reason);
 		assert.throws(() => readLightscaperNativeCatalogSummaryPageCurrentV1(database, 'catalog', { signal: cancel.signal }), (error: unknown) => error === reason);
 		assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native snapshot and scalar rows refuse mismatched persisted identity and release read transactions', async () => {
-	await fixture(database => {
+test('Lightscaper native snapshot and scalar rows refuse mismatched persisted identity and release read transactions', async () =>
+	fixture(database => {
 		const root = seed(database, 1), key = photoStorageKey(root.id, queryPhotoV1().id), summary = photoSummary(photo(0));
 		database.prepare('UPDATE native_photos SET summary = ? WHERE photo_key = ?').run(json({ ...summary, photoId: 'other', key: 'catalog|other' }), key);
 		assert.throws(() => readLightscaperNativeCatalogSummaryPageCurrentV1(database, root.id)); assert.equal(database.isTransaction, false);
@@ -142,21 +142,21 @@ test('Lightscaper native snapshot and scalar rows refuse mismatched persisted id
 			database.exec(`UPDATE native_photo_catalogs SET ${column} = ${column} - 1`);
 		}
 		assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native filtered page refuses a dangling membership instead of silently dropping it', async () => {
-	await fixture(database => {
+test('Lightscaper native filtered page refuses a dangling membership instead of silently dropping it', async () =>
+	fixture(database => {
 		seed(database, 1); database.exec('PRAGMA foreign_keys=OFF');
 		database.prepare('UPDATE native_photo_memberships SET photo_key = ?, key = ? WHERE scope = ?')
 			.run('catalog|missing', 'catalog|keyword|keyword|missing', 'catalog|keyword|keyword');
 		assert.throws(() => readLightscaperNativeCatalogSummaryPageCurrentV1(database, 'catalog', { filter: { kind: 'keyword', id: 'keyword' } }));
 		assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native root and summary page keep one actual WAL snapshot during another connection commit', async () => {
-	await fixture((database, path) => {
+test('Lightscaper native root and summary page keep one actual WAL snapshot during another connection commit', async () =>
+	fixture((database, path) => {
 		const root = seed(database), writer = new DatabaseSync(path, { allowExtension: false }); let changed = false;
 		try {
 			database.setAuthorizer((action, table) => {
@@ -177,5 +177,5 @@ test('Lightscaper native root and summary page keep one actual WAL snapshot duri
 			assert.equal(readLightscaperNativeCatalogSnapshotCurrentV1(database, root.id)?.indexRevision, 12);
 			assert.equal(readLightscaperNativeCatalogSummaryPageCurrentV1(database, root.id).items[0]?.photoRevision, 1);
 		} finally { database.setAuthorizer(null); writer.close(); }
-	});
-});
+	})
+);

@@ -9,8 +9,8 @@ import { acquireLightscaperNativePhotoLibraryWriterCurrentV1 as acquire } from '
 import { nativeGuardFixtureCurrentV1 as fixture } from './helpers/lightscaper-native-photo-library-writer-fixture-current.ts';
 
 test('Lightscaper library directory retry settles the actual parent fsync debt after mkdir already succeeded',
-	{ skip: process.platform === 'win32' ? 'Portable Windows directory fsync is not claimed by this native owner.' : false }, async () => {
-		await fixture(async f => {
+	{ skip: process.platform === 'win32' ? 'Portable Windows directory fsync is not claimed by this native owner.' : false }, async () =>
+		fixture(async f => {
 			const expected = await lstat(f.appDataPath, { bigint: true });
 			const probe = await open(f.appDataPath, constants.O_RDONLY), prototype = Object.getPrototypeOf(probe) as object;
 			await probe.close();
@@ -30,5 +30,5 @@ test('Lightscaper library directory retry settles the actual parent fsync debt a
 				const guard = f.own(await acquire(f.appDataPath)); guard.assertCurrent();
 				assert.equal(attempts, 2, 'The EEXIST retry must authenticate and sync the same actual parent directory again.');
 			} finally { Object.defineProperty(prototype, 'sync', descriptor); }
-		});
-	});
+		})
+	);

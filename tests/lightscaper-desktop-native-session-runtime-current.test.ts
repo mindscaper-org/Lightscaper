@@ -8,8 +8,8 @@ import { normalizePhotoCatalogQueryV2 } from '../src/lightscaper/catalog/photo-q
 import type { PhotoLibraryCullingNavigationContextV1 } from '../src/common/editor/photo-library-culling-navigation-port-v1.ts';
 import { nativeSessionRuntimeFixtureCurrentV1 as fixture, Session } from './helpers/lightscaper-desktop-native-session-runtime-integration-fixture-current.ts';
 
-void test('Complete desktop factory returns actual Current class and all children backed by real selected storage and fixed anchor presets', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Complete desktop factory returns actual Current class and all children backed by real selected storage and fixed anchor presets', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const session = await f.open(); assert.ok(session instanceof Session); assert.equal(Object.hasOwn(session, 'close'), true);
 		for (const name of ['develop', 'legacyDevelop', 'developImport', 'developImportCurrent', 'cubeLuts', 'maskRasterSource', 'imageHandoff', 'imageHandoffCurrent',
 			'imageReceive', 'imageReceiveCurrent', 'collectionHandoff', 'collectionHandoffCurrent', 'batchRenameCurrent', 'cullingNavigation', 'exportJournal', 'exportJournalCurrent',
@@ -30,11 +30,11 @@ void test('Complete desktop factory returns actual Current class and all childre
 		const closing = session.close(); assert.equal(session.close(), closing); await closing; await assert.rejects(session.readPage());
 		await f.reopen(); const reopened = await f.open();
 		assert.equal((await reopened.readMetadata(photo.id)).metadata.title, 'Actual native Session edit'); assert.equal((await reopened.readImportPresets()).presets[0]?.name, 'Native preset');
-	});
-});
+	})
+);
 
-void test('Complete Current factory executes both native queries, stack publication, saved queries and all culling modes on real SQL', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Complete Current factory executes both native queries, stack publication, saved queries and all culling modes on real SQL', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const session = await f.open(), query = { text: '', filter: null, sort: { field: 'photo-id', direction: 'ascending' } } as const;
 		const query2 = { ...query, schemaVersion: 2, kind: 'photo-catalog-query', predicate: null } as const;
 		assert.equal((await session.rebuildQueryStep()).ready, true); assert.equal((await session.rebuildQueryStepV2()).ready, true);
@@ -57,5 +57,5 @@ void test('Complete Current factory executes both native queries, stack publicat
 		for (const binding of contexts) {
 			const destination = await navigation.readDestinationPage(binding, { photoId: f.photos[0].id }); assert.ok(destination); assert.equal(destination.rows[0]?.id, f.photos[0].id);
 		}
-	});
-});
+	})
+);

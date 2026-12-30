@@ -8,8 +8,8 @@ import { DESKTOP_PHOTO_LIBRARY_SESSION_CHANNELS_CURRENT_V1 as channels } from '.
 import { nativeRawOriginalsFixtureCurrentV1 as fixture, nativeRawOriginalsHashCurrentV1 as hash } from './helpers/lightscaper-native-raw-originals-fixture-current.ts';
 import type { DesktopPhotoLibrarySessionStorageCurrentV1 as Storage } from '../src/lightscaper/desktop-photo-library-session-storage-current-v1.ts';
 
-void test('Installed native RAW input keeps captured cancellation through genuine completed-file ACK and decoded output consumer', { timeout: 15000, concurrency: false }, async context => {
- await fixture(context, async f => {
+void test('Installed native RAW input keeps captured cancellation through genuine completed-file ACK and decoded output consumer', { timeout: 15000, concurrency: false }, async context =>
+ fixture(context, async f => {
   await f.native.close(); await f.components.close(); await f.scopes.close();
   const scopes = await Scopes.open({ appDataPath: f.directory, services: { prepareRaw: f.prepare } }), main = new Main(scopes), owner = Object.freeze({});
   const controls = new Map<string, (kind: 'stop' | 'retire') => Promise<void>>(), entered = f.gate(), release = f.gate(); let armed = true, closes = 0;
@@ -45,5 +45,5 @@ void test('Installed native RAW input keeps captured cancellation through genuin
   try { await scopes.close(); } catch (error) { errors.push(error); }
   if (errors.length) throw new AggregateError([...(failed ? [primary] : []), ...errors], 'Native input options fixture actual owners did not retire.', { cause: errors[0] });
   if (failed) throw primary;
- });
-});
+ })
+);

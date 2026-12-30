@@ -23,19 +23,19 @@ async function fixture(run: (database: DatabaseSync) => Promise<void>) {
 	await rm(directory, { recursive: true, force: false });
 }
 
-test('Lightscaper native resource records refuse forged unauthenticated and mutated parser proofs before publication', async () => {
-	await fixture(async database => {
+test('Lightscaper native resource records refuse forged unauthenticated and mutated parser proofs before publication', async () =>
+	fixture(async database => {
 		const input = lut(), packet = capture('lut', input.reference, input.bytes);
 		try {
 			assert.throws(() => install(database, packet)); await authenticate(packet);
 			assert.throws(() => install(database, { ...packet })); packet.bytes[0] = 0; assert.throws(() => install(database, packet));
 			assert.equal(database.prepare('SELECT count(*) AS total FROM native_photo_resources').get()?.total, 0); assert.equal(database.isTransaction, false);
 		} finally { wipe(packet); }
-	});
-});
+	})
+);
 
-test('Lightscaper native resource records authenticate incoming bytes for immutable reuse and return private read snapshots', async () => {
-	await fixture(async database => {
+test('Lightscaper native resource records authenticate incoming bytes for immutable reuse and return private read snapshots', async () =>
+	fixture(async database => {
 		const input = lut(), packet = capture('lut', input.reference, input.bytes);
 		try {
 			await authenticate(packet); assert.deepEqual(install(database, packet), { reference: input.reference, created: true });
@@ -46,11 +46,11 @@ test('Lightscaper native resource records authenticate incoming bytes for immuta
 			try { await authenticate(fresh); assert.deepEqual(fresh.bytes, input.bytes); } finally { wipe(fresh); }
 			assert.equal(database.isTransaction, false);
 		} finally { wipe(packet); }
-	});
-});
+	})
+);
 
-test('Lightscaper native resource records refuse changed stored bytes without repairing or replacing the row', async () => {
-	await fixture(async database => {
+test('Lightscaper native resource records refuse changed stored bytes without repairing or replacing the row', async () =>
+	fixture(async database => {
 		const input = lut(), packet = capture('lut', input.reference, input.bytes);
 		try {
 			await authenticate(packet); install(database, packet); const corrupt = input.bytes.slice(); corrupt[0] = 0;
@@ -60,5 +60,5 @@ test('Lightscaper native resource records refuse changed stored bytes without re
 			try { await assert.rejects(authenticate(selected)); assert.deepEqual(selected.bytes, corrupt); } finally { wipe(selected); }
 			assert.deepEqual(database.prepare('SELECT body FROM native_photo_resources WHERE storage_key=?').get(input.reference.storageKey)?.body, corrupt);
 		} finally { wipe(packet); }
-	});
-});
+	})
+);

@@ -9,8 +9,8 @@ import { admitLightscaperNativeStackQueryPageCurrentV1 as admit,
 import { nativeStackQueryFixtureCurrentV1 as fixture, seedNativeStackQueryCurrentV1 as seed,
 	stackQueryCurrentV1 as query, CATALOG, key } from './helpers/lightscaper-native-stack-query-fixture-current.ts';
 
-test('Lightscaper native collapsed Query2 captures inert closed requests before queued waits', async () => {
-	await fixture(database => {
+test('Lightscaper native collapsed Query2 captures inert closed requests before queued waits', async () =>
+	fixture(database => {
 		seed(database, 2); const borrowed = { schemaVersion: 2, kind: 'photo-catalog-query', text: 'missing' };
 		const admitted = admit(CATALOG, { query: borrowed }); borrowed.text = 'Ordinary';
 		assert.equal(admitted.query.text, 'missing'); assert.equal(Object.isFrozen(admitted), true);
@@ -20,22 +20,22 @@ test('Lightscaper native collapsed Query2 captures inert closed requests before 
 		assert.throws(() => admit(CATALOG, { query: query(), unexpected: true }));
 		assert.throws(() => admit(CATALOG, { signal: { throwIfAborted() { calls++; } } }));
 		assert.equal(calls, 0); assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native collapsed Query2 rejects forged packets and active caller transactions without nesting', async () => {
-	await fixture(database => {
+test('Lightscaper native collapsed Query2 rejects forged packets and active caller transactions without nesting', async () =>
+	fixture(database => {
 		seed(database, 2); const admitted = admit(CATALOG);
 		assert.throws(() => readAdmitted(database, { ...admitted }), /admitted|owning/iu);
 		database.exec('BEGIN');
 		try { assert.throws(() => readAdmitted(database, admitted), /transaction|serialized|snapshot/iu); assert.equal(database.isTransaction, true); }
 		finally { database.exec('ROLLBACK'); }
 		assert.equal(readAdmitted(database, admitted).items.length, 2); assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native collapsed Query2 uses intrinsic cancellation and preserves opaque reasons before and during SQL', async () => {
-	await fixture(database => {
+test('Lightscaper native collapsed Query2 uses intrinsic cancellation and preserves opaque reasons before and during SQL', async () =>
+	fixture(database => {
 		seed(database, 2); let traps = 0, borrowedCalls = 0, sql = 0;
 		const reason = new Proxy({}, { get() { traps++; throw Error('Opaque property'); }, getPrototypeOf() { traps++; throw Error('Opaque prototype'); } });
 		const early = new AbortController(); early.abort(reason);
@@ -51,11 +51,11 @@ test('Lightscaper native collapsed Query2 uses intrinsic cancellation and preser
 		database.setAuthorizer(null); const late = new AbortController();
 		const completed = read(database, CATALOG, { signal: late.signal }); late.abort(reason);
 		assert.equal(completed.items.length, 2); assert.equal(completed.continuation, null); assert.equal(traps, 0);
-	});
-});
+	})
+);
 
-test('Lightscaper native collapsed Query2 preserves primary cancellation when actual SQLite rollback is refused', async () => {
-	await fixture(database => {
+test('Lightscaper native collapsed Query2 preserves primary cancellation when actual SQLite rollback is refused', async () =>
+	fixture(database => {
 		seed(database, 2); const stop = new AbortController(), reason = Object.freeze({ cause: 'owned abort' });
 		database.setAuthorizer((action, first) => {
 			if (action === constants.SQLITE_READ && first === 'native_photo_query_rows_v2') stop.abort(reason);
@@ -67,11 +67,11 @@ test('Lightscaper native collapsed Query2 preserves primary cancellation when ac
 			assert.equal(failure.errors[0], reason); assert.ok(failure.errors[1] instanceof Error); assert.equal(database.isTransaction, true);
 		} finally { database.setAuthorizer(null); if (database.isTransaction) database.exec('ROLLBACK'); }
 		assert.equal(read(database, CATALOG).items.length, 2);
-	});
-});
+	})
+);
 
-test('Lightscaper native collapsed Query2 rolls back a corrupt selected native row and releases its SQL reader', async () => {
-	await fixture(database => {
+test('Lightscaper native collapsed Query2 rolls back a corrupt selected native row and releases its SQL reader', async () =>
+	fixture(database => {
 		seed(database, 2); const before = database.prepare('SELECT row_json FROM native_photo_query_rows_v2 WHERE photo_key=?').get(key(0));
 		assert.equal(typeof before?.row_json, 'string');
 		database.prepare('UPDATE native_photo_query_rows_v2 SET row_json=? WHERE photo_key=?').run('{broken', key(0));
@@ -81,11 +81,11 @@ test('Lightscaper native collapsed Query2 rolls back a corrupt selected native r
 		// A new immediate writer succeeds after both failure and success. There is
 		// no suspended native iterator left behind by a one-row seek.
 		database.exec('BEGIN IMMEDIATE'); database.exec('ROLLBACK');
-	});
-});
+	})
+);
 
-test('Lightscaper native collapsed Query2 authenticates caller progress before opening any SQL snapshot', async () => {
-	await fixture(database => {
+test('Lightscaper native collapsed Query2 authenticates caller progress before opening any SQL snapshot', async () =>
+	fixture(database => {
 		seed(database, 65); const first = read(database, CATALOG); assert.ok(first.continuation);
 		const signed = first.continuation; let sql = 0;
 		database.setAuthorizer(() => { sql++; return constants.SQLITE_OK; });
@@ -94,5 +94,5 @@ test('Lightscaper native collapsed Query2 authenticates caller progress before o
 		assert.equal(sql, 0); assert.equal(database.isTransaction, false);
 		database.setAuthorizer(null); const next = read(database, CATALOG, { continuation: JSON.parse(JSON.stringify(signed)) as unknown });
 		assert.equal(next.items.length, 1); assert.equal(next.continuation, null);
-	});
-});
+	})
+);

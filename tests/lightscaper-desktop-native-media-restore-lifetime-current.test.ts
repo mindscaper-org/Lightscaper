@@ -22,8 +22,8 @@ void test('Native restore abort joins held real producer next and return before 
 	}, { signal: stop.signal });
 });
 
-void test('Native restore close joins actual held FileHandle.write and physical cleanup before generation can retire', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Native restore close joins actual held FileHandle.write and physical cleanup before generation can retire', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		await f.holdWrite(async control => {
 			const work = f.writeOriginal(0), observed = work.then(() => ({ failed: false }), () => ({ failed: true }));
 			try { await f.reached(control.entered, work); const closing = f.media.close();
@@ -31,21 +31,21 @@ void test('Native restore close joins actual held FileHandle.write and physical 
 				assert.equal((await observed).failed, true); await closing;
 			} finally { control.release(); await Promise.allSettled([work, observed]); }
 		});
-	});
-});
+	})
+);
 
-void test('Native restore refuses concurrent child writes without cancelling accepted actual stream work', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Native restore refuses concurrent child writes without cancelling accepted actual stream work', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const hold = f.gate(); const source: AsyncIterable<Uint8Array> = { async *[Symbol.asyncIterator]() { await hold.hold(); yield f.values[0]; } };
 		const first = f.writeOriginal(0, source); void first.catch(() => undefined);
 		try { await f.reached(hold.entered, first); await assert.rejects(f.writeOriginal(1), /pending|busy|active/iu);
 			assert.equal(await remainsPending(first), true); hold.release(); assert.equal((await first).assetId, f.photos[0].original.storageKey);
 		} finally { hold.release(); await Promise.allSettled([first]); }
-	});
-});
+	})
+);
 
-void test('Native restore caches close and fences every child frontdoor before borrowed input reflection', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Native restore caches close and fences every child frontdoor before borrowed input reflection', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const first = f.media.close(), second = f.media.close(); assert.equal(first, second); await first;
 		let traps = 0; const poison = new Proxy({}, { ownKeys() { traps++; throw new Error('Closed reflection'); }, getOwnPropertyDescriptor() { traps++; throw new Error('Closed reflection'); },
 			get() { traps++; throw new Error('Closed reflection'); }, getPrototypeOf() { traps++; throw new Error('Closed reflection'); } });
@@ -54,5 +54,5 @@ void test('Native restore caches close and fences every child frontdoor before b
 			await assert.rejects(Reflect.apply(method, f.media, args) as Promise<unknown>);
 		}
 		assert.equal(traps, 0);
-	});
-});
+	})
+);

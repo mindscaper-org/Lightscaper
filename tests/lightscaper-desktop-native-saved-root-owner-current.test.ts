@@ -67,8 +67,8 @@ async function fixture(run: (store: Store, database: DatabaseSync, seeded: Await
 	await rm(directory, { recursive: true, force: false });
 }
 
-test('Lightscaper genuine saved root owner refuses all negative-branch and manual or legacy collection removals atomically', async () => {
-	await fixture(async (store, database, { current }) => {
+test('Lightscaper genuine saved root owner refuses all negative-branch and manual or legacy collection removals atomically', async () =>
+	fixture(async (store, database, { current }) => {
 		const before = snapshot(database);
 		const candidates = [
 			{ ...current, folders: current.folders.filter(node => node.id !== 'saved-folder') },
@@ -80,19 +80,19 @@ test('Lightscaper genuine saved root owner refuses all negative-branch and manua
 			await assert.rejects(store.saveCatalog(candidate, 4), ReferenceError);
 			assert.deepEqual(snapshot(database), before); assert.deepEqual(await store.loadCatalog(CATALOG), current);
 		}
-	});
-});
+	})
+);
 
-test('Lightscaper genuine saved root owner refuses saved and root collection ID collisions before publication', async () => {
-	await fixture(async (store, database, { current }) => {
+test('Lightscaper genuine saved root owner refuses saved and root collection ID collisions before publication', async () =>
+	fixture(async (store, database, { current }) => {
 		const before = snapshot(database), collision = { ...current, collections: [...current.collections, { id: SAVED, name: 'Collision', kind: 'manual' }] };
 		await assert.rejects(store.saveCatalog(collision, 4), /disjoint|collision|saved/iu);
 		assert.deepEqual(snapshot(database), before); assert.deepEqual(await store.loadCatalog(CATALOG), current);
-	});
-});
+	})
+);
 
-test('Lightscaper genuine saved root rename advances only root and index while native Photos queries stacks and saved state authority persist', async () => {
-	await fixture(async (store, database, { current, photos, stack }) => {
+test('Lightscaper genuine saved root rename advances only root and index while native Photos queries stacks and saved state authority persist', async () =>
+	fixture(async (store, database, { current, photos, stack }) => {
 		const preserved = snapshot(database, preservedTables), state = await store.readSmartCollectionState(CATALOG);
 		assert.equal(state.revision, 2); assert.equal(state.collectionCount, 2);
 		const renamed = await store.saveCatalog({ ...current, name: 'Harmless rename' }, 4);
@@ -110,5 +110,5 @@ test('Lightscaper genuine saved root rename advances only root and index while n
 			assert.deepEqual(await store.loadPhoto(CATALOG, photo.id), photo);
 			assert.deepEqual(await store.readOriginal(CATALOG, photo.id, 0, 3), Uint8Array.of(1, 2, 3));
 		}
-	});
-});
+	})
+);

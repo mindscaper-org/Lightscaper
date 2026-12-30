@@ -16,8 +16,8 @@ import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-cont
 const bytes = (frame: Readonly<PixelFrameV1>) => new Uint8Array(frame.pixels.buffer, frame.pixels.byteOffset, frame.pixels.byteLength);
 async function pending(work: Promise<unknown>) { let done = false; void work.then(() => { done = true; }, () => { done = true; }); await setImmediate(); return !done; }
 
-void test('Native stored RAW source owns actual selected Photo/custody and genuine peer through full neutral callback', { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+void test('Native stored RAW source owns actual selected Photo/custody and genuine peer through full neutral callback', { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   const input = f.bytes.slice(); let expected: Awaited<ReturnType<typeof nativeRawNeutralOracleCurrentV1>> | undefined, held: Readonly<PixelFrameV1> | undefined;
   try {
    expected = await nativeRawNeutralOracleCurrentV1(input); const output = expected;
@@ -30,11 +30,11 @@ void test('Native stored RAW source owns actual selected Photo/custody and genui
    assert.equal(result.outcome, 'native'); if (result.outcome === 'native') assert.equal(result.value, 'native callback');
    assert.ok(held); assert.ok(held.pixels.every(value => value === 0)); assert.equal(f.state.starts, 1); assert.equal(f.state.alerts, 0);
   } finally { input.fill(0); expected?.frame.pixels.fill(0); }
- });
-});
+ })
+);
 
-for (const profile of ['linear-headroom-v1', 'highlight-recovery-v1'] as const) void test(`Native stored ${profile} authenticates full Float32 source and explicit native profile`, { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+for (const profile of ['linear-headroom-v1', 'highlight-recovery-v1'] as const) void test(`Native stored ${profile} authenticates full Float32 source and explicit native profile`, { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   const input = f.bytes.slice(); let expected: Awaited<ReturnType<typeof nativeRawRecoveryOracleCurrentV1>> | undefined;
   try {
    expected = await nativeRawRecoveryOracleCurrentV1(input, profile); const output = expected;
@@ -47,21 +47,21 @@ for (const profile of ['linear-headroom-v1', 'highlight-recovery-v1'] as const) 
     assert.equal(view.contentSha256, hash(bytes(view.frame))); assert.equal(f.activeChildren(), 0);
    })); assert.equal(result.outcome, 'native'); assert.equal(f.state.alerts, 0);
   } finally { input.fill(0); expected?.frame.pixels.fill(0); }
- });
-});
+ })
+);
 
-void test('Native stored RAW refuses substituted full Original and stale revision before starting a real process', { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+void test('Native stored RAW refuses substituted full Original and stale revision before starting a real process', { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   let entered = 0;
   await assert.rejects(f.track(f.raw.withFrame({ ...f.request(), original: { ...f.photo.original, name: 'Substituted.dng' } }, () => { entered++; })));
   await assert.rejects(f.track(f.raw.withFrame({ ...f.request(), expectedRevision: f.photo.revision + 1 }, () => { entered++; })));
   assert.equal(entered, 0); assert.equal(f.state.starts, 0); assert.equal(f.state.prepares, 0);
   const result = await f.track(f.raw.withFrame(f.request(), () => undefined)); assert.equal(result.outcome, 'native');
- });
-});
+ })
+);
 
-void test('Native RAW exact revision fence refuses a real attribute edit after consumer entry without manufacturing fallback', { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+void test('Native RAW exact revision fence refuses a real attribute edit after consumer entry without manufacturing fallback', { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   const entered = f.gate(), release = f.gate();
   const work = f.track(f.raw.withFrame(f.request(), async () => { entered.release(); await release.promise; }));
   try {
@@ -69,22 +69,22 @@ void test('Native RAW exact revision fence refuses a real attribute edit after c
    await f.components.catalog.savePhoto({ ...f.photo, rating: 3 }, f.photo.revision);
    release.release(); await assert.rejects(work); assert.equal(f.state.alerts, 0);
   } finally { release.release(); await Promise.allSettled([work]); }
- });
-});
+ })
+);
 
-void test('Native RAW null revision allows attributes while retaining full immutable Original through real callback', { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+void test('Native RAW null revision allows attributes while retaining full immutable Original through real callback', { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   const entered = f.gate(), release = f.gate();
   const work = f.track(f.raw.withFrame(f.request('canonical', null), async () => { entered.release(); await release.promise; return 'attributes allowed'; }));
   try {
    await f.reached(entered.promise, work); await f.components.catalog.savePhoto({ ...f.photo, rating: 2 }, f.photo.revision);
    release.release(); const result = await work; assert.equal(result.outcome, 'native'); if (result.outcome === 'native') assert.equal(result.value, 'attributes allowed');
   } finally { release.release(); await Promise.allSettled([work]); }
- });
-});
+ })
+);
 
-void test('Native RAW retains actual Original deletion pin through consumer and close joins the real callback', { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+void test('Native RAW retains actual Original deletion pin through consumer and close joins the real callback', { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   const entered = f.gate(), release = f.gate(); let held: Readonly<PixelFrameV1> | undefined, before = '';
   const work = f.track(f.raw.withFrame(f.request(), async view => { held = view.frame; before = hash(bytes(view.frame)); entered.release(); await release.promise; }));
   let close: Promise<void> | undefined;
@@ -95,11 +95,11 @@ void test('Native RAW retains actual Original deletion pin through consumer and 
    close = f.native.close(); assert.equal(f.native.close(), close); assert.equal(await pending(close), true); assert.ok(held); assert.equal(hash(bytes(held)), before);
    release.release(); await Promise.allSettled([work]); await close; assert.ok(held.pixels.every(value => value === 0)); assert.equal(f.state.alerts, 0);
   } finally { release.release(); await Promise.allSettled([work, ...(close ? [close] : [])]); }
- });
-});
+ })
+);
 
-void test('Complete Current Session full canonical Original actually forwards through native Reader/peer without a renderer File stage', { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+void test('Complete Current Session full canonical Original actually forwards through native Reader/peer without a renderer File stage', { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   const session = await f.openSession(), port = session.develop.original; assert.ok(port);
   const input = f.bytes.slice(); let expected: Awaited<ReturnType<typeof nativeRawNeutralOracleCurrentV1>> | undefined, held: Readonly<PixelFrameV1> | undefined;
   try {
@@ -112,11 +112,11 @@ void test('Complete Current Session full canonical Original actually forwards th
    assert.equal(f.storage.events.filter(event => event === 'get-file').length, 0, 'Native decode must use actual Main reader authority without a redundant renderer File copy.');
    assert.ok(held); assert.ok(held.pixels.every(value => value === 0));
   } finally { input.fill(0); expected?.frame.pixels.fill(0); }
- });
-});
+ })
+);
 
-for (const [mode, profile] of [['headroom', 'linear-headroom-v1'], ['recovery', 'highlight-recovery-v1']] as const) void test(`Complete Current ${mode} native source reaches actual full/proxy render with live fixed-profile authority`, { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+for (const [mode, profile] of [['headroom', 'linear-headroom-v1'], ['recovery', 'highlight-recovery-v1']] as const) void test(`Complete Current ${mode} native source reaches actual full/proxy render with live fixed-profile authority`, { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   const session = await f.openSession(), port = session.develop.original; assert.ok(port); assert.ok(port.withDerivedFrame);
   const develop = setImageDevelopRawDevelopmentCurrentV1(defaultImageDevelopStateV1(), { schemaVersion: 1, mode });
   const runtime = createPhotoDevelopRenderRuntimeCurrentV1(); let held: Readonly<PixelFrameV1> | undefined;
@@ -134,11 +134,11 @@ for (const [mode, profile] of [['headroom', 'linear-headroom-v1'], ['recovery', 
   }));
   assert.ok(f.state.starts > 0); assert.equal(f.activeChildren(), 0); assert.equal(f.storage.events.filter(event => event === 'get-file').length, 0);
   assert.ok(held); assert.throws(() => prepareImageDevelopRawSourceCurrentV1(develop, held)); assert.ok(held.pixels.every(value => value === 0));
- });
-});
+ })
+);
 
-void test('Complete Current native preview uses distinct recipe and real shared cache hit without pretending preview is full Original', { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+void test('Complete Current native preview uses distinct recipe and real shared cache hit without pretending preview is full Original', { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   const recipes: string[] = [], descriptor = Object.getOwnPropertyDescriptor(Media.prototype, 'createBinaryDerivativeCache'); assert.ok(descriptor);
   const produce = Media.prototype.createBinaryDerivativeCache;
   const observe: typeof produce = function(this: Media, profile) {
@@ -163,5 +163,5 @@ void test('Complete Current native preview uses distinct recipe and real shared 
   assert.equal(f.state.starts, starts); assert.equal(f.storage.events.filter(event => event === 'get-file').length, 0);
   assert.deepEqual(recipes, ['lightscaper.native-original-preview.rgba8-nearest']);
   } finally { Object.defineProperty(Media.prototype, 'createBinaryDerivativeCache', descriptor); }
- });
-});
+ })
+);

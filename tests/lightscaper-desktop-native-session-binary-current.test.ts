@@ -9,8 +9,8 @@ const options = { timeout: 15_000 };
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 function handle(value: unknown): unknown { assert.ok(value && typeof value === 'object'); return Reflect.get(value, 'handle'); }
 
-void test('Actual Main streamed asset writer publishes real Original bytes and detached portable metadata', options, async context => {
-	await fixture(context, async f => {
+void test('Actual Main streamed asset writer publishes real Original bytes and detached portable metadata', options, async context =>
+	fixture(context, async f => {
 		const metadata = await encode({ name: 'Wire actual.dng', mimeType: f.photos[0].original.mimeType, custom: { title: 'Native writer' }, stamp: 17n });
 		const receipt = await f.call(channels.upload, { operation: 'asset-begin', assetId: 'wire-asset', metadata, expectedBytes: f.raw.byteLength, expectedSha256: sha(f.raw) });
 		const upload = handle(receipt);
@@ -22,11 +22,11 @@ void test('Actual Main streamed asset writer publishes real Original bytes and d
 			const stored = await decode(await f.call(channels.upload, { operation: 'metadata', assetId: 'wire-asset' })); assert.ok(stored && typeof stored === 'object');
 			assert.equal(Reflect.get(stored, 'stamp'), 17n);
 		} finally { await f.call(channels.upload, { operation: 'abort', handle: upload }); }
-	});
-});
+	})
+);
 
-void test('Actual Main resource callback stays owned through exact-purpose handle and bounded byte pulls', options, async context => {
-	await fixture(context, async f => {
+void test('Actual Main resource callback stays owned through exact-purpose handle and bounded byte pulls', options, async context =>
+	fixture(context, async f => {
 		const receipt = await f.call(channels.resource, { operation: 'open', family: 'lut', reference: f.resource.lut.reference }), resource = handle(receipt);
 		try {
 			const bytes = await f.call(channels.resource, { operation: 'read', handle: resource, offset: 0, length: f.resource.lut.bytes.byteLength });
@@ -34,11 +34,11 @@ void test('Actual Main resource callback stays owned through exact-purpose handl
 			await assert.rejects(f.call(channels.cache, { operation: 'download', handle: resource, offset: 0, length: 1 }));
 		} finally { await f.call(channels.resource, { operation: 'close', handle: resource }); }
 		await f.call(channels.resource, { operation: 'close', handle: resource });
-	});
-});
+	})
+);
 
-void test('Actual Main single and whole-group Original transports preserve all independently authorized aliases', options, async context => {
-	await fixture(context, async f => {
+void test('Actual Main single and whole-group Original transports preserve all independently authorized aliases', options, async context =>
+	fixture(context, async f => {
 		const requests = f.photos.slice(0, 2).map(photo => ({ catalogId: photo.catalogId, photoId: photo.id, original: photo.original }));
 		const single = await f.call(channels.originalOpen, { request: requests[0] }); assert.ok(single && typeof single === 'object'); const ticket = { id: Reflect.get(single, 'id') };
 		try { const bytes = await f.call(channels.originalRead, { ticket: single, offset: 0, length: f.raw.byteLength }); assert.ok(bytes instanceof Uint8Array); assert.equal(sha(bytes), sha(f.raw)); }
@@ -52,24 +52,24 @@ void test('Actual Main single and whole-group Original transports preserve all i
 			await assert.rejects(f.call(channels.upload, { operation: 'delete-asset', assetId: 'runtime-shared' }));
 		} finally { await f.call(channels.originalCloseGroup, { group: groupId }); }
 		await f.call(channels.upload, { operation: 'delete-asset', assetId: 'runtime-shared' });
-	});
-});
+	})
+);
 
-void test('Actual Main books sixteen bounded upload handles before the next nested reference can be reflected, then drains outside data capacity', options, async context => {
-	await fixture(context, async f => {
+void test('Actual Main books sixteen bounded upload handles before the next nested reference can be reflected, then drains outside data capacity', options, async context =>
+	fixture(context, async f => {
 		const handles: unknown[] = []; let reflected = 0;
 		try {
 			for (let index = 0; index < 16; index++) handles.push(handle(await f.call(channels.upload, { operation: 'resource-begin', family: 'lut', reference: f.resource.lut.reference })));
 			const poison = new Proxy({}, { ownKeys() { reflected++; throw new Error('Capacity refusal must precede reference reflection.'); } });
 			await assert.rejects(f.call(channels.upload, { operation: 'resource-begin', family: 'lut', reference: poison }), RangeError); assert.equal(reflected, 0);
 		} finally { for (const upload of handles) await f.call(channels.upload, { operation: 'abort', handle: upload }); }
-	});
-});
+	})
+);
 
-void test('Actual Main saved archive owns one captured native iterator and final verification', options, async context => {
-	await fixture(context, async f => {
+void test('Actual Main saved archive owns one captured native iterator and final verification', options, async context =>
+	fixture(context, async f => {
 		const opened = await f.call(channels.archive, { operation: 'open' }), archive = handle(opened);
 		try { assert.deepEqual(await f.call(channels.archive, { operation: 'next', handle: archive }), { done: true }); await f.call(channels.archive, { operation: 'verify', handle: archive }); }
 		finally { await f.call(channels.archive, { operation: 'return', handle: archive }); }
-	});
-});
+	})
+);

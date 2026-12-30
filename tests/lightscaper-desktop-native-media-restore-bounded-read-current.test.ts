@@ -33,8 +33,8 @@ async function observe(path: string, column: 'metadata' | 'payload', maximum: nu
 	return Object.freeze({ injected, maximumDelivered });
 }
 
-for (const column of ['metadata', 'payload'] as const) void test(`Native restore atomically bounds ${column} bytes against a second-connection replacement before codec decode`, { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+for (const column of ['metadata', 'payload'] as const) void test(`Native restore atomically bounds ${column} bytes against a second-connection replacement before codec decode`, { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		await f.writePhotos(); await f.writeResources(); await f.catalog.finish();
 		let presetBytes = 0;
 		f.sql('settings', database => { const value = database.prepare('SELECT length(payload) AS bytes FROM native_photo_settings').get()?.bytes;
@@ -48,5 +48,5 @@ for (const column of ['metadata', 'payload'] as const) void test(`Native restore
 			if (column === 'metadata') f.sql('originals', database => { database.prepare('UPDATE native_photo_media_assets SET metadata=? WHERE source_id=?').run(replacement, f.photos[0].original.storageKey); });
 			else f.sql('settings', database => { database.prepare('UPDATE native_photo_settings SET payload=?').run(replacement); });
 		}, async () => { await assert.rejects(f.finish()); });
-	});
-});
+	})
+);

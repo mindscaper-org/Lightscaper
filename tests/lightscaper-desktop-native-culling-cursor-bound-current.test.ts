@@ -44,27 +44,27 @@ function maximalPosition(database: DatabaseSync) {
 	return { catalogId, query, selectedId: 'p'.repeat(122) + '000000', lastId: 'p'.repeat(122) + '000064' };
 }
 
-test('Lightscaper native culling ordinary Query2 preserves legal4KiB positions and resumes through its actual native reader', async () => {
-	await fixture(async database => {
+test('Lightscaper native culling ordinary Query2 preserves legal4KiB positions and resumes through its actual native reader', async () =>
+	fixture(async database => {
 		const f = maximalPosition(database), first = await destination(database, f.catalogId, { kind: 'query', query: f.query, collapsed: false },
 			{ photoId: f.selectedId });
 		assert.ok(first); assert.equal(first.rows[0]?.id, f.selectedId); assert.equal(first.rows.length, 64); assert.ok(first.cursor);
 		assert.ok(Buffer.byteLength(first.cursor) > 2048 && Buffer.byteLength(first.cursor) <= 4096);
 		const next = readQuery(database, f.catalogId, { query: f.query, continuation: JSON.parse(first.cursor) as unknown });
 		assert.deepEqual(next.items.map(row => row.photoId), [f.lastId]); assert.equal(next.continuation, null); assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
-test('Lightscaper native culling keeps legal saved4KiB final positions independent of the ordinary Query2 parser cap', async () => {
-	await fixture(async database => {
+test('Lightscaper native culling keeps legal saved4KiB final positions independent of the ordinary Query2 parser cap', async () =>
+	fixture(async database => {
 		const f = maximalPosition(database), first = await destination(database, f.catalogId, { kind: 'saved', collectionId: 'saved', collapsed: false },
 			{ photoId: f.selectedId });
 		assert.ok(first); assert.equal(first.rows[0]?.id, f.selectedId); assert.equal(first.rows.length, 64); assert.ok(first.cursor);
 		assert.ok(Buffer.byteLength(first.cursor) > 2048 && Buffer.byteLength(first.cursor) <= 4096);
 		const next = readSaved(database, f.catalogId, 'saved', { continuation: JSON.parse(first.cursor) as unknown });
 		assert.deepEqual(next.items.map(row => row.photoId), [f.lastId]); assert.equal(next.continuation, null); assert.equal(database.isTransaction, false);
-	});
-});
+	})
+);
 
 test('Lightscaper owning Query2 admits a genuine2to4KiB position while the same legacy position preserves its2KiB refusal', () => {
 	const catalogId = 'c'.repeat(128), fileName = '\ud800'.repeat(256), photoId = 'p'.repeat(128);

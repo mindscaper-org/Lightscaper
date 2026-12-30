@@ -13,8 +13,8 @@ import { forbidNativeStackQueryAggregatesCurrentV1 as forbid } from './helpers/l
 const NAMES = ['A.jpg', 'same.jpg', 'İ.jpg', '😀.jpg', '\uE000.jpg', '💡.jpg', 'é.jpg', 'Z.jpg', '\ud800.jpg', '\udc00.jpg'];
 const allIndices = (count: number) => Array.from({ length: count }, (_, index) => index);
 
-test('Lightscaper native legacy collapsed Query1 keeps exact five-field pages and globally ordered covers for every sort and Unicode tie', async () => {
-	await fixture(database => {
+test('Lightscaper native legacy collapsed Query1 keeps exact five-field pages and globally ordered covers for every sort and Unicode tie', async () =>
+	fixture(database => {
 		const f = seed(database, 130, { groups: [{ indices: [0, 64, 129], cover: 129 }, { indices: [100, 30, 10], cover: 100 }],
 			patch: (photo, index) => normalizePhotoDocumentCurrentV1({ ...photo, metadata: { ...photo.metadata, fileName: NAMES[index % NAMES.length] } }) }); forbid(database);
 		for (const field of ['photo-id', 'file-name', 'capture-time', 'rating'] as const) for (const direction of ['ascending', 'descending'] as const) {
@@ -27,11 +27,11 @@ test('Lightscaper native legacy collapsed Query1 keeps exact five-field pages an
 			}
 		}
 		assert.ok('😀.jpg' < '\uE000.jpg');
-	});
-});
+	})
+);
 
-test('Lightscaper native legacy collapsed Query1 filtered cover fallback follows global tuple rather than declared member order', async () => {
-	await fixture(database => {
+test('Lightscaper native legacy collapsed Query1 filtered cover fallback follows global tuple rather than declared member order', async () =>
+	fixture(database => {
 		const f = seed(database, 130, { groups: [{ indices: [64, 129, 0], cover: 129 }], patch: (photo, index) => normalizePhotoDocumentCurrentV1({ ...photo, rating: index === 129 ? 5 : 4 }) }); forbid(database);
 		for (const field of ['photo-id', 'file-name', 'capture-time', 'rating'] as const) for (const direction of ['ascending', 'descending'] as const) {
 			const selected = query({ filter: { kind: 'rating', value: 4 }, sort: { field, direction } }), result = collect(database, selected, read);
@@ -39,11 +39,11 @@ test('Lightscaper native legacy collapsed Query1 filtered cover fallback follows
 			assert.equal(result.ids.filter(id => [photoId(0), photoId(64)].includes(id)).length, 1);
 		}
 		assert.deepEqual(collect(database, query({ filter: { kind: 'rating', value: 3 } }), read).ids, []);
-	});
-});
+	})
+);
 
-test('Lightscaper native legacy collapsed Query1 preserves original filter and live keyword-text semantics without Query2 readiness', async () => {
-	await fixture(database => {
+test('Lightscaper native legacy collapsed Query1 preserves original filter and live keyword-text semantics without Query2 readiness', async () =>
+	fixture(database => {
 		const f = seed(database, 130, { groups: [{ indices: [0, 64, 129], cover: 129 }] });
 		database.exec('UPDATE native_photo_query_builds_v2 SET ready=0; DELETE FROM native_photo_query_rows_v2');
 		database.setAuthorizer((action, table) => action === constants.SQLITE_READ && (table === 'native_photo_query_rows_v2' || table === 'native_photo_query_builds_v2') ? constants.SQLITE_DENY : constants.SQLITE_OK);
@@ -53,8 +53,8 @@ test('Lightscaper native legacy collapsed Query1 preserves original filter and l
 			const wanted = expected(f, selected); assert.ok(wanted.length > 0); assert.deepEqual(collect(database, selected, read).ids, wanted);
 		}
 		assert.throws(() => read(database, CATALOG, { query: query({ filter: { kind: 'keyword', id: 'missing' } }) }), ReferenceError);
-	});
-});
+	})
+);
 
 test('Lightscaper native legacy collapsed Query1 scans sparse candidates and exact64 tails and crosses capture buckets within one ledger', async () => {
 	await fixture(database => { seed(database); const result = collect(database, query({ text: 'Sparse token' }), read); assert.deepEqual(result.ids, [photoId(129)]); assert.deepEqual(result.pages.map(page => page.scanned), [64, 64, 2]); });
@@ -90,8 +90,8 @@ test('Lightscaper native legacy collapsed Query1 uses one observed64 budget for 
 	});
 });
 
-test('Lightscaper native legacy collapsed Query1 authenticates maximum1024 members through signed empty steps before cover emission', async () => {
-	await fixture(database => {
+test('Lightscaper native legacy collapsed Query1 authenticates maximum1024 members through signed empty steps before cover emission', async () =>
+	fixture(database => {
 		seed(database, 1024, { groups: [{ indices: allIndices(1024).reverse(), cover: 0 }] }); forbid(database); const ledger = observe(database);
 		let continuation: PhotoStackQueryContinuationV1 | null = null, winner: boolean, steps = 0;
 		try {
@@ -103,8 +103,8 @@ test('Lightscaper native legacy collapsed Query1 authenticates maximum1024 membe
 			} while (!winner && continuation);
 			assert.equal(winner, true); assert.ok(steps >= 17); assert.equal(new Set(ledger.delivered).size, 1024);
 		} finally { ledger.restore(); }
-	});
-});
+	})
+);
 
 test('Lightscaper native legacy collapsed Query1 reversed maximum fallback keeps unknown dates last in both directions', async () => {
 	for (const direction of ['ascending', 'descending'] as const) await fixture(database => {
@@ -116,11 +116,11 @@ test('Lightscaper native legacy collapsed Query1 reversed maximum fallback keeps
 	});
 });
 
-test('Lightscaper native legacy collapsed Query1 folded512 filename emits its own bounded reusable signed cursor', async () => {
-	await fixture(database => {
+test('Lightscaper native legacy collapsed Query1 folded512 filename emits its own bounded reusable signed cursor', async () =>
+	fixture(database => {
 		const fileName = 'İ'.repeat(256); seed(database, 65, { patch: photo => normalizePhotoDocumentCurrentV1({ ...photo, metadata: { ...photo.metadata, fileName } }) });
 		const selected = query({ sort: { field: 'file-name', direction: 'ascending' } }), first = read(database, CATALOG, { query: selected });
 		assert.equal(first.continuation?.afterKey?.[1], fileName.toLowerCase()); const next = read(database, CATALOG, { query: selected, continuation: first.continuation });
 		assert.deepEqual(next.items.map(row => row.photoId), [photoId(64)]); assert.equal(next.continuation, null);
-	});
-});
+	})
+);

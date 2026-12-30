@@ -5,8 +5,8 @@ import test from 'node:test';
 import { nativeWriterFixtureCurrentV1 as fixture, beginNativeWriterCurrentV1 as begin,
 	nativeWriterInputCurrentV1 as input } from './helpers/lightscaper-native-media-writer-integration-fixture-current.ts';
 
-test('Lightscaper genuine native media owner exposes the exact five-member streamed writer after actual SQLite and body publication', async () => {
-	await fixture(async f => {
+test('Lightscaper genuine native media owner exposes the exact five-member streamed writer after actual SQLite and body publication', async () =>
+	fixture(async f => {
 		await f.media.writeAsset('entrypoint-seed', new Blob([Uint8Array.of(1, 2, 3)]), { name: 'Actual body seed' });
 		assert.equal((await f.media.getAssetMetadata('entrypoint-seed'))?.size, 3);
 		const value = input(601, 4096), writer = await begin(f.media, value.original.storageKey, value.metadata, value.options);
@@ -18,5 +18,5 @@ test('Lightscaper genuine native media owner exposes the exact five-member strea
 			assert.equal('commitOwned' in writer, false); assert.equal('commitVideoProxyClaim' in writer, false);
 		} finally { await writer.abort(); }
 		assert.equal(await f.media.getAssetMetadata(value.original.storageKey), null);
-	});
-});
+	})
+);

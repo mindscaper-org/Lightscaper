@@ -10,8 +10,8 @@ import { nativeSessionRuntimeFixtureCurrentV1 as fixture } from './helpers/light
 
 const options = { timeout: 15_000 };
 
-void test('Native Current startup uses the actual bounded intent reader and canonical real recovery CAS', options, async context => {
-	await fixture(context, async f => {
+void test('Native Current startup uses the actual bounded intent reader and canonical real recovery CAS', options, async context =>
+	fixture(context, async f => {
 		let genericGets = 0, session: Session | undefined;
 		const service: Service = { async open(input, owner) {
 			const actual = await f.service.open(input, owner), selected = actual.components.settings;
@@ -25,11 +25,11 @@ void test('Native Current startup uses the actual bounded intent reader and cano
 			assert.equal((await session.readPage()).totalCount, f.photos.length); assert.equal(genericGets, 0);
 			assert.deepEqual(await f.components.settings.settingsRepository.readEntry(key), { present: false });
 		} finally { await session?.close(); }
-	});
-});
+	})
+);
 
-for (const value of ['undefined', 'oversized'] as const) void test(`Native Current startup protects occupied ${value} intent without generic decode or false absence`, options, async context => {
-	await fixture(context, async f => {
+for (const value of ['undefined', 'oversized'] as const) void test(`Native Current startup protects occupied ${value} intent without generic decode or false absence`, options, async context =>
+	fixture(context, async f => {
 		const session = await f.open(), key = photoImportIntentKeyV1(f.selected.catalogId);
 		try {
 			await f.components.settings.settingsRepository.put(key, value === 'undefined' ? undefined : new Blob([new Uint8Array(8192)]));
@@ -38,11 +38,11 @@ for (const value of ['undefined', 'oversized'] as const) void test(`Native Curre
 			if (actual.present) { if (value === 'undefined') assert.equal(actual.value, undefined); else { assert.ok(actual.value instanceof Blob); assert.equal(actual.value.size, 8192); } }
 			assert.equal((await f.components.catalog.loadCatalog(f.selected.catalogId))?.photoCount, f.photos.length);
 		} finally { await session.close(); }
-	});
-});
+	})
+);
 
-void test('Native Current bounded recovery preserves reordered intent bytes and refuses its normalized deletion CAS', options, async context => {
-	await fixture(context, async f => {
+void test('Native Current bounded recovery preserves reordered intent bytes and refuses its normalized deletion CAS', options, async context =>
+	fixture(context, async f => {
 		const session = await f.open(), key = photoImportIntentKeyV1(f.selected.catalogId);
 		const raw = { importId: 'same-values-different-order', catalogId: f.selected.catalogId, kind: 'photo-import', schemaVersion: 1 };
 		try {
@@ -51,5 +51,5 @@ void test('Native Current bounded recovery preserves reordered intent bytes and 
 			const entry = await f.components.settings.settingsRepository.readEntry(key); assert.equal(entry.present, true);
 			if (entry.present) { assert.deepEqual(Object.keys(entry.value as object), Object.keys(raw)); assert.deepEqual(entry.value, raw); }
 		} finally { await session.close(); }
-	});
-});
+	})
+);

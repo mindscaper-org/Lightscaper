@@ -5,8 +5,8 @@ import test from 'node:test';
 import { photoImportIntentKeyV1 } from '../src/lightscaper/import/import-intent-v1.ts';
 import { nativeSessionClientFixtureCurrentV1 as fixture, runtimeShaCurrentV1 as sha } from './helpers/lightscaper-desktop-native-session-client-integration-fixture-current.ts';
 
-void test('Native client streams genuine Blob/host metadata and explicit writers with exact ACKs through actual Main/FS/SQLite', { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+void test('Native client streams genuine Blob/host metadata and explicit writers with exact ACKs through actual Main/FS/SQLite', { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   const session = await f.open(); await session.readPage(); const media = f.components.media;
   const bytes = new Uint8Array(2 * 1_048_576 + 37); bytes.fill(43); const body = new File([bytes], 'Actual streamed.bin', { type: 'application/octet-stream', lastModified: 123 });
   try {
@@ -23,11 +23,11 @@ void test('Native client streams genuine Blob/host metadata and explicit writers
    const committed = explicit.commit(); assert.equal(explicit.commit(), committed); assert.equal((await committed).sha256, sha(Uint8Array.of(7, 8, 9))); await explicit.abort();
    await media.deleteAsset('protocol-streamed-asset'); await media.deleteAsset('protocol-explicit-asset'); assert.equal(await media.getAssetMetadata('protocol-streamed-asset'), null);
   } finally { bytes.fill(0); }
- });
-});
+ })
+);
 
-void test('Native client carries both complete resource families and actual LUT file import without early callback retirement', { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+void test('Native client carries both complete resource families and actual LUT file import without early callback retirement', { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   const session = await f.open(); await session.readPage(); const resources = f.components.resources;
   const lut = await resources.cubeLutResources(), brush = await resources.maskRasterResources();
   assert.equal((await lut.put(f.resource.lut.reference, f.resource.lut.bytes)).created, false);
@@ -38,11 +38,11 @@ void test('Native client carries both complete resource families and actual LUT 
   }
   await lut.verifyPhoto(f.photos[0]); await brush.verifyPhoto(f.photos[0]);
   await lut.verifyReferencesV1([f.resource.lut.reference]); await brush.verifyReferencesV1(f.resource.brushes.map(value => value.reference));
- });
-});
+ })
+);
 
-void test('Native client exclusive keeps local symbol/reason identity while actual child SQL calls run and native archive verifies only after done', { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+void test('Native client exclusive keeps local symbol/reason identity while actual child SQL calls run and native archive verifies only after done', { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   const session = await f.open(); await session.readPage(); const catalog = f.components.catalog;
   const marker = Symbol('local callback result');
   // Actual selected lease.exclusive is reached by this public import recovery:
@@ -56,11 +56,11 @@ void test('Native client exclusive keeps local symbol/reason identity while actu
   assert.equal(returned, marker); assert.ok(f.sent.length >= before + 3);
   const reason = new Proxy(Object.create(null) as object, { get() { throw new Error('Opaque callback reason reflected.'); }, ownKeys() { throw new Error('Opaque callback reason reflected.'); } });
   let caught = false; try { await f.exclusive(f.selected.catalogId, async () => { throw reason; }); } catch (error) { caught = true; assert.equal(error, reason); } assert.equal(caught, true);
- });
-});
+ })
+);
 
-void test('Native client preserves selected settings presence/raw CAS and refuses all data before borrowed reflection after stop', { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+void test('Native client preserves selected settings presence/raw CAS and refuses all data before borrowed reflection after stop', { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   const session = await f.open(); await session.readPage(); const repository = f.components.settings.settingsRepository;
   const key = photoImportIntentKeyV1(f.selected.catalogId), intent = { schemaVersion: 1, kind: 'photo-import', catalogId: f.selected.catalogId, importId: 'protocol-test-import' } as const;
   assert.deepEqual(await repository.readEntry(key), { present: false }); assert.equal(await repository.putIfAbsent(key, intent), true);
@@ -69,5 +69,5 @@ void test('Native client preserves selected settings presence/raw CAS and refuse
   let reflected = 0; const poison = new Proxy({}, { get() { reflected++; throw new Error('Closed input reflected.'); }, ownKeys() { reflected++; throw new Error('Closed input reflected.'); } });
   const closing = session.close(); await assert.rejects(f.components.media.deleteAsset('unused', poison));
   await assert.rejects(f.components.catalog.readSummaryPage(f.selected.catalogId, poison)); assert.equal(reflected, 0); await closing;
- });
-});
+ })
+);

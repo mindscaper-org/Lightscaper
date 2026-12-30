@@ -163,8 +163,8 @@ test('actual Frame mask widget receives projected metadata but every temporary p
 	} finally { await ui?.dispose(); await f.close(); }
 });
 
-test('actual Frame brush widget replays its genuine retained body against recovery4 without losing the RAW group or installing a temporary preview', OPTIONS, async () => {
-	await withPreparedBrushMaskResourceV1({ width: 2, height: 1, alpha: Uint8Array.of(255, 255) }, async body => {
+test('actual Frame brush widget replays its genuine retained body against recovery4 without losing the RAW group or installing a temporary preview', OPTIONS, async () =>
+	withPreparedBrushMaskResourceV1({ width: 2, height: 1, alpha: Uint8Array.of(255, 255) }, async body => {
 		const f = await fixture(body), text = photoDevelopBrushMaskCopy('en'); let closed = 0;
 		let ui: Ui | undefined;
 		try {
@@ -183,8 +183,8 @@ test('actual Frame brush widget replays its genuine retained body against recove
 			const retained = await f.store.loadMediaAsset(body.reference.storageKey); assert.ok(retained instanceof Blob);
 			assert.deepEqual(new Uint8Array(await retained.arrayBuffer()), body.bytes);
 		} finally { await ui?.dispose(); await f.close(); }
-	});
-});
+	})
+);
 
 test('Frame recipe4 Close joins an actual held native pack read and cannot publish stale repair metadata', OPTIONS, async () => {
 	const f = await fixture(), text = photoDevelopRepairSpotsCopy('en'), entered = deferred<void>(), release = deferred<void>(); let closed = 0;

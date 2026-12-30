@@ -27,8 +27,8 @@ function add(database:DatabaseSync,n:number){
 		{volume:'1',object:String(n)},check,check);
 }
 
-test('A complete page of 64 authorized folders has a cursor only when a successor exists',async()=>{
-	await grantFixture(database=>{
+test('A complete page of 64 authorized folders has a cursor only when a successor exists',async()=>
+	grantFixture(database=>{
 		for(let n=1;n<=64;n++)add(database,n);
 		const first=grants(database,null);
 		assert.deepEqual(first.grants.map(row=>row.grantId),Array.from({length:64},(_,i)=>id(i+1)));
@@ -37,11 +37,11 @@ test('A complete page of 64 authorized folders has a cursor only when a successo
 		const continued=grants(database,null); assert.equal(continued.afterGrantId,id(64));
 		assert.deepEqual(continued.grants,first.grants);
 		assert.deepEqual(grants(database,continued.afterGrantId).grants.map(row=>row.grantId),[id(65)]);
-	});
-});
+	})
+);
 
-test('A grant revoke reports a retryable opening lock before writing and succeeds after release',async()=>{
-	await grantFixture((database,path)=>{
+test('A grant revoke reports a retryable opening lock before writing and succeeds after release',async()=>
+	grantFixture((database,path)=>{
 		add(database,1);
 		const peer=new DatabaseSync(path,{timeout:10});
 		try{
@@ -53,11 +53,11 @@ test('A grant revoke reports a retryable opening lock before writing and succeed
 			assert.equal(revoke(database,id(1),check,check),true);
 			assert.equal(grant(database,id(1))?.revoked,true);
 		}finally{if(peer.isTransaction)peer.exec('ROLLBACK');peer.close();}
-	});
-});
+	})
+);
 
-test('Checking Linked Originals validates each managed Photo once and retains the exact catalog page',async()=>{
-	await fixture(async database=>{
+test('Checking Linked Originals validates each managed Photo once and retains the exact catalog page',async()=>
+	fixture(async database=>{
 		const seeded=seed(database,64);let reads=0;
 		const signal=new AbortController().signal;
 		const catalog:Parameters<typeof inspection>[0]={
@@ -74,5 +74,5 @@ test('Checking Linked Originals validates each managed Photo once and retains th
 		assert.ok(root);assert.equal(page.items.length,64);
 		const wanted={catalogId:CATALOG,catalogRevision:root.catalog.revision,rows:[],cursor:page.continuation===null?null:JSON.stringify({schemaVersion:1,catalogId:CATALOG,rootRevision:root.catalog.revision,indexRevision:root.indexRevision,continuation:page.continuation})};
 		assert.deepEqual(actual,wanted);assert.equal(reads,64);
-	});
-});
+	})
+);

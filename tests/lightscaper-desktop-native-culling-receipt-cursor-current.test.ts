@@ -81,8 +81,8 @@ async function fixture(mode: Mode, run: (value: {
 	await rm(directory, { recursive: true, force: false });
 }
 
-for (const mode of ['query', 'saved'] as const) test(`Lightscaper real culling workflow keeps ${mode} native4KiB cursor ACK page identity selection and resumability`, async () => {
-	await fixture(mode, async ({ store, culling, selection, workflow, currentPage, saves }) => {
+for (const mode of ['query', 'saved'] as const) test(`Lightscaper real culling workflow keeps ${mode} native4KiB cursor ACK page identity selection and resumability`, async () =>
+	fixture(mode, async ({ store, culling, selection, workflow, currentPage, saves }) => {
 		const receipt = await culling.execute(photoId(0), signal => workflow.setRating(photoId(0), 4, { signal }), { autoAdvance: false });
 		assert.equal(receipt.outcome, 'saved'); if (receipt.outcome !== 'saved' || receipt.page === null) assert.fail('The genuine committed edit needs its native destination page.');
 		assert.equal(receipt.page, currentPage()); assert.equal(receipt.notice, null); assert.ok(receipt.page.cursor); assert.equal(saves(), 1);
@@ -92,11 +92,11 @@ for (const mode of ['query', 'saved'] as const) test(`Lightscaper real culling w
 		const resumed = mode === 'query' ? await readPhotoLibraryQueryStepV2(store, CATALOG, { query, cursor: receipt.page.cursor })
 			: await readPhotoLibrarySavedQueryStepV1(store, CATALOG, admitPhotoLibrarySavedQueryRequestV1({ collectionId: COLLECTION, mode: 'ordinary', cursor: receipt.page.cursor }));
 		assert.deepEqual(resumed.rows.map(row => row.id), [photoId(64)]); assert.equal(culling.snapshot().pendingPhotoId, null);
-	});
-});
+	})
+);
 
-test('Lightscaper culling receipt refuses above4KiB UTF8 cursor bytes while keeping actual native write and selection separate', async () => {
-	await fixture('query', async ({ store, culling, selection, workflow, saves }) => {
+test('Lightscaper culling receipt refuses above4KiB UTF8 cursor bytes while keeping actual native write and selection separate', async () =>
+	fixture('query', async ({ store, culling, selection, workflow, saves }) => {
 		const before = selection.snapshot();
 		await assert.rejects(culling.execute(photoId(0), async signal => {
 			const genuine = await workflow.setRating(photoId(0), 3, { signal }); assert.equal(genuine.outcome, 'saved');
@@ -105,5 +105,5 @@ test('Lightscaper culling receipt refuses above4KiB UTF8 cursor bytes while keep
 			return Object.freeze({ ...genuine, page: Object.freeze({ ...genuine.page, cursor: 'é'.repeat(2049) }) }) as PhotoLibraryCullReceiptV1;
 		}, { autoAdvance: false }));
 		assert.deepEqual(selection.snapshot(), before); assert.equal(saves(), 1); assert.equal((await store.loadPhoto(CATALOG, photoId(0)))?.rating, 3);
-	});
-});
+	})
+);

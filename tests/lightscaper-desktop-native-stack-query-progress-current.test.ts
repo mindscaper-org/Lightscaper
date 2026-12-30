@@ -16,8 +16,8 @@ import { CATALOG, key, photoId, nativeStackQueryFixtureCurrentV1 as fixture, see
 const GROUP = { indices: Array.from({ length: 130 }, (_, index) => index), cover: 0 };
 
 for (const table of ['native_photo_query_rows_v2', 'native_photo_stack_memberships']) {
-	test(`Lightscaper native collapsed Query2 resumed closure refuses unvisited missing ${table} before cover publication`, async () => {
-		await fixture(database => {
+	test(`Lightscaper native collapsed Query2 resumed closure refuses unvisited missing ${table} before cover publication`, async () =>
+		fixture(database => {
 			seed(database, 130, { groups: [GROUP] }); const observed = observe(database);
 			try {
 				const first = read(database, CATALOG); assert.deepEqual(first.items, []); assert.ok(first.continuation?.pending);
@@ -30,13 +30,13 @@ for (const table of ['native_photo_query_rows_v2', 'native_photo_stack_membershi
 				}
 				assert.equal(failed, true); assert.equal(database.isTransaction, false);
 			} finally { observed.restore(); }
-		});
-	});
+		})
+	);
 }
 
 for (const fault of ['missing-reverse', 'missing-forward', 'wrong-position', 'missing-source', 'missing-parent'] as const) {
-	test(`Lightscaper native collapsed Query2 refuses actual ${fault} membership corruption without repairing authority`, async () => {
-		await fixture(database => {
+	test(`Lightscaper native collapsed Query2 refuses actual ${fault} membership corruption without repairing authority`, async () =>
+		fixture(database => {
 			seed(database, 2, { groups: [{ indices: [0, 1], cover: 0 }] });
 			if (fault === 'missing-reverse') database.prepare('DELETE FROM native_photo_stack_memberships WHERE photo_key=?').run(key(1));
 			if (fault === 'missing-forward') database.prepare('DELETE FROM native_photo_stack_forward_members WHERE photo_key=?').run(key(1));
@@ -47,8 +47,8 @@ for (const fault of ['missing-reverse', 'missing-forward', 'wrong-position', 'mi
 			const before = tables.map(table => database.prepare(`SELECT * FROM ${table} ORDER BY 1`).all());
 			assert.throws(() => read(database, CATALOG)); assert.equal(database.isTransaction, false);
 			assert.deepEqual(tables.map(table => database.prepare(`SELECT * FROM ${table} ORDER BY 1`).all()), before);
-		});
-	});
+		})
+	);
 }
 
 test('Lightscaper native collapsed Query2 refuses missing unready inconsistent build and positive or zero grouping count contradictions', async () => {
@@ -114,19 +114,19 @@ test('Lightscaper native collapsed Query2 genuine pending pages fence each fresh
 	});
 });
 
-test('Lightscaper native collapsed Query2 binds signed continuation to its actual SQLite connection even on the same file', async () => {
-	await fixture((database, path) => {
+test('Lightscaper native collapsed Query2 binds signed continuation to its actual SQLite connection even on the same file', async () =>
+	fixture((database, path) => {
 		seed(database, 130, { groups: [GROUP] }); const first = read(database, CATALOG); assert.ok(first.continuation);
 		const second = new DatabaseSync(path);
 		try {
 			assert.throws(() => read(second, CATALOG, { continuation: first.continuation }), /signature|authentication|progress/iu);
 			assert.equal(second.isTransaction, false); assert.ok(read(database, CATALOG, { continuation: first.continuation }).continuation);
 		} finally { second.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native collapsed Query2 root index state candidate and membership facts retain one real WAL snapshot', async () => {
-	await fixture((database, path) => {
+test('Lightscaper native collapsed Query2 root index state candidate and membership facts retain one real WAL snapshot', async () =>
+	fixture((database, path) => {
 		const f = seed(database, 130, { groups: [{ indices: [0, 1], cover: 0 }] }), writer = new DatabaseSync(path); let changed = false;
 		try {
 			database.setAuthorizer((action, table) => {
@@ -148,11 +148,11 @@ test('Lightscaper native collapsed Query2 root index state candidate and members
 			const fresh = read(database, CATALOG); assert.equal(fresh.catalogRevision, 4); assert.equal(fresh.indexRevision, 12); assert.equal(fresh.stateRevision, 6);
 			assert.equal(fresh.catalogName, 'Later catalog'); assert.equal(fresh.items[0]?.photoId, photoId(1)); assert.equal(database.isTransaction, false);
 		} finally { database.setAuthorizer(null); writer.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native collapsed Query2 pending proof rejects actual index-only metadata commits between phases', async () => {
-	await fixture((database, path) => {
+test('Lightscaper native collapsed Query2 pending proof rejects actual index-only metadata commits between phases', async () =>
+	fixture((database, path) => {
 		const f = seed(database, 130, { groups: [GROUP] }), first = read(database, CATALOG), writer = new DatabaseSync(path); assert.ok(first.continuation?.pending);
 		try {
 			const old = f.photos[100], next = normalizePhotoDocumentCurrentV1({ ...old, revision: 1, metadata: { ...old.metadata, title: 'Changed without root edit' } });
@@ -161,5 +161,5 @@ test('Lightscaper native collapsed Query2 pending proof rejects actual index-onl
 			assert.throws(() => read(database, CATALOG, { continuation: first.continuation }), { code: 'CATALOG_REVISION_CONFLICT' });
 			assert.equal(read(database, CATALOG).catalogRevision, 3);
 		} finally { writer.close(); }
-	});
-});
+	})
+);

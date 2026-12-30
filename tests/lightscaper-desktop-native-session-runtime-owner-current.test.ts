@@ -10,8 +10,8 @@ import { nativeSessionRuntimeFixtureCurrentV1 as fixture } from './helpers/light
 
 const options = { timeout: 15_000 };
 
-void test('Native Current factory retains actual class prototype and closes its real inner kernel exactly once', options, async context => {
-	await fixture(context, async f => {
+void test('Native Current factory retains actual class prototype and closes its real inner kernel exactly once', options, async context =>
+	fixture(context, async f => {
 		const original = Kernel.prototype.close; let innerCloses = 0;
 		Kernel.prototype.close = function () { assert.ok(this instanceof Session); innerCloses++; return Reflect.apply(original, this, []); };
 		let session: Session | undefined;
@@ -21,11 +21,11 @@ void test('Native Current factory retains actual class prototype and closes its 
 			const closing = session.close(); assert.equal(session.close(), closing); await closing; assert.equal(innerCloses, 1);
 			await assert.rejects(session.readPage());
 		} finally { await session?.close(); Kernel.prototype.close = original; }
-	});
-});
+	})
+);
 
-void test('Native local construction close does not await the remote native lease admission that is waiting for it', options, async context => {
-	await fixture(context, async f => {
+void test('Native local construction close does not await the remote native lease admission that is waiting for it', options, async context =>
+	fixture(context, async f => {
 		let local: Readonly<{ close(): Promise<void> }> | undefined, localClosing: Promise<void> | undefined, localRetired = false;
 		const rescue = f.gate();
 		const service: Service = { open(input, owner) { assert.equal(this, service); local = owner; return f.service.open(input, owner); } };
@@ -39,11 +39,11 @@ void test('Native local construction close does not await the remote native leas
 		try { await assert.rejects(work); assert.equal(localRetired, true); await localClosing; assert.equal(f.storage.counts().stages, 0); }
 		finally { rescue.release(); await Promise.allSettled([work, localClosing]); }
 		const components = await f.scopes.openComponents(f.selected.scope); await components.close();
-	});
-});
+	})
+);
 
-void test('Native Current factory joins actual constructor reentry before local Source or physical owners can retire', options, async context => {
-	await fixture(context, async f => {
+void test('Native Current factory joins actual constructor reentry before local Source or physical owners can retire', options, async context =>
+	fixture(context, async f => {
 		const original = Kernel.prototype.close, inners: Kernel[] = []; let closes = 0, reflections = 0;
 		let localClosing: Promise<void> | undefined;
 		Kernel.prototype.close = function () { inners.push(this); closes++; return Reflect.apply(original, this, []); };
@@ -62,5 +62,5 @@ void test('Native Current factory joins actual constructor reentry before local 
 			assert.equal(closes, 1); assert.equal(f.storage.counts().stages, 0);
 		} finally { await Promise.allSettled([work, localClosing]); Kernel.prototype.close = original; }
 		const components = await f.scopes.openComponents(f.selected.scope); await components.close();
-	});
-});
+	})
+);

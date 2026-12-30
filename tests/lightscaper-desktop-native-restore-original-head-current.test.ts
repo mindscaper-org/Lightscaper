@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { nativeMediaRestoreFixtureCurrentV1 as fixture, Media } from './helpers/lightscaper-native-media-restore-integration-fixture-current.ts';
 
-for (const kind of ['orphan-locator', 'orphan-head'] as const) void test(`Lightscaper native restore refuses ${kind} outside its actual restored Original inventory`, { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+for (const kind of ['orphan-locator', 'orphan-head'] as const) void test(`Lightscaper native restore refuses ${kind} outside its actual restored Original inventory`, { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		await f.writePhotos(); await f.writeResources(); await f.catalog.finish();
 		f.sql('originals', db => {
 			const sha = 'f'.repeat(64), locator = '1'.repeat(64);
@@ -13,11 +13,11 @@ for (const kind of ['orphan-locator', 'orphan-head'] as const) void test(`Lights
 			if (kind === 'orphan-head') db.prepare('INSERT INTO native_photo_original_body_heads VALUES(?,?,?,0)').run(sha, locator, 1);
 		});
 		await assert.rejects(f.finish(), /inventory|locator|Original|head/iu);
-	});
-});
+	})
+);
 
-void test('Lightscaper native archive restore authenticates actual repaired generation heads before issuing its opaque receipt', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Lightscaper native archive restore authenticates actual repaired generation heads before issuing its opaque receipt', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		await f.writePhotos(); await f.writeResources(); await f.catalog.finish();
 		const media = await Media.open({ appDataPath: f.appDataPath });
 		try {
@@ -30,5 +30,5 @@ void test('Lightscaper native archive restore authenticates actual repaired gene
 		} finally { await media.close(); }
 		const receipt = await f.finish(); assert.match(receipt.inventorySha256, /^[a-f0-9]{64}$/u);
 		assert.equal(receipt.originalCount, 2); assert.equal(receipt.photoCount, 3);
-	});
-});
+	})
+);

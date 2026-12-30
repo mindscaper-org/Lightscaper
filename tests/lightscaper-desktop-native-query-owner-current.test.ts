@@ -27,8 +27,8 @@ async function fixture(run: (directory: string) => Promise<void>) {
 	await run(directory); await rm(directory, { recursive: true, force: false });
 }
 
-test('Lightscaper native query owner starts ready and atomically indexes exact Current1/2/3 imports and edits through reopen', async () => {
-	await fixture(async directory => {
+test('Lightscaper native query owner starts ready and atomically indexes exact Current1/2/3 imports and edits through reopen', async () =>
+	fixture(async directory => {
 		let store = await Store.open({ appDataPath: directory });
 		try {
 			await store.createCatalog(root()); const empty = await store.readQueryPageV2(root().id);
@@ -46,11 +46,11 @@ test('Lightscaper native query owner starts ready and atomically indexes exact C
 			assert.equal((await store.readQueryPageV2(root().id)).totalCount, 3);
 			assert.deepEqual(await store.loadPhoto(root().id, saved.id), saved);
 		} finally { await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native query SQL refusal rolls back Photo summary membership root and derived counts together', async () => {
-	await fixture(async directory => {
+test('Lightscaper native query SQL refusal rolls back Photo summary membership root and derived counts together', async () =>
+	fixture(async directory => {
 		const store = await Store.open({ appDataPath: directory }); let observer: DatabaseSync | undefined;
 		try {
 			await store.createCatalog(root()); const value = photo(1); await store.storeOriginal(value.original, bytes());
@@ -66,11 +66,11 @@ test('Lightscaper native query SQL refusal rolls back Photo summary membership r
 			assert.equal((await store.readSummaryPage(root().id)).items[0]?.rating, 0); assert.equal((await store.readQueryPageV2(root().id)).items[0]?.rating, 0);
 			observer.exec('DROP TRIGGER refuse_query');
 		} finally { observer?.close(); await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native query owner captures requests before queued file work and refuses accessors without invocation', async () => {
-	await fixture(async directory => {
+test('Lightscaper native query owner captures requests before queued file work and refuses accessors without invocation', async () =>
+	fixture(async directory => {
 		const store = await Store.open({ appDataPath: directory }), entered = deferred<void>(), release = deferred<void>();
 		try {
 			await store.createCatalog(root()); const value = photo(1);
@@ -84,11 +84,11 @@ test('Lightscaper native query owner captures requests before queued file work a
 			assert.deepEqual((await page).items.map(item => item.photoId), [value.id]); await assert.rejects(hostile);
 			await assert.rejects(stopped, (error: unknown) => error === reason); assert.equal(invoked, 0);
 		} finally { release.resolve(); await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native query cursors refuse changes committed by another actual owner', async () => {
-	await fixture(async directory => {
+test('Lightscaper native query cursors refuse changes committed by another actual owner', async () =>
+	fixture(async directory => {
 		const first = await Store.open({ appDataPath: directory }); let second: Store | undefined;
 		try {
 			await first.createCatalog(root()); const values = Array.from({ length: 65 }, (_, i) => photo(i + 1));
@@ -102,11 +102,11 @@ test('Lightscaper native query cursors refuse changes committed by another actua
 			const loaded = await second.loadCatalog(root().id); assert.ok(loaded); await second.saveCatalog({ ...loaded, name: 'Renamed' }, loaded.revision);
 			await assert.rejects(first.readQueryPageV2(root().id, { continuation: fresh.continuation }), { code: 'CATALOG_REVISION_CONFLICT' });
 		} finally { await first.close(); await second?.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native writes refuse incoherent query build counts before publishing any catalog or Photo mutation', async () => {
-	await fixture(async directory => {
+test('Lightscaper native writes refuse incoherent query build counts before publishing any catalog or Photo mutation', async () =>
+	fixture(async directory => {
 		const store = await Store.open({ appDataPath: directory }); let observer: DatabaseSync | undefined;
 		try {
 			await store.createCatalog(root()); const initial = photo(1), next = photo(2);
@@ -130,11 +130,11 @@ test('Lightscaper native writes refuse incoherent query build counts before publ
 			await assert.rejects(store.saveCatalog({ ...catalog, name: 'Missing build' }, 1), /query.*count|build/iu);
 			assert.deepEqual(snapshot(), before);
 		} finally { observer?.close(); await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native owner upgrades a historical disk library and resumes bounded queries while ordinary writes continue', async () => {
-	await fixture(async directory => {
+test('Lightscaper native owner upgrades a historical disk library and resumes bounded queries while ordinary writes continue', async () =>
+	fixture(async directory => {
 		const paths = deriveLightscaperNativeCatalogPathsCurrentV1(directory); await mkdir(paths.libraryRoot, { recursive: true });
 		const historical = new DatabaseSync(paths.databasePath), values = Array.from({ length: 65 }, (_, index) => photo(index + 1, 1 + index % 3));
 		try {
@@ -163,5 +163,5 @@ test('Lightscaper native owner upgrades a historical disk library and resumes bo
 			assert.deepEqual((await store.readQueryPageV2(root().id, { query: query('rain') })).items.map(value => value.photoId), [changed.id]);
 			for (const value of values.slice(0, 3)) assert.equal((await store.loadPhoto(root().id, value.id))?.schemaVersion, value.schemaVersion);
 		} finally { await store.close(); }
-	});
-});
+	})
+);

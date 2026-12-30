@@ -49,8 +49,8 @@ test('Lightscaper managed media inspector leaves empty SQLite unchanged and init
 	} finally { db.close(); }
 });
 
-test('Lightscaper LSCP1 real-file migration preserves immutable binding and body bytes without minting provenance or custody', async () => {
-	await fixture(async (path, directory) => {
+test('Lightscaper LSCP1 real-file migration preserves immutable binding and body bytes without minting provenance or custody', async () =>
+	fixture(async (path, directory) => {
 		const bodyPath = join(directory, 'immutable.body'), body = Uint8Array.of(1, 2, 3); await writeFile(bodyPath, body);
 		let db = new DatabaseSync(path);
 		try {
@@ -76,21 +76,21 @@ test('Lightscaper LSCP1 real-file migration preserves immutable binding and body
 			assert.deepEqual(new Uint8Array(await readFile(bodyPath)), body); db.close();
 			db = new DatabaseSync(path); initialize(db); assert.deepEqual(db.prepare('SELECT * FROM native_photo_original_bindings').all(), old);
 		} finally { if (db.isOpen) { db.setAuthorizer(null); db.close(); } }
-	});
-});
+	})
+);
 
-test('Lightscaper managed media readonly ownership inspection never initializes or rewrites a real current file', async () => {
-	await fixture(async path => {
+test('Lightscaper managed media readonly ownership inspection never initializes or rewrites a real current file', async () =>
+	fixture(async path => {
 		const owner = new DatabaseSync(path); try { initialize(owner); physicalAsset(owner); } finally { owner.close(); }
 		const before = await readFile(path), reader = new DatabaseSync(path, { readOnly: true });
 		try { reader.exec('BEGIN'); assert.equal(inspect(reader), 'owned'); reader.exec('COMMIT'); } finally { reader.close(); }
 		assert.deepEqual(await readFile(path), before);
-	});
-});
+	})
+);
 
 for (const kind of ['foreign', 'wrong-app', 'future', 'extra-table', 'extra-trigger', 'weakened-v1'] as const) {
-	test(`Lightscaper managed media refuses ${kind} before changing real database bytes`, async () => {
-		await fixture(async path => {
+	test(`Lightscaper managed media refuses ${kind} before changing real database bytes`, async () =>
+		fixture(async path => {
 			let db = new DatabaseSync(path);
 			try {
 				if (kind === 'foreign') db.exec('CREATE TABLE foreign_bytes(value BLOB); INSERT INTO foreign_bytes VALUES(zeroblob(17))');
@@ -102,8 +102,8 @@ for (const kind of ['foreign', 'wrong-app', 'future', 'extra-table', 'extra-trig
 				assert.throws(() => inspect(db)); assert.throws(() => initialize(db)); assert.equal(db.isTransaction, false);
 				db.close(); assert.deepEqual(await readFile(path), before);
 			} finally { if (db.isOpen) db.close(); }
-		});
-	});
+		})
+	);
 }
 
 test('Lightscaper managed media migration atomically rolls back denied index creation and preserves both rollback failures', () => {

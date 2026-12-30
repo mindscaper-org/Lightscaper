@@ -18,8 +18,8 @@ import { nativeResourceIntegrationFixtureCurrentV1 as fixture, installNativeReso
 
 const CATALOG = 'catalog-1';
 
-test('Lightscaper actual native resources publish and reopen whole Photo3 process4 retained inactive redo snapshot and unused-input closure', async () => {
-	await fixture(async f => {
+test('Lightscaper actual native resources publish and reopen whole Photo3 process4 retained inactive redo snapshot and unused-input closure', async () =>
+	fixture(async f => {
 		assertClosure(f.photo, f.bundles);
 		for (const bundle of f.bundles) await install(f.resources, bundle);
 		await f.store.storeOriginal(f.photo.original, originalBytes()); const published = await f.store.publishPhotos(CATALOG, 0, [f.photo]);
@@ -45,12 +45,12 @@ test('Lightscaper actual native resources publish and reopen whole Photo3 proces
 			}
 			assert.deepEqual(await store.readOriginal(CATALOG, photo.id, 0, 3), Uint8Array.of(1, 2, 3));
 		} finally { await store.close(); await resources.close(); }
-	});
-});
+	})
+);
 
 for (const family of ['lut', 'brush'] as const) for (const failure of ['missing', 'tampered'] as const) {
-	test(`Lightscaper genuine native ${family} ${failure} in inactive snapshot refuses import before Photo summary query or index publication`, async () => {
-		await fixture(async f => {
+	test(`Lightscaper genuine native ${family} ${failure} in inactive snapshot refuses import before Photo summary query or index publication`, async () =>
+		fixture(async f => {
 			for (const bundle of f.bundles) await install(f.resources, bundle);
 			await f.store.storeOriginal(f.photo.original, originalBytes()); const body = family === 'lut' ? f.bundles[5].lut : f.bundles[5].brushes[1];
 			if (failure === 'missing') f.bodies.prepare('DELETE FROM native_photo_resources WHERE storage_key=?').run(body.reference.storageKey);
@@ -58,10 +58,10 @@ for (const family of ['lut', 'brush'] as const) for (const failure of ['missing'
 			const before = footprint(f.catalog); await assert.rejects(f.store.publishPhotos(CATALOG, 0, [f.photo]));
 			assert.deepEqual(footprint(f.catalog), before); assert.equal(await f.store.loadPhoto(CATALOG, f.photo.id), null);
 			assert.equal((await f.store.loadCatalog(CATALOG))?.photoCount, 0);
-		});
-	});
-	test(`Lightscaper genuine native ${family} ${failure} refuses retained Current edit atomically while missing Original and resource-free edits remain independent`, async () => {
-		await fixture(async f => {
+		})
+	);
+	test(`Lightscaper genuine native ${family} ${failure} refuses retained Current edit atomically while missing Original and resource-free edits remain independent`, async () =>
+		fixture(async f => {
 			for (const bundle of f.bundles) await install(f.resources, bundle);
 			const plain = normalizePhotoDocumentCurrentV1(photoArchiveFixture(2).photo);
 			await f.store.storeOriginal(f.photo.original, originalBytes()); await f.store.storeOriginal(plain.original, originalBytes());
@@ -77,12 +77,12 @@ for (const family of ['lut', 'brush'] as const) for (const failure of ['missing'
 			const snapshot = await f.store.readSnapshot(CATALOG), saved = await f.store.savePhoto({ ...plain, rating: 4 }, 0);
 			assert.equal(saved.rating, 4); assert.equal(saved.revision, 1); assert.equal((await f.store.readSnapshot(CATALOG))?.indexRevision, snapshot!.indexRevision + 1);
 			await assert.rejects(f.store.readOriginal(CATALOG, plain.id, 0, 1));
-		});
-	});
+		})
+	);
 }
 
-test('Lightscaper full native resource authentication permits metadata edit with unavailable Original and preserves complete retained process4 bytes', async () => {
-	await fixture(async f => {
+test('Lightscaper full native resource authentication permits metadata edit with unavailable Original and preserves complete retained process4 bytes', async () =>
+	fixture(async f => {
 		for (const bundle of f.bundles) await install(f.resources, bundle);
 		await f.store.storeOriginal(f.photo.original, originalBytes()); await f.store.publishPhotos(CATALOG, 0, [f.photo]);
 		await rm(lightscaperNativePhotoOriginalBodyPathCurrentV1(deriveLightscaperNativePhotoOriginalPathsCurrentV1(f.directory), f.photo.original.contentSha256));
@@ -90,6 +90,6 @@ test('Lightscaper full native resource authentication permits metadata edit with
 		assert.equal(saved.revision, 1); assert.equal(saved.schemaVersion, 3); assert.deepEqual(saved.original, f.photo.original);
 		assert.deepEqual(saved.versions, f.photo.versions); await verifyPhotoResourcesCurrentV1(saved, f.resources);
 		await assert.rejects(f.store.readOriginal(CATALOG, saved.id, 0, 1));
-	});
-});
+	})
+);
 

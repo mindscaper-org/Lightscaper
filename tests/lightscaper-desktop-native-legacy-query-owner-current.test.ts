@@ -48,8 +48,8 @@ async function upload(store: Store, entered: ReturnType<typeof deferred<void>>, 
 	await store.storeOriginal(nativePhotoCurrentV1(999).original, (async function* () { entered.resolve(); await release.promise; yield Uint8Array.of(1, 2, 3); })());
 }
 
-test('Lightscaper native legacy owner exposes actual readQueryPage after real FS and SQLite seed', async () => {
-	await fixture(async directory => {
+test('Lightscaper native legacy owner exposes actual readQueryPage after real FS and SQLite seed', async () =>
+	fixture(async directory => {
 		await seedOwner(directory); const store = await Store.open({ appDataPath: directory });
 		try {
 			// On E77 the invocation fails the missing-method assertion, not import resolution.
@@ -57,21 +57,21 @@ test('Lightscaper native legacy owner exposes actual readQueryPage after real FS
 			await ready(store); const page = await read(store);
 			assert.deepEqual(Object.keys(page).sort(), ['continuation', 'items', 'scanned']); assert.equal(page.scanned, 64); assert.equal(page.items[0]?.photoId, photoId(0));
 		} finally { await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native legacy owner exposes actual rebuildQueryIndexPage and resumes exact V1 receipts after reopen', async () => {
-	await fixture(async directory => {
+test('Lightscaper native legacy owner exposes actual rebuildQueryIndexPage and resumes exact V1 receipts after reopen', async () =>
+	fixture(async directory => {
 		await seedOwner(directory); let store = await Store.open({ appDataPath: directory });
 		try {
 			const result = await rebuild(store); assert.deepEqual(Object.keys(result).sort(), ['bytes', 'processed', 'ready']); assert.equal(result.processed, 16); assert.ok(result.bytes > 0); assert.equal(result.ready, false);
 			await store.close(); store = await Store.open({ appDataPath: directory }); await ready(store); assert.equal((await read(store)).scanned, 64);
 		} finally { await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native legacy owner exposes actual readStackQueryPage with exact five-field page and retired issuing authority', async () => {
-	await fixture(async directory => {
+test('Lightscaper native legacy owner exposes actual readStackQueryPage with exact five-field page and retired issuing authority', async () =>
+	fixture(async directory => {
 		await seedOwner(directory); let store = await Store.open({ appDataPath: directory });
 		try {
 			await assert.rejects(async () => { await collapsed(store); }, { code: 'PHOTO_QUERY_INDEX_NOT_READY' });
@@ -81,11 +81,11 @@ test('Lightscaper native legacy owner exposes actual readStackQueryPage with exa
 			await assert.rejects(collapsed(store, { continuation: first.continuation }), /signature|authentication|progress/iu);
 			assert.equal((await store.readStackQueryPageV2(CATALOG)).kind, 'collapsed-photo-query-page');
 		} finally { await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native legacy owner captures ordinary query and collapsed nested cursor before held Original upload', async () => {
-	await fixture(async directory => {
+test('Lightscaper native legacy owner captures ordinary query and collapsed nested cursor before held Original upload', async () =>
+	fixture(async directory => {
 		await seedOwner(directory); const store = await Store.open({ appDataPath: directory }), entered = deferred<void>(), release = deferred<void>();
 		let writing: Promise<void> | undefined, ordinary: Promise<PhotoQueryPageV1> | undefined, stackPage: Promise<PhotoStackQueryPageV1> | undefined;
 		try {
@@ -96,11 +96,11 @@ test('Lightscaper native legacy owner captures ordinary query and collapsed nest
 			assert.equal(await remainsPending(ordinary), true); release.resolve(); await writing;
 			assert.equal((await ordinary).items.length, 64); assert.equal((await stackPage).items.length, 0); assert.ok((await stackPage).continuation?.pending);
 		} finally { release.resolve(); await Promise.allSettled([writing, ordinary, stackPage]); await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native legacy owner keeps exact opaque queued abort and refuses hostile getters without assimilation', async () => {
-	await fixture(async directory => {
+test('Lightscaper native legacy owner keeps exact opaque queued abort and refuses hostile getters without assimilation', async () =>
+	fixture(async directory => {
 		await seedOwner(directory, 2); const store = await Store.open({ appDataPath: directory }), entered = deferred<void>(), release = deferred<void>();
 		let writing: Promise<void> | undefined, stopped: Promise<PhotoStackQueryPageV1> | undefined, hostile: Promise<PhotoQueryPageV1> | undefined, traps = 0, getters = 0;
 		const caller = new AbortController(), reason = new Proxy({}, { get() { traps++; throw Error('Opaque reason read.'); }, getPrototypeOf() { traps++; throw Error('Opaque reason prototype.'); } });
@@ -110,11 +110,11 @@ test('Lightscaper native legacy owner keeps exact opaque queued abort and refuse
 			stopped = collapsed(store, { signal: caller.signal }); const joined = stopped.then(() => assert.fail('Abort was ignored.'), (error: unknown) => { assert.equal(error, reason); }); caller.abort(reason);
 			release.resolve(); await writing; await hostileJoined; await joined; assert.equal(traps, 0); assert.equal(getters, 0); assert.equal((await read(store)).items.length, 2);
 		} finally { release.resolve(); await Promise.allSettled([writing, stopped, hostile]); await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native legacy owner close joins all three admitted ports before retiring both signer domains', async () => {
-	await fixture(async directory => {
+test('Lightscaper native legacy owner close joins all three admitted ports before retiring both signer domains', async () =>
+	fixture(async directory => {
 		await seedOwner(directory); const store = await Store.open({ appDataPath: directory }), entered = deferred<void>(), release = deferred<void>();
 		let writing: Promise<void> | undefined, ordinary: Promise<PhotoQueryPageV1> | undefined, stackPage: Promise<PhotoStackQueryPageV1> | undefined, building: Promise<Build> | undefined, closing: Promise<void> | undefined;
 		try {
@@ -124,15 +124,15 @@ test('Lightscaper native legacy owner close joins all three admitted ports befor
 			await assert.rejects(read(store), { code: 'CATALOG_CLOSED' }); await assert.rejects(collapsed(store), { code: 'CATALOG_CLOSED' }); await assert.rejects(rebuild(store), { code: 'CATALOG_CLOSED' });
 			release.resolve(); await writing; assert.equal((await ordinary).scanned, 64); assert.ok((await stackPage).continuation?.pending); assert.equal((await building).ready, true); await closing;
 		} finally { release.resolve(); await Promise.allSettled([writing, ordinary, stackPage, building, closing]); await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native legacy owner registers collapsed work before Proxy admission requests close', async () => {
-	await fixture(async directory => {
+test('Lightscaper native legacy owner registers collapsed work before Proxy admission requests close', async () =>
+	fixture(async directory => {
 		await seedOwner(directory, 2); const store = await Store.open({ appDataPath: directory }); let closing: Promise<void> | undefined, trapped = false;
 		try {
 			await ready(store); const borrowed = new Proxy({ query: {} }, { ownKeys(target) { if (!trapped) { trapped = true; closing = store.close(); } return Reflect.ownKeys(target); } });
 			const work = collapsed(store, borrowed); assert.equal(trapped, true); assert.ok(closing); assert.equal((await work).items[0]?.photoId, photoId(0)); await closing;
 		} finally { await store.close(); }
-	});
-});
+	})
+);

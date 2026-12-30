@@ -198,7 +198,7 @@ async function qualifyHeldRead(injectFailure: boolean) {
 }
 
 test(`selected runtime3 Close joins the actual held cache read and preserves the ${nativeCuts['completed-ack']} acknowledged pair`,
-	{ concurrency: false }, async () => { await qualifyHeldRead(false); });
+	{ concurrency: false }, async () => qualifyHeldRead(false));
 
 test(`selected runtime3 Close retains a distinct opaque held-read failure and the ${nativeCuts['cleanup-ack']} acknowledged pair`,
-	{ concurrency: false }, async () => { await qualifyHeldRead(true); });
+	{ concurrency: false }, async () => qualifyHeldRead(true));

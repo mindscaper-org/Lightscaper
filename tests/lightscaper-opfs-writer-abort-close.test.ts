@@ -87,9 +87,7 @@ async function abortControl(failure?: Error): Promise<void> {
 	}
 }
 
-test('Light Session Close and duplicate admitted aborts join physical cleanup beyond the real broker deadline', OPTIONS, async () => {
-	await abortControl();
-});
+test('Light Session Close and duplicate admitted aborts join physical cleanup beyond the real broker deadline', OPTIONS, async () => abortControl());
 
 test('late actual abort cleanup failure survives the deadline and every cached abort rejection', OPTIONS, async () => {
 	const error = new Error('Actual delayed abort removal was refused.'); error.name = 'NotAllowedError';
@@ -134,9 +132,7 @@ async function completedCloseCleanup(failure?: Error) {
 	}
 }
 
-test('a genuinely completed cancelled close joins writer-scoped cleanup and Session Close beyond its cleanup deadline', OPTIONS, async () => {
-	await completedCloseCleanup();
-});
+test('a genuinely completed cancelled close joins writer-scoped cleanup and Session Close beyond its cleanup deadline', OPTIONS, async () => completedCloseCleanup());
 
 test('completed-close cleanup retains its real late removal error', OPTIONS, async () => {
 	const error = new Error('Actual delayed fallback removal was refused.'); error.name = 'SecurityError';

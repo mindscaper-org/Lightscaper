@@ -8,8 +8,8 @@ import { remainsPending, settle, waitFor } from './helpers/async-test-control.ts
 import { assertSingleExportPixels, withSingleExportQueue, withMountedSingleExportQueue } from './helpers/lightscaper-single-export-queue-fixture.tsx';
 
 for (const format of ['png', 'jpeg'] as const) {
-	test(`${format} Hide/reopen retains the real active owner and calls its picker, renderer and encoder once`, async () => {
-		await withSingleExportQueue(format, async f => {
+	test(`${format} Hide/reopen retains the real active owner and calls its picker, renderer and encoder once`, async () =>
+		withSingleExportQueue(format, async f => {
 			const write = f.hold('write');
 			await withMountedSingleExportQueue(f, async m => {
 				await m.ready(); const save = reactProps(m.dom.one(`[data-photo-${format}-export-save]`)).onClick; assert.ok(save);
@@ -24,22 +24,22 @@ for (const format of ['png', 'jpeg'] as const) {
 				assert.equal(m.dom.one(`[data-photo-${format}-export-receipt]`).getAttribute(`data-photo-${format}-export-status`), 'saved');
 				assertSingleExportPixels(f); assert.equal(f.pickers, 1); assert.equal(f.renders, 1); assert.equal(f.closed, 0);
 			});
-		});
-	});
+		})
+	);
 
-	test(`${format} managed Hide is offered separately from explicit cancellation`, async () => {
-		await withSingleExportQueue(format, async f => {
+	test(`${format} managed Hide is offered separately from explicit cancellation`, async () =>
+		withSingleExportQueue(format, async f => {
 			await withMountedSingleExportQueue(f, async m => {
 				await m.ready(); assert.ok(m.dom.find(`[data-photo-${format}-export-hide]`), 'Managed export must have a Hide action.');
 				await m.event(`[data-photo-${format}-export-hide]`, 'onClick'); await m.render();
 				assert.equal(f.hidden, 1); assert.equal(f.closed, 0); assert.equal(m.dom.find(`[data-photo-${format}-export-dialog]`), null);
 				await m.reopen(); await m.ready(); assert.equal(f.reads, 1); assert.equal(f.pickers, 0);
 			});
-		});
-	});
+		})
+	);
 
-	test(`${format} generation retirement joins the hidden native write and its independent abort ACK`, async () => {
-		await withSingleExportQueue(format, async f => {
+	test(`${format} generation retirement joins the hidden native write and its independent abort ACK`, async () =>
+		withSingleExportQueue(format, async f => {
 			const write = f.hold('write'), abort = f.hold('abort');
 			await withMountedSingleExportQueue(f, async m => {
 				await m.ready(); const stale = reactProps(m.dom.one(`[data-photo-${format}-export-save]`)).onClick;
@@ -54,11 +54,11 @@ for (const format of ['png', 'jpeg'] as const) {
 				assert.equal(f.events.includes('abort-ack'), true); assert.equal(f.events.includes('commit'), false);
 				await act(async () => { stale?.({}); }); assert.equal(f.pickers, 1); assert.equal(m.dom.find(`[data-photo-${format}-export-dialog]`), null);
 			});
-		});
-	});
+		})
+	);
 
-	test(`${format} irreversible destination ACK survives hidden retirement during actual commit`, async () => {
-		await withSingleExportQueue(format, async f => {
+	test(`${format} irreversible destination ACK survives hidden retirement during actual commit`, async () =>
+		withSingleExportQueue(format, async f => {
 			const commit = f.hold('commit');
 			await withMountedSingleExportQueue(f, async m => {
 				await m.ready(); await m.event(`[data-photo-${format}-export-save]`, 'onClick'); await commit.entered.promise;
@@ -70,11 +70,11 @@ for (const format of ['png', 'jpeg'] as const) {
 				assert.deepEqual(f.preparedSaves[0].savedFile(), { method: 'file-system-access', fileName: format === 'png' ? 'Queue original.png' : 'Queue original.jpg', size: f.outputs[0].byteLength });
 				assertSingleExportPixels(f); assert.equal(f.pickers, 1); assert.equal(f.renders, 1); assert.equal(f.events.includes('abort'), false);
 			});
-		});
-	});
+		})
+	);
 
-	test(`${format} stale Close captured before Hide cannot cancel hidden work; current Close still joins`, async () => {
-		await withSingleExportQueue(format, async f => {
+	test(`${format} stale Close captured before Hide cannot cancel hidden work; current Close still joins`, async () =>
+		withSingleExportQueue(format, async f => {
 			const write = f.hold('write'), abort = f.hold('abort');
 			await withMountedSingleExportQueue(f, async m => {
 				await m.ready(); const close = reactProps(m.dom.one(`[data-photo-${format}-export-close]`)).onClick; assert.ok(close);
@@ -86,12 +86,12 @@ for (const format of ['png', 'jpeg'] as const) {
 				await act(async () => { abort.release.resolve(); await waitFor(() => f.closed === 1, 'current explicit Close after native abort'); });
 				assert.equal(f.events.includes('commit'), false); assert.equal(f.pickers, 1);
 			});
-		});
-	});
+		})
+	);
 }
 
-test('stale Save from a hidden presentation cannot obtain a destination, including after reopen', async () => {
-	await withSingleExportQueue('png', async f => {
+test('stale Save from a hidden presentation cannot obtain a destination, including after reopen', async () =>
+	withSingleExportQueue('png', async f => {
 		await withMountedSingleExportQueue(f, async m => {
 			await m.ready(); const save = reactProps(m.dom.one('[data-photo-png-export-save]')).onClick; assert.ok(save);
 			await m.hide(); await act(async () => { save({}); await settle(); }); assert.equal(f.pickers, 0); assert.equal(f.renders, 0);
@@ -99,11 +99,11 @@ test('stale Save from a hidden presentation cannot obtain a destination, includi
 			await m.event('[data-photo-png-export-save]', 'onClick'); await act(async () => { await waitFor(() => f.events.includes('commit-ack'), 'current Save'); });
 			assert.equal(f.pickers, 1); assertSingleExportPixels(f);
 		});
-	});
-});
+	})
+);
 
-test('hidden partial JSON retains the native image ACK and retries only JSON from the current presentation', async () => {
-	await withSingleExportQueue('png', async f => {
+test('hidden partial JSON retains the native image ACK and retries only JSON from the current presentation', async () =>
+	withSingleExportQueue('png', async f => {
 		const json = f.hold('json'), reason = Symbol('opaque JSON refusal'); f.setJsonFailure(reason);
 		await withMountedSingleExportQueue(f, async m => {
 			await m.ready(); await m.event('[data-photo-raster-export-sidecar]', 'onChange', { target: { checked: true } });
@@ -120,11 +120,11 @@ test('hidden partial JSON retains the native image ACK and retries only JSON fro
 			assert.equal(f.jsonAttempts, 2); assert.equal(f.json.length, 1); assert.equal(f.captures, 1); assert.equal(f.pickers, 1); assert.equal(f.renders, 1);
 			assert.match(f.json[0], new RegExp(f.photo.id)); assertSingleExportPixels(f);
 		});
-	});
-});
+	})
+);
 
-test('a preset read begun before Hide cannot replace the owner after its held result arrives', async () => {
-	await withSingleExportQueue('png', async f => {
+test('a preset read begun before Hide cannot replace the owner after its held result arrives', async () =>
+	withSingleExportQueue('png', async f => {
 		const preset = f.hold('preset');
 		await withMountedSingleExportQueue(f, async m => {
 			await m.ready(); await m.event('[data-photo-export-presets]', 'onToggle', { currentTarget: { open: true } });
@@ -134,11 +134,11 @@ test('a preset read begun before Hide cannot replace the owner after its held re
 			assert.ok(m.dom.one('[data-photo-png-export-dialog]')); assert.equal(m.dom.find('[data-photo-jpeg-export-dialog]'), null);
 			assert.equal(f.reads, reads); assert.equal(f.pickers, 0); assert.equal(f.closed, 0);
 		});
-	});
-});
+	})
+);
 
-test('same-photo replacement fences callbacks from an old job key and joins its held native write', async () => {
-	await withSingleExportQueue('png', async f => {
+test('same-photo replacement fences callbacks from an old job key and joins its held native write', async () =>
+	withSingleExportQueue('png', async f => {
 		const write = f.hold('write'), abort = f.hold('abort');
 		await withMountedSingleExportQueue(f, async m => {
 			await m.ready(); const oldSave = reactProps(m.dom.one('[data-photo-png-export-save]')).onClick;
@@ -150,11 +150,11 @@ test('same-photo replacement fences callbacks from an old job key and joins its 
 			await act(async () => { write.release.resolve(); await abort.entered.promise; }); assert.equal(await remainsPending(retirement), true);
 			await act(async () => { abort.release.resolve(); await retirement; }); assert.equal(f.closed, 0); assert.equal(f.events.includes('commit'), false);
 		});
-	});
-});
+	})
+);
 
-test('standalone PNG wrapper also hides without unregistering its destination owner', async () => {
-	await withSingleExportQueue('png', async f => {
+test('standalone PNG wrapper also hides without unregistering its destination owner', async () =>
+	withSingleExportQueue('png', async f => {
 		const write = f.hold('write');
 		await withMountedSingleExportQueue(f, async m => {
 			await m.ready(); await m.event('[data-photo-png-export-save]', 'onClick'); await write.entered.promise;
@@ -162,5 +162,5 @@ test('standalone PNG wrapper also hides without unregistering its destination ow
 			await act(async () => { write.release.resolve(); await settle(); }); await m.reopen();
 			assert.equal(m.dom.one('[data-photo-png-export-receipt]').getAttribute('data-photo-png-export-status'), 'saved'); assertSingleExportPixels(f);
 		}, false);
-	});
-});
+	})
+);

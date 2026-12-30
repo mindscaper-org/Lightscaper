@@ -9,8 +9,8 @@ import { DESKTOP_PHOTO_LIBRARY_SESSION_CHANNELS_CURRENT_V1 as channels } from '.
 import { rawRecoveryDngFixtureV1 } from './helpers/lightscaper-raw-recovery-dng-current-fixture.ts';
 import { nativeRawOriginalsFixtureCurrentV1 as fixture, nativeRawOriginalsHashCurrentV1 as hash } from './helpers/lightscaper-native-raw-originals-fixture-current.ts';
 
-void test('Installed native Current File import menu command reaches streamed native RAW proof and genuine selected Catalog/custody publication', { timeout: 15000, concurrency: false }, async context => {
- await fixture(context, async f => {
+void test('Installed native Current File import menu command reaches streamed native RAW proof and genuine selected Catalog/custody publication', { timeout: 15000, concurrency: false }, async context =>
+ fixture(context, async f => {
   await f.native.close(); await f.components.close(); await f.scopes.close();
   const scopes = await Scopes.open({ appDataPath: f.directory, services: { prepareRaw: f.prepare } });
   const main = new Main(scopes), owner = Object.freeze({}), controls = new Map<string, (kind: 'stop' | 'retire') => Promise<void>>();
@@ -53,5 +53,5 @@ void test('Installed native Current File import menu command reaches streamed na
   try { await scopes.close(); } catch (error) { errors.push(error); }
   if (errors.length) throw new AggregateError([...(failed ? [primary] : []), ...errors], 'Installed native import actual owners did not retire.', { cause: errors[0] });
   if (failed) throw primary;
- });
-});
+ })
+);

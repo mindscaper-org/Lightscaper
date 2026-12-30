@@ -7,8 +7,8 @@ import { createLightscaperNativePhotoLibraryRestoreReadyCurrentV1 as ready,
 import { inspectLightscaperNativePhotoLibraryRestoreCandidateCurrentV1 as inspect } from '../desktop/lightscaper-native-photo-library-restore-claim-current-v1.ts';
 import { nativeMediaRestoreFixtureCurrentV1 as fixture } from './helpers/lightscaper-native-media-restore-integration-fixture-current.ts';
 
-void test('Native Ready requires joined actual candidate close and genuine sealed child receipts', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Native Ready requires joined actual candidate close and genuine sealed child receipts', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		await f.writePhotos(); await f.writeResources(); const catalog = await f.catalog.finish(), media = await f.finish();
 		assert.throws(() => ready(f.candidate, catalog, media));
 		await f.candidate.close();
@@ -22,11 +22,11 @@ void test('Native Ready requires joined actual candidate close and genuine seale
 		assert.equal(binding.receipt.mediaInventorySha256, media.inventorySha256); assert.equal(binding.receipt.indexRevision, 0);
 		assert.equal(binding.manifestSha256, inspect(f.candidate).manifestSha256); binding.assertCurrent();
 		assert.throws(() => consume(proof, inspect(f.candidate).owner));
-	});
-});
+	})
+);
 
-void test('Native Ready refuses copied Proxy foreign-owner and replayed capabilities without burning a legitimate proof', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Native Ready refuses copied Proxy foreign-owner and replayed capabilities without burning a legitimate proof', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		await f.writePhotos(); await f.writeResources(); const catalog = await f.catalog.finish(), media = await f.finish(); await f.candidate.close();
 		const proof = ready(f.candidate, catalog, media), owner = inspect(f.candidate).owner;
 		let reflected = 0;
@@ -35,13 +35,13 @@ void test('Native Ready refuses copied Proxy foreign-owner and replayed capabili
 		assert.throws(() => consume(proof, {})); assert.equal(reflected, 0);
 		consume(proof, owner); assert.throws(() => consume(proof, owner));
 		assert.throws(() => ready(f.candidate, catalog, media), /already|issued|ready/iu);
-	});
-});
+	})
+);
 
-void test('Native Ready becomes unusable when its successfully closed candidate role retires unpublished', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Native Ready becomes unusable when its successfully closed candidate role retires unpublished', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		await f.writePhotos(); await f.writeResources(); const catalog = await f.catalog.finish(), media = await f.finish(); await f.candidate.close();
 		const proof = ready(f.candidate, catalog, media), owner = inspect(f.candidate).owner;
 		f.candidate.retireRole('unpublished'); assert.throws(() => consume(proof, owner));
-	});
-});
+	})
+);

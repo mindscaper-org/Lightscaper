@@ -70,8 +70,8 @@ void test('Native corrupt archive leaves the actual selected pointer unchanged a
 	});
 });
 
-void test('Native whole archive refuses copied and Proxy managers before options reflection or input IO', { timeout: 15_000 }, async context => {
-	await target(context, async f => {
+void test('Native whole archive refuses copied and Proxy managers before options reflection or input IO', { timeout: 15_000 }, async context =>
+	target(context, async f => {
 		let reads = 0, reflected = 0;
 		const input = createScapeArchiveByteSource({ size: 1, read() { reads++; return Uint8Array.of(1); } });
 		const options = new Proxy({ name: 'Native default' }, { getOwnPropertyDescriptor() { reflected++; throw new Error('Options were inspected.'); } });
@@ -79,5 +79,5 @@ void test('Native whole archive refuses copied and Proxy managers before options
 		await assert.rejects(restore(proxy, input, options));
 		await assert.rejects(restore({ ...f.scopes } as typeof f.scopes, input, options));
 		assert.equal(reads, 0); assert.equal(reflected, 0); assert.equal((await f.scopes.readAllocationPage()).allocations.length, 0);
-	});
-});
+	})
+);

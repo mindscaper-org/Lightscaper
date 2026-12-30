@@ -7,8 +7,8 @@ import { captureLightscaperNativePhotoCustodyRequestCurrentV1 as capture,
 import { nativeMediaAssetFixtureCurrentV1 as fixture, nativeMediaAssetPublicationCurrentV1 as publish } from './helpers/lightscaper-native-photo-media-assets-fixture-current.ts';
 
 for (const kind of ['ignored-insert', 'removed-after-insert', 'ignored-count'] as const) {
-	test(`Lightscaper native custody refuses ${kind} without acknowledging a nonexistent root/count publication`, async () => {
-		await fixture(async f => {
+	test(`Lightscaper native custody refuses ${kind} without acknowledging a nonexistent root/count publication`, async () =>
+		fixture(async f => {
 			const { binding } = await publish(f), ref = { photoId: 'photo', sourceId: 'logical-source', assetId: binding.storageKey, sha256: binding.contentSha256, size: binding.byteLength };
 			const sql = kind === 'ignored-insert'
 				? 'BEFORE INSERT ON native_photo_media_roots BEGIN SELECT RAISE(IGNORE); END'
@@ -19,13 +19,13 @@ for (const kind of ['ignored-insert', 'removed-after-insert', 'ignored-count'] a
 			finally { f.db.exec('DROP TRIGGER custody_publication_fault'); }
 			assert.equal(f.db.isTransaction, false); assert.equal(f.db.prepare('SELECT count(*) AS n FROM native_photo_media_roots').get()?.n, 0);
 			assert.equal(f.db.prepare('SELECT root_count FROM native_photo_media_assets').get()?.root_count, 0); await f.originals.verifyBinding(binding);
-		});
-	});
+		})
+	);
 }
 
 for (const kind of ['ignored-delete', 'reinserted-delete'] as const) {
-	test(`Lightscaper native custody refuses ${kind} without acknowledging retirement of a retained root`, async () => {
-		await fixture(async f => {
+	test(`Lightscaper native custody refuses ${kind} without acknowledging retirement of a retained root`, async () =>
+		fixture(async f => {
 			const { binding } = await publish(f), ref = { photoId: 'photo', sourceId: 'logical-source', assetId: binding.storageKey, sha256: binding.contentSha256, size: binding.byteLength };
 			execute(f.db, capture('retain', ['catalog', [ref]]));
 			const sql = kind === 'ignored-delete' ? 'BEFORE DELETE ON native_photo_media_roots BEGIN SELECT RAISE(IGNORE); END'
@@ -35,6 +35,6 @@ for (const kind of ['ignored-delete', 'reinserted-delete'] as const) {
 			finally { f.db.exec('DROP TRIGGER custody_retirement_fault'); }
 			assert.equal(f.db.isTransaction, false); assert.equal(f.db.prepare('SELECT count(*) AS n FROM native_photo_media_roots').get()?.n, 1);
 			assert.equal(f.db.prepare('SELECT root_count FROM native_photo_media_assets').get()?.root_count, 1); await f.originals.verifyBinding(binding);
-		});
-	});
+		})
+	);
 }

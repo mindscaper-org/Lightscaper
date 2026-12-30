@@ -20,8 +20,8 @@ import { PhotoRasterExportJournalErrorV1 } from '../src/lightscaper/storage/phot
 import { queryCatalogRootV1 } from './helpers/lightscaper-catalog-query-fixture.ts';
 import { nativePhotoSettingsFixtureCurrentV1 as fixture } from './helpers/lightscaper-native-photo-settings-integration-fixture-current.ts';
 
-test('Lightscaper native anchor satisfies the unchanged import preset writer and exact row revision conflicts', async () => {
-	await fixture(async f => {
+test('Lightscaper native anchor satisfies the unchanged import preset writer and exact row revision conflicts', async () =>
+	fixture(async f => {
 		const other = await Settings.open({ appDataPath: f.appDataPath }), root = queryCatalogRootV1();
 		const save = (id: string) => ({ type: 'save', expectedRevision: 0, id, name: `Import ${id}`, settings: { rename: null, metadata: {}, keywordIds: ['keyword'] } });
 		try {
@@ -33,11 +33,11 @@ test('Lightscaper native anchor satisfies the unchanged import preset writer and
 			const deleted = await applyPhotoImportPresetV1(other.settingsRepository, root, { type: 'delete', expectedRevision: 1, id: selected.presets[0].id });
 			assert.deepEqual(deleted, { revision: 2, presets: [] });
 		} finally { await other.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native settings persists and reopens an actual valid ten-MiB-class preset row with legal lone UTF16', async () => {
-	await fixture(async f => {
+test('Lightscaper native settings persists and reopens an actual valid ten-MiB-class preset row with legal lone UTF16', async () =>
+	fixture(async f => {
 		const maxId = (index: number) => `k${String(index).padStart(4, '0')}${'a'.repeat(123)}`, text = '\ud800'.repeat(16_384);
 		const settings = { rename: { template: '\ud800'.repeat(256), sequenceStart: Number.MAX_SAFE_INTEGER - 63, sequencePadding: 16 },
 			metadata: { title: text, caption: text, creator: text, copyright: text, location: text }, keywordIds: Array.from({ length: 1024 }, (_, index) => maxId(index)) };
@@ -51,8 +51,8 @@ test('Lightscaper native settings persists and reopens an actual valid ten-MiB-c
 			assert.deepEqual(normalizePhotoImportPresetRowV1(raw, catalogId), row);
 			assert.deepEqual(await readPhotoImportPresetsV1(reopened.settingsRepository, catalogId), { revision: row.revision, presets: row.presets });
 		} finally { await reopened.close(); }
-	});
-});
+	})
+);
 
 function selectedPreset(version: 3 | 4) {
 	const base = { ...defaultImageDevelopStateV1(), processVersion: 3, repairs: { schemaVersion: 1, spots: [] } };
@@ -64,8 +64,8 @@ function selectedPreset(version: 3 | 4) {
 		: createImageDevelopPresetForProfileV1('current4', request, 'selected');
 }
 
-for (const version of [3, 4] as const) test(`Lightscaper native selected preset${String(version)} retains actual row/absence/digest archive proof without touching the anchor`, async () => {
-	await fixture(async f => {
+for (const version of [3, 4] as const) test(`Lightscaper native selected preset${String(version)} retains actual row/absence/digest archive proof without touching the anchor`, async () =>
+	fixture(async f => {
 		const selected = await Settings.open({ appDataPath: f.appDataPath, scope: 'selected:restored.a' });
 		const other = await Settings.open({ appDataPath: f.appDataPath, scope: 'selected:restored.a' });
 		const key = photoDevelopPresetsKeyV1('catalog'), preset = selectedPreset(version);
@@ -84,11 +84,11 @@ for (const version of [3, 4] as const) test(`Lightscaper native selected preset$
 			assert.deepEqual(await selected.settingsRepository.readEntry(key), { present: true, value: undefined });
 			await assert.rejects(capturePhotoDevelopPresetsArchiveCurrentV1(selected.settingsRepository, 'catalog'), /value/iu);
 		} finally { await Promise.all([selected.close(), other.close()]); }
-	});
-});
+	})
+);
 
-test('Lightscaper selected import intent transport survives reopen and exact CAS refuses a different recovery owner', async () => {
-	await fixture(async f => {
+test('Lightscaper selected import intent transport survives reopen and exact CAS refuses a different recovery owner', async () =>
+	fixture(async f => {
 		const selected = await Settings.open({ appDataPath: f.appDataPath, scope: 'selected:restored.a' }), key = photoImportIntentKeyV1('catalog');
 		const intent = normalizePhotoImportIntentV1({ schemaVersion: 1, kind: 'photo-import', catalogId: 'catalog', importId: 'first-import' }, 'catalog');
 		try { assert.equal(await selected.settingsRepository.putIfAbsent(key, intent), true); } finally { await selected.close(); }
@@ -99,11 +99,11 @@ test('Lightscaper selected import intent transport survives reopen and exact CAS
 			assert.deepEqual(await f.values.readEntry(key), { present: false }); assert.equal(await reopened.settingsRepository.deleteIfCurrent(key, intent), true);
 		} finally { await reopened.close(); }
 		// This is persistent intent transport, not a substitute for native custody recovery.
-	});
-});
+	})
+);
 
-for (const companion of [false, true]) test(`Lightscaper actual native Current ${companion ? 'JSON' : 'image'} journal requires one positive claim ACK across identical independent writers`, async () => {
-	await fixture(async f => {
+for (const companion of [false, true]) test(`Lightscaper actual native Current ${companion ? 'JSON' : 'image'} journal requires one positive claim ACK across identical independent writers`, async () =>
+	fixture(async f => {
 		const a = await Settings.open({ appDataPath: f.appDataPath, scope: 'selected:export.a' }), b = await Settings.open({ appDataPath: f.appDataPath, scope: 'selected:export.a' });
 		const first = new ExportJournal(a.settingsRepository, 'catalog'), second = new ExportJournal(b.settingsRepository, 'catalog');
 		try {
@@ -121,5 +121,5 @@ for (const companion of [false, true]) test(`Lightscaper actual native Current $
 			await assert.rejects(companion ? second.sidecarStarted(member.jobId) : second.started(member.jobId));
 			// No image/download is fabricated: these are the genuine scalar claim owners.
 		} finally { await Promise.all([first.closeAndJoin(), second.closeAndJoin()]); await Promise.all([a.close(), b.close()]); }
-	});
-});
+	})
+);

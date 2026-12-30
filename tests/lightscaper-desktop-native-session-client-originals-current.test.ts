@@ -7,8 +7,8 @@ import { BlobReader, Uint8ArrayWriter, ZipReader } from '@zip.js/zip.js/index-na
 import { readPhotoCatalogPackCurrentV1 } from '../src/lightscaper/archive/catalog-pack-current-v1.ts';
 import { nativeSessionClientFixtureCurrentV1 as fixture, runtimeShaCurrentV1 as sha, remainsPending } from './helpers/lightscaper-desktop-native-session-client-integration-fixture-current.ts';
 
-void test('Complete protocol desktop Current Session authenticates whole alias group/resources then writes a real roundtrippable Current ZIP', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Complete protocol desktop Current Session authenticates whole alias group/resources then writes a real roundtrippable Current ZIP', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const session = await f.open(), capture = session.collectionHandoffCurrent; assert.ok(capture);
 		const root = await f.components.catalog.loadCatalog(f.selected.catalogId); assert.ok(root); const filesBefore = f.storage.events.filter(event => event === 'get-file').length;
 		await capture.withCapture({ catalogId: root.id, collectionId: 'manual', scope: 'catalog', expectedCatalogRevision: root.revision }, async view => {
@@ -36,11 +36,11 @@ void test('Complete protocol desktop Current Session authenticates whole alias g
 			}); assert.equal(count, 3);
 		} finally { await zip.close(); }
 		assert.equal(f.storage.counts().stages, 0);
-	});
-});
+	})
+);
 
-void test('Complete protocol desktop Current inspection/repair replaces corrupt body through actual fresh native locator and survives Session reopen', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Complete protocol desktop Current inspection/repair replaces corrupt body through actual fresh native locator and survives Session reopen', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const session = await f.open(); await session.readPage(); await f.corruptLegacy(f.photos[0]);
 		const page = await session.inspectOriginals(), row = page.rows.find(row => row.photoId === f.photos[0].id); assert.ok(row); assert.equal(row.inspection.status, 'corrupt');
 		const ack = await session.restoreOriginalBody({ schemaVersion: 1, catalogRevision: page.revision, activeImportId: page.activeImportId,
@@ -50,11 +50,11 @@ void test('Complete protocol desktop Current inspection/repair replaces corrupt 
 		await session.close(); await f.reopen(); const reopened = await f.open();
 		const repaired = (await reopened.inspectOriginals()).rows.find(value => value.photoId === row.photoId); assert.ok(repaired); assert.equal(repaired.inspection.status, 'present');
 		const photo = await f.components.catalog.loadPhoto(f.selected.catalogId, row.photoId); assert.ok(photo); assert.deepEqual(photo.original, f.photos[0].original);
-	});
-});
+	})
+);
 
-for (const manager of [false, true]) void test(`Complete protocol desktop ${manager ? 'manager' : 'outer Session'} close joins escaped actual collection File/resource children before native storage retirement`, { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+for (const manager of [false, true]) void test(`Complete protocol desktop ${manager ? 'manager' : 'outer Session'} close joins escaped actual collection File/resource children before native storage retirement`, { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const session = await f.open(), capture = session.collectionHandoffCurrent; assert.ok(capture);
 		const root = await f.components.catalog.loadCatalog(f.selected.catalogId); assert.ok(root);
 		const entered = f.gate(), resourceEntered = f.gate(), release = f.gate(); let child: Promise<unknown> | undefined, resourceChild: Promise<unknown> | undefined, closing: Promise<void> | undefined;
@@ -71,5 +71,5 @@ for (const manager of [false, true]) void test(`Complete protocol desktop ${mana
 			assert.ok(f.storage.counts().stages > 0); release.release(); await assert.rejects(work); await closing; assert.equal(f.storage.counts().stages, 0);
 			await assert.rejects(session.readPage());
 		} finally { release.release(); await Promise.allSettled([work, ...(child ? [child] : []), ...(resourceChild ? [resourceChild] : []), ...(closing ? [closing] : [])]); }
-	});
-});
+	})
+);

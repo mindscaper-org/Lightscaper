@@ -26,8 +26,8 @@ function core(media: Media) {
 	return Reflect.apply(create as (...args: unknown[]) => BinaryDerivativeCachePortV1, media, [PHOTO_PREVIEW_CACHE_PROFILE_V1]);
 }
 
-void test('Native canonical, camera and HDR cache adapters persist exact prepared bodies through real Media reopen', { timeout: 15_000 }, async context => {
-	await fixture(async f => {
+void test('Native canonical, camera and HDR cache adapters persist exact prepared bodies through real Media reopen', { timeout: 15_000 }, async context =>
+	fixture(async f => {
 		context.signal.throwIfAborted();
 		const raw = rawDngFixtureV1().bytes, samples = Float32Array.of(2, .5, 0, 1);
 		const hdrDescriptor = { schemaVersion: 1, width: 1, height: 1, sampleFormat: 'float32', primaries: 'srgb', transfer: 'linear' } as const;
@@ -64,7 +64,7 @@ void test('Native canonical, camera and HDR cache adapters persist exact prepare
 			assert.equal(sha(new Uint8Array(await actual.body.arrayBuffer())), expected.outputSha256);
 		}
 		assert.equal(new Set(prepared.map(value => value.key)).size, 3);
-	});
-});
+	})
+);
 
 void test('Native Media close fences cache ports and joins their accepted real Blob read', { timeout: 30_000 }, verifyNativeMediaCacheCloseCurrentV1);

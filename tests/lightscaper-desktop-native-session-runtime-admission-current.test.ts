@@ -6,8 +6,8 @@ import { createDesktopPhotoLibrarySessionCurrentV1 as create } from '../src/ligh
 import type { DesktopPhotoLibrarySessionServiceCurrentV1 as Service } from '../src/lightscaper/desktop-photo-library-session-storage-current-v1.ts';
 import { nativeSessionRuntimeFixtureCurrentV1 as fixture } from './helpers/lightscaper-desktop-native-session-runtime-integration-fixture-current.ts';
 
-for (const point of ['service', 'storage'] as const) void test(`Native Current ${point} capture preserves known opaque cancellation before a later getter failure`, { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+for (const point of ['service', 'storage'] as const) void test(`Native Current ${point} capture preserves known opaque cancellation before a later getter failure`, { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const controller = new AbortController(), primary = Symbol('actual opening cancellation'), secondary = Symbol('later borrowed reflection');
 		let reflected = 0;
 		const fail = (): never => { reflected++; controller.abort(primary); throw secondary; };
@@ -19,5 +19,5 @@ for (const point of ['service', 'storage'] as const) void test(`Native Current $
 			assert.equal(reflected, 1); assert.equal(f.counts().opens, 0); assert.equal(f.storage.counts().stages, 0);
 		} finally { await Promise.allSettled([work]); }
 		const components = await f.scopes.openComponents(f.selected.scope); await components.close();
-	});
-});
+	})
+);

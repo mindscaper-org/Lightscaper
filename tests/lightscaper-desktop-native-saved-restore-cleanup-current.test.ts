@@ -11,8 +11,8 @@ import { isLightscaperNativeSmartCollectionCleanupFailureCurrentV1 as cleanupFai
 import { seedNativeSmartCollectionFixtureCurrentV1 as seed } from './helpers/lightscaper-native-smart-collection-fixture-current.ts';
 import { nativeStackQueryFixtureCurrentV1 as fixture } from './helpers/lightscaper-native-stack-query-fixture-current.ts';
 
-test('Lightscaper native private saved restore preserves constructor rollback cleanup failure through candidate retirement', async () => {
-	await fixture(async (active, path) => {
+test('Lightscaper native private saved restore preserves constructor rollback cleanup failure through candidate retirement', async () =>
+	fixture(async (active, path) => {
 		const source = seed(active), candidate = await fresh(dirname(path), source.root, 11), db = candidate.database;
 		db.setAuthorizer((action, first) => {
 			if (action === constants.SQLITE_INSERT && first === 'native_photo_smart_collection_states') return constants.SQLITE_DENY;
@@ -30,5 +30,5 @@ test('Lightscaper native private saved restore preserves constructor rollback cl
 		// The failed candidate stays as evidence until native SQLite closure is
 		// actually witnessed above. Only then does this fixture reclaim its dir.
 		await rm(candidate.directory, { recursive: true, force: false });
-	});
-});
+	})
+);

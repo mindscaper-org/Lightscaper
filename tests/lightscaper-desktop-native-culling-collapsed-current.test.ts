@@ -70,8 +70,8 @@ test('Lightscaper native all3 collapsed culling paths authenticate1024-member se
 	});
 });
 
-for (const direction of ['ascending', 'descending'] as const) test(`Lightscaper native collapsed culling ${direction} filtered cover uses first eligible member and never redirects suppressed selection`, async () => {
-	await fixture(async db => {
+for (const direction of ['ascending', 'descending'] as const) test(`Lightscaper native collapsed culling ${direction} filtered cover uses first eligible member and never redirects suppressed selection`, async () =>
+	fixture(async db => {
 		const sort = { field: 'photo-id', direction } as const, legacy = queryV1({ filter: { kind: 'flag', value: 'pick' }, sort }), metadata = queryV2({ filter: legacy.filter, sort });
 		seed(db, 130, { savedQuery: metadata, groups: [{ indices: Array.from({ length: 130 }, (_, i) => i), cover: 129 }] });
 		const winner = direction === 'ascending' ? 0 : 128;
@@ -79,8 +79,8 @@ for (const direction of ['ascending', 'descending'] as const) test(`Lightscaper 
 			const page = await destination(db, CATALOG, context, { photoId: photoId(winner) }); assert.deepEqual(page?.rows.map(row => row.id), [photoId(winner)]);
 			assert.equal(await destination(db, CATALOG, context, { photoId: photoId(2) }), null); assert.equal(await destination(db, CATALOG, context, { photoId: photoId(129) }), null);
 		}
-	});
-});
+	})
+);
 
 test('Lightscaper native collapsed culling source point and independent reverse membership cannot disappear during selected closure', async () => {
 	for (const table of ['native_photo_stack_memberships', 'native_photo_query_rows_v2']) await fixture(async db => {

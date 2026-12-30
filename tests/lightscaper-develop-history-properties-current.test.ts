@@ -17,8 +17,8 @@ function active(photo: PhotoDocumentCurrentV1) { const version = photo.versions.
 async function photo(f: Fixture, index = 0) { return (await f.inspect())[index].photo; }
 function repairs(value: Readonly<ImageDevelopStateThroughV4>) { return value.processVersion === 3 || value.processVersion === 4 ? value.repairs : { schemaVersion: 1, spots: [] }; }
 
-test('seeded Current3 native history branches, named snapshots and reopening preserve immutable recipe records and complete resources', async () => {
-	await fc.assert(fc.asyncProperty(fc.array(generatedDevelopSpecCurrentV1, { minLength: 2, maxLength: 4 }), generatedDevelopSpecCurrentV1, fc.nat(),
+test('seeded Current3 native history branches, named snapshots and reopening preserve immutable recipe records and complete resources', async () =>
+	fc.assert(fc.asyncProperty(fc.array(generatedDevelopSpecCurrentV1, { minLength: 2, maxLength: 4 }), generatedDevelopSpecCurrentV1, fc.nat(),
 		async (edits, branchSpec, offset) => {
 			const f = await developPropertiesFixtureCurrentV1(2);
 			try {
@@ -46,11 +46,11 @@ test('seeded Current3 native history branches, named snapshots and reopening pre
 				const final = await f.inspect(); await f.reopen(); assert.deepEqual(await f.inspect(), final); assert.deepEqual((await f.read()).develop, captured);
 				assert.deepEqual(await f.inspectCustody(), custody); assert.ok(f.borrowed.length > 0); assert.ok(f.borrowed.every(bytes => bytes.every(byte => byte === 0)));
 			} finally { await f.close(); }
-		}), { ...runs, seed: 2026101501 });
-});
+		}), { ...runs, seed: 2026101501 })
+);
 
-test('seeded whole-Photo Current command undo/redo advances native revisions while restoring complete repaired and legacy states', async () => {
-	await fc.assert(fc.asyncProperty(fc.array(generatedDevelopSpecCurrentV1, { minLength: 2, maxLength: 4 }), async specs => {
+test('seeded whole-Photo Current command undo/redo advances native revisions while restoring complete repaired and legacy states', async () =>
+	fc.assert(fc.asyncProperty(fc.array(generatedDevelopSpecCurrentV1, { minLength: 2, maxLength: 4 }), async specs => {
 		const f = await developPropertiesFixtureCurrentV1(2);
 		try {
 			const custody = await f.inspectCustody(), owner = await f.openCommandOwner(1), states = [owner.history.present];
@@ -74,12 +74,12 @@ test('seeded whole-Photo Current command undo/redo advances native revisions whi
 			const reopened = await f.openCommandOwner(1); assert.deepEqual(reopened.history.present, final); assert.equal(reopened.canUndo, false); await reopened.close();
 			await f.reopen(); assert.deepEqual(await photo(f, 1), final); assert.deepEqual(await f.inspectCustody(), custody);
 		} finally { await f.close(); }
-	}), { ...runs, seed: 2026101502, numRuns: 8 });
-});
+	}), { ...runs, seed: 2026101502, numRuns: 8 })
+);
 
 const selectionSpecs = fc.record({ kind: fc.constantFrom('repairs', 'global', 'local', 'full'), geometry: fc.boolean() });
-test('seeded Current3 partial native sync isolates repair, geometry, local and global groups without new body writes or idempotent history', async () => {
-	await fc.assert(fc.asyncProperty(generatedDevelopSpecCurrentV1, generatedDevelopSpecCurrentV1, selectionSpecs, async (donorSpec, targetSpec, spec) => {
+test('seeded Current3 partial native sync isolates repair, geometry, local and global groups without new body writes or idempotent history', async () =>
+	fc.assert(fc.asyncProperty(generatedDevelopSpecCurrentV1, generatedDevelopSpecCurrentV1, selectionSpecs, async (donorSpec, targetSpec, spec) => {
 		const f = await developPropertiesFixtureCurrentV1(3);
 		try {
 			const donor = generatedDevelopCurrentV1(donorSpec, f.resourcesForRecipe), target = generatedDevelopCurrentV1({ ...targetSpec, name: `Target ${targetSpec.name}` }, f.resourcesForRecipe);
@@ -109,11 +109,11 @@ test('seeded Current3 partial native sync isolates repair, geometry, local and g
 			assert.ok(repeated.outcomes.every(outcome => outcome.status === 'unchanged')); assert.deepEqual(await f.inspect(), stable); assert.deepEqual(stable[0], before[0]);
 			await f.reopen(); assert.deepEqual(await f.inspect(), stable); assert.deepEqual(await f.inspectCustody(), custody); assert.equal(analysisWrites, 0);
 		} finally { f.native.observeTransactions(null); await f.close(); }
-	}), { ...runs, seed: 2026101503, numRuns: 12 });
-});
+	}), { ...runs, seed: 2026101503, numRuns: 12 })
+);
 
-test('generated repair snapshots and inactive history keep unused brush authentication mandatory before unrelated native publication', async () => {
-	await fc.assert(fc.asyncProperty(generatedDevelopSpecCurrentV1, async spec => {
+test('generated repair snapshots and inactive history keep unused brush authentication mandatory before unrelated native publication', async () =>
+	fc.assert(fc.asyncProperty(generatedDevelopSpecCurrentV1, async spec => {
 		const f = await developPropertiesFixtureCurrentV1(2);
 		try {
 			const recipe = generatedDevelopCurrentV1(spec, f.resourcesForRecipe); await f.record(recipe);
@@ -125,5 +125,5 @@ test('generated repair snapshots and inactive history keep unused brush authenti
 			await assert.rejects(owner.execute({ type: 'set-metadata', changes: { title: 'Requires full retained authentication' } }));
 			assert.equal(owner.history, before); assert.deepEqual(await f.inspect(), nativeBefore); await owner.close();
 		} finally { await f.close(); }
-	}), { ...runs, seed: 2026101504, numRuns: 4 });
-});
+	}), { ...runs, seed: 2026101504, numRuns: 4 })
+);

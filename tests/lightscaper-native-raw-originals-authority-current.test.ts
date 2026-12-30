@@ -11,8 +11,8 @@ void test('Native RAW facet capture refuses forged and proxy owners before borro
  assert.equal(reflected, 0);
 });
 
-void test('Native RAW genuine capture retains originally issued facet across public replacement and actual decoding', { timeout: 15_000 }, async context => {
- await fixture(context, async f => {
+void test('Native RAW genuine capture retains originally issued facet across public replacement and actual decoding', { timeout: 15_000 }, async context =>
+ fixture(context, async f => {
   const owner = f.native, issued = capture(owner), descriptor = Object.getOwnPropertyDescriptor(owner, 'raw'); assert.ok(descriptor);
   assert.equal(issued, f.raw); let reflected = 0;
   Object.defineProperty(owner, 'raw', { configurable: true, get() { reflected++; throw new Error('Replaced public RAW facet.'); } });
@@ -22,5 +22,5 @@ void test('Native RAW genuine capture retains originally issued facet across pub
    assert.equal(result.outcome, 'native'); if (result.outcome === 'native') assert.equal(result.value, f.photo.original.width);
    assert.equal(reflected, 0); assert.equal(f.state.starts, 1); assert.equal(f.activeChildren(), 0);
   } finally { Object.defineProperty(owner, 'raw', descriptor); }
- });
-});
+ })
+);

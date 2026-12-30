@@ -154,9 +154,7 @@ test('native optical overflow refuses finite Float32 delivery while preserving t
 	assert.deepEqual(source.pixels, before);
 });
 
-test('the permanent byte V3 facade retains its prior optical-family refusal', async () => {
-	await assert.rejects(withImageDevelopFrameV3({ frame: frame([64, 32, 16, 255], false), develop: recipe([effect()]) }, () => assert.fail('Permanent V3 gained optical vignette.'), PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1), /Unsupported photo proxy effect/u);
-});
+test('the permanent byte V3 facade retains its prior optical-family refusal', async () => assert.rejects(withImageDevelopFrameV3({ frame: frame([64, 32, 16, 255], false), develop: recipe([effect()]) }, () => assert.fail('Permanent V3 gained optical vignette.'), PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1), /Unsupported photo proxy effect/u));
 
 for (const native of [false, true]) test(`Current ${native ? 'native' : 'byte'} optical vignette joins a held consumer then retires output and coverage on opaque cancellation`, async () => {
 	const source = frame(native ? [.125, .25, .5, 1, .25, .5, 1, 1, .5, 1, 2, 1] : [32, 64, 128, 255, 64, 128, 255, 255, 128, 255, 64, 255], native);

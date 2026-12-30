@@ -88,8 +88,8 @@ async function inspect(f: Fixture, photoId: string) {
 	} finally { await Promise.all([catalog?.close(), media?.close(), anchor.close()]); }
 }
 
-test('Current import lists genuine Preset4, then actual RAW preparation publishes exact process4/history4 with durable ACK and Original custody', OPTIONS, async () => {
-	await withNative(async (f, workers) => {
+test('Current import lists genuine Preset4, then actual RAW preparation publishes exact process4/history4 with durable ACK and Original custody', OPTIONS, async () =>
+	withNative(async (f, workers) => {
 		const saved = await savePreset(f, true), before = await f.inspect(), row = await f.row(), cap = importer(f), acknowledged: PhotoLibraryImportItemV1[] = [];
 		const menu = await cap.listPresets(); assert.equal(menu.schemaVersion, 3); assert.equal(menu.revision, 1);
 		assert.deepEqual(menu.presets.map(value => value.id), [saved.preset.identity.id]); assert.ok(menu.presets.every(value => !Object.hasOwn(value, 'settings')));
@@ -114,11 +114,11 @@ test('Current import lists genuine Preset4, then actual RAW preparation publishe
 			assert.deepEqual((await reopened.develop.read({ schemaVersion: 3, photoId: retained.photo.id })).develop, saved.draft);
 			assert.equal((await reopened.developImportCurrent!.listPresets()).revision, 1); assert.deepEqual(await inspect(f, retained.photo.id), retained);
 		} finally { await reopened.close(); }
-	});
-});
+	})
+);
 
-test('Current import retains explicit Preset3 in a Row4 while fixed V3 and inherited V2 remain strict', OPTIONS, async () => {
-	await withNative(async (f, workers) => {
+test('Current import retains explicit Preset3 in a Row4 while fixed V3 and inherited V2 remain strict', OPTIONS, async () =>
+	withNative(async (f, workers) => {
 		const saved = await savePreset(f), presets = f.session.develop.presetsCurrent; assert.ok(presets);
 		const oldPacket = copyImageDevelopSelectedSettingsV3({ schemaVersion: 3, develop: f.source().develop,
 			selection: { effectTypes: 'all', geometry: true, localAdjustments: true, repairs: true } });
@@ -135,11 +135,11 @@ test('Current import retains explicit Preset3 in a Row4 while fixed V3 and inher
 		const result = await importer(f).importFiles(files(), choice(f, 2, old.identity.id)); assert.equal(result[0]?.status, 'imported'); assert.ok(result[0]?.photoId);
 		const retained = await inspect(f, result[0].photoId); assert.deepEqual(retained.photo.versions[0]?.develop, oldPacket.develop);
 		assert.equal(retained.photo.versions[0]?.develop.processVersion, 3); assert.deepEqual(retained.bytes, FILE_BYTES); assert.deepEqual(await f.row(), row);
-	});
-});
+	})
+);
 
-test('Current preset4 row drift after the first genuine RAW publication ACK retains that receipt and refuses the next target', OPTIONS, async () => {
-	await withNative(async f => {
+test('Current preset4 row drift after the first genuine RAW publication ACK retains that receipt and refuses the next target', OPTIONS, async () =>
+	withNative(async f => {
 		await savePreset(f); const before = await f.inspect(), descriptor = Object.getOwnPropertyDescriptor(PhotoCatalogRepositoryCurrentV1.prototype, 'publishPhotos');
 		const publish = PhotoCatalogRepositoryCurrentV1.prototype.publishPhotos, acknowledged: PhotoLibraryImportItemV1[] = [];
 		let changed = false, reopened: Awaited<ReturnType<Fixture['reopen']>> | undefined;
@@ -159,11 +159,11 @@ test('Current preset4 row drift after the first genuine RAW publication ACK reta
 			if (descriptor) Object.defineProperty(PhotoCatalogRepositoryCurrentV1.prototype, 'publishPhotos', descriptor); else Reflect.deleteProperty(PhotoCatalogRepositoryCurrentV1.prototype, 'publishPhotos');
 			await reopened?.close();
 		}
-	});
-});
+	})
+);
 
-test('Current preset4 import cancellation joins genuine retained brush authentication before Close and never starts RAW preparation', OPTIONS, async () => {
-	await withNative(async (f, workers) => {
+test('Current preset4 import cancellation joins genuine retained brush authentication before Close and never starts RAW preparation', OPTIONS, async () =>
+	withNative(async (f, workers) => {
 		await savePreset(f, true); const before = await f.inspect(), row = await f.row(), entered = deferred<void>(), release = deferred<void>(), stop = new AbortController();
 		const opaque = Proxy.revocable({}, {}); opaque.revoke(); f.borrowed.length = 0;
 		f.hooks.borrowedBrush = async () => { entered.resolve(); await release.promise; };
@@ -176,5 +176,5 @@ test('Current preset4 import cancellation joins genuine retained brush authentic
 			assert.equal(workers.canonical.statistics.created, 0); assert.ok(f.borrowed.every(bytes => bytes.every(value => value === 0)));
 			assert.deepEqual(await f.inspect(), before); assert.deepEqual(await f.row(), row);
 		} finally { release.resolve(); await work; await closing; }
-	});
-});
+	})
+);

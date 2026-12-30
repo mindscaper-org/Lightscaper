@@ -15,8 +15,8 @@ import { writeNativeStackQueryRowCurrentV1 } from './helpers/lightscaper-native-
 import { legacyQueryFixtureCurrentV1 as fixture, seedNativeLegacyQueryCurrentV1 as seed, legacyQueryCurrentV1 as query,
 	legacyTransactionCurrentV1 as tx, putLegacyQueryRowCurrentV1 as put } from './helpers/lightscaper-native-legacy-query-fixture-current.ts';
 
-test('Lightscaper native legacy outgoing filename continuation refuses a genuine maximal JSON position above2048 bytes', async () => {
-	await fixture(db => {
+test('Lightscaper native legacy outgoing filename continuation refuses a genuine maximal JSON position above2048 bytes', async () =>
+	fixture(db => {
 		const f = seed(db, 0), catalogId = 'c'.repeat(128), fileName = '\ud800'.repeat(256);
 		const root = normalizePhotoCatalogRootV1({ ...f.root, id: catalogId, photoCount: 65 });
 		tx(db, () => {
@@ -40,5 +40,5 @@ test('Lightscaper native legacy outgoing filename continuation refuses a genuine
 		assert.ok(Buffer.byteLength(JSON.stringify(first.continuation)) <= 2048);
 		assert.deepEqual(readPhotoQueryContinuationV1(first.continuation, catalogId, ordinary), first.continuation);
 		assert.equal(read(db, catalogId, { query: ordinary, continuation: first.continuation }).items.length, 1);
-	});
-});
+	})
+);

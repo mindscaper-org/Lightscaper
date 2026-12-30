@@ -104,13 +104,13 @@ test('native incoming luminance and color ranges distinguish sub-byte samples an
 		[.00001, .00001, .00001, 1, .0001, .0001, .0001, 1, .00001, .00001, .00001, 0]), [255, 0, 0]);
 });
 
-test('brush source uses installed alpha and exact top-left-nearest 4-to-3 sampling', async () => {
-	await withBrush(4, 1, [0, 64, 192, 255], async (key, bytes) => {
+test('brush source uses installed alpha and exact top-left-nearest 4-to-3 sampling', async () =>
+	withBrush(4, 1, [0, 64, 192, 255], async (key, bytes) => {
 		assert.deepEqual(await brushCpu(key, bytes, 3, 1, -1), [0, 64, 192]);
 		const prepared = preparePixelFrameWebGl2MaskGraphCurrentV1(graph([{ id: 'a', kind: 'alpha', inputName: 'Brush' }], 'a', [{ name: 'Brush', kind: 'alpha', sourceRef: key }]), descriptor(3));
 		assert.equal(prepared.steps[0].brushStorageKey, key); assert.equal(prepared.brushTextureBytes, 4);
-	});
-});
+	})
+);
 
 test('all radii through64 preserve replicated-border rational feather bytes against actual CPU means', async () => {
 	for (const [width, height] of [[1, 9], [13, 3]] as const) {
@@ -154,8 +154,8 @@ test('no invented opacity or combine graph wire is admitted; brush opacity is al
 	assert.throws(() => preparePixelFrameWebGl2MaskGraphCurrentV1(graph([{ ...gradient(), opacity: .5 }]), descriptor(1)), TypeError);
 });
 
-test('unreachable brush declarations still authenticate and a corrupt body never reaches graph execution', async () => {
-	await withBrush(1, 1, [128], async (key, bytes) => {
+test('unreachable brush declarations still authenticate and a corrupt body never reaches graph execution', async () =>
+	withBrush(1, 1, [128], async (key, bytes) => {
 		const value = graph([gradient(), { id: 'dead', kind: 'alpha', inputName: 'Dead' }], 'a', [{ name: 'Dead', kind: 'alpha', sourceRef: key }]);
 		const plan = preparePixelFrameWebGl2MaskGraphCurrentV1(value, descriptor(1));
 		assert.deepEqual(plan.retainedStorageKeys, []); assert.equal(plan.references.length, 1);
@@ -167,8 +167,8 @@ test('unreachable brush declarations still authenticate and a corrupt body never
 			}, () => { executed = true; }), /SHA256/u);
 			assert.equal(reads, 1); assert.equal(executed, false);
 		} finally { corrupted.fill(0); }
-	});
-});
+	})
+);
 
 test('shape boundaries and every ordered boolean operation have independent byte literals', async () => {
 	const shape = (x: number, width: number, kind = 'rectangle') => graph([{ id: 'a', kind: 'vector-shape', shape: kind, x, y: 0, width, height: 1 }]);

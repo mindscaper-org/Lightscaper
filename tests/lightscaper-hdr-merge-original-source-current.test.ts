@@ -48,19 +48,19 @@ async function create(components: Components, signal: AbortSignal) {
 	};
 }
 
-test('Current HDR child admits its scoped Original capability independently of backup loading', { timeout: 15_000 }, async context => {
-	await fixture(async f => {
+test('Current HDR child admits its scoped Original capability independently of backup loading', { timeout: 15_000 }, async context =>
+	fixture(async f => {
 		const components = await f.scopes.openComponents(await f.scopes.allocate('catalog-1')), selected = await create(components, context.signal);
 		try {
 			assert.ok(selected.port, 'Scoped-only HDR sources require their real canonical child.');
 			const result = await selected.port.readSelection({ schemaVersion: 1, photoIds: selected.photos.map(({ photo }) => photo.id) }, { signal: context.signal });
 			assert.equal(result.sources.length, 2); assert.equal(selected.calls.acquired, 0);
 		} finally { await selected.close(); }
-	});
-});
+	})
+);
 
-test('Current HDR canonical sampling joins cancelled native-ticket File acquisition and retirement', { timeout: 15_000 }, async context => {
-	await fixture(async f => {
+test('Current HDR canonical sampling joins cancelled native-ticket File acquisition and retirement', { timeout: 15_000 }, async context =>
+	fixture(async f => {
 		const components = await f.scopes.openComponents(await f.scopes.allocate('catalog-1')), selected = await create(components, context.signal);
 		const entered = deferred<void>(), acquired = deferred<void>(), retiring = deferred<void>(), retired = deferred<void>(), stop = new AbortController();
 		let work: Promise<unknown> | undefined;
@@ -90,5 +90,5 @@ test('Current HDR canonical sampling joins cancelled native-ticket File acquisit
 			acquired.resolve(); retired.resolve(); await Promise.allSettled([work]); context.signal.removeEventListener('abort', cancel);
 			try { await selected.close(); } finally { restoreTestProperty(globalThis, 'navigator', priorNavigator); }
 		}
-	});
-});
+	})
+);

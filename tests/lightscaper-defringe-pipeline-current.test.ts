@@ -138,9 +138,7 @@ test('defringe metadata and aggregate masked stage work refuse before Original p
 	assert.equal(reads, 0);
 });
 
-test('permanent byte V3 remains strict for the new defringe family', async () => {
-	await assert.rejects(withImageDevelopFrameV3({ frame: fringe(false), develop: recipe([effect()]) }, () => assert.fail('Permanent V3 gained defringe.'), PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1), /Unsupported photo proxy effect/u);
-});
+test('permanent byte V3 remains strict for the new defringe family', async () => assert.rejects(withImageDevelopFrameV3({ frame: fringe(false), develop: recipe([effect()]) }, () => assert.fail('Permanent V3 gained defringe.'), PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1), /Unsupported photo proxy effect/u));
 
 for (const native of [false, true]) test(`Current ${native ? 'native' : 'byte'} defringe joins a held consumer and retires pixels and coverage after opaque cancellation`, async () => {
 	const source = fringe(native), before = source.pixels.slice(), develop = recipe([effect()], { masks: [gradient()], maskBindings: binding });

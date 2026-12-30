@@ -39,8 +39,8 @@ async function holdSync(t: TestContext, f: Fixture, consume: (gate: Readonly<{ e
 	return (await Promise.allSettled([accepted]))[0];
 }
 
-void test('Lightscaper native repair preserves fresh descriptive edits and added legitimate retained owners during file work', options, async t => {
-	await fixture(t, async f => {
+void test('Lightscaper native repair preserves fresh descriptive edits and added legitimate retained owners during file work', options, async t =>
+	fixture(t, async f => {
 		const second = await Media.open({ appDataPath: f.appDataPath });
 		try {
 			const result = await holdSync(t, f, async gate => {
@@ -53,30 +53,30 @@ void test('Lightscaper native repair preserves fresh descriptive edits and added
 			assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM native_photo_original_body_heads').get()?.n, 1);
 			assert.deepEqual(await f.inspect(), { status: 'present' });
 		} finally { await second.close(); }
-	});
-});
+	})
+);
 
-void test('Lightscaper native repair refuses removed exact custody after the actual fresh file fsync', options, async t => {
-	await fixture(t, async f => {
+void test('Lightscaper native repair refuses removed exact custody after the actual fresh file fsync', options, async t =>
+	fixture(t, async f => {
 		const result = await holdSync(t, f, async gate => {
 			f.db.exec('DELETE FROM native_photo_media_roots; UPDATE native_photo_media_assets SET root_count=0'); gate.release();
 		});
 		assert.equal(result.status, 'rejected');
 		assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM native_photo_original_body_heads').get()?.n, 0);
 		assert.equal(f.db.prepare("SELECT COUNT(*) AS n FROM native_photo_original_body_locators WHERE layout='generation-v1'").get()?.n, 1);
-	});
-});
+	})
+);
 
-void test('Lightscaper native repair refuses contradictory same-digest lengths before any generation reservation', options, async t => {
-	await fixture(t, async f => {
+void test('Lightscaper native repair refuses contradictory same-digest lengths before any generation reservation', options, async t =>
+	fixture(t, async f => {
 		f.db.prepare('INSERT INTO native_photo_original_bindings VALUES(?,?,?)').run('contradictory', f.binding.sha256, f.binding.size + 1);
 		await assert.rejects(repair(f));
 		assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM native_photo_original_body_locators').get()?.n, 0);
-	});
-});
+	})
+);
 
-void test('Lightscaper native repair reconciles a thrown receipt after an actual committed head', options, async t => {
-	await fixture(t, async f => {
+void test('Lightscaper native repair reconciles a thrown receipt after an actual committed head', options, async t =>
+	fixture(t, async f => {
 		const descriptor = Object.getOwnPropertyDescriptor(DatabaseSync.prototype, 'exec');
 		assert.ok(descriptor && typeof descriptor.value === 'function'); const native = descriptor.value as DatabaseSync['exec']; let injected = false;
 		Object.defineProperty(DatabaseSync.prototype, 'exec', { ...descriptor, value: function (this: DatabaseSync, sql: string) {
@@ -87,11 +87,11 @@ void test('Lightscaper native repair reconciles a thrown receipt after an actual
 		try { assert.deepEqual(await repair(f), receipt(f)); assert.equal(injected, true); }
 		finally { Object.defineProperty(DatabaseSync.prototype, 'exec', descriptor); }
 		assert.deepEqual(await f.inspect(), { status: 'present' });
-	});
-});
+	})
+);
 
-void test('Lightscaper native repair rolls an actually denied COMMIT back and releases admission for a retry', options, async t => {
-	await fixture(t, async f => {
+void test('Lightscaper native repair rolls an actually denied COMMIT back and releases admission for a retry', options, async t =>
+	fixture(t, async f => {
 		const descriptor = Object.getOwnPropertyDescriptor(DatabaseSync.prototype, 'exec');
 		assert.ok(descriptor && typeof descriptor.value === 'function'); const native = descriptor.value as DatabaseSync['exec']; let denied = false;
 		Object.defineProperty(DatabaseSync.prototype, 'exec', { ...descriptor, value: function (this: DatabaseSync, sql: string) {
@@ -104,15 +104,15 @@ void test('Lightscaper native repair rolls an actually denied COMMIT back and re
 		finally { Object.defineProperty(DatabaseSync.prototype, 'exec', descriptor); }
 		assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM native_photo_original_body_heads').get()?.n, 0);
 		assert.deepEqual(await repair(f), receipt(f)); assert.deepEqual(await f.inspect(), { status: 'present' });
-	});
-});
+	})
+);
 
-void test('Lightscaper native media close cancels repair and joins the real held fsync before physical owner retirement', options, async t => {
-	await fixture(t, async f => {
+void test('Lightscaper native media close cancels repair and joins the real held fsync before physical owner retirement', options, async t =>
+	fixture(t, async f => {
 		const result = await holdSync(t, f, async gate => {
 			const closing = f.track(f.media.close()); await remainsPending(closing); gate.release(); await closing;
 		});
 		assert.equal(result.status, 'rejected');
 		assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM native_photo_original_body_heads').get()?.n, 0);
-	});
-});
+	})
+);

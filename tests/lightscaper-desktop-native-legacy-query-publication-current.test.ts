@@ -54,8 +54,8 @@ async function fixture(run: (database: DatabaseSync, path: string) => Promise<vo
 	await rm(directory, { recursive: true, force: false });
 }
 
-test('Lightscaper native creator and every Current import/edit publish exact independent Query1 and Query2 rows through reopen', async () => {
-	await fixture(async (database, path) => {
+test('Lightscaper native creator and every Current import/edit publish exact independent Query1 and Query2 rows through reopen', async () =>
+	fixture(async (database, path) => {
 		create(database, root()); assert.deepEqual(build(database), { ready: 1, after_key: null, indexed_count: 0 });
 		const photos = [1, 2, 3].map(schemaVersion => normalizePhotoDocumentCurrentV1({ ...nativePhotoCurrentV1(schemaVersion), schemaVersion }));
 		publish(database, 'catalog', 0, await imported(database, photos));
@@ -71,11 +71,11 @@ test('Lightscaper native creator and every Current import/edit publish exact ind
 			assert.deepEqual(row(reopened, saved, 1), projectPhotoQueryRowV1(saved));
 			assert.deepEqual(row(reopened, saved, 2), projectPhotoQueryRowV2(saved));
 		} finally { reopened.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native derived publication projects both profiles and a stale selected source publishes neither', async () => {
-	await fixture(async database => {
+test('Lightscaper native derived publication projects both profiles and a stale selected source publishes neither', async () =>
+	fixture(async database => {
 		create(database, root()); const source = nativePhotoCurrentV1(), other = nativePhotoCurrentV1(1);
 		publish(database, 'catalog', 0, await imported(database, [source, other]));
 		const selections = [source, other].map(photo => ({ photoId: photo.id, revision: photo.revision, original: photo.original }));
@@ -90,11 +90,11 @@ test('Lightscaper native derived publication projects both profiles and a stale 
 		const packet = await imported(database, [second]);
 		assert.throws(() => derived(database, 'catalog', 2, stale, packet), { code: 'PHOTO_REVISION_CONFLICT' });
 		assert.deepEqual(snapshot(database), before);
-	});
-});
+	})
+);
 
-test('Lightscaper native legal Row1 overflow imports full Current and Query2 and retires only the legacy build', async () => {
-	await fixture(async database => {
+test('Lightscaper native legal Row1 overflow imports full Current and Query2 and retires only the legacy build', async () =>
+	fixture(async database => {
 		create(database, root(true)); const photo = richPhoto();
 		assert.throws(() => projectPhotoQueryRowV1(photo), /Photo query row exceeds its byte budget/u);
 		publish(database, 'catalog', 0, await imported(database, [photo]));
@@ -105,11 +105,11 @@ test('Lightscaper native legal Row1 overflow imports full Current and Query2 and
 		const saved = edit(database, await edited(database, smallPhoto(photo)), 0);
 		assert.deepEqual(row(database, saved, 1), projectPhotoQueryRowV1(saved));
 		assert.deepEqual(build(database), { ready: 0, after_key: null, indexed_count: 1 });
-	});
-});
+	})
+);
 
-test('Lightscaper native overflow edit retains prior Row1/count and resets its cursor; downstream SQL refusal rolls everything back', async () => {
-	await fixture(async database => {
+test('Lightscaper native overflow edit retains prior Row1/count and resets its cursor; downstream SQL refusal rolls everything back', async () =>
+	fixture(async database => {
 		create(database, root(true)); const rich = richPhoto(), small = smallPhoto(rich);
 		publish(database, 'catalog', 0, await imported(database, [small])); const retained = row(database, small, 1);
 		database.prepare('UPDATE native_photo_query_builds_v1 SET ready=0,after_key=?').run(photoStorageKey('catalog', small.id));
@@ -124,11 +124,11 @@ test('Lightscaper native overflow edit retains prior Row1/count and resets its c
 		const shrunk = edit(database, await edited(database, smallPhoto(saved)), 1);
 		assert.deepEqual(row(database, shrunk, 1), projectPhotoQueryRowV1(shrunk));
 		assert.deepEqual(build(database), { ready: 0, after_key: null, indexed_count: 1 });
-	});
-});
+	})
+);
 
-test('Lightscaper native Query1 SQL failures are transaction failures even when their message matches the projection budget', async () => {
-	await fixture(async database => {
+test('Lightscaper native Query1 SQL failures are transaction failures even when their message matches the projection budget', async () =>
+	fixture(async database => {
 		create(database, root()); const photo = nativePhotoCurrentV1(), packet = await imported(database, [photo]), before = snapshot(database);
 		database.exec("CREATE TRIGGER refuse_legacy BEFORE INSERT ON native_photo_query_rows_v1 BEGIN SELECT RAISE(ABORT,'Photo query row exceeds its byte budget.'); END");
 		assert.throws(() => publish(database, 'catalog', 0, packet), /Photo query row exceeds its byte budget/u);
@@ -140,11 +140,11 @@ test('Lightscaper native Query1 SQL failures are transaction failures even when 
 			assert.throws(() => edit(database, change, 0), /owned row refusal/u);
 			assert.deepEqual(snapshot(database), prior); database.exec('DROP TRIGGER refuse_legacy');
 		}
-	});
-});
+	})
+);
 
-test('Lightscaper native all mutation paths refuse missing or incoherent owned Query1 builds without repairing them', async () => {
-	await fixture(async database => {
+test('Lightscaper native all mutation paths refuse missing or incoherent owned Query1 builds without repairing them', async () =>
+	fixture(async database => {
 		create(database, root()); const photo = nativePhotoCurrentV1(), extra = nativePhotoCurrentV1(1);
 		publish(database, 'catalog', 0, await imported(database, [photo])); const catalog = loadRoot(database, 'catalog')!;
 		for (const fault of ['count', 'missing'] as const) {
@@ -155,5 +155,5 @@ test('Lightscaper native all mutation paths refuse missing or incoherent owned Q
 			assert.throws(() => publish(database, 'catalog', 1, addition), /query|build/iu); assert.deepEqual(snapshot(database), before);
 			assert.throws(() => saveRoot(database, { ...catalog, name: 'Refused' }, 1), /query|build/iu); assert.deepEqual(snapshot(database), before);
 		}
-	});
-});
+	})
+);

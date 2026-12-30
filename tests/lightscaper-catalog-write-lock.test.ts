@@ -35,11 +35,11 @@ async function withNavigator<Result>(value: unknown, operation: () => Promise<Re
 	}
 }
 
-test('managed catalog ownership requires authoritative locks and refuses before the operation', async () => {
-	await withNavigator({}, async () => {
+test('managed catalog ownership requires authoritative locks and refuses before the operation', async () =>
+	withNavigator({}, async () => {
 		await assert.rejects(withPhotoCatalogWriteLockV1('catalog-1', async () => { assert.fail('Unavailable authority must not enter an operation.'); }), /requires browser project locks/iu);
-	});
-});
+	})
+);
 
 test('catalog writes use the Lightscaper namespace and release the shared lease after a failure', async () => {
 	const f = browserLocks(); const failure = new Error('photo publication failed');

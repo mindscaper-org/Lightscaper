@@ -35,8 +35,8 @@ async function fixture(run: (directory: string) => Promise<void>) {
 	await run(directory); await rm(directory, { recursive: true, force: false });
 }
 
-test('Lightscaper native stack owner persists grouping and monotonic dissolve state without changing Photo documents or Original bytes', async () => {
-	await fixture(async directory => {
+test('Lightscaper native stack owner persists grouping and monotonic dissolve state without changing Photo documents or Original bytes', async () =>
+	fixture(async directory => {
 		let store = await Store.open({ appDataPath: directory });
 		try {
 			await seed(store); assert.equal((await store.readStackState(root().id)).revision, 0);
@@ -60,11 +60,11 @@ test('Lightscaper native stack owner persists grouping and monotonic dissolve st
 			await store.saveStack({ ...stack(), id: 'new' }, null, options(4, 3)); assert.equal((await store.readStackState(root().id)).revision, 4);
 			assert.equal((await store.readQueryPageV2(root().id)).catalogRevision, 5);
 		} finally { await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native stack owner preserves catalog/state CAS across independent connections and permits intervening Photo edits', async () => {
-	await fixture(async directory => {
+test('Lightscaper native stack owner preserves catalog/state CAS across independent connections and permits intervening Photo edits', async () =>
+	fixture(async directory => {
 		const first = await Store.open({ appDataPath: directory }); let second: Store | undefined;
 		try {
 			await seed(first); const saved = await first.saveStack(stack(), null, options(1, 0)); second = await Store.open({ appDataPath: directory });
@@ -76,11 +76,11 @@ test('Lightscaper native stack owner preserves catalog/state CAS across independ
 			await assert.rejects(second.dissolveStack(root().id, saved.id, 0, options(3, 2)), { code: 'STACK_REVISION_CONFLICT' });
 			assert.equal((await second.loadStack(root().id, saved.id))?.coverPhotoId, photo(1).id);
 		} finally { await first.close(); await second?.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native stack owner captures queued documents, revisions and point pages before a joined upload completes', async () => {
-	await fixture(async directory => {
+test('Lightscaper native stack owner captures queued documents, revisions and point pages before a joined upload completes', async () =>
+	fixture(async directory => {
 		const store = await Store.open({ appDataPath: directory }), entered = deferred<void>(), release = deferred<void>();
 		try {
 			await seed(store); const upload = store.storeOriginal(photo(4).original, (async function* () { entered.resolve(); await release.promise; yield Uint8Array.of(1, 2, 3); })());
@@ -92,11 +92,11 @@ test('Lightscaper native stack owner captures queued documents, revisions and po
 			await assert.rejects(store.readStackState(root().id), { code: 'CATALOG_CLOSED' });
 			release.resolve(); await upload; assert.deepEqual(await saved, stack()); assert.deepEqual((await page).items.map(value => value.photoId), [photo(2).id, photo(1).id]); await closing;
 		} finally { release.resolve(); await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native stack cancellation stays joined and leaves every grouping row absent', async () => {
-	await fixture(async directory => {
+test('Lightscaper native stack cancellation stays joined and leaves every grouping row absent', async () =>
+	fixture(async directory => {
 		let store = await Store.open({ appDataPath: directory }); const entered = deferred<void>(), release = deferred<void>(), stop = new AbortController();
 		try {
 			await seed(store); const upload = store.storeOriginal(photo(4).original, (async function* () { entered.resolve(); await release.promise; yield Uint8Array.of(1, 2, 3); })());
@@ -107,11 +107,11 @@ test('Lightscaper native stack cancellation stays joined and leaves every groupi
 			assert.equal((await store.readStackState(root().id)).stackCount, 0); assert.equal(await store.loadStack(root().id, stack().id), null);
 			assert.deepEqual((await store.readStackMembershipPage(root().id)).items, []);
 		} finally { release.resolve(); await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native stack admission refuses getters without invoking them and registers reentrant close before validation', async () => {
-	await fixture(async directory => {
+test('Lightscaper native stack admission refuses getters without invoking them and registers reentrant close before validation', async () =>
+	fixture(async directory => {
 		const store = await Store.open({ appDataPath: directory }); let invoked = 0, closing: Promise<void> | undefined, trapped = false;
 		try {
 			await seed(store);
@@ -120,11 +120,11 @@ test('Lightscaper native stack admission refuses getters without invoking them a
 			const borrowed = new Proxy(stack(), { ownKeys(target) { if (!trapped) { trapped = true; closing = store.close(); } return Reflect.ownKeys(target); } });
 			const saved = store.saveStack(borrowed, null, options(1, 0)); assert.equal(trapped, true); assert.deepEqual(await saved, stack()); await closing;
 		} finally { await store.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native stack owner upgrades a historical disk library without opening unavailable Original bodies', async () => {
-	await fixture(async directory => {
+test('Lightscaper native stack owner upgrades a historical disk library without opening unavailable Original bodies', async () =>
+	fixture(async directory => {
 		const paths = deriveLightscaperNativeCatalogPathsCurrentV1(directory); await mkdir(paths.libraryRoot, { recursive: true });
 		const historical = new DatabaseSync(paths.databasePath), values = [photo(1), photo(2), photo(3)];
 		try {
@@ -148,5 +148,5 @@ test('Lightscaper native stack owner upgrades a historical disk library without 
 			for (const value of values) assert.deepEqual(await store.loadPhoto(root().id, value.id), value);
 			await assert.rejects(store.readOriginal(root().id, photo(1).id, 0, 3));
 		} finally { await store.close(); }
-	});
-});
+	})
+);

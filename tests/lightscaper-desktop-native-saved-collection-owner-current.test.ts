@@ -37,8 +37,8 @@ async function fixture(run: (store: Store) => Promise<void>) {
 }
 
 for (const method of methods) {
-	test(`Lightscaper genuine saved native owner implements ${method} after actual FS and SQLite creation`, async () => {
-		await fixture(async store => {
+	test(`Lightscaper genuine saved native owner implements ${method} after actual FS and SQLite creation`, async () =>
+		fixture(async store => {
 			// These imports and the real Store/create path already exist on E78.
 			// Missing-method RED occurs here, after durable native creation, never
 			// at a missing schema/module/helper import or an IDB compatibility facade.
@@ -67,6 +67,6 @@ for (const method of methods) {
 				for await (const value of capture.definitions) delivered.push(value);
 				assert.deepEqual(delivered, []); await capture.verify();
 			}
-		});
-	});
+		})
+	);
 }

@@ -11,8 +11,8 @@ function invoke(method: unknown, receiver: unknown, args: unknown[]): unknown {
 }
 async function refused(run: () => unknown) { let rejected = false; try { await run(); } catch { rejected = true; } assert.equal(rejected, true); }
 
-void test('Native selected stop fences complete captured port families before reflecting borrowed arguments, while Original cleanup stays callable', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Native selected stop fences complete captured port families before reflecting borrowed arguments, while Original cleanup stays callable', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		const c = f.components, luts = await c.resources.cubeLutResources(), brushes = await c.resources.maskRasterResources();
 		const cache = c.media.createBinaryDerivativeCache(PHOTO_PREVIEW_CACHE_PROFILE_V1);
 		const issued = await c.originalTickets.transport.open(f.requests[0]); assert.ok(issued !== null && typeof issued === 'object' && 'id' in issued && typeof issued.id === 'string');
@@ -42,29 +42,29 @@ void test('Native selected stop fences complete captured port families before re
 			await c.originalTickets.transport.close({ id });
 			assert.equal(traps, 0, 'Every selected front door must fence before borrowed DTO/options/bytes/callback capture.');
 		} finally { await c.originalTickets.transport.close({ id }); await f.lease.close(); }
-	});
-});
+	})
+);
 
-void test('Native selected lease owns one epoch role and captures its local close method and receiver before vending', { timeout: 15_000 }, async context => {
-	await fixture(context, async f => {
+void test('Native selected lease owns one epoch role and captures its local close method and receiver before vending', { timeout: 15_000 }, async context =>
+	fixture(context, async f => {
 		let traps = 0; const foreign = new Proxy({}, { get() { traps++; throw new Error('Busy close reflection'); }, ownKeys() { traps++; throw new Error('Busy ownKeys'); } });
 		await refused(() => invoke(Reflect.get(f.scopes, 'openSessionLease'), f.scopes, [f.selected.scope, foreign])); assert.equal(traps, 0);
 		f.local.close = async () => { assert.fail('Later replaced local close must not retarget actual retirement.'); };
 		const closing = f.lease.close(); assert.equal(f.lease.close(), closing); await closing; assert.equal(f.counts().localCloses, 1);
-	});
-});
+	})
+);
 
-void test('Native selected lease refuses default/allocated scope capabilities before borrower close reflection', { timeout: 15_000 }, async context => {
-	await scopeFixture(async f => {
+void test('Native selected lease refuses default/allocated scope capabilities before borrower close reflection', { timeout: 15_000 }, async context =>
+	scopeFixture(async f => {
 		let traps = 0; const local = new Proxy({}, { get() { traps++; throw new Error('Not-selected close reflected'); }, ownKeys() { traps++; throw new Error('Not-selected shape reflected'); } });
 		const plain = await f.scopes.openDefault(), allocated = await f.scopes.allocate('not-selected-catalog');
 		for (const scope of [plain, allocated, Object.freeze({}), new Proxy(plain, {})]) await refused(() => invoke(Reflect.get(f.scopes, 'openSessionLease'), f.scopes, [scope, local]));
 		assert.equal(traps, 0); context.signal.throwIfAborted();
-	});
-});
+	})
+);
 
-void test('Native selected lease registration precedes borrowed options close reentry and joins its actual registered local owner', { timeout: 15_000 }, async context => {
-	await scopeFixture(async f => {
+void test('Native selected lease registration precedes borrowed options close reentry and joins its actual registered local owner', { timeout: 15_000 }, async context =>
+	scopeFixture(async f => {
 		const selected = await f.scopes.openSelected({ name: 'Reentrant selected lease' }); let closing: Promise<void> | undefined, localCloses = 0, finished = false, early = false;
 		const local = { async close() { assert.equal(this, local); localCloses++; } };
 		const options = new Proxy({}, { ownKeys() {
@@ -73,5 +73,5 @@ void test('Native selected lease registration precedes borrowed options close re
 		const work = Promise.resolve(invoke(Reflect.get(f.scopes, 'openSessionLease'), f.scopes, [selected.scope, local, options]));
 		await work.then(() => { finished = true; assert.fail('Options capture must refuse.'); }, () => { finished = true; });
 		assert.ok(closing); await closing; assert.equal(early, false); assert.equal(localCloses, 1); context.signal.throwIfAborted();
-	});
-});
+	})
+);

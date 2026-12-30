@@ -38,8 +38,8 @@ async function fixture(run: (store: Store, directory: string) => Promise<void>) 
 	await rm(directory, { recursive: true, force: false });
 }
 
-test('Lightscaper saved owner captures complete definition/options before held actual Original work', async () => {
-	await fixture(async store => {
+test('Lightscaper saved owner captures complete definition/options before held actual Original work', async () =>
+	fixture(async store => {
 		assert.equal(typeof Reflect.get(store, 'saveSmartCollection'), 'function');
 		const entered = deferred<void>(), release = deferred<void>(); let upload: Promise<unknown> | undefined, writing: Promise<PhotoSmartCollectionWriteReceiptV1> | undefined;
 		try {
@@ -50,11 +50,11 @@ test('Lightscaper saved owner captures complete definition/options before held a
 			release.resolve(); await upload; assert.deepEqual((await writing).definition, before);
 			assert.deepEqual(await invoke(store, 'loadSmartCollection', [CATALOG, before.id]), before);
 		} finally { release.resolve(); await Promise.allSettled([upload, writing]); }
-	});
-});
+	})
+);
 
-test('Lightscaper saved owner preserves an opaque queued cancellation and refuses candidate getters without invoking them', async () => {
-	await fixture(async store => {
+test('Lightscaper saved owner preserves an opaque queued cancellation and refuses candidate getters without invoking them', async () =>
+	fixture(async store => {
 		assert.equal(typeof Reflect.get(store, 'saveSmartCollection'), 'function'); const entered = deferred<void>(), release = deferred<void>(), stop = new AbortController();
 		let upload: Promise<unknown> | undefined, writing: Promise<unknown> | undefined, hostile: Promise<unknown> | undefined, traps = 0, getters = 0;
 		const reason = new Proxy({}, { get() { traps++; throw Error('Opaque reason read.'); }, getPrototypeOf() { traps++; throw Error('Opaque reason prototype.'); } });
@@ -66,21 +66,21 @@ test('Lightscaper saved owner preserves an opaque queued cancellation and refuse
 			stop.abort(reason); release.resolve(); await upload; await refused; await cancelled; assert.equal(traps, 0); assert.equal(getters, 0);
 			assert.deepEqual(await invoke(store, 'readSmartCollectionPage', [CATALOG]), { items: [], continuation: null });
 		} finally { release.resolve(); await Promise.allSettled([upload, writing, hostile]); }
-	});
-});
+	})
+);
 
-test('Lightscaper saved owner caches its close fence before Proxy admission can reenter shutdown', async () => {
-	await fixture(async store => {
+test('Lightscaper saved owner caches its close fence before Proxy admission can reenter shutdown', async () =>
+	fixture(async store => {
 		assert.equal(typeof Reflect.get(store, 'saveSmartCollection'), 'function'); let closing: Promise<void> | undefined, entered = false;
 		const borrowed = new Proxy(definition(), { ownKeys(target) { if (!entered) { entered = true; closing = store.close(); } return Reflect.ownKeys(target); } });
 		const writing = save(store, borrowed); assert.equal(entered, true); assert.ok(closing);
 		await assert.rejects(writing, { code: 'CATALOG_CLOSED' }); await closing;
 		assert.equal(store.close(), closing); await assert.rejects(save(store, definition()), { code: 'CATALOG_CLOSED' });
-	});
-});
+	})
+);
 
-test('Lightscaper saved owner aborts and joins actual multi-page audit snapshots before closing SQLite', async () => {
-	await fixture(async (store, directory) => {
+test('Lightscaper saved owner aborts and joins actual multi-page audit snapshots before closing SQLite', async () =>
+	fixture(async (store, directory) => {
 		await seed(store); const nativeExec = DatabaseSync.prototype.exec; let reads = 0, writes = 0, closing: Promise<void> | undefined;
 		DatabaseSync.prototype.exec = function (sql) {
 			nativeExec.call(this, sql); if (sql === 'BEGIN IMMEDIATE') writes++;
@@ -93,11 +93,11 @@ test('Lightscaper saved owner aborts and joins actual multi-page audit snapshots
 		const reopened = await Store.open({ appDataPath: directory });
 		try { assert.equal((await invoke<{ collectionCount: number }>(reopened, 'readSmartCollectionState', [CATALOG])).collectionCount, 12); }
 		finally { await reopened.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper saved owner keeps a durable write acknowledgement when close reenters after the real SQLite COMMIT', async () => {
-	await fixture(async (store, directory) => {
+test('Lightscaper saved owner keeps a durable write acknowledgement when close reenters after the real SQLite COMMIT', async () =>
+	fixture(async (store, directory) => {
 		assert.equal(typeof Reflect.get(store, 'saveSmartCollection'), 'function'); const nativeExec = DatabaseSync.prototype.exec;
 		const writers = new WeakSet<DatabaseSync>(); let closing: Promise<void> | undefined, receipt: PhotoSmartCollectionWriteReceiptV1 | undefined;
 		DatabaseSync.prototype.exec = function (sql) {
@@ -110,11 +110,11 @@ test('Lightscaper saved owner keeps a durable write acknowledgement when close r
 		const reopened = await Store.open({ appDataPath: directory });
 		try { assert.deepEqual(await invoke(reopened, 'loadSmartCollection', [CATALOG, definition().id]), receipt?.definition); }
 		finally { await reopened.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper saved owner retires an escaped archive iterator and joins its active final audit before DB close', async () => {
-	await fixture(async (store, directory) => {
+test('Lightscaper saved owner retires an escaped archive iterator and joins its active final audit before DB close', async () =>
+	fixture(async (store, directory) => {
 		await seed(store); const capture = await invoke<PhotoSmartCollectionArchiveCaptureV1>(store, 'captureSmartCollectionArchiveV1', [CATALOG]);
 		const iterator = capture.definitions[Symbol.asyncIterator](); let count = 0;
 		while (!(await iterator.next()).done) count++; assert.equal(count, 12);
@@ -125,11 +125,11 @@ test('Lightscaper saved owner retires an escaped archive iterator and joins its 
 		const reopened = await Store.open({ appDataPath: directory });
 		try { assert.equal((await invoke<{ collectionCount: number }>(reopened, 'readSmartCollectionState', [CATALOG])).collectionCount, 12); }
 		finally { await reopened.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper saved owner releases caller abort listeners after a successful archive verification', async () => {
-	await fixture(async store => {
+test('Lightscaper saved owner releases caller abort listeners after a successful archive verification', async () =>
+	fixture(async store => {
 		await seed(store, 1); const stop = new AbortController();
 		const capture = await invoke<PhotoSmartCollectionArchiveCaptureV1>(store, 'captureSmartCollectionArchiveV1', [CATALOG, { signal: stop.signal }]);
 		assert.equal(getEventListeners(stop.signal, 'abort').length, 1);
@@ -137,16 +137,16 @@ test('Lightscaper saved owner releases caller abort listeners after a successful
 		while (!(await iterator.next()).done) { /* Consume the genuine native source before its final audit. */ }
 		assert.equal(getEventListeners(stop.signal, 'abort').length, 1, 'Natural exhaustion retains authority for verification.');
 		await capture.verify(); assert.equal(getEventListeners(stop.signal, 'abort').length, 0);
-	});
-});
+	})
+);
 
-test('Lightscaper saved owner releases caller abort listeners after an explicit archive iterator return', async () => {
-	await fixture(async store => {
+test('Lightscaper saved owner releases caller abort listeners after an explicit archive iterator return', async () =>
+	fixture(async store => {
 		await seed(store, 1); const stop = new AbortController();
 		const capture = await invoke<PhotoSmartCollectionArchiveCaptureV1>(store, 'captureSmartCollectionArchiveV1', [CATALOG, { signal: stop.signal }]);
 		assert.equal(getEventListeners(stop.signal, 'abort').length, 1);
 		const iterator = capture.definitions[Symbol.asyncIterator](); assert.equal((await iterator.next()).done, false);
 		await iterator.return?.(); assert.equal(getEventListeners(stop.signal, 'abort').length, 0);
 		await assert.rejects(capture.verify());
-	});
-});
+	})
+);

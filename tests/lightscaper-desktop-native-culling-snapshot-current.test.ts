@@ -22,8 +22,8 @@ const contexts: readonly (readonly [string, Context])[] = [
 	] as const)
 ];
 
-for (const [name, context] of contexts) test(`Lightscaper native culling ${name} selected proof and page share a genuine competing WAL snapshot`, async () => {
-	await fixture(async (database, path) => {
+for (const [name, context] of contexts) test(`Lightscaper native culling ${name} selected proof and page share a genuine competing WAL snapshot`, async () =>
+	fixture(async (database, path) => {
 		const f = seed(database, 4), writer = new DatabaseSync(path), originalPrepare = database.prepare;
 		const previous = f.photos[0], changed = normalizePhotoDocumentCurrentV1({ ...previous, revision: previous.revision + 1, rating: (previous.rating + 1) % 6 });
 		const root = { ...f.root, revision: f.root.revision + 1, name: 'Committed competing root' }; let committed = false;
@@ -53,8 +53,8 @@ for (const [name, context] of contexts) test(`Lightscaper native culling ${name}
 			const fresh = await read(database, CATALOG, context, { photoId: previous.id });
 			assert.equal(fresh?.catalogName, root.name); assert.equal(fresh?.rows[0]?.rating, changed.rating);
 		} finally { database.prepare = originalPrepare; writer.close(); }
-	});
-});
+	})
+);
 
 type Seed = ReturnType<typeof seed>;
 type Fence = Readonly<{ name: string; context: Context; expectedCode?: string; change: (writer: DatabaseSync, f: Seed) => void }>;
@@ -93,8 +93,8 @@ async function afterFirstCommittedPhase(database: DatabaseSync, action: () => vo
 	finally { database.exec = original; await turn; }
 }
 
-for (const fence of fences) test(`Lightscaper native culling private phases fence ${fence.name} after a real joined native turn`, async () => {
-	await fixture(async (database, path) => {
+for (const fence of fences) test(`Lightscaper native culling private phases fence ${fence.name} after a real joined native turn`, async () =>
+	fixture(async (database, path) => {
 		const f = seed(database, 132, { groups: Array.from({ length: 65 }, (_, index) => ({ indices: [index * 2, index * 2 + 1], cover: index * 2 })) });
 		const writer = new DatabaseSync(path);
 		try {
@@ -105,11 +105,11 @@ for (const fence of fences) test(`Lightscaper native culling private phases fenc
 			}, async () => { await assert.rejects(read(database, CATALOG, fence.context, { photoId: photoId(130) }), { code: fence.expectedCode ?? 'CATALOG_REVISION_CONFLICT' }); });
 			assert.equal(database.isTransaction, false);
 		} finally { writer.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native culling repeats whole selected Photo admission after private audit phases without epoch drift', async () => {
-	await fixture(async (database, path) => {
+test('Lightscaper native culling repeats whole selected Photo admission after private audit phases without epoch drift', async () =>
+	fixture(async (database, path) => {
 		seed(database, 132, { groups: Array.from({ length: 65 }, (_, index) => ({ indices: [index * 2, index * 2 + 1], cover: index * 2 })) });
 		const writer = new DatabaseSync(path);
 		try {
@@ -118,16 +118,16 @@ test('Lightscaper native culling repeats whole selected Photo admission after pr
 			}, async () => { await assert.rejects(read(database, CATALOG, collapsed, { photoId: photoId(130) })); });
 			assert.equal(database.isTransaction, false);
 		} finally { writer.close(); }
-	});
-});
+	})
+);
 
-test('Lightscaper native culling read-only COMMIT cancellation refuses late scalar publication with its opaque reason', async () => {
-	await fixture(async database => {
+test('Lightscaper native culling read-only COMMIT cancellation refuses late scalar publication with its opaque reason', async () =>
+	fixture(async database => {
 		seed(database, 2); const cancel = new AbortController(), reason = Symbol('after actual read commit'), original = database.exec; let committed = false;
 		database.exec = function (sql) { original.call(database, sql); if (sql === 'COMMIT') { committed = true; cancel.abort(reason); } };
 		try {
 			await assert.rejects(read(database, CATALOG, { kind: 'plain' }, { photoId: photoId(0), signal: cancel.signal }), error => error === reason);
 			assert.equal(committed, true); assert.equal(database.isTransaction, false);
 		} finally { database.exec = original; }
-	});
-});
+	})
+);
