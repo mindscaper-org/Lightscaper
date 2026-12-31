@@ -9,15 +9,17 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 import { LIGHTSCAPER_DESKTOP_NATIVE_CI_TARGETS_CURRENT_V1 as targets } from '../scripts/lib/lightscaper-desktop-native-ci-plan-current-v1.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { readCommonWorkflow, readRepositoryWorkflow } from './helpers/workflow-jobs.js';
 
 const root = new URL('../', import.meta.url), require = createRequire(import.meta.url);
 const { load } = require('js-yaml') as { load: (source: string) => unknown };
-const workflowPath = '.github/workflows/lightscaper-desktop-native-internal.yml';
+const workflowName = 'lightscaper-desktop-native-internal.yml';
 function record(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Record<string, unknown>;
 }
 async function text(path: string) { return readFile(new URL(path, root), 'utf8'); }
-async function workflow() { return record(load(await text(workflowPath))); }
+function workflowSource() { return readRepositoryWorkflow('Lightscaper', workflowName); }
+async function workflow() { return record(load(await workflowSource())); }
 function steps(value: unknown) { assert.ok(Array.isArray(value)); return value.map(record); }
 
 void test('internal Photo qualification consumes its own exact five-target producer before packaging', async () => {
@@ -44,7 +46,7 @@ void test('internal Photo qualification consumes its own exact five-target produ
 });
 
 void test('internal workflow executes the complete public-package runner under native target hosts without release or sandbox shortcuts', async () => {
-	const source = await text(workflowPath), job = record(record((await workflow()).jobs).qualify), all = steps(job.steps);
+	const source = await workflowSource(), job = record(record(record(load(source)).jobs).qualify), all = steps(job.steps);
 	const commands = all.filter(step => String(step.run).includes('scripts/lightscaper-desktop-native-qualification-current-v1.ts'));
 	assert.equal(commands.length, 2, 'Linux uses Xvfb, macOS and Windows use their actual host display');
 	for (const step of commands) {
@@ -64,19 +66,21 @@ void test('internal workflow executes the complete public-package runner under n
 });
 
 void test('existing preview and nightly flows invoke a separate Photo owner without changing deferred release scope', async () => {
-	const preview = record(load(await text('.github/workflows/desktop-preview.yml'))), nightly = record(load(await text('.github/workflows/desktop-nightly-tests.yml')));
-	for (const value of [preview, nightly]) {
+	const [previewSource, nightlySource] = await Promise.all([
+		readCommonWorkflow('desktop-preview.yml'), readCommonWorkflow('desktop-nightly-tests.yml'),
+	]);
+	for (const source of [previewSource, nightlySource]) {
+		const value = record(load(source));
 		const call = record(record(value.jobs)['lightscaper-internal-desktop']);
 		assert.match(String(call.uses), /^mindscaper-org\/Lightscaper\/\.github\/workflows\/lightscaper-desktop-native-internal\.yml@[a-f0-9]{40}$/u);
 		assert.ok(String(call.if).includes("github.ref_type != 'tag'"));
 	}
 	const metadata = record(JSON.parse(await text('config/product-release-lines.json')) as unknown);
 	assert.equal(record(record(metadata.products).lightscaper).releaseChannel, 'deferred');
-	const previewSource = await text('.github/workflows/desktop-preview.yml');
 	assert.doesNotMatch(previewSource, /'lightscaper-v\*/u);
 	assert.match(previewSource, /\['soundscaper', 'framescaper'\]/u);
-	const nightlySource = await text('scripts/desktop-nightly-tests-products.mjs');
-	assert.doesNotMatch(nightlySource, /['"]lightscaper['"]/u);
+	const nightlyBuildSource = await text('scripts/desktop-nightly-tests-products.mjs');
+	assert.doesNotMatch(nightlyBuildSource, /['"]lightscaper['"]/u);
 });
 
 void test('qualification runner authenticates final package bytes and uses actual joined process owners for both optional-service states', async () => {
@@ -95,7 +99,7 @@ void test('qualification runner authenticates final package bytes and uses actua
 });
 
 void test('manual non-tag nightly feature dispatch admits only the separate internal Photo job', async () => {
-	const source = await text('.github/workflows/desktop-nightly-tests.yml'), value = record(load(source));
+	const source = await readCommonWorkflow('desktop-nightly-tests.yml'), value = record(load(source));
 	const on = record(value.on), jobs = record(value.jobs), photo = record(jobs['lightscaper-internal-desktop']);
 	// This exact GitHub condition admits main and manual branch runs, while
 	// excluding every tag and automatic non-main event. The other graph stays main-only.
@@ -157,7 +161,7 @@ void test('installed association qualification invokes the real OS owner on ever
 });
 
 void test('Photo native artifact transport retains its authenticated hidden corresponding-source closure', async () => {
-	const producer = record(load(await text('.github/workflows/lightscaper-photo-native-build.yml')));
+	const producer = record(load(await readRepositoryWorkflow('Lightscaper', 'lightscaper-photo-native-build.yml')));
 	const all = steps(record(record(producer.jobs).build).steps);
 	const uploads = all.filter(step => String(step.uses).startsWith('actions/upload-artifact@'));
 	assert.equal(uploads.length, 1); const upload = record(uploads[0]?.with);
