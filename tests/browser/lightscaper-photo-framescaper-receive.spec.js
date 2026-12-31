@@ -27,15 +27,6 @@ const ORDINARY_PNG = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10
 	pngChunk('IDAT', deflateSync(Buffer.from([0, ...CORNERS.slice(0, 8), 0, ...CORNERS.slice(8)]))), pngChunk('IEND', Buffer.alloc(0))]);
 
 for (const locale of ['en', 'de']) {
-	test(`${locale}: editable-photo receive stays cold in File without a selected photo`, async ({ page }) => {
-		const requested = []; page.on('request', request => { requested.push(request.url()); });
-		const { app, copy } = await open(page, locale); await menu(page, app, copy.photoFileMenu);
-		// The production library factory is available, so the entry is enabled
-		// without requiring an existing photo. Merely opening File stays cold.
-		await expect(named(app, 'button', photoFramescaperReceiveMenuLabel(locale))).toBeEnabled();
-		await expect(page.getByRole('dialog')).toHaveCount(0);
-		expect(requested.filter(url => /(?:PhotoFramescaperReceiveDialog|photo-framescaper-handoff|lightscaper-photo-framescaper-handoff-copy)/u.test(url))).toEqual([]);
-	});
 	test(`${locale}: ordinary Frame importer archive requires real bin selection and receives neutral original pixels after reopen`, async ({ page, browserName }) => {
 		test.skip(browserName === 'webkit', 'Native WebKit Blob/OPFS receive remains deferred.'); test.setTimeout(90_000);
 		const errors = []; page.on('pageerror', error => { errors.push(error.message); });

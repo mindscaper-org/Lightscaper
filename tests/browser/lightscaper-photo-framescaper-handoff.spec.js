@@ -27,14 +27,6 @@ const PNG = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
 const CUBE = Buffer.from(`LUT_3D_SIZE 2\n${'0.25 0 0\n'.repeat(8)}`);
 
 for (const locale of ['en', 'de']) {
-	test(`${locale}: editable-copy action is disabled without one photo and keeps the archive cold`, async ({ page }) => {
-		const requested = []; page.on('request', request => { requested.push(request.url()); });
-		const { app, copy } = await open(page, locale);
-		await menu(page, app, copy.photoFileMenu); await menu(page, app, copy.photoPhotoMenu);
-		await expect(named(app, 'button', photoFramescaperHandoffMenuLabel(locale))).toBeDisabled();
-		await expect(page.getByRole('dialog')).toHaveCount(0);
-		expect(requested.filter(url => /(?:photo-framescaper-handoff|lightscaper-photo-framescaper-handoff-copy)/u.test(url))).toEqual([]);
-	});
 	test(`${locale}: editable copy downloads its saved recipe, exact original and LUT while sender stays unchanged`, async ({ page, browserName }) => {
 		test.skip(browserName === 'webkit', 'The roadmap defers native WebKit Blob/OPFS catalog workflows.'); test.setTimeout(90_000);
 		const errors = []; page.on('pageerror', error => { errors.push(error.message); });

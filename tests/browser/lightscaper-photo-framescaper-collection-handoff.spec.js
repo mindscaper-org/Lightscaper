@@ -7,7 +7,7 @@ import { unzipSync } from 'fflate';
 import { browserProductSiteForBuild } from '../../scripts/lib/browser-product-site-plan.mjs';
 import { bundledLightscaperEditorCopyForLocale } from '../../src/common/i18n/lightscaper-editor-copy.ts';
 import { photoFramescaperCollectionHandoffCopy } from '../../src/common/i18n/lightscaper-photo-framescaper-handoff-copy.ts';
-import { photoFramescaperCollectionHandoffMenuLabel } from '../../src/common/i18n/lightscaper-photo-framescaper-handoff-menu-copy.ts';
+import { photoFramescaperCollectionHandoffMenuLabel, photoFramescaperHandoffMenuLabel, photoFramescaperReceiveMenuLabel } from '../../src/common/i18n/lightscaper-photo-framescaper-handoff-menu-copy.ts';
 import { photoDevelopCopy } from '../../src/common/i18n/lightscaper-develop-copy.ts';
 import { photoDevelopMenuLabel } from '../../src/common/i18n/lightscaper-develop-menu-copy.ts';
 import { pngChunk } from '../helpers/image-metadata-fixtures.ts';
@@ -21,14 +21,23 @@ const SAVED_QUERY = { schemaVersion: 2, kind: 'photo-catalog-query', text: '', f
 	sort: { field: 'file-name', direction: 'descending' }, predicate: { kind: 'number', column: 'width', minimum: 2, maximum: 2 } };
 
 for (const locale of ['en', 'de']) {
-	test(`${locale}: collection sequence is menu-only, unselected and keeps the archive cold`, async ({ page }) => {
+	test(`${locale}: unselected Frame handoffs keep the File and Photo menus cold until opened`, async ({ page }) => {
 		const requested = []; page.on('request', request => { requested.push(request.url()); });
 		const { app, copy } = await open(page, locale);
-		await expect(app.locator('[data-photo-library]')).toBeVisible(); await expect(page.getByRole('dialog')).toHaveCount(0);
-		await action(page, app, copy.photoFileMenu, photoFramescaperCollectionHandoffMenuLabel(locale), copy.photoPhotoMenu, false);
-		await expect(named(app, 'button', photoFramescaperCollectionHandoffMenuLabel(locale))).toBeEnabled();
-		expect(requested.filter(url => /(?:photo-framescaper-collection|lightscaper-photo-framescaper-handoff-copy)/u.test(url))).toEqual([]);
-		await keyboard(page, named(app, 'button', photoFramescaperCollectionHandoffMenuLabel(locale)));
+		const navigation = app.getByRole('navigation');
+		await expect(app.locator('[data-photo-library]')).toBeVisible();
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await keyboard(page, navigation.getByText(copy.photoFileMenu, { exact: true }));
+		await expect(named(app, 'button', photoFramescaperReceiveMenuLabel(locale))).toBeEnabled();
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await keyboard(page, navigation.getByText(copy.photoPhotoMenu, { exact: true }));
+		await expect(named(app, 'button', photoFramescaperHandoffMenuLabel(locale))).toBeDisabled();
+		const collection = named(app, 'button', photoFramescaperCollectionHandoffMenuLabel(locale));
+		await expect(collection).toBeEnabled();
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		const deferredHandoff = /PhotoFramescaperReceiveDialog|photo-framescaper-(?:collection|handoff)/u;
+		expect(requested.filter(url => deferredHandoff.test(url))).toEqual([]);
+		await keyboard(page, collection);
 		const words = photoFramescaperCollectionHandoffCopy(locale), dialog = named(page, 'dialog', words.title); await expect(dialog).toBeVisible();
 		await expect(named(dialog, 'button', words.download)).toBeDisabled();
 		await keyboard(page, named(dialog.locator('.lightscaper-catalog-backup-actions'), 'button', words.close));
@@ -132,10 +141,10 @@ async function open(page, locale) {
 	const origin = process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS ? JSON.parse(process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS).lightscaper : browserProductSiteForBuild('lightscaper').origin;
 	await page.goto(`${origin}/${locale}/`); const app = page.locator('[data-lightscaper-bound="true"]'); await expect(app).toBeVisible(); return { app, copy: bundledLightscaperEditorCopyForLocale(locale) };
 }
-async function action(page, app, menu, label, submenu, click = true) {
+async function action(page, app, menu, label, submenu) {
 	await keyboard(page, app.getByRole('navigation').getByText(menu, { exact: true }));
 	if (submenu) await keyboard(page, app.getByRole('navigation').getByText(submenu, { exact: true }));
-	if (click) await keyboard(page, named(app, 'button', label));
+	await keyboard(page, named(app, 'button', label));
 }
 function named(scope, role, name) { return scope.getByRole(role, { name, exact: true }); }
 async function keyboard(page, control) { await expect(control).toBeEnabled(); await control.focus(); await expect(control).toBeFocused(); await page.keyboard.press('Enter'); }
