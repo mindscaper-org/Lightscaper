@@ -14,7 +14,7 @@ import { decodePinnedJpegRgbFrame } from './helpers/pinned-video-frame-decoder.m
 import { expect, test } from './helpers/browser-coverage-fixture.js';
 import { assertNativeOpfsWorkerExecution, installNativeOpfsWorkerCompanion } from './helpers/native-opfs-worker-companion.ts';
 
-// Native catalog observation serves executable test-only code. Cold cases keep ordinary coverage.
+// Native catalog observation serves executable test-only code.
 const observedTest = test.extend({ browserCoverage: false });
 const SOURCE_NAME = 'Sidecar original.png', CAMERA = 'Sidecar camera sentinel';
 const PIXELS = [137, 0, 0, 255, 137, 0, 0, 255];
@@ -25,13 +25,6 @@ const PNG = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
 	pngChunk('IDAT', deflateSync(Buffer.from([0, 200, 0, 0, 255, 0, 200, 0, 255, 0, 0, 0, 200, 255, 200, 200, 0, 255]))), pngChunk('IEND', Buffer.alloc(0))]);
 
 for (const locale of ['en', 'de']) {
-	test(`${locale}: sidecar controls stay inside cold opt-in File export dialogs`, async ({ page }) => {
-		const requested = []; page.on('request', request => { if (request.resourceType() === 'script') requested.push(new URL(request.url()).pathname); });
-		const { app, copy } = await open(page, locale); await menu(page, app, copy.photoFileMenu);
-		await expect(app.locator('[data-photo-png-export-menu]')).toBeDisabled(); await expect(app.locator('[data-photo-jpeg-export-menu]')).toBeDisabled();
-		await expect(page.getByRole('dialog')).toHaveCount(0); await expect(page.locator('[data-photo-raster-export-sidecar]')).toHaveCount(0);
-		expect(requested.filter(path => /(?:editor-(?:png|jpeg)-bytes|Photo(?:Png|Jpeg|Raster)ExportDialog|lightscaper-photo-(?:png|jpeg)-export-copy)/u.test(path))).toEqual([]);
-	});
 	for (const format of ['png', 'jpeg']) observedTest(`${locale}: ${format} sidecar describes the saved LUT and crop version without changing original or history`, async ({ page, browserName }) => {
 		observedTest.skip(browserName === 'webkit', 'The roadmap defers native WebKit Blob/OPFS catalog workflows.'); observedTest.setTimeout(90_000);
 		const f = await developed(page, locale), downloads = []; page.on('download', download => { downloads.push(download); });

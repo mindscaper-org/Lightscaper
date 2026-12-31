@@ -18,8 +18,7 @@ import { pngChunk } from '../helpers/image-metadata-fixtures.ts';
 import { expect, test } from './helpers/browser-coverage-fixture.js';
 import { assertNativeOpfsWorkerExecution, installNativeOpfsWorkerCompanion } from './helpers/native-opfs-worker-companion.ts';
 
-// The native worker companion serves executable test-only code. Cold product
-// cases retain ordinary collection; functional native cases follow its owner.
+// The native worker companion serves executable test-only code.
 const observedTest = test.extend({ browserCoverage: false });
 const COLOR = [64, 128, 192, 255];
 const PNG = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
@@ -27,12 +26,6 @@ const PNG = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
 	pngChunk('IDAT', deflateSync(Buffer.from([0, ...COLOR, ...COLOR, 0, ...COLOR, ...COLOR]))), pngChunk('IEND', Buffer.alloc(0))]);
 
 for (const locale of ['en', 'de']) {
-	test(`${locale}: reusable photo export presets remain cold behind existing File dialogs`, async ({ page }) => {
-		const requested = []; page.on('request', request => { if (request.resourceType() === 'script') requested.push(request.url()); });
-		const f = await open(page, locale); await menu(page, f.app, f.copy.photoFileMenu);
-		await expect(f.app.locator('[data-photo-png-export-menu]')).toBeDisabled(); await expect(page.locator('[data-photo-export-presets]')).toHaveCount(0);
-		expect(requested.filter(url => /(?:PhotoRasterExportPresets|lightscaper-photo-export-presets-copy|photo-library-export-presets-session|photo-raster-export-presets-v1)/u.test(url))).toEqual([]);
-	});
 	observedTest(`${locale}: saved scalar preset reloads, changes the fixed-format dialog, exports and deletes without retained graphic bytes`, async ({ page, browserName }) => {
 		observedTest.skip(browserName === 'webkit', 'The roadmap defers native WebKit Blob/OPFS catalog workflows.'); observedTest.setTimeout(90_000);
 		const f = await imported(page, locale, ['Preset original.png']), downloads = []; page.on('download', download => { downloads.push(download); });

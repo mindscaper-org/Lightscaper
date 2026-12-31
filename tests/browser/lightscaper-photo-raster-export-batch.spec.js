@@ -15,12 +15,30 @@ import { assertNativeOpfsWorkerExecution, installNativeOpfsWorkerCompanion } fro
 const observedTest = test.extend({ browserCoverage: false });
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACAQMAAABIeJ9nAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAGUExURf8gAP///4DcGxUAAAABYktHRAH/Ai3eAAAAB3RJTUUH6ggZEjoj/gYZhQAAAAxJREFUCNdjYGBgAAAABAABJzQnCgAAAABJRU5ErkJggg==', 'base64');
 for (const locale of ['en', 'de']) {
-	test(`${locale}: selected photo downloads and queue remain opt-in cold File entries`, async ({ page }) => {
-		const requested = []; page.on('request', request => { if (request.resourceType() === 'script') requested.push(request.url()); });
-		const { app, copy } = await open(page, locale); await menu(page, app, copy.photoFileMenu);
-		await expect(app.locator('[data-photo-batch-export-menu]')).toBeDisabled(); await expect(app.locator('[data-photo-queue-export-menu]')).toBeEnabled();
+	test(`${locale}: the empty library keeps raster exports, sidecars and presets behind the cold File menu`, async ({ page }) => {
+		const requested = [];
+		page.on('request', request => { if (request.resourceType() === 'script') requested.push(new URL(request.url()).pathname); });
+		const { app, copy } = await open(page, locale);
+		await expect(app.locator('[data-photo-library]')).toBeVisible();
 		await expect(page.getByRole('dialog')).toHaveCount(0);
-		expect(requested.filter(url => /(?:PhotoRasterBatchExportDialog|photo-raster-export-batch-queue|lightscaper-photo-batch-export-copy|editor-png-bytes)/u.test(url))).toEqual([]);
+		await menu(page, app, copy.photoFileMenu);
+		const jpeg = app.locator('[data-photo-jpeg-export-menu]');
+		await expect(jpeg).toHaveText(locale === 'en' ? 'Export JPEG…' : 'JPEG exportieren…');
+		await expect(jpeg).toBeDisabled();
+		await expect(app.locator('[data-photo-png-export-menu]')).toBeDisabled();
+		await expect(app.locator('[data-photo-batch-export-menu]')).toBeDisabled();
+		await expect(named(app, 'button', photoBatchExportMenuCopy(locale).downloadSelected)).toBeDisabled();
+		await expect(app.locator('[data-photo-queue-export-menu]')).toBeEnabled();
+		await expect(app.locator('[data-photo-jpeg-export-dialog], [data-photo-png-export-dialog]')).toHaveCount(0);
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expect(page.getByRole('checkbox')).toHaveCount(0);
+		await expect(page.locator('[data-photo-raster-export-sidecar], [data-photo-export-presets]')).toHaveCount(0);
+		const deferredScripts = [
+			/Photo(?:Jpeg|Png|Raster|RasterBatch)ExportDialog|PhotoRasterExportPresets/u,
+			/editor-(?:png|jpeg)-bytes|lightscaper-photo-(?:(?:batch|jpeg|png)-export|export-presets)-copy/u,
+			/photo-raster-export-(?:batch-(?:queue|sidecar)|presets-v1)|photo-library-export-presets-session/u,
+		];
+		expect(requested.filter(path => deferredScripts.some(pattern => pattern.test(path)))).toEqual([]);
 	});
 	for (const format of ['png', 'jpeg']) observedTest(`${locale}: selected ${format} downloads preserve order, current originals and the hidden queue`, async ({ page, browserName }) => {
 		observedTest.skip(browserName === 'webkit', 'The roadmap defers native WebKit Blob/OPFS catalog workflows.'); observedTest.setTimeout(90_000);

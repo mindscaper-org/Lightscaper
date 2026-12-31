@@ -13,7 +13,7 @@ import { photoDevelopMenuLabel } from '../../src/common/i18n/lightscaper-develop
 import { expect, test } from './helpers/browser-coverage-fixture.js';
 import { assertNativeOpfsWorkerExecution, installNativeOpfsWorkerCompanion } from './helpers/native-opfs-worker-companion.ts';
 
-// The observer serves test-only code. Cold cases retain ordinary built-site coverage.
+// The observer serves test-only code.
 const observedTest = test.extend({ browserCoverage: false });
 const SOURCE_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACAQMAAABIeJ9nAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAGUExURf8gAP///4DcGxUAAAABYktHRAH/Ai3eAAAAB3RJTUUH6ggZEjoj/gYZhQAAAAxJREFUCNdjYGBgAAAABAABJzQnCgAAAABJRU5ErkJggg==', 'base64');
 const SENTINEL = 'JPEG original metadata custody sentinel';
@@ -25,20 +25,6 @@ const CUBE = Buffer.from(`LUT_3D_SIZE 2\n${'0.25 0 0\n'.repeat(8)}`);
 const PIXELS = [137, 0, 0, 255, 137, 0, 0, 255];
 
 for (const locale of ['en', 'de']) {
-	test(`${locale}: JPEG export is a cold disabled File menu action on an empty library`, async ({ page }) => {
-		const requests = [];
-		page.on('request', request => { if (request.resourceType() === 'script') requests.push(new URL(request.url()).pathname); });
-		const { app, copy } = await open(page, locale);
-		await expect(app.locator('[data-photo-library]')).toBeVisible();
-		await expect(page.getByRole('dialog')).toHaveCount(0);
-		await menu(page, app, copy.photoFileMenu);
-		const action = app.locator('[data-photo-jpeg-export-menu]');
-		await expect(action).toHaveText(locale === 'en' ? 'Export JPEG…' : 'JPEG exportieren…');
-		await expect(action).toBeDisabled();
-		await expect(app.locator('[data-photo-jpeg-export-dialog]')).toHaveCount(0);
-		expect(requests.filter(path => /(?:editor-jpeg-bytes|PhotoJpegExportDialog|PhotoRasterExportDialog|lightscaper-photo-jpeg-export-copy)/u.test(path))).toEqual([]);
-	});
-
 	observedTest(`${locale}: keyboard JPEG export preserves full-resolution LUT and crop pixels, strips source metadata, and leaves originals and develop history unchanged`, async ({ page, browserName }) => {
 		test.skip(browserName === 'webkit', 'The roadmap defers native WebKit Blob/OPFS catalog workflows.');
 		test.setTimeout(90_000);

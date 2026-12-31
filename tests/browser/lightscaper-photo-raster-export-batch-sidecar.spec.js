@@ -18,7 +18,7 @@ import { decodePinnedJpegRgbFrame } from './helpers/pinned-video-frame-decoder.m
 import { expect, test } from './helpers/browser-coverage-fixture.js';
 import { assertNativeOpfsWorkerExecution, installNativeOpfsWorkerCompanion } from './helpers/native-opfs-worker-companion.ts';
 
-// Native catalog observation serves executable test-only code. Cold cases keep ordinary coverage.
+// Native catalog observation serves executable test-only code.
 const observedTest = test.extend({ browserCoverage: false });
 const SOURCE_NAME = 'Sidecar original.png', CAMERA = 'Sidecar camera sentinel';
 const PIXELS = [137, 0, 0, 255, 137, 0, 0, 255];
@@ -29,13 +29,6 @@ const PNG = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
 	pngChunk('IDAT', deflateSync(Buffer.from([0, 200, 0, 0, 255, 0, 200, 0, 255, 0, 0, 0, 200, 255, 200, 200, 0, 255]))), pngChunk('IEND', Buffer.alloc(0))]);
 
 for (const locale of ['en', 'de']) {
-	test(`${locale}: paired sidecars remain inside the cold selected-photo File menu`, async ({ page }) => {
-		const requested = []; page.on('request', request => { if (request.resourceType() === 'script') requested.push(request.url()); });
-		const { app, copy } = await open(page, locale); await menu(page, app, copy.photoFileMenu);
-		await expect(named(app, 'button', photoBatchExportMenuCopy(locale).downloadSelected)).toBeDisabled();
-		await expect(page.getByRole('dialog')).toHaveCount(0); await expect(page.getByRole('checkbox')).toHaveCount(0);
-		expect(requested.filter(url => /(?:PhotoRasterBatchExportDialog|photo-raster-export-batch-sidecar|editor-(?:png|jpeg)-bytes)/u.test(url))).toEqual([]);
-	});
 	for (const format of ['png', 'jpeg']) observedTest(`${locale}: ${format} batch pairs canonical saved LUT/crop facts with each image and keeps default-off delivery`, async ({ page, browserName }) => {
 		observedTest.skip(browserName === 'webkit', 'The roadmap defers native WebKit Blob/OPFS catalog workflows.'); observedTest.setTimeout(120_000);
 		const f = await developed(page, locale), downloads = []; page.on('download', download => { downloads.push(download); });
