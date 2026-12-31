@@ -150,6 +150,7 @@ test('the actual photo scalar controller closure has no timeline, storage, effec
 		[modulePath('photo-library-saved-collection-port-v1.ts'), 'editor-neutral-foundations'],
 		[modulePath('../foundation/closed-domain-value.ts'), 'editor-neutral-foundations'],
 		[modulePath('../foundation/safe-integer-range.ts'), 'editor-neutral-foundations'],
+		[modulePath('../foundation/scalar-admission.ts'), 'editor-neutral-foundations'],
 	]);
 	const seen = new Set<string>(), pending = scalarModules.map(path => modulePath(path));
 	while (pending.length) {
@@ -213,7 +214,7 @@ test('opt-in pixel presentation has a separate lazy controller owner and uses on
 	const dependencies = staticRelativeDependencies(readFileSync(path, 'utf8')).map(specifier => {
 		const target = resolveRelativeModule(path, specifier); assert.ok(target, specifier); return chunkGroupForModulePath(target);
 	});
-	assert.deepEqual(dependencies, ['editor-neutral-foundations', 'editor-imaging', 'editor-imaging', 'editor-imaging']);
+	assert.deepEqual(dependencies, ['editor-neutral-foundations', 'editor-imaging', 'editor-imaging', 'editor-imaging', 'editor-neutral-foundations']);
 });
 
 test('the shared Scape Blob bound has an inert exact owner apart from timeline archive estimation', async () => {
@@ -241,6 +242,11 @@ test('photo backup option admission imports the shared scalar budget without eag
 
 test('shared cancellation, ordering, IDs and worker lifetimes have an exact neutral owner without timeline passengers', () => {
 	const owner = 'editor-neutral-foundations';
+	const dependencies = new Map([
+		['error-diagnostic-message.ts', ['../foundation/scalar-admission.ts']],
+		['worker-error-transport.ts', ['../foundation/scalar-admission.ts']],
+		['worker-request-broker.ts', ['./worker-protocol.ts', '../foundation/safe-integer-range.ts']],
+	]);
 	for (const module of ['../foundation/abort-error.ts', '../foundation/abort-race.ts', 'code-unit-order.ts', 'error-diagnostic-message.ts', 'stable-id.js',
 		'worker-error-transport.ts', 'worker-protocol.ts', 'worker-request-broker.ts', '../foundation/non-array-object.ts', '../foundation/safe-integer-range.ts']) {
 		const path = modulePath(module);
@@ -248,8 +254,7 @@ test('shared cancellation, ordering, IDs and worker lifetimes have an exact neut
 		assert.equal(chunkGroupForModulePath(path), expected);
 		assert.equal(chunkGroupForModulePath(path.replaceAll('/', '\\')), expected);
 		assert.notEqual(chunkGroupForModulePath(path + '.foreign'), expected);
-		assert.deepEqual(staticRelativeDependencies(readFileSync(path, 'utf8')),
-			module === 'worker-request-broker.ts' ? ['./worker-protocol.ts', '../foundation/safe-integer-range.ts'] : []);
+		assert.deepEqual(staticRelativeDependencies(readFileSync(path, 'utf8')), dependencies.get(module) ?? [], module);
 	}
 	const group = chunkGroups.find(candidate => candidate.name === owner); assert.ok(group);
 	assert.equal(group.minSize, 0); assert.equal(group.maxSize, 400_000); assert.equal(group.includeDependenciesRecursively, false);
@@ -276,7 +281,8 @@ test('original recovery composes only scalar, neutral and original-contract owne
 		}
 	}
 	assert.deepEqual([...seen].sort(), [
-		'../foundation/closed-domain-value.ts', '../foundation/safe-integer-range.ts', 'controller/shared/photo-library-original-recovery-v1.ts', 'error-diagnostic-message.ts',
+		'../foundation/closed-domain-value.ts', '../foundation/safe-integer-range.ts', '../foundation/scalar-admission.ts',
+		'controller/shared/photo-library-original-recovery-v1.ts', 'error-diagnostic-message.ts',
 		'safe-visual-text.ts', 'storage/media-catalog-original-repair-contract.ts', 'storage/media-catalog-original-schema.ts',
 	].map(modulePath).sort());
 });
@@ -299,6 +305,7 @@ test('shared still admission, effect and mask contracts retain only imaging and 
 			['./browser-image-resource-admission.ts', 'editor-image-file-admission'],
 			['./browser-image-metadata-admission.ts', 'editor-image-file-admission'],
 			['./browser-image-precision-admission.ts', 'editor-image-file-admission'], ['./timeline-image-frame-pack-v1.ts', 'editor-imaging'],
+			['../foundation/non-array-object.ts', 'editor-neutral-foundations'],
 		]],
 		['timeline-image-browser-native-port.ts', [
 			['./browser-image-resource-admission.ts', 'editor-image-file-admission'],
@@ -328,7 +335,7 @@ test('shared still admission, effect and mask contracts retain only imaging and 
 		}
 	}
 	assert.equal(chunkGroupForModulePath(modulePath('safe-visual-text.ts')), 'editor-neutral-foundations');
-	assert.deepEqual(staticRelativeDependencies(readFileSync(modulePath('safe-visual-text.ts'), 'utf8')), []);
+	assert.deepEqual(staticRelativeDependencies(readFileSync(modulePath('safe-visual-text.ts'), 'utf8')), ['../foundation/scalar-admission.ts']);
 	assert.equal(chunkGroupForModulePath(modulePath('controller/shared/file-size-warning.ts')), 'project-interchange-foundations');
 	assert.deepEqual(staticRelativeDependencies(readFileSync(modulePath('controller/shared/file-size-warning.ts'), 'utf8')), []);
 	assert.equal(chunkGroupForModulePath(modulePath('video-timeline.js')), 'editor-domain');
@@ -362,20 +369,27 @@ test('global develop and histogram production imports stay within the image proc
 
 test('shared media storage pins exact source-reference and custody dependencies apart from project construction', () => {
 	const owner = 'editor-media-storage-contracts';
+	const neutral = 'editor-neutral-foundations';
 	const modules = [
 		['retention.js', [
 			['./project-schema-version.ts', owner], ['./take-group-source-references.ts', owner], ['./alternative-source-references.ts', owner],
 			['./video-visual-preset-v24.ts', 'editor-imaging'], ['./video-source-characteristics.ts', owner],
 			['./video-cube-lut-project-references-current-v1.ts', owner],
-			['./scape-literal-json-keys.ts', 'editor-neutral-foundations'], ['./session-snapshots.ts', owner],
+			['./scape-literal-json-keys.ts', neutral], ['./session-snapshots.ts', owner],
+			['../foundation/array-admission.ts', neutral], ['../foundation/non-array-object.ts', neutral],
+			['../foundation/data-property-descriptor.ts', neutral], ['../foundation/scalar-admission.ts', neutral],
 		]],
 		['project-schema-version.ts', [
 			['./project-schema-identity.ts', 'project-interchange-foundations'],
-			['../foundation/non-array-object.ts', 'editor-neutral-foundations'],
+			['../foundation/non-array-object.ts', neutral], ['../foundation/data-property-descriptor.ts', neutral],
 			['./project-schema-identity.ts', 'project-interchange-foundations'],
 		]],
-		['take-group-source-references.ts', []],
-		['video-source-characteristics.ts', [['./sequence-timecode.ts', owner]]], ['sequence-timecode.ts', []],
+		['take-group-source-references.ts', [['../foundation/non-array-object.ts', neutral]]],
+		['video-source-characteristics.ts', [
+			['./sequence-timecode.ts', owner], ['../foundation/safe-integer-range.ts', neutral],
+			['../foundation/non-array-object.ts', neutral], ['../foundation/required-value.ts', neutral],
+		]],
+		['sequence-timecode.ts', [['../foundation/safe-integer-range.ts', neutral], ['../foundation/non-array-object.ts', neutral]]],
 	] as const;
 	for (const [module, dependencies] of modules) {
 		const path = modulePath(module);
@@ -429,7 +443,7 @@ test('Cube custody owns only exact scalar references and plans without parsing o
 			const target = resolveRelativeModule(path, dependency); assert.ok(target); pending.push(target);
 		}
 	}
-	assert.deepEqual([...seen].sort(), [...modules, '../foundation/closed-domain-value.ts']
+	assert.deepEqual([...seen].sort(), [...modules, '../foundation/closed-domain-value.ts', '../foundation/scalar-admission.ts']
 		.map(module => fileURLToPath(new URL(module, new URL('../src/common/editor/', import.meta.url)))).sort());
 });
 
@@ -447,7 +461,7 @@ void test('project-resource collectors pin their fixed-profile kernel and exact 
 		['../timeline-image-model-v2.ts', 'editor-imaging'], ['../timeline-image-model-current-v1.ts', 'editor-imaging'],
 		['../imaging/image-develop-resource-reachability-current-v1.ts', 'editor-imaging'],
 		['../imaging/image-develop-state-v2.ts', 'editor-imaging'],
-		['../../foundation/non-array-object.ts', 'editor-neutral-foundations'],
+		['../../foundation/required-value.ts', 'editor-neutral-foundations'],
 	] as const;
 	const path = modulePath(kernel);
 	assert.equal(chunkGroupForModulePath(path), 'editor-media-storage-contracts', path);
@@ -528,11 +542,19 @@ test('the actual photo session borrows shared media repositories without linked 
 		assert.ok(storage.has(modulePath('storage/') + leaf));
 	}
 	assert.ok(!storage.has(modulePath('storage/media-asset-opfs-startup-namespace.ts')));
-	for (const module of ['media-repository.ts', 'media-catalog-original-repository.ts', 'opfs-repository.ts', 'opfs-binary-inspection.ts',
-		'media-asset-binary-inspection.ts', 'media-catalog-original-inspection-repository.ts',
+	for (const module of ['media-repository.ts', 'media-catalog-original-repository.ts', 'opfs-repository.ts', 'media-catalog-original-inspection-repository.ts',
 		'media-catalog-original-repair-contract.ts', 'media-catalog-original-repair-publication.ts', 'media-catalog-original-repair-repository.ts']) {
-		assert.ok(storage.has(modulePath('storage/') + module));
+		assert.ok(storage.has(modulePath('storage/' + module)), module);
 	}
+	for (const [repository, inspection] of [['opfs-repository.ts', 'opfs-binary-inspection.ts'],
+		['media-catalog-original-inspection-repository.ts', 'media-asset-binary-inspection.ts']]) {
+		const source = readFileSync(modulePath('storage/' + repository), 'utf8');
+		const path = modulePath('storage/' + inspection);
+		assert.ok(dynamicRelativeImports(source).includes('./' + inspection), inspection);
+		assert.equal(storage.has(path), false, inspection);
+		assert.equal(ownerFor(path), 'editor-media-chunk-read', inspection);
+	}
+	assert.equal(EAGER_CHUNK_GROUPS.has('editor-media-chunk-read'), false);
 	const opfs = readFileSync(modulePath('storage/opfs-repository.ts'), 'utf8');
 	assert.ok(dynamicRelativeImports(opfs).includes('./opfs-blob-write-plan.ts'));
 	const blobWrite = modulePath('storage/opfs-blob-write-plan.ts');

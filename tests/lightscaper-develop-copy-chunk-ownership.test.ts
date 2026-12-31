@@ -142,7 +142,13 @@ test('the photo-owned German effect table preserves every prior shared label', (
 
 test('shared current transfer and image leaves have neutral owners without timeline dependencies', () => {
 	assert.equal(chunkGroupForModulePath(TRANSFER), 'editor-neutral-foundations');
-	assert.deepEqual(staticRelativeDependencies(runtimeSource(resolve(ROOT, TRANSFER))), []);
+	const transferPath = resolve(ROOT, TRANSFER);
+	const transferDependencies = staticRelativeDependencies(runtimeSource(transferPath));
+	assert.deepEqual(transferDependencies, ['../../foundation/object-value.ts', '../../foundation/safe-integer-range.ts']);
+	for (const specifier of transferDependencies) {
+		const target = resolveRelativeModule(transferPath, specifier); assert.ok(target, specifier);
+		assert.equal(chunkGroupForModulePath(target), 'editor-neutral-foundations', specifier);
+	}
 	for (const path of CURRENT_IMAGE_LEAVES) {
 		for (const separator of ['/', '\\']) {
 			assert.equal(chunkGroupForModulePath(path.replaceAll('/', separator)), 'editor-imaging', path);
@@ -165,13 +171,13 @@ test('shared current transfer and image leaves have neutral owners without timel
 
 // These are generic pixel/frame mask evaluators, not project/timeline owners.
 const MASK_PROCESSING_DEPENDENCIES = {
-	'video-mask-luminance-range-v1.ts': ['../foundation/closed-domain-value.ts', './imaging/pixel-frame-contract-v1.ts'],
-	'video-mask-color-range-v1.ts': [],
-	'video-mask-matte-graph-work-v1.ts': ['./video-mask-matte-v24.ts', '../imaging/mask-path-raster.ts', '../foundation/safe-integer-range.ts'],
-	'../imaging/mask-path-raster.ts': [],
+	'video-mask-luminance-range-v1.ts': ['../foundation/closed-domain-value.ts', '../foundation/number-clamp.ts', './imaging/pixel-frame-contract-v1.ts'],
+	'video-mask-color-range-v1.ts': ['../foundation/number-clamp.ts'],
+	'video-mask-matte-graph-work-v1.ts': ['./video-mask-matte-v24.ts', '../imaging/mask-path-raster.ts', '../foundation/safe-integer-range.ts', '../foundation/number-clamp.ts'],
+	'../imaging/mask-path-raster.ts': ['../foundation/number-order.ts'],
 	'video-mask-matte-rgba-v13.ts': ['../foundation/closed-domain-value.ts', './video-mask-matte-v24.ts', './video-mask-luminance-range-v1.ts',
 		'./video-mask-color-range-v1.ts', './video-mask-matte-graph-work-v1.ts', './imaging/image-develop-brush-mask-v1.ts', './imaging/mask-raster-source-scope-v1.ts',
-		'../foundation/safe-integer-range.ts'],
+		'../foundation/safe-integer-range.ts', '../foundation/object-value.ts'],
 } as const;
 void test('the finite generic mask pixel closure keeps exact imaging ownership and closed runtime dependencies', () => {
 	const group = chunkGroups.find(candidate => candidate.name === 'editor-imaging'); assert.ok(group);
@@ -190,7 +196,7 @@ void test('the finite generic mask pixel closure keeps exact imaging ownership a
 		assert.deepEqual(dynamicRelativeImports(source), [], path);
 		for (const specifier of dependencies) {
 			const target = resolveRelativeModule(resolve(ROOT, path), specifier); assert.ok(target, specifier);
-			const neutral = specifier === '../foundation/closed-domain-value.ts' || specifier === '../foundation/safe-integer-range.ts';
+			const neutral = specifier.startsWith('../foundation/');
 			assert.equal(chunkGroupForModulePath(target), neutral ? 'editor-neutral-foundations' : 'editor-imaging', specifier);
 		}
 	}
@@ -201,13 +207,13 @@ void test('the finite generic mask pixel closure keeps exact imaging ownership a
 
 test('shared scalar admission and archive JSON leaves keep exact owners and finite runtime dependencies', () => {
 	const contracts = {
-		'project-validation-primitives.ts': ['editor-neutral-foundations', []],
-		'video-preview-capture-admission.ts': ['editor-neutral-foundations', []],
-		'scape-literal-json-keys.ts': ['editor-neutral-foundations', ['./project-traversal-node-limit-error.ts']],
+		'project-validation-primitives.ts': ['editor-neutral-foundations', ['../foundation/required-value.ts']],
+		'video-preview-capture-admission.ts': ['editor-neutral-foundations', ['../foundation/safe-integer-range.ts']],
+		'scape-literal-json-keys.ts': ['editor-neutral-foundations', ['./project-traversal-node-limit-error.ts', '../foundation/data-property-descriptor.ts']],
 		'project-traversal-node-limit-error.ts': ['editor-neutral-foundations', []],
 		'published-project-binary.ts': ['editor-neutral-foundations', []],
 		'scape-project-document-encode.ts': ['editor-scape-archive-bytes', ['./published-project-binary.ts', './scape-literal-json-keys.ts',
-			'../foundation/non-array-object.ts', '../foundation/safe-integer-range.ts']],
+			'../foundation/non-array-object.ts', '../foundation/safe-integer-range.ts', '../foundation/scalar-admission.ts']],
 	} as const;
 	for (const [leaf, [owner, dependencies]] of Object.entries(contracts)) {
 		const path = `src/common/editor/${leaf}`;
@@ -288,11 +294,11 @@ void test('Photo cold byte planning pays only exact scalar ports and archive val
 	}
 	const core = runtimeSource(resolve(ROOT, 'src/common/editor/scape-durable-asset-plan-core-v1.ts'));
 	assert.deepEqual([...staticRelativeDependencies(core)].sort(), [
-		'./controller/shared/file-size-warning.ts', '../scape/abort.ts', './scape-byte-stream.ts', '../media/content-digest.ts',
+		'./controller/shared/file-size-warning.ts', '../scape/abort.ts', './scape-byte-stream.ts', '../media/content-digest.ts', '../foundation/non-array-object.ts',
 		'./video-color-management-v27.ts', './video-motion-analysis-body-v1.ts', './video-motion-model-v27.ts', './video-timing-asset-reference.ts',
 	].sort());
 	const body = runtimeSource(resolve(ROOT, 'src/common/editor/video-motion-analysis-body-v1.ts'));
-	assert.deepEqual(staticRelativeDependencies(body), ['./video-motion-model-v27.ts']);
+	assert.deepEqual(staticRelativeDependencies(body), ['./video-motion-model-v27.ts', '../foundation/non-array-object.ts']);
 	assert.deepEqual(dynamicRelativeImports(body), []);
 	for (const leaf of ['video-motion-analysis-v27.ts', 'video-motion-processing-v27.ts', 'gray-video-frame-sampling-v1.ts',
 		'scape-archive-media.ts', 'scape-expanded-byte-budget.ts']) {
