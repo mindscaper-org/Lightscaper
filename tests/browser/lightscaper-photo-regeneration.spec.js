@@ -32,13 +32,6 @@ test('retained JPEG EXIF1..8 regenerates exact original-free pixel previews and 
 	}
 });
 
-test('original digest and explicit unsupported color declarations refuse before native decoder open', async ({ page }) => {
-	await fixture(page);
-	const result = await page.evaluate(async root => (await import(`${root}/fixture.js`)).qualifyPhotoOriginalRegenerationRefusalNativeV1(), ROOT);
-	expect(result.opened).toBe(0); expect(result.consumed).toBe(0); expect(result.inputUnchanged).toBe(true);
-	expect(result.colorError).toMatch(/sRGB|colour|ColorSpace/u); expect(result.digestError).toMatch(/SHA|digest/u);
-});
-
 test('cancellation after a genuine late native JPEG open closes the session without consuming pixels', async ({ page }) => {
 	await fixture(page);
 	const result = await page.evaluate(async root => (await import(`${root}/fixture.js`)).qualifyPhotoOriginalRegenerationCancellationNativeV1(), ROOT);

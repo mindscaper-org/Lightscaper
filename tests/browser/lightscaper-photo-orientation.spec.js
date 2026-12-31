@@ -34,10 +34,3 @@ test('genuine JPEG Exif1..8 produces exact baseline pixel rotations and mirrors 
 		expect([row.width, row.height]).toEqual([row.expectedWidth, row.expectedHeight]);
 	}
 });
-
-test('a genuine JPEG with unsupported Exif ColorSpace refuses before opening the browser decoder', async ({ page }) => {
-	await routeOrientation(page);
-	const result = await page.evaluate(async root => (await import(`${root}/entry.js`)).qualifyPhotoExifColorRefusalNativeV1(), ROOT);
-	expect(result).toMatchObject({ outcome: 'failed', opened: 0, inputUnchanged: true });
-	expect(result.message).toMatch(/Exif.*colour/iu);
-});

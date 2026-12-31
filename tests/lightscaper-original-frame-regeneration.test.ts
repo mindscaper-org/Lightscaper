@@ -51,12 +51,16 @@ test('orientation is read from immutable original EXIF and oriented binding refu
 
 test('size, independent original SHA, binding and source declarations refuse before native open', async () => {
 	const events: string[] = [], openImage = opener(events);
+	const consume = async () => { events.push('consume'); };
+	const unsupported = jpeg(6, 65535);
+	const retained = request(unsupported, 1, 2);
 	await assert.rejects(withPhotoOriginalFrameV1({ ...request(), binding: { ...binding(), byteLength: PNG.length + 1 } }, async () => undefined, { openImage }), /length|size/u);
-	await assert.rejects(withPhotoOriginalFrameV1({ ...request(), binding: { ...binding(), contentSha256: 'b'.repeat(64) } }, async () => undefined, { openImage }), /digest|SHA/u);
+	await assert.rejects(withPhotoOriginalFrameV1({ ...retained, binding: { ...retained.binding, contentSha256: 'b'.repeat(64) } }, consume, { openImage }), /digest|SHA/u);
 	await assert.rejects(withPhotoOriginalFrameV1({ ...request(), binding: { ...binding(), width: 8192, height: 8192 } }, async () => undefined, { openImage }), RangeError);
-	await assert.rejects(withPhotoOriginalFrameV1(request(jpeg(6, 65535), 1, 2), async () => undefined, { openImage }), /colour|ColorSpace|sRGB/u);
+	await assert.rejects(withPhotoOriginalFrameV1(retained, consume, { openImage }), /colour|ColorSpace|sRGB/u);
 	await assert.rejects(withPhotoOriginalFrameV1({ ...request(), body: Object.create(Blob.prototype) as Blob }, async () => undefined, { openImage }), TypeError);
 	assert.deepEqual(events, []);
+	assert.deepEqual(new Uint8Array(await retained.body.arrayBuffer()), unsupported);
 });
 
 test('genuine Blob subclass getters and read/slice overrides remain inert', async () => {

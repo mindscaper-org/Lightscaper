@@ -43,17 +43,6 @@ export async function qualifyPhotoOriginalRegenerationNativeV1() {
 	return Object.freeze({ rows, encodedByteLength: seed.jpeg.length, maximumSeedSampleDifference });
 }
 
-export async function qualifyPhotoOriginalRegenerationRefusalNativeV1() {
-	const seed = await encodePhotoOrientationGridJpegFixtureV1(), input = jpegWithExifOrientationV1(seed.jpeg, 6, 65535), before = await digest(input);
-	let opened = 0, consumed = 0, colorError: string | null = null, digestError: string | null = null;
-	const openImage = async (request: Parameters<typeof openFramescaperBrowserNativeImageV1>[0]) => { opened++; return openFramescaperBrowserNativeImageV1(request); };
-	try { await withPhotoOriginalFrameV1({ binding: binding(input, 6, before), body: new Blob([input.slice()]) }, async () => { consumed++; }, { openImage }); }
-	catch (error) { colorError = String(error); }
-	try { await withPhotoOriginalFrameV1({ binding: { ...binding(input, 6, before), contentSha256: 'b'.repeat(64) }, body: new Blob([input.slice()]) }, async () => { consumed++; }, { openImage }); }
-	catch (error) { digestError = String(error); }
-	return Object.freeze({ opened, consumed, colorError, digestError, inputUnchanged: before === await digest(input) });
-}
-
 export async function qualifyPhotoOriginalRegenerationCancellationNativeV1() {
 	const seed = await encodePhotoOrientationGridJpegFixtureV1(), input = jpegWithExifOrientationV1(seed.jpeg, 8), originalSha256 = await digest(input);
 	const controller = new AbortController(), reason = new Error('cancel late native open');

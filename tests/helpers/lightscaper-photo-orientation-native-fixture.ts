@@ -44,15 +44,6 @@ export async function qualifyPhotoExifOrientationNativeV1() {
 	return Object.freeze({ rows, maximumSeedSampleDifference, encodedByteLength: encoded.jpeg.length, removedEncoderIccSegments: encoded.removedIccSegments, nativeRuntimes: [...new Set(nativeRuntimes)] });
 }
 
-export async function qualifyPhotoExifColorRefusalNativeV1() {
-	const original = jpegWithExifOrientationV1((await encodeGrid()).jpeg, 6, 65535), before = await digest(original);
-	let opened = 0;
-	const stream = preparePhotoImportGestureV1(request([original]), { openImage: async input => { opened++; return openFramescaperBrowserNativeImageV1(input); } });
-	const first = await stream.next(); await stream.return(undefined);
-	return { outcome: first.value?.outcome, message: first.value?.outcome === 'failed' ? String(first.value.error) : null,
-		opened, inputUnchanged: before === await digest(original) };
-}
-
 function request(inputs: readonly Uint8Array[]) {
 	return { files: inputs.map((input, index) => new File([input.slice()], `Orientation-${index + 1}.jpg`, { type: 'image/jpeg', lastModified: 0 })),
 		catalog: CATALOG, createdAt: '2026-10-07T00:00:00.000Z',

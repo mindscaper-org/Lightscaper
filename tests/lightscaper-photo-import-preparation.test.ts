@@ -279,14 +279,20 @@ test('decoded pixel method, species and iterator overrides cannot run through sh
 	}
 });
 
-test('explicit Exif color refusal precedes the browser port even when descriptive extraction fails', async () => {
+test('unsupported Exif color refuses before decode with ordinary and malformed descriptive metadata', async () => {
 	const artist = textEntry(0x013b, 'artist'); artist.data[0] = 255;
-	let opened = 0;
-	const result = (await collect(preparePhotoImportGestureV1(request([file(jpeg(jpegExif(tiffFixture([artist], [numberEntry(0xa001, 65535)]))), 'capture.jpg')]), {
-		openImage: async () => { opened++; throw new Error('color refusal must precede native open'); },
-	})))[0];
-	assert.equal(result?.outcome, 'failed'); assert.equal(opened, 0);
-	if (result?.outcome === 'failed') assert.match(String(result.error), /Exif.*colour/iu);
+	const orientation = numberEntry(0x0112, 6);
+	const unsupportedColor = numberEntry(0xa001, 65535);
+	for (const entries of [[orientation], [orientation, artist]]) {
+		const bytes = jpeg(jpegExif(tiffFixture(entries, [unsupportedColor])));
+		const selected = file(bytes, 'capture.jpg');
+		const events: string[] = [];
+		const [result] = await collect(preparePhotoImportGestureV1(request([selected]), { openImage: decoder(events) }));
+		assert.ok(result?.outcome === 'failed');
+		assert.match(String(result.error), /Exif.*colour/iu);
+		assert.deepEqual(events, []);
+		assert.deepEqual(new Uint8Array(await selected.arrayBuffer()), bytes);
+	}
 });
 
 test('a cooperative deadline closes one decoder before the next outcome is prepared', async (context) => {
