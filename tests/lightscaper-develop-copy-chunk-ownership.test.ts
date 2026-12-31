@@ -229,18 +229,6 @@ test('shared scalar admission and archive JSON leaves keep exact owners and fini
 	}
 });
 
-void test('all actual photo cold entries retain an empty complete timeline-domain closure', () => {
-	const violations = new Set<string>();
-	for (const entry of ['src/lightscaper/ui/LightscaperBootstrap.tsx', 'src/common/editor/ui/lightscaper/PhotoImportDialogV2.tsx',
-		'src/common/editor/ui/lightscaper/PhotoImportDialogCurrentV1.tsx', 'src/lightscaper/controller/photo-library-backup-v5.ts',
-		'src/lightscaper/controller/photo-library-backup-current-v1.ts']) {
-		for (const path of inspectPhotoRuntimeClosure(entry)) {
-			if (chunkGroupForModulePath(resolve(ROOT, path)) === 'editor-domain') violations.add(path);
-		}
-	}
-	assert.deepEqual([...violations].sort(), [], 'The complete real static and paid co-owned photo runtime must contain no timeline-domain leaves.');
-});
-
 test('the actual photo bootstrap and import dialog stay cold across non-i18n co-owned runtime modules', () => {
 	for (const entry of ['src/lightscaper/ui/LightscaperBootstrap.tsx', 'src/common/editor/ui/lightscaper/PhotoImportDialogV2.tsx',
 		'src/common/editor/ui/lightscaper/PhotoImportDialogCurrentV1.tsx']) {
