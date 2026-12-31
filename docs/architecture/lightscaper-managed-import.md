@@ -112,16 +112,20 @@ media publication remains a separate recovery requirement.
 ## Admitted writer reclamation
 
 Once a writer has opened, its abort owns the actual worker reclamation through
-file removal. Once abort starts, subsequent calls share its promise, including
-after failure. A broker deadline cannot settle that promise while cleanup is still
-pending. The synchronous companion and asynchronous repository share one
-origin-wide Web Lock per mutating path when Web Locks are available. The lock
-name includes the full origin-private directory path, so equal directory names
-under different parents stay independent. The lock refuses competing opens and
-removals and remains held through physical cleanup or the close handoff. A
-successful close waits for the owning operation to release the lock.
-A cancelled close can still reclaim its own generation. A replacement admitted
-by the same worker invalidates the old cleanup identity after successful truncation.
+file removal. Overlapping abort calls share the result of that attempt, and a
+successful cleanup stays cached. After a failure, a later call can resume
+cleanup under the same writer identity or its stored write receipt. A broker
+deadline cannot settle the attempt while cleanup is pending. The synchronous
+companion and asynchronous repository share one origin-wide Web Lock per
+mutating path when Web Locks are available. The lock name includes the full
+origin-private directory path, so equal directory names under different parents
+stay independent. The lock refuses competing opens and removals and remains
+held through physical cleanup or the close handoff. A successful close waits
+for the owning operation to release the lock.
+A cancelled close can still reclaim its own generation. If abort claims the
+writer before the close result arrives, the close rejects and abort retains
+custody of the staged file. A replacement admitted by the same worker invalidates
+the old cleanup identity after successful truncation.
 The worker retains local generation checks on runtimes without Web Locks.
 
 Failed openings report whether native admission was refused or reclamation

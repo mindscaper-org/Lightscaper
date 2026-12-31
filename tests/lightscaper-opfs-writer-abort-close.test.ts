@@ -68,15 +68,13 @@ async function abortControl(failure?: Error): Promise<void> {
 		assert.equal(fixture.events.some(event => event.startsWith('remove-ack:')), false);
 		fixture.removalRelease.resolve(); const result = await work, repeated = await duplicateOutcome; await closing; await worker.drain();
 		assert.equal(result.ok, failure === undefined); assert.equal(repeated.ok, result.ok);
-		assert.equal(writer.abort(), aborting, 'Settled success or failure must remain cached.');
 		if (!result.ok) {
 			assert.ok(failure); assert.ok(result.error instanceof Error);
 			assert.equal(result.error.name, failure.name); assert.equal(result.error.message, failure.message);
 			assert.equal(repeated.ok, false); if (!repeated.ok) assert.ok(Object.is(repeated.error, result.error));
-			const later = await observed(writer.abort()); assert.equal(later.ok, false);
-			if (!later.ok) assert.ok(Object.is(later.error, result.error));
 			retained(fixture);
 		} else {
+			assert.equal(writer.abort(), aborting);
 			assert.equal(fixture.files.has(PATH), false); assert.deepEqual(fixture.file().bytes, BYTES);
 			assert.deepEqual(fixture.files.get(PRIOR_PATH)?.bytes, PRIOR);
 		}
@@ -89,7 +87,7 @@ async function abortControl(failure?: Error): Promise<void> {
 
 test('Light Session Close and duplicate admitted aborts join physical cleanup beyond the real broker deadline', OPTIONS, async () => abortControl());
 
-test('late actual abort cleanup failure survives the deadline and every cached abort rejection', OPTIONS, async () => {
+test('late abort cleanup failure survives the deadline and reaches every joined caller', OPTIONS, async () => {
 	const error = new Error('Actual delayed abort removal was refused.'); error.name = 'NotAllowedError';
 	await abortControl(error);
 });
@@ -122,9 +120,12 @@ async function completedCloseCleanup(failure?: Error) {
 				assert.ok(result.error instanceof Error); assert.equal(result.error.name, failure.name); assert.equal(result.error.message, failure.message);
 				assert.equal(repeated.ok, false); if (!repeated.ok) assert.ok(Object.is(repeated.error, result.error));
 				retained(fixture);
-			} else { assert.ok(Object.is(result.error, reason)); assert.equal(repeated.ok, true); assert.equal(fixture.files.has(PATH), false); }
+			} else {
+				assert.ok(Object.is(result.error, reason)); assert.equal(repeated.ok, true); assert.equal(fixture.files.has(PATH), false);
+				assert.equal(writer.abort(), aborting);
+			}
 		}
-		assert.equal(writer.abort(), aborting); assert.equal(resources, 1); assert.equal(worker.terminated, 1);
+		assert.equal(resources, 1); assert.equal(worker.terminated, 1);
 		assert.deepEqual(fixture.files.get(PRIOR_PATH)?.bytes, PRIOR);
 	} finally {
 		fixture.releaseAll(); if (work) await work; if (aborting) await observed(aborting);
@@ -139,7 +140,7 @@ test('completed-close cleanup retains its real late removal error', OPTIONS, asy
 	await completedCloseCleanup(error);
 });
 
-test('a close delivery that sets closed cannot bypass an already admitted cached abort', OPTIONS, async () => {
+test('an admitted abort rejects a late close result and owns the writer cleanup', OPTIONS, async () => {
 	const fixture = new WriterAcquisitionFixture(), { client, worker } = fixture.client(10), lifetime = new PhotoLibrarySessionLifetime();
 	let work: ReturnType<typeof observed<void>> | undefined, closeResult: ReturnType<typeof observed<void>> | undefined;
 	let aborting: Promise<void> | undefined, closing: Promise<void> | undefined, resources = 0;
@@ -150,7 +151,11 @@ test('a close delivery that sets closed cannot bypass an already admitted cached
 			aborting = writer.abort(); await aborting;
 		}));
 		await entered(fixture.removalEntered.promise, work, 'admitted cleanup while close delivery remains held');
-		fixture.release.resolve(); assert.ok(closeResult); assert.equal((await closeResult).ok, true); assert.ok(aborting);
+		fixture.release.resolve(); assert.ok(closeResult); assert.ok(aborting);
+		const rejectedClose = await closeResult;
+		assert.ok(!rejectedClose.ok); assert.ok(rejectedClose.error instanceof Error);
+		assert.match(rejectedClose.error.message, /closed/u);
+		assert.equal(worker.requests.some(({ type }) => type === 'release-writer'), false);
 		const duplicate = writer.abort(), duplicateOutcome = observed(duplicate); assert.equal(duplicate, aborting);
 		closing = lifetime.close(async () => { resources++; client.close(); });
 		await pastDeadline(work, closing, () => resources); retained(fixture);
@@ -171,19 +176,21 @@ for (const terminal of ['worker-fault', 'client-close'] as const) test(`admitted
 		const writer = await open(fixture, client);
 		work = observed(lifetime.mutation(async () => { aborting = writer.abort(); await aborting; }, caller.signal));
 		await entered(fixture.removalEntered.promise, work, 'real abort removal hold');
+		const duplicate = writer.abort(), duplicateOutcome = observed(duplicate);
+		assert.equal(duplicate, aborting);
 		caller.abort(reason); closing = lifetime.close(async () => { resources++; client.close(); });
 		await settle(3, { delayMs: 20 });
 		const beforeFault = { work: await remainsPending(work), close: await remainsPending(closing), resources, terminated: worker.terminated };
 		retained(fixture);
 		if (terminal === 'worker-fault') worker.fail(fault); else client.close();
-		const result = await work; await closing; assert.equal(result.ok, false);
+		const result = await work, repeated = await duplicateOutcome; await closing; assert.equal(result.ok, false);
 		if (!result.ok) {
 			if (terminal === 'worker-fault') assert.ok(Object.is(result.error, fault));
 			else { assert.ok(result.error instanceof Error); assert.match(result.error.message, /worker is closed/iu); }
-			assert.ok(aborting); assert.equal(writer.abort(), aborting);
-			const duplicate = await observed(writer.abort()); assert.equal(duplicate.ok, false);
-			if (!duplicate.ok) assert.ok(Object.is(duplicate.error, result.error));
+			assert.equal(repeated.ok, false);
+			if (!repeated.ok) assert.ok(Object.is(repeated.error, result.error));
 		}
+		await assert.rejects(writer.abort(), /worker is unavailable/u);
 		assert.deepEqual(beforeFault, { work: true, close: true, resources: 0, terminated: 0 });
 		assert.equal(resources, 1); assert.equal(worker.terminated, 1); assert.equal(client.isAvailable(), false); retained(fixture);
 		assert.equal(fixture.events.some(event => event.startsWith('remove-ack:')), false, 'Transport retirement is not a removal ACK.');
