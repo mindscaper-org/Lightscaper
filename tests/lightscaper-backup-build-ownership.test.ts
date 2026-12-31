@@ -34,13 +34,24 @@ test('the synchronous photo save owner has only scalar contracts in the existing
 
 test('the browser save facade owns its exact prepared-file and delayed-download closure without read services', () => {
 	const owner = 'editor-file-saving';
-	for (const path of ['browser-file-save-service.ts', 'file-save-stream.ts', 'object-url-revoke.ts']) {
-		assert.equal(chunkGroupForModulePath(editor + path), owner);
-		assert.equal(chunkGroupForModulePath((editor + path).replaceAll('/', '\\')), owner);
-		assert.notEqual(chunkGroupForModulePath(editor + path + '.foreign'), owner);
-		for (const dependency of runtimeDependencies(editor + path)) {
-			const target = resolveRelativeModule(editor + path, dependency); assert.ok(target);
-			assert.equal(chunkGroupForModulePath(target), owner);
+	const neutral = 'editor-neutral-foundations';
+	const contracts = {
+		'browser-file-save-service.ts': [
+			['./file-save-stream.ts', owner], ['./object-url-revoke.ts', owner], ['./portable-save-file-name.ts', owner],
+			['../foundation/object-value.ts', neutral],
+		],
+		'file-save-stream.ts': [['../foundation/object-value.ts', neutral], ['../foundation/safe-integer-range.ts', neutral]],
+		'object-url-revoke.ts': [],
+	} as const;
+	for (const [file, dependencies] of Object.entries(contracts)) {
+		const path = editor + file;
+		assert.equal(chunkGroupForModulePath(path), owner);
+		assert.equal(chunkGroupForModulePath(path.replaceAll('/', '\\')), owner);
+		assert.notEqual(chunkGroupForModulePath(path + '.foreign'), owner);
+		assert.deepEqual(runtimeDependencies(path), dependencies.map(([specifier]) => specifier), file);
+		for (const [specifier, expectedOwner] of dependencies) {
+			const target = resolveRelativeModule(path, specifier); assert.ok(target, specifier);
+			assert.equal(chunkGroupForModulePath(target), expectedOwner, specifier);
 		}
 	}
 	assertGroup(owner);
