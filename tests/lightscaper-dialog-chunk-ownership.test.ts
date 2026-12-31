@@ -10,27 +10,35 @@ import { resolveRelativeModule, staticRelativeDependencies } from './helpers/eag
 
 const owner = 'editor-dialog-foundations';
 const ui = fileURLToPath(new URL('../src/common/editor/ui/', import.meta.url));
-const neutralModules = ['AudioEditorDialogShell.tsx', 'AudioEditorResizableSurface.jsx', 'dialog-escape-ownership.ts',
+const dialogModules = ['AudioEditorDialogShell.tsx', 'AudioEditorResizableSurface.jsx', 'dialog-escape-ownership.ts',
 	'dialog-focus-ownership.ts', 'focus-restoration.ts', 'dialog-drag-bounds.ts', 'dialog-move-lifecycle.ts',
 	'resizable-surface-mouse-lifecycle.ts', 'modal-native-range-keys.ts'];
 
 test('the shared dialog frame has a neutral complete ownership closure without the timeline shell', () => {
+	const clamp = fileURLToPath(new URL('../src/common/foundation/number-clamp.ts', import.meta.url));
+	const expectedOwners = new Map(dialogModules.map((module) => [ui + module, owner]));
+	expectedOwners.set(clamp, 'editor-neutral-foundations');
 	const visited = new Set<string>();
 	const pending = [ui + 'AudioEditorDialogShell.tsx'];
 	while (pending.length) {
 		const module = pending.pop()!;
 		if (visited.has(module)) continue;
 		visited.add(module);
-		assert.equal(chunkGroupForModulePath(module), owner, module);
-		for (const dependency of staticRelativeDependencies(readFileSync(module, 'utf8'))) {
+		const expectedOwner = expectedOwners.get(module);
+		assert.ok(expectedOwner, `Unexpected dialog dependency: ${module}`);
+		assert.equal(chunkGroupForModulePath(module), expectedOwner, module);
+		const dependencies = staticRelativeDependencies(readFileSync(module, 'utf8'));
+		if (module === clamp) assert.deepEqual(dependencies, [], module);
+		for (const dependency of dependencies) {
 			const target = resolveRelativeModule(module, dependency);
-			if (target) pending.push(target);
+			assert.ok(target, `${module}: ${dependency}`);
+			pending.push(target);
 		}
 	}
-	assert.deepEqual([...visited].map((path) => path.slice(ui.length)).sort(), [...neutralModules].sort());
-	for (const module of neutralModules) {
-		assert.equal(chunkGroupForModulePath((ui + module).replaceAll('/', '\\')), owner, module);
-		assert.notEqual(chunkGroupForModulePath(ui + module + '.foreign'), owner, module);
+	assert.deepEqual([...visited].sort(), [...expectedOwners.keys()].sort());
+	for (const [module, expectedOwner] of expectedOwners) {
+		assert.equal(chunkGroupForModulePath(module.replaceAll('/', '\\')), expectedOwner, module);
+		assert.notEqual(chunkGroupForModulePath(module + '.foreign'), expectedOwner, module);
 	}
 });
 

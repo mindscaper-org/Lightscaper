@@ -23,6 +23,9 @@ const LEAVES = [
 ] as const;
 const FORBIDDEN_OWNERS = new Set(['editor-domain', 'editor-shell', 'editor-controller-core', 'editor-storage-model',
 	'editor-codec-foundations', 'editor-effect-contracts']);
+const NEUTRAL_RUNTIME_LEAVES = new Set([
+	'../foundation/data-view.ts', '../foundation/object-value.ts', '../foundation/scalar-admission.ts',
+].map(modulePath));
 
 for (const [name, owner, expectedDependencies] of LEAVES) {
 	test(`Lightscaper foundation has exact ownership and imports: ${name}`, () => {
@@ -39,15 +42,23 @@ for (const [name, owner, expectedDependencies] of LEAVES) {
 		const visited = new Set<string>(), pending = [module];
 		while (pending.length) {
 			const path = pending.pop()!; if (visited.has(path)) continue; visited.add(path);
-			assert.ok(!FORBIDDEN_OWNERS.has(ownerFor(path) ?? ''), path);
-			for (const specifier of dependencies(path)) {
+			const pathOwner = ownerFor(path);
+			assert.ok(!FORBIDDEN_OWNERS.has(pathOwner ?? ''), path);
+			const imports = dependencies(path);
+			if (NEUTRAL_RUNTIME_LEAVES.has(path)) {
+				assert.equal(pathOwner, 'editor-neutral-foundations', path);
+				assert.deepEqual(imports, [], path);
+			}
+			for (const specifier of imports) {
 				const target = resolveRelativeModule(path, specifier); assert.ok(target, specifier); pending.push(target);
 			}
 		}
 		const expected = name === 'controller/shared/photo-library-cull-advance-v1.ts'
-			? [name, '../foundation/closed-domain-value.ts', 'controller/shared/photo-library-selection-v1.ts']
+			? [name, '../foundation/closed-domain-value.ts', '../foundation/scalar-admission.ts',
+				'controller/shared/photo-library-selection-v1.ts']
 			: name === 'storage/opfs-blob-write-plan.ts'
-				? [name, '../foundation/abort-error.ts', 'storage/opfs-sync-worker-protocol.ts',
+				? [name, '../foundation/abort-error.ts', '../foundation/data-view.ts', '../foundation/object-value.ts',
+					'../foundation/scalar-admission.ts', 'storage/opfs-sync-worker-protocol.ts',
 					'storage/opfs-file-mutation.ts', 'storage/media-asset-cleanup-error.ts',
 					'storage/opfs-sync-writer-adapters.ts', 'storage/opfs-pcm-writer-lifecycle.ts',
 					'storage/source-write-common.ts', 'wavpack/container.js', 'wavpack/container-format.ts', 'wavpack/pcm.js'] : [name];

@@ -30,16 +30,25 @@ test('handwritten restore copy shares the existing photo copy chunk without tran
 });
 
 test('the shared native migration schema stays with media custody and has no product persistence implementation', async () => {
-	const root = fileURLToPath(new URL('../src/common/editor/storage/indexeddb-schema.ts', import.meta.url));
-	const result = await build({ entryPoints: [root], bundle: true, write: false, platform: 'browser', format: 'esm', metafile: true, logLevel: 'silent' });
-	let scalarFound = false;
+	const neutralImports = new Map<string, readonly string[]>([
+		['src/common/editor/project-validation-primitives.ts', ['src/common/foundation/required-value.ts']],
+		['src/common/foundation/required-value.ts', ['src/common/foundation/non-array-object.ts', 'src/common/foundation/scalar-admission.ts']],
+		['src/common/foundation/non-array-object.ts', []],
+		['src/common/foundation/scalar-admission.ts', []],
+	]);
+	const absWorkingDir = fileURLToPath(new URL('../', import.meta.url));
+	const result = await build({ entryPoints: ['src/common/editor/storage/indexeddb-schema.ts'], absWorkingDir,
+		bundle: true, write: false, platform: 'browser', format: 'esm', metafile: true, logLevel: 'silent' });
+	const foundNeutralModules = new Set<string>();
 	for (const [path, input] of Object.entries(result.metafile.inputs)) {
-		const normalized = path.replaceAll('\\', '/');
-		const scalar = normalized === 'src/common/editor/project-validation-primitives.ts'
-			|| normalized.endsWith('/src/common/editor/project-validation-primitives.ts');
-		assert.equal(chunkGroupForModulePath(path), scalar ? 'editor-neutral-foundations' : 'editor-media-custody-storage', path);
-		if (scalar) { scalarFound = true; assert.deepEqual(input.imports, [], 'Value validation must remain an inert leaf.'); }
+		const expectedImports = neutralImports.get(path);
+		assert.equal(chunkGroupForModulePath(path), expectedImports ? 'editor-neutral-foundations' : 'editor-media-custody-storage', path);
+		if (expectedImports) {
+			foundNeutralModules.add(path);
+			assert.deepEqual(input.imports.map(({ kind, path }) => ({ kind, path })),
+				expectedImports.map(path => ({ kind: 'import-statement', path })), path);
+		}
 		assert.ok(!path.endsWith('/project-repository.ts') && !path.endsWith('/revision-repository.ts'), path);
 	}
-	assert.ok(scalarFound);
+	assert.deepEqual([...foundNeutralModules].sort(), [...neutralImports.keys()].sort());
 });
