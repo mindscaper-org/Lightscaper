@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
+import { MEDIA_ASSET_CHUNK_STORE_NAME } from '../src/common/editor/storage/media-asset-chunk-schema.ts';
+import { MEDIA_ASSET_STAGING_STORE_NAME } from '../src/common/editor/storage/media-asset-staging-schema.ts';
 import { normalizePhotoCatalogRootV1 } from '../src/lightscaper/catalog/catalog-root.ts';
 import { photoImportIntentKeyV1 } from '../src/lightscaper/import/import-intent-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
@@ -108,23 +110,71 @@ test('closed admission rejects getters, unknown target/options fields and fake n
 	assert.equal(getters, 0); assert.deepEqual(f.calls, []);
 });
 
-for (const heldRead of [1, 3]) {
-	test(`close joins ${heldRead === 1 ? 'preflight hashing' : 'persisted staging encoding'} and the repair lease before closing storage`, async context => {
-		const f = await originalRestorationFixture(context), target = await f.target(), held = deferred<void>(), entered = deferred<void>();
-		const chunks = f.backing.records(f.mediaName, 'mediaAssetChunks');
-		const nativeRead = Blob.prototype.arrayBuffer; let reads = 0;
-		Blob.prototype.arrayBuffer = async function () { if (++reads === heldRead) { entered.resolve(); await held.promise; } return nativeRead.call(this); };
-		const work = f.session.restoreOriginalBody(target, f.source.original), settled = work.catch(() => undefined);
+function holdStagedChunkAcknowledgement(context: TestContext, database: IDBDatabase, hold: () => Promise<void>) {
+	const transaction = database.transaction.bind(database);
+	let armed = true;
+	context.mock.method(database, 'transaction', (names: string | string[], mode?: IDBTransactionMode, options?: IDBTransactionOptions) => {
+		const current = transaction(names, mode, options);
+		if (armed && mode === 'readwrite' && Array.isArray(names)
+			&& names.includes(MEDIA_ASSET_CHUNK_STORE_NAME) && names.includes(MEDIA_ASSET_STAGING_STORE_NAME)) {
+			armed = false;
+			let complete: IDBTransaction['oncomplete'] = null;
+			// Hold the real completion event after the staging rows have been written.
+			Object.defineProperty(current, 'oncomplete', {
+				set(value: IDBTransaction['oncomplete']) { complete = value; },
+				get() { return (event: Event) => { void hold().then(() => complete?.call(current, event)); }; },
+			});
+		}
+		return current;
+	});
+}
+
+for (const stage of ['preflight hashing', 'the staged chunk write acknowledgement']) {
+	test(`close joins ${stage} and the repair lease before closing storage`, { timeout: 10_000 }, async context => {
+		const f = await originalRestorationFixture(context);
+		const target = await f.target();
+		const held = deferred<void>(), entered = deferred<void>();
+		const hold = () => { entered.resolve(); return held.promise; };
+		const staging = stage !== 'preflight hashing';
+		if (staging) {
+			holdStagedChunkAcknowledgement(context, f.database, hold);
+		} else {
+			const nativeRead = Blob.prototype.arrayBuffer;
+			context.mock.method(Blob.prototype, 'arrayBuffer', async function (this: Blob) {
+				await hold();
+				return nativeRead.call(this);
+			}, { times: 1 });
+		}
+		const chunks = () => f.backing.records(f.mediaName, MEDIA_ASSET_CHUNK_STORE_NAME);
+		const leases = () => f.backing.records(f.mediaName, MEDIA_ASSET_STAGING_STORE_NAME).filter(row => row.kind === 'lease');
+		const before = chunks();
+		const work = f.session.restoreOriginalBody(target, f.source.original, { signal: context.signal });
+		const settled = work.catch(() => undefined);
 		try {
-			await entered.promise; assert.equal(f.active(), true);
+			await Promise.race([entered.promise, work.then(() => assert.fail(`Repair finished before reaching ${stage}.`))]);
+			assert.equal(f.active(), true);
 			await assert.rejects(f.session.restoreOriginalBody(target, f.source.original), /already pending/iu);
 			await assert.rejects(f.session.setRating('photo-1', 5), /already pending/iu);
-			const closing = f.session.close(); assert.equal(await remainsPending(closing), true); assert.equal(f.calls.includes('close'), false);
-			held.resolve(); await assert.rejects(work, { name: 'AbortError' }); await closing;
-			assert.equal(f.active(), false); assert.equal(f.calls.at(-1), 'close');
-			const stages = f.backing.records(f.mediaName, 'mediaAssetStaging') as Array<Record<string, unknown>>;
-			assert.equal(stages.filter(row => row.kind === 'lease').length, 0); assert.deepEqual(f.backing.records(f.mediaName, 'mediaAssetChunks'), chunks);
-		} finally { held.resolve(); Blob.prototype.arrayBuffer = nativeRead; await settled; }
+			const closing = f.session.close();
+			assert.equal(await remainsPending(closing), true);
+			assert.equal(f.calls.includes('close'), false);
+			assert.equal(f.active(), true);
+			const pendingLeases = leases(), pendingChunks = chunks();
+			assert.equal(pendingLeases.length, staging ? 1 : 0);
+			assert.equal(pendingChunks.length, before.length + (staging ? 1 : 0));
+			if (staging) {
+				const token = pendingLeases[0]?.mediaChunkToken;
+				assert.equal(typeof token, 'string');
+				assert.equal(pendingChunks.filter(row => row.mediaChunkToken === token).length, 1);
+			}
+			held.resolve();
+			await assert.rejects(work, { name: 'AbortError' });
+			await closing;
+			assert.equal(f.active(), false);
+			assert.deepEqual(f.calls.slice(-2), ['release', 'close']);
+			assert.deepEqual(leases(), []);
+			assert.deepEqual(chunks(), before);
+		} finally { held.resolve(); await settled; }
 	});
 }
 
