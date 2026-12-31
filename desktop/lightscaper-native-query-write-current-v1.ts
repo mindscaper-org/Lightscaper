@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { DatabaseSync } from 'node:sqlite';
-import { normalizePhotoDocumentCurrentV1 } from '../src/lightscaper/catalog/photo-document-current-v1.ts';
-import { projectPhotoQueryRowV2 } from '../src/lightscaper/catalog/photo-query-index-v2.ts';
+import { normalizePhotoDocumentCurrentV1, type PhotoDocumentCurrentV1 } from '../src/lightscaper/catalog/photo-document-current-v1.ts';
+import { projectPhotoQueryRowV2, type PhotoQueryRowV2 } from '../src/lightscaper/catalog/photo-query-index-v2.ts';
 import type { PhotoQueryBuildStateV2 } from '../src/lightscaper/catalog/photo-query-index-storage-v2.ts';
 import { field, id, oneOf, record } from '../src/lightscaper/catalog/value-validation.ts';
 import { lightscaperNativeQueryFileNameKeyCurrentV1, readLightscaperNativeQueryBuildCurrentV1, readLightscaperNativeQueryRowCurrentV1 } from './lightscaper-native-query-records-current-v1.ts';
@@ -35,7 +35,21 @@ export function writeLightscaperNativeQueryBuildCurrentV1(database: DatabaseSync
 export function writeLightscaperNativeQueryPhotoCurrentV1(database: DatabaseSync, value: unknown, mode: 'insert' | 'replace' | 'rebuild'): void {
 	requireTransaction(database);
 	const admittedMode = oneOf(mode, ['insert', 'replace', 'rebuild'] as const, 'native query2 publication mode');
-	const photo = normalizePhotoDocumentCurrentV1(value), row = projectPhotoQueryRowV2(photo);
+	const row = projectPhotoQueryRowV2(normalizePhotoDocumentCurrentV1(value));
+	writeQueryRow(database, row, JSON.stringify(row), admittedMode);
+}
+
+/** A rebuild already owns an authenticated Photo from its native source read.
+ * Measure the exact projected text that the same transaction will publish. */
+export function prepareLightscaperNativeQueryRebuildRowCurrentV1(photo: Readonly<PhotoDocumentCurrentV1>) {
+	const row = projectPhotoQueryRowV2(photo), text = JSON.stringify(row);
+	return Object.freeze({ key: row.key, byteLength: Buffer.byteLength(text, 'utf8'), publish(database: DatabaseSync) {
+		requireTransaction(database);
+		writeQueryRow(database, row, text, 'rebuild');
+	} });
+}
+
+function writeQueryRow(database: DatabaseSync, row: PhotoQueryRowV2, text: string, admittedMode: 'insert' | 'replace' | 'rebuild') {
 	const source = database.prepare('SELECT photo_key,catalog_id,photo_id,revision FROM native_photos WHERE photo_key=?').get(row.key);
 	if (source === undefined || source.photo_key !== row.key || source.catalog_id !== row.catalogId || source.photo_id !== row.photoId || source.revision !== row.photoRevision) {
 		throw new TypeError('Native query2 publication disagrees with its actual source identity or revision.');
@@ -54,7 +68,7 @@ export function writeLightscaperNativeQueryPhotoCurrentV1(database: DatabaseSync
 		VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(photo_key) DO UPDATE SET catalog_id=excluded.catalog_id,photo_id=excluded.photo_id,
 		photo_revision=excluded.photo_revision,row_json=excluded.row_json,file_name_key=excluded.file_name_key,
 		capture_bucket=excluded.capture_bucket,capture_sort=excluded.capture_sort,rating_sort=excluded.rating_sort`)
-		.run(row.key, row.catalogId, row.photoId, row.photoRevision, JSON.stringify(row), lightscaperNativeQueryFileNameKeyCurrentV1(row.fileNameSort), row.captureBucket, row.captureSort, row.ratingSort);
+		.run(row.key, row.catalogId, row.photoId, row.photoRevision, text, lightscaperNativeQueryFileNameKeyCurrentV1(row.fileNameSort), row.captureBucket, row.captureSort, row.ratingSort);
 	if (previous === undefined) writeLightscaperNativeQueryBuildCurrentV1(database, next);
 }
 function requireTransaction(database: DatabaseSync): void {

@@ -51,18 +51,38 @@ function step(database: DatabaseSync, operation: () => void) {
 	try { operation(); database.exec('COMMIT'); } catch (error) { if (database.isTransaction) database.exec('ROLLBACK'); throw error; }
 }
 
-test('Lightscaper native Query2 rebuild bounds actual SQLite pages and keeps exact Current1/2/3 sources', () => {
+test('Lightscaper native Query2 rebuild bounds actual SQLite pages and keeps exact Current1/2/3 sources', context => {
 	const values = Array.from({ length: 65 }, (_, index) => mixed(index)), database = seeded(values);
 	try {
-		const before = sources(database); let pages = 0, ready = false;
+		const before = sources(database);
+		const keys = Object.keys, stringify = JSON.stringify;
+		let sourceVisits = 0, rowSerializations = 0;
+		const countSources = context.mock.method(Object, 'keys', (value: object) => {
+			if (Object.hasOwn(value, 'schemaFamily') && Object.hasOwn(value, 'versions')) sourceVisits++;
+			return keys(value);
+		});
+		const countRows = context.mock.method(JSON, 'stringify', (...args: Parameters<typeof JSON.stringify>) => {
+			const value: unknown = args[0];
+			if (value !== null && typeof value === 'object' && Object.hasOwn(value, 'fileNameSort') && Object.hasOwn(value, 'captureSort')) rowSerializations++;
+			return stringify(...args);
+		});
+		let pages = 0, ready = false, sourceBytes = 0, derivedBytes = 0;
 		while (!ready) {
 			const result = rebuild(database, ID); pages++;
 			assert.ok(result.processed <= 16); assert.ok(result.bytes + result.derivedBytes <= PHOTO_QUERY_LIMITS_V2.rebuildBytes);
+			sourceBytes += result.bytes;
+			derivedBytes += result.derivedBytes;
 			ready = result.ready;
 		}
+		countSources.mock.restore();
+		countRows.mock.restore();
 		assert.equal(pages, 5); assert.equal(count(database), 65);
 		assert.deepEqual(rows(database), values.map(projectPhotoQueryRowV2)); assert.deepEqual(sources(database), before);
+		assert.equal(sourceBytes, values.reduce((total, photo) => total + Buffer.byteLength(serializePhotoDocumentCurrentV1(photo)), 0));
+		assert.equal(derivedBytes, values.reduce((total, photo) => total + Buffer.byteLength(JSON.stringify(projectPhotoQueryRowV2(photo))), 0));
 		assert.deepEqual(rebuild(database, ID), { processed: 0, bytes: 0, derivedBytes: 0, ready: true });
+		assert.equal(rowSerializations, values.length * 2, 'Admit each derived row once and store the bytes already measured for the step budget.');
+		assert.equal(sourceVisits, values.length * 2, 'Use each normalized Photo to measure its canonical bytes without re-admitting it.');
 	} finally { database.close(); }
 });
 

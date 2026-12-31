@@ -1,15 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { DatabaseSync } from 'node:sqlite';
-import { serializePhotoDocumentCurrentV1 } from '../src/lightscaper/catalog/photo-document-current-v1.ts';
-import { projectPhotoQueryRowV2 } from '../src/lightscaper/catalog/photo-query-index-v2.ts';
+import { canonicalPhotoDocumentJsonV1 } from '../src/lightscaper/catalog/photo-document-json-v1.ts';
 import type { PhotoQueryBuildProgressV2 } from '../src/lightscaper/catalog/photo-query-index-storage-v2.ts';
 import { PHOTO_QUERY_LIMITS_V2 as LIMITS } from '../src/lightscaper/catalog/photo-query-types-v2.ts';
 import { assertPhotoStackQuerySignalV1 } from '../src/lightscaper/catalog/photo-stack-query-signal-v1.ts';
 import { field, id, integer, record } from '../src/lightscaper/catalog/value-validation.ts';
 import { readLightscaperNativeCatalogRowCurrentV1, readLightscaperNativePhotoRowCurrentV1 } from './lightscaper-native-catalog-database-current-v1.ts';
 import { getLightscaperNativeQueryBuildCurrentV1, writeLightscaperNativeQueryBuildCurrentV1,
-	writeLightscaperNativeQueryPhotoCurrentV1 } from './lightscaper-native-query-write-current-v1.ts';
+	prepareLightscaperNativeQueryRebuildRowCurrentV1 } from './lightscaper-native-query-write-current-v1.ts';
 import { withProjectLibraryImmediateTransaction } from './project-library-immediate-transaction.ts';
 
 const nativeThrowIfAborted = AbortSignal.prototype.throwIfAborted;
@@ -51,11 +50,11 @@ export function rebuildLightscaperNativeQueryIndexPageCurrentV1(database: Databa
 			const raw = nextSource.get(catalog, afterKey ?? `${catalog}|`);
 			if (raw === undefined) { exhausted = true; break; }
 			const photo = readLightscaperNativePhotoRowCurrentV1(raw, catalog);
-			const sourceBytes = Buffer.byteLength(serializePhotoDocumentCurrentV1(photo), 'utf8');
-			const row = projectPhotoQueryRowV2(photo), rowBytes = Buffer.byteLength(JSON.stringify(row), 'utf8');
-			if (bytes + derivedBytes + sourceBytes + rowBytes > LIMITS.rebuildBytes) break;
-			writeLightscaperNativeQueryPhotoCurrentV1(database, photo, 'rebuild');
-			check(); processed++; bytes += sourceBytes; derivedBytes += rowBytes; afterKey = row.key;
+			const sourceBytes = Buffer.byteLength(canonicalPhotoDocumentJsonV1(photo), 'utf8');
+			const prepared = prepareLightscaperNativeQueryRebuildRowCurrentV1(photo);
+			if (bytes + derivedBytes + sourceBytes + prepared.byteLength > LIMITS.rebuildBytes) break;
+			prepared.publish(database);
+			check(); processed++; bytes += sourceBytes; derivedBytes += prepared.byteLength; afterKey = prepared.key;
 		}
 		check();
 		const latest = getLightscaperNativeQueryBuildCurrentV1(database, catalog);
