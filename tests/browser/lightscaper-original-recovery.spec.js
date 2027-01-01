@@ -26,7 +26,22 @@ for (const locale of ['en', 'de']) {
 		expect(damaged.actualSha256).not.toBe(SHA256);
 		expect(damaged.authority.row).toMatchObject({ storage: 'indexeddb-blob', catalogRootCount: 2,
 			mediaContentToken: before.authority.row.mediaContentToken });
+		const loading = recoveryDialog(page, copy), inspect = loading.locator('[data-original-inspect]');
+		const close = loading.locator('[data-original-close]'), inspector = Promise.withResolvers();
+		await page.route('**/assets/media-asset-binary-inspection-*.js', async route => { await inspector.promise; await route.continue(); });
+		try {
+			await action(page, app, copy.photoFileMenu, copy.photoOriginalRecoveryTitle);
+			await expect(inspect).toBeDisabled();
+			for (let step = 0; step < 3; step++) {
+				if (await close.evaluate(button => button === button.ownerDocument.activeElement)) break;
+				await page.keyboard.press('Tab');
+			}
+			await expect(close).toBeFocused();
+			inspector.resolve(); await expect(inspect).toBeEnabled(); await expect(close).toBeFocused();
+			await page.keyboard.press('Enter'); await expect(loading).toHaveCount(0);
+		} finally { inspector.resolve(); }
 		const dialog = await openRecovery(page, app, copy);
+		await expect(inspect).toBeFocused();
 		await expect(dialog.locator('[data-original-row]')).toHaveCount(2);
 		for (const row of await dialog.locator('[data-original-row]').all()) await expect(row).toContainText(copy.photoOriginalCorrupt);
 		await chooseTarget(page, dialog, before.photos[0].metadata.fileName);

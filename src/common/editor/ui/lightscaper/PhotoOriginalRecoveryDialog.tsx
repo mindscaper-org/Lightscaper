@@ -64,6 +64,7 @@ export default function PhotoOriginalRecoveryDialog(props: PhotoOriginalRecovery
 	const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 	const [fileName, setFileName] = useState<string | null>(null);
 	const [waiting, setWaiting] = useState(false), [closed, setClosed] = useState(false);
+	const disabled = props.busy || props.active || waiting;
 	useLayoutEffect(() => {
 		live.current = true;
 		return () => { live.current = false; selection.current = null; picker.current = null; selectedFile.current = null; };
@@ -84,10 +85,12 @@ export default function PhotoOriginalRecoveryDialog(props: PhotoOriginalRecovery
 	}, [props.page, props.generation]);
 	useLayoutEffect(() => {
 		const button = inspectButton.current;
-		if (initiallyFocused.current || props.busy || waiting || !button || button.disabled) return;
+		if (initiallyFocused.current || disabled || !button || button.disabled) return;
+		const panel = button.closest('[role="dialog"]'), active = button.ownerDocument.activeElement;
+		if (active !== panel && panel?.contains(active)) { initiallyFocused.current = true; return; }
 		button.focus({ preventScroll: true });
 		if (button.ownerDocument.activeElement === button) initiallyFocused.current = true;
-	}, [props.busy, waiting]);
+	}, [disabled]);
 
 	const isCurrent = (source: PhotoOriginalRecoveryDialogPropsV1) => live.current
 		&& source.page === current.current.page && source.generation === current.current.generation;
@@ -132,10 +135,10 @@ export default function PhotoOriginalRecoveryDialog(props: PhotoOriginalRecovery
 				photoRevision: row.revision, binding: row.binding }) };
 	};
 	const { copy, page, receipt } = props, invalidPage = page !== null && page.rows.length > 64;
-	const rows = invalidPage ? [] : page?.rows ?? [], disabled = props.busy || props.active || waiting;
+	const rows = invalidPage ? [] : page?.rows ?? [];
 	return <AudioEditorDialogShell isOpen={!closed} title={copy.photoOriginalRecoveryTitle} onClose={close}
 		className="lightscaper-dialog" overlayClassName="lightscaper-dialog-backdrop" closeOnOutside={false}
-		initialFocus="[data-original-inspect]" ariaDescribedBy={`${id}-description`}>
+		initialFocus="dialog" ariaDescribedBy={`${id}-description`}>
 		<div className="lightscaper-original-recovery" data-photo-original-recovery-dialog>
 			<p id={`${id}-description`}>{copy.photoOriginalRecoveryDescription}</p>
 			{page?.startupFailure && <p>{copy.photoOriginalStartupFailure.replace('{message}', page.startupFailure.message)}</p>}
