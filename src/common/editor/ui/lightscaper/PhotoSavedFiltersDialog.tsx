@@ -65,10 +65,12 @@ export default function PhotoSavedFiltersDialog(props: PhotoSavedFiltersDialogPr
 	const { copy, savedFilters } = props;
 	const [draft, setDraft] = useState<Draft>(() => ({ query: promote(props.initialQuery), metadataValid: true, name: '' }));
 	const [selected, setSelected] = useState(props.initialMode === 'manage' ? props.initialCollectionId ?? '' : '');
-	const [epoch, setEpoch] = useState(0), [advanced, setAdvanced] = useState(false);
+	const [epoch, setEpoch] = useState(0), [criteriaEpoch, setCriteriaEpoch] = useState(0);
+	const [hiddenCriteria, setHiddenCriteria] = useState<Draft | null>(null);
 	const [invalidJsonEpoch, setInvalidJsonEpoch] = useState<number | null>(null);
 	const [waiting, setWaiting] = useState(false), [closed, setClosed] = useState(false);
 	const [failure, setFailure] = useState<'conflict' | 'invalid' | null>(null);
+	const advanced = hiddenCriteria !== null, criteria = hiddenCriteria ?? draft;
 	const initial = useRef<Owner>({ generation: props.generation, runtime: props.runtime, initialMode: props.initialMode,
 		initialCollectionId: props.initialCollectionId, readSnapshot: savedFilters.readSnapshot, readPage: savedFilters.readPage,
 		apply: savedFilters.apply, use: savedFilters.use, showAll: savedFilters.showAll });
@@ -98,7 +100,9 @@ export default function PhotoSavedFiltersDialog(props: PhotoSavedFiltersDialogPr
 		})();
 		return true;
 	};
-	const replaceDraft = (next: Draft) => { draftOwner.current = next; setDraft(next); setEpoch(value => value + 1); setAdvanced(false); };
+	const replaceDraft = (next: Draft) => {
+		draftOwner.current = next; setDraft(next); setEpoch(value => value + 1); setCriteriaEpoch(value => value + 1); setHiddenCriteria(null);
+	};
 	const readDraft = async (id: string): Promise<Draft | null> => {
 		const snapshot = await savedFilters.readSnapshot(id);
 		if (!sameOwner() || snapshot?.collectionId !== id || snapshot.definition === null) return null;
@@ -228,13 +232,19 @@ export default function PhotoSavedFiltersDialog(props: PhotoSavedFiltersDialogPr
 		<form onSubmit={event => { event.preventDefault(); save(); }}>
 			<label>{copy.photoSavedFilterName}<EditorInput ref={name} name="savedFilterName" maxLength={256} value={draft.name} disabled={blocked}
 				onChange={event => { if (available()) edit({ ...draft, name: event.currentTarget.value }); }} /></label>
-			{!advanced && <PhotoQueryFields key={epoch} query={draft.query} metadataValid={draft.metadataValid}
-				metadataColumns={props.runtime.columns} normalizeMetadataPredicate={props.runtime.normalizePredicate} copy={copy}
-				flags={props.flags} colorLabels={props.colorLabels} disabled={blocked} readDefinitions={props.readDefinitions}
-				onChange={(query, metadataValid) => { edit({ ...draft, query, metadataValid }); }} />}
+			{/* Keep unfinished visual input mounted until the user replaces its recipe. */}
+			<div hidden={advanced}>
+				<PhotoQueryFields key={criteriaEpoch} query={criteria.query} metadataValid={criteria.metadataValid}
+					metadataColumns={props.runtime.columns} normalizeMetadataPredicate={props.runtime.normalizePredicate} copy={copy}
+					flags={props.flags} colorLabels={props.colorLabels} disabled={blocked || advanced} readDefinitions={props.readDefinitions}
+					onChange={(query, metadataValid) => { if (!scratch.current.advanced) edit({ ...draft, query, metadataValid }); }} />
+			</div>
 			<EditorButton type="button" data-saved-json aria-expanded={advanced} disabled={blocked} onClick={() => {
 				if (!available() || scratch.current.epoch !== epoch || scratch.current.advanced !== advanced) return;
-				scratch.current = { advanced: !advanced, epoch: epoch + 1 }; setAdvanced(!advanced); setEpoch(value => value + 1);
+				const currentDraft = draftOwner.current;
+				if (hiddenCriteria && hiddenCriteria.query !== currentDraft.query) setCriteriaEpoch(value => value + 1);
+				scratch.current = { advanced: !advanced, epoch: epoch + 1 };
+				setHiddenCriteria(advanced ? null : currentDraft); setEpoch(value => value + 1);
 			}}>{copy.photoOrganizerQueryJson}</EditorButton>
 			{advanced && <label>{copy.photoOrganizerQueryJson}<EditorTextarea ref={json} name="savedFilterQueryJson" maxLength={524288} disabled={blocked}
 				onChange={event => {

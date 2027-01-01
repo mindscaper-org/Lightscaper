@@ -75,6 +75,10 @@ for (const [locale, copy] of [
 		await minimum.fill('1'); await minimum.press('e');
 		await expect.poll(badInput).toBe(true); await expect(minimum).toHaveValue('');
 		await expect(minimum).toHaveAttribute('aria-invalid', 'true'); await expect(dialog.getByRole('alert').first()).toBeVisible();
+		const advanced = named(dialog, 'button', copy.json);
+		await advanced.click(); await expect(minimum).toBeHidden();
+		await advanced.click();
+		await expect(minimum).toHaveAttribute('aria-invalid', 'true'); await expect(maximum).toHaveValue('200');
 		await expect(save).toBeDisabled(); await maximum.fill('240'); await expect(save).toBeDisabled();
 		await minimum.press('ControlOrMeta+a'); await minimum.press('Backspace');
 		await expect.poll(badInput).toBe(false); await expect(minimum).toHaveValue('');
