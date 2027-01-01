@@ -66,6 +66,7 @@ export default function PhotoSavedFiltersDialog(props: PhotoSavedFiltersDialogPr
 	const [draft, setDraft] = useState<Draft>(() => ({ query: promote(props.initialQuery), metadataValid: true, name: '' }));
 	const [selected, setSelected] = useState(props.initialMode === 'manage' ? props.initialCollectionId ?? '' : '');
 	const [epoch, setEpoch] = useState(0), [advanced, setAdvanced] = useState(false);
+	const [invalidJsonEpoch, setInvalidJsonEpoch] = useState<number | null>(null);
 	const [waiting, setWaiting] = useState(false), [closed, setClosed] = useState(false);
 	const [failure, setFailure] = useState<'conflict' | 'invalid' | null>(null);
 	const initial = useRef<Owner>({ generation: props.generation, runtime: props.runtime, initialMode: props.initialMode,
@@ -145,7 +146,8 @@ export default function PhotoSavedFiltersDialog(props: PhotoSavedFiltersDialogPr
 		&& (binding.current === null || (binding.current === selected && loaded.definition?.id === selected));
 	const reloadId = selected || null;
 	const canReload = !blocked && draftCollection.current === reloadId && (reloadId !== null || binding.current === null);
-	const valid = isPhotoQueryFieldsValidV2(draft.query, draft.metadataValid) && draft.name.length > 0 && draft.name.length <= 256;
+	const metadataValid = draft.metadataValid && (!advanced || invalidJsonEpoch !== epoch);
+	const valid = isPhotoQueryFieldsValidV2(draft.query, metadataValid) && draft.name.length > 0 && draft.name.length <= 256;
 	const canSave = !blocked && authorized && valid;
 	const activeDelete = selected !== '' && selected === props.activeCollectionId;
 	const canDelete = !blocked && authorized && loaded?.definition !== null && binding.current !== null && !activeDelete;
@@ -237,10 +239,11 @@ export default function PhotoSavedFiltersDialog(props: PhotoSavedFiltersDialogPr
 			{advanced && <label>{copy.photoOrganizerQueryJson}<EditorTextarea ref={json} name="savedFilterQueryJson" maxLength={524288} disabled={blocked}
 				onChange={event => {
 					if (!available() || draftOwner.current !== draft || !scratch.current.advanced || scratch.current.epoch !== epoch) return;
-					try { edit({ ...draft, query: props.runtime.readQueryJson(event.currentTarget.value), metadataValid: true }); }
-					catch { edit({ ...draft, metadataValid: false }); }
+					try {
+						edit({ ...draft, query: props.runtime.readQueryJson(event.currentTarget.value), metadataValid: true }); setInvalidJsonEpoch(null);
+					} catch { setInvalidJsonEpoch(epoch); }
 				}} /></label>}
-			{!draft.metadataValid && <p role="alert">{copy.photoMetadataInvalid}</p>}
+			{!metadataValid && <p role="alert">{copy.photoMetadataInvalid}</p>}
 			{activeDelete && <p>{copy.photoSavedFilterActiveDelete}</p>}
 			<div className="lightscaper-dialog-actions">
 				<EditorButton type="button" data-saved-save disabled={!canSave} onClick={save}>{copy.photoSavedFilterSave}</EditorButton>

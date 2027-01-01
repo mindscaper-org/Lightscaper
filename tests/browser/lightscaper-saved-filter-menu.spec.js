@@ -45,6 +45,11 @@ for (const [locale, copy] of [
 		await named(dialog, 'button', copy.newFilter).click();
 		await expect(named(dialog, 'textbox', copy.name)).toBeEnabled();
 		await named(dialog, 'textbox', copy.name).fill(name);
+		const advanced = named(dialog, 'button', copy.json), json = named(dialog, 'textbox', copy.json);
+		await advanced.click(); await json.fill('{');
+		await expect(named(dialog, 'button', copy.save)).toBeDisabled();
+		await advanced.click(); await expect(json).toHaveCount(0);
+		await expect(dialog.getByRole('alert')).toHaveCount(0);
 		await ui.save(dialog); await ui.expectRecipe(dialog, DEFAULT_QUERY);
 		await expect(named(dialog, 'button', copy.remove)).toBeEnabled();
 		await expect(ui.app.locator('canvas')).toHaveCount(0);
