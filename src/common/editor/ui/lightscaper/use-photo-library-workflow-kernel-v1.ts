@@ -488,6 +488,7 @@ function useWorkflow(profile: 'legacy2' | 'current3', createSession?: CreatePhot
 		if (current.live) setMetadata(next);
 	}), [run]);
 	const applyMetadata = (photoId: string, expectedRevision: number, changes: PhotoLibraryMetadataPatchV1) => run(async (owner, signal, current) => {
+		const keepPlainContinuation = current.page?.cursor != null;
 		const next = await owner.applyMetadata(photoId, expectedRevision, changes, { signal });
 		if (current.live) {
 			setMetadata(next);
@@ -495,15 +496,16 @@ function useWorkflow(profile: 'legacy2' | 'current3', createSession?: CreatePhot
 			publishPage(current, previous ? Object.freeze({ ...previous, cursor: null,
 				rows: Object.freeze(previous.rows.map(row => row.id === next.photoId ? Object.freeze({ ...row, fileName: next.metadata.fileName }) : row)) }) : null);
 		}
-		await refreshQuery(owner, signal, current);
+		await refreshQuery(owner, signal, current, keepPlainContinuation);
 	});
 	const applyDefinition = async (expectedRootRevision: number, command: PhotoLibraryDefinitionCommandV1): Promise<PhotoLibraryDefinitionAcknowledgementV1> => {
 		const result: { ack?: PhotoLibraryDefinitionAcknowledgementV1; failure?: Readonly<{ value: unknown }> } = {};
 		const status = await perform(async (owner, signal, current) => {
+			const keepPlainContinuation = current.page?.cursor != null;
 			try { result.ack = await owner.applyDefinition(expectedRootRevision, command, { signal }); }
 			catch (failure) { result.failure = { value: failure }; throw failure; }
 			if (current.page) publishPage(current, Object.freeze({ ...current.page, cursor: null }));
-			await refreshQuery(owner, signal, current);
+			await refreshQuery(owner, signal, current, keepPlainContinuation);
 		});
 		if (result.ack) return result.ack;
 		if (result.failure) throw result.failure.value;
@@ -516,10 +518,11 @@ function useWorkflow(profile: 'legacy2' | 'current3', createSession?: CreatePhot
 		if (current.live) setMemberships(next);
 	}), [run]);
 	const applyMemberships = (photoId: string, expectedRevision: number, changes: PhotoLibraryMembershipPatchV1) => run(async (owner, signal, current) => {
+		const keepPlainContinuation = current.page?.cursor != null;
 		const next = await owner.applyMemberships(photoId, expectedRevision, changes, { signal });
 		if (current.live) setMemberships(next.snapshot);
 		updateRow(next.row, current);
-		await refreshQuery(owner, signal, current);
+		await refreshQuery(owner, signal, current, keepPlainContinuation);
 	});
 	return { ...originalWorkflow, isPending: () => Boolean(slot.current?.active || slot.current?.backupLoading) || controller.isPending() || originalRecovery.isPending(), retireAndJoin, registerExportDestination, captureHdrMerge, backupSaveRuntime: backupRuntime, importCubeLut, loadDevelopProxyRuntime, executeDevelop, executeLegacyDevelop, executeStack, executeSavedFilters, savedCollectionId, queryIdentity, page, metadata, memberships, batchRenameSnapshot, batchRenameReceipt, batchRenameUndo,
 		prepareBackupSave, saveBackup, backupReceipt, backupReady: backupRuntime !== null, maximumBackupStreamingBytes: backupRuntime?.maximumStreamingBytes ?? null,

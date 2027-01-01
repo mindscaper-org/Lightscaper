@@ -79,13 +79,16 @@ for (const [locale, copy] of [
 	});
 }
 
-test('a keyboard rating on the second library page retains the selected photo and focus', async ({ page, browserName }) => {
+test('catalog edits retain page navigation and a keyboard rating retains its second-page selection', async ({ page, browserName }) => {
 	test.skip(browserName === 'webkit', 'The roadmap defers the full WebKit storage workflow until native Blob/OPFS support is qualified.');
 	test.setTimeout(90_000);
 	const origin = JSON.parse(process.env.SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS).lightscaper;
 	await page.goto(`${origin}/en/`);
 	const app = page.locator('[data-lightscaper-bound="true"]');
 	const library = app.getByRole('region', { name: 'Photo library', exact: true });
+	const menu = name => app.getByText(name, { exact: true });
+	const nextPage = app.getByRole('button', { name: 'Next page', exact: true });
+	const first = library.locator('[data-photo-id]').first();
 	for (const [offset, count] of [[0, 64], [64, 1]]) {
 		await app.locator('nav > details > summary').filter({ hasText: /^File$/u }).click();
 		await app.getByRole('button', { name: 'Import photos', exact: true }).click();
@@ -98,8 +101,27 @@ test('a keyboard rating on the second library page retains the selected photo an
 		await expect(library).toHaveAttribute('aria-busy', 'false');
 	}
 	await expect(library.locator('[data-photo-id]')).toHaveCount(64);
-	await app.locator('nav > details > summary').filter({ hasText: /^View$/u }).click();
-	await app.getByRole('button', { name: 'Next page', exact: true }).focus();
+	await openPhotoAction('Edit metadata');
+	const metadata = page.getByRole('dialog', { name: 'Edit metadata', exact: true });
+	await metadata.locator('input[name=fileName]').fill('Renamed in the catalog.png');
+	await metadata.getByRole('button', { name: 'Save metadata', exact: true }).click();
+	await expect(first).toContainText('Renamed in the catalog.png');
+	await closeAndCheckPaging(metadata);
+
+	await menu('File').click(); await app.getByRole('button', { name: 'Organize catalog', exact: true }).click();
+	const organizer = page.getByRole('dialog', { name: 'Organize catalog', exact: true });
+	await organizer.locator('input[name=definitionName]').fill('Paging regression folder');
+	await organizer.locator('form button[type=submit]').click();
+	await expect(organizer.locator('[data-organizer-selected]')).toContainText('Paging regression folder');
+	await closeAndCheckPaging(organizer);
+
+	await openPhotoAction('Edit photo memberships');
+	const memberships = page.getByRole('dialog', { name: 'Edit photo memberships', exact: true });
+	await memberships.getByRole('button', { name: 'Choose: Paging regression folder', exact: true }).click();
+	await memberships.locator('form button[type=submit]').click();
+	await closeAndCheckPaging(memberships);
+
+	await menu('View').click(); await nextPage.focus();
 	await page.keyboard.press('Enter');
 	await expect(library.locator('[data-photo-id]')).toHaveCount(1);
 	const last = library.locator('[data-photo-id]');
@@ -114,6 +136,17 @@ test('a keyboard rating on the second library page retains the selected photo an
 	expect(saved.photos[0].rating).toBe(5);
 	expect(saved.photos[0].sha256).toBe(SHA256);
 	expect(saved.photos[0].bytes).toEqual(Array.from(PNG));
+
+	async function openPhotoAction(name) {
+		await first.click(); await menu('File').click();
+		await app.locator('.lightscaper-photo-submenu > summary').click();
+		await app.getByRole('button', { name, exact: true }).click();
+	}
+	async function closeAndCheckPaging(dialog) {
+		await expect(library).toHaveAttribute('aria-busy', 'false');
+		await dialog.locator('form').getByRole('button', { name: 'Close', exact: true }).click();
+		await menu('View').click(); await expect(nextPage).toBeEnabled(); await menu('View').click();
+	}
 });
 
 async function observeLibrary(page, photoIds) {
