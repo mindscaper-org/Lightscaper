@@ -30,6 +30,7 @@ export default function PhotoFramescaperHandoffDialog(props: PhotoFramescaperHan
 	const [target, setTarget] = useState<Readonly<{ owner: Scope; value: PhotoFramescaperHandoffTarget | PhotoFramescaperHandoffTargetCurrentV1 }> | null>(null);
 	const [failed, setFailed] = useState(false), [saving, setSaving] = useState(false), [closing, setClosing] = useState(false);
 	const [receipt, setReceipt] = useState<PhotoFramescaperHandoffDownloadReceipt | null>(null), button = useRef<HTMLButtonElement>(null);
+	const focused = useRef(false);
 	const copy = photoFramescaperHandoffCopy(props.locale);
 	const retire = useCallback((current: Scope) => {
 		if (current.retirement) return current.retirement;
@@ -43,7 +44,7 @@ export default function PhotoFramescaperHandoffDialog(props: PhotoFramescaperHan
 	}, [owner]);
 	useLayoutEffect(() => {
 		const current: Scope = { stop: new AbortController(), live: true, closed: false, preparing: null, active: null, retirement: null };
-		scope.current = current; setTarget(null); setFailed(false); setReceipt(null); setClosing(false); setSaving(false);
+		scope.current = current; focused.current = false; setTarget(null); setFailed(false); setReceipt(null); setClosing(false); setSaving(false);
 		const unregister = registerDestination(() => retire(current)), before = draining.current;
 		const preparing = Promise.resolve(before).then(async () => {
 			current.stop.signal.throwIfAborted();
@@ -60,7 +61,13 @@ export default function PhotoFramescaperHandoffDialog(props: PhotoFramescaperHan
 		current.preparing = preparing;
 		return () => { current.live = false; unregister(); void retire(current).catch(() => undefined); };
 	}, [prepare, photoId, registerDestination, retire]);
-	useLayoutEffect(() => { if (target && !saving && !closing) button.current?.focus(); }, [target, saving, closing]);
+	useLayoutEffect(() => {
+		const action = button.current;
+		if (focused.current || !target || target.owner !== scope.current || !props.saveRuntime || saving || closing || failed || !action || action.disabled) return;
+		const panel = action.closest('[role="dialog"]'), active = action.ownerDocument.activeElement;
+		if (active !== panel && panel?.contains(active)) { focused.current = true; return; }
+		action.focus({ preventScroll: true }); focused.current = action.ownerDocument.activeElement === action;
+	}, [target, props.saveRuntime, saving, closing, failed]);
 	const download = () => {
 		const current = scope.current, input = latest.current, runtime = input.saveRuntime;
 		if (!current?.live || current.closed || current.active || target?.owner !== current || !runtime || !input.isSelected()) return;
@@ -78,7 +85,7 @@ export default function PhotoFramescaperHandoffDialog(props: PhotoFramescaperHan
 		const current = scope.current; if (!current?.live || current.closed) return;
 		setClosing(true); void retire(current).then(() => { if (current.live) latest.current.onClose(); }, () => { if (current.live) { setFailed(true); setClosing(false); } });
 	};
-	return <AudioEditorDialogShell title={copy.title} onClose={close} initialFocus="[data-photo-framescaper-handoff-download]" className="lightscaper-dialog" overlayClassName="lightscaper-dialog-backdrop" closeOnOutside={false}>
+	return <AudioEditorDialogShell title={copy.title} onClose={close} initialFocus="dialog" className="lightscaper-dialog" overlayClassName="lightscaper-dialog-backdrop" closeOnOutside={false}>
 		<div data-photo-framescaper-handoff-dialog className="lightscaper-catalog-backup">
 			<p>{copy.description}</p><p>{copy.next}</p><p>{props.fileName}</p>
 			{!target && !failed && <p role="status">{copy.preparing}</p>}

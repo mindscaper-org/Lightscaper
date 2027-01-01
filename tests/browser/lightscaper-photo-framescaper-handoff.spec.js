@@ -52,7 +52,8 @@ for (const locale of ['en', 'de']) {
 		expect(before.photos[0].bytes).toEqual([...PNG]); expect(photo.original.contentSha256).toBe(sha(PNG)); expect(version.develop.effects[0].params.lut.sha256).toBe(sha(CUBE));
 		await menu(page, app, copy.photoFileMenu); await menu(page, app, copy.photoPhotoMenu); await keyboard(page, named(app, 'button', photoFramescaperHandoffMenuLabel(locale)));
 		const dialog = named(page, 'dialog', words.title); await expect(dialog).toBeVisible(); await expect(dialog).toContainText(words.description); await expect(dialog).toContainText(words.next);
-		const downloadReady = page.waitForEvent('download'); await keyboard(page, named(dialog, 'button', words.download)); const download = await downloadReady;
+		const downloadAction = named(dialog, 'button', words.download); await expect(downloadAction).toBeFocused();
+		const downloadReady = page.waitForEvent('download'); await page.keyboard.press('Enter'); const download = await downloadReady;
 		await expect(dialog.locator('[data-photo-framescaper-handoff-receipt]')).toHaveAttribute('data-photo-framescaper-handoff-receipt', 'download-started');
 		await expect(dialog).toContainText(words.downloadStarted.replace('{name}', 'Editable original.fscape'));
 		expect(download.suggestedFilename()).toBe('Editable original.fscape');
@@ -68,7 +69,41 @@ for (const locale of ['en', 'de']) {
 		const reader = await openFramescaperImageFramePackV1({ source: { ...base, schemaVersion: 1 }, read: (offset, length) => body.slice(offset, offset + length) });
 		expect([...await reader.readOriginal()]).toEqual([...PNG]); expect([...await reader.readFrame(0)]).toEqual(PIXELS);
 		const lut = manifest.assets.find(asset => asset.sourceId === `framescaper:lut:${version.develop.effects[0].params.lut.sha256}`); expect(lut).toBeDefined(); expect([...entries[lut.entry]]).toEqual([...CUBE]);
-		await keyboard(page, named(dialog, 'button', words.close).last()); await expect(dialog).toHaveCount(0);
+		const close = named(dialog, 'button', words.close).last();
+		if (browserName === 'chromium') {
+			// Hold the destination after the picker returns a genuine native handle.
+			await page.evaluate(() => {
+				window.handoffPickerCalls = 0;
+				Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: async request => {
+					if (++window.handoffPickerCalls > 1) throw new DOMException('Second picker cancelled', 'AbortError');
+					const root = await navigator.storage.getDirectory();
+					const handle = await root.getFileHandle(request.suggestedName, { create: true });
+					const createWritable = handle.createWritable.bind(handle);
+					Object.defineProperty(handle, 'createWritable', { value: async (...options) => {
+						const writer = await createWritable(...options);
+						await new Promise(resolve => { window.releaseHandoffWriter = resolve; });
+						return writer;
+					} });
+					return handle;
+				} });
+			});
+			await keyboard(page, downloadAction);
+			await page.waitForFunction(() => typeof window.releaseHandoffWriter === 'function');
+			try {
+				await expect(downloadAction).toBeDisabled();
+				for (let step = 0; step < 3; step++) {
+					if (await close.evaluate(button => button === button.ownerDocument.activeElement)) break;
+					await page.keyboard.press('Tab');
+				}
+				await expect(close).toBeFocused();
+			} finally { await page.evaluate(() => window.releaseHandoffWriter()); }
+			await expect(dialog.locator('[data-photo-framescaper-handoff-receipt]')).toHaveAttribute('data-photo-framescaper-handoff-receipt', 'saved');
+			await expect(downloadAction).toBeEnabled(); await expect(close).toBeFocused();
+			await page.keyboard.press('Enter'); await expect(dialog).toHaveCount(0);
+			expect(await page.evaluate(() => window.handoffPickerCalls)).toBe(1);
+		} else {
+			await keyboard(page, close); await expect(dialog).toHaveCount(0);
+		}
 		expect(await observe(page, [id])).toEqual(before); await page.reload(); await expect(app).toBeVisible(); expect(await observe(page, [id])).toEqual(before); expect(errors).toEqual([]);
 	});
 }
