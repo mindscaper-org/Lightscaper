@@ -50,6 +50,7 @@ for (const [locale, copy] of [
 		const first = library.getByRole('button').filter({ hasText: 'First.png' });
 		await first.focus(); await page.keyboard.press('Enter'); await page.keyboard.press('5');
 		await expect(first).toContainText(copy.rating);
+		await first.press('Control+Alt+4');
 		await app.locator('nav > details > summary').filter({ hasText: new RegExp(`^${copy.file}$`, 'u') }).click();
 		await app.locator('.lightscaper-photo-submenu > summary').filter({ hasText: new RegExp(`^${copy.photo}$`, 'u') }).click();
 		await expect(app.getByRole('button', { name: copy.rate, exact: true })).toBeEnabled();
@@ -64,6 +65,7 @@ for (const [locale, copy] of [
 		expect(before.root.photoCount).toBe(2);
 		const picked = before.photos.find(photo => photo.fileName === 'First.png');
 		expect(picked.flag).toBe('pick'); expect(picked.colorLabel).toBe('blue');
+		expect(picked.rating).toBe(5);
 		expect(new Set(before.photos.map(photo => photo.originalId)).size).toBe(2);
 		expect(new Set(before.photos.map(photo => photo.storageKey)).size).toBe(1);
 		for (const photo of before.photos) {

@@ -45,7 +45,7 @@ export default function PhotoLibraryPanel(props: Props) {
 			}
 			if (props.selection.navigate(photoId, event.key, modifiers) !== null) { event.preventDefault(); return; }
 		}
-		if (/^[0-5]$/u.test(event.key)) {
+		if (!modifiers.toggle && !event.altKey && /^[0-5]$/u.test(event.key)) {
 			event.preventDefault(); if (!props.busy) props.onRate(photoId, Number(event.key)); return;
 		}
 		const next = event.key === 'ArrowDown' || event.key === 'ArrowRight' ? Math.min(rows.length - 1, index + 1)
