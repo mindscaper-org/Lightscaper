@@ -46,6 +46,7 @@ for (const [locale, copy] of [
 		await choosePhoto(copy.all); await expect(library.locator('[data-photo-id][aria-pressed="true"]')).toHaveCount(3);
 		await choosePhoto(copy.clear); await expect(library.locator('[data-photo-id][aria-pressed="true"]')).toHaveCount(0);
 		await first.click(); await first.press('End'); await expect(last).toBeFocused(); await expect(last).toHaveAttribute('aria-pressed', 'true');
+		await last.press('Alt+ArrowLeft'); await expect(last).toBeFocused(); await expect(last).toHaveAttribute('aria-pressed', 'true');
 		await last.press('Home'); await expect(first).toBeFocused();
 		await chooseView(copy.strip); await expect(library).toHaveAttribute('data-photo-layout', 'filmstrip');
 		await expect(library.locator('ul.lightscaper-photo-grid')).toHaveCSS('overflow-x', 'auto');

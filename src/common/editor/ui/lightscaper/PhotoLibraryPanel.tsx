@@ -33,6 +33,7 @@ interface Props {
 export default function PhotoLibraryPanel(props: Props) {
 	const rows = props.page?.rows ?? [];
 	const navigate = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+		if (event.altKey) return;
 		const photoId = rows[index].id;
 		const modifiers = { toggle: event.ctrlKey || event.metaKey, range: event.shiftKey };
 		if (props.selection) {
@@ -45,7 +46,7 @@ export default function PhotoLibraryPanel(props: Props) {
 			}
 			if (props.selection.navigate(photoId, event.key, modifiers) !== null) { event.preventDefault(); return; }
 		}
-		if (!modifiers.toggle && !event.altKey && /^[0-5]$/u.test(event.key)) {
+		if (!modifiers.toggle && /^[0-5]$/u.test(event.key)) {
 			event.preventDefault(); if (!props.busy) props.onRate(photoId, Number(event.key)); return;
 		}
 		const next = event.key === 'ArrowDown' || event.key === 'ArrowRight' ? Math.min(rows.length - 1, index + 1)
