@@ -48,6 +48,8 @@ export default function PhotoCatalogBackupDialog(props: PhotoCatalogBackupDialog
 	useLayoutEffect(() => {
 		const button = saveButton.current;
 		if (initiallyFocused.current || !props.ready || props.busy || saving || !button || button.disabled) return;
+		const panel = button.closest('[role="dialog"]'), active = button.ownerDocument.activeElement;
+		if (active !== panel && panel?.contains(active)) { initiallyFocused.current = true; return; }
 		button.focus({ preventScroll: true });
 		if (button.ownerDocument.activeElement === button) initiallyFocused.current = true;
 	}, [props.ready, props.busy, saving]);
@@ -64,7 +66,7 @@ export default function PhotoCatalogBackupDialog(props: PhotoCatalogBackupDialog
 		});
 	};
 	const { copy, receipt } = props, number = new Intl.NumberFormat(props.locale);
-	return <AudioEditorDialogShell title={copy.photoBackupTitle} onClose={close} initialFocus="[data-photo-backup-save]"
+	return <AudioEditorDialogShell title={copy.photoBackupTitle} onClose={close} initialFocus="dialog"
 		className="lightscaper-dialog" overlayClassName="lightscaper-dialog-backdrop" closeOnOutside={false}>
 		<div data-photo-backup-dialog className="lightscaper-catalog-backup">
 			<p>{copy.photoBackupDescription}</p>

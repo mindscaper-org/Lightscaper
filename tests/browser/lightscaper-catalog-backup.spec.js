@@ -31,16 +31,31 @@ for (const locale of ['en', 'de']) {
 		test.setTimeout(120_000);
 		await page.addInitScript(() => { Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: undefined }); });
 		const { app, copy, ids, before, requests, errors } = await setup(page, locale);
-		await action(page, app, copy.photoFileMenu, copy.photoBackupTitle);
 		const dialog = page.getByRole('dialog', { name: copy.photoBackupTitle, exact: true });
+		const save = dialog.locator('[data-photo-backup-save]'), close = dialog.locator('[data-photo-backup-close]');
+		const runtime = Promise.withResolvers();
+		await page.route('**/assets/photo-library-backup-save-runtime-*.js', async route => { await runtime.promise; await route.continue(); });
+		try {
+			await action(page, app, copy.photoFileMenu, copy.photoBackupTitle);
+			await expect(save).toBeDisabled();
+			for (let step = 0; step < 3; step++) {
+				if (await close.evaluate(button => button === button.ownerDocument.activeElement)) break;
+				await page.keyboard.press('Tab');
+			}
+			await expect(close).toBeFocused();
+			runtime.resolve(); await expect(save).toBeEnabled(); await expect(close).toBeFocused();
+			await page.keyboard.press('Enter'); await expect(dialog).toHaveCount(0);
+		} finally { runtime.resolve(); }
+		await action(page, app, copy.photoFileMenu, copy.photoBackupTitle);
+		await expect(save).toBeFocused();
 		const downloadPending = page.waitForEvent('download');
-		await keyboard(page, dialog.locator('[data-photo-backup-save]'));
+		await page.keyboard.press('Enter');
 		const download = await downloadPending;
 		expect(download.suggestedFilename()).toMatch(/\.liscape$/u);
 		const bytes = await readFile(await download.path());
 		await expect(dialog.locator('[data-photo-backup-receipt]')).toContainText(copy.photoBackupDownloadStarted.replace('{name}', download.suggestedFilename()));
 		await authenticate(bytes, before);
-		await keyboard(page, dialog.locator('[data-photo-backup-close]')); await expect(dialog).toHaveCount(0);
+		await keyboard(page, close); await expect(dialog).toHaveCount(0);
 		expect(await observe(page, ids)).toEqual(before);
 		await page.reload(); await expect(app).toBeVisible();
 		await action(page, app, copy.photoViewMenu, copy.photoFirstPage);
