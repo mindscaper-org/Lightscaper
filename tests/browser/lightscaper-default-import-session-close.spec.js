@@ -43,9 +43,10 @@ for (const cut of CUTS) test(`default import Session.close at ${cut} joins nativ
 		resourceClosesWhileHeld: 0, resourceClosesBeforeTerminal: 0, selectedResourceClosesAfterRelease: { catalog: 1, media: 1 } });
 	expect(result.transaction).toEqual({ phase, mutationSuccesses: writer ? [] : [MUTATIONS[phase]],
 		complete: writer ? 0 : aborted ? 0 : 1, abort: aborted ? 1 : 0, terminalBeforeResources: true });
+	// Abort removes an open writer's file. The closed-writer cut sends a separate remove.
 	expect(result.native).toMatchObject({ operationId: 'media-asset-chunk-write', writerOpens: opened ? 1 : 0,
 		writeBytes: written ? 85 : 0, writeAcks: written ? 1 : 0, closeAcks: closed ? 1 : 0,
-		abortAcks: writer && !closed ? 1 : 0, removeAcks: writer ? 1 : 0, workerProof: true });
+		abortAcks: writer && !closed ? 1 : 0, removeAcks: writer && closed ? 1 : 0, workerProof: true });
 	expect(result.import).toMatchObject({ fulfilled, receiptCount: fulfilled ? 1 : 0, importedReceiptCount: fulfilled ? 1 : 0,
 		acknowledgedCount: expected.photo ? 1 : 0 });
 	expect(result.import.acknowledgedPhotoId).toEqual(expected.photo ? expect.any(String) : null);

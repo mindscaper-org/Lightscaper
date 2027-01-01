@@ -253,8 +253,12 @@ export async function qualifyPhotoDefaultImportSessionCloseNativeV1(cutValue: un
 					if (request.type === 'open-writer') { const result = args[1] as { writerId?: unknown }; check(typeof result.writerId === 'string', 'Native open ACK lacks its real writer ID.'); writerId = result.writerId; }
 					if (request.type === 'write') { writeBytes += request.byteLength; writeAcks++; }
 					if (request.type === 'close-writer') closeAcks++;
-					if (request.type === 'abort-writer') abortAcks++;
-					if (request.type === 'remove') removeAcks++;
+					if (request.type === 'abort-writer' || request.type === 'remove') {
+						const result = args[1] as { removed?: unknown } | null;
+						check(result?.removed === true, 'Native cleanup did not acknowledge path removal.');
+						if (request.type === 'abort-writer') abortAcks++;
+						else removeAcks++;
+					}
 					// Original resolve queued the writer continuation first; close reaches its
 					// real closed state before this cut, and no next bridge phase runs yet.
 					if (cut === 'writer-write-ack' && request.type === 'write' || cut === 'writer-close-ack' && request.type === 'close-writer') queueMicrotask(fire);

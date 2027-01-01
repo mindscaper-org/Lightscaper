@@ -4,6 +4,7 @@ import { openDatabase } from '../../src/common/editor/storage/indexeddb-backend.
 import { request, transact } from '../../src/common/media/indexeddb.ts';
 import { normalizeCatalogOriginalRoot, type CatalogOriginalReferenceV1 } from '../../src/common/editor/storage/media-catalog-original-schema.ts';
 import type { StorageRecord } from '../../src/common/editor/storage/media-records.ts';
+import { OPFS_WRITE_RECEIPT_DIRECTORY } from '../../src/common/editor/storage/opfs-sync-worker-protocol.ts';
 import type { VideoCubeLutReferenceV1 } from '../../src/common/imaging/cube-lut-reference-contract.ts';
 import { openPhotoCatalogDatabaseV1 } from '../../src/lightscaper/catalog/catalog-database.ts';
 import { normalizePhotoDocumentV1OrV2 } from '../../src/lightscaper/catalog/photo-document-v2.ts';
@@ -112,9 +113,7 @@ export async function readDefaultImportSnapshotNativeV1(factory: IDBFactory, sel
 		const priorFile = await file(originalRecord.path, priorBytes), currentFile = await file(path, currentBytes);
 		nativeCheckV1(priorFile.present && currentFile.present === (currentRecord !== null), 'Physical paths and immutable original records disagree.');
 		const directory = await (await navigator.storage.getDirectory()).getDirectoryHandle(NAMES.opfsDirectoryName);
-		const paths: string[] = []; for await (const entry of (directory as FileSystemDirectoryHandle & { keys(): AsyncIterableIterator<string> }).keys()) {
-			paths.push(entry); nativeCheckV1(paths.length <= 2, 'Original directory exceeds the complete two-file closure.'); }
-		nativeCheckV1(nativeSameV1(paths.sort(), [originalRecord.path, ...(currentRecord ? [path!] : [])].sort()), 'Complete physical original inventory has an untracked path.');
+		await assertPhysicalOriginalInventory(directory, [originalRecord.path, ...(currentRecord ? [currentRecord.path!] : [])]);
 		const priorBody = await body(prior.original.storageKey, priorBytes), currentBody = currentRecord ? await body(String(currentRecord.sourceId), currentBytes) : null;
 		await media.verifyOriginal(prior.original);
 		const priorToken = token(originalRecord), currentToken = currentRecord ? token(currentRecord) : null;
@@ -180,6 +179,33 @@ export async function readDefaultImportSnapshotNativeV1(factory: IDBFactory, sel
 
 export function nativeOutcomeV1<Value>(work: Promise<Value>): Promise<NativeOutcomeV1<Value>> { return work.then(value => ({ ok: true, value }), (error: unknown) => ({ ok: false, error })); }
 export function nativeCheckV1(condition: unknown, message: string): asserts condition { if (!condition) throw new Error(message); }
+type NativeDirectory = FileSystemDirectoryHandle & {
+	entries(): AsyncIterable<[string, FileSystemFileHandle | FileSystemDirectoryHandle]>;
+};
+
+async function assertPhysicalOriginalInventory(directory: FileSystemDirectoryHandle, expectedPaths: readonly string[]) {
+	const paths: string[] = [];
+	let receipts: FileSystemDirectoryHandle | undefined;
+	for await (const [name, handle] of (directory as NativeDirectory).entries()) {
+		if (name === OPFS_WRITE_RECEIPT_DIRECTORY && handle.kind === 'directory') {
+			receipts = handle;
+			continue;
+		}
+		nativeCheckV1(handle.kind === 'file' && paths.length < 2, 'Unexpected entry in the complete two-file original inventory.');
+		paths.push(name);
+	}
+	nativeCheckV1(nativeSameV1(paths.sort(), [...expectedPaths].sort()), 'Complete physical original inventory has an untracked path.');
+	nativeCheckV1(receipts !== undefined, 'The physical originals lack their OPFS write receipt directory.');
+	const unpaired = new Set(paths);
+	for await (const [name, handle] of (receipts as NativeDirectory).entries()) {
+		nativeCheckV1(handle.kind === 'file' && unpaired.delete(name), 'An OPFS write receipt has no corresponding native file.');
+		const receipt = await handle.getFile();
+		nativeCheckV1(receipt.size === 36 && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(await receipt.text()),
+			'The native write receipt is invalid.');
+	}
+	nativeCheckV1(unpaired.size === 0, 'A physical original has no OPFS write receipt.');
+}
+
 export function nativeSameV1(first: unknown, second: unknown) { return JSON.stringify(first) === JSON.stringify(second); }
 export function nativeBytesEqualV1(first: Uint8Array, second: Uint8Array) { return first.length === second.length && first.every((value, index) => value === second[index]); }
 export async function nativeDigestV1(bytes: Uint8Array): Promise<string> {
