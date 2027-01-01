@@ -34,7 +34,11 @@ for (const [locale, copy] of [
 		await expect(loupe).toHaveAttribute('height', '3'); await assertPixels(loupe);
 		await chooseView(copy.hideThumbs); await expect(card.locator('canvas')).toHaveCount(0);
 		await expect(loupe).toBeVisible();
+		await card.press('Escape'); await expect(card).toHaveAttribute('aria-pressed', 'false');
+		await expect(loupe).toHaveCount(0);
 		await chooseView(copy.hideLoupe); await expect(app.locator('canvas')).toHaveCount(0);
+		await card.press('Enter'); await expect(card).toHaveAttribute('aria-pressed', 'true');
+		await expect(loupe).toHaveCount(0);
 		await page.reload(); await expect(app).toBeVisible(); await expect(app.locator('canvas')).toHaveCount(0);
 		await expect(card).toHaveCount(1); await expect(app.locator('canvas')).toHaveCount(0);
 		await card.focus(); await page.keyboard.press('Enter'); await chooseView(copy.thumbs); await expect(thumbnail).toHaveAttribute('width', '2');
@@ -42,7 +46,8 @@ for (const [locale, copy] of [
 
 		async function chooseView(label) {
 			await app.locator('nav > details > summary').filter({ hasText: new RegExp(`^${copy.view}$`, 'u') }).focus(); await page.keyboard.press('Enter');
-			await app.getByRole('button', { name: label, exact: true }).focus(); await page.keyboard.press('Enter');
+			const option = app.getByRole('button', { name: label, exact: true });
+			await expect(option).toBeEnabled(); await option.focus(); await page.keyboard.press('Enter');
 		}
 		async function assertPixels(canvas) {
 			const pixels = await canvas.evaluate(canvas => Array.from(canvas.getContext('2d').getImageData(0, 0, 2, 3).data));

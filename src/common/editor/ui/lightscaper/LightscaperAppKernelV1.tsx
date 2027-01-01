@@ -440,7 +440,7 @@ export default function LightscaperAppKernelV1(props: Props) {
 						<EditorButton type="button" disabled={restore.busy || !libraryVisible} aria-pressed={filmstripVisible} onClick={event => {
 							if (!closeMenu(event)) return; setFilmstripVisible(visible => !visible);
 						}}>{filmstripVisible ? copy.photoHideFilmstrip : copy.photoShowFilmstrip}</EditorButton>
-						<EditorButton type="button" disabled={restore.busy || !libraryVisible || !selection} aria-pressed={loupeVisible} onClick={event => {
+						<EditorButton type="button" disabled={restore.busy || !libraryVisible || (!loupeVisible && !selection)} aria-pressed={loupeVisible} onClick={event => {
 							if (!closeMenu(event)) return; setPreviewActivated(true); setLoupeVisible(visible => !visible);
 						}}>{loupeVisible ? copy.photoHideLoupe : copy.photoShowLoupe}</EditorButton>
 						<EditorButton type="button" data-photo-compare-menu disabled={restore.busy || !libraryVisible || photoSelection.snapshot.selectedIds.length < 2 || library.busy || photoSelection.pendingPhotoId !== null || reviewing || stacks.visible || stacks.busy}
