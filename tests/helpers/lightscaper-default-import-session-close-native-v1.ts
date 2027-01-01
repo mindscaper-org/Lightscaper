@@ -21,7 +21,7 @@ import { nativeCheckV1 as check, nativeDigestV1 as digest, nativeOutcomeV1 as se
 	DEFAULT_IMPORT_PRIOR_PNG_V1 as PRIOR_PNG, DEFAULT_IMPORT_CURRENT_PNG_V1 as CURRENT_PNG,
 	DEFAULT_IMPORT_CURRENT_SHA256_V1 as CURRENT_SHA256, DEFAULT_IMPORT_SETTINGS_V1 as SETTINGS,
 	type NativeOutcomeV1, type DefaultImportLedgerV1, type DefaultImportSnapshotV1 } from './lightscaper-default-import-snapshot-native-v1.ts';
-import { deferredSignal } from './async-test-control.ts';
+import { deferredSignal } from './deferred.ts';
 
 type Phase = 'intent' | 'original' | 'stage' | 'publish' | 'promote' | 'retire';
 export type PhotoDefaultImportSessionCloseCutV1 = 'writer-open-ack' | 'writer-write-ack' | 'writer-close-ack' | `${Phase}-${'mutation-success' | 'completed-ack'}`;

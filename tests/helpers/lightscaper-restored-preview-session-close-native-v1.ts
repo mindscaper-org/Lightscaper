@@ -16,7 +16,7 @@ import { readPhotoLibrarySessionLocationV2, type PhotoLibrarySessionLocationV2 }
 import { PHOTO_LIBRARY_DEFAULT_CATALOG_DATABASE_NAME_V2 as CATALOG } from '../../src/lightscaper/storage/photo-library-location-v2.ts';
 import { withPhotoLibraryInitializationLockV1 } from '../../src/lightscaper/storage/photo-library-namespace-lock-v1.ts';
 import { PhotoMediaStoreV1, PHOTO_MEDIA_NAMESPACES_V1 as NAMES } from '../../src/lightscaper/storage/photo-media-store.ts';
-import { deferredSignal } from './async-test-control.ts';
+import { deferredSignal } from './deferred.ts';
 
 export type PhotoRestoredPreviewSessionCloseCutV1 = 'payload-put' | 'inventory-put' | 'completed-ack';
 type Session = Awaited<ReturnType<typeof createPhotoLibrarySessionV3>>;

@@ -20,7 +20,7 @@ import { nativeCheckV1 as check, nativeDigestV1 as digest, nativeOutcomeV1 as se
 	RESTORED_IMPORT_PRIOR_PNG_V1 as PRIOR_PNG, RESTORED_IMPORT_CURRENT_PNG_V1 as CURRENT_PNG,
 	RESTORED_IMPORT_CURRENT_SHA256_V1 as CURRENT_SHA256, RESTORED_IMPORT_SETTINGS_V1 as SETTINGS,
 	type NativeOutcomeV1, type RestoredImportLedgerV1, type RestoredImportSnapshotV1 } from './lightscaper-restored-import-snapshot-native-v1.ts';
-import { deferredSignal } from './async-test-control.ts';
+import { deferredSignal } from './deferred.ts';
 
 type Phase = 'intent' | 'original' | 'stage' | 'publish' | 'promote' | 'retire';
 export type PhotoRestoredImportSessionCloseCutV1 = `${Phase}-${'mutation-success' | 'completed-ack'}`;

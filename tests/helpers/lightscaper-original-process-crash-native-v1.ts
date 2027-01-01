@@ -14,7 +14,7 @@ import { nativeCheckV1 as check, nativeDigestV1 as digest, nativeOutcomeV1 as ou
 import { originalProcessCrashLiteralV1, readOriginalProcessCrashSnapshotNativeV1,
 	ORIGINAL_PROCESS_CRASH_CURRENT_SHA256_V1, type OriginalProcessCrashIdentityV1,
 	type OriginalProcessCrashSnapshotV1 } from './lightscaper-original-process-crash-snapshot-native-v1.ts';
-import { deferredSignal } from './async-test-control.ts';
+import { deferredSignal } from './deferred.ts';
 
 type Session = Awaited<ReturnType<typeof createPhotoLibrarySessionV3>>;
 export interface OriginalProcessCrashPreparedV1 {
