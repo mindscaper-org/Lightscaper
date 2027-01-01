@@ -12,7 +12,7 @@ import { importManagedPhotosV2, recoverManagedPhotoImportV2 } from '../../src/li
 import { photoImportIntentKeyV1 } from '../../src/lightscaper/import/import-intent-v1.ts';
 import type { PhotoManagedImportPortsV2, PhotoManagedImportReceiptV1 } from '../../src/lightscaper/import/managed-import-ports-v2.ts';
 import { PhotoMediaStoreV1 } from '../../src/lightscaper/storage/photo-media-store.ts';
-import { deferredSignal } from './async-test-control.ts';
+import { deferredSignal } from './deferred.ts';
 
 export type ManagedPhotoImportNativePhaseV2 = 'intent' | 'original' | 'stage' | 'publish' | 'promote' | 'retire';
 export type ManagedPhotoImportNativeTimingV2 = 'before' | 'after';
@@ -54,7 +54,7 @@ export async function qualifyManagedPhotoImportNativeBoundaryV2(phase: ManagedPh
 		await owner.resources.put(reference, CUBE);
 		const seeded = await importManagedPhotosV2(catalogId, [{ photo: prior, original: new Blob([priorBytes], { type: 'image/png' }) }], ports(owner, 'prior-import'));
 		const before = await snapshot(owner, names, catalogId, reference);
-		const entered = deferred(), release = deferred(), stop = new AbortController();
+		const entered = deferredSignal(), release = deferredSignal(), stop = new AbortController();
 		let enteredCount = 0, reasonReflections = 0, completed = false;
 		const publications: PhotoManagedImportReceiptV1[] = [];
 		const reason = new Proxy({}, { get() { reasonReflections++; throw new Error('Opaque abort reason read.'); },
@@ -217,7 +217,6 @@ function deleteDatabase(name: string): Promise<void> {
 function request<Result>(value: IDBRequest<Result>): Promise<Result> {
 	return new Promise((resolve, reject) => { value.onsuccess = () => { resolve(value.result); }; value.onerror = () => { reject(value.error); }; });
 }
-function deferred() { return deferredSignal(); }
 function decode(value: string) { return Uint8Array.from(atob(value), character => character.charCodeAt(0)); }
 async function digest(bytes: Uint8Array) {
 	return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(bytes)))].map(value => value.toString(16).padStart(2, '0')).join('');
