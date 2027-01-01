@@ -84,10 +84,12 @@ export default function PhotoRasterExportDialogKernelV1(props: Props) {
 		return isCurrentPresentation() && current?.live && !current.closed && (!target || target.scope === current) ? current : null;
 	};
 	useLayoutEffect(() => {
+		if (props.visible === false) { focused.current = false; return; }
 		const button = saveButton.current;
-		if (props.visible !== false && !focused.current && ready && !saving && button && !button.disabled) {
-			button.focus({ preventScroll: true }); focused.current = button.ownerDocument.activeElement === button;
-		}
+		if (focused.current || !ready || saving || !button || button.disabled) return;
+		const panel = button.closest('[role="dialog"]'), active = button.ownerDocument.activeElement;
+		if (active !== panel && panel?.contains(active)) { focused.current = true; return; }
+		button.focus({ preventScroll: true }); focused.current = button.ownerDocument.activeElement === button;
 	}, [ready, saving, props.visible]);
 	const save = () => {
 		const current = latest.current, runtime = current.saveRuntime;
@@ -155,7 +157,7 @@ export default function PhotoRasterExportDialogKernelV1(props: Props) {
 	};
 	if (props.visible === false) return null;
 	const number = new Intl.NumberFormat(props.locale);
-	return <AudioEditorDialogShell title={copy.title} onClose={props.onHide ? hide : close} initialFocus={`[data-photo-${props.format}-export-save]`}
+	return <AudioEditorDialogShell title={copy.title} onClose={props.onHide ? hide : close} initialFocus="dialog"
 		className="lightscaper-dialog" overlayClassName="lightscaper-dialog-backdrop" closeOnOutside={false}>
 		<div {...{ [`data-photo-${props.format}-export-dialog`]: true }} className="lightscaper-catalog-backup">
 			<p>{copy.description}</p>

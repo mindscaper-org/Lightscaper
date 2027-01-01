@@ -59,9 +59,24 @@ for (const locale of ['en', 'de']) {
 		const before = await observe(page, photoId);
 		expect(before.photos[0].bytes).toEqual([...PNG]);
 		expect(before.photos[0].photo.original.contentSha256).toBe(createHash('sha256').update(PNG).digest('hex'));
-		await menu(page, app, copy.photoFileMenu); await keyboard(page, app.locator('[data-photo-png-export-menu]'));
 		const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-photo-png-export-dialog]') });
-		await expect(dialog).toBeVisible();
+		const save = dialog.locator('[data-photo-png-export-save]'), close = dialog.locator('[data-photo-png-export-close]');
+		const runtime = Promise.withResolvers();
+		await page.route('**/assets/photo-library-backup-save-runtime-*.js', async route => { await runtime.promise; await route.continue(); });
+		try {
+			await menu(page, app, copy.photoFileMenu); await keyboard(page, app.locator('[data-photo-png-export-menu]'));
+			await expect(save).toBeDisabled();
+			for (let step = 0; step < 6; step++) {
+				if (await close.evaluate(button => button === button.ownerDocument.activeElement)) break;
+				await page.keyboard.press('Tab');
+			}
+			await expect(close).toBeFocused();
+			runtime.resolve(); await expect(save).toBeEnabled(); await expect(close).toBeFocused();
+			await page.keyboard.press('Enter'); await expect(dialog).toHaveCount(0);
+			expect(downloads).toEqual([]);
+		} finally { runtime.resolve(); }
+		await menu(page, app, copy.photoFileMenu); await keyboard(page, app.locator('[data-photo-png-export-menu]'));
+		await expect(save).toBeFocused();
 		const sizing = dialog.locator('[data-photo-raster-export-sizing]'), template = dialog.locator('[data-photo-raster-export-filename-template]');
 		await expect(sizing).toHaveValue('original'); await expect(template).toHaveValue('{name}');
 		await expect(dialog.locator('[data-photo-raster-export-sharpen]')).not.toBeChecked();
